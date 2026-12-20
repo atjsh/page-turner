@@ -2,11 +2,13 @@
 
 A palm-sized, two-key keyboard for turning pages. The design pairs quiet Kailh Whale Mini switches with a centered USB-C port, a fingertip power slider and a replaceable CR2032 cell. The planned firmware maps the keys to **←** and **→** over USB or Bluetooth LE.
 
-[![Warm beige Cassie Slim with two dished keycaps, a silver power slider and a centered USB-C port](media/cassie-slim.png)](CassieSlim-beige.blend)
+| USB-C and power slider | Opposite side |
+| :---: | :---: |
+| [![Warm beige Cassie Slim with two dished keycaps, a silver power slider and a centered USB-C port](media/cassie-slim.png)](media/cassie-slim.png) | [![Warm beige Cassie Slim viewed from the opposite corner, showing the smooth base and wraparound keycap skirts](media/cassie-slim-rear.png)](media/cassie-slim-rear.png) |
 
 [Blender assembly](CassieSlim-beige.blend) · [Exploded model](CassieSlim-exploded.blend) · [KiCad assembly](CassieSlim.kicad_pcb) · [Motion video](media/motion.mp4)
 
-> **Mechanical prototype.** The KiCad files model fit and motion. The boards are unrouted, and the assembly still needs physical fit tests. All images below are CAD renders.
+> **Mechanical prototype.** The KiCad files model fit and motion. The boards are unrouted, and the assembly still needs physical fit tests. All images are CAD renders.
 
 ## Shape and movement
 
@@ -42,6 +44,7 @@ The [warm beige assembly](CassieSlim-beige.blend) shows the intended paint color
 | [White nylon](CassieSlim-white.blend) | [Clear caps on white](CassieSlim-clear.blend) |
 | :---: | :---: |
 | ![White enclosure with matching opaque keycaps](media/white.png) | ![Transparent keycaps revealing the two switch stems](media/clear.png) |
+| ![Opposite side of the white enclosure, showing the gap beneath the keycaps](media/white-rear.png) | ![Opposite side with clear keycaps above the white base](media/clear-rear.png) |
 
 ## Inspect the CAD
 
@@ -68,7 +71,7 @@ Run these commands from `cad/slim/` with Blender 4.5. On macOS, use `/Applicatio
 blender --background --factory-startup --python-exit-code 1 --python render_docs.py
 ```
 
-The [renderer](render_docs.py) writes six PNGs to `media/` and leaves the saved scenes unchanged. Append `-- exploded` to rebuild only the labeled diagram.
+The [renderer](render_docs.py) writes nine PNGs to `media/` and leaves the saved scenes unchanged. Append `-- white clear` to render both sides of the two alternate finishes or `-- exploded` to rebuild only the labeled diagram.
 
 <details>
 <summary>Rebuild the motion clip and run the mechanical checks</summary>

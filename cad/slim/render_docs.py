@@ -1,7 +1,8 @@
 """Render the Slim README images without saving changes to the CAD scenes.
 
 Run with Blender in background mode. With -- followed by scene names, render
-only those scenes, e.g. -- exploded. The beige scene includes the two base views.
+only those scenes, e.g. -- exploded. Each finish gets two angles.
+The beige scene also includes the two base views.
 """
 
 import math
@@ -9,7 +10,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parent
 MEDIA = ROOT / "media"
@@ -36,14 +37,24 @@ def product(s, name):
     v = Vector(
         (-0.91, 1.69, 0.97) if name == "beige" else (-1.02, 1.14, 1.18)
     ).normalized()
-    s.camera.location = origin + v * (77 * 84 / 36 if name == "beige" else 82 * 84 / 36)
-    s.camera.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
+    distance = (77 if name == "beige" else 82) * 84 / 36
     s.world.node_tree.nodes.get("Background").inputs[1].default_value = 0.33
     s.objects["Backdrop"].active_material.node_tree.nodes.get("Principled BSDF").inputs[
         "Base Color"
     ].default_value = (0.205, 0.277, 0.309, 1)
     s.objects["Rim"].data.energy = 77000
-    render(s, "cassie-slim" if name == "beige" else name)
+    base = "cassie-slim" if name == "beige" else name
+    for suffix in ("", "-rear"):
+        if suffix:
+            # Cross to the opposite long edge at the same height and distance.
+            v.y *= -1
+            turn = Matrix.Rotation(math.pi, 4, "Z")
+            for obj in s.objects:
+                if obj.type == "LIGHT":
+                    obj.matrix_world = turn @ obj.matrix_world
+        s.camera.location = origin + v * distance
+        s.camera.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
+        render(s, base + suffix)
 
 
 def service(s):
