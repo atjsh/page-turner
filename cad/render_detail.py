@@ -149,7 +149,7 @@ def measure():
     import csv
     boxes={}
     for obj,group in pieces:
-        xyz=np.asarray([corner[:] for corner in obj.bound_box])
+        xyz=np.asarray([obj.matrix_world @ v.co for v in obj.data.vertices],dtype=float)
         boxes[obj.name]=np.stack([xyz.min(0),xyz.max(0)])
     def verify(label,names,expected):
         lo,hi=zip(*(boxes[name] for name in names))
@@ -212,7 +212,7 @@ camera.clip_start=.15
 def shot(name,direction,span,center=(0,0,0),save=False):
     cam.location=Vector(center)+Vector(direction).normalized()*span*camera.lens/36
     at(cam,center)
-    if save:
+    if save and requested!=['measure']:
         sc.render.filepath="//../pcb/views/assembled.png"
         for space in [area.spaces.active for area in bpy.context.screen.areas if area.type=='VIEW_3D']:
             space.overlay.show_overlays=False

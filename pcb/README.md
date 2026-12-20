@@ -62,7 +62,7 @@ python cad/detail.py
 blender -b --factory-startup --python-exit-code 3 -P cad/render_detail.py
 ```
 
-The first step compares the modeled terminals and posts with the exported drills. The second checks the assembled dimensions before rendering.
+The first step compares the modeled terminals and posts with the exported drills. The second checks the assembled dimensions before rendering. Append `-- measure` to the Blender command to refresh only the CSV.
 
 ## Electrical limits
 
