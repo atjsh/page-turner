@@ -48,7 +48,9 @@ The [warm beige assembly](CassieSlim-beige.blend) shows the intended paint color
 
 ## Inspect the CAD
 
-Open the `.blend` files in Blender 4.5. For KiCad 10, keep the [local models](models/) beside the board files and install the standard 3D model library for the power switch. Open a board and press **Alt+3** to inspect it in the 3D Viewer.
+The four scenes were saved in **Blender 5.3.1**. Use that version to edit them. Blender 4.5 warns of possible data loss when opening these files.
+
+For KiCad 10, keep the [local models](models/) beside the board files and install the standard 3D model library for the power switch. Open a board and press **Alt+3** to inspect it in the 3D Viewer.
 
 | KiCad view | What to inspect |
 | --- | --- |
@@ -65,13 +67,30 @@ The [tolerance checks](tolerance.py) flagged 12 of 20 margins. Confirm the actua
 
 ### Regenerate the images
 
-Run these commands from `cad/slim/` with Blender 4.5. On macOS, use `/Applications/Blender.app/Contents/MacOS/Blender` if `blender` is outside your shell's search path.
+Run the renderer from `cad/slim/` with Blender 5.3.1. On macOS, use `/Applications/Blender.app/Contents/MacOS/Blender` if `blender` is outside your shell's search path.
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python render_docs.py
 ```
 
 The [renderer](render_docs.py) writes nine PNGs to `media/` and leaves the saved scenes unchanged. Append `-- white clear` to render both sides of the two alternate finishes or `-- exploded` to rebuild only the labeled diagram.
+
+<details>
+<summary>Rebuild and verify the Blender scenes after a geometry change</summary>
+
+Use a scratch copy of `cad/` and run these commands from its `slim/` directory. The macOS [launcher](blender-run) runs [render22.py](render22.py) and overwrites the four scene files. The first step uses Python 3.12 with `manifold3d` 4 and NumPy.
+
+```sh
+python assembly.py
+./blender-run beige 1 hero stack
+./blender-run white 1 hero
+./blender-run clear 1 hero
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python-exit-code 1 --python validate.py
+```
+
+[Validation](validate.py) checks the assembled dimensions, required parts and control positions and writes `blender-inspection.json`. Inspect the generated views before replacing the tracked scenes.
+
+</details>
 
 <details>
 <summary>Rebuild the motion clip and run the mechanical checks</summary>

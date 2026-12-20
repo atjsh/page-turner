@@ -39,11 +39,13 @@ sc.view_settings.exposure=-.54
 sc.render.resolution_percentage=100
 sc.render.image_settings.file_format='PNG';sc.render.image_settings.color_mode='RGB'
 sc.world=bpy.data.worlds.new('Softbox')
-sc.world.use_nodes=True
+if sc.world.node_tree is None:sc.world.use_nodes=True
 sc.world.node_tree.nodes.get('Background').inputs[0].default_value=(.68,.73,.81,1)
 sc.world.node_tree.nodes.get('Background').inputs[1].default_value=.40
 def material(n,color,r=.4,metal=0,trans=0,grain=0):
- m=bpy.data.materials.new(n);m.use_nodes=True;m.diffuse_color=(*color,1)
+ m=bpy.data.materials.new(n)
+ if m.node_tree is None:m.use_nodes=True
+ m.diffuse_color=(*color,1)
  t=m.node_tree;b=t.nodes.get('Principled BSDF');v=b.inputs
  v['Base Color'].default_value=(*color,1);v['Metallic'].default_value=metal;v['Roughness'].default_value=r;v['Transmission Weight'].default_value=trans;v['IOR'].default_value=1.49
  if trans:

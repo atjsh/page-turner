@@ -129,7 +129,8 @@ def exploded(s):
 
     def ink(name, col):
         m = bpy.data.materials.new(name)
-        m.use_nodes = True
+        if m.node_tree is None:
+            m.use_nodes = True
         t = m.node_tree
         node = t.nodes.new("ShaderNodeEmission")
         node.inputs[0].default_value = (*col, 1)
