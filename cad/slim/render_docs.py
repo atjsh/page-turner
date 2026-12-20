@@ -2,7 +2,7 @@
 
 Run with Blender in background mode. With -- followed by scene names, render
 only those scenes, e.g. -- exploded. Each finish gets two angles.
-The beige scene also includes the two base views.
+Beige includes the service pair. Clear adds top, underside and slider views.
 """
 
 import math
@@ -24,12 +24,15 @@ def render(scene, name):
 def product(s, name):
     """Photograph the beige assembly and the two alternate finishes."""
     size = (1500, 930) if name == "beige" else (850, 580)
+    if name == "clear":
+        size = (1275, 870)
+        s.view_settings.exposure = -0.16
     s.render.resolution_x, s.render.resolution_y = size
     s.render.image_settings.compression = 95
     s.render.dither_intensity = 0.15
     s.render.use_stamp = False
     s.render.use_stamp_filename = False
-    s.cycles.samples = 32 if name != "clear" else 48
+    s.cycles.samples = 32 if name != "clear" else 80
     s.cycles.use_adaptive_sampling = True
     s.cycles.adaptive_threshold = 0.028
     s.cycles.use_denoising = True
@@ -44,6 +47,14 @@ def product(s, name):
     ].default_value = (0.205, 0.277, 0.309, 1)
     s.objects["Rim"].data.energy = 77000
     base = "cassie-slim" if name == "beige" else name
+    if name == "clear":
+        # Put a wide fill near the horizon to illuminate the PCB edges.
+        s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.64
+        fill = s.objects["Card"]
+        fill.location = (-34, 50, 9)
+        fill.rotation_euler = (-fill.location).to_track_quat("-Z", "Y").to_euler()
+        fill.data.energy = 39500
+        bpy.context.view_layer.update()
     for suffix in ("", "-rear"):
         if suffix:
             # Cross to the opposite long edge at the same height and distance.
@@ -52,9 +63,71 @@ def product(s, name):
             for obj in s.objects:
                 if obj.type == "LIGHT":
                     obj.matrix_world = turn @ obj.matrix_world
+            if name == "clear":
+                # Move the softbox reflection off both switch stems.
+                silk = s.objects["Silk"]
+                silk.location = (30, -7, 71)
+                silk.rotation_euler = (-silk.location).to_track_quat("-Z", "Y").to_euler()
         s.camera.location = origin + v * distance
         s.camera.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
         render(s, base + suffix)
+
+
+def clear_plan_views(s):
+    """Look through each face with the same scale, USB-C at the top."""
+    s.render.resolution_x, s.render.resolution_y = 1024, 864
+    s.render.use_stamp = False
+    s.render.use_stamp_filename = False
+    s.render.image_settings.compression = 95
+    s.render.dither_intensity = 0.15
+    s.cycles.samples = 80
+    s.cycles.adaptive_threshold = 0.025
+    s.camera.data.type = "ORTHO"
+    s.camera.data.ortho_scale = 54
+    s.view_settings.exposure = -0.18
+    s.objects["Backdrop"].hide_render = True
+    bg = s.world.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (0.31, 0.40, 0.46, 1)
+    bg.inputs[1].default_value = 0.85
+    s.camera.location = (0, 0.825, 144)
+    s.camera.rotation_euler = (0, 0, 0)
+    render(s, "clear-top")
+    # Keep the softbox reflection off the coin cell and pressure pad.
+    edge = s.objects["Low edge"]
+    edge.hide_render = False
+    edge.location = (-43, 26, -48)
+    edge.rotation_euler = (-edge.location).to_track_quat("-Z", "Y").to_euler()
+    edge.data.size = 34
+    edge.data.energy = 52000
+    s.camera.location.z = -144
+    s.camera.rotation_euler = (math.pi, 0, math.pi)
+    render(s, "clear-underside")
+
+
+def controls(s):
+    """Show the frosted pad at the two nominal stops in the same lighting."""
+    s.render.resolution_x, s.render.resolution_y = 820, 380
+    s.render.use_stamp = False
+    s.render.use_stamp_filename = False
+    s.render.image_settings.compression = 95
+    s.render.dither_intensity = 0.15
+    s.cycles.samples = 56
+    s.view_settings.exposure = -0.10
+    s.camera.data.type = "ORTHO"
+    s.camera.data.ortho_scale = 26
+    v = Vector((0, 1, 0.095)).normalized()
+    s.camera.location = Vector((6, 18, -5.4)) + v * 120
+    s.camera.rotation_euler = (-v).to_track_quat("-Z", "Y").to_euler()
+    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.58
+    render(s, "clear-off")
+    s.objects["Slider 0"].location.x += 1.50
+    # Translate the same movable portion of Slide.glb as the original ON view.
+    mesh = s.objects["Power"].data
+    for vertex in mesh.vertices:
+        if vertex.co.y > 14.62 and abs(vertex.co.x - 11.65) < 2.25:
+            vertex.co.x += 1.50
+    mesh.update()
+    render(s, "clear-on")
 
 
 def service(s):
@@ -226,14 +299,23 @@ def main():
         if name == "exploded":
             exploded(scene)
         else:
-            if name == "beige":
-                service(scene)
+            if name in ("beige", "clear"):
+                if name == "beige":
+                    service(scene)
+                else:
+                    clear_plan_views(scene)
                 # Reload the unmodified assembly and studio for the cover image.
                 bpy.ops.wm.open_mainfile(
-                    filepath=str(ROOT / "CassieSlim-beige.blend"), load_ui=False
+                    filepath=str(ROOT / f"CassieSlim-{name}.blend"), load_ui=False
                 )
                 scene = bpy.context.scene
             product(scene, name)
+            if name == "clear":
+                # The rear shot turned the studio lights. Reset before close-ups.
+                bpy.ops.wm.open_mainfile(
+                    filepath=str(ROOT / "CassieSlim-clear.blend"), load_ui=False
+                )
+                controls(bpy.context.scene)
 
 
 if __name__ == "__main__":

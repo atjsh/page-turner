@@ -14,6 +14,11 @@ def sector(r1,r2,a,b,z,h,x=0,y=0):
     p=np.array([[x+r*math.cos(t),y+r*math.sin(t)] for r,ar in [(r2,A),(r1,A[::-1])] for t in ar])
     return shift(C([p]).extrude(h),z=z)
 def ring(d,bore,a,b,x=0,y=0):return cyl(d,a,b,x,y)-cyl(bore,a-.1,b+.1,x,y)
+# Keep generated model numbers stable across the single-piece slider
+# revision. Slot 32 used to be a separate thumb pad next to its backing.
+def model_number(i):
+    return i if i < 32 else i+1
+
 data={};objs={}
 def add(n,model,material,group,bevel=.0):
     if model.is_empty() or model.status()!=md.Error.NoError:raise ValueError(n)
@@ -107,10 +112,14 @@ outer=grip_levels([(-9.70,2.85),(-9.64,2.14),(-9.41,1.39),(-9.05,.81),(-8.48,.35
 door=outer ^ box(55,45,-11,-8.50)
 shell=(outer ^ box(55,45,-8.50,1))-box(41.16,32.8,-10,3,r=6.08)
 # Raised internal shelf makes room for the carrier without lifting the outside grip.
-inner=box(36.4,25.40,-6,6,r=4.02)
-# One continuous sleeve. The internal relief keeps the solder space under
-# a full-width wall. Ease the shoulder into the moving skirt's clearance.
-shell+=((outer ^ box(55,45,-4.46,-3.60))-box(40.3,31.90,-5,-3,r=5.52))
+# Preserve plate clearance as the two thin end webs grow by 0.30 mm.
+inner=box(36.4,25.40,-6,6,r=4.02)+box(37,25.40,-.7,6,r=4.02)
+# Continue the rear ledge down to the base. A single inner plane along
+# the two parts removes the refracting step in front of the board edge.
+ledge_cut=box(40.3,31.90,-9,-3,r=5.52)
+shell+=(outer ^ box(55,45,-4.46,-3.60))-ledge_cut
+rear=box(41.16,32.8,-8.50,-4.46,r=6.08) ^ box(48,9,-9,-4,0,-18)
+shell+=(rear ^ outer)-ledge_cut
 ledge=(outer ^ box(55,45,-3.645,0))-inner
 # One inset with the same cross section on every side. A small inside radius
 # at the shelf root protects the solder relief. No raised pad above the socket.
@@ -134,7 +143,9 @@ lowerPCB+=box(10.05,2.36,-4.445,-3.645,0,15.14,r=.25)
 for dx in [-4.32,4.32]:
  for setback,ln in [(6.10,1.4),(2.10,1.8)]:
     lowerPCB-=box(.60,ln,-5,-3,dx,mouth-setback,r=.299)
-shell-=box(11.05,4.0,-8.19,-3.645,0,15.45,r=.14)
+# Carry both control reliefs through to the removable plate. Stopping
+# them short left unsupported 0.26 and 0.31 mm ledges.
+shell-=box(11.05,4.0,-9,-3.645,0,15.45,r=.14)
 # True tangent semicircles. The section is the convex hull of two equal disks.
 def capsule(w,h,depth,x,y,z):
     assert w>=h>0
@@ -150,20 +161,32 @@ for side in [-1,1]:
 
 # Local rails inside the control edge keep the back of the moving pad close to the throat.
 shell+=box(11.68,.43,-8.19,-3.58,11.65,16.84,r=.14)
-shell-=box(14.40,1.94,-8.24,-3.65,11.65,15.65,r=.38)
+shell-=box(14.40,1.94,-9,-3.65,11.65,15.65,r=.38)
 # The visible track is wider than the concealed guide. A land supports its floor.
 offset=.35
 axis=sx0+offset
 trackW,trackH=8.71,2.94
 rim=.26
 padW,padH=trackW-1.50-2*rim,trackH-2*rim
-def throat():return capsule(4.50,1.90,4,axis,17.25,ZC)
+# Drop the concealed guide only. Its split follows the neck so the fork
+# can still be placed vertically before the upper bridge closes.
+neckH, neckW = 1.02, 1.50
+guideH, guideW = 1.73, 4.44
+fork_floor, fork_width = -5.95, 1.76
+guideZ = fork_floor - neckH/2
+def throat():return capsule(guideW,guideH,4,axis,17.25,guideZ)
 shell-=throat()
 # The track floor is 0.62 below the straight wall. The running slot opens in the floor.
 def track():return capsule(trackW,trackH,2,axis,18.63,ZC)
 shell-=track()
+# Through slot. The neck meets the full crossbar below the lever,
+# leaving no thin membrane between the lever and the guide.
+fork_front, fork_depth = 16.29, 1.04
 def backing(x):
-    return box(11.62,1.02,-7.95,-4.03,x,15.85,r=.07)-box(2.2,2,-4.78,-3.5,x-6.22,15.92)-box(1.82,1.34,-6.24,-3.74,x,15.64,r=.09)
+    bar=box(9.90,fork_depth,-7.87,-4.16,x,fork_front-fork_depth/2,r=.12)
+    # Radius the two loaded inside corners. Cut through both faces.
+    slot=box(fork_width,2.7,14.8,16.9,x,-fork_floor-1.35,r=.12)
+    return bar-slot.rotate([-90,0,0])
 def face(x):
     # Concentric ends at the nominal detents, with a soft front rim and a lighter break at the rear.
     levels=[]
@@ -171,19 +194,19 @@ def face(x):
         levels.extend([(19.58+.30*math.sin(t),.30*(1-math.cos(t))),
                        (18.74-.17*math.sin(t),.17*(1-math.cos(t)))])
     return M.batch_hull([capsule(padW-2*d,padH-2*d,.04,x+offset,y,ZC) for y,d in levels])
-def neck(x):return capsule(1.60,1.20,2.47,x+offset,17.595,ZC)
+def neck(x):return capsule(neckW,neckH,18.83-fork_front,x+offset,(18.83+fork_front)/2,guideZ)
 # Inset shoe runs inside the shallow rounded track. Its broader lip sits above the wall.
-def shoe(x):return capsule(5.70,2.12,.8,x+offset,18.39,ZC)
+def shoe(x):return capsule(5.70,2.12,1.04,x+offset,18.51,ZC)
 def button(x):return neck(x)+shoe(x)+face(x)
 def paddle(x):return backing(x)+button(x)
 home=sx0-.75
-add('Slider backing',backing(home),'rubber','base',.065)
-add('Slider 0',button(home),'satin','base')
+add('Slider 0',paddle(home),'satin','base')
 
-# Upper bridge captures the power shuttle. The control collar stays on during service.
+# Run the split through both openings. This removes the fragile strip
+# above USB-C and captures the neck when the collar is clamped.
 upper=shell ^ box(55,46,-4.51,5)
 tray=shell ^ box(55,46,-11,-4.51)
-bridge=tray ^ box(9.70,3.20,ZC,-4.45,axis,18.15)
+bridge=tray ^ box(24.3,5,guideZ,-4.45,5.5,17.5)
 upper+=bridge
 tray-=bridge
 
@@ -214,8 +237,8 @@ for x,y,w,h in [(-19.86,2.25,2.18,3.2),(19.86,2.25,2.18,3.2),(-6,-15.25,3,3.0),(
     tray+=(box(w,h,-8.5,-4.445,x,y,r=.30)-upper)
 # Seat the collar on the sleeve with a pair of short registration tongues.
 for x in [-10.0,10.0]:
-    upper+=box(5.2,1.38,-5.71,-4.30,x,-16.27,r=.32)
-    tray-=box(5.96,2.14,-6.08,-4.3,x,-16.27,r=.44)
+    upper+=box(5.2,1.38,-5.71,-4.30,x,-16.02,r=.32)
+    tray-=box(5.96,2.14,-6.08,-4.3,x,-16.02,r=.44)
 # Keep feet clear of the screw heads.
 for i,x in enumerate([-18.17,18.17]):
     add('Foot '+str(i),box(1.78,12,-10.05,-9.70,x,0,r=.84),'rubber','door',.08)
@@ -261,10 +284,15 @@ for sign in [-1,1]:
 add('USB contacts',lands,'gold','carrier',.008)
 radio=box(8,8,-5.445,-4.445,radioX,radioY)
 add('Radio',radio,'ic','carrier',.06)
+# Width and vertical envelope are conservative. The KiCad part has
+# a 1.30 mm lever. Do not translate the switch body with its actuator.
+def lever_at(x,width=1.32):
+    return box(width,1.56,-5.805,-4.765,x,origin+2.36)
+
 switches=M()
 for x in portsX:
     switches+=box(7.7,3.47,-5.945,-4.445,x,origin-.135,r=.10)
-    switches+=box(1.32,1.56,-5.805,-4.765,x-.75,origin+2.36)
+    switches+=lever_at(x-.75)
 
 for i,(x,y,w,l,h) in enumerate([(-6.8,12.3,2.3,2.2,.68),(-17.7,4,2.1,2.1,.72),(-15.5,3,1,1,.5),(-8.5,10.55,1.1,1,.5),(-13.8,4,1,1,.5),(-14.5,5.5,1.3,1,.48)]):
     at('SMT '+str(i),box(w,l,-4.445-h,-4.445,x,y,r=.10),'ic','carrier',.06)

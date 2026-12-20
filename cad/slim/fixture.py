@@ -13,7 +13,7 @@ def clean(pts):
 links=[]
 for i,(name,o) in enumerate(objs.items()):
     if name=='Electronics carrier':continue
-    nm='part'+str(i)
+    nm='part'+str(model_number(i))
     wrl(nm,o,palette[data[name]['material']])
     links.append((nm,3.645,data[name]['group']))
 step={'Power':'Button_Switch_SMD.3dshapes/SW_SPDT_PCM12.step'}
@@ -39,7 +39,7 @@ def inspection(key,pcb,plane,models,cut=False):
  for i,(name,o) in enumerate(models):
     obj=o if not cut else o^clip
     if obj.is_empty() or obj.volume()<.00001:continue
-    model=key+str(i)
+    model=key+str(model_number(i) if cut else i)
     wrl(model,obj,palette[data[name]['material']])
     links.append((model,-plane))
  board(str(path),links)

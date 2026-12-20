@@ -28,7 +28,7 @@ sleeve=box(39,31.6,-.15-LEDGE_DROP,4.88-DZ-SKIRT_DROP,r=5.3)-box(36.4,25.4,-4,7,
 case=grip+shelf+sleeve
 def repeat(o):return shift(o,-P)+shift(o,P)
 pcb=box(35.2,23.6,-1.6,0,r=4)-repeat(cyl(5,-2,.1)+cyl(1.2,-2,.1,3.8,5)+cyl(1.2,-2,.1,5.9,0))
-frame=box(35.5,23.6,1,2.2,r=4)-repeat(box(14.1,14.1,.5,2.8))
+frame=box(36.10,23.6,1,2.2,r=4)-repeat(box(14.1,14.1,.5,2.8))
 def prof(z,d,r):
     rr=7.8-d
     pts=[]
@@ -69,7 +69,26 @@ def raised(z):
     return M(md.Mesh64(np.array(pts,dtype=float),np.array(faces,dtype=np.uint64)))
 padtop=raised(Z)
 # Higher, local ceiling in the plateau for the switch top. Lower clearance around the outside.
-pocket=box(15.66,21.0,6.8,10.30,-10.33,r=3.15)
+# Round the inside roof transition without thinning the roof or
+# widening the switch opening. Keep the flat ceiling over the switch.
+def cap_pocket(radius=.20):
+    w,h,z=15.66,21.0,9.60
+    def layer(d,a,b):
+        return box(w-2*d,h-2*d,a,b,-10.33,r=3.15-d)
+    cut=layer(0,6.8,z-radius)
+    prev=layer(0,z-radius-.01,z-radius)
+    for angle in np.linspace(0,math.pi/2,11)[1:]:
+        d=radius*(1-math.cos(angle))
+        top=z-radius+radius*math.sin(angle)
+        level=layer(d,top-.005,top)
+        cut+=M.batch_hull([prev,level])
+        prev=level
+    # Leave a thicker lip at the inner edge of the plateau. Below the
+    # transition, clear the switch housing even with a tilted key.
+    lip=C([np.array([[-2.80,6.4],[-2.80,9.08],[-3.48,9.32],
+                     [-3.48,10.5],[0,10.5],[0,6.4]][::-1])])
+    return cut-lip.extrude(30).rotate([90,0,0]).translate([0,15,0])
+pocket=cap_pocket()
 void=box(41.84,34.34,1,Z+lift-1.04,r=6.72)+pocket
 padC=(shoulder+padtop)-void
 padC+=shift(socket+cyl(6.8,9.6,10.4),-P)

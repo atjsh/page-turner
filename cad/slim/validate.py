@@ -1,6 +1,13 @@
 import bpy, json
 from pathlib import Path
 results={}
+reference={}
+printed={'Left plateau','Right plateau','Switch plate','Stationary sleeve',
+         'Control collar','Bottom plate','Slider 0'}
+def signature(obj):
+    mesh=obj.data
+    return ([tuple(v.co) for v in mesh.vertices], [tuple(f.vertices) for f in mesh.polygons])
+
 for variant in ['beige','white','clear','exploded']:
  f=Path('CassieSlim-'+variant+'.blend').resolve()
  bpy.ops.wm.open_mainfile(filepath=str(f))
@@ -8,6 +15,24 @@ for variant in ['beige','white','clear','exploded']:
  items={o.name:o for o in sc.objects if o.type=='MESH' and o.name!='Backdrop'}
  assert len(items)>=41 and all(n in items for n in ('Power','USB','Radio','M2 screw 0','M2 screw 1','Bottom plate'))
  assert 'Slider reveal' not in items and 'Flip' not in items and 'Slider 1' not in items and len([n for n in items if n.startswith('Slider ') and n[-1].isdigit()])==1
+ assert printed <= items.keys() and 'Slider backing' not in items
+ if variant=='beige':
+    reference={name: signature(obj) for name,obj in items.items()}
+    transforms={name: obj.matrix_world.copy() for name,obj in items.items()}
+ assert items.keys()==reference.keys()
+ for name,obj in items.items():
+    assert signature(obj)==reference[name],(variant,name,'different mesh')
+    if variant!='exploded':
+        assert obj.matrix_world==transforms[name],(variant,name,'different placement')
+    if variant=='clear':
+        material=obj.active_material
+        is_print_finish=material.name.startswith(('03   UTR-8100','04   UTR-8100'))
+        assert is_print_finish==(name in printed),(variant,name,material.name)
+        if is_print_finish:
+            shader=material.node_tree.nodes['Principled BSDF']
+            assert shader.inputs['Transmission Weight'].default_value==1
+            assert (shader.inputs['Roughness'].default_value>.25)==(name=='Slider 0')
+            assert not any(node.type=='LIGHT_PATH' for node in material.node_tree.nodes)
  assert not any(o.type=='FONT' for o in sc.objects)
  def bound(objs):
     V=[(o.matrix_world@v.co) for o in objs for v in o.data.vertices]

@@ -50,8 +50,9 @@ def material(n,color,r=.4,metal=0,trans=0,grain=0):
  v['Base Color'].default_value=(*color,1);v['Metallic'].default_value=metal;v['Roughness'].default_value=r;v['Transmission Weight'].default_value=trans;v['IOR'].default_value=1.49
  if trans:
     v['Coat Weight'].default_value=.16;v['Coat Roughness'].default_value=.12
-    ray=t.nodes.new('ShaderNodeLightPath');mix=t.nodes.new('ShaderNodeMixShader');tr=t.nodes.new('ShaderNodeBsdfTransparent')
-    tr.inputs[0].default_value=(.66,.72,.76,1);t.links.new(ray.outputs['Is Shadow Ray'],mix.inputs[0]);t.links.new(b.outputs[0],mix.inputs[1]);t.links.new(tr.outputs[0],mix.inputs[2]);t.links.new(mix.outputs[0],t.nodes.get('Material Output').inputs['Surface'])
+    if mode!='clear':
+     ray=t.nodes.new('ShaderNodeLightPath');mix=t.nodes.new('ShaderNodeMixShader');tr=t.nodes.new('ShaderNodeBsdfTransparent')
+     tr.inputs[0].default_value=(.66,.72,.76,1);t.links.new(ray.outputs['Is Shadow Ray'],mix.inputs[0]);t.links.new(b.outputs[0],mix.inputs[1]);t.links.new(tr.outputs[0],mix.inputs[2]);t.links.new(mix.outputs[0],t.nodes.get('Material Output').inputs['Surface'])
  if grain:
     coord=t.nodes.new('ShaderNodeTexCoord');noise=t.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=15;noise.inputs['Detail'].default_value=3
     bump=t.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=grain;bump.inputs['Distance'].default_value=.021
@@ -60,7 +61,15 @@ def material(n,color,r=.4,metal=0,trans=0,grain=0):
 M={}
 M['beige']=material('02   Warm beige | custom matte',(.56,.478,.35),.45,grain=.15)
 M['white']=material('01   White PA12 | SLS',(.84,.825,.79),.56,grain=.37)
-M['clear']=material('03   UTR-8100 | clear varnish',(.934,.969,.986),.124,trans=1,grain=.035)
+# Illustrative polished and frosted resin. The IOR and roughness are
+# appearance assumptions until the finish samples have been measured.
+M['clear']=material('03   UTR-8100 | clear varnish',(.978,.990,.996),.055,trans=1,grain=.008)
+M['frost']=material('04   UTR-8100 | frosted slider',(.92,.96,.98),.39,trans=1,grain=.17)
+M['film']=material('Insulating film',(.934,.969,.986),.124,trans=1,grain=.035)
+if mode=='clear':
+    sc.cycles.max_bounces=28
+    sc.cycles.transmission_bounces=24
+    sc.cycles.glossy_bounces=8
 for m in M.values():m.use_fake_user=True
 M['ivory']=M[mode]
 M.update(pcb=material('Green solder mask',(.018,.026,.027),.3),gold=material('Contacts',(.8,.49,.136),.23,.85),metal=material('Satin steel',(.51,.54,.56),.31,.88),ic=material('LCP',(.023,.029,.034),.45),radio=material('RF shield',(.43,.46,.46),.42,.81),blue=material('Radio PCB',(.014,.079,.16),.33),nickel=material('Cell can',(.60,.62,.64),.30,.93),deepblue=material('Switch lower',(.021,.179,.297),.36),amber=material('Damped stem',(.35,.125,.053),.36),cover=material('Whale upper',(.71,.85,.91),.24,trans=.81),rubber=material('Grip',(.078,.081,.076),.62),ink=material('Gray markings',(.092,.093,.083),.56),bright=material('Bright print',(.73,.78,.74),.49),floor=material('Studio paper',(.255,.298,.326),.81))
@@ -80,10 +89,19 @@ def smooth(obj,bev=0):
  if bev:
     mod=obj.modifiers.new('Light catching edge','BEVEL');mod.width=bev;mod.segments=3;mod.limit_method='ANGLE';mod.angle_limit=.62;mod.harden_normals=True
  mod=obj.modifiers.new('Surface normals','WEIGHTED_NORMAL');mod.keep_sharp=True;mod.weight=20
+printed={'Left plateau','Right plateau','Switch plate','Stationary sleeve','Control collar','Bottom plate'}
+def finish(name,part):
+    key=part['material']
+    if mode=='clear':
+        if name in printed:return M['clear']
+        if name.startswith('Slider '):return M['frost']
+        if name=='Cell insulation':return M['film']
+        if key=='ivory':return M['white']
+    return M['cover' if key=='clear' else key]
 for n,a in data['parts'].items():
  me=bpy.data.meshes.new(n);me.from_pydata(a['vertices'],[],a['faces']);me.update()
  o=bpy.data.objects.new(n,me);groups[a['group']].objects.link(o)
- me.materials.append(M['white'] if mode=='clear' and a['group'] in ('base','upper','door','keys') and a['material']=='ivory' else M[a['material'] if a['material']!='clear' else 'cover'])
+ me.materials.append(finish(n,a))
  if n.startswith('M2 screw'):
     for p in me.polygons:p.use_smooth=False
  else:smooth(o,a['bevel'])

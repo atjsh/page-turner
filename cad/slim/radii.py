@@ -5,18 +5,18 @@ dxf=[]
 def codes(*pairs):
  for i,v in pairs:dxf.extend([str(i),str(v)])
 codes((0,'SECTION'),(2,'HEADER'),(9,'$ACADVER'),(1,'AC1015'),(9,'$INSUNITS'),(70,4),(0,'ENDSEC'),(0,'SECTION'),(2,'ENTITIES'))
-def outline(layer,x,w,h):
+def outline(layer,x,w,h,z=0):
  r=h/2
  l=x-(w-h)/2
  u=x+(w-h)/2
  for sign in [1,-1]:
-    codes((0,'LINE'),(8,layer),(10,l),(20,r*sign),(11,u),(21,r*sign))
+    codes((0,'LINE'),(8,layer),(10,l),(20,z+r*sign),(11,u),(21,z+r*sign))
  for cx,start,end in [(u,270,90),(l,90,270)]:
-    codes((0,'ARC'),(8,layer),(10,cx),(20,0),(40,r),(50,start),(51,end))
+    codes((0,'ARC'),(8,layer),(10,cx),(20,z),(40,r),(50,start),(51,end))
 # Face view, port center at the origin, +z is up. Toggle the pad layers to compare.
 outline('USB',0,W,H)
 outline('TRACK',-axis,trackW,trackH)
-outline('INNER_GUIDE',-axis,4.50,1.90)
+outline('INNER_GUIDE',-axis,guideW,guideH,guideZ-ZC)
 outline('OFF',-(home+offset),padW,padH)
 outline('ON',-(home+offset+1.5),padW,padH)
 codes((0,'ENDSEC'),(0,'EOF'))
@@ -25,13 +25,13 @@ def section(o,y):
  a=o.rotate([90,0,0]).slice(y)
  l,b,r,t=a.bounds()
  return np.array([(l+r)/2,-(t+b)/2,r-l,t-b,a.area()])
-def ideal(x,w,h):
- return [x,ZC,w,h,(w-h)*h+math.pi*(h/2)**2]
-for x,width,height,y in [(0,W,H,17.62),(axis,4.50,1.90,17.26),(axis,trackW,trackH,17.89)]:
- wall=capsule(width+.5,height+.5,.06,x,y,ZC)-(upper+tray)
+def ideal(x,w,h,z=ZC):
+ return [x,z,w,h,(w-h)*h+math.pi*(h/2)**2]
+for x,width,height,y,z in [(0,W,H,17.62,ZC),(axis,guideW,guideH,17.26,guideZ),(axis,trackW,trackH,17.89,ZC)]:
+ wall=capsule(width+.5,height+.5,.06,x,y,z)-(upper+tray)
  a=section(wall,y)
  print('aperture',a)
- assert np.allclose(a,ideal(x,width,height),atol=.006)
+ assert np.allclose(a,ideal(x,width,height,z),atol=.006)
 rows=[]
 sh=upper+tray
 guide=throat().rotate([90,0,0]).slice(17.26)

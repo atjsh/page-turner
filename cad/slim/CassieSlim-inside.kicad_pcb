@@ -32,7 +32,6 @@
 (model "${KIPRJMOD}/models/part29.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 (model "${KIPRJMOD}/models/part30.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 (model "${KIPRJMOD}/models/part31.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
-(model "${KIPRJMOD}/models/part32.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 (model "${KIPRJMOD}/models/part34.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 (model "${KIPRJMOD}/models/part36.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 (model "${KIPRJMOD}/models/part39.wrl" (offset (xyz 0 0 3.645)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))

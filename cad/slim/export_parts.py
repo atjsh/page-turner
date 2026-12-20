@@ -36,6 +36,8 @@ items['track-lower']=tray^track_sample
 sample=box(13.0,8.75,-8.5,2.2,0,14.375)
 items['usb-upper']=upper^sample
 items['usb-lower']=tray^sample
+# Test the cross socket on a real switch before printing whole caps.
+items['socket-sample']=padC ^ box(9,9,4.4,8.95,-P)
 with (out/'index.csv').open('w') as f:
  w=csv.writer(f);w.writerow(['part','triangles','volume mm3','width','depth','height','topology'])
  for name,o in items.items():print(name,flush=True);w.writerow(save(name,o))

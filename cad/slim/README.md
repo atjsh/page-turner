@@ -6,7 +6,7 @@ A palm-sized, two-key keyboard for turning pages. The design pairs quiet Kailh W
 | :---: | :---: |
 | [![Warm beige Cassie Slim with two dished keycaps, a silver power slider and a centered USB-C port](media/cassie-slim.png)](media/cassie-slim.png) | [![Warm beige Cassie Slim viewed from the opposite corner, showing the smooth base and wraparound keycap skirts](media/cassie-slim-rear.png)](media/cassie-slim-rear.png) |
 
-[Blender assembly](CassieSlim-beige.blend) · [Exploded model](CassieSlim-exploded.blend) · [KiCad assembly](CassieSlim.kicad_pcb) · [Motion video](media/motion.mp4)
+[Beige assembly](CassieSlim-beige.blend) · [Clear assembly](CassieSlim-clear.blend) · [Exploded model](CassieSlim-exploded.blend) · [KiCad assembly](CassieSlim.kicad_pcb) · [Motion video](media/motion.mp4)
 
 > **Mechanical prototype.** The KiCad files model fit and motion. The boards are unrouted, and the assembly still needs physical fit tests. All images are CAD renders.
 
@@ -23,7 +23,7 @@ The [Cassie prototype keyboard](https://www.applefritter.com/node/312) inspired 
 
 ![KiCad motion study showing each key moving independently, followed by the power slider traveling between its stops](media/motion.gif)
 
-Each key travels **3.05 mm** in the simulation. The slider moves **1.50 mm** toward the corner for power on and toward USB-C for off. [Watch the full-resolution MP4](media/motion.mp4) to pause or step through the movement.
+Each key travels **3.05 mm** in the simulation. The switch lever moves **1.50 mm** toward the corner for power on and toward USB-C for off. The animation includes the extra movement of the thumb pad as the fork takes up slack. It shows an assumed centered rest position after each release. [Watch the full-resolution MP4](media/motion.mp4) to pause or step through the movement.
 
 ## Inside the enclosure
 
@@ -37,14 +37,26 @@ Two recessed M2 × 6 mm Phillips screws hold the bottom plate. Removing the plat
 | :---: | :---: |
 | ![Bottom plate with two diagonal screw seats and two feet](media/underside.png) | ![Centered coin cell between the two screw towers](media/battery.png) |
 
-## Finish studies
+## Three finishes, one assembly
 
-The [warm beige assembly](CassieSlim-beige.blend) shows the intended paint color. The other scenes use the same geometry. Print samples will determine the surface texture and how clearly the switches show through the caps.
+The [beige](CassieSlim-beige.blend), [white](CassieSlim-white.blend) and [clear](CassieSlim-clear.blend) models use the same seven printed shapes. The clear edition uses polished resin for both caps, the switch plate, inner sleeve, control collar and bottom plate. The entire power slider is frosted. The boards, switches, feet, seals, insulation, pressure pad and hardware keep their original construction.
 
-| [White nylon](CassieSlim-white.blend) | [Clear caps on white](CassieSlim-clear.blend) |
+| White nylon | Clear resin |
 | :---: | :---: |
-| ![White enclosure with matching opaque keycaps](media/white.png) | ![Transparent keycaps revealing the two switch stems](media/clear.png) |
-| ![Opposite side of the white enclosure, showing the gap beneath the keycaps](media/white-rear.png) | ![Opposite side with clear keycaps above the white base](media/clear-rear.png) |
+| ![White housing and keycaps from the USB-C side](media/white.png) | [![Clear housing, switch stems and frosted slider](media/clear.png)](media/clear.png) |
+| ![White housing from the opposite side](media/white-rear.png) | [![Board edges visible through the opposite wall](media/clear-rear.png)](media/clear-rear.png) |
+
+| Through the keycaps | Through the bottom plate |
+| :---: | :---: |
+| ![Overhead view of both amber switch stems through the clear caps](media/clear-top.png) | ![Underside showing the rim of the CR2032 around its dark pressure pad](media/clear-underside.png) |
+
+The dark circle is the 15 mm pressure pad. It covers about 56% of the 20 mm cell face when viewed straight through the bottom plate.
+
+| Off · toward USB-C | On · toward the corner |
+| :---: | :---: |
+| ![Frosted thumb pad at the stop nearest USB-C](media/clear-off.png) | ![Frosted thumb pad at the outer stop](media/clear-on.png) |
+
+Blender traces refraction through the modeled walls. The surface roughness and degree of frost are estimates. See the [matched views and print checks](verification.md) for what still needs a sample.
 
 ## Inspect the CAD
 
@@ -61,9 +73,9 @@ For KiCad 10, keep the [local models](models/) beside the board files and instal
 
 ### Fit checks
 
-The [interference checks](verify.py) found no unexpected overlap in 5,220 nominal comparisons. At full travel with 3° of tilt, the smallest modeled skirt clearance was 0.535 mm. The switch posts cleared the insulating film by 0.425 mm.
+The [interference tests](verify.py) found no unexpected overlap in 5,155 nominal checks. At 3.05 mm travel and 3° tilt, the smallest modeled skirt clearance was 0.535 mm. The switch posts cleared the insulating film by 0.425 mm.
 
-The [tolerance checks](tolerance.py) flagged 12 of 20 margins. Confirm the actual Whale Mini underside dimensions and test the USB-C solder relief, slider and countersinks before ordering full enclosures. The [mesh exporter](export_parts.py) produces small test sections for these fits.
+**Hold the full print order.** The new fork clears the modeled lever, but finished fit remains uncertain. The keycap sockets and USB-C surround have thin sections. Review the [measurements and sample sequence](verification.md) before ordering.
 
 ### Regenerate the images
 
@@ -73,7 +85,7 @@ Run the renderer from `cad/slim/` with Blender 5.3.1. On macOS, use `/Applicatio
 blender --background --factory-startup --python-exit-code 1 --python render_docs.py
 ```
 
-The [renderer](render_docs.py) writes nine PNGs to `media/` and leaves the saved scenes unchanged. Append `-- white clear` to render both sides of the two alternate finishes or `-- exploded` to rebuild only the labeled diagram.
+The [renderer](render_docs.py) writes 13 PNGs to `media/` and leaves the saved scenes unchanged. Append `-- clear` to rebuild the six views of the clear edition or `-- exploded` to rebuild only the labeled diagram. The two [comparison images](verification.md) are separate snapshots of the original and revised geometry.
 
 <details>
 <summary>Rebuild and verify the Blender scenes after a geometry change</summary>
@@ -105,6 +117,10 @@ python drive_check.py
 python sweep.py
 python radii.py
 python tolerance.py
+python fingerprint.py
+python fit_check.py
+python export_parts.py
+python fixture.py
 python motion.py
 cp press.mp4 media/motion.mp4
 ffmpeg -y -i press.mp4 -filter_complex \
@@ -112,6 +128,6 @@ ffmpeg -y -i press.mp4 -filter_complex \
   -loop 0 media/motion.gif
 ```
 
-The clip uses the checked-in KiCad assembly. After a geometry change, run [fixture.py](fixture.py) after [assembly.py](assembly.py) to regenerate the boards and models before rendering the motion.
+The [fixture generator](fixture.py) rebuilds the KiCad boards and models for the clip. Skip it when rendering from the checked-in boards.
 
 </details>

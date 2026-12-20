@@ -63,8 +63,13 @@ for t in np.linspace(-1.10,1.10,45):
  moving=paddle(x)
  for n,obj in [('carrier',lowerPCB),('USB',usb),('fixed',case),('base',door)]:
     test('slider',round(t,3),n,moving,obj)
- lever=box(1.32,1.56,-5.805,-4.765,sx0+min(.85,max(-.85,t)),origin+2.36)
- test('slider',round(t,3),'lever pocket',moving,lever)
+ # Test the housing to ±1.10, and the lever up to actual flank
+ # contact. Past contact the switch stop constrains the pad.
+ stop=.85+(fork_width-1.32)/2
+ endpoint=min(stop,max(-stop,t))
+ drive=paddle(sx0+endpoint) if endpoint!=t else moving
+ lever=lever_at(sx0+min(.85,max(-.85,endpoint)))
+ test('slider',round(endpoint,3),'lever pocket',drive,lever)
  for w in (12,14):
     jacket=sidehole(w,6.5,20,0,mouth+12.05,zc,'Y')
     test('plug/sliding',round(t,3),w,moving,jacket)
