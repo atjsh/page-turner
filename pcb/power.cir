@@ -1,0 +1,45 @@
+Page Turner switched rails
+.param cell_v=3 cell_r=20 bulk=55u pulse=7m
+Vcell cell 0 {cell_v}
+Rcell cell contact {cell_r}
+R3 contact limit 68
+D1 limit src silicon
+.model silicon D(Is=10p N=1.45 Rs=1.5)
+Vusb usb5 0 PWL(0 0 30m 0 31m 4.75 70m 4.75 71m 0 90m 0 91m 5)
+C1 usb5 0 1u
+Breg reg_i 0 V=min(3.3,max(0,v(usb5)-.3))
+Rout reg_i reg 1
+C2 reg 0 1u
+R6 reg soft 30
+D2 soft src schottky
+.model schottky D(Is=100n N=1.1 Rs=.8)
+C3 src 0 {bulk}
+C7 src 0 {bulk}
+C8 src 0 {bulk}
+Vslider on 0 PWL(0 3 45m 3 45.01m 0 59.99m 0 60m 3 100m 3 100.01m 0)
+Srun src vdd on 0 mech
+Soff vdd bleed 0 on offmech
+.model mech SW(Ron=.15 Roff=1e11 Vt=1.6)
+.model offmech SW(Ron=.15 Roff=1e11 Vt=-1.4)
+R4 bleed 0 10k
+C4 vdd 0 100n
+C6 vdd 0 1u
+R5 usb5 gate 100k
+M1 gate vdd 0 0 nmos
+M2 vbus gate usb5 usb5 pmos
+.model nmos NMOS(VTO=1.4 KP=.08)
+.model pmos PMOS(VTO=-1.3 KP=5)
+C5 vbus 0 1u
+Rbus vbus 0 5k
+Rload vdd 0 600k
+Iradio vdd 0 PULSE(0 {pulse} 8m 3u 3u 1.5m 10m 3)
+Iusb vdd 0 PWL(0 0 32m 0 32.1m 12m 44.8m 12m 44.9m 0)
+.tran 5u 200m
+.meas tran battery_min MIN v(vdd) FROM=7m TO=30m
+.meas tran wired_min MIN v(vdd) FROM=33m TO=44m
+.meas tran vbus_min MIN v(vbus) FROM=33m TO=44m
+.meas tran off_vdd FIND v(vdd) AT=199m
+.meas tran off_usb FIND v(vbus) AT=199m
+.meas tran unplug_min MIN v(vdd) FROM=70m TO=90m
+.meas tran reverse_max MAX i(Vcell) FROM=33m TO=44m
+.end

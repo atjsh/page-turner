@@ -1,0 +1,3 @@
+(footprint "D_SOD-123F" (version 20241229)(generator pcbnew)(layer "F.Cu")(property "Reference" "REF**" (at 0 -2 0)(layer "F.Fab")(hide yes)(effects(font(size .7 .7)(thickness .12))))(property "Value" "D_SOD-123F" (at 0 2 0)(layer "F.Fab")(hide yes)(effects(font(size .7 .7)(thickness .12))))(attr smd)(pad "1" smd rect (at -1.25000 0.00000)(size 0.95 1.15)(layers "F.Cu" "F.Paste" "F.Mask") )
+(pad "2" smd rect (at 1.25000 0.00000)(size 0.95 1.15)(layers "F.Cu" "F.Paste" "F.Mask") )
+(model "${KICAD10_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123F.step" (offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0))))

@@ -1,0 +1,2 @@
+(footprint "TestPoint" (version 20241229)(generator pcbnew)(layer "F.Cu")(property "Reference" "REF**" (at 0 -2 0)(layer "F.Fab")(hide yes)(effects(font(size .7 .7)(thickness .12))))(property "Value" "TestPoint" (at 0 2 0)(layer "F.Fab")(hide yes)(effects(font(size .7 .7)(thickness .12))))(attr smd exclude_from_pos_files exclude_from_bom)(pad "1" smd rect (at 0.00000 0.00000)(size 1.15 1.15)(layers "F.Cu" "F.Mask") )
+)
