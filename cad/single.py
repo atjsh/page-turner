@@ -39,7 +39,6 @@ def blank():
     return pcb
 
 def profile(mode):
-    # Vertical section through each edge. The plan corner stays a superellipse.
     levels=[]
     for t in np.linspace(0,1,35):
         if mode=='bevel':
@@ -61,12 +60,14 @@ def placements():
                 yield row['Ref'],float(row['PosX'])-100,-float(row['PosY'])-100
 
 def cap_relief(cap):
-    return cap-box(26.5,1.5,-1,4.8,0,16.65,r=.48)
+    cap-=box(26.5,1.5,-1,4.8,0,16.65,r=.48)
+    for x in (-3.59,3.59):
+        cap-=box(2.06,16.4,5.4,7.15,x,r=.95)
+    return cap
 
 def build(mode):
     outer=profile(mode)
     pcb=blank()
-    # Split the printed rim so the hidden fork is captured during assembly.
     sleeve=box(40.10,rim*2,-3.6,2.245,r=5.85)
     sleeve=M.batch_hull([sleeve,box(13.2,1.35,-3.6,2.245,0,16.33,r=.50)])
     full=outer+sleeve
@@ -74,7 +75,6 @@ def build(mode):
     full-=box(38.2,30.4,-4.10,-1.2,r=3.35)
     full-=box(11.35,4.0,-4.10,-1.2,0,14.17,r=.55)
     full-=box(38.2,30.4,split,-3.6,r=4.4)
-    # USB shell and slide body clearances stop at the opening wall.
     full-=box(9.55,7.5,-7.09,-3.54,0,L.PORT-3.53,r=.15)
     full-=a.capsule(8.71,2.94,4,0,17.65,z)
     full-=box(13.05,3.8,-7.48,-3.00,11.65,14.67,r=.26)
@@ -173,7 +173,6 @@ def collisions(parts):
     return issues
 
 def screenshot(parts,dest,cut=False,inside=False):
-    # Render the study with a submillimeter datum at the assembly origin.
     with TemporaryDirectory() as tmp:
         os.chdir(tmp)
         entries=[]
@@ -193,6 +192,8 @@ def screenshot(parts,dest,cut=False,inside=False):
 
 def check_motion(parts):
     static=parts['Sleeve'][0]+parts['Base'][0]+parts['Collar'][0]+parts['Board'][0]+parts['Switch plate'][0]
+    for i in (0,1):
+        static+=parts[f'Switch cover {i}'][0]
     tests=[]
     for x in np.linspace(-1.1,1.1,45):
         tests.append(('slider',x,shift(a.paddle(shaft+x),z=dz)))

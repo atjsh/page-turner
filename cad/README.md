@@ -1,5 +1,11 @@
 # CAD
 
+[Single-board assembly](page-turner.blend) · [PCB and dimensions](../pcb/)
+
+[![Single-board prototype](../pcb/views/assembled.png)](page-turner.blend)
+
+## Two-board reference
+
 **Mechanical prototype.** Both PCBs are unrouted. [Check the socket, USB-C surround and slider](verification.md) before printing.
 
 | [Beige](beige.blend) | [White](white.blend) | [Clear](clear.blend) |
@@ -17,7 +23,7 @@
 | Feature | Dimensions |
 | --- | --- |
 | Body including feet | 44 × 36.5 × 20.8 mm, 38.15 mm deep with slider |
-| Kailh Whale Mini switches | 19.9 mm pitch, 3.05 mm travel, 1.2 mm keycap seam |
+| Kailh Whale Mini switches | 19.9 mm pitch, 2.8 mm nominal travel, 1.2 mm keycap seam |
 | USB-C and power openings | 8.71 × 2.94 mm, R1.47 mm |
 | Opening centers | 12 mm apart, 3.925 mm above the table |
 
@@ -112,5 +118,3 @@ ffmpeg -y -i press.mp4 -filter_complex \
 ```
 
 </details>
-
-[Single-board development](../pcb/)
