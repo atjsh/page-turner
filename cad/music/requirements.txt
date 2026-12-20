@@ -1,0 +1,7 @@
+numpy==2.3.5
+scipy==1.18.1
+soundfile==0.14.0
+pedalboard==0.9.26
+cffi==2.1.1
+pycparser==3.12
+typing-extensions==4.16.0

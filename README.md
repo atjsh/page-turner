@@ -1,7 +1,5 @@
-# page-turner
+# Page Turner
 
-Page Turner hardware and software
+A two-key page turner for handheld and tabletop use. Planned inputs are ← and → over USB-C or Bluetooth LE.
 
-## CAD
-
-- [Cassie Slim](/cad/slim/README.md)
+[CAD](cad/) · [Film](cad/media/film.mp4) · [Music](cad/music/)
