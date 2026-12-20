@@ -52,7 +52,7 @@ python cad/single.py --render
 python cad/single_motion.py
 ```
 
-The first command currently exits 1 after reporting seven power failures. Omit `--strict` for a diagnostic run. It runs ERC, filled-zone DRC, schematic parity, power simulations and a placement check. It writes review plots, drill files, BOM and positions to `pcb/out/review`. The CAD reads positions from KiCad and checks three shell profiles. The squircle sweep tests 124 straight presses, 144 tilted poses and 45 slider positions.
+The first command currently exits 1 after reporting 11 power failures. Omit `--strict` for a diagnostic run. It runs ERC, filled-zone DRC, schematic parity, power simulations and a placement check. It writes review plots, drill files, BOM and positions to `pcb/out/review`. The CAD reads positions from KiCad and checks three shell profiles. The squircle sweep tests 124 straight presses, 144 tilted poses and 45 slider positions.
 
 The tilt test checks the cap against the case, plate, board and both switch covers. It does not predict stem play, binding or force. Check socket fit on a sample switch.
 
@@ -84,6 +84,16 @@ The test uses approximate diodes, MOSFETs and regulator behaviour. The six nomin
 
 Five of 32 burst cases fell below 1.7 V. See `pcb/out/review/power.csv` and `failures.txt`. Installing the cell with power OFF and waiting for precharge improves the simulated ramp. A slow-start interlock and low-cell behaviour still need resolution.
 
+A separate two-second test applies 7 mA for 1.5 ms at each interval with 100 µF effective per capacitor. The firmware requests 45–60 ms. The host can select different timing. Four of 18 sustained cases cross the 1.7 V floor. See `pcb/out/review/sustained.csv`.
+
+| Cell model | 7.5 ms | 15 ms | 30 ms | 45 ms | 60 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 3.0 V, 20 Ω | 1.710 | 2.023 | 2.193 | 2.256 | 2.290 |
+| 2.7 V, 45 Ω | **1.375** | 1.706 | 1.884 | 1.950 | 1.987 |
+| 2.5 V, 60 Ω | **1.153** | **1.495** | **1.679** | 1.747 | 1.785 |
+
+These minima assume a pulse on every interval. Actual radio activity, controller load and connection negotiation need measurement. Firmware preferences alone cannot enforce this supply margin.
+
 The CR2032 is a primary cell. Never charge it. With D1 shorted, 3.366 V and R3 at 386.1 Ω bound the modelled current at 8.72 mA. Confirm fault conditions against the [cell handbook](https://energy.panasonic.com/dam/master/pdf/eu/material/Panasonic_Lithium_Handbook.pdf#page=16) and the chosen cell. Verify Q1 gate drive at low voltage and R6 pulse handling (modelled 0.208 W peak and 2.46 mJ).
 
 ## Release checks
@@ -92,7 +102,7 @@ The CR2032 is a primary cell. Never charge it. With D1 shorted, 3.366 V and R3 a
 - Verify the ISP1807-LR reduced land pattern and antenna clearance with the installed cell. Check USB routing and return path against the actual stackup. DRC does not establish impedance or RF performance.
 - Verify the Whale MINI -03 underside and stake protrusion with samples before ordering. The [related Kailh drawing](https://www.kailhswitch.com/uploads/15927/files/CPG1353S01D02-01-data-sheet.pdf) and [Whale photographs](https://keeb.io/products/kailh-choc-v2-silent-low-profile-switches-mx-stem) inform the model. Nominal travel is 2.8 mm. The sweep extends to 3.05 mm. Internal spring, leaf, latch and damper shapes are estimates.
 - Check the [Keystone 110TR](https://www.keyelco.com/userAssets/file/K75p12.pdf) and [Harwin S7121-42R](https://www.harwin.com/products/S7121-42R) pair for compression, contact location and insulation. Nominal board-to-cell gap is 1.425 mm. This pairing is custom.
-- Confirm the 0.835 mm front wall, 0.85 mm local skirt, cap socket, fastener seats, slide engagement and cable clearance with PCBWay. Check the print process, tolerances, assembly path and screw retention before a cell is installed. See [reference CAD](../cad/verification.md).
+- Confirm the 0.835 mm front wall, 0.85 mm local skirt, cap socket, fastener seats, slide engagement and cable clearance with PCBWay. Check the print process, tolerances, assembly path and screw retention before a cell is installed. See [assembly sequence](../cad/verification.md).
 - Resolve exact purchasing codes for passives, the switch variant and PCBWay assembly orientation. Validate USB, BLE, Studio and cold-start gestures on a bench unit.
 
-TP1–TP7 expose GND, SWDIO, SWCLK, RESET, VDD, VBUS and CELL respectively after disassembly.
+With USB-C facing you, left is SW1 (P0.26) and right is SW2 (P0.08). TP1–TP7 expose GND, SWDIO, SWCLK, RESET, VDD, VBUS and CELL respectively after disassembly.

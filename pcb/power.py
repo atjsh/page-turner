@@ -212,6 +212,38 @@ def shutdown():
             assert max(m["vdd_off"], m["vbus_off"]) < 0.01
 
 
+def sustained(failures):
+    board = base.parent / "firmware/boards/page_turner/page_turner_defconfig"
+    settings = dict(
+        re.findall(r"^CONFIG_BT_PERIPHERAL_PREF_(\w+)=(\d+)$", board.read_text(), re.M)
+    )
+    request = {1.25 * int(settings[k]) for k in ("MIN_INT", "MAX_INT")}
+    s = template.split("Iradio")[0]
+    s = re.sub("^Vusb .*", "Vusb host 0 0", s, flags=re.M)
+    s = re.sub("^Vslider .*", "Vslider on 0 3", s, flags=re.M)
+    s += """
+Iload vdd 0 PULSE(0 7m 5m 3u 3u 1.5m {interval})
+.tran 100u 2
+.meas tran low MIN v(vdd) FROM=5m TO=2
+.end
+"""
+    with (out / "sustained.csv").open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(
+            ["cell_V", "cell_ohm", "interval_ms", "requested_endpoint", "minimum_V"]
+        )
+        for cell, r in ((3, 20), (2.7, 45), (2.5, 60)):
+            for ms in sorted({7.5, 15, 30, 100}.union(request)):
+                name = f"radio-{cell}V-{r}R-{ms}ms"
+                params = f".param cell_v={cell} cell_r={r} bulk=100u interval={ms}m"
+                low = run(name, re.sub(r"^\.param .*", params, s, flags=re.M))["low"]
+                writer.writerow([cell, r, ms, ms in request, low])
+                if low < 1.7:
+                    failures.append(f"{name} sustained {low:.4f} V < 1.7 V")
+                if ms in request and cell >= 2.7:
+                    assert low >= 1.8, name
+
+
 def simulate():
     failures = []
     topology()
@@ -262,6 +294,7 @@ def simulate():
         w.writeheader()
         w.writerows(rows)
     startup(failures)
+    sustained(failures)
     report = "".join("FAIL " + case + "\n" for case in failures)
     (out / "failures.txt").write_text(report)
     print(report, end="")
