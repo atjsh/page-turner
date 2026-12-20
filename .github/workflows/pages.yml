@@ -7,6 +7,7 @@ on:
       - .github/workflows/pages.yml
       - website/**
       - cad/media/**
+      - pcb/views/**
   workflow_dispatch:
 
 concurrency:
