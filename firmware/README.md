@@ -11,6 +11,8 @@ One BLE profile, USB HID and USB ZMK Studio. Physical left is P0.26 and right is
 
 Release the keys after startup. The gestures require both the custom bootloader and application. Bench USB identifiers only.
 
+The keyboard requests 45–60 ms between BLE events, peripheral latency 9 and a 4 s supervision timeout. The central chooses the actual interval. Check response time and [battery rail margin](../pcb/README.md#electrical-limits) during initial pairing and continuous input. The request follows [Apple’s interval constraints](https://developer.apple.com/library/archive/qa/qa1931/_index.html).
+
 ## Build
 
 Use fresh checkouts. [CI](../.github/workflows/firmware.yml) pins both revisions and shows the exact ZMK preparation, build and tests. Run the commands with the repository root as `GITHUB_WORKSPACE`. The preparation script modifies those two disposable checkouts.
