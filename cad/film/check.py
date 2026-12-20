@@ -8,8 +8,8 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 import soundfile as sf
-from edit import picture
-from timing import END, FPS, HITS, TRAVEL, pose, press_source
+from edit import frames
+from timing import CUTS, END, FPS, HITS, TRAVEL, pose, press_source
 
 
 def streams(movie):
@@ -42,8 +42,6 @@ def check_audio(movie, reference):
 
 
 def check_video(movie, directory):
-    # Decode with the tagged YUV matrix. Compare every hold and moving pose
-    # to the corresponding native frame, independently of the video encoder.
     refs = {}
     worst = 0
     args = [
@@ -60,25 +58,16 @@ def check_video(movie, directory):
         "-",
     ]
     with subprocess.Popen(args, stdout=subprocess.PIPE) as proc:
-        for f in range(END):
+        for f, expected in enumerate(frames(directory, 1280)):
             rgb = np.frombuffer(proc.stdout.read(1280 * 720 * 3), np.uint8).reshape(
                 720, 1280, 3
             )
-            if 216 <= f < 384:
-                source = press_source(f)
-            elif f >= 456:
-                source = 456
-            elif f < 96 or (directory / f"{f:04}.png").exists():
-                source = f
-            else:
-                continue
-            if source not in refs:
-                refs[source] = picture(directory, source, 1280)
-            error = np.mean(cv.absdiff(rgb, refs[source]))
-            if f < 216 or 384 <= f < 456:
-                del refs[source]
+            if CUTS[0] <= f < CUTS[-1]:
+                refs[press_source(f)] = expected
+            error = np.mean(cv.absdiff(rgb, expected))
             worst = max(worst, error)
             assert error < 5, (f, error)
+        assert f + 1 == END
         assert not proc.stdout.read(1)
         assert proc.wait() == 0
     print(

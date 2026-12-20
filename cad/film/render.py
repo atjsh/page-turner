@@ -9,8 +9,8 @@ import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from film.timing import CUTS, END, TRAVEL, pose, selected
-from render_gallery import FINISHES, ROOT, area, camera, light_scene, save, setup
+from film.timing import CUTS, END, TRAVEL, REVEAL, POSTER, pose, selected
+from render_gallery import FINISHES, assembly, area, camera, light_scene, save, setup
 
 
 def ease(t):
@@ -19,13 +19,12 @@ def ease(t):
 
 
 def group(sc):
-    # Use one light rig for three complete product assemblies.
     light_scene(sc, "clear")
     for i, variant in enumerate(("clear", "white", "beige")):
         if i == 0:
             items = [o for o in sc.objects if o.type == "MESH" and o.name != "Backdrop"]
         else:
-            with bpy.data.libraries.load(str(ROOT / f"{variant}.blend")) as (
+            with bpy.data.libraries.load(str(assembly(variant))) as (
                 src,
                 dst,
             ):
@@ -33,13 +32,16 @@ def group(sc):
             items = [ob for ob in dst.objects if ob and ob.type == "MESH"]
             for ob in items:
                 sc.collection.objects.link(ob)
-        assert len(items) == 65
+        if not i:
+            expected = len(items)
+        assert len(items) == expected and any(
+            o.name.startswith("Front mask") for o in items
+        )
         mat = Matrix.Translation(((i - 1) * 62, 0, 0)) @ Matrix.Rotation(
             math.radians(-21), 4, "Z"
         )
         for o in items:
             o.matrix_world = mat @ o.matrix_world
-    # Broader lights keep highlights consistent across the lineup.
     floor = sc.objects["Backdrop"].active_material.node_tree
     factor = next(n for n in floor.nodes if n.type == "MATH")
     factor.inputs[1].default_value = 1.05
@@ -54,11 +56,11 @@ def group(sc):
 
 
 def group_pose(sc, frame):
-    if frame < 216:
-        t = ease((frame - 96) / 119)
+    if frame < CUTS[0]:
+        t = ease((frame - REVEAL) / (CUTS[0] - 1 - REVEAL))
         camera(sc, 0, 51 - 25 * t, 204 + 4 * t, (0, 0, -0.4), 205)
     else:
-        t = ease((frame - 384) / 71)
+        t = ease((frame - CUTS[-1]) / (POSTER - CUTS[-1]))
         camera(sc, 0, 26 + 10 * t, 198 + 20 * t, (0, 0, 0), 205)
 
 
@@ -86,7 +88,6 @@ def dark(sc, f):
 
 
 def closeup(sc, variant):
-    # View from the unbroken rear edge, so -X is screen left.
     light_scene(sc, variant, rear=True)
     wide = variant == "white"
     camera(
@@ -102,6 +103,14 @@ def move_keys(sc, f):
     offsets = pose(f)
     moving = {}
     for i, name in enumerate(("Left plateau", "Right plateau")):
+        spring = sc.objects[f"Return spring {i}"]
+        if not spring.data.shape_keys:
+            spring.shape_key_add(name="Rest")
+            compressed = spring.shape_key_add(name="Pressed")
+            for v in compressed.data:
+                t = min(1.0, max(0.0, (v.co.z + 0.68) / 4.16))
+                v.co.z -= TRAVEL * t
+        spring.data.shape_keys.key_blocks["Pressed"].value = -offsets[i] / TRAVEL
         for part in (name, f"Whale stem {i}"):
             moving[part] = offsets[i]
             sc.objects[part].location.z = offsets[i]
@@ -132,29 +141,36 @@ def produce(args):
         dest = args.out / f"{f:04}.png"
         if dest.exists() and not args.overwrite:
             continue
-        shot = "dark" if f < 96 else "group" if f < 216 or f >= 384 else "press"
+        shot = (
+            "dark"
+            if f < REVEAL
+            else "group"
+            if f < CUTS[0] or f >= CUTS[-1]
+            else "press"
+        )
+        if shot == "press":
+            i = next(i for i, cut in enumerate(CUTS[1:]) if f < cut)
         variant = (
             FINISHES[f // 32]
             if shot == "dark"
             else "clear"
             if shot == "group"
-            else ("clear", "beige", "white")[(f - 216) // 56]
+            else ("clear", "beige", "white")[i]
         )
         key = (shot, variant)
         if key != last:
             width, samples, threshold = args.width, args.samples, args.threshold
             if args.selected:
                 width, samples, threshold = {
-                    "dark": (1600, 10, 0.046),
-                    "group": (1920, 12, 0.048),
-                    "press": (1920, 24, 0.028),
+                    "dark": (1280, 10, 0.046),
+                    "group": (1280, 12, 0.048),
+                    "press": (1280, 24, 0.028),
                 }[shot]
             scene = setup(variant, width, round(width * 9 / 16), samples, threshold)
             if shot == "group":
                 group(scene)
             if shot == "press":
                 closeup(scene, variant)
-                i = (f - 216) // 56
                 verify(scene, CUTS[i], CUTS[i + 1])
             last = key
         if shot == "dark":

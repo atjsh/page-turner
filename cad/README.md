@@ -8,7 +8,7 @@
 | [White](white.blend) | ![White](media/white.png) | ![White rear](media/white-rear.png) |
 | [Clear](clear.blend) | ![Clear with frosted slider](media/clear.png) | ![Clear rear](media/clear-rear.png) |
 
-[Explore 76 parts](https://atjsh.github.io/page-turner/) · [Exploded model](exploded.blend) · [Dimensions](../pcb/dimensions.csv) · [Motion](../pcb/views/travel.mp4) · [Fit checks](verification.md)
+[Watch the film](media/film.mp4) · [Explore 76 parts](https://atjsh.github.io/page-turner/) · [Exploded model](exploded.blend) · [Dimensions](../pcb/dimensions.csv) · [Motion](../pcb/views/travel.mp4) · [Fit checks](verification.md)
 
 ![Assembly](../pcb/views/exploded.png)
 

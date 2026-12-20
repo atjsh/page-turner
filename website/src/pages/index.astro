@@ -1,5 +1,9 @@
 ---
 import { Image, getImage } from 'astro:assets';
+import film from '../../../cad/media/film.mp4?url';
+import poster from '../../../cad/media/film-poster.png';
+import battery from '../../../pcb/views/battery.png';
+import underside from '../../../pcb/views/underside.png';
 import assembled from '../../../pcb/views/assembled.png';
 import exploded from '../../../pcb/views/exploded.png';
 import circuit from '../../../pcb/views/circuit.png';
@@ -22,6 +26,8 @@ const views = [
   { src: circuit, ko: '기판 부품면', en: 'PCB component side' },
   { src: keycaps, ko: '키캡 앞뒷면', en: 'Keycap surfaces and socket' },
   { src: switches, ko: '스위치 내부 구조 예시', en: 'Switch internals (illustrative)' },
+  { src: underside, ko: '바닥판과 받침', en: 'Service plate and feet' },
+  { src: battery, ko: '바닥판 안쪽의 전지', en: 'Battery with the plate removed' },
   { src: fastener, ko: '십자 나사와 너트', en: 'Phillips screw and nut' },
 ];
 const finishes = [
@@ -29,6 +35,7 @@ const finishes = [
   { name: 'White', color: '#fafafa', front: white, rear: whiteRear },
   { name: 'Clear', color: 'linear-gradient(130deg, #9aa1a7, #f9fafc 45%, #a2a9af 75%)', front: clear, rear: clearRear },
 ];
+const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
 const cover = await getImage({ src: assembled, format: 'jpg', quality: 90 });
 ---
 <!doctype html>
@@ -124,6 +131,10 @@ const cover = await getImage({ src: assembled, format: 'jpg', quality: 90 });
           ))}
         </div>
       </section>
+      <h2>제품 영상 <small lang="en">Film · 20 s</small></h2>
+      <video src={film} poster={filmPoster.src} width="1280" height="720" preload="none" controls playsinline aria-label="세 가지 마감과 키 동작을 보여 주는 영상">
+        <a href={film}>영상 보기</a>
+      </video>
     </main>
     <footer>© {new Date().getFullYear()} <a href="https://atj.sh">atjsh</a></footer>
   </body>

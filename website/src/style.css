@@ -67,12 +67,11 @@ a:hover, label:hover {
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: clamp(0.45rem, 1.6vw, 0.875rem);
 }
 
 .gallery label {
-  grid-row: 2;
   cursor: pointer;
   align-self: center;
   position: relative;
@@ -127,7 +126,12 @@ figcaption {
   overflow: hidden;
 }
 
-img {
+video {
+  border-radius: 1rem;
+  background: #111;
+}
+
+img, video {
   display: block;
   width: 100%;
   height: auto;
@@ -233,6 +237,10 @@ footer {
 }
 
 @media (max-width: 32rem) {
+  .gallery {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   p {
     font-size: 0.9rem;
   }

@@ -2,10 +2,18 @@
 
 FPS = 24
 END = 480
-CUTS = (216, 272, 328, 384)
-# Frame where each key reaches its stop, then index of the moving stem.
+BPM = 135
+
+
+def beat(n):
+    return round(n * FPS * 60 / BPM)
+
+
+REVEAL = beat(9)
+CUTS = tuple(map(beat, (20, 25, 30, 36)))
+POSTER = beat(44)
 HITS = ((240, 0), (293, 1), (341, 0), (363, 1))
-TRAVEL = 3.05
+TRAVEL = 2.8
 
 
 def pose(frame):
@@ -14,7 +22,6 @@ def pose(frame):
     for stop, side in HITS:
         age = frame - stop
         if -5 < age < 5:
-            # Ease down, stay at the stop for two intervals, release faster.
             t = min((age + 5) / 5, 1.0, (5 - age) / 3)
             delta[side] = -TRAVEL * (t * t * (3 - 2 * t))
     return tuple(delta)
@@ -27,10 +34,11 @@ def press_source(frame):
 
 
 def selected():
-    yield from range(96)
-    yield from range(96, 215, 5)
-    yield 215
-    for f in range(216, 384):
+    yield from range(REVEAL)
+    yield from range(REVEAL, CUTS[0] - 1, 5)
+    yield CUTS[0] - 1
+    for f in range(CUTS[0], CUTS[-1]):
         if f == press_source(f):
             yield f
-    yield from range(384, 457, 6)
+    yield from range(CUTS[-1], POSTER, 5)
+    yield POSTER

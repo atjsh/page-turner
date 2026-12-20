@@ -6,7 +6,7 @@ from pathlib import Path
 
 import cv2 as cv
 import numpy as np
-from timing import END, FPS, press_source
+from timing import CUTS, END, FPS, POSTER, REVEAL, press_source
 
 cv.setNumThreads(4)
 
@@ -26,8 +26,6 @@ def interpolate(a, b, steps):
     """Fill only the tiny camera steps between lineup renders in a single cut."""
     if steps == 1:
         return
-    # Calculate motion in both directions and invert the displacements on
-    # the intermediate pixel grid. No frames here cross a material change.
     y, x = np.indices(a.shape[:2], dtype=np.float32)
     grid = np.stack((x, y), axis=-1)
     dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
@@ -64,19 +62,19 @@ def lineup(directory, width, first, last):
 
 
 def frames(directory, width):
-    for i in range(96):
+    for i in range(REVEAL):
         yield picture(directory, i, width)
-    yield from lineup(directory, width, 96, 215)
+    yield from lineup(directory, width, REVEAL, CUTS[0] - 1)
     cache = {}
-    for i in range(216, 384):
+    for i in range(CUTS[0], CUTS[-1]):
         key = press_source(i)
         if key not in cache:
             cache[key] = picture(directory, key, width)
         yield cache[key]
     cache.clear()
-    yield from lineup(directory, width, 384, 456)
-    poster = picture(directory, 456, width)
-    for _ in range(457, END):
+    yield from lineup(directory, width, CUTS[-1], POSTER)
+    poster = picture(directory, POSTER, width)
+    for _ in range(POSTER + 1, END):
         yield poster
 
 
