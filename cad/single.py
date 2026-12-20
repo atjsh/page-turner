@@ -114,8 +114,8 @@ def build(mode):
     sleeve = M.batch_hull([sleeve, box(13.2, 1.35, -3.6, 2.245, 0, 16.33, r=0.50)])
     full = outer + sleeve
     full -= box(36.8, 25.40, -1.2, 6, r=4.02)
-    full -= box(38.2, 30.4, -4.10, -1.2, r=3.62)
-    full -= box(11.35, 4.0, -4.10, -1.2, 0, 14.17, r=0.55)
+    full -= box(38.2, 30.4, guide, -1.2, r=3.62)
+    full -= box(11.35, 4.0, guide, -1.2, 0, 14.17, r=0.55)
     full -= box(38.2, 30.4, split, -3.6, r=4.4)
     full -= box(9.55, 7.5, -7.09, -3.54, 0, L.PORT - 3.53, r=0.15)
     full -= a.capsule(8.71, 2.94, 4, 0, 17.65, z)

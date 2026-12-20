@@ -18,15 +18,15 @@ type Part = {
 const groups = [
   ['키캡 · Keycaps', 'Keycaps'],
   ['하우징 · Enclosure', 'Housing', 'Plate', 'Slider', 'Collar', 'Base'],
-  ['왼쪽 스위치 · Left switch', 'Switch 0'],
-  ['오른쪽 스위치 · Right switch', 'Switch 1'],
+  ['SW1 · 왼쪽 스위치 · Left switch', 'Switch 1'],
+  ['SW2 · 오른쪽 스위치 · Right switch', 'Switch 0'],
   ['기판 · PCB', 'Electronics'],
   ['배터리 · CR2032', 'Battery', 'Insulation'],
   ['체결 부품 · Fasteners', 'Screws', 'Nuts'],
 ];
 
 const labels: Record<string, string> = {
-  'Left plateau': '왼쪽 키캡 · Left keycap', 'Right plateau': '오른쪽 키캡 · Right keycap',
+  'Right plateau': 'SW1 · 왼쪽 키캡 · Left keycap', 'Left plateau': 'SW2 · 오른쪽 키캡 · Right keycap',
   Sleeve: '슬리브 · Sleeve', Collar: '칼라 · Collar', Slider: '전원 슬라이더 · Slider',
   Base: '바닥판 · Base', 'Switch plate': '스위치 보강판 · Switch plate',
   Foot: '받침 · Foot', 'Pressure pad': '압착 패드 · Pressure pad',
@@ -50,7 +50,7 @@ function title({name, group}: Part) {
   if (labels[name]) return labels[name];
   if (/^[RCDQ]\d+$/.test(name)) return name + ' · ' + labels[name[0]];
   const stem = name.replace(/ [01]$/, '');
-  const side = name.endsWith(' 0') ? 'L' : 'R';
+  const side = name.endsWith(' 0') ? 'R' : 'L';
   return labels[stem] ? labels[stem] + (group.startsWith('Switch') ? '' : ' ' + side) : name;
 }
 
@@ -179,9 +179,9 @@ export async function mount() {
     const button = document.createElement('button');
     button.textContent = title(part);
     const category = groups.findIndex(group => group.includes(part.group));
-    const terms = [part.name, button.textContent, groups[category][0]].join(' ').toLowerCase();
+    const terms = [part.group === 'Keycaps' ? 'plateau' : part.name, button.textContent, groups[category][0]].join(' ').toLowerCase();
     return { part, object, meshes, button, category, terms, y: object.position.y };
-  }).sort((a,b) => a.category - b.category || a.part.name.localeCompare(b.part.name, 'en', { numeric: true }));
+  }).sort((a,b) => a.category - b.category || title(a.part).localeCompare(title(b.part), 'en', { numeric: true }));
   const stage = setupStage(canvas, model);
   const white = new MeshStandardMaterial({ color: 0xf8f7f4, roughness: 0.48 });
   const clear = new MeshPhysicalMaterial({
