@@ -1,5 +1,5 @@
 # Page Turner
 
-A two-key page turner for handheld and tabletop use. Planned inputs are ← and → over USB-C or Bluetooth LE.
+CAD, PCB design and firmware for Page Turner
 
 - [CAD](cad/)
