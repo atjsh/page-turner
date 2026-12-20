@@ -25,4 +25,6 @@ cmake --build out/boot
 
 First flash requires SWD with the case apart. Use the combined S140 6.1.1 bootloader HEX and the application at 0x26000. Storage begins at 0xEC000. Verify voltage compatibility with the debug probe before attaching it. Never feed USB power to the cell pads.
 
+Run `python3 firmware/check_images.py out` on the three files named in CI to compare the HEX and UF2 payloads and check the flash regions.
+
 The C test covers input policy. Native simulation checks arrow reports. BabbleSim exercises the upstream reconnect scenario. Physical startup, USB enumeration, Studio, pairing and power consumption require hardware.

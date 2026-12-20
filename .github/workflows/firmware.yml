@@ -36,6 +36,15 @@ jobs:
           west build -d build/turner -b page_turner -S studio-rpc-usb-uart -- \
             -DBOARD_ROOT="$GITHUB_WORKSPACE/firmware" \
             -DKEYMAP_FILE="$GITHUB_WORKSPACE/firmware/boards/page_turner/page_turner.keymap"
+      - name: Build bootloader and check flash boundaries
+        run: |
+          git -C uf2 submodule update --init --depth 1 lib/nrfx lib/tinycrypt lib/tinyusb lib/uf2
+          export PATH="/opt/zephyr-sdk-0.16.9/arm-zephyr-eabi/bin:$PATH"
+          cmake -S uf2 -B out/boot -G Ninja -DBOARD=page_turner -DCROSS_COMPILE=arm-zephyr-eabi-
+          cmake --build out/boot
+          cp out/boot/page_turner_bootloader-*_s140_6.1.1.hex out/bootloader.hex
+          cp zmk/app/build/turner/zephyr/zmk.hex zmk/app/build/turner/zephyr/zmk.uf2 out/
+          python3 firmware/check_images.py out
       - name: Check left and right reports
         working-directory: zmk/app
         run: ./run-test.sh "$GITHUB_WORKSPACE/firmware/tests/arrows"
