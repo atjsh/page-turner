@@ -1,0 +1,50 @@
+name: Firmware
+on:
+  push:
+    paths: [firmware/**, .github/workflows/firmware.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container: zmkfirmware/zmk-build-arm:4.1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check startup and input policy
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror firmware/tests/keys.c -o /tmp/test-keys
+          /tmp/test-keys
+      - name: Prepare ZMK and UF2
+        run: |
+          git clone --filter=blob:none https://github.com/zmkfirmware/zmk.git zmk
+          git -C zmk checkout 603bc3c75759ae59ead26d7e772f91157833a2e8
+          git clone --filter=blob:none https://github.com/adafruit/Adafruit_nRF52_Bootloader.git uf2
+          git -C uf2 checkout 9f86eeda2210f1820b53d4fc42fac1435bec986a
+          python3 firmware/prepare.py .
+          cd zmk
+          west init -l app
+          west config manifest.group-filter -- +babblesim
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+      - name: Build nRF52840 application
+        working-directory: zmk/app
+        run: |
+          west build -d build/turner -b page_turner -S studio-rpc-usb-uart -- \
+            -DBOARD_ROOT="$GITHUB_WORKSPACE/firmware" \
+            -DKEYMAP_FILE="$GITHUB_WORKSPACE/firmware/boards/page_turner/page_turner.keymap"
+      - name: Check left and right reports
+        working-directory: zmk/app
+        run: ./run-test.sh "$GITHUB_WORKSPACE/firmware/tests/arrows"
+      - name: Build BabbleSim
+        working-directory: zmk/tools/bsim
+        run: make everything
+      - name: Run upstream BLE reconnect regression
+        working-directory: zmk/app
+        run: |
+          export BSIM_OUT_PATH="$GITHUB_WORKSPACE/zmk/tools/bsim"
+          export BSIM_COMPONENTS_PATH="$BSIM_OUT_PATH/components"
+          ./run-ble-test.sh tests/ble/profiles/reconnect-then-output-to-selection

@@ -1,0 +1,51 @@
+/dts-v1/;
+#include <nordic/nrf52840_qiaa.dtsi>
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <physical_layouts.dtsi>
+
+/ {
+    model = "Page Turner";
+    compatible = "atjsh,page-turner";
+    chosen {
+        zephyr,code-partition = &code_partition;
+        zephyr,sram = &sram0;
+        zephyr,flash = &flash0;
+        zmk,physical-layout = &layout;
+    };
+    layout: layout {
+        compatible = "zmk,physical-layout";
+        display-name = "Page Turner";
+        transform = <&matrix>;
+        kscan = <&keys>;
+        keys = <&key_physical_attrs 100 180 0 0 0 0 0>,
+               <&key_physical_attrs 100 180 104 0 0 0 0>;
+    };
+    matrix: transform {
+        compatible = "zmk,matrix-transform";
+        columns = <2>;
+        rows = <1>;
+        map = <RC(0,0) RC(0,1)>;
+    };
+    keys: kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        input-gpios = <&gpio0 26 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                      <&gpio0 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+};
+&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_DCDC>; };
+&gpiote { status = "okay"; };
+&gpio0 { status = "okay"; };
+&gpio1 { status = "okay"; };
+zephyr_udc0: &usbd { status = "okay"; };
+&flash0 {
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        sd_partition: partition@0 { reg = <0 0x26000>; };
+        code_partition: partition@26000 { reg = <0x26000 0xc6000>; };
+        storage_partition: partition@ec000 { reg = <0xec000 0x8000>; };
+        boot_partition: partition@f4000 { reg = <0xf4000 0xc000>; };
+    };
+};

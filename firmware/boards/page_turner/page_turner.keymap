@@ -1,0 +1,11 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+/ {
+    keymap {
+        compatible = "zmk,keymap";
+        arrows {
+            display-name = "Arrows";
+            bindings = <&kp LEFT &kp RIGHT>;
+        };
+    };
+};
