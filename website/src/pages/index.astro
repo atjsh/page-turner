@@ -12,12 +12,10 @@ import white from '../../../cad/media/white.png';
 import whiteRear from '../../../cad/media/white-rear.png';
 import clear from '../../../cad/media/clear.png';
 import clearRear from '../../../cad/media/clear-rear.png';
-import poster from '../../../cad/media/film-poster.png';
-import film from '../../../cad/media/film.mp4?url';
+import Explorer from '../Explorer.astro';
 import '../style.css';
 
 const repo = 'https://github.com/atjsh/page-turner';
-const branch = process.env.GITHUB_REF_NAME || 'codex/page-turner-pcb';
 const views = [
   { src: assembled, ko: '조립 상태', en: 'Assembled prototype' },
   { src: exploded, ko: '분해도', en: 'Exploded view' },
@@ -32,7 +30,6 @@ const finishes = [
   { name: 'Clear', color: 'linear-gradient(130deg, #9aa1a7, #f9fafc 45%, #a2a9af 75%)', front: clear, rear: clearRear },
 ];
 const cover = await getImage({ src: assembled, format: 'jpg', quality: 90 });
-const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 90 });
 ---
 <!doctype html>
 <html lang="ko">
@@ -56,20 +53,22 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 90 });
         <span lang="en">A two-key keyboard for e-readers.</span>
       </p>
 
-      <div class="gallery" role="radiogroup" aria-label="단일 기판 시제품">
-        {views.map(({src, ko, en}, i) => (
-          <>
-            <label>
-              <input type="radio" name="view" checked={i === 0} aria-label={`${ko} · ${en}`} />
-              <Image src={src} width={240} alt="" />
-            </label>
-            <figure>
-              <Image src={src} quality={92} alt={ko} priority={i === 0} />
-              <figcaption>{ko} <small lang="en">{en}</small></figcaption>
-            </figure>
-          </>
-        ))}
-      </div>
+      <Explorer>
+        <div class="gallery" role="radiogroup" aria-label="단일 기판 시제품">
+          {views.map(({src, ko, en}, i) => (
+            <>
+              <label>
+                <input type="radio" name="view" checked={i === 0} aria-label={`${ko} · ${en}`} />
+                <Image src={src} width={240} alt="" />
+              </label>
+              <figure>
+                <Image src={src} quality={92} alt={ko} priority={i === 0} />
+                <figcaption>{ko} <small lang="en">{en}</small></figcaption>
+              </figure>
+            </>
+          ))}
+        </div>
+      </Explorer>
 
       <h2>단일 기판 시제품 <small lang="en">Single-board engineering prototype</small></h2>
       <dl class="dimensions">
@@ -96,12 +95,7 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 90 });
         </dl>
       </details>
 
-      <nav aria-label="설계 파일">
-        <a href={`${repo}/blob/${branch}/cad/page-turner.blend`}><strong>Blender</strong>조립 모델 · Assembly ↗</a>
-        <a href={`${repo}/tree/${branch}/pcb`}><strong>KiCad</strong>기판 설계 · PCB ↗</a>
-      </nav>
-
-      <h2>초기 모델 <small lang="en">Two-board study</small></h2>
+      <h2>마감 <small lang="en">Finishes</small></h2>
       <section class="viewer" aria-label="제품 보기" lang="en">
         <div class="controls">
           <div role="radiogroup" aria-label="Finish">
@@ -130,11 +124,6 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 90 });
           ))}
         </div>
       </section>
-
-      <h2>소개 영상 <small lang="en">Film</small></h2>
-      <video src={film} poster={filmPoster.src} width="1280" height="720" preload="metadata" controls playsinline aria-label="세 가지 색상과 키 동작을 보여 주는 20초 영상">
-        <a href={film}>영상 보기</a>
-      </video>
     </main>
     <footer>© {new Date().getFullYear()} <a href="https://atj.sh">atjsh</a></footer>
   </body>

@@ -1,3 +1,3 @@
 (footprint "C_1206_3216Metric" (version 20241229)(generator pcbnew)(layer "F.Cu")(property "Reference" "REF**" (at 0 -2 0)(layer "F.Fab")(hide yes)(effects(font(size .7 .7)(thickness .12))))(property "Value" "C_1206_3216Metric" (at 0 2 0)(layer "F.Fab")(hide yes)(effects(font(size .7 .7)(thickness .12))))(attr smd)(pad "1" smd rect (at -1.55000 0.00000)(size 1.4 1.8)(layers "F.Cu" "F.Paste" "F.Mask") )
 (pad "2" smd rect (at 1.55000 0.00000)(size 1.4 1.8)(layers "F.Cu" "F.Paste" "F.Mask") )
-(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step" (offset(xyz 0 0 0))(scale(xyz 1 1 1))(rotate(xyz 0 0 0))))
+(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step" (offset(xyz 0 0 0))(scale(xyz 1 1 1.1875))(rotate(xyz 0 0 0))))

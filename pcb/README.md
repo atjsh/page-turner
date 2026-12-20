@@ -1,6 +1,6 @@
 # Page Turner PCB
 
-**Engineering prototype. Fabrication on hold.** One 2.4 mm board, two copper layers, 26 factory placements. The switches are hand soldered on the opposite face. The target order is three assemblies and two printed sets.
+**Engineering prototype. Fabrication on hold.** One 2.4 mm board, two copper layers, 34 factory placements. The two key switches are hand soldered on the opposite face. The target order is three assemblies and two printed sets.
 
 [KiCad 10 project](page-turner.kicad_pro) · [Schematic](views/schematic.png) · [Motion study](views/travel.mp4) · [Firmware](../firmware/)
 
@@ -13,6 +13,7 @@
 | ![USB-C and power slider](views/assembled.png) | ![Assembly stack](views/exploded.png) |
 | ![Cap and stem socket](views/keycaps.png) | ![Switch internals](views/switch.png) |
 | ![Component side](views/circuit.png) | ![M2 screw and nut](views/fastener.png) |
+| ![Service plate](views/underside.png) | ![Cell contacts](views/battery.png) |
 
 | Model | Nominal size in mm |
 | --- | --- |
@@ -24,7 +25,7 @@
 | CR2032 | Ø20 × 3.2 |
 | Recessed screws | M2 × 6, 0.4 pitch, Ø3.8 head, PH0 |
 
-The CSV lists unmodified mesh bounds in assembly coordinates. The origin is the board midplane between switch centers. +Y faces USB and +Z faces the keys. KiCad supplies copper, mask, drills, placement and standard packages. The switch internals, solder fillets, cell construction, screw drive and thread profiles are illustrative. Dimensions describe nominal geometry before print and assembly tolerances.
+The CSV lists unmodified mesh bounds in assembly coordinates. The origin is the assembly datum between switch centers. +Y faces USB and +Z faces the keys. KiCad supplies copper, mask, drills, placement and standard packages. The switch internals, solder fillets, cell construction, screw drive and thread profiles are illustrative. Dimensions describe nominal geometry before print and assembly tolerances.
 
 ## KiCad
 
@@ -45,13 +46,13 @@ The CSV lists unmodified mesh bounds in assembly coordinates. The origin is the 
 From the repository root with KiCad 10 CLI, Python 3.12, manifold3d 4, NumPy, ngspice and FFmpeg.
 
 ```sh
-python pcb/verify.py
+python pcb/verify.py --strict
 python cad/hardware.py
 python cad/single.py --render
 python cad/single_motion.py
 ```
 
-The first command runs ERC, filled-zone DRC, schematic parity, power simulations and a placement check. It writes review plots, drill files, BOM and positions to `pcb/out/review`. The CAD reads positions from KiCad and checks three shell profiles. The squircle sweep tests 124 straight presses, 144 tilted poses and 45 slider positions.
+The first command currently exits 1 after reporting seven power failures. Omit `--strict` for a diagnostic run. It runs ERC, filled-zone DRC, schematic parity, power simulations and a placement check. It writes review plots, drill files, BOM and positions to `pcb/out/review`. The CAD reads positions from KiCad and checks three shell profiles. The squircle sweep tests 124 straight presses, 144 tilted poses and 45 slider positions.
 
 The tilt test checks the cap against the case, plate, board and both switch covers. It does not predict stem play, binding or force. Check socket fit on a sample switch.
 
@@ -66,9 +67,24 @@ The first step compares the modeled terminals and posts with the exported drills
 
 ## Electrical limits
 
-SW3 disconnects the controller and bleeds VDD in OFF. Q1 and Q2 gate the radio's VBUS input. The CC resistors and USB regulator remain connected upstream. OFF does not guarantee zero input current. The CR2032 is a primary cell. Do not charge it.
+SW3 controls Q1 and Q2. OFF isolates VDD and the switched USB supply, including the regulator. R4 discharges VDD. The USB-C CC resistors remain passive and the cell can still replenish the upstream capacitors. In four settled OFF simulations both rails were below 10 mV. Host CC current is outside the model.
 
-[Power model](power.cir) uses approximate devices, three pulses at 10 ms intervals and 55 µF effective per 100 µF capacitor unless specified. At 2.7 V and 45 Ω cell resistance the 16 mA case reaches 1.831 V for 1.5 ms pulses and **1.401 V for 5 ms pulses**, below the 1.7 V minimum. The longer pulse is an intentional stress test. A successful script run does not clear this failure.
+[ngspice model](power.cir) · [Pin, value and power checks](power.py) · [nRF52840 limits](https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/recommended_op_conditions.html)
+
+The test uses approximate diodes, MOSFETs and regulator behaviour. The six nominal 220 µF capacitors are swept at reduced effective capacitance. Results are calculated, with no physical measurements.
+
+| Scenario | VDD or rise to 1.7 V |
+| --- | --- |
+| Battery insertion while ON, 2.7 V | **502.5 ms**, exceeds 60 ms |
+| USB alone / USB with cell | 21.2 / 20.4 ms |
+| Three seconds OFF before startup, 2.7 V, 100 µF each, 7 mA | 1.984 V minimum |
+| Same startup, 2.5 V, 55 µF each | **1.683 V** |
+| Three 16 mA pulses, 5 ms each at 10 ms intervals, 2.7 V, 45 Ω | **1.506 V** at 55 µF each, 1.805 V at 100 µF |
+| Same pulses, 2.5 V, 60 Ω | **1.307–1.672 V** across all four capacitances |
+
+Five of 32 burst cases fell below 1.7 V. See `pcb/out/review/power.csv` and `failures.txt`. Installing the cell with power OFF and waiting for precharge improves the simulated ramp. A slow-start interlock and low-cell behaviour still need resolution.
+
+The CR2032 is a primary cell. Never charge it. With D1 shorted, 3.366 V and R3 at 386.1 Ω bound the modelled current at 8.72 mA. Confirm fault conditions against the [cell handbook](https://energy.panasonic.com/dam/master/pdf/eu/material/Panasonic_Lithium_Handbook.pdf#page=16) and the chosen cell. Verify Q1 gate drive at low voltage and R6 pulse handling (modelled 0.208 W peak and 2.46 mJ).
 
 ## Release checks
 
@@ -79,4 +95,4 @@ SW3 disconnects the controller and bleeds VDD in OFF. Q1 and Q2 gate the radio's
 - Confirm the 0.835 mm front wall, 0.85 mm local skirt, cap socket, fastener seats, slide engagement and cable clearance with PCBWay. Check the print process, tolerances, assembly path and screw retention before a cell is installed. See [reference CAD](../cad/verification.md).
 - Resolve exact purchasing codes for passives, the switch variant and PCBWay assembly orientation. Validate USB, BLE, Studio and cold-start gestures on a bench unit.
 
-TP1–TP7 expose GND, SWDIO, SWCLK, RESET, VDD, VBUS and CELL respectively after disassembly. The earlier two-board Blender scenes and launch film remain separate.
+TP1–TP7 expose GND, SWDIO, SWCLK, RESET, VDD, VBUS and CELL respectively after disassembly.
