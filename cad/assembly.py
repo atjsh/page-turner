@@ -130,14 +130,17 @@ trackW, trackH = 8.71, 2.94
 rim = 0.26
 padW, padH = trackW - 1.50 - 2 * rim, trackH - 2 * rim
 neckH, neckW = 1.02, 1.50
-guideH, guideW = 1.73, 4.44
-fork_floor, fork_width = -5.95, 1.76
-guideZ = fork_floor - neckH / 2
+guideH, guideW = 1.73, 4.90
+# The thumb pad stays centred in the opening. The deeper fork accommodates
+# variation in switch height without moving the neck or the outside surface.
+fork_floor, fork_width = -6.20, 1.76
+guideZ = -5.95 - neckH / 2
+slider_travel = 1.35  # each way, including 0.10 mm beyond the largest modelled stop
 fork_front, fork_depth = 16.29, 1.04
 
 
 def backing(x):
-    bar = box(9.90, fork_depth, -7.87, -4.56, x, fork_front - fork_depth / 2, r=0.12)
+    bar = box(9.40, fork_depth, -7.87, -4.56, x, fork_front - fork_depth / 2, r=0.12)
     slot = box(fork_width, 2.7, 14.8, 16.9, x, -fork_floor - 1.35, r=0.12)
     return bar - slot.rotate([-90, 0, 0])
 
@@ -185,7 +188,8 @@ for i, (x, y) in enumerate(screws):
 cell = cyl(20, -8.225, -5.025)
 film = cyl(20.65, -5.025, -4.925) - cyl(6.9, -6, -4) - box(4.1, 4, -6, -4, 0, -10)
 add("Cell insulation", film, "ivory", "carrier", 0.005)
-add("Pressure pad", cyl(15, -8.5, -8.225), "rubber", "door", 0.02)
+pad_seat = -8.95
+add("Pressure pad", cyl(15, pad_seat, -8.225), "rubber", "door", 0.02)
 add("CR2032", cell, "nickel", "coin", 0.24)
 zc = -4.445 - 1.68
 shield = sidehole(8.94, 3.16, 6.50, 0, mouth - 3.25, zc, "Y") - sidehole(

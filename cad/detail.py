@@ -85,7 +85,7 @@ def components():
     for name,(solid,color) in parts.items():
         group={'Sleeve':'Housing','Collar':'Collar','Base':'Base','Slider':'Slider',
                'Pressure pad':'Base','Cell insulation':'Insulation','Switch plate':'Plate'}.get(name)
-        if name.startswith('Foot '):group='Base'
+        if name.startswith(('Foot ', 'Shim ')):group='Base'
         if name.endswith('plateau'):group='Keycaps'
         if name.rsplit(' ',1)[0] in switch_names:group='Switch '+name[-1]
         if name.startswith('USB'):group='Electronics'

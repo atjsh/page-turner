@@ -38,6 +38,7 @@ const labels: Record<string, string> = {
   'Negative terminal': '음극 · Negative terminal', Gasket: '개스킷 · Gasket', Crimp: '크림프 · Crimp',
   'ISP1807 package': 'U1 · ISP1807-LR', 'ISP1807 substrate': 'U1 · 기판 · Substrate',
   'Pin 1': 'U1 · 1번 핀 · Pin 1', U2: 'U2 · 전압 조정기 · LDO',
+  U3: 'U3 · 전압 감시기 · Voltage supervisor', U4: 'U4 · 부하 스위치 · Load switch',
   SW3: 'SW3 · 전원 · Power', USB: 'J1 · USB-C', 'USB tongue': 'J1 · 절연체 · USB tongue',
   'USB contacts': 'J1 · 접점 · USB contacts', BT1: 'BT1 · 양극 · Positive', BT2: 'BT2 · 음극 · Negative',
   Core: '기판 코어 · Core', Pads: '패드 · Pads', 'Solder fillets': '납땜 · Solder fillets',
@@ -47,6 +48,7 @@ const labels: Record<string, string> = {
 };
 
 function title({name, group}: Part) {
+  if (/^Shim [0-3]$/.test(name)) return '기판 지지대 · Board shim ' + (Number(name.slice(-1)) + 1);
   if (labels[name]) return labels[name];
   if (/^[RCDQ]\d+$/.test(name)) return name + ' · ' + labels[name[0]];
   const stem = name.replace(/ [01]$/, '');

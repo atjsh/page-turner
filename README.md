@@ -4,6 +4,8 @@ A two-key Bluetooth LE and USB-C keyboard for e-readers. The default keys are 鈫
 
 [Watch the film](cad/media/film.mp4) 路 [Explore in 3D](https://atjsh.github.io/page-turner/) 路 [CAD](cad/) 路 [PCB](pcb/) 路 [Firmware](firmware/)
 
-![Page Turner in beige](cad/media/film-poster.png)
+![Revision C with USB-C and power slider](pcb/views/assembled.png)
 
-**Prototype.** Fabrication is on hold pending [power and fit checks](pcb/README.md#electrical-limits).
+**Revision C is on hold for fabrication.** The revised design uses one replaceable CR2032 and reports its estimated level over Bluetooth. USB-C supplies power and data without a charging function. The [3D viewer](https://atjsh.github.io/page-turner/) shows revision C. The film shows the earlier prototype.
+
+[Validation results and rerun instructions](validation/) 路 [Circuit limits](pcb/README.md#electrical-limits) 路 [New setup gesture](firmware/README.md#startup-and-recovery) 路 [Service plate and fit](cad/verification.md)

@@ -1,6 +1,9 @@
+import sys
 from pathlib import Path
 from struct import unpack_from
-import sys
+
+if not __debug__:
+    raise RuntimeError("Image checks require Python without -O")
 
 def load_hex(path):
     memory = {}

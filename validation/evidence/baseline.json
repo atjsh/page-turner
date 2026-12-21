@@ -1,0 +1,725 @@
+{
+  "label": "baseline",
+  "utc": "2026-12-21T04:20:25.659442+00:00",
+  "revision": "4d186f38a4d27742a1d77809fd2ebe7ee146d9bb",
+  "sources": {
+    "cad/assembly.py": "f07217b104bfc1b34f2b4b8e274f8b20b2c54e79fe132d8d71b6425910ea032f",
+    "cad/check_web.py": "f7afb257e4a72a05a5a665b4642c2345853c07242da4f0b4bf2bf6ac940d1896",
+    "cad/detail.py": "8245f6a7bf149b0e3036cd1eec2aa4ac498471276a198ae10c5bfa10d47a8f65",
+    "cad/export_parts.py": "0be7c28cf1970bb38ae38ab143cfaec00dedd79366c52447a6e635ea4f6920fe",
+    "cad/fit_check.py": "68c2739eb5e12140fa2aecb0ce0a2a8678e32fcf77579491bc3abb67e392033a",
+    "cad/hardware.py": "1f08a74b9df1efc7abead753882a3d0a11a02752a29679f14ada89af412b13cf",
+    "cad/insertion.py": "d0faa43f239e56a67851bfb3b0deb39c0cfba3467823bdabdab6de2c4f1143b6",
+    "cad/render_detail.py": "6f6dcf1e0adde396ccad3941e5553047bd24aa1141eb7fbb9751a99d3f71d208",
+    "cad/scene.py": "6d8c52b3cff893bb8a9a884d2576aa4e35b852103262197a5880c1d4f37589e8",
+    "cad/single.py": "c6af4b79ca9742c2151a17624d681f18647a238ad803604f3a716b1957790c79",
+    "cad/single_motion.py": "94596188b04221f044c372ba2edf6d208768297e6fb42401e9a8179a1e4f928e",
+    "cad/web_model.py": "250cfac6f501dccb19bf13a4a867570ac5d0f949281e762839c814d0006df338",
+    "cad/widecap.py": "070bc85397ca99a973940a840737779f186d7ea26a06a1087f560f71b50db966",
+    "pcb/PageTurner.kicad_sym": "2cc289aff3f66c9a8bed338c812e0907c8147c7c50b4c8e18039548fa8f63203",
+    "pcb/dimensions.csv": "03cad1db653593a57bbb422e3554775489648cde0ca78a8ff766fea1afaf1269",
+    "pcb/fp-lib-table": "40366bfb95d3bd4900bd2530a786f06b760ca55f20951cb145dd9a982e89717c",
+    "pcb/layout.py": "5df67e0728df895fd12992ed56955526be2dd42b48c25a7fc70c5cf382d5f99e",
+    "pcb/page-turner.kicad_pcb": "51e810632b6586072eaf85fba2ac81caf73a4159c422755d59856e67f3161f09",
+    "pcb/page-turner.kicad_pro": "18ca1144698e8f6db870d76875ec26537ca0f26c725cac72b0b6f35b2b34ac44",
+    "pcb/page-turner.kicad_sch": "21f58557896572f9f78d9687de55371e636e6c53fd736dab91e319c76a94e87f",
+    "pcb/power.cir": "e2612f5e79d6f24f49c7a90b3c01427111dc55ba08481005977e8beb64364c44",
+    "pcb/power.py": "80b91ee6e7e6a3d03f6077bc38efbf230abaca6399be6962516c257daf134810",
+    "pcb/sym-lib-table": "e8fd2817a8af68dc0797a9446602919da3291b6b14534a6aae6de0978770b851",
+    "pcb/verify.py": "94a8259835bf39c54ad1367e350098d11fd5ec31d414cd016372ee981d8d1b68",
+    "firmware/boards/page_turner/Kconfig.page_turner": "fababfa61f0e4daace80069b61ce8a3950934b9a5e1d4a78cc3721b58abe3fa5",
+    "firmware/boards/page_turner/board.yml": "1cb4934a73ed28b197869535d38bafd869a05e5f5e761f443128a60e713901f1",
+    "firmware/boards/page_turner/page_turner.dts": "165c8737a7fc22dc39a27c202b446c87d4fa5b88d9c803e2f4ba109cdf8bedd4",
+    "firmware/boards/page_turner/page_turner.keymap": "cb8da8bb862f50f8a5162b7316b001a0a69bc7b45995e67816ae00b8d998d45f",
+    "firmware/boards/page_turner/page_turner_defconfig": "59c3f5b263f9d8067ea847f5d86d59f7fafa7dcd079c0ad0786566686321ba59",
+    "firmware/bootloader/board.cmake": "8d5f2fd5016b74ba46b80b775d4068e49dcaa338b6da2c1c1a94b17338cc0cd9",
+    "firmware/bootloader/board.h": "390a289bbfa8faefba8e9f567e56f8c8f73d40c3cbaca8722e07df756f3ea103",
+    "firmware/bootloader/entry.h": "045d55fe6e0e09651a93037df5e6102bb615483ea16c61b89fbb1a500d5ce630",
+    "firmware/check_images.py": "4cd0fd9b68d84149593e4c85245288e471f74ff14a741e911b5980d9a93bd214",
+    "firmware/keys.h": "8a15b270197a538003537354014b642a9a4741c8d7c1e6b9e844e26ccce50707",
+    "firmware/prepare.py": "6038c7df738cc7fe38e36505ef9abb63f0e49a28a8689d5431ab65d2a0ae1958",
+    "firmware/tests/arrows/events.patterns": "9d08913eaa4be89686039bba70f74fab6393b50768f759b11381fe40ff0485e4",
+    "firmware/tests/arrows/keycode_events.snapshot": "db56fbbe8de8da9ef513cdff597cf1b2efd948568b3e14b2ba9a6b029fbeeb2f",
+    "firmware/tests/arrows/native_sim.keymap": "010122738c638c454e84016c5563bf6f9562832bcc9abd14008299c27ccfa86f",
+    "firmware/tests/keys.c": "5a40f3f4024558122044c038ec00b1dd81430344aa224be31d0a82d1ab8d2493",
+    "pcb/PageTurner.pretty/C_0603_1608Metric.kicad_mod": "8155012f271c67ccfc9ed59ae749e4aafb336bec1cc16684cdc00b36ecf94ccb",
+    "pcb/PageTurner.pretty/C_1206_3216Metric.kicad_mod": "a7da0932bf9e9defcd760f3adcb9964c09cf60742c37e097faa91d70296e2751",
+    "pcb/PageTurner.pretty/Choc_V2_LEFT.kicad_mod": "30bf3e1514aa780ed9d68e0f8c4bfb66f4933199394c4e0e621d1fda23a4d608",
+    "pcb/PageTurner.pretty/Choc_V2_RIGHT.kicad_mod": "9c81bfb570f5ceac270b3b23837dfddd5e9a4fd496d7ba293408db97542858c6",
+    "pcb/PageTurner.pretty/DPY_DM.kicad_mod": "bd35cdff2345bb5c789900ca238f16947bf42c82739edba2c099c2b29ce01014",
+    "pcb/PageTurner.pretty/DPY_DP.kicad_mod": "7c260f15ad7099ee289778fbfe0fc06ecc3675dbe4cca1cbd256d97f306807b7",
+    "pcb/PageTurner.pretty/D_SOD-123F.kicad_mod": "4eb6623d0dac941d6d8ae1c7c57169189a1ae5d2cab20b4df35745825d5ee214",
+    "pcb/PageTurner.pretty/Harwin_S7121.kicad_mod": "1afd06e48b53f060000aaf81a7a5219a6c4383acace469c914027f105e3b23ad",
+    "pcb/PageTurner.pretty/ISP1807_LR_reduced.kicad_mod": "65ff43a1773caf3f1b9b9963581518a040d10c049c20cb56198f1955e8cffe94",
+    "pcb/PageTurner.pretty/Keystone_110.kicad_mod": "b4ce022d2fe02deda90131e62f105daa7a1843c178456f8f795e64df19146ceb",
+    "pcb/PageTurner.pretty/R_0603_1608Metric.kicad_mod": "f0827ec17715346e719d42fc9b6d7b833cccd3fc717abd250f594fc3e221160d",
+    "pcb/PageTurner.pretty/SOT-23-5.kicad_mod": "17961ab412ffb69a96b86f44a7b0dee14dd09539723f623092ebc4b9425b2d20",
+    "pcb/PageTurner.pretty/SOT-23.kicad_mod": "2d2f2061424a22fff15c2d6480e4bf9ede0d51d2b7e03b2a981f92aecf9c6489",
+    "pcb/PageTurner.pretty/SW_SPDT_PCM12.kicad_mod": "05e886d1a292d38b3a19293395b7a2b6e6e55b6771d755c01ffe9e01370a0c7f",
+    "pcb/PageTurner.pretty/TestPoint.kicad_mod": "3ccb373ecb1213189b01f0ce7f9488ac5a1fea503d70df7abfd220fecac1ed16",
+    "pcb/PageTurner.pretty/USB4215.kicad_mod": "48c4609213b0265b2e39dfa56e37da9e5656ec4c67cddd56416c8292c0d47e9b",
+    "pcb/models/BT1-0.wrl": "9098282a845a4d225e44e58ca70e11e6a4811ac4a1a7afb2ba2ba3a14a93f653",
+    "pcb/models/BT2-0.wrl": "211ab0a966688e3cf67947b6ca84673fd25d9e2906352701d5421c94008e762e",
+    "pcb/models/D3-0.wrl": "994ad4e120af0a64d45002c71fff165b5ad14c9101fedeffe0c61f9b2faec8b3",
+    "pcb/models/D4-0.wrl": "994ad4e120af0a64d45002c71fff165b5ad14c9101fedeffe0c61f9b2faec8b3",
+    "pcb/models/J1-0.wrl": "680fd506aa20ac6f849f159f208af6ee8d9af3027539e73f2d342d86b32742a1",
+    "pcb/models/J1-1.wrl": "2e1f8e9b8bfa8da6cb89574ad6b3af5c39745ba031db062a870875b505521768",
+    "pcb/models/J1-2.wrl": "050d01d603c055794c2b1c08db765827eba1932ea6a9dd3c3b76110749573f4c",
+    "pcb/models/SW1-0.wrl": "51e42aaf7d365b31eaac7e49cb8a615f6554da13c82c753dae3f09a933d526da",
+    "pcb/models/SW1-1.wrl": "cdc004c6e7765d8f1f3f9eabae8c031021899d89f2a36ee54ed3073cd5b9667d",
+    "pcb/models/SW1-2.wrl": "ce94e30357c18b132b59b1d72ab34cf3ac481294930a39e37a83a8a5a27fe80c",
+    "pcb/models/SW1-3.wrl": "dbaeeb5e580a934515cf969f108cc145c74c4d909c3098cc1a229c53ee0a3a92",
+    "pcb/models/SW1-4.wrl": "ab16a5a583410491f8cd3e439bf9e76a3472287e39a9d2913a61cb0da4d49df4",
+    "pcb/models/SW1-5.wrl": "0739f1cfaa6c7316a876b018f9b537b85145051b8f2642c1ced1fac639f46e8d",
+    "pcb/models/SW2-0.wrl": "309d3fa6c7b2e8b774108ccaaec9d776850722645d1f647ce007e114e7b81225",
+    "pcb/models/SW2-1.wrl": "83b9824ea1b4df8c744e7d06c96c3b45b8ee73bc283465ccdd8c61e163cabb66",
+    "pcb/models/SW2-2.wrl": "6ff42e279f7d2eb6eb6eb72770abb0eede1559c07c1f3c6acabf847d56897c46",
+    "pcb/models/SW2-3.wrl": "0d4927850e74e09f1d41b33c3d09c7b0adf349deac11bd1522bfd9b2e871ac59",
+    "pcb/models/SW2-4.wrl": "6aa1d96c0bb4921634bae3d2fb0a878745d1c3e6d7488762f1682e03781122b3",
+    "pcb/models/SW2-5.wrl": "e950d6b4fd07e3f0517fb97892305029763d40079e23513bdbbacdde549c65d2",
+    "pcb/models/U1-0.wrl": "e4a0637a51826b16ec25d3da3109822b50aeebf66461a5491c19989fb5948937"
+  },
+  "source_sha256": "9f604e72545608db11c616a09b4a4d16c7688a051359bf0f74f9bee4c7320d4c",
+  "validators": {
+    "assembly.py": "18d037602c6defb487276feaea3ef5b3c31a06e1d3a4f7c435f87de694f279e9",
+    "electrical.py": "6d01dfc2f0307645c16fba16ff208bbf415651d9988bf485e57154933949f570",
+    "fab_cam.py": "64cf0f219887f298ef8152b9a5094ddf520df35218c0aaace90fbf157b01e080",
+    "fab_geometry.py": "202acf65ff28b319b34daa2a7b1bbc6ba5bac8e8c0a9644fefa2f4f9a5351f26",
+    "fab_review.py": "752bca109e5a31931f4a840d8e09fc1f2029befd6bc8c2d68f98b7b690fc227b",
+    "fab_tools.py": "da2bb2db774588078a8390e803085cb1ff70d7b41fc40c8ac1f0345d94334fdb",
+    "fab_usb.py": "8cd6122e12923093ac05dd9010ecd7241a22fc8a224443102d7c32f0302b5868",
+    "factory.py": "b9e60e18af830a9034d12271a8f0956c057a55dce9cf1a00f11ffa7f9ef97d9c",
+    "firmware.py": "4e5c6fe608784ca7ea4069bfd07509de8166708a72d568e095d2ccb23f44fe0d",
+    "mechanical.py": "60f8f4dd9c72edf0300ea1e1237db5810cbb4d643e98d8cf13c6633b0ab7cfde",
+    "radio.py": "f757423d3c3e6de7506f31bcee2bb9d98e85b6ce4c4bd165167917ac558db1dc",
+    "run.py": "4bbc20f73bc4f158186ba95262f736702e5608f55c6c8633cab5e095610e5bce",
+    "intent.txt": "b5cec5c1975096cd311bab577108f836f44bcbb4cd9dcca330f3175cbe6a81b3",
+    "uv.lock": "233d9676b63129bb30a57d136ae9c017e54b77933163fa2d2c5c7f30f0d9725e",
+    "pyproject.toml": "82dc10cc45b71e9fd497e9bc8f67c4945b7cd9503c23453276bf636818bb6680"
+  },
+  "checks": [
+    {
+      "area": "KiCad",
+      "name": "ERC",
+      "status": "pass",
+      "detail": "0 violations, warnings or exclusions. Ignored categories include single_global_label, four_way_junction, simulation_model_issue, footprint_filter."
+    },
+    {
+      "area": "KiCad",
+      "name": "DRC",
+      "status": "pass",
+      "detail": "0 violations, warnings or exclusions. Ignored categories include missing_courtyard, track_not_centered_on_via, tuning_profile_track_geometries, footprint_filters_mismatch, footprint_type_mismatch."
+    },
+    {
+      "area": "KiCad",
+      "name": "Courtyard rule",
+      "status": "fail",
+      "detail": "Missing-courtyard checks disabled."
+    },
+    {
+      "area": "Electrical",
+      "name": "Original sensing and startup",
+      "status": "fail",
+      "detail": "No cell ADC, hardware UVLO or switched-rail delay. Compared against revision C intent."
+    },
+    {
+      "area": "Electrical",
+      "name": "Pin groups",
+      "status": "fail",
+      "detail": "KiCad PCB net mismatch at C13.1, C13.2, C14.1, C14.2, C15.1, C15.2, D3.1, D4.1, D5.1, D5.2, D5.3, J1.A6"
+    },
+    {
+      "area": "Electrical",
+      "name": "Assembly clearances",
+      "status": "fail",
+      "detail": "D5 missing F.CrtYd"
+    },
+    {
+      "area": "Electrical",
+      "name": "Battery safety evidence",
+      "status": "incomplete",
+      "detail": "Require whole-circuit worst-case leakage over temperature and life, fault review including probe injection and reversed cells, capacitor bias/aging/leakage, regulator stability and actual current profiles."
+    },
+    {
+      "area": "Electrical",
+      "name": "Instrumented verification",
+      "status": "needs hardware",
+      "detail": "Scope U1 VDD, VBUS, cell current, GPIO protection and inrush with a cell simulator. Confirm isolation before fitting a CR2032. Use a high-impedance SWD voltage reference."
+    },
+    {
+      "area": "Simulation",
+      "name": "Original supply regressions",
+      "status": "fail",
+      "detail": "11 electrical failures. FAIL insert-2.5-55-3.0 boot 1.6831 V < 1.7 V / FAIL 2.7V-45R-55u-16mA-5ms burst 1.5059 V < 1.7 V / FAIL 2.5V-60R-55u-16mA-5ms burst 1.3074 V < 1.7 V / FAIL 2.5V-60R-80u-16mA-5ms burst 1.5141 V < 1.7 V / FAIL 2.5V-60R-100u-16mA-5ms burst 1.6081 V < 1.7 V / FAIL 2.5V-60R-120u-16mA-5ms burst 1.6719 V < 1.7 V / FAIL cell-only rise 502.5 ms > 60 ms / FAIL radio-2.7V-45R-7.5ms sustained 1.3746 V < 1.7 V / FAIL radio-2.5V-60R-7.5ms sustained 1.1530 V < 1.7 V / FAIL radio-2.5V-60R-15ms sustained 1.4954 V < 1.7 V / FAIL radio-2.5V-60R-30ms sustained 1.6793 V < 1.7 V"
+    },
+    {
+      "area": "Simulation",
+      "name": "Power baseline reproduced",
+      "status": "pass",
+      "detail": "One slow insertion, one low boot, five burst and four sustained failures."
+    },
+    {
+      "area": "mechanical",
+      "name": "Board STEP and CAD",
+      "status": "pass",
+      "detail": "2.400 mm incl. 0.090 mm skins. 12 holes/slots. Maximum profile difference 0.000007 mm."
+    },
+    {
+      "area": "mechanical",
+      "name": "Component coverage",
+      "status": "pass",
+      "detail": "36 placements matched, including hand-fitted keys. Body and spring shapes are estimates."
+    },
+    {
+      "area": "mechanical",
+      "name": "Enclosure envelope",
+      "status": "pass",
+      "detail": "65 solids. All three profiles clear. Body 44 × 36.5 × 20.8 mm, 38.15 mm with slider."
+    },
+    {
+      "area": "mechanical",
+      "name": "PCM12 reference model",
+      "status": "pass",
+      "detail": "SW3 STEP peg radial margin 0.050 mm, lever width 1.30 mm and centre -0.58 mm in the swept range."
+    },
+    {
+      "area": "mechanical",
+      "name": "CAD previews",
+      "status": "pass",
+      "detail": "Matched exterior and three sections in fit/sections.svg."
+    },
+    {
+      "area": "mechanical",
+      "name": "Fit samples and STL integrity",
+      "status": "pass",
+      "detail": "14 watertight mm STLs. Sampled minima 0.835 mm sleeve, 0.8494 mm skirts. See fit/wall-rays.csv."
+    },
+    {
+      "area": "mechanical",
+      "name": "Slider sweep coverage",
+      "status": "fail",
+      "detail": "8/24 stops outside ±1.10 mm. Largest required stroke ±1.25 mm."
+    },
+    {
+      "area": "mechanical",
+      "name": "Slider regression control",
+      "status": "pass",
+      "detail": "Reduced travel to ±1.10 mm on a copy. Detected 8/24 missed stops."
+    },
+    {
+      "area": "mechanical",
+      "name": "Full slider travel",
+      "status": "fail",
+      "detail": "24 paths, 195 slider positions with cable. Minimum gap 0.1254 mm at -1.250 mm. 24/72 detent fits blocked or missed at board thickness extremes and nominal."
+    },
+    {
+      "area": "mechanical",
+      "name": "Key travel",
+      "status": "pass",
+      "detail": "434 paired poses including simultaneous, single and opposing 3° tilt. Minimum 0.0049 mm at depth 2.750 mm, angle 4.0°. Minimum projected opposing gap 0.682 mm."
+    },
+    {
+      "area": "mechanical",
+      "name": "Cable insertion",
+      "status": "fail",
+      "detail": "12 × 6.5 mm cable gauge and J1 shell. Minimum clearance 0.0000 mm at board shift -0.24 mm, position 0.0."
+    },
+    {
+      "area": "mechanical",
+      "name": "Tool access",
+      "status": "pass",
+      "detail": "Clear paths for 7 Ø0.65 probes, 2 Ø3 driver shafts and 4 Ø0.8 iron tips. See fit/tools.csv."
+    },
+    {
+      "area": "mechanical",
+      "name": "Battery contact lands and lateral restraint",
+      "status": "fail",
+      "detail": "BT1 radius 12.932 mm, BT2 land 1.90 × 3.10 mm. Nominal fore/aft stops leave -0.112 mm to antenna keepout and -0.305 mm to USB at x = 0. Contacts and fasteners clear antenna by ≥1.991 mm (M2 nut 1)."
+    },
+    {
+      "area": "mechanical",
+      "name": "Cell and support tolerance stack",
+      "status": "fail",
+      "detail": "64 corners + 512 Latin hypercube samples (seed 4215). 447 outside limits. Support gap -0.490 to 0.440 mm, BT2 0.855 to 2.165 mm, post to film ≥0.075 mm. Screen only, see fit/stack.csv."
+    },
+    {
+      "area": "mechanical",
+      "name": "Assembly and battery access",
+      "status": "pass",
+      "detail": "Switch internals, complete axial insertion in 0.1 mm steps and cell service path checked."
+    },
+    {
+      "area": "mechanical",
+      "name": "Mechanical qualification",
+      "status": "incomplete",
+      "detail": "Confirm Whale -03 third stake and slot need, package heights, board registration, finished case and shim tolerances, both contact preloads and pressure-pad compression curves."
+    },
+    {
+      "area": "mechanical",
+      "name": "Fit samples",
+      "status": "needs hardware",
+      "detail": "Check both detents, socket grip, key return/noise, cable insertion, solder heat, screw retention and inert-cell continuity through servicing."
+    },
+    {
+      "area": "factory",
+      "name": "Factory archive",
+      "status": "pass",
+      "detail": "13 files reopened from review-only.zip with CRC and SHA-256 manifest."
+    },
+    {
+      "area": "factory",
+      "name": "CAM layer registration",
+      "status": "pass",
+      "detail": "6 Gerbers, 2 copper layers with X2 attributes, mm and original origin."
+    },
+    {
+      "area": "factory",
+      "name": "Placement reconciliation",
+      "status": "pass",
+      "detail": "36 BOM, 34 top placements including BT1 at −30°, SW1/SW2 hand-fitted."
+    },
+    {
+      "area": "factory",
+      "name": "Placement fault injections",
+      "status": "pass",
+      "detail": "Rejected a 180° BT1 error, duplicated BOM row and missing placement."
+    },
+    {
+      "area": "factory",
+      "name": "CAM profile",
+      "status": "pass",
+      "detail": "One 37.60 × 30.92 mm closed path. Source, CAD and job including 0.05 mm stroke agree."
+    },
+    {
+      "area": "factory",
+      "name": "Drill registration",
+      "status": "pass",
+      "detail": "69 drills and routes at 1 µm precision, 4 plated slots and 4 unplated holes."
+    },
+    {
+      "area": "factory",
+      "name": "CAD cutout alignment",
+      "status": "pass",
+      "detail": "12 component cutouts match CAD positions, dimensions and orientation."
+    },
+    {
+      "area": "factory",
+      "name": "IPC-D-356 probe registration",
+      "status": "pass",
+      "detail": "197 mapped records, 193 electrical probes."
+    },
+    {
+      "area": "factory",
+      "name": "F.Cu artwork",
+      "status": "pass",
+      "detail": "193 lands, 223 segments, 6 filled contours. Residual 1e-07 mm²."
+    },
+    {
+      "area": "factory",
+      "name": "B.Cu artwork",
+      "status": "pass",
+      "detail": "65 lands, 45 segments, 1 filled contours. Residual 1e-15 mm²."
+    },
+    {
+      "area": "factory",
+      "name": "Mask and stencil apertures",
+      "status": "fail",
+      "detail": "F.Mask 140, B.Mask 12, F.Paste 121. Minimum mask web 0.1000 mm and via drill to opening 0.2066 mm. Need 4 mil green webs and tented vias or process review."
+    },
+    {
+      "area": "factory",
+      "name": "Reduced ISP1807 pattern",
+      "status": "pass",
+      "detail": "35 U1 pads match the detailed drawing, including all 14 antenna-side mechanical lands."
+    },
+    {
+      "area": "factory",
+      "name": "U1 via openings",
+      "status": "pass",
+      "detail": "7 vias at U1. Minimum drill to top/bottom mask aperture 0.2066/2.9654 mm. Physical coverage needs process confirmation."
+    },
+    {
+      "area": "factory",
+      "name": "Drills and rings",
+      "status": "pass",
+      "detail": "Nominal minimum rings via 0.175, component 0.200 mm. Drill gap 0.400, NPTH to metal 0.250 mm, maximum aspect 6.86."
+    },
+    {
+      "area": "factory",
+      "name": "Antenna exclusion",
+      "status": "pass",
+      "detail": "18 mm copper exclusion checked through edge on 2 layers, 14 U1 mechanical exceptions. Centered 20 mm cell clears by 0.350 mm before tolerances."
+    },
+    {
+      "area": "factory",
+      "name": "Layout fault injections",
+      "status": "pass",
+      "detail": "Rejected swapped USB A6/A7, buried metal under U1 and missing mask and paste apertures."
+    },
+    {
+      "area": "factory",
+      "name": "Independent CAM connectivity",
+      "status": "pass",
+      "detail": "83 copper islands, 46 IPC net groups after plated-barrel joins. No shorts, opens or orphan islands."
+    },
+    {
+      "area": "factory",
+      "name": "Copper geometry",
+      "status": "pass",
+      "detail": "Minimum trace 0.160 mm, spacing 0.1654, 0.1710 mm, edge 0.2505 mm."
+    },
+    {
+      "area": "factory",
+      "name": "Factory fault injections",
+      "status": "pass",
+      "detail": "Re-read edited routed drill, bridged Gerber and clear-polarity cut Gerber. Plated and nearby unplated fixture stayed distinct."
+    },
+    {
+      "area": "factory",
+      "name": "USB rule fault injections",
+      "status": "fail",
+      "detail": "Expected /USB_P and /USB_N for differential routing"
+    },
+    {
+      "area": "factory",
+      "name": "USB plug orientations",
+      "status": "pass",
+      "detail": "A D+/D− 21.39/24.32 B D+/D− 22.30/21.32 mm. Width/gap 0.180/0.320 mm, minimum gap 0.320, max skew 2.93, longest unused branch 3.00, outside nominal spacing +50 µm 3.23/3.77 mm."
+    },
+    {
+      "area": "factory",
+      "name": "USB return plane",
+      "status": "fail",
+      "detail": "Ground gaps under traces on layer 2. /DP missing 0.4421 mm², /SOURCE Y=109.85, /VBUS Y=91.55, /VDD Y=90.15 | /DM missing 0.3711 mm², /SOURCE Y=109.85, /VBUS Y=91.55, /VDD Y=90.15"
+    },
+    {
+      "area": "factory",
+      "name": "Registered CAM overlay",
+      "status": "pass",
+      "detail": "factory-overlay.svg renders 2 copper layers plus both masks, top paste and 69 holes."
+    },
+    {
+      "area": "factory",
+      "name": "USB impedance estimate",
+      "status": "fail",
+      "detail": "0.180/0.320 mm, dielectric 2.310 mm Dk 4.2. KiCad/atlc bare 157.0/159.6 Ω. atlc masked near 0.180 mm side ground 133.1 Ω, finer grid 131.1 Ω. Masked sensitivity 125.7–172.8 Ω. Uniform sections only."
+    },
+    {
+      "area": "factory",
+      "name": "Production process and prototype",
+      "status": "needs hardware",
+      "detail": "Confirm stack, etch tolerances and impedance coupon, mask coverage, component rings, soldered USB stakes, drawing in lieu of legend and feeder rotations with supplier. Test assembled USB and radio."
+    },
+    {
+      "area": "firmware",
+      "name": "Firmware input policy",
+      "status": "pass",
+      "detail": "16 boot states, 48 key cases, held and disconnected keys"
+    },
+    {
+      "area": "firmware",
+      "name": "PCB and firmware pin agreement",
+      "status": "pass",
+      "detail": "U1 and switches agree with board definition"
+    },
+    {
+      "area": "firmware",
+      "name": "Recovery and input guard",
+      "status": "fail",
+      "detail": "No weak-cell guard or edge-time link identity"
+    },
+    {
+      "area": "firmware",
+      "name": "Pinned sources",
+      "status": "pass",
+      "detail": "ZMK 603bc3c7, UF2 9f86eeda, Zephyr 10ba6d0c, sources b9b47f45b2845d56"
+    },
+    {
+      "area": "firmware",
+      "name": "ARM application and bootloader",
+      "status": "pass",
+      "detail": "zmkfirmware/zmk-dev-arm:4.1-branch sha256:77b62cbc6c62, arm-zephyr-eabi-gcc (Zephyr SDK 0.16.9) 12.2.0"
+    },
+    {
+      "area": "firmware",
+      "name": "ARM image bounds",
+      "status": "pass",
+      "detail": "Application 0x26000 to 0x5ab4b, 215875 bytes, HEX/UF2 and reserved regions verified"
+    },
+    {
+      "area": "firmware",
+      "name": "Generated pins and USB descriptors",
+      "status": "pass",
+      "detail": "P0.26/P0.08 low-active pull-ups, flash, keyboard 1D50:615E, boot FFFF:5054 and BLE interval"
+    },
+    {
+      "area": "firmware",
+      "name": "Battery reporting and shutdown",
+      "status": "fail",
+      "detail": "No cell-specific sensor"
+    },
+    {
+      "area": "firmware",
+      "name": "ARM GCC analysis",
+      "status": "fail",
+      "detail": "analyze.log exit 1. /work/zmk/app/src/battery.c:32:2: error: #warning \"Using a node labeled BATTERY for the battery sensor is deprecated. Set a zmk,battery chosen node instead. (Ignore this if you don't have a battery sensor.)\" [-Werror=cpp]"
+    },
+    {
+      "area": "firmware",
+      "name": "Native arrow reports",
+      "status": "pass",
+      "detail": "Native left and right reports matched the snapshot"
+    },
+    {
+      "area": "firmware",
+      "name": "Linux simulator builds",
+      "status": "pass",
+      "detail": "zmkfirmware/zmk-dev-arm:4.1-branch sha256:77b62cbc6c62, gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+    },
+    {
+      "area": "firmware",
+      "name": "BabbleSim scenarios",
+      "status": "pass",
+      "detail": "BLE reconnect"
+    },
+    {
+      "area": "firmware",
+      "name": "Physical firmware checks",
+      "status": "needs hardware",
+      "detail": "Cell calibration, shutdown margin, flash integrity, wake, USB enumeration and actual BLE hosts"
+    }
+  ],
+  "tools": {
+    "platform": "macOS-27.3-arm64-arm-64bit",
+    "python": "3.12.12",
+    "kicad": "10.0.9",
+    "ngspice": "ngspice-47 : Circuit level simulation program",
+    "compiler": "Apple clang version 21.0.0 (clang-2100.5.3.3)",
+    "packages": {
+      "Flask": "3.1.3",
+      "Hypercorn": "0.18.0",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.4",
+      "PyYAML": "6.0.5",
+      "Quart": "0.22.0",
+      "Werkzeug": "3.1.9",
+      "aiofiles": "25.1.0",
+      "aiohappyeyeballs": "2.7.1",
+      "aiohttp": "3.14.5",
+      "aiosignal": "1.4.0",
+      "attrs": "26.1.0",
+      "blinker": "1.9.0",
+      "cadquery": "2.8.0",
+      "cadquery-ocp": "7.9.3.1.1",
+      "cadquery-ocp-proxy": "7.9.3.1.1",
+      "casadi": "3.8.2",
+      "charset-normalizer": "3.5.3",
+      "click": "8.5.1",
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "ezdxf": "1.4.5",
+      "fonttools": "4.69.1",
+      "frozenlist": "1.8.0",
+      "gerbonara": "1.6.3",
+      "h11": "0.16.0",
+      "h2": "4.4.1",
+      "hpack": "4.2.0",
+      "hyperframe": "6.2.0",
+      "hypothesis": "6.177.1",
+      "idna": "3.22",
+      "intelhex": "2.3.0",
+      "itsdangerous": "2.2.0",
+      "kiwisolver": "1.5.1",
+      "llvmlite": "0.50.0",
+      "manifold3d": "4.0.0",
+      "matplotlib": "3.11.2",
+      "more-itertools": "11.2.1",
+      "msgpack": "1.2.4",
+      "multidict": "7.3.0",
+      "multimethod": "1.12",
+      "nlopt": "2.11.0",
+      "numba": "0.68.1",
+      "numpy": "2.5.5",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "priority": "2.0.0",
+      "propcache": "0.5.4",
+      "pyelftools": "0.33",
+      "pyparsing": "3.3.4",
+      "python-dateutil": "4.0.0",
+      "reportlab": "5.1.3",
+      "rtree": "1.4.1",
+      "ruff": "0.17.8",
+      "runtype": "0.5.3",
+      "scipy": "1.18.1",
+      "sexpdata": "1.0.2",
+      "shapely": "2.2.0",
+      "sortedcontainers": "2.4.0",
+      "trame": "4.0.0",
+      "trame-client": "4.1.5",
+      "trame-common": "1.3.2",
+      "trame-components": "2.5.0",
+      "trame-server": "4.2.0",
+      "trame-vtk": "2.11.17",
+      "trame-vuetify": "3.3.0",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "vtk": "9.6.2",
+      "wslink": "2.7.0",
+      "wsproto": "1.3.2",
+      "yarl": "1.25.1"
+    }
+  },
+  "artifacts": {
+    "drc.log": "af6030ab6acd6bc143dd8b0353fbdd3e43fda6d043fe9d22e6e9c0d39b024758",
+    "erc.log": "b4027d811e69e2089100113c722afac66545e7f589b67d9d786d96369d7ea2b8",
+    "factory-overlay.svg": "af22b4436432f3ccbaddccaa7ba5ebb50d10098f976a62a43f1ce361a3a8b173",
+    "factory.json": "077d3b02a97f4d4d046b2a74f5c7f0327431df613cef4c7afb208a85aea08531",
+    "factory.log": "56a4c7b8e4ac2263e76711a6b91eb2b4af8cd6f9b4c36498a5d85e7084c12df1",
+    "factory.sha256": "08b1239c9ada1f37fd3e91f8c2c2dab3fbad5ba658d2dfb6f4ec2847f6a2f7ae",
+    "firmware/analyze.log": "aa1bf75f91399abe7518e9e2e7381c2e775c8f92dcf57342aa268f2867fc5aa3",
+    "firmware/arm.log": "0405f9331e2d1114cf36433ec3aad646c2604a9e79cdec5fa82f4d7fd215e77b",
+    "firmware/images/bootloader.hex": "92fac9f4b0d07764b9393542f381b7efd9e2d69121af50a573d6e774e10bc0f4",
+    "firmware/images/sha256.json": "3d6877017f8883cd68276442ceba80fec70d522ebfe1eaba65ae22ab13237992",
+    "firmware/images/zmk.hex": "3d07339362f9825a94709daf492c9bf848fdc0fab27cc49ada0f5ee440e7ad19",
+    "firmware/images/zmk.uf2": "7ca583e235b0768fa053de6fa966f54cbe8cf8ebcb1852391e1cfad12abf82bd",
+    "firmware/images.log": "986465614a744697b021ebbfe8ad16d5a1740f744a4d089cffca74423e46076a",
+    "firmware/keys": "a200010d9084348b7d7eca53a3fd4e82f61de0e673d7a75ef64d6922b97173ba",
+    "firmware/native.log": "f16cac3cad10ddd8f9c353a0bc26daf1bbf5d583890e697b3f4058b5b27f1513",
+    "firmware/sim-build.log": "0dddb7339e48f5ddc32a3290cb45d0a5cc9ae72e6abea72b60448fa5b3f073dd",
+    "firmware/sim-run.log": "6c72be9e13b280b6d1401fcf2bc1e1801229f9f5d8ac395e722c7eaa410b1e79",
+    "firmware/tools.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "firmware.json": "9fb80c3d890c31b567e31b6c0edccaf9c2e1285ce840152c438aab2dbd942026",
+    "firmware.log": "afce2e7aa4ea09043e7810fd4b5669ee71bd177d9a561eb80655aac215798ea3",
+    "fit/01-left-cap.stl": "d63cd0e4b37138735da55975b3b2f89e15ca35f17d5a1f6c22bc704865c4c288",
+    "fit/02-right-cap.stl": "d2abec369dee1c0e77fb1c1556077543a31026e8bc7c09a974d288298c2cae05",
+    "fit/03-switch-plate.stl": "5715981f8bbb417a52f563e3dff670340d9583097485680d6bf114f2f8055c0c",
+    "fit/04-sleeve.stl": "2fa49440718986c237ab083b74a0040ba907d1b1d182c824b565412a13dd8996",
+    "fit/05-control-collar.stl": "0641b747de88dfce7295e5ab5e6530f4f643f443ed9fbdf5116dfd09de91d332",
+    "fit/06-service-plate.stl": "80883e06d7cfb9a7a7a03dbef1aa88f00ce691de9d7a6c5c838d45aed5a10caa",
+    "fit/07-slider.stl": "bc8cc0bcace76fd63094ef2f32285cbc00996d5e1858c86b00f905ce634d1310",
+    "fit/board.step": "68d25a19b5fdc28088f2819f6ce3cc6ddbe8f449a57217dd09433e98a3ca1437",
+    "fit/cable.csv": "cc0de6a4080c76efe54bae3a55693f8a7cab23761331df98ef1ee94677d5fc3a",
+    "fit/coupon-bottom.stl": "ff6e8c7a38b3cb8d28048eb0fece17a09ea556bde970843d3f6a2a7f01639aea",
+    "fit/coupon-top.stl": "f246e6957456691272d463227e62ee2f9718e2e82d60d16601de55169f63a7a7",
+    "fit/detents.csv": "17c7bf2411913ae3613a62807363f8516a9af15e19e5174b050ed92ca2ead44f",
+    "fit/exports.log": "f48d7ddfa74ec92b58ab58538192ca4440fc4984d8650c145d5637a6bb4a4cb9",
+    "fit/index.csv": "93d0c95ca8b15d2359cc3bcc5f844ec72344e1677f41fd3a3280a20941e0a1d5",
+    "fit/key-paths.csv": "d3768d1b349fa7fa75f8777d0bb8d41dd64ccf53b93869b5bfbdb1928663e308",
+    "fit/sections.csv": "4e415fa5fef8a8d02a681dde80e4d8d4a18ebeeb4c09fb66ea232c9b913311bd",
+    "fit/sections.svg": "bddf0f92faec7d6815a41c2801134ff2046ff11c5f2b82d160d19c2f4fe69527",
+    "fit/slider-paths.csv": "77b627c3c05edad94261bd2e21f6568f0898ff203a0c81f68e428152357aeb3b",
+    "fit/socket-sample.stl": "97b7380135ffbe939f44208c283141c6c8353c4e18d5cd6cdc9271052dabd625",
+    "fit/stack.csv": "566f0c00e07df178e01a7d4a774cf5d410f7b28a87aff39b79440772a13af8e1",
+    "fit/tools.csv": "ee883eb587aceca697b4685ca91aeeb50d8953a8b24f633c223e13725f77f013",
+    "fit/track-lower.stl": "3fe769b377df03095f46e97acfc3d679d231eeb22b444715f03eba77b0be773d",
+    "fit/track-upper.stl": "8db04105a687a3b82702ecedb61e0ebe7b21c28dbf8e4d58aa41e52d142c7f1f",
+    "fit/usb-lower.stl": "77e75886f7138dd87bb3f9d606b4492bdc3f3e42711a6cec82a3fed31343d9e9",
+    "fit/usb-upper.stl": "2708c9ee30571fd7364844d6fe6a8c95568ca65cc5d46cf5b8a8f0c4a995d15b",
+    "fit/wall-rays.csv": "7c84ee01a7229a7e1062f0f4722e5f7eb1e5d4abefed59fabc8ee285e5c6ef79",
+    "impedance/0.bmp": "49765963447a2295d5f4737ca00f39e5cf3224d009a782b1b1e2b0afdb6b7e2e",
+    "impedance/1.bmp": "99d6f3bf7d4f4d80089a38f95c3d3c3c2268d3315e1d4ba77705708a72f7929c",
+    "impedance/2.bmp": "2a94d6e5877aa68185080296dd738f67f4a0496d2687d23b64135cb91f34f38d",
+    "impedance/3.bmp": "c7d94c823a3350193fb7ad45e04d9666363b5c50c06fa45341ef7c3b9354d193",
+    "impedance/4.bmp": "89fc580598ef7457eda80aead0067238589724768f1d708c54104d72f5daaf38",
+    "impedance/5.bmp": "2a94d6e5877aa68185080296dd738f67f4a0496d2687d23b64135cb91f34f38d",
+    "impedance/6.bmp": "513da62d07b01bf63cc7021ee4699fc7a847d8ffc1b2f8fa6c8ca097a2a7137d",
+    "impedance/fine.bmp": "be8aff60400ffa5a59966228aabf0265b6f81120d54d1c7c342a2c962b75f914",
+    "impedance/sections.csv": "70e84a647924dcad71c65c8dfe2b563d4bc2de1903c35cb6748b2173b8d522d0",
+    "legacy.log": "dc53d64f456fbb61b2946a3d47a16635ecb3018443288a09a2dece2d7f59f3db",
+    "mechanical.json": "b14a60de546dfe37b90adeb663613211b4d30de73399651421c896e79a12bdfb",
+    "mechanical.log": "f4b35fb6f902719f9c3c3258aca0cad6bd3a8435e871622815fd9f0aaeddd9f9",
+    "page-turner.d356": "ffde82b3b9255c90ca1665a5ea0bdf519e745fe01dcfa1d2d3c436ebde7b4a94",
+    "review/2.5V-60R-100u-16mA-5ms.log": "347fbf9c43c58dfaa4600c638bb58d036f8986b3b21f5337935f53c6ead2b5eb",
+    "review/2.5V-60R-100u-7mA-1.5ms.log": "402e387307b74452dccc4a582e46cf37360c0e98589c7e73ab31256baa8d6fee",
+    "review/2.5V-60R-120u-16mA-5ms.log": "befdffc603c4de87b681d2d5f159ba7d1b7f221724423fd84e47a28090dc6b7b",
+    "review/2.5V-60R-120u-7mA-1.5ms.log": "453c6bf7fee925352c59575255e599af8bf0c18aef5e86fa6a844612490a4817",
+    "review/2.5V-60R-55u-16mA-5ms.log": "ce1d451d81a22b910d24ce912e16dc5a2150d85ac8bf4f9ab41c2de5850dfdf0",
+    "review/2.5V-60R-55u-7mA-1.5ms.log": "85bece32bb0af33cd74b277addeab2051c92fc34e21b572587e5371760af4604",
+    "review/2.5V-60R-80u-16mA-5ms.log": "a9c5072217312a499a18a7fb94157b2c1852284577efcd5afd9d90dbb44cd245",
+    "review/2.5V-60R-80u-7mA-1.5ms.log": "eed369388a18912882e4a88633a61d270ef9155197a49a6067e239a702f301b8",
+    "review/2.7V-45R-100u-16mA-1.5ms.log": "10c89db5722a6b80482735bb82d30dc23b2d1d60f27748c79b3dbce2004dd22a",
+    "review/2.7V-45R-100u-16mA-5ms.log": "f3e6f21c082f9204ceb80486a7e0f4279c73ce5ad227d194383262c927f2c24d",
+    "review/2.7V-45R-100u-7mA-1.5ms.log": "a80271895a9bac954824664173b3b93382c8b086bba8f8377e33fba9d37b75e2",
+    "review/2.7V-45R-100u-7mA-5ms.log": "4a10d10b99db53495d0c9ab869aeba2728b947a204aea75d8b7ab5bf4b562fd1",
+    "review/2.7V-45R-120u-16mA-1.5ms.log": "db8a3f612d7caf5c742874c9a4c31cfc30f447a4761facd6b4dd367e05e8a4dc",
+    "review/2.7V-45R-120u-16mA-5ms.log": "0c9272ef0c22dd79a1a2ac83a314994d97aef49a187872b5bf3e9e738d0a267d",
+    "review/2.7V-45R-120u-7mA-1.5ms.log": "8d3dab7bb941550f1ecc1c986efec9167e378d632df91f97a5c4a96f3be50adc",
+    "review/2.7V-45R-120u-7mA-5ms.log": "c3be489055d2feedd23e6ab62a0cbad96a97135b80b2a78ce704a023257e352e",
+    "review/2.7V-45R-55u-16mA-1.5ms.log": "9d650b6bdcf4e6817b2b038fddbe1ec19e6635d2a76c1718388a409771c947e3",
+    "review/2.7V-45R-55u-16mA-5ms.log": "5fee392c309a0168fbc9a31ae866b580139d68a371072a4705784fe0f144091e",
+    "review/2.7V-45R-55u-7mA-1.5ms.log": "3c234a5545aaae1f40f0fe86032a6481f66668331d967430b0aab16da0b57633",
+    "review/2.7V-45R-55u-7mA-5ms.log": "514b18ed65afe762267ecf36a263491cab0181f3e173db2179be385a2468ea3e",
+    "review/2.7V-45R-80u-16mA-1.5ms.log": "be70e391782c02a5719115ede92689dc6bdaecc3c79b25272bdc39b714b39d47",
+    "review/2.7V-45R-80u-16mA-5ms.log": "2dec052c79fdb3f80f06ec76f53f225a9e31ef9ae9d21281dfc7fc5a1786dbc6",
+    "review/2.7V-45R-80u-7mA-1.5ms.log": "b7463f754e96aa9fa7ac480250cea1269ecaf8f14c5aeb575a1e993484efe9c1",
+    "review/2.7V-45R-80u-7mA-5ms.log": "268ff301016d3219c2374b686ea7c0d62788bce511cab7fe8026a5a32a31b09f",
+    "review/3V-20R-100u-16mA-1.5ms.log": "54d40f582aa18d86951d20daaa87b1dc3b36331310529c3fc0752f42451fe885",
+    "review/3V-20R-100u-7mA-1.5ms.log": "fbee068ac1774cc6143ba92bc8c29939e4026cae57dcc43fa3327d1151ff5a7b",
+    "review/3V-20R-120u-16mA-1.5ms.log": "96fa0bdeda74a02225741e474874c3e71d2b8c99bfd7d7125c009f530ee36113",
+    "review/3V-20R-120u-7mA-1.5ms.log": "669c08afce642fc3bec5e31e08c05feeb27b70f82f830d97dd90ccfe438b69d1",
+    "review/3V-20R-55u-16mA-1.5ms.log": "ec5b636ec241d7ccce9129a9381f3920a5fbf994e1f75418ad4c2075299c64e3",
+    "review/3V-20R-55u-7mA-1.5ms.log": "385c78c41d569d10e205c11ae161ed974dae980dfb887b1a08dac73710e891f8",
+    "review/3V-20R-80u-16mA-1.5ms.log": "c18381e6f6bbe3a0af6b858c95a1cecc703137f44352a3155d0df1b699e8530e",
+    "review/3V-20R-80u-7mA-1.5ms.log": "986ad95bf6f143333158ae81b5e5c850583467b95ffa1ae72c1ccaf7c5a4a1cb",
+    "review/HOLD.txt": "b9bd8e004d41aec1fde706f745b196bfad63813bf644b6ccda1440f08648658e",
+    "review/bom.csv": "b163f8fb84f87c5914fd6c2f5be41e817f40f022d25ab029ecd9e4c4abb10e36",
+    "review/both.log": "add136910af85d0432306311d79a29de687832efedc7748aa6062a8e4bfddfae",
+    "review/cell-only.log": "a127dbbc6c030e100cfebd9fa21f564112ac6a103b1698e05215ed13ec8334ae",
+    "review/drc.json": "f00d676907a1c3a70822ee5ab70f72b5f27d99911375fd22c6062f0d0fe74ae4",
+    "review/drc.txt": "1ad44c66991c2ad25baca8cc9f7aad22d3e044230ef3599926e0f52c748b596a",
+    "review/erc.json": "e4cd8cd823daf73bffb14c46e6c76dd28bc917268c31374579a9c7d97b25b01a",
+    "review/erc.txt": "e527c92de6d535b27b0b192f5bf052c157459282bc29e5ca34b48cb3aa17111b",
+    "review/failures.txt": "01d379b2a4da43db5e166e92526fec080e169082b09b0b8ab44980458670f610",
+    "review/insert-2.5-100-3.0.log": "570ca688bea77919f61c031d49899e9246a42453f350b19ae6fe48530c48ef62",
+    "review/insert-2.5-220-3.0.log": "deebb1e5d4c2fc4dadc2c1d71c72ed8f4f715c32eab74fa9ffb718132abce8c6",
+    "review/insert-2.5-55-3.0.log": "e77cf872db34cbff58dd677266bf5a66156eae78b9a00aa04342bb299f4820a6",
+    "review/insert-2.7-100-3.0.log": "61092ad5a0df7968c6305338c67db4a2d8cc4c9bfea2d2e3ad46edbebc32bcfc",
+    "review/insert-2.7-220-3.0.log": "06e4912596f56617e91437a3acf05c31352296b28abaef894a44a93eb33b27e2",
+    "review/insert-2.7-55-3.0.log": "5e967ec9b6b382da9d11ed9a92ca1ef9242d132705a809c5dbbd5176bdd396d8",
+    "review/nets.xml": "64e21ba02ad549a67e806de68ce45ee71cbecbf4d4a28ae976b8f6bcd799a788",
+    "review/off-2.5-0.log": "e80bbb145700538f3d2fb10cb3060f2d76bb962473ca93b92541e84d795e8f57",
+    "review/off-2.5-5.25.log": "b38ac0215a5ee3e0159c5e6e3b62656445b2c499f3d82c6d462d7fc12edb9f0a",
+    "review/off-3.2-0.log": "22097ee1a16a5686a443282f56614206afb604f5252842fead780d33a7a6f765",
+    "review/off-3.2-5.25.log": "b42b9b0b4cbc344cd6bb43f84ca21286693af99ef92bfc9ebcb76078099a9187",
+    "review/page-turner-B_Cu.gbl": "abbb9f282e8150f7b0f69a5ad943db47c862d567194a8cfbc73a81061c4c42bc",
+    "review/page-turner-B_Mask.gbs": "b7fe63332a46dbf669ed291f8ef7406fea9ca032868dbab0301622a1722f644a",
+    "review/page-turner-Edge_Cuts.gm1": "182c66e2b712eab894f648abfde1a6a097a2379cfb5790a0012e7935c7aa76c1",
+    "review/page-turner-F_Cu.gtl": "c6a021cdf6a3c655b9eab1bae8f9885daf288d009a959f5677d6f92ab7ccc910",
+    "review/page-turner-F_Mask.gts": "218e6e80b8db3fe88890ac14fe2172c60d3eb0d4b755b4e96459a6c8fea6598e",
+    "review/page-turner-F_Paste.gtp": "2b2dbdb2ebdb0450873fc9987165de74a9d285f190e1852375a3ef89751977d3",
+    "review/page-turner-NPTH.drl": "0f262ec6bdd7aa6dd8e7e031d86a989887496d447976741f75dab43ffb00073c",
+    "review/page-turner-PTH.drl": "09858fb85944eebfbc949a517c57271452984c49b24dda6dbb4a2a01c7ec3f5f",
+    "review/page-turner-job.gbrjob": "df59007f2159797c12cbb4668b7b8bf1dad6ad324523f033633dabc42340143f",
+    "review/power.csv": "c76b58230aa41a67c45e185c4737647a1a6ab7a68bfa235a33681ba04254263d",
+    "review/radio-2.5V-60R-100ms.log": "cb8d693f7c0917f531299a4a8216e9ffb817c4aa0aab46c0cbe67dd889a1fa11",
+    "review/radio-2.5V-60R-15ms.log": "12567230591f3ae0a6ad06ae406381ae9ad88e6c1be4189d731ddcb03afdd42b",
+    "review/radio-2.5V-60R-30ms.log": "25d5da8ad6f4dda927c6a7e1bc9f9f0f30830743f91e9c7b92dd63303604bc25",
+    "review/radio-2.5V-60R-45.0ms.log": "809aec8653c63f5f60af2490d8c3902b361d684a6f94d0039d953efc78f41b1f",
+    "review/radio-2.5V-60R-60.0ms.log": "69a8e5d6a4cb248257f2af4fc04d1d7e83c0e6f911873dabb6b9bce57642f06e",
+    "review/radio-2.5V-60R-7.5ms.log": "bdc22f8d3a14a727a1981ceec3bbab6298cbd6700ea6fa79fceece24a749c557",
+    "review/radio-2.7V-45R-100ms.log": "a3e9fe04ce20d5d2f7dae1c8053197de353f4ac81a62a1c87433920b1c0e92e9",
+    "review/radio-2.7V-45R-15ms.log": "6e3984af46c134ee79977d813e5863060ce8a57e0c828f1c2f295865ec8174b4",
+    "review/radio-2.7V-45R-30ms.log": "9ade576427ef6739d01d04f503032e0b06eb87334de5339481ee60729db48caf",
+    "review/radio-2.7V-45R-45.0ms.log": "12c1d4b76c0ce40a8ad0110837b13ecd712dcdd8ca23d6eabc66e5ead3555818",
+    "review/radio-2.7V-45R-60.0ms.log": "0f199edcfff2a6c79ab55f90448611bf83173e9e96d91188eabe7840610f06ec",
+    "review/radio-2.7V-45R-7.5ms.log": "66d4c1773a5f13cb80f6a905f30bb5261278bd97328c112a5add4e7eebc2abe1",
+    "review/radio-3V-20R-100ms.log": "2b36efb150e40ce827a19482dabbf22a386e85bb7f4fbf8376c55d0d4a6d4954",
+    "review/radio-3V-20R-15ms.log": "c4517f5d154297dc6361274e624decd087a1cea935df5a96fea040e931cbc1b0",
+    "review/radio-3V-20R-30ms.log": "61711c9b657fe3a8eab26a80109f76a9dd23072f168a97e570d3440547bfe0cf",
+    "review/radio-3V-20R-45.0ms.log": "2b510525e90acb28dd8199c576c280afa1ab3e47de29679e23d82a9a01cd5ab6",
+    "review/radio-3V-20R-60.0ms.log": "67c23630a1f99e758239ba6d6c55779e34d8426cabe146f69731260704c7b226",
+    "review/radio-3V-20R-7.5ms.log": "a1d509811ef7a1139f1e77f9b6ccba9b30fba7dc1276fa812ccff77f9b489c13",
+    "review/smt.csv": "11790f6a15cb3614f003568dd8a9c7e1f2d5efe73062e39ee249bf16bf5efff6",
+    "review/sustained.csv": "6ecf83908802d62bc896606fd8242ce550da5eaf55f6730a69eccf69b0ed0670",
+    "review/usb-only.log": "ceea555baf15b53b8c40690df1109a78a01ad50b41f21e784800c6634251f1f1",
+    "review-only.zip": "a73f1a3308b40bc2992eb0ee4e6137f641996a5dc593f3b792ce451811dc9bcd"
+  },
+  "decision": "HOLD",
+  "counts": {
+    "pass": 42,
+    "fail": 17,
+    "incomplete": 2,
+    "needs hardware": 4
+  }
+}

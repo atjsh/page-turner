@@ -76,7 +76,7 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
         </div>
       </Explorer>
 
-      <h2>단일 기판 시제품 <small lang="en">Single-board engineering prototype</small></h2>
+      <h2>단일 기판 시제품 <small lang="en">Single-board engineering prototype · Rev C</small></h2>
       <dl class="dimensions">
         <dt>CAD 치수 <small lang="en">CAD dimensions</small></dt>
         <dd>mm</dd>
@@ -84,7 +84,7 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
         <dd>44 × 36.5 × 20.8</dd>
         <dt>슬라이더 포함 깊이 <small lang="en">Depth with slider</small></dt>
         <dd>38.15</dd>
-        <dt>2층 기판 <small lang="en">PCB · 2 copper layers</small></dt>
+        <dt>4층 기판 <small lang="en">PCB · 4 copper layers</small></dt>
         <dd>37.60 × 30.92 × 2.40</dd>
       </dl>
       <details>
@@ -97,11 +97,13 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
           <dt>연결 <small lang="en">Connection</small></dt>
           <dd>Bluetooth LE · USB-C</dd>
           <dt>배터리 <small lang="en">Battery</small></dt>
-          <dd>CR2032</dd>
+          <dd>교체형 CR2032 × 1 <small lang="en">Replaceable · non-rechargeable</small></dd>
+          <dt>잔량 표시 <small lang="en">Battery estimate</small></dt>
+          <dd>Bluetooth Battery Service</dd>
         </dl>
       </details>
 
-      <h2>마감 <small lang="en">Finishes</small></h2>
+      <h2>마감 예시 <small lang="en">Finishes · earlier prototype</small></h2>
       <section class="viewer" aria-label="제품 보기" lang="en">
         <div class="controls">
           <div role="radiogroup" aria-label="Finish">
@@ -130,7 +132,7 @@ const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
           ))}
         </div>
       </section>
-      <h2>제품 영상 <small lang="en">Film · 20 s</small></h2>
+      <h2>이전 시제품 영상 <small lang="en">Earlier prototype · 20 s</small></h2>
       <video src={film} poster={filmPoster.src} width="1280" height="720" preload="none" controls playsinline aria-label="세 가지 마감과 키 동작을 보여 주는 영상">
         <a href={film}>영상 보기</a>
       </video>

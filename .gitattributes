@@ -1,0 +1,3 @@
+# Preserve byte-for-byte exports referenced by the validation manifests.
+validation/evidence/*.pdf binary
+validation/evidence/*.csv -text whitespace=cr-at-eol

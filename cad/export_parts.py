@@ -2,8 +2,10 @@
 
 from single import ROOT, L, build, box, cyl, np, md
 import struct, csv
+import os
+from pathlib import Path
 
-out = ROOT / "pcb/out/fit"
+out = Path(os.environ.get("FIT_OUT", ROOT / "pcb/out/fit"))
 out.mkdir(parents=True, exist_ok=True)
 
 

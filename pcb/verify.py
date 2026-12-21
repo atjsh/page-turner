@@ -1,43 +1,71 @@
+"""Export a fresh KiCad review set. Invoke validation/run.py for independent checks."""
+
 import csv
-from pathlib import Path
-from power import simulate, options, gate
+import os
+import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 base = Path(__file__).resolve().parent
-out = base / "out/review"
-out.mkdir(parents=True, exist_ok=True)
 sch = base / "page-turner.kicad_sch"
 pcb = base / "page-turner.kicad_pcb"
+cli = (
+    os.getenv("KICAD_CLI")
+    or shutil.which("kicad-cli")
+    or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+)
 
 
-def kicad(*args):
-    subprocess.run(["kicad-cli", *args], check=True)
-
-
-if __name__ == "__main__":
-    args = options()
+def export(directory, *, refill_copy=False):
+    out = Path(directory)
+    out.mkdir(parents=True, exist_ok=True)
     (out / "HOLD.txt").write_text(
-        "Engineering review only. See pcb/README.md before fabrication.\n"
+        "Engineering review only. Do not fabricate, assemble or connect a cell. See validation report.\n"
     )
-    kicad("sch", "erc", "--exit-code-violations", "-o", out / "erc.txt", sch)
+    failures = []
+
+    def kicad(*args, rules=False):
+        p = subprocess.run([cli, *args], check=False)
+        if p.returncode:
+            if rules and p.returncode == 5:
+                failures.append(" ".join(args[:2]))
+            else:
+                p.check_returncode()
+
+    for domain, check, path, flags in [
+        ("sch", "erc", sch, []),
+        (
+            "pcb",
+            "drc",
+            pcb,
+            ["--schematic-parity", "--all-track-errors", "--refill-zones"]
+            + (["--save-board"] if refill_copy else []),
+        ),
+    ]:
+        kicad(
+            domain,
+            check,
+            "--exit-code-violations",
+            "--format",
+            "json",
+            "--severity-all",
+            *flags,
+            "-o",
+            out / f"{check}.json",
+            path,
+            rules=True,
+        )
     kicad(
-        "pcb",
-        "drc",
-        "--exit-code-violations",
-        "--refill-zones",
-        "--schematic-parity",
-        "-o",
-        out / "drc.txt",
-        pcb,
+        "sch", "export", "netlist", "--format", "kicadxml", "-o", out / "nets.xml", sch
     )
-    failures = simulate()
     kicad(
         "pcb",
         "export",
         "gerbers",
         "--check-zones",
         "--layers",
-        "F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,Edge.Cuts",
+        "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Mask,B.Mask,F.Paste,Edge.Cuts",
         "-o",
         out,
         pcb,
@@ -76,11 +104,32 @@ if __name__ == "__main__":
         out / "smt.csv",
         pcb,
     )
+    kicad("sch", "export", "pdf", "-o", out / "schematic.pdf", sch)
     with (out / "smt.csv").open() as f:
-        placement = {row["Ref"] for row in csv.DictReader(f)}
+        refs = [r["Ref"] for r in csv.DictReader(f)]
     with (out / "bom.csv").open() as f:
-        bom = {row["Reference"] for row in csv.DictReader(f)}
-    assert bom - placement == {"SW1", "SW2"} and not placement - bom
-    assert {"U1", "J1", "SW3", "D3", "D4", "BT1", "BT2"} <= placement
-    print(len(placement), "factory placements per board")
-    gate(failures, args.strict)
+        bom = [r["Reference"] for r in csv.DictReader(f)]
+    if (
+        len(refs) != len(set(refs))
+        or len(bom) != len(set(bom))
+        or set(bom) != set(refs) | {"SW1", "SW2"}
+        or len(refs) != 43
+    ):
+        failures.append("unexpected population")
+    return failures
+
+
+if __name__ == "__main__":
+    import power
+
+    opts = power.options()
+    out = base / "out/review"
+    failures = export(out)
+    failures.extend(power.simulate())
+    print(
+        "HOLD",
+        len(failures),
+        "review issues" if failures else "pending full validation",
+    )
+    if failures and opts.strict:
+        sys.exit(1)

@@ -20,3 +20,27 @@ static inline bool tap(uint8_t *held, unsigned pos, bool down, bool ready) {
     else *held &= ~bit;
     return ready && fresh;
 }
+
+// Setup requires a stable release, followed by the same held gesture in the same power mode.
+struct confirmation { uint8_t released, repeated; };
+
+static inline bool confirm(struct confirmation *c, enum startup action,
+                           bool usb, bool left, bool right) {
+    if (action == NORMAL || usb != (action != PAIR)) return false;
+    if (c->released < 5) {
+        c->released = !left && !right ? c->released + 1 : 0;
+        return false;
+    }
+    c->repeated = gesture(true, usb, left, right) == action ? c->repeated + 1 : 0;
+    return c->repeated >= 20;
+}
+
+// Associate an edge with the link that was ready at capture. Zero means unavailable.
+static inline bool deliver(uint8_t *held, unsigned pos, bool down, uint32_t captured,
+                           uint32_t current) {
+    return tap(held, pos, down, captured != 0 && captured == current);
+}
+
+static inline bool usb_ready(bool configured, bool suspended) {
+    return configured && !suspended;
+}

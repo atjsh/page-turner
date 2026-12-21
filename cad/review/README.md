@@ -1,5 +1,7 @@
 # Assembly review
 
+**Earlier prototype.** These scenes and checks use the 76-part assembly at commit `4d186f3`. Reproduce them in a separate checkout of that revision. The revision C viewer contains 89 parts.
+
 The review uses the 76 parts in [the assembly](../page-turner.blend), [KiCad artwork](../../pcb/page-turner.kicad_pcb) and the [dimension register](../../pcb/dimensions.csv). Generated files stay in `cad/out/review`. Open `Review.md` there after building.
 
 ## Photographic studies

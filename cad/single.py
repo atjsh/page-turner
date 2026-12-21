@@ -23,6 +23,8 @@ z = L.AXIS
 guide = a.guideZ + dz
 shaft = a.sx0
 rim = 16.7
+support_gap = 0.55
+supports = [(-17.75, -9.6), (-17.75, 4.7), (17.75, -6.95), (17.75, 4.8)]
 colors = dict(
     steel=".52 .54 .56",
     satin=".86 .83 .74",
@@ -113,16 +115,20 @@ def build(mode):
     sleeve = box(40.10, rim * 2, -3.6, 2.245, r=5.58)
     sleeve = M.batch_hull([sleeve, box(13.2, 1.35, -3.6, 2.245, 0, 16.33, r=0.50)])
     full = outer + sleeve
+    # Keep the ledge around the PCB extension. Above it the cap swings inward
+    # during an off-centre press, especially close to the USB opening.
+    full -= box(46, 5, L.TOP, 5, 0, 16.52 + 2.5)
     full -= box(36.8, 25.40, -1.2, 6, r=4.02)
     full -= box(38.2, 30.4, guide, -1.2, r=3.62)
     full -= box(11.35, 4.0, guide, -1.2, 0, 14.17, r=0.55)
     full -= box(38.2, 30.4, split, -3.6, r=4.4)
-    full -= box(9.55, 7.5, -7.09, -3.54, 0, L.PORT - 3.53, r=0.15)
-    full -= a.capsule(8.71, 2.94, 4, 0, 17.65, z)
+    full -= box(9.55, 7.5, -7.24, -3.30, 0, L.PORT - 3.53, r=0.15)
+    # USB4215 mating view leaves 2.05 mm between the connector and overmould.
+    full -= a.capsule(9.10, 3.45, 4, 0, 17.65, z)
     full -= box(13.05, 3.8, -7.48, -3.46, 11.65, 14.67, r=0.26)
     full -= box(1.3, 1.66, -7.48, -3.46, 5.06, 15.84, r=0.17)
     full -= a.capsule(8.71, 2.94, 3, 12, 19.1, z)
-    full -= a.capsule(4.44, 1.73, 4, 12, 17.45, guide)
+    full -= a.capsule(a.guideW, a.guideH, 4, 12, 17.45, guide)
     lid = full ^ slab(-11, split)
     upper = full ^ slab(guide, 6)
     tray = full ^ slab(split, guide)
@@ -134,9 +140,17 @@ def build(mode):
         lid += cyl(7.35, split, -7.2, x, y)
         lid -= a.seat_cut(x, y)
     for start, stop in [(25, 58), (122, 146), (224, 249), (291, 347)]:
-        lid += a.sector(10.43, 11.55, start, stop, -8.54, 1.02)
-    for x, y in [(-17.75, -9.6), (-17.75, 4.7), (17.75, -6.95), (17.75, 4.8)]:
-        lid += cyl(1.75, split - 0.25, L.BOTTOM, x, y)
+        lid += a.sector(10.43, 11.55, start, stop, -8.54, 1.24)
+    # Limit fore/aft travel toward the antenna keepout and USB shield.
+    for sign in (-1, 1):
+        lid += box(5.6, 1.1, split - 0.04, -7.30, 0, sign * 10.65, r=0.15)
+    # Shims on these four supports are selected to fit the actual board.
+    for x, y in supports:
+        lid += cyl(1.75, split - 0.25, L.BOTTOM - support_gap, x, y)
+    # Preserve a 0.90 mm floor below the pressure pad. The shallow circular
+    # boss remains 0.20 mm above the desk with the feet fitted.
+    lid += M.cylinder(0.20, 8.52, 9.30, quality=64).translate([0, 0, base - 0.15])
+    lid -= cyl(15.8, a.pad_seat, split + 0.1)
     parts = {}
 
     def put(name, shape, material):
@@ -177,6 +191,8 @@ def build(mode):
             )
     for i, x in enumerate([-16.0, 16.0]):
         put("Foot " + str(i), box(1.78, 12, -10.05, base, x, 0, r=0.84), "rubber")
+    for i, (x, y) in enumerate(supports):
+        put(f"Shim {i}", cyl(1.6, L.BOTTOM - support_gap, L.BOTTOM, x, y), "rubber")
     for ref, x, y in placements():
         fixed = {
             "SW1": (L.PITCH / 2, 0),
@@ -216,6 +232,10 @@ def build(mode):
             "D5": (2.8, 3, 1.20),
             "D2": (3.6, 1.85, 1.1),
             "U2": (2.8, 3, 1.55),
+            "U3": (1.55, 1.55, 0.8),
+            "U4": (3.0, 3.05, 1.45),
+            **{f"R{i}": (1.10, 0.60, 0.45) for i in range(10, 16)},
+            **{f"C{i}": (1.10, 0.60, 0.65) for i in (13, 14, 15)},
             **{f"C{i}": (3.4, 1.8, 2.1) for i in (3, 7, 8, 9, 10, 11)},
             "D3": (1.05, 0.55, 0.45),
             "D4": (1.05, 0.55, 0.45),
@@ -326,7 +346,7 @@ def check_motion(parts):
     for i in (0, 1):
         static += parts[f"Switch cover {i}"][0]
     tests = []
-    for x in np.linspace(-1.1, 1.1, 45):
+    for x in np.linspace(-a.slider_travel, a.slider_travel, 55):
         tests.append(("slider", x, shift(a.paddle(shaft + x), z=dz)))
     for sign, cap in [(-1, a.padC), (1, a.opp)]:
         cap = cap_relief(cap)

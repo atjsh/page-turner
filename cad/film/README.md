@@ -1,5 +1,7 @@
 # Film
 
+**Earlier prototype.** These scenes and checks use the 76-part assembly at commit `4d186f3`. Reproduce them in a separate checkout of that revision. The revision C viewer contains 89 parts.
+
 [Watch](../media/film.mp4) · [Poster](../media/film-poster.png) · [Score](../music/README.md)
 
 Fourteen shots, six photographs and one beige poster. The 20-second cut uses the existing [piano score](../media/theme.wav). Output stays in `cad/out/launch/`.

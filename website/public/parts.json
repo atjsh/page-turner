@@ -39,7 +39,7 @@
     "size": [
       42.5872,
       35.0872,
-      6.1
+      5.7
     ],
     "surface": "finish"
   },
@@ -89,6 +89,39 @@
   },
   {
     "id": "part_008",
+    "name": "C13",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.5
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_009",
+    "name": "C14",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.5
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_010",
+    "name": "C15",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.5
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_011",
     "name": "C2",
     "group": "Electronics",
     "size": [
@@ -99,7 +132,7 @@
     "surface": null
   },
   {
-    "id": "part_009",
+    "id": "part_012",
     "name": "C3",
     "group": "Electronics",
     "size": [
@@ -110,7 +143,7 @@
     "surface": null
   },
   {
-    "id": "part_010",
+    "id": "part_013",
     "name": "C4",
     "group": "Electronics",
     "size": [
@@ -121,7 +154,7 @@
     "surface": null
   },
   {
-    "id": "part_011",
+    "id": "part_014",
     "name": "C5",
     "group": "Electronics",
     "size": [
@@ -132,7 +165,7 @@
     "surface": null
   },
   {
-    "id": "part_012",
+    "id": "part_015",
     "name": "C6",
     "group": "Electronics",
     "size": [
@@ -143,7 +176,7 @@
     "surface": null
   },
   {
-    "id": "part_013",
+    "id": "part_016",
     "name": "C7",
     "group": "Electronics",
     "size": [
@@ -154,7 +187,7 @@
     "surface": null
   },
   {
-    "id": "part_014",
+    "id": "part_017",
     "name": "C8",
     "group": "Electronics",
     "size": [
@@ -165,7 +198,7 @@
     "surface": null
   },
   {
-    "id": "part_015",
+    "id": "part_018",
     "name": "C9",
     "group": "Electronics",
     "size": [
@@ -176,7 +209,7 @@
     "surface": null
   },
   {
-    "id": "part_016",
+    "id": "part_019",
     "name": "Cell insulation",
     "group": "Insulation",
     "size": [
@@ -187,7 +220,7 @@
     "surface": null
   },
   {
-    "id": "part_017",
+    "id": "part_020",
     "name": "Collar",
     "group": "Collar",
     "size": [
@@ -198,7 +231,7 @@
     "surface": "finish"
   },
   {
-    "id": "part_018",
+    "id": "part_021",
     "name": "Copper and vias",
     "group": "Electronics",
     "size": [
@@ -209,18 +242,18 @@
     "surface": null
   },
   {
-    "id": "part_019",
+    "id": "part_022",
     "name": "Copper and vias.001",
     "group": "Electronics",
     "size": [
-      34.0,
-      23.25,
+      35.225,
+      23.465,
       2.3701
     ],
     "surface": null
   },
   {
-    "id": "part_020",
+    "id": "part_023",
     "name": "Core",
     "group": "Electronics",
     "size": [
@@ -231,7 +264,7 @@
     "surface": null
   },
   {
-    "id": "part_021",
+    "id": "part_024",
     "name": "Crimp",
     "group": "Battery",
     "size": [
@@ -242,7 +275,7 @@
     "surface": null
   },
   {
-    "id": "part_022",
+    "id": "part_025",
     "name": "D1",
     "group": "Electronics",
     "size": [
@@ -253,7 +286,7 @@
     "surface": null
   },
   {
-    "id": "part_023",
+    "id": "part_026",
     "name": "D2",
     "group": "Electronics",
     "size": [
@@ -264,7 +297,7 @@
     "surface": null
   },
   {
-    "id": "part_024",
+    "id": "part_027",
     "name": "D3",
     "group": "Electronics",
     "size": [
@@ -275,7 +308,7 @@
     "surface": null
   },
   {
-    "id": "part_025",
+    "id": "part_028",
     "name": "D4",
     "group": "Electronics",
     "size": [
@@ -286,18 +319,7 @@
     "surface": null
   },
   {
-    "id": "part_026",
-    "name": "D5",
-    "group": "Electronics",
-    "size": [
-      2.5,
-      3.0,
-      1.2
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_027",
+    "id": "part_029",
     "name": "Damper 0",
     "group": "Switch 0",
     "size": [
@@ -308,7 +330,7 @@
     "surface": null
   },
   {
-    "id": "part_028",
+    "id": "part_030",
     "name": "Damper 1",
     "group": "Switch 1",
     "size": [
@@ -319,7 +341,7 @@
     "surface": null
   },
   {
-    "id": "part_029",
+    "id": "part_031",
     "name": "Foot 0",
     "group": "Base",
     "size": [
@@ -330,7 +352,7 @@
     "surface": null
   },
   {
-    "id": "part_030",
+    "id": "part_032",
     "name": "Foot 1",
     "group": "Base",
     "size": [
@@ -341,7 +363,7 @@
     "surface": null
   },
   {
-    "id": "part_031",
+    "id": "part_033",
     "name": "Front mask",
     "group": "Electronics",
     "size": [
@@ -352,7 +374,7 @@
     "surface": null
   },
   {
-    "id": "part_032",
+    "id": "part_034",
     "name": "Gasket",
     "group": "Battery",
     "size": [
@@ -363,7 +385,7 @@
     "surface": null
   },
   {
-    "id": "part_033",
+    "id": "part_035",
     "name": "ISP1807 package",
     "group": "Electronics",
     "size": [
@@ -374,7 +396,7 @@
     "surface": null
   },
   {
-    "id": "part_034",
+    "id": "part_036",
     "name": "ISP1807 substrate",
     "group": "Electronics",
     "size": [
@@ -385,7 +407,7 @@
     "surface": null
   },
   {
-    "id": "part_035",
+    "id": "part_037",
     "name": "Left plateau",
     "group": "Keycaps",
     "size": [
@@ -396,7 +418,7 @@
     "surface": "finish"
   },
   {
-    "id": "part_036",
+    "id": "part_038",
     "name": "M2 nut 0",
     "group": "Nuts",
     "size": [
@@ -407,7 +429,7 @@
     "surface": null
   },
   {
-    "id": "part_037",
+    "id": "part_039",
     "name": "M2 nut 1",
     "group": "Nuts",
     "size": [
@@ -418,7 +440,7 @@
     "surface": null
   },
   {
-    "id": "part_038",
+    "id": "part_040",
     "name": "M2 x 6 PH0 0",
     "group": "Screws",
     "size": [
@@ -429,7 +451,7 @@
     "surface": null
   },
   {
-    "id": "part_039",
+    "id": "part_041",
     "name": "M2 x 6 PH0 1",
     "group": "Screws",
     "size": [
@@ -440,7 +462,7 @@
     "surface": null
   },
   {
-    "id": "part_040",
+    "id": "part_042",
     "name": "Negative terminal",
     "group": "Battery",
     "size": [
@@ -451,18 +473,18 @@
     "surface": null
   },
   {
-    "id": "part_041",
+    "id": "part_043",
     "name": "Pads",
     "group": "Electronics",
     "size": [
-      36.045,
+      36.475,
       29.9675,
       2.3701
     ],
     "surface": null
   },
   {
-    "id": "part_042",
+    "id": "part_044",
     "name": "Pin 1",
     "group": "Electronics",
     "size": [
@@ -473,7 +495,7 @@
     "surface": null
   },
   {
-    "id": "part_043",
+    "id": "part_045",
     "name": "Positive case",
     "group": "Battery",
     "size": [
@@ -484,29 +506,18 @@
     "surface": null
   },
   {
-    "id": "part_044",
+    "id": "part_046",
     "name": "Pressure pad",
     "group": "Base",
     "size": [
       15.0,
       15.0,
-      0.275
+      0.725
     ],
     "surface": null
   },
   {
-    "id": "part_045",
-    "name": "Q1",
-    "group": "Electronics",
-    "size": [
-      2.5,
-      3.0,
-      1.2
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_046",
+    "id": "part_047",
     "name": "Q2",
     "group": "Electronics",
     "size": [
@@ -517,7 +528,7 @@
     "surface": null
   },
   {
-    "id": "part_047",
+    "id": "part_048",
     "name": "R1",
     "group": "Electronics",
     "size": [
@@ -528,7 +539,73 @@
     "surface": null
   },
   {
-    "id": "part_048",
+    "id": "part_049",
+    "name": "R10",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.35
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_050",
+    "name": "R11",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.35
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_051",
+    "name": "R12",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.35
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_052",
+    "name": "R13",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.35
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_053",
+    "name": "R14",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.35
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_054",
+    "name": "R15",
+    "group": "Electronics",
+    "size": [
+      1.0,
+      0.5,
+      0.35
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_055",
     "name": "R2",
     "group": "Electronics",
     "size": [
@@ -539,7 +616,7 @@
     "surface": null
   },
   {
-    "id": "part_049",
+    "id": "part_056",
     "name": "R3",
     "group": "Electronics",
     "size": [
@@ -550,7 +627,7 @@
     "surface": null
   },
   {
-    "id": "part_050",
+    "id": "part_057",
     "name": "R4",
     "group": "Electronics",
     "size": [
@@ -561,7 +638,7 @@
     "surface": null
   },
   {
-    "id": "part_051",
+    "id": "part_058",
     "name": "R5",
     "group": "Electronics",
     "size": [
@@ -572,7 +649,7 @@
     "surface": null
   },
   {
-    "id": "part_052",
+    "id": "part_059",
     "name": "R6",
     "group": "Electronics",
     "size": [
@@ -583,7 +660,7 @@
     "surface": null
   },
   {
-    "id": "part_053",
+    "id": "part_060",
     "name": "R7",
     "group": "Electronics",
     "size": [
@@ -594,7 +671,7 @@
     "surface": null
   },
   {
-    "id": "part_054",
+    "id": "part_061",
     "name": "R8",
     "group": "Electronics",
     "size": [
@@ -605,7 +682,7 @@
     "surface": null
   },
   {
-    "id": "part_055",
+    "id": "part_062",
     "name": "R9",
     "group": "Electronics",
     "size": [
@@ -616,7 +693,7 @@
     "surface": null
   },
   {
-    "id": "part_056",
+    "id": "part_063",
     "name": "Return spring 0",
     "group": "Switch 0",
     "size": [
@@ -627,7 +704,7 @@
     "surface": null
   },
   {
-    "id": "part_057",
+    "id": "part_064",
     "name": "Return spring 1",
     "group": "Switch 1",
     "size": [
@@ -638,7 +715,7 @@
     "surface": null
   },
   {
-    "id": "part_058",
+    "id": "part_065",
     "name": "Right plateau",
     "group": "Keycaps",
     "size": [
@@ -649,7 +726,7 @@
     "surface": "finish"
   },
   {
-    "id": "part_059",
+    "id": "part_066",
     "name": "SW3",
     "group": "Electronics",
     "size": [
@@ -660,7 +737,51 @@
     "surface": null
   },
   {
-    "id": "part_060",
+    "id": "part_067",
+    "name": "Shim 0",
+    "group": "Base",
+    "size": [
+      1.6,
+      1.6,
+      0.55
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_068",
+    "name": "Shim 1",
+    "group": "Base",
+    "size": [
+      1.6,
+      1.6,
+      0.55
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_069",
+    "name": "Shim 2",
+    "group": "Base",
+    "size": [
+      1.6,
+      1.6,
+      0.55
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_070",
+    "name": "Shim 3",
+    "group": "Base",
+    "size": [
+      1.6,
+      1.6,
+      0.55
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_071",
     "name": "Sleeve",
     "group": "Housing",
     "size": [
@@ -671,18 +792,18 @@
     "surface": "finish"
   },
   {
-    "id": "part_061",
+    "id": "part_072",
     "name": "Slider",
     "group": "Slider",
     "size": [
-      9.9,
+      9.4,
       4.65,
       3.31
     ],
     "surface": "slider"
   },
   {
-    "id": "part_062",
+    "id": "part_073",
     "name": "Solder fillets",
     "group": "Electronics",
     "size": [
@@ -693,7 +814,7 @@
     "surface": null
   },
   {
-    "id": "part_063",
+    "id": "part_074",
     "name": "Switch cover 0",
     "group": "Switch 0",
     "size": [
@@ -704,7 +825,7 @@
     "surface": null
   },
   {
-    "id": "part_064",
+    "id": "part_075",
     "name": "Switch cover 1",
     "group": "Switch 1",
     "size": [
@@ -715,7 +836,7 @@
     "surface": null
   },
   {
-    "id": "part_065",
+    "id": "part_076",
     "name": "Switch pins 0",
     "group": "Switch 0",
     "size": [
@@ -726,7 +847,7 @@
     "surface": null
   },
   {
-    "id": "part_066",
+    "id": "part_077",
     "name": "Switch pins 1",
     "group": "Switch 1",
     "size": [
@@ -737,7 +858,7 @@
     "surface": null
   },
   {
-    "id": "part_067",
+    "id": "part_078",
     "name": "Switch plate",
     "group": "Plate",
     "size": [
@@ -748,7 +869,7 @@
     "surface": "finish"
   },
   {
-    "id": "part_068",
+    "id": "part_079",
     "name": "U2",
     "group": "Electronics",
     "size": [
@@ -759,7 +880,29 @@
     "surface": null
   },
   {
-    "id": "part_069",
+    "id": "part_080",
+    "name": "U3",
+    "group": "Electronics",
+    "size": [
+      1.5,
+      1.48,
+      0.77
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_081",
+    "name": "U4",
+    "group": "Electronics",
+    "size": [
+      2.8,
+      2.9,
+      1.55
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_082",
     "name": "USB",
     "group": "Electronics",
     "size": [
@@ -770,7 +913,7 @@
     "surface": null
   },
   {
-    "id": "part_070",
+    "id": "part_083",
     "name": "USB contacts",
     "group": "Electronics",
     "size": [
@@ -781,7 +924,7 @@
     "surface": null
   },
   {
-    "id": "part_071",
+    "id": "part_084",
     "name": "USB tongue",
     "group": "Electronics",
     "size": [
@@ -792,7 +935,7 @@
     "surface": null
   },
   {
-    "id": "part_072",
+    "id": "part_085",
     "name": "Whale base 0",
     "group": "Switch 0",
     "size": [
@@ -803,7 +946,7 @@
     "surface": null
   },
   {
-    "id": "part_073",
+    "id": "part_086",
     "name": "Whale base 1",
     "group": "Switch 1",
     "size": [
@@ -814,7 +957,7 @@
     "surface": null
   },
   {
-    "id": "part_074",
+    "id": "part_087",
     "name": "Whale stem 0",
     "group": "Switch 0",
     "size": [
@@ -825,7 +968,7 @@
     "surface": null
   },
   {
-    "id": "part_075",
+    "id": "part_088",
     "name": "Whale stem 1",
     "group": "Switch 1",
     "size": [

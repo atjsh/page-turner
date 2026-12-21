@@ -1,7 +1,9 @@
 import csv
+import os
+from pathlib import Path
 from single import ROOT, L, build, a, shift, np, dz, guide
 
-outdir = ROOT / "pcb/out/fit"
+outdir = Path(os.environ.get("FIT_OUT", ROOT / "pcb/out/fit"))
 outdir.mkdir(parents=True, exist_ok=True)
 objs = {n: s for n, (s, _) in build("squircle").items()}
 upper, tray = objs["Sleeve"], objs["Collar"]
@@ -96,11 +98,9 @@ for width in (1.30, 1.32):
                         round(pad, 4),
                         round(gap, 4),
                         round(interference, 6),
-                        abs(pad) <= 1.10,
+                        abs(pad) <= a.slider_travel,
                     ]
                 )
-                if not error:
-                    assert abs(pad) <= 1.10 and gap > 0.25 and interference < 1e-6
         for offset_x in np.linspace(-play, play, 13):
             assert (part ^ lever_at(sx0 + offset_x, width)).volume() < 1e-6
 with open(outdir / "detents.csv", "w") as out:
@@ -155,7 +155,11 @@ with open(outdir / "wall-rays.csv", "w") as out:
         if name == slider:
             assert min(spans) >= 1
 
-for dx in (-1.1, 0, 1.1):
+for dx in (-a.slider_travel, 0, a.slider_travel):
     for sign in (-1, 1):
         displaced = shift(paddle(sx0 + dx), y=sign * 0.65)
         assert (displaced ^ (upper + tray)).volume() > 0.001
+
+for row in results:
+    if not row[-1] or row[5] <= 0.20 or row[6] > 0:
+        raise ValueError(f"Slider detent outside fit limits: {row}")

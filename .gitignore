@@ -286,3 +286,8 @@ FodyWeavers.xsd
 
 # Local workspace
 var/
+
+# Hardware source data
+!cad/materials.csv
+!pcb/parts.csv
+!validation/evidence/*.csv

@@ -1,5 +1,7 @@
 # Lighting review
 
+**Earlier prototype.** These scenes and checks use the 76-part assembly at commit `4d186f3`. Reproduce them in a separate checkout of that revision. The revision C viewer contains 89 parts.
+
 Start with the [assembly scenes](../README.md). Run these commands at the repository root with Blender 5.3, Python 3.12, NumPy and Pillow. Open `cad/out/lighting/Review.md` for the selected renders and comparisons.
 
 ```sh

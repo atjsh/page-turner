@@ -6,6 +6,7 @@ def sequence(parts):
     nuts = ["M2 nut 0", "M2 nut 1"]
     screws = ["M2 screw 0", "M2 screw 1"]
     base = ["Base", "Foot 0", "Foot 1", "Pressure pad"]
+    base.extend(n for n in parts if n.startswith("Shim "))
     switches = [f"{name} {i}" for name in switch_names for i in range(2)]
     steps = [
         (1, nuts),

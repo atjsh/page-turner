@@ -2,6 +2,8 @@
 #include <nordic/nrf52840_qiaa.dtsi>
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <physical_layouts.dtsi>
+#include <zephyr/dt-bindings/adc/adc.h>
+#include <zephyr/dt-bindings/adc/nrf-saadc.h>
 
 / {
     model = "Page Turner";
@@ -10,7 +12,11 @@
         zephyr,code-partition = &code_partition;
         zephyr,sram = &sram0;
         zephyr,flash = &flash0;
+        zmk,battery = &coin;
         zmk,physical-layout = &layout;
+    };
+    coin: coin {
+        compatible = "atjsh,coin-cell";
     };
     layout: layout {
         compatible = "zmk,physical-layout";
@@ -47,5 +53,26 @@ zephyr_udc0: &usbd { status = "okay"; };
         code_partition: partition@26000 { reg = <0x26000 0xc6000>; };
         storage_partition: partition@ec000 { reg = <0xec000 0x8000>; };
         boot_partition: partition@f4000 { reg = <0xf4000 0xc000>; };
+    };
+};
+
+&adc {
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+    // VSENSE on U1.36, P0.05, 2×2.00 MΩ series over 2×300 kΩ parallel, 10 nF.
+    channel@0 {
+        reg = <0>;
+        zephyr,gain = "ADC_GAIN_2";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+        zephyr,input-positive = <NRF_SAADC_AIN3>;
+    };
+    channel@1 {
+        reg = <1>;
+        zephyr,gain = "ADC_GAIN_1_6";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
+        zephyr,input-positive = <9>; // nRF52840 SAADC VDD
     };
 };
