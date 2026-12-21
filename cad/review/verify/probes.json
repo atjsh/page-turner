@@ -1,0 +1,54 @@
+{
+  "dvd": {
+    "original": "SEG_DVD_430_-_Printed_circuit_board-4276.jpg",
+    "sha256": "fec520a53561a89b4b4986be9de88ecb33483bc8fc52163a2ba7f66aa9af2124",
+    "crop": [2020, 1870, 448, 384],
+    "patches": {
+      "mould": [65, 42, 135, 99],
+      "mask": [280, 272, 314, 281],
+      "joints": [231, 190, 317, 231],
+      "leads": [94, 120, 181, 169]
+    },
+    "edges": [
+      ["IC south", 74, 114, 270, 14],
+      ["IC east", 226, 50, 0, 9],
+      ["Pad west", 225, 136, 0, 5],
+      ["Pad east", 257, 136, 180, 5],
+      ["Pad south", 241, 149, 270, 8],
+      ["Passives west", 331, 196, 0, 8],
+      ["C56 east", 419, 305, 180, 8],
+      ["R42 south", 191, 298, 270, 7],
+      ["R25 west", 13, 347, 0, 10],
+      ["Top trace", 285, 305, 90, 18],
+      ["Lower trace", 242, 354, 90, 24],
+      ["Right bend", 362, 365, 90, 9]
+    ],
+    "rim": 0
+  },
+  "smd": {
+    "original": "Surface_Mount_Components.jpg",
+    "sha256": "b4509105c697e5c3f19762c8a0f939855b0d731535339d0708e047f5a0f932b4",
+    "crop": [40, 105, 320, 224],
+    "patches": {
+      "mould": [74, 90, 128, 132],
+      "mask": [195, 177, 228, 202],
+      "joints": [9, 114, 116, 218],
+      "leads": [99, 14, 195, 126]
+    },
+    "edges": [
+      ["U3 northwest", 70, 74, 45, 9],
+      ["U3 southwest", 94, 153, -45, 7],
+      ["U3 southeast", 152, 143, 225, 9],
+      ["U3 northeast", 131, 83, 135, 8],
+      ["U3 ink", 146, 157, 45, 12],
+      ["Q2 ink left", 225, 135, -45, 10],
+      ["Q2 ink right", 300, 157, 225, 10],
+      ["Cap ink", 193, 60, -45, 11],
+      ["Cap top ink", 214, 13, 315, 7],
+      ["Via U3 right", 181, 161, 180, 1],
+      ["Via Q2 top", 210, 95, 0, 1],
+      ["Via Q2 bottom", 239, 167, 0, 1]
+    ],
+    "rim": 1
+  }
+}
