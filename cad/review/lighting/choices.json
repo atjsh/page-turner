@@ -1,0 +1,10 @@
+{
+  "beige": ["finish"],
+  "white": ["base"],
+  "clear": ["finish"],
+  "controls": ["finish"],
+  "macro": ["finish", "focus"],
+  "board": ["finish"],
+  "fastener": ["finish"],
+  "battery": ["base"]
+}
