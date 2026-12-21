@@ -4,6 +4,6 @@ A two-key Bluetooth LE and USB-C keyboard for e-readers. The default keys are 鈫
 
 [Watch the film](cad/media/film.mp4) 路 [Explore in 3D](https://atjsh.github.io/page-turner/) 路 [CAD](cad/) 路 [PCB](pcb/) 路 [Firmware](firmware/)
 
-![Page Turner in clear resin](cad/media/clear.png)
+![Page Turner in beige](cad/media/film-poster.png)
 
 **Prototype.** Fabrication is on hold pending [power and fit checks](pcb/README.md#electrical-limits).

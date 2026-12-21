@@ -1,148 +1,159 @@
-"""Edit the native 3D shots and mix a stereo score. Requires FFmpeg on PATH."""
-
 import argparse
-import subprocess
+import csv
+import json
+import os
 from pathlib import Path
 
-import cv2 as cv
-import numpy as np
-from timing import CUTS, END, FPS, POSTER, REVEAL, press_source
+from PIL import Image, ImageDraw, ImageFont
+from timing import CONTACTS, FPS, HOLD, mapping, press, views
 
-cv.setNumThreads(4)
+launch = Path(__file__).resolve().parents[1] / "out/launch"
+work = launch / "work"
+labels = (
+    "Twin highlights",
+    "Corner",
+    "The gap",
+    "First portrait",
+    "Finish change",
+    "Inside the skirt",
+    "Overhead",
+    "Low rear view",
+    "Right response",
+    "Two taps",
+    "Beige shoulder",
+    "Skirt",
+    "Center seam",
+    "Closing portrait",
+)
+samples = (22, 49, 64, 85, 107, 128, 171, 240, 293, 341, 391, 414, 427, 448)
 
 
-def picture(directory, frame, width):
-    path = directory / f"{frame:04}.png"
-    image = cv.imread(str(path))
-    if image is None:
-        raise FileNotFoundError(path)
-    if image.shape[1] != width:
-        method = cv.INTER_AREA if width < image.shape[1] else cv.INTER_LANCZOS4
-        image = cv.resize(image, (width, width * 9 // 16), interpolation=method)
-    return image
-
-
-def interpolate(a, b, steps):
-    """Fill only the tiny camera steps between lineup renders in a single cut."""
-    if steps == 1:
-        return
-    y, x = np.indices(a.shape[:2], dtype=np.float32)
-    grid = np.stack((x, y), axis=-1)
-    dis = cv.DISOpticalFlow_create(cv.DISOPTICAL_FLOW_PRESET_MEDIUM)
-    gray = [cv.cvtColor(img, cv.COLOR_BGR2GRAY) for img in (a, b)]
-    fields = [dis.calc(gray[i], gray[1 - i], None) for i in range(2)]
-
-    def warp(img, field, t):
-        coords = grid - t * field
-        coords = grid - t * cv.remap(
-            field, coords, None, cv.INTER_LINEAR, borderMode=cv.BORDER_REPLICATE
+def alignment(dst, target):
+    checks = target / "checks"
+    checks.mkdir(exist_ok=True)
+    for name, rows, w in [
+        ("Travel", [list(range(t - 2, t + 4)) for t in CONTACTS], 320),
+        ("Framing", [[85, 107, 128, 171], [213, 267, 320, 448]], 432),
+    ]:
+        h = w * 9 // 16
+        sheet = Image.new(
+            "RGB", ((w + 4) * len(rows[0]) - 4, (h + 30) * len(rows)), "#eeeeee"
         )
-        return cv.remap(
-            img, coords, None, cv.INTER_CUBIC, borderMode=cv.BORDER_REPLICATE
+        draw = ImageDraw.Draw(sheet)
+        for i, row in enumerate(rows):
+            for j, frame in enumerate(row):
+                x, y = j * (w + 4), i * (h + 30)
+                with Image.open(dst / f"{frame:04d}.png") as im:
+                    sheet.paste(im.resize((w, h), Image.Resampling.LANCZOS), (x, y))
+                label = f"{frame:03}   {frame / FPS:.3f} s"
+                if name == "Framing":
+                    shot = next(k for k, v in enumerate(views, 1) if v.start == frame)
+                    info = json.loads(
+                        (work / f"geometry/shot-{shot:02}.json").read_text()
+                    )
+                    left, top, right, bottom = [
+                        n * w / info["size"][0] for n in info["silhouette"]
+                    ]
+                    draw.rectangle(
+                        (x + left, y + top, x + right, y + bottom), outline="#da6539"
+                    )
+                    draw.line((x + w // 2, y, x + w // 2, y + h), fill="#0a99ab")
+                    label += f"     {100 * (right - left) / w:.2f}% width"
+                if name == "Travel":
+                    a, b = press(frame)
+                    label += f"     L {a:.1f}     R {b:.1f} mm"
+                draw.text(
+                    (x + 6, y + h + 5),
+                    label,
+                    font=ImageFont.load_default(size=15),
+                    fill="#232325",
+                )
+        sheet.save(checks / f"{name}.png")
+
+
+def assemble(proof):
+    target = work if proof else launch
+    src = work / ("proof" if proof else "full")
+    dst = work / ("proof-frames" if proof else "frames")
+    dst.mkdir(parents=True, exist_ok=True)
+    frames = mapping()
+    paths = {i: src / f"{i:04d}.png" for i in set(frames.values())}
+    for path in paths.values():
+        with Image.open(path) as im:
+            if im.size != ((640, 360) if proof else (1280, 720)):
+                raise ValueError(path)
+            im.verify()
+    with (target / "timeline.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(
+            (
+                "frame",
+                "seconds",
+                "start_sample",
+                "shot",
+                "name",
+                "finish",
+                "master",
+                "left_mm",
+                "right_mm",
+                "cue",
+            )
         )
-
-    for step in range(1, steps):
-        t = step / steps
-        yield cv.addWeighted(
-            warp(a, fields[0], t), 1 - t, warp(b, fields[1], 1 - t), t, 0
+        for i, v in enumerate(views):
+            for frame in range(v.start, v.end + 1):
+                name = dst / f"{frame:04d}.png"
+                if name.exists() or name.is_symlink():
+                    name.unlink()
+                os.link(paths[frames[frame]], name)
+                cue = (
+                    "bottom"
+                    if frame in CONTACTS
+                    else "poster"
+                    if frame == HOLD
+                    else "cut"
+                    if frame == v.start
+                    else ""
+                )
+                writer.writerow(
+                    (
+                        frame,
+                        f"{frame / FPS:.6f}",
+                        2000 * frame,
+                        i + 1,
+                        labels[i],
+                        v.finish,
+                        frames[frame],
+                        *press(frame),
+                        cue,
+                    )
+                )
+    w, h = 416, 234
+    img = Image.new("RGB", (2 * w + 36, 7 * (h + 38) + 12), "#e8e8e8")
+    draw = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=17)
+    for i, f in enumerate(samples):
+        x, y = 12 + (w + 12) * (i % 2), 12 + (h + 38) * (i // 2)
+        with Image.open(dst / f"{f:04d}.png") as im:
+            img.paste(
+                im.convert("RGB").resize((w, h), Image.Resampling.LANCZOS), (x, y)
+            )
+        draw.text(
+            (x + 2, y + h + 6), f"{i + 1:02}   {labels[i]}", font=font, fill="#1c1c1e"
         )
-
-
-def lineup(directory, width, first, last):
-    a = picture(directory, first, width)
-    yield a
-    for i in range(first + 1, last + 1):
-        if i < last and not (directory / f"{i:04}.png").is_file():
-            continue
-        assert i - first <= 6, f"Missing lineup frames before {i}"
-        b = picture(directory, i, width)
-        yield from interpolate(a, b, i - first)
-        yield b
-        first, a = i, b
-
-
-def frames(directory, width):
-    for i in range(REVEAL):
-        yield picture(directory, i, width)
-    yield from lineup(directory, width, REVEAL, CUTS[0] - 1)
-    cache = {}
-    for i in range(CUTS[0], CUTS[-1]):
-        key = press_source(i)
-        if key not in cache:
-            cache[key] = picture(directory, key, width)
-        yield cache[key]
-    cache.clear()
-    yield from lineup(directory, width, CUTS[-1], POSTER)
-    poster = picture(directory, POSTER, width)
-    for _ in range(POSTER + 1, END):
-        yield poster
-
-
-def export(directory, wav, output, width):
-    args = [
-        "ffmpeg",
-        "-loglevel",
-        "error",
-        "-y",
-        "-f",
-        "rawvideo",
-        "-pix_fmt",
-        "bgr24",
-        "-s",
-        f"{width}x{width * 9 // 16}",
-        "-r",
-        str(FPS),
-        "-i",
-        "-",
-        "-i",
-        str(wav),
-        "-map_metadata",
-        "1",
-        "-metadata",
-        "title=Page Turner",
-        "-metadata:s:a:0",
-        "handler_name=Piano Theme",
-        "-vf",
-        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "medium",
-        "-crf",
-        "15",
-        "-colorspace",
-        "bt709",
-        "-color_primaries",
-        "bt709",
-        "-color_trc",
-        "bt709",
-        "-movflags",
-        "+faststart",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "256k",
-        "-ar",
-        "48000",
-        str(output),
-    ]
-    with subprocess.Popen(args, stdin=subprocess.PIPE) as proc:
-        for i, image in enumerate(frames(directory, width)):
-            assert image.shape == (width * 9 // 16, width, 3)
-            proc.stdin.write(image.tobytes())
-            if i % 48 == 0:
-                print("Frame", i, flush=True)
-        proc.stdin.close()
-        assert i + 1 == END
-        if proc.wait():
-            raise subprocess.CalledProcessError(proc.returncode, args)
+        draw.text(
+            (x + w - 2, y + h + 6),
+            f"{views[i].start:03} – {views[i].end:03}",
+            anchor="rt",
+            font=font,
+            fill="#555559",
+        )
+    img.save(target / "Shots.png")
+    if (work / "geometry" / "shot-14.json").exists():
+        alignment(dst, target)
+    print(f"{len(paths)} renders, {len(frames)} frames, {len(views)} shots")
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser()
-    p.add_argument("directory", type=Path)
-    p.add_argument("wav", type=Path)
-    p.add_argument("output", type=Path)
-    p.add_argument("--width", type=int, choices=[960, 1280, 1920], default=1280)
-    a = p.parse_args()
-    export(a.directory, a.wav, a.output, a.width)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--proof", action="store_true")
+    assemble(parser.parse_args().proof)

@@ -36,7 +36,6 @@ const finishes = [
   { name: 'Clear', color: 'linear-gradient(130deg, #9aa1a7, #f9fafc 45%, #a2a9af 75%)', front: clear, rear: clearRear },
 ];
 const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
-const cover = await getImage({ src: assembled, format: 'jpg', quality: 90 });
 ---
 <!doctype html>
 <html lang="ko">
@@ -46,7 +45,7 @@ const cover = await getImage({ src: assembled, format: 'jpg', quality: 90 });
     <title>페이지 터너 · Page Turner</title>
     <meta name="description" content="전자책을 위한 두 키 키보드. A two-key keyboard for e-readers, with quiet mechanical switches, Bluetooth and USB-C." />
     <meta property="og:title" content="Page Turner" />
-    <meta property="og:image" content={new URL(cover.src, Astro.site)} />
+    <meta property="og:image" content={new URL(filmPoster.src, Astro.site)} />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23968c7b'/%3E%3Cg fill='%23ded6c6'%3E%3Crect x='2' y='2' width='13' height='23' rx='4'/%3E%3Crect x='17' y='2' width='13' height='23' rx='4'/%3E%3C/g%3E%3C/svg%3E" />
   </head>
   <body>

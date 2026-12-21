@@ -121,14 +121,14 @@ figcaption {
 }
 
 .photos {
-  background: #e8e8e8;
+  background: #fafafa;
   border-radius: 1rem;
   overflow: hidden;
 }
 
 video {
   border-radius: 1rem;
-  background: #111;
+  background: #fafafa;
 }
 
 img, video {

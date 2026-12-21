@@ -5,9 +5,9 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from cues import END, FPS, HOLD
+from timing import END, FPS, HOLD
 
-CAD = Path(__file__).resolve().parents[2]
+CAD = Path(__file__).resolve().parents[1]
 LAUNCH = CAD / "out/launch"
 CONVERT = (
     "setparams=range=pc:colorspace=gbr:color_primaries=bt709:color_trc=iec61966-2-1,"

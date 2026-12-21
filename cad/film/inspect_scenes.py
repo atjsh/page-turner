@@ -8,9 +8,9 @@ import numpy as np
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
-from cues import photos, views
+from timing import photos, views
 
-root = here.parents[1] / "out"
+root = here.parent / "out"
 out = root / "launch"
 reference = {}
 taps = {240: 0, 293: 1, 341: 0, 363: 1}

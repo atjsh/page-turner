@@ -16,10 +16,9 @@ Two recessed Phillips screws retain the service plate. The CR2032 sits behind th
 
 ## Rebuild
 
-Run the [board and assembly checks](../pcb/README.md#checks) first. From the repository root with Blender 5.3.1, render the three finishes and export the viewer.
+Run the [board and assembly checks](../pcb/README.md#checks) first. Rebuild the [film and six photographs](film/README.md) together. Export the 3D viewer from the repository root with Blender 5.3.1.
 
 ```sh
-blender -b --factory-startup --python-exit-code 3 -P cad/render_gallery.py -- cad/media --width 1920 --samples 64
 blender -b --factory-startup --python-exit-code 3 -P cad/web_model.py
 python cad/check_web.py
 ```
