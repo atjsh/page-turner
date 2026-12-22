@@ -1,0 +1,304 @@
+{
+  "gauges": [
+    {
+      "height": 3.2,
+      "diameter": 20,
+      "strip": false,
+      "clip_gap_before_flex_mm": 0.0,
+      "foil_to_cell_gap_mm": 0.0,
+      "unfold_steps": 0,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 3.2,
+      "diameter": 20,
+      "strip": true,
+      "clip_gap_before_flex_mm": 0.0,
+      "foil_to_cell_gap_mm": 0.05,
+      "unfold_steps": 19,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 3.2,
+      "diameter": 19.7,
+      "strip": false,
+      "clip_gap_before_flex_mm": 0.15,
+      "foil_to_cell_gap_mm": 0.0,
+      "unfold_steps": 0,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 3.2,
+      "diameter": 19.7,
+      "strip": true,
+      "clip_gap_before_flex_mm": 0.15,
+      "foil_to_cell_gap_mm": 0.05,
+      "unfold_steps": 19,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 2.9,
+      "diameter": 20,
+      "strip": false,
+      "clip_gap_before_flex_mm": 0.0,
+      "foil_to_cell_gap_mm": 0.1,
+      "unfold_steps": 0,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 2.9,
+      "diameter": 20,
+      "strip": true,
+      "clip_gap_before_flex_mm": 0.0,
+      "foil_to_cell_gap_mm": 0.15,
+      "unfold_steps": 19,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 2.9,
+      "diameter": 19.7,
+      "strip": false,
+      "clip_gap_before_flex_mm": 0.15,
+      "foil_to_cell_gap_mm": 0.1,
+      "unfold_steps": 0,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    },
+    {
+      "height": 2.9,
+      "diameter": 19.7,
+      "strip": true,
+      "clip_gap_before_flex_mm": 0.15,
+      "foil_to_cell_gap_mm": 0.15,
+      "unfold_steps": 19,
+      "tilt": {
+        "poses": 141,
+        "blocked": 66,
+        "first": [
+          [
+            0.25,
+            0,
+            0
+          ],
+          0.357584
+        ],
+        "peak": [
+          [
+            10,
+            0.1,
+            0
+          ],
+          14.057768
+        ],
+        "peak_hits": {
+          "Shim 3 / U4": 0.088662,
+          "Base / U4": 0.07486,
+          "Base / Collar": 13.894246
+        }
+      }
+    }
+  ],
+  "plain": {
+    "samples": 576,
+    "rejects": 0,
+    "support_shim": [
+      0.06,
+      0.99
+    ],
+    "backing": [
+      0.0,
+      0.825
+    ],
+    "spring": [
+      1.23,
+      1.535
+    ],
+    "film_min": 0.075,
+    "stop_engagement_min": 0.3
+  },
+  "groove": {
+    "samples": 576,
+    "rejects": 0,
+    "support_shim": [
+      0.06,
+      0.99
+    ],
+    "backing": [
+      0.0,
+      0.775
+    ],
+    "spring": [
+      1.23,
+      1.585
+    ],
+    "film_min": 0.075,
+    "stop_engagement_min": 0.35
+  }
+}

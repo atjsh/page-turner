@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from timing import END, FPS, HOLD
 
 CAD = Path(__file__).resolve().parents[1]
-LAUNCH = CAD / "out/launch"
+LAUNCH = CAD / "out/cr2032-launch"
 CONVERT = (
     "setparams=range=pc:colorspace=gbr:color_primaries=bt709:color_trc=iec61966-2-1,"
     "scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv444p12le,"

@@ -8,10 +8,11 @@ import numpy as np
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
+from assembly import INVENTORY, MANIFEST, source
 from timing import photos, views
 
 root = here.parent / "out"
-out = root / "launch"
+out = root / "cr2032-launch"
 reference = {}
 taps = {240: 0, 293: 1, 341: 0, 363: 1}
 parts = ("Left plateau", "Right plateau")
@@ -45,7 +46,8 @@ def assembly(scene):
             ob.hide_render,
             np.array(ob.matrix_world),
         )
-    assert len(meshes) == 76
+    assert meshes.keys() == INVENTORY
+    assert scene["board_digest"] == MANIFEST["board_digest"]
     return meshes
 
 
@@ -64,9 +66,7 @@ def depth(f, j):
 
 def check(title, v, photo=False):
     if v.finish not in reference:
-        reference[v.finish] = assembly(
-            load(root / "review/scenes" / (v.finish + ".blend"))
-        )
+        reference[v.finish] = assembly(load(source(v.finish)))
     ref = reference[v.finish]
     scene = load(out / "scenes" / (title + ".blend"))
     scene.frame_set(v.start)
@@ -178,7 +178,7 @@ def main():
             json.dumps({"width_delta_px": delta, "scenes": results}, indent=2) + "\n"
         )
     print(
-        f"{len(results)} packed scenes, 76 parts, 480 frames, four taps, width change {delta:.3f} px"
+        f"{len(results)} packed scenes, {len(INVENTORY)} parts, 480 frames, four taps, width change {delta:.3f} px"
     )
 
 

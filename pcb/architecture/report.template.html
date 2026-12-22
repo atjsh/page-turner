@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page Turner · Engineering comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;padding:32px 5%;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#17353b;background:#f7f7f2}
+header,form,.row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}header{justify-content:space-between;border-bottom:1px solid #c7d0c9;padding-bottom:14px}
+strong{font-weight:650}header strong,header b{font-size:13px;letter-spacing:.1em;text-transform:uppercase}header b,.bad{color:#9c361a}
+h1{font-size:clamp(31px,5vw,54px);line-height:1.1;letter-spacing:-.04em;margin:32px 0 12px}h2{font-size:22px;margin:0}
+p{max-width:85ch;margin:10px 0 24px}form{margin:22px 0}label{display:grid;gap:6px;font-weight:600;font-size:14px;flex:1}select{color:inherit;font:inherit;font-size:16px;height:42px;background:white;border:1px solid #8ea4a2;border-radius:5px;padding:4px 11px}
+section{background:white;border:1px solid #d7dedb;border-radius:10px;padding:24px;margin:16px 0}
+.row{justify-content:space-between}.row span{font-size:15px}.flow{overflow:auto}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}
+td,th{padding:11px 10px;border-bottom:1px solid #e5e9e6}tr>*:first-child{text-align:left;padding-left:0}
+th{font-size:14px;color:#4c6466}thead th{vertical-align:bottom}tbody th{color:inherit;font-size:16px}th small{display:block;font-weight:400;color:#566668}
+.good{color:#136353}#note{font-size:15px;margin:6px 0 12px}#usb{border-left:4px solid #b8542b;padding-left:16px;margin-bottom:14px}
+small,.hint{font-size:14px;color:#526562}details{padding:13px 0;border-top:1px solid #c7d0c9}summary{cursor:pointer;font-size:18px;font-weight:600}img{display:block;width:100%;height:auto;margin:15px 0}
+footer{margin:28px 0 12px;font-size:14px}tr:hover{background:#f5f7f4}@media(max-width:660px){body{padding:18px 12px}section{padding:14px}form{gap:12px}label{min-width:42%}select{width:100%}}@media print{body{padding:0;font-size:13px}section{break-inside:avoid}img{max-height:90vh;object-fit:contain}}
+#history h2{font-size:clamp(22px,3vw,32px);line-height:1.23}
+#history{margin:24px 0 36px}
+#history svg{display:block;width:100%;min-width:560px;font-size:15px}
+#history form{margin:18px 0}
+#history .hint{margin:12px 0 0}
+#scope{margin:12px 0 0}
+#status{font-size:20px;font-weight:600}
+#chart .ref{font-weight:bold}
+#chart path{fill:none;stroke:#146961;stroke-width:2.4;stroke-linejoin:round}
+a{color:#185f59;text-underline-offset:.22em}
+#toplinks{margin:0 0 25px;display:flex;column-gap:22px;row-gap:8px;flex-wrap:wrap}
+</style>
+<header><strong>Page Turner &nbsp; / &nbsp; Architecture study</strong><b>Fabrication on hold</b></header>
+<h1>What does a second cell buy?</h1>
+<nav id="toplinks"><a href="#history">After sustained traffic</a><a href="#radios">Five-radio comparison</a><a href="#access">Replacing the cells</a></nav>
+<section id="history">
+<h2>Can the rail handle three bursts after a second of Bluetooth traffic?</h2>
+<p id="scope">This nRF5340 simulation starts with 133 events at 7.5 ms intervals. Three 16 mA pulses replace the next four events. The active blockers and resistors below are experimental.</p>
+<form id="stress">
+<label>Pair and resistors per branch<select id="branch"><option value="1632-split">CR1632 · 150 + 200 Ω</option><option value="1632-wide">CR1632 · 226 + 250 Ω</option><option value="2032-split">CR2032 · 390 + 330 Ω</option></select></label>
+<label>Open voltage per cell<select id="source"><option value="3">3.0 V</option><option value="2.9">2.9 V</option></select></label>
+<label>Six capacitors, each effective<select id="bulk"><option value="55">55 µF</option><option value="75">75 µF</option><option value="100">100 µF</option><option value="120">120 µF</option></select></label>
+</form>
+<div class="row" aria-live="polite"><strong id="status"></strong><span id="floor"></span></div>
+<div class="flow"><svg id="chart" viewBox="0 0 920 295" role="img" aria-label="Supply voltage over time in milliseconds. Shaded regions are the three 5 ms pulses."></svg></div>
+<p class="hint">The line shows simulated VDD. Shading marks the extra demand. The dotted line marks the 2.3 V warning. This assumes 100 Ω per CR1632 or 45 Ω per CR2032. A passing voltage alone cannot establish isolation, charge limits, cold startup or actual battery life.</p>
+</section>
+<h2 id="radios">First study · conventional diode paths</h2>
+<p>Compare five radios with the same Bluetooth traffic. All designs keep the two curved keys, recessed shell and USB-C controls. Each two-cell option in this table requires both cells.</p>
+<form id="filters">
+<label>Cell layout<select id="pack"></select></label>
+<label>Per cell<select id="ohm"></select></label>
+<label>PCB<select id="layers"><option value="4">4 layers</option><option value="2">2 layers</option></select></label>
+<label>Batch<select id="qty"><option>3</option><option selected>10</option><option>50</option></select></label>
+</form>
+<section aria-live="polite">
+<div class="row"><h2 id="size"></h2><span id="space"></span></div>
+<p id="note"></p>
+<div class="flow"><table>
+<thead><tr><th scope="col">Radio</th><th>Fit gap<br>mm</th><th>Warning<br>V</th><th>Nominal<br>V</th><th>Higher loss<br>V</th><th>Loss + CPU<br>V</th><th>Charge budget<br>days</th><th>With labor<br>USD each</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p class="hint">Orange marks interference or voltage at or below warning. Gaps cover the bare cell to the antenna zone for a single cell and the carrier envelope for pairs, with a 0.55 mm module setback on nRF52 and 1 mm on nRF53. Other module envelopes remain unverified. Green indicates voltage margin for that scenario alone. All alternatives need further protection, load and hardware checks. ST uses chip current only. Renesas requires charger isolation and an earlier warning.</p>
+<div id="usb"></div>
+</section>
+<p><strong>How to read the comparison.</strong> The three supply columns use the lower steady-state estimate across two cell resistance cases at 3 V, with a 1.503 ms load every 7.5 ms. The final voltage includes an additional 3 mA during the event. Changing PCB layers affects USB and cost. The supply model omits layout parasitics. USB results apply to the nRF52833 test boards only.</p>
+<p>The charge budget assumes 25–75% usable capacity, two hours of reading, 100 page turns per day, 30 ms during reading and the slider off between sessions. If startup or the reading load fails, available service can be zero. Costs include hand-soldered shield tabs at $20/hour, common parts allowances and no redesign labor. They are not quotations.</p>
+<details open id="access"><summary>Removing the CR2032 cassette</summary><img alt="Service plate and removable double-sided carrier with proposed electrical contacts" src="@@tray/service.svg@@"></details>
+<details><summary>Deeper stack with the nRF5340 module</summary><img alt="Section and tray layout under the deeper shell" src="@@long.svg@@"><img alt="Same scale views of deeper shells at rest and pressed" src="@@shape/long.png@@"></details>
+<details><summary>Other cell layouts with the nRF52 modules</summary><img alt="Four battery tray screens" src="@@cutaway.svg@@"></details>
+<details><summary>Proportions and key travel</summary><img alt="Body ratios" src="@@shape/ratios.png@@"></details>
+<details><summary>Battery height and shape</summary><img alt="Base height variants" src="@@shape/bases.png@@"></details>
+<details><summary>Finger pad sizing</summary><img alt="Three pad growth choices" src="@@shape/pads.png@@"></details>
+<details><summary>Concealing the switches at the seam</summary><img alt="Extended baffle and key skirt comparison" src="@@shape/extended.png@@"></details>
+<footer>Local engineering screen · See the accompanying power, radio, shape and cost notes for sources and limits. No hardware was tested.</footer>
+<script>
+const data=@@DATA@@;
+const trials=@@BURSTS@@;
+const el=id=>document.getElementById(id);
+function historyPlot(){
+ const r=trials.find(t=>t.OC_V===el('source').value&&t.each_uF===el('bulk').value&&t.option===el('branch').value);
+ const low=Number(r.overall_V), cutoff=Number(r.cuts)>0;
+ el('status').textContent=cutoff?'Hardware cutoff':low<=2.3?'Warning crossed':'Above warning in this trial';
+ el('status').className=low<=2.3?'bad':'good';
+ el('floor').textContent='Before bursts '+Number(r.before_V).toFixed(3)+' V   ·   Minimum '+low.toFixed(3)+' V';
+ const x=t=>58+(t+20)*6,y=v=>238-(v-1.9)*232;
+ const segments=r.points.map(([t,v])=>x(t).toFixed(2)+','+y(v).toFixed(2));
+ let svg='<defs><clipPath id="frame"><rect x="58" y="20" width="840" height="218"/></clipPath></defs>';
+ for(const t of [0,10,20])svg+='<rect x="'+x(t)+'" y="20" width="30" height="218" fill="#fcebd9"/>';
+ for(const v of [2,2.3,2.5,2.7]){
+ const ref=v===2.3;
+ svg+='<line x1="58" x2="898" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(ref?'#ab411b':'#d8dedc')+'" stroke-dasharray="'+(ref?'6,4':'none')+'"/><text x="48" y="'+(y(v)+5)+'" text-anchor="end" fill="'+(ref?'#9c361a':'#324c50')+'">'+v.toFixed(1)+' V</text>';
+ }
+ for(let t=-20;t<=120;t+=20)svg+='<text x="'+x(t)+'" y="257" text-anchor="middle" fill="#486064">'+t+'</text>';
+ svg+='<path clip-path="url(#frame)" d="M'+segments.join(' L')+'"/><text x="478" y="285" text-anchor="middle" fill="#486064">Time from the first burst (ms)</text>';
+ if(cutoff)svg+='<text x="880" y="222" text-anchor="end" fill="#9c361a">Supply falls below the chart range</text>';
+ el('chart').innerHTML=svg;
+}
+el('stress').addEventListener('change',historyPlot);historyPlot();
+const {pack,ohm,layers,qty}=Object.fromEntries(['pack','ohm','layers','qty'].map(id=>[id,el(id)]));
+for(const [id,label] of new Map(data.map(r=>[r.shell,r.arrangement])))pack.add(new Option(label,id));
+pack.value='long-stack';
+function change(){
+ const last=ohm.value;ohm.replaceChildren();
+ for(const value of new Set(data.filter(r=>r.shell===pack.value).map(r=>r.R_ohm)))ohm.add(new Option(value+' Ω',value));
+ if([...ohm.options].some(o=>o.value===last))ohm.value=last;
+}
+function show(){
+ const choices=data.filter(r=>r.shell===pack.value&&r.R_ohm===Number(ohm.value));
+ const leading=choices[0];el('size').textContent=leading.size+' mm';
+ el('space').textContent=pack.value==='compact'?'One replaceable primary cell':'Two separate protected paths · both cells required';
+ el('note').textContent=({'long-stack':'The extra 2 mm of depth allows a continuous guide around the cells. With nRF5340, 0.40 mm remains to the antenna exclusion. Adding 3 mA of CPU activity still drops the supply below warning.',compact:'The existing circuit falls below warning with every radio at nominal load. The centered cell also overlaps the nRF5340 antenna exclusion by 0.10 mm.',tall:'The smaller cells fit a staggered carrier. Their source resistance limits the radio load.',high:'The nRF52 layout has just 0.04 mm between the stack and USB contacts. The guides need relief.',stacked:'Even with interrupted end guides, the stack overlaps the nRF5340 antenna exclusion. The deeper stack resolves that conflict.','wide-tall':'Wider PCB supports and relocated screws clear the nRF52 trial. The nRF5340 tray still overlaps the antenna exclusion.'})[pack.value];
+ el('rows').innerHTML=choices.map(r=>'<tr><th scope="row">'+r.chip+'<small>'+r.radio+'</small></th><td class="'+(r.carrier_clearance_mm<0?'bad':'')+'">'+(r.carrier_clearance_mm===null?r.tray_limit:r.carrier_clearance_mm.toFixed(2))+'</td><td>'+r.warning_V.toFixed(1)+'</td>'+[r.nominal_V,r.lossy_V,r.cpu_V].map(v=>'<td class="'+(v<=r.warning_V?'bad':'good')+'">'+v.toFixed(3)+'</td>').join('')+'<td>'+Math.round(r.budget_low_days)+'–'+Math.round(r.budget_high_days)+'</td><td>$'+r[qty.value+'/'+layers.value].toFixed(2)+'</td></tr>').join('');
+ el('usb').textContent=layers.value==='4'?'The four-layer USB sections met the 76.5–103.5 Ω target at nominal dimensions and in the ±5% trials. At −10% trace width they reached 107.85 Ω. Actual stack tolerances and transitions need verification.':'Two layers reduced estimated cost. The modeled narrow USB ends reached 126–143 Ω against the 76.5–103.5 Ω target.';
+}
+pack.addEventListener('change',change);el('filters').addEventListener('change',show);change();show();
+</script>
+</html>

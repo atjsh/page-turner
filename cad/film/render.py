@@ -11,18 +11,20 @@ from mathutils import Matrix, Vector
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parent / "review")]
+from assembly import INVENTORY, bind
 from parts import spring
 from timing import FPS, TRAVEL, photos, press, sources, views
 
 root = here.parent / "out"
-out = root / "launch"
+out = root / "cr2032-launch"
 work = out / "work"
-lights = root / "lighting/scenes"
+lights = here / "rigs"
 parser = argparse.ArgumentParser()
 parser.add_argument("cases", nargs="+")
 parser.add_argument(
     "--stage", choices=["look", "proof", "full", "still"], default="look"
 )
+parser.add_argument("--cpu", action="store_true")
 parser.add_argument("--samples", type=int)
 parser.add_argument("--width", type=int)
 parser.add_argument("--force", action="store_true")
@@ -31,7 +33,7 @@ parser.add_argument("--save-only", action="store_true")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 prefs = bpy.context.preferences.addons["cycles"].preferences
 gpu = False
-if sys.platform == "darwin":
+if sys.platform == "darwin" and not args.cpu:
     prefs.compute_device_type = "METAL"
     for dev in prefs.get_devices_for_type("METAL"):
         dev.use = dev.type == "METAL"
@@ -219,6 +221,7 @@ def load(v, still):
         filepath=str(lights / (v.finish + "-pick.blend")), load_ui=False
     )
     s = bpy.context.scene
+    bind(s, v.finish)
     with bpy.data.libraries.load(str(lights / "clear-soft.blend")) as (src, dst):
         dst.worlds = [src.worlds[0]]
         dst.objects = [o.name for o in s.objects if o.type == "LIGHT"]
@@ -302,7 +305,7 @@ def bounds(s):
             :, 2, None
         ] * (94 * w / 36)
         boxes[o["CAD name"]] = np.r_[xy.min(axis=0), xy.max(axis=0)]
-    assert len(boxes) == 76
+    assert boxes.keys() == INVENTORY
 
     def rect(seq):
         return np.round(

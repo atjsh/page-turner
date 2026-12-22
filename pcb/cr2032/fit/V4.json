@@ -1,0 +1,25 @@
+{
+  "board_sha256": "b12384b39caa56e670ec325ae594acf5f0d99ba6b65c1343134d68004bb4cedf",
+  "outline_segments": 20,
+  "component_holes": 12,
+  "vias": 54,
+  "bearing_area_pct": [
+    96.890491,
+    100.0,
+    100.0,
+    96.662339
+  ],
+  "nearest_via_to_support_mm": -0.236759,
+  "reference_count": 52,
+  "solid_count": 80,
+  "pairs": 3160,
+  "interferences": [],
+  "profile_mm2": 1023.392732,
+  "after_component_holes_mm2": 972.668204,
+  "insertion_mm": 0.15,
+  "tower_mm": 0.4,
+  "slider_fixed_mm": 0.154917,
+  "cell_usb_mm": 0.73,
+  "cell_to_antenna_zone_mm": 0.85,
+  "clip_to_antenna_zone_mm": 3.146376
+}

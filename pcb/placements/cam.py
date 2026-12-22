@@ -298,7 +298,7 @@ def usb_geometry(board, pads, faces, groups, report):
     return f"Checked both orientations, {width:.2f} mm trunk and 0.20 mm ends."
 
 
-def inspect(path, scratch, report):
+def inspect(path, scratch, report, *, radio_projection=None):
     checks, metrics = report["checks"], report["metrics"]
 
     def check(name, fn, *args):
@@ -332,10 +332,13 @@ def inspect(path, scratch, report):
     for name, layer in zip(names, copper, strict=True):
         check(name, fab.copper_match, name, layer, pcb, pads)
     check("apertures", fab.apertures, layers, pads, copper)
-    check("radio_lands", fab.reduced_lga, parts, pads, REV_C_PATTERN)
+    # An alternate module can have the same physical lands with different
+    # isolated pad numbers. Keep the real IDs for artwork, IPC and USB checks.
+    drawing = radio_projection(parts, pads) if radio_projection else pads
+    check("radio_lands", fab.reduced_lga, parts, drawing, REV_C_PATTERN)
     check("radio_mask", fab.under_module, parts, pads, layers)
     check("drill_rules", fab.drill_rules, holes, copper, profile, thickness)
-    check("antenna", fab.antenna, parts, pads, copper, profile, layout)
+    check("antenna", fab.antenna, parts, drawing, copper, profile, layout)
     faces, groups = geo.connectivity(copper, holes, probes)
     metrics.update(
         drills=len(holes),
@@ -348,12 +351,17 @@ def inspect(path, scratch, report):
     check("usb", usb_geometry, pcb, pads, faces, groups, report)
 
 
-def screen(path):
+def screen(path, *, radio_projection=None):
     """Run on a copied project. Missing tools and unsupported geometry fail closed."""
     report = {"ok": False, "errors": [], "warnings": [], "metrics": {}, "checks": {}}
     try:
         with TemporaryDirectory(prefix="turner-cam-") as work:
-            inspect(Path(path).absolute(), Path(work), report)
+            inspect(
+                Path(path).absolute(),
+                Path(work),
+                report,
+                radio_projection=radio_projection,
+            )
     except Exception as exc:  # noqa: BLE001 - a failed tool or unsupported input must block a pass
         report["errors"].append(f"{type(exc).__name__}: {exc}")
     report["ok"] = not report["errors"]

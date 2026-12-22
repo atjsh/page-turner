@@ -1,0 +1,333 @@
+{
+  "pins": {
+    "zmk": "603bc3c75759ae59ead26d7e772f91157833a2e8",
+    "zmk/zephyr": "10ba6d0cb38bc3d258775d27982f707599320085",
+    "zmk/modules/hal/nordic": "37ca068d7b013fb65a2acc9306bffa48a3e72839",
+    "uf2": "9f86eeda2210f1820b53d4fc42fac1435bec986a"
+  },
+  "host": {
+    "test": "24576 timeout and suspend checks, held keys, warning stop, loader and reconnect OK",
+    "keys": "pass",
+    "usb": "pass",
+    "rejected_mutations": [
+      "early",
+      "lost_wake",
+      "late_key",
+      "pending",
+      "warning"
+    ],
+    "generated": "500 traces / 4632 events, 200 startup sequences",
+    "bounded": "0 of 179 failed (1 iterations)",
+    "native": "arrows passed"
+  },
+  "wake_source_checks": [
+    "app/module/drivers/kscan/kscan_gpio_direct.c",
+    "zephyr/include/zephyr/drivers/gpio.h",
+    "zephyr/drivers/gpio/gpio_nrfx.c",
+    "modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c",
+    "app/src/physical_layouts.c",
+    "app/src/pm.c",
+    "zephyr/soc/nordic/common/poweroff.c",
+    "app/src/activity.c",
+    "app/src/main.c"
+  ],
+  "arm": {
+    "baseline": {
+      "flash_B": 218536,
+      "ram_B": 48306,
+      "request_ms": [
+        45,
+        60
+      ],
+      "latency": 9,
+      "supervision_ms": 4000,
+      "sleep_s": null
+    },
+    "sleep": {
+      "flash_B": 219064,
+      "ram_B": 48314,
+      "request_ms": [
+        45,
+        60
+      ],
+      "latency": 9,
+      "supervision_ms": 4000,
+      "sleep_s": 900
+    },
+    "relaxed": {
+      "flash_B": 219064,
+      "ram_B": 48314,
+      "request_ms": [
+        90,
+        120
+      ],
+      "latency": 9,
+      "supervision_ms": 6000,
+      "sleep_s": 900
+    },
+    "slow": {
+      "flash_B": 219064,
+      "ram_B": 48314,
+      "request_ms": [
+        150,
+        180
+      ],
+      "latency": 6,
+      "supervision_ms": 6000,
+      "sleep_s": 900
+    },
+    "quiet": {
+      "flash_B": 219064,
+      "ram_B": 48314,
+      "request_ms": [
+        150,
+        180
+      ],
+      "latency": 9,
+      "supervision_ms": 6000,
+      "sleep_s": 900
+    }
+  },
+  "ble": {
+    "baseline": {
+      "initial_interval_ms": 50.0,
+      "pairing_after_first_link_ms": 801.479,
+      "reconnect_after_disconnect_ms": 110.004,
+      "subscription_after_reconnect_ms": 601.776,
+      "request_after_reconnect_ms": 5051.571,
+      "grant_after_reconnect_ms": 5399.4,
+      "final_interval_ms": 60.0,
+      "final_latency": 9,
+      "final_timeout_ms": 4000,
+      "hid_taps": 102,
+      "down_median_ms": 32.105,
+      "down_max_ms": 55.645,
+      "release_max_ms": 56.109,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "baseline-short": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": 5054.399,
+      "final_interval_ms": 60.0,
+      "final_latency": 9,
+      "final_timeout_ms": 4000,
+      "hid_taps": 102,
+      "down_median_ms": 28.898,
+      "down_max_ms": 52.376,
+      "release_max_ms": 52.84,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "baseline-refused": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": null,
+      "final_interval_ms": 7.5,
+      "final_latency": 0,
+      "final_timeout_ms": 4000,
+      "hid_taps": 102,
+      "down_median_ms": 3.947,
+      "down_max_ms": 7.601,
+      "release_max_ms": 8.065,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "relaxed": {
+      "initial_interval_ms": 50.0,
+      "pairing_after_first_link_ms": 801.479,
+      "reconnect_after_disconnect_ms": 110.004,
+      "subscription_after_reconnect_ms": 601.776,
+      "request_after_reconnect_ms": 5051.571,
+      "grant_after_reconnect_ms": 5399.4,
+      "final_interval_ms": 120.0,
+      "final_latency": 9,
+      "final_timeout_ms": 6000,
+      "hid_taps": 102,
+      "down_median_ms": 52.398,
+      "down_max_ms": 95.73,
+      "release_max_ms": 96.194,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "relaxed-short": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": 5054.399,
+      "final_interval_ms": 120.0,
+      "final_latency": 9,
+      "final_timeout_ms": 6000,
+      "hid_taps": 102,
+      "down_median_ms": 69.044,
+      "down_max_ms": 112.376,
+      "release_max_ms": 112.84,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "relaxed-refused": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": null,
+      "final_interval_ms": 7.5,
+      "final_latency": 0,
+      "final_timeout_ms": 4000,
+      "hid_taps": 102,
+      "down_median_ms": 3.947,
+      "down_max_ms": 7.601,
+      "release_max_ms": 8.065,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "slow": {
+      "initial_interval_ms": 50.0,
+      "pairing_after_first_link_ms": 801.479,
+      "reconnect_after_disconnect_ms": 110.004,
+      "subscription_after_reconnect_ms": 601.776,
+      "request_after_reconnect_ms": 5051.571,
+      "grant_after_reconnect_ms": 5399.4,
+      "final_interval_ms": 180.0,
+      "final_latency": 6,
+      "final_timeout_ms": 6000,
+      "hid_taps": 102,
+      "down_median_ms": 92.106,
+      "down_max_ms": 175.645,
+      "release_max_ms": 176.109,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "slow-short": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": 5054.399,
+      "final_interval_ms": 180.0,
+      "final_latency": 6,
+      "final_timeout_ms": 6000,
+      "hid_taps": 102,
+      "down_median_ms": 88.677,
+      "down_max_ms": 171.937,
+      "release_max_ms": 172.401,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "slow-refused": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": null,
+      "final_interval_ms": 7.5,
+      "final_latency": 0,
+      "final_timeout_ms": 4000,
+      "hid_taps": 102,
+      "down_median_ms": 3.947,
+      "down_max_ms": 7.601,
+      "release_max_ms": 8.065,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "quiet": {
+      "initial_interval_ms": 50.0,
+      "pairing_after_first_link_ms": 801.479,
+      "reconnect_after_disconnect_ms": 110.004,
+      "subscription_after_reconnect_ms": 601.776,
+      "request_after_reconnect_ms": 5051.571,
+      "grant_after_reconnect_ms": 5399.4,
+      "final_interval_ms": 180.0,
+      "final_latency": 9,
+      "final_timeout_ms": 6000,
+      "hid_taps": 102,
+      "down_median_ms": 92.106,
+      "down_max_ms": 175.645,
+      "release_max_ms": 176.109,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "quiet-short": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": 5054.399,
+      "final_interval_ms": 180.0,
+      "final_latency": 9,
+      "final_timeout_ms": 6000,
+      "hid_taps": 102,
+      "down_median_ms": 88.677,
+      "down_max_ms": 171.937,
+      "release_max_ms": 172.401,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    },
+    "quiet-refused": {
+      "initial_interval_ms": 7.5,
+      "pairing_after_first_link_ms": 128.98,
+      "reconnect_after_disconnect_ms": 111.651,
+      "subscription_after_reconnect_ms": 91.776,
+      "request_after_reconnect_ms": 5004.071,
+      "grant_after_reconnect_ms": null,
+      "final_interval_ms": 7.5,
+      "final_latency": 0,
+      "final_timeout_ms": 4000,
+      "hid_taps": 102,
+      "down_median_ms": 3.947,
+      "down_max_ms": 7.601,
+      "release_max_ms": 8.065,
+      "bas_percent": [
+        50,
+        0,
+        100
+      ]
+    }
+  }
+}

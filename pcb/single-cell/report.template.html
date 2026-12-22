@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Turner · One coin cell</title>
+<style>
+:root{--ink:#153438;--muted:#496468;--rule:#cfdedc;--bg:#f4f6f3;--accent:#006b62;--bad:#923d1f;--amber:#eaad6b}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;margin:0}main{max-width:1110px;padding:0 26px;margin:auto}
+header,.bar,.keyline,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding:23px 0}b,th{font-weight:650}.eyebrow,label,.badge{font-weight:730;font-size:12px;letter-spacing:1.25px;text-transform:uppercase}
+.badge{color:var(--bad);background:#ffe5cd;padding:5px 11px;border-radius:4px}h1{font-size:clamp(33px,5.1vw,60px);line-height:1.05;letter-spacing:-.047em;margin:32px 0 12px}h2{font-size:25px;line-height:1.2;letter-spacing:-.5px;margin:0 0 6px}p{margin:7px 0 15px;max-width:84ch}a{color:var(--accent);text-underline-offset:3px}
+section{border-top:1px solid var(--rule);margin-top:25px;padding-top:24px}label{color:var(--muted);display:block}
+select{display:block;margin-top:6px;max-width:100%;width:100%;font:500 15px system-ui;color:var(--ink);background:#fff;border-radius:6px;padding:10px 7px;border:1px solid #a5bcb8}
+select:focus,summary:focus{outline:3px solid #239987;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.surface{background:white;padding:24px 26px;border-radius:12px;margin:20px 0;border:1px solid var(--rule)}
+nav{font-size:14px;justify-content:flex-start;gap:22px;margin:19px 0}.hint,small{color:var(--muted);font-size:14px}.hint{max-width:none}
+h3{font-size:18px;margin:0}.amount,.money{font-variant-numeric:tabular-nums;font-weight:650}#cards{display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:21px}
+.track{height:13px;background:#e8eeed;border-radius:2px;margin:6px 0 13px;overflow:hidden}.fill{height:100%;background:#147a70}.demand{background:#405972}.short{color:var(--bad)}.ok{color:var(--accent)}.summary{border-top:1px solid var(--rule);margin-top:17px;padding-top:14px}.keyline{font-size:14px}.keyline span{color:var(--muted)}.panel{margin-top:16px}.scroller{overflow-x:auto}table{width:100%;font-size:14px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{padding:11px 9px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}thead{color:var(--muted)}tr.active{background:#d9ede6}summary{cursor:pointer;font-weight:650;padding:16px 0;border-bottom:1px solid var(--rule)}
+img{display:block;width:100%;margin-top:10px}.notice{background:#fbebdb;padding:12px 16px;color:#793d21;border-left:4px solid #b85a2e;margin:17px 0}footer{margin:27px 0 44px}details{break-inside:avoid}
+@media(max-width:740px){main{padding:0 16px}.grid{grid-template-columns:1fr 1fr}.surface{padding:17px 15px}#cards{grid-template-columns:1fr;gap:19px}h3{font-size:17px}nav{gap:12px;font-size:13px}th,td{padding:8px 7px}header{padding:15px 0}select{font-size:14px}.wide{grid-column:1/-1}.eyebrow,.badge,label{font-size:11px}details img{min-width:690px}}
+@media(max-width:410px){.grid{grid-template-columns:1fr;gap:9px}}
+</style>
+<main>
+<header><div class="eyebrow">Page Turner &nbsp; / &nbsp; Engineering study</div><span class="badge">Fabrication on hold</span></header>
+<h1>One cell for six months?</h1>
+<p>The CR2032 has enough charge in several reading scenarios. A reader that stays on a fast connection can still drain the cell early or trigger shutdown. Use the controls to see where the estimate changes.</p>
+<nav><a href="#compare">Battery life</a><a href="#cad">Replacement &amp; fit</a><a href="#budgets">Batch costs</a><a href="#conditions">Limits</a></nav>
+<div class="surface" id="compare">
+<div class="grid">
+<label class="wide">Cell and discharge curve<select id="cell"></select></label>
+<label>Battery path<select id="path">
+<option value="revC">Revision C · 390 Ω</option><option value="strict">750 Ω + diode</option><option value="wide">226 Ω · CR2450 study</option><option value="active">750 Ω + active blocker</option><option value="twin">Two diodes</option><option value="boost">Two diodes + converter</option><option value="boost2450">226 Ω + converter</option>
+</select></label>
+<label>Firmware<select id="profile"><option value="baseline">45–60 ms · no sleep</option><option value="sleep">45–60 ms · sleep</option><option value="relaxed" selected>90–120 ms · sleep</option><option value="slow">150–180 ms · 6 skips</option><option value="quiet">150–180 ms · 9 skips</option></select></label>
+</div>
+<label class="panel">Load scenario<select id="scenario">
+<option value="granted">50 ms on connection, then the longest requested interval</option>
+<option value="reading">30 ms on connection, then the shortest requested interval</option>
+<option value="noSkip" selected>Continuous traffic while reading, no skipped events</option>
+<option value="lossy">Continuous traffic with high leakage and voltage loss</option>
+<option value="retry">7.5 ms link drops after 1 s, retry at 30 ms then 90 ms</option>
+<option value="busy">15 ms with long events, then 90 ms</option>
+<option value="short">7.5 ms on reconnect, then 90 ms</option>
+<option value="refused">Reader keeps 7.5 ms, short events between turns</option>
+</select></label>
+<p class="hint" id="state"></p>
+<div id="cards" aria-live="polite"></div>
+<div class="hint summary" id="source"></div>
+</div>
+<div class="notice" id="warning"></div>
+<section><h2>Compare the same workload</h2>
+<p class="hint">Every row uses the selected circuit and four 30-minute sessions a day. A long budget only describes available charge. USB protection, fit, starting and pairing can still rule out a combination.</p>
+<div class="scroller"><table><thead><tr><th>Discharge curve</th><th>Rated</th><th>Usable estimate</th><th>183 days need</th><th>Body W × D × H (mm)</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="cad"><h2>Lift the whole base</h2>
+<p id="dimensions"></p><p class="hint">The standard holders tested interfered with nearby parts. The full plate carries the feet, pad and board supports. A folded pull strip with a recessed pad clears the sampled CR2032 and CR2450 stacks. Test strip strength and screw retention. The trial captive screws bind if backed out separately while the plate stays seated. Check the insulation and contact pressure with inert gauges.</p>
+<details open><summary>Replacement sequence for the two leading sizes</summary><div class="scroller"><img alt="Loosen both screws, remove the full bottom plate and lift the cell" src="@@replacement@@"></div></details>
+<details><summary>Unfold the attached insulating pull strip</summary><div class="scroller"><img alt="Pull strip folded and raised in both enclosures" src="@@lift@@"></div></details>
+<details><summary>Compare the shell sizes at the same scale</summary><div class="scroller"><img alt="Same-scale geometry of current and proposed enclosures" src="@@sizes@@"></div></details></section>
+<section id="budgets"><h2>What a small batch could cost</h2><p class="hint">USD planning estimates for the nRF52840 with hand-fitted key switches and manual USB shell tabs. The battery price is a representative pack for the size. Pull strip costs are excluded. Enclosure and assembly rates are assumptions.</p>
+<div class="grid"><label>Layers<select id="layers"><option>2</option><option>4</option></select></label><label>Screws<select id="screws"><option value="current">Current</option><option value="captive" selected>Captive trial</option></select></label></div>
+<div class="scroller panel"><table><thead><tr><th>Finished</th><th>Populated</th><th>Batch excluding cells</th><th>Batch cash</th><th>Per unit with labor</th></tr></thead><tbody id="cost"></tbody></table></div><p id="purchase" class="hint"></p></section>
+<section id="conditions"><h2>What the numbers mean</h2>
+<p>These projections combine hand-read room-temperature discharge curves with simulated wake, connection and reading loads. They assume an already paired reader, two hours of reading and 100 successful turns per day. Each sleeping session adds a wake and 15 minutes before sleep.</p>
+<p>Usable charge ends at the lowest passing wake checkpoint before a failure. The lower estimate reserves another 50 mV. A zero estimate means the simulated range and this particular loaded discharge curve did not give a usable window. The curves use different test loads. Temperature, aging, contact pressure, reader timing and actual system current need measurement.</p>
+<p>The 30 ms reconnect model passes at 2.90 V with 45 Ω and revision C at 90 ms. The 7.5 ms reconnect crosses the 2.30 V warning before slower timing takes effect. No firmware trial measured current.</p>
+<p>Each option still has unresolved electrical or physical checks. The 226 Ω paths explore cell-specific limits. Battery prices, trace sizes and circuit settings are comparisons only. Do not install a primary cell or send these files for fabrication.</p></section>
+<footer class="hint">Offline review &nbsp; / &nbsp; See the accompanying engineering notes for assumptions, evidence and rerun commands.</footer></main>
+<script>
+const db=@@DATA@@;
+const e=k=>document.getElementById(k),v=k=>e(k).value,price=x=>x===''?'Unpriced':'$'+(+x).toFixed(2);
+const mass=x=>(+x).toFixed(1)+' mAh';
+for(const c of db.cells)e('cell').add(new Option(c.cell+' · '+c.maker,c.id));
+function draw(){
+ const c=db.cells.find(c=>c.id===v('cell')),p=v('profile'),path=v('path');
+ for(const opt of e('scenario').options)opt.disabled=p!=='relaxed'&&['refused','short','busy','retry'].includes(opt.value);
+ if(e('scenario').selectedOptions[0].disabled)e('scenario').value='noSkip';
+ const match=r=>r.option===path&&r.profile===p&&r.scenario===v('scenario');
+ const rows=db.runtime.filter(match), a=db.daily.filter(match);
+ const data=(cell,n)=>rows.find(r=>r.cell===cell&&+r.sessions===n);
+ const first=data(c.id,1),last=data(c.id,4),day=a.find(r=>r.sessions==='4');
+ const ceiling=Math.max(+first.available_mAh,+first.need_mAh,+last.need_mAh,1)*1.03;
+ const meter=(name,val,cls)=>'<div class="keyline"><span>'+name+'</span><b>'+mass(val)+'</b></div><div class="track"><div class="fill '+cls+'" style="width:'+100*val/ceiling+'%"></div></div>';
+ e('state').textContent='Model uses '+day.interval_ms+' ms with '+day.skip+' idle skips. '+(p==='relaxed'?'':'Choose 90–120 ms for fast reconnect cases. ')+(p==='baseline'?'Always connected.':'Sleep after 15 minutes.');
+ e('cards').innerHTML=[first,last].map((r,i)=>{
+   const d=a.find(x=>x.sessions===r.sessions),ok=r.result==='budget';
+   const caption={budget:'Enough modeled charge',sensitive:'Sensitive to voltage loss',short:'Below six months','no window':'No usable voltage window'}[r.result];
+   return '<div><h3>'+(i?'Four 30-minute sessions':'One two-hour session')+'</h3><p class="hint">'+d.attempts+(d.attempts==='1'?' connection attempt · ':' connection attempts · ')+Number(d.avg_uA).toFixed(1)+' µA average</p>'+meter('Need for six months',r.need_mAh,'demand')+meter('Usable estimate',r.available_mAh,'')+'<b class="'+(ok?'ok':'short')+'">'+caption+'</b><br><small>'+(+r.days>0?Math.floor(r.cautious_days)+'–'+Math.floor(r.days)+' days of charge with 0–50 mV reserve':'No duration credited')+'</small></div>';
+ }).join('');
+ e('source').innerHTML='<a href="'+c.source+'">'+c.maker+' '+c.cell+' discharge data</a> · '+c.temp_C+' °C · '+c.load_kohm+' kΩ test. '+(+day.limit_mV?'Lowest passing wake checkpoint at '+(+day.limit_mV/1000).toFixed(3)+' V.':'No continuous passing range from 3.1 V.');
+ const caution=(path==='wide'||path==='boost2450')?'The 226 Ω paths are specific to selected CR2450 cells and exceed the original resistor rating in a fault. ':'';
+ const cellNote=c.id==='P2477'?'This test curve starts at only 2.65 V under 2.7 kΩ. The maker restricts user replacement. ':'';
+ e('warning').textContent=caution+cellNote+(path.startsWith('boost')?'The converter is a behavioral model. ':path==='active'?'The active blocker needs reverse-polarity protection. ':'')+'No circuit cleared all the checks. In particular, the shared USB supply fell below the warning level in the battery-free, high-loss case.';
+ e('rows').innerHTML=db.cells.map(x=>{const r=data(x.id,4);return '<tr class="'+(x.id===c.id?'active':'')+'"><td>'+x.maker+' '+x.cell+'</td><td>'+x.rated_mAh+' mAh</td><td class="'+(+r.available_mAh>=+r.need_mAh?'ok':'short')+'">'+mass(r.available_mAh)+'</td><td>'+mass(r.need_mAh)+'</td><td>'+x.size+'</td></tr>'}).join('');
+ e('dimensions').textContent=c.cell+' · '+c.size+' mm with feet, plus 1.65 mm for the switch. '+c.grip+' opposing grip angles cleared the 9 mm gauges. '+(+c.rejects?c.rejects+' tolerance cases failed.':'This does not demonstrate a comfortable finger grip.');
+ e('cost').innerHTML=db.cost.filter(r=>r.cell===c.cell&&r.option===path&&r.layers===v('layers')&&r.screws===v('screws')).map(r=>'<tr><td>'+r.qty+'</td><td>'+r.populated+'</td><td>'+price(r.cash_ex_cells)+'</td><td>'+price(r.cash)+'</td><td>'+price(r.loaded_each)+'</td></tr>').join('');
+ const info=db.prices.find(x=>x.cell===c.cell);
+ e('purchase').innerHTML=info.description+' · <a href="'+info.source+'">Source</a>'+(info.alternate?' · <a href="'+info.alternate+'">Alternate</a>':'');
+}
+document.addEventListener('change',draw);draw();
+</script></html>

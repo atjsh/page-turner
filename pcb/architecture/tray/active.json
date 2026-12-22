@@ -1,0 +1,471 @@
+{
+  "terminal_conflicts": [
+    {
+      "center_mm": [
+        -12.125,
+        -7.425
+      ],
+      "below_0.30_mm": [
+        [
+          "trace 216 /CELL",
+          0.225
+        ]
+      ]
+    },
+    {
+      "center_mm": [
+        -12.125,
+        -5.775
+      ],
+      "below_0.30_mm": [
+        [
+          "VIA/215",
+          0.1492
+        ],
+        [
+          "trace 212 /CELL",
+          0.225
+        ]
+      ]
+    },
+    {
+      "center_mm": [
+        -10.475,
+        -7.425
+      ],
+      "below_0.30_mm": [
+        [
+          "trace 212 /CELL",
+          0.275
+        ],
+        [
+          "trace 216 /CELL",
+          0.025
+        ],
+        [
+          "trace 217 /CELL",
+          0.1945
+        ]
+      ]
+    },
+    {
+      "center_mm": [
+        -10.475,
+        -5.775
+      ],
+      "below_0.30_mm": [
+        [
+          "trace 212 /CELL",
+          -0.6
+        ],
+        [
+          "trace 216 /CELL",
+          0.2493
+        ]
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "shell": "tall",
+      "pack": "1632 row",
+      "centers": [
+        [
+          -8.75,
+          -1.0
+        ],
+        [
+          8.75,
+          1.0
+        ]
+      ],
+      "module_y_mm": -9.9,
+      "retained_vias": {
+        "legacy_vias_reserved": true,
+        "ic_sites": 209,
+        "box_count": 15,
+        "blocked": null,
+        "minimum_new_box_gap_mm": 0.3,
+        "minimum_new_box_to_antenna_mm": 2.925,
+        "local_cap_centers_mm": {
+          "Cin-A": 2.7,
+          "Cout-A": 3.5,
+          "Cin-B": 2.8,
+          "Cout-B": 10.824047
+        },
+        "terminal_box_min_mm": 0.075,
+        "terminal_limit": "VIA/215",
+        "package_and_terminal_fit": false
+      },
+      "fresh_copper": {
+        "legacy_vias_reserved": false,
+        "ic_sites": 325,
+        "box_count": 15,
+        "blocked": null,
+        "minimum_new_box_gap_mm": 0.3,
+        "minimum_new_box_to_antenna_mm": 2.725,
+        "local_cap_centers_mm": {
+          "Cin-A": 2.7,
+          "Cout-A": 3.008322,
+          "Cin-B": 2.863564,
+          "Cout-B": 3.41321
+        },
+        "terminal_box_min_mm": 0.425,
+        "terminal_limit": "MAX-A",
+        "package_and_terminal_fit": true,
+        "positions_x_y_w_d_mm": {
+          "MAX-A": [
+            -15.0,
+            -6.6,
+            3.7,
+            3.6
+          ],
+          "MAX-B": [
+            4.0,
+            -3.7,
+            3.7,
+            3.6
+          ],
+          "Cin-A": [
+            -15.0,
+            -3.9,
+            2.75,
+            1.15
+          ],
+          "Cout-A": [
+            -17.8,
+            -5.5,
+            1.15,
+            2.75
+          ],
+          "R-A": [
+            -11.9,
+            -3.9,
+            2.75,
+            1.15
+          ],
+          "Cin-B": [
+            6.8,
+            -4.3,
+            1.15,
+            2.75
+          ],
+          "Cout-B": [
+            5.8,
+            -6.6,
+            2.75,
+            1.15
+          ],
+          "R-B": [
+            6.0,
+            -0.2,
+            1.15,
+            2.75
+          ],
+          "R3B": [
+            8.3,
+            -4.3,
+            1.15,
+            2.75
+          ],
+          "R12B": [
+            4.0,
+            1.8,
+            1.75,
+            0.85
+          ],
+          "R13B": [
+            9.6,
+            -3.8,
+            0.85,
+            1.75
+          ],
+          "R14B": [
+            6.1,
+            1.9,
+            1.75,
+            0.85
+          ],
+          "R15B": [
+            2.4,
+            2.2,
+            0.85,
+            1.75
+          ],
+          "C13B": [
+            9.8,
+            -5.9,
+            0.85,
+            1.75
+          ],
+          "TP1B": [
+            -2.6,
+            -3.7,
+            1.3,
+            1.3
+          ]
+        },
+        "inventory_count": 59,
+        "height_mm": {
+          "MAX-A": 1.45,
+          "MAX-B": 1.45,
+          "Cin-A": 0.95,
+          "Cout-A": 0.95,
+          "R-A": 0.55,
+          "Cin-B": 0.95,
+          "Cout-B": 0.95,
+          "R-B": 0.55,
+          "R3B": 0.45,
+          "R12B": 0.35,
+          "R13B": 0.35,
+          "R14B": 0.35,
+          "R15B": 0.35,
+          "C13B": 0.5,
+          "TP1B": 0.1
+        },
+        "tray_gap_mm": 0.3943,
+        "limiting_feature": "shim",
+        "headroom_mm": 2.91,
+        "active_vertical_mm": 1.46,
+        "minimum_vertical_mm": 0.81,
+        "active_separation_mm": {
+          "MAX-A": 1.46,
+          "MAX-B": 1.46
+        },
+        "active_to_old_front_segments": 9,
+        "old_vias_within_margin": [
+          "VIA/165",
+          "VIA/176",
+          "VIA/212",
+          "VIA/215"
+        ]
+      }
+    },
+    {
+      "shell": "long-stack",
+      "pack": "2032 stack",
+      "centers": [
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "module_y_mm": -10.9,
+      "retained_vias": {
+        "legacy_vias_reserved": true,
+        "ic_sites": 411,
+        "box_count": 15,
+        "blocked": null,
+        "minimum_new_box_gap_mm": 0.3,
+        "minimum_new_box_to_antenna_mm": 3.725,
+        "local_cap_centers_mm": {
+          "Cin-A": 2.7,
+          "Cout-A": 3.5,
+          "Cin-B": 2.8,
+          "Cout-B": 10.824047
+        },
+        "terminal_box_min_mm": 0.075,
+        "terminal_limit": "VIA/215",
+        "package_and_terminal_fit": false
+      },
+      "fresh_copper": {
+        "legacy_vias_reserved": false,
+        "ic_sites": 527,
+        "box_count": 15,
+        "blocked": null,
+        "minimum_new_box_gap_mm": 0.3,
+        "minimum_new_box_to_antenna_mm": 3.725,
+        "local_cap_centers_mm": {
+          "Cin-A": 2.7,
+          "Cout-A": 3.008322,
+          "Cin-B": 2.828427,
+          "Cout-B": 3.244996
+        },
+        "terminal_box_min_mm": 0.425,
+        "terminal_limit": "MAX-A",
+        "package_and_terminal_fit": true,
+        "positions_x_y_w_d_mm": {
+          "MAX-A": [
+            -15.0,
+            -6.6,
+            3.7,
+            3.6
+          ],
+          "MAX-B": [
+            4.0,
+            -3.9,
+            3.7,
+            3.6
+          ],
+          "Cin-A": [
+            -15.0,
+            -3.9,
+            2.75,
+            1.15
+          ],
+          "Cout-A": [
+            -17.8,
+            -5.5,
+            1.15,
+            2.75
+          ],
+          "R-A": [
+            -11.9,
+            -3.9,
+            2.75,
+            1.15
+          ],
+          "Cin-B": [
+            6.8,
+            -4.3,
+            1.15,
+            2.75
+          ],
+          "Cout-B": [
+            5.8,
+            -6.6,
+            2.75,
+            1.15
+          ],
+          "R-B": [
+            6.0,
+            -0.4,
+            1.15,
+            2.75
+          ],
+          "R3B": [
+            8.3,
+            -4.3,
+            1.15,
+            2.75
+          ],
+          "R12B": [
+            9.6,
+            -3.9,
+            0.85,
+            1.75
+          ],
+          "R13B": [
+            4.0,
+            1.8,
+            1.75,
+            0.85
+          ],
+          "R14B": [
+            6.1,
+            1.8,
+            1.75,
+            0.85
+          ],
+          "R15B": [
+            9.8,
+            -6.0,
+            0.85,
+            1.75
+          ],
+          "C13B": [
+            2.4,
+            2.2,
+            0.85,
+            1.75
+          ],
+          "TP1B": [
+            -2.6,
+            -3.9,
+            1.3,
+            1.3
+          ]
+        },
+        "inventory_count": 59,
+        "height_mm": {
+          "MAX-A": 1.45,
+          "MAX-B": 1.45,
+          "Cin-A": 0.95,
+          "Cout-A": 0.95,
+          "R-A": 0.55,
+          "Cin-B": 0.95,
+          "Cout-B": 0.95,
+          "R-B": 0.55,
+          "R3B": 0.45,
+          "R12B": 0.35,
+          "R13B": 0.35,
+          "R14B": 0.35,
+          "R15B": 0.35,
+          "C13B": 0.5,
+          "TP1B": 0.1
+        },
+        "tray_gap_mm": 0.4,
+        "limiting_feature": "antenna",
+        "headroom_mm": 2.51,
+        "active_vertical_mm": 1.06,
+        "minimum_vertical_mm": 0.41,
+        "active_separation_mm": {
+          "MAX-A": 3.4987,
+          "MAX-B": 1.06
+        },
+        "active_to_old_front_segments": 9,
+        "old_vias_within_margin": [
+          "VIA/165",
+          "VIA/176",
+          "VIA/208",
+          "VIA/212",
+          "VIA/215"
+        ],
+        "service": {
+          "steps_each": 121,
+          "step_mm": 0.1,
+          "total_mm": 12,
+          "lift_exit_mm": 1.4,
+          "withdraw_exit_mm": 1.3,
+          "case_to_contacts_mm": [
+            0.575,
+            "MAX-A"
+          ],
+          "cover_to_parts_mm": [
+            0.425,
+            "U4"
+          ],
+          "tool_gap_mm": 0.152702,
+          "cassette_to_guide_mm": 0.099267,
+          "guide_after_0.08_shift_mm": 0.019268,
+          "cell_to_rim_mm": 0.099976,
+          "cell_samples_each": 21,
+          "first_guide_clash_mm3": 0.011273,
+          "reversed_cassette_clash_mm3": 4.475068
+        },
+        "stress": [
+          {
+            "radial_budget_mm": 0,
+            "axial_budget_mm": 0.44,
+            "rf_mm": 0.4,
+            "usb_pin_projection_mm": 0.48,
+            "usb_metal_mm": 0.73,
+            "pcb_mm": 2.51,
+            "electronics_mm": 1.04369,
+            "nearest": "U2"
+          },
+          {
+            "radial_budget_mm": 0.25,
+            "axial_budget_mm": 0.44,
+            "rf_mm": 0.15,
+            "usb_pin_projection_mm": 0.23,
+            "usb_metal_mm": 0.48,
+            "pcb_mm": 2.51,
+            "electronics_mm": 0.97317,
+            "nearest": "U2"
+          },
+          {
+            "radial_budget_mm": 0.4,
+            "axial_budget_mm": 0.44,
+            "rf_mm": 0.0,
+            "usb_pin_projection_mm": 0.08,
+            "usb_metal_mm": 0.33,
+            "pcb_mm": 2.51,
+            "electronics_mm": 0.960048,
+            "nearest": "U2"
+          }
+        ]
+      }
+    }
+  ]
+}

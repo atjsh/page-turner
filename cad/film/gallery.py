@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-out = Path(__file__).resolve().parents[1] / "out/launch"
+out = Path(__file__).resolve().parents[1] / "out/cr2032-launch"
 checks = out / "checks"
 finishes = ("beige", "white", "clear")
 size = (1920, 1280)

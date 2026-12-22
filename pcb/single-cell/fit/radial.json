@@ -1,0 +1,296 @@
+{
+  "CR1632": [
+    {
+      "diameter_mm": 16.0,
+      "thickness_mm": 3.2,
+      "rays": 72,
+      "max_travel_mm": 0.563423,
+      "spring_follow_mm": 0.433765,
+      "spring_pushback_mm": 0.428116,
+      "antenna_y_gap_mm": 2.549994,
+      "shield_y_gap_mm": 2.429994
+    },
+    {
+      "diameter_mm": 15.7,
+      "thickness_mm": 3.2,
+      "rays": 72,
+      "max_travel_mm": 0.765358,
+      "spring_follow_mm": 0.743698,
+      "spring_pushback_mm": 0.428122,
+      "antenna_y_gap_mm": 2.549993,
+      "shield_y_gap_mm": 2.429993
+    },
+    {
+      "diameter_mm": 16.0,
+      "thickness_mm": 2.9,
+      "rays": 72,
+      "max_travel_mm": 0.563423,
+      "spring_follow_mm": 0.433765,
+      "spring_pushback_mm": 0.428116,
+      "antenna_y_gap_mm": 2.549994,
+      "shield_y_gap_mm": 2.429994
+    },
+    {
+      "diameter_mm": 15.7,
+      "thickness_mm": 2.9,
+      "rays": 72,
+      "max_travel_mm": 0.765358,
+      "spring_follow_mm": 0.743698,
+      "spring_pushback_mm": 0.428122,
+      "antenna_y_gap_mm": 2.549993,
+      "shield_y_gap_mm": 2.429993
+    }
+  ],
+  "CR2025": [
+    {
+      "diameter_mm": 20.0,
+      "thickness_mm": 2.5,
+      "rays": 72,
+      "max_travel_mm": 0.56134,
+      "spring_follow_mm": 0.412288,
+      "spring_pushback_mm": 0.505933,
+      "antenna_y_gap_mm": 0.549994,
+      "shield_y_gap_mm": 0.36813
+    },
+    {
+      "diameter_mm": 19.7,
+      "thickness_mm": 2.5,
+      "rays": 72,
+      "max_travel_mm": 0.76133,
+      "spring_follow_mm": 0.720566,
+      "spring_pushback_mm": 0.534743,
+      "antenna_y_gap_mm": 0.549993,
+      "shield_y_gap_mm": 0.337199
+    },
+    {
+      "diameter_mm": 20.0,
+      "thickness_mm": 2.2,
+      "rays": 72,
+      "max_travel_mm": 0.56134,
+      "spring_follow_mm": 0.412288,
+      "spring_pushback_mm": 0.505933,
+      "antenna_y_gap_mm": 0.549994,
+      "shield_y_gap_mm": 0.36813
+    },
+    {
+      "diameter_mm": 19.7,
+      "thickness_mm": 2.2,
+      "rays": 72,
+      "max_travel_mm": 0.76133,
+      "spring_follow_mm": 0.720566,
+      "spring_pushback_mm": 0.534743,
+      "antenna_y_gap_mm": 0.549993,
+      "shield_y_gap_mm": 0.337199
+    }
+  ],
+  "CR2032": [
+    {
+      "diameter_mm": 20.0,
+      "thickness_mm": 3.2,
+      "rays": 72,
+      "max_travel_mm": 0.56134,
+      "spring_follow_mm": 0.429184,
+      "spring_pushback_mm": 0.505933,
+      "antenna_y_gap_mm": 0.549994,
+      "shield_y_gap_mm": 0.429994
+    },
+    {
+      "diameter_mm": 19.7,
+      "thickness_mm": 3.2,
+      "rays": 72,
+      "max_travel_mm": 0.76133,
+      "spring_follow_mm": 0.729185,
+      "spring_pushback_mm": 0.534743,
+      "antenna_y_gap_mm": 0.549993,
+      "shield_y_gap_mm": 0.429993
+    },
+    {
+      "diameter_mm": 20.0,
+      "thickness_mm": 2.9,
+      "rays": 72,
+      "max_travel_mm": 0.56134,
+      "spring_follow_mm": 0.429184,
+      "spring_pushback_mm": 0.505933,
+      "antenna_y_gap_mm": 0.549994,
+      "shield_y_gap_mm": 0.429994
+    },
+    {
+      "diameter_mm": 19.7,
+      "thickness_mm": 2.9,
+      "rays": 72,
+      "max_travel_mm": 0.76133,
+      "spring_follow_mm": 0.729185,
+      "spring_pushback_mm": 0.534743,
+      "antenna_y_gap_mm": 0.549993,
+      "shield_y_gap_mm": 0.429993
+    }
+  ],
+  "CR2050B2": [
+    {
+      "diameter_mm": 20.0,
+      "thickness_mm": 5,
+      "rays": 72,
+      "max_travel_mm": 0.56134,
+      "spring_follow_mm": 0.429184,
+      "spring_pushback_mm": 0.505933,
+      "antenna_y_gap_mm": 0.549994,
+      "shield_y_gap_mm": 0.429994
+    },
+    {
+      "diameter_mm": 19.7,
+      "thickness_mm": 5,
+      "rays": 72,
+      "max_travel_mm": 0.76133,
+      "spring_follow_mm": 0.729185,
+      "spring_pushback_mm": 0.534743,
+      "antenna_y_gap_mm": 0.549993,
+      "shield_y_gap_mm": 0.429993
+    },
+    {
+      "diameter_mm": 20.0,
+      "thickness_mm": 4.6,
+      "rays": 72,
+      "max_travel_mm": 0.56134,
+      "spring_follow_mm": 0.429184,
+      "spring_pushback_mm": 0.505933,
+      "antenna_y_gap_mm": 0.549994,
+      "shield_y_gap_mm": 0.429994
+    },
+    {
+      "diameter_mm": 19.7,
+      "thickness_mm": 4.6,
+      "rays": 72,
+      "max_travel_mm": 0.76133,
+      "spring_follow_mm": 0.729185,
+      "spring_pushback_mm": 0.534743,
+      "antenna_y_gap_mm": 0.549993,
+      "shield_y_gap_mm": 0.429993
+    }
+  ],
+  "CR2430": [
+    {
+      "diameter_mm": 24.5,
+      "thickness_mm": 3,
+      "rays": 72,
+      "max_travel_mm": 0.472343,
+      "spring_follow_mm": 0.41928,
+      "spring_pushback_mm": 0.417176,
+      "antenna_y_gap_mm": 0.799994,
+      "shield_y_gap_mm": 0.679994
+    },
+    {
+      "diameter_mm": 24.2,
+      "thickness_mm": 3,
+      "rays": 72,
+      "max_travel_mm": 0.637939,
+      "spring_follow_mm": 0.723123,
+      "spring_pushback_mm": 0.448101,
+      "antenna_y_gap_mm": 0.799993,
+      "shield_y_gap_mm": 0.679993
+    },
+    {
+      "diameter_mm": 24.5,
+      "thickness_mm": 2.7,
+      "rays": 72,
+      "max_travel_mm": 0.472343,
+      "spring_follow_mm": 0.41928,
+      "spring_pushback_mm": 0.417176,
+      "antenna_y_gap_mm": 0.799994,
+      "shield_y_gap_mm": 0.679994
+    },
+    {
+      "diameter_mm": 24.2,
+      "thickness_mm": 2.7,
+      "rays": 72,
+      "max_travel_mm": 0.637939,
+      "spring_follow_mm": 0.723123,
+      "spring_pushback_mm": 0.448101,
+      "antenna_y_gap_mm": 0.799993,
+      "shield_y_gap_mm": 0.679993
+    }
+  ],
+  "CR2450": [
+    {
+      "diameter_mm": 24.5,
+      "thickness_mm": 5,
+      "rays": 72,
+      "max_travel_mm": 0.472343,
+      "spring_follow_mm": 0.41928,
+      "spring_pushback_mm": 0.417176,
+      "antenna_y_gap_mm": 0.799994,
+      "shield_y_gap_mm": 0.679994
+    },
+    {
+      "diameter_mm": 24.2,
+      "thickness_mm": 5,
+      "rays": 72,
+      "max_travel_mm": 0.637939,
+      "spring_follow_mm": 0.723123,
+      "spring_pushback_mm": 0.448101,
+      "antenna_y_gap_mm": 0.799993,
+      "shield_y_gap_mm": 0.679993
+    },
+    {
+      "diameter_mm": 24.5,
+      "thickness_mm": 4.6,
+      "rays": 72,
+      "max_travel_mm": 0.472343,
+      "spring_follow_mm": 0.41928,
+      "spring_pushback_mm": 0.417176,
+      "antenna_y_gap_mm": 0.799994,
+      "shield_y_gap_mm": 0.679994
+    },
+    {
+      "diameter_mm": 24.2,
+      "thickness_mm": 4.6,
+      "rays": 72,
+      "max_travel_mm": 0.637939,
+      "spring_follow_mm": 0.723123,
+      "spring_pushback_mm": 0.448101,
+      "antenna_y_gap_mm": 0.799993,
+      "shield_y_gap_mm": 0.679993
+    }
+  ],
+  "CR2477": [
+    {
+      "diameter_mm": 24.5,
+      "thickness_mm": 7.7,
+      "rays": 72,
+      "max_travel_mm": 0.472343,
+      "spring_follow_mm": 0.41928,
+      "spring_pushback_mm": 0.417176,
+      "antenna_y_gap_mm": 0.799994,
+      "shield_y_gap_mm": 0.679994
+    },
+    {
+      "diameter_mm": 24.2,
+      "thickness_mm": 7.7,
+      "rays": 72,
+      "max_travel_mm": 0.637939,
+      "spring_follow_mm": 0.723123,
+      "spring_pushback_mm": 0.448101,
+      "antenna_y_gap_mm": 0.799993,
+      "shield_y_gap_mm": 0.679993
+    },
+    {
+      "diameter_mm": 24.5,
+      "thickness_mm": 7.3,
+      "rays": 72,
+      "max_travel_mm": 0.472343,
+      "spring_follow_mm": 0.41928,
+      "spring_pushback_mm": 0.417176,
+      "antenna_y_gap_mm": 0.799994,
+      "shield_y_gap_mm": 0.679994
+    },
+    {
+      "diameter_mm": 24.2,
+      "thickness_mm": 7.3,
+      "rays": 72,
+      "max_travel_mm": 0.637939,
+      "spring_follow_mm": 0.723123,
+      "spring_pushback_mm": 0.448101,
+      "antenna_y_gap_mm": 0.799993,
+      "shield_y_gap_mm": 0.679993
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "H4": {
+    "board_sha256": "ace41cf6aebfb04497b2c6b95b1d5d27e2e04bc0e0abe1285eebd6464e435b38",
+    "inputs_sha256": "ed74298bb1361aa89799c38ff3ad95bada7a7df958b9516469bf1e535b061137",
+    "status": {
+      "Pin groups": "pass",
+      "Assembly clearances": "pass",
+      "Model linkage": "pass",
+      "Component limits": "pass",
+      "Source fault injection": "pass",
+      "Leakage sensitivity": "incomplete",
+      "Battery safety evidence": "incomplete",
+      "Instrumented verification": "needs hardware"
+    }
+  },
+  "common_electrical_checks": {
+    "Pin groups": {
+      "status": "pass",
+      "detail": "154 unique pins including shield, no-connects, TP1\u20137, BAT, VBUS, RF and both keys."
+    },
+    "Assembly clearances": {
+      "status": "pass",
+      "detail": "52 board and matching library clearances, including reverse-side key housings."
+    },
+    "Model linkage": {
+      "status": "pass",
+      "detail": "30 passive values and endpoints, device identities, source paths and input assignments."
+    },
+    "Component limits": {
+      "status": "pass",
+      "detail": "Shorted D1 \u22648.788 mA at 3.393 V into 0 V. R6 \u2264247.4 mW. ADC \u22640.249 V at 3.5 V including one divider fault. Estimated start 2.328\u20132.643 V, cutoff 1.879\u20132.046 V. D1-only five-year allowance 154.1 nA."
+    },
+    "Source fault injection": {
+      "status": "pass",
+      "detail": "Rejected a USB A-row swap and a deleted courtyard on separate in-memory copies."
+    },
+    "Leakage sensitivity": {
+      "status": "incomplete",
+      "detail": "At 3 V, OFF supervisor and ADC resistor estimate 5.13 \u00b5A plus devices and leakage. A 50 \u03a9\u00b7F constant-resistance sensitivity adds 79.2 \u00b5A across six caps. A failed high AIN3 at 3.393 V could source 402 nA to a 1.8 V cell. Bound actual leakage and verify pin states."
+    },
+    "Battery safety evidence": {
+      "status": "incomplete",
+      "detail": "Require whole-circuit worst-case leakage over temperature and life, fault review including probe injection and reversed cells, capacitor bias/aging/leakage, regulator stability and actual current profiles."
+    },
+    "Instrumented verification": {
+      "status": "needs hardware",
+      "detail": "Scope U1 VDD, VBUS, cell current, GPIO protection and inrush with a cell simulator. Confirm isolation before fitting a CR2032. Use a high-impedance SWD voltage reference."
+    }
+  },
+  "H2": {
+    "board_sha256": "b61d9ee5a4a57d7bbfb88bd3500fe3118d2c87ba7e94ed54e3ae96f3796099bf",
+    "inputs_sha256": "0674748a2197388f4d220deb57fa26a215b895fb9ca3e5a3889f0a1e2adddc0d",
+    "status": {
+      "Pin groups": "pass",
+      "Assembly clearances": "pass",
+      "Model linkage": "pass",
+      "Component limits": "pass",
+      "Source fault injection": "pass",
+      "Leakage sensitivity": "incomplete",
+      "Battery safety evidence": "incomplete",
+      "Instrumented verification": "needs hardware"
+    }
+  },
+  "V4": {
+    "board_sha256": "b12384b39caa56e670ec325ae594acf5f0d99ba6b65c1343134d68004bb4cedf",
+    "inputs_sha256": "9464044e107ef91603d143a30caa26d1ad11f8e6ea33d39a6a03ff1634be6a18",
+    "status": {
+      "Pin groups": "pass",
+      "Assembly clearances": "pass",
+      "Model linkage": "pass",
+      "Component limits": "pass",
+      "Source fault injection": "pass",
+      "Leakage sensitivity": "incomplete",
+      "Battery safety evidence": "incomplete",
+      "Instrumented verification": "needs hardware"
+    }
+  },
+  "V2": {
+    "board_sha256": "187dc6b21b6a4b3ef649128d12847be832cc5dec13eb570214d25ad2a4235598",
+    "inputs_sha256": "7414fb4b2e36c5c4e63dde2a297fa3fd5394a2293d5f51790dc50ec72ba692f2",
+    "status": {
+      "Pin groups": "pass",
+      "Assembly clearances": "pass",
+      "Model linkage": "pass",
+      "Component limits": "pass",
+      "Source fault injection": "pass",
+      "Leakage sensitivity": "incomplete",
+      "Battery safety evidence": "incomplete",
+      "Instrumented verification": "needs hardware"
+    }
+  },
+  "F4": {
+    "board_sha256": "900ac758a29543c7776f867c02858b2e3b1253da3fa1e0e089fde9972bbb1c5d",
+    "inputs_sha256": "89b61946a7ceb6a05a4f3da2081aeba23e75d6171556c6f5a979080f1bc40255",
+    "status": {
+      "Pin groups": "pass",
+      "Assembly clearances": "pass",
+      "Model linkage": "pass",
+      "Component limits": "pass",
+      "Source fault injection": "pass",
+      "Leakage sensitivity": "incomplete",
+      "Battery safety evidence": "incomplete",
+      "Instrumented verification": "needs hardware"
+    }
+  },
+  "F2": {
+    "board_sha256": "1f1c6a32c10f6591f752368db48354b5dde278029b0a75a0691bbcc13a5a44bf",
+    "inputs_sha256": "aeac2aaa34b8d3b59f5b045d7ebbe0cb95c9b5d50aadf68d5ee943a7ba5ec75c",
+    "status": {
+      "Pin groups": "pass",
+      "Assembly clearances": "pass",
+      "Model linkage": "pass",
+      "Component limits": "pass",
+      "Source fault injection": "pass",
+      "Leakage sensitivity": "incomplete",
+      "Battery safety evidence": "incomplete",
+      "Instrumented verification": "needs hardware"
+    }
+  }
+}

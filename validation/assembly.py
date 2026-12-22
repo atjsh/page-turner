@@ -14,7 +14,7 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
-def generate(out):
+def generate(out, *, revision="C", per_unit=False):
     pcb, parts, pads = design(Path("pcb/page-turner.kicad_pcb"))
     specs = {}
     for item in rows(Path("pcb/parts.csv")):
@@ -47,7 +47,7 @@ def generate(out):
                     Reference=ref,
                     Footprint="PageTurner:" + item["Package"],
                     Process="manual" if ref in manual else "factory",
-                    Qty=2 if ref in manual else 3,
+                    Qty=1 if per_unit else 2 if ref in manual else 3,
                 )
             )
         w.writerow(
@@ -58,8 +58,12 @@ def generate(out):
                 "Manufacturer": "Panasonic",
                 "Rating": "3V nominal primary",
                 "Process": "separate",
-                "Qty": 2,
-                "Note": "User replaceable. No charging. Fit last after isolation test.",
+                "Qty": 1 if per_unit else 2,
+                "Note": (
+                    "User replaceable. No charging. Use inert gauges only during review."
+                    if per_unit
+                    else "User replaceable. No charging. Fit last after isolation test."
+                ),
             }
         )
         for row in rows(Path("cad/materials.csv")):
@@ -67,12 +71,12 @@ def generate(out):
                 {
                     "Reference": row["item"],
                     "Process": "separate",
-                    "Qty": 2 * int(row["qty"]),
+                    "Qty": (1 if per_unit else 2) * int(row["qty"]),
                     "Note": row["description"],
                 }
             )
     drawing = Canvas(str(out / "assembly.pdf"), pagesize=(720, 840), invariant=1)
-    drawing.setTitle("Page Turner C | Placement review")
+    drawing.setTitle(f"Page Turner {revision} | Placement review")
     ink = "#183047"
     teal = "#046C68"
     orange = "#BC4021"
@@ -86,7 +90,7 @@ def generate(out):
         label(
             38,
             794,
-            "PAGE TURNER    /    C                                      HOLD    /    ENGINEERING REVIEW ONLY",
+            f"PAGE TURNER    /    {revision}                                      HOLD    /    ENGINEERING REVIEW ONLY",
             13,
             orange,
             True,

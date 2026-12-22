@@ -1,3 +1,8 @@
 # Preserve byte-for-byte exports referenced by the validation manifests.
 validation/evidence/*.pdf binary
 validation/evidence/*.csv -text whitespace=cr-at-eol
+pcb/**/*.pdf binary
+pcb/cr2032/model/bom.csv -text whitespace=cr-at-eol
+# The study checks compare these generated exports with their exact source strings.
+pcb/cr2032/power/*.cir -text whitespace=-blank-at-eof
+pcb/architecture/long.svg -text whitespace=-blank-at-eol

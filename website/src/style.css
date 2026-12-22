@@ -67,8 +67,14 @@ a:hover, label:hover {
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: clamp(0.45rem, 1.6vw, 0.875rem);
+}
+
+@media (max-width: 640px) {
+  .gallery {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .gallery label {
@@ -237,10 +243,6 @@ footer {
 }
 
 @media (max-width: 32rem) {
-  .gallery {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   p {
     font-size: 0.9rem;
   }

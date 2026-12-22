@@ -1,10 +1,18 @@
 # Page Turner PCB
 
+**Latest interior study** · [H4 design review](cr2032/) · [Six routed boards](cr2032/boards/) · [Power experiments](cr2032/power/) · [Captive closure](cr2032/fit/)
+
+The files at the top of this directory remain the revision C control. The H4 viewer, film and photos use the 37.5 mm deep body in the separate study.
+
 **Revision C · Engineering review only · Do not fabricate.** The design retains the two keys, slider, USB-C port, single replaceable Panasonic CR2032 and removable screw-fastened base. It uses a four-layer 2.40 mm board with 43 factory placements. SW1 and SW2 are fitted on the reverse face and hand soldered. There is no charge controller or intended charging path. Verify isolation before using USB with a real cell.
 
 [KiCad 10 project](page-turner.kicad_pro) · [Schematic PDF](../validation/evidence/schematic.pdf) · [Assembly drawing](../validation/evidence/assembly.pdf) · [Parts](parts.csv) · [Software results](../validation/) · [Firmware](../firmware/)
 
 [Copper, drill and stencil overlay](../validation/evidence/factory-overlay.svg) · [Research and tool selection](software-validation.md) · [Approved brief](refinement-plan.md)
+
+The [radio, shell and battery experiments](architecture/README.md) compare five chipsets and six cell layouts. The test boards and deeper enclosure remain separate from revision C.
+
+The [single-cell study](single-cell/README.md) compares six-month battery budgets, slow Bluetooth links, sleep and replacement through the full base. A CR2032 has enough modeled charge under several schedules. Fast reconnection and USB isolation remain unresolved.
 
 ## Revised assembly
 

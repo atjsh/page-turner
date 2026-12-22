@@ -1,0 +1,11 @@
+&flash0 {
+    write-block-size = <4>;
+    partitions {
+        /delete-node/ partition@fc000;
+        storage_partition: partition@f8000 {
+            label = "storage";
+            reg = <0xf8000 0x8000>;
+        };
+    };
+};
+&scratch_partition { reg = <0xde000 0x1a000>; };

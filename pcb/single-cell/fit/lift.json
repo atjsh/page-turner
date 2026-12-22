@@ -1,0 +1,92 @@
+{
+  "CR2032": {
+    "under_cell_mm": 0.05,
+    "width_mm": 4,
+    "tail_mm": 8,
+    "weld_area_mm2": 16.0,
+    "contact_clearance_mm": 1.4,
+    "plastic_guide_clearance_mm": 0.175,
+    "end_past_collar_mm": 7.775,
+    "unrelieved_pad": {
+      "samples": 576,
+      "rejects": 2,
+      "support_shim": [
+        0.06,
+        0.99
+      ],
+      "backing": [
+        0.0,
+        0.725
+      ],
+      "spring": [
+        1.18,
+        1.585
+      ],
+      "film_min": 0.075,
+      "stop_engagement_min": 0.35
+    },
+    "grooved_pad": {
+      "samples": 576,
+      "rejects": 0,
+      "support_shim": [
+        0.06,
+        0.99
+      ],
+      "backing": [
+        0.0,
+        0.775
+      ],
+      "spring": [
+        1.23,
+        1.585
+      ],
+      "film_min": 0.075,
+      "stop_engagement_min": 0.35
+    }
+  },
+  "CR2450": {
+    "under_cell_mm": 0.05,
+    "width_mm": 4,
+    "tail_mm": 8,
+    "weld_area_mm2": 16.0,
+    "contact_clearance_mm": 1.4,
+    "plastic_guide_clearance_mm": 0.375,
+    "end_past_collar_mm": 7.575,
+    "unrelieved_pad": {
+      "samples": 576,
+      "rejects": 0,
+      "support_shim": [
+        0.06,
+        0.99
+      ],
+      "backing": [
+        0.0,
+        0.925
+      ],
+      "spring": [
+        1.38,
+        1.618333
+      ],
+      "film_min": 0.075,
+      "stop_engagement_min": 0.283333
+    },
+    "grooved_pad": {
+      "samples": 576,
+      "rejects": 0,
+      "support_shim": [
+        0.06,
+        0.99
+      ],
+      "backing": [
+        0.025,
+        0.975
+      ],
+      "spring": [
+        1.385,
+        1.618333
+      ],
+      "film_min": 0.075,
+      "stop_engagement_min": 0.283333
+    }
+  }
+}

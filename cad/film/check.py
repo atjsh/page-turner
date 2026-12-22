@@ -11,7 +11,7 @@ from PIL import Image
 from timing import mapping
 
 CAD = Path(__file__).resolve().parents[1]
-LAUNCH = CAD / "out/launch"
+LAUNCH = CAD / "out/cr2032-launch"
 WAV = CAD / "media/theme.wav"
 TAPS = {240: "L", 293: "R", 341: "L", 363: "R"}
 DECODE = (

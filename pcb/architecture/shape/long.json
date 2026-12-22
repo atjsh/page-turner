@@ -1,0 +1,522 @@
+[
+  {
+    "case": "stacked-shield-original",
+    "status": "clear",
+    "width_mm": 44.0,
+    "depth_mm": 36.5,
+    "height_mm": 26.6,
+    "over_slider_mm": 38.15,
+    "pad_fraction": 0.0,
+    "outer_shoulder_mm": 1.9,
+    "pad_root_reach_mm": 10.15,
+    "skirt_reach_mm": 12.05,
+    "cap_volume_mm3": 2235.517273,
+    "plate_volume_mm3": 557.452646,
+    "poses": 434,
+    "fixed_mm": 0.093008,
+    "at_depth_mm": 2.75,
+    "at_axis_deg": 2.0,
+    "opposing_mm": 0.682167,
+    "single_mm": 0.941083,
+    "slider_mm": 0.154917,
+    "usb_mm": 0.14,
+    "rest_corner_mm2": 0.0,
+    "left_corner_mm2": 0.0,
+    "right_corner_mm2": 0.0,
+    "worst_square_view_mm2": 0.0,
+    "profile_xy_mm": [
+      [
+        9.25,
+        -14.9
+      ],
+      [
+        9.25,
+        -9.16
+      ],
+      [
+        11.61,
+        -6.8
+      ],
+      [
+        14.99,
+        -6.8
+      ],
+      [
+        17.35,
+        -9.16
+      ],
+      [
+        18.8,
+        -9.16
+      ],
+      [
+        18.8,
+        12.25
+      ],
+      [
+        16.15,
+        14.9
+      ],
+      [
+        5.5,
+        14.9
+      ],
+      [
+        5.05,
+        16.02
+      ],
+      [
+        -5.05,
+        16.02
+      ],
+      [
+        -5.5,
+        14.9
+      ],
+      [
+        -9.25,
+        14.9
+      ],
+      [
+        -9.25,
+        9.16
+      ],
+      [
+        -11.61,
+        6.8
+      ],
+      [
+        -14.99,
+        6.8
+      ],
+      [
+        -17.35,
+        9.16
+      ],
+      [
+        -18.8,
+        9.16
+      ],
+      [
+        -18.8,
+        -12.25
+      ],
+      [
+        -16.15,
+        -14.9
+      ]
+    ],
+    "blank_body_intersection_mm3": 0.0,
+    "bare_insertion_mm": 0.15,
+    "tower_mm": 0.375,
+    "covered_shims": 4,
+    "shield": "extended",
+    "front_and_rear_shoulder_mm": 1.9,
+    "extra_corner_sweep": [
+      {
+        "direction": [
+          0.4,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.4,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.4,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.63,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.63,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.63,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.85,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.85,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.85,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          1.0,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          1.0,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          1.0,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "case": "long-stack-original",
+    "status": "clear",
+    "width_mm": 44.0,
+    "depth_mm": 38.5,
+    "height_mm": 26.6,
+    "over_slider_mm": 40.15,
+    "pad_fraction": 0.0,
+    "outer_shoulder_mm": 1.9,
+    "pad_root_reach_mm": 10.15,
+    "skirt_reach_mm": 12.05,
+    "cap_volume_mm3": 2290.161999,
+    "plate_volume_mm3": 557.452646,
+    "poses": 434,
+    "fixed_mm": 0.091639,
+    "at_depth_mm": 2.75,
+    "at_axis_deg": 2.0,
+    "opposing_mm": 0.681929,
+    "single_mm": 0.940964,
+    "slider_mm": 0.154917,
+    "usb_mm": 0.14,
+    "rest_corner_mm2": 0.0,
+    "left_corner_mm2": 0.0,
+    "right_corner_mm2": 0.0,
+    "worst_square_view_mm2": 0.0,
+    "profile_xy_mm": [
+      [
+        9.25,
+        -15.9
+      ],
+      [
+        9.25,
+        -9.16
+      ],
+      [
+        11.61,
+        -6.8
+      ],
+      [
+        14.99,
+        -6.8
+      ],
+      [
+        17.35,
+        -9.16
+      ],
+      [
+        18.8,
+        -9.16
+      ],
+      [
+        18.8,
+        13.25
+      ],
+      [
+        16.15,
+        15.9
+      ],
+      [
+        5.5,
+        15.9
+      ],
+      [
+        5.05,
+        17.02
+      ],
+      [
+        -5.05,
+        17.02
+      ],
+      [
+        -5.5,
+        15.9
+      ],
+      [
+        -9.25,
+        15.9
+      ],
+      [
+        -9.25,
+        9.16
+      ],
+      [
+        -11.61,
+        6.8
+      ],
+      [
+        -14.99,
+        6.8
+      ],
+      [
+        -17.35,
+        9.16
+      ],
+      [
+        -18.8,
+        9.16
+      ],
+      [
+        -18.8,
+        -13.25
+      ],
+      [
+        -16.15,
+        -15.9
+      ]
+    ],
+    "blank_body_intersection_mm3": 0.0,
+    "bare_insertion_mm": 0.15,
+    "tower_mm": 0.375,
+    "covered_shims": 4,
+    "shield": "extended",
+    "front_and_rear_shoulder_mm": 2.9,
+    "extra_corner_sweep": [
+      {
+        "direction": [
+          0.4,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.4,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.4,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.63,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.63,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.63,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.85,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.85,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          0.85,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          1.0,
+          1,
+          0.55
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          1.0,
+          1,
+          0.73
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "direction": [
+          1.0,
+          1,
+          0.95
+        ],
+        "switch_pixels_rest_left_right": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

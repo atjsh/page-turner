@@ -5,7 +5,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 public = root / "website/public"
-with (root / "pcb/dimensions.csv").open() as f:
+with (root / "pcb/cr2032/model/dimensions.csv").open() as f:
     expected = {name: list(map(float, dims)) for name, *dims in list(csv.reader(f))[1:]}
 parts = json.loads((public / "parts.json").read_text())
 model = public / "page-turner.glb"

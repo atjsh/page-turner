@@ -1,0 +1,27 @@
+{
+  "arm": {
+    "flash_B": 219944,
+    "ram_B": 48394,
+    "request_ms": [
+      90,
+      120
+    ],
+    "latency": 9,
+    "supervision_ms": 6000,
+    "sleep_s": 900
+  },
+  "native_sim_nvs": 15,
+  "sources": {
+    "page.c": "67cd160f3ede38b6c2c4f4f10ebc061b2fe79841ea74085a23b354d480a7da6e",
+    "guard.inc": "a79571300dcd7be18561d70178eed61b2ab3a00f2e17fb260deb452d8e684184",
+    "ble.c": "ff34d40cd6708d78c09aeda95a31bf3419eefe705616f3d4aad0f74ca9d6959e",
+    "physical_layouts.c": "848be225b4cc1da22a0dbbda84856fd7c9fdcbdbb91dcd4349f28a7a62346be6",
+    "usb.c": "db7bfd96ccd8da0d0ecab440581adcf0656cbd76a002865132d1c1a39ef63804",
+    "sleep.inc": "6fa1a205e38abcdefce7f10f7012ba3123707c5c55c4b7e805d3f26fc30a3818",
+    "supply.h": "19103764b6b4e5cf52897e197d8f0aa3bac6c831c3d48a661f1b1c718d6f835f",
+    "transition.inc": "ee7f5d96b20560ff47dfd8c10aeea4e4b1e2233cdbaaba1293deafef43860c2e",
+    "coin.h": "229718aa1fa392b88e8e5d9b08c084e058f2073f354cbf3980d61ecbf5c64f61",
+    "keys.h": "2436e0b4df0b677f23be3974c775d6f6472c13384f81d81f3653d2ee1df64a18",
+    "entry.h": "b0af486bd9c9ffcb59ac466c032bde3272a753ca7f38ef558dd2d3e2176b0ce6"
+  }
+}

@@ -33,7 +33,8 @@ const labels: Record<string, string> = {
   'Whale base': '하우징 · Whale base', 'Whale stem': '스템 · Whale stem',
   Damper: '댐퍼 · Damper', 'Return spring': '스프링 · Return spring',
   'Switch pins': '핀 · Switch pins', 'Switch cover': '커버 · Switch cover',
-  'M2 nut': '너트 · M2 nut', 'M2 x 6 PH0': '나사 · M2 × 6 PH0',
+  Retainer: '나사 고정 링 · Split retainer',
+  'M2 nut': '너트 · M2 nut', 'M2 x 6 PH0': '이탈 방지 나사 · Captive M2 × 6 PH0',
   'Cell insulation': '절연판 · Cell insulation', 'Positive case': '양극 · Positive case',
   'Negative terminal': '음극 · Negative terminal', Gasket: '개스킷 · Gasket', Crimp: '크림프 · Crimp',
   'ISP1807 package': 'U1 · ISP1807-LR', 'ISP1807 substrate': 'U1 · 기판 · Substrate',
@@ -58,7 +59,7 @@ function title({name, group}: Part) {
 
 const rise: Record<string, number> = {
   Keycaps: 22, 'Switch 0': 12, 'Switch 1': 12, Plate: 8, Housing: 4, Nuts: 4,
-  Collar: -6, Slider: -6, Insulation: -6, Battery: -11, Base: -17, Screws: -25,
+  Collar: -6, Slider: -6, Insulation: -6, Battery: -11, Base: -17, Screws: -19,
 };
 
 function setupStage(canvas: HTMLCanvasElement, model: Group) {
@@ -233,7 +234,7 @@ export async function mount() {
       : selected?.part.size[2] === 0 ? ' · 표면 / Surface' : '';
     element('size').textContent = selected
       ? selected.part.size.join(' × ') + ' mm' + note
-      : '44 × 36.5 × 20.8 mm';
+      : '44 × 37.5 × 20.8 mm';
   }
 
   function select(entry?: Entry) {

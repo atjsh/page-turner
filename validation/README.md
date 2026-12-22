@@ -1,5 +1,7 @@
 # Page Turner validation
 
+[H4 and the other CR2032 trials](../pcb/cr2032/README.md) have their own board-specific snapshots, switch and closure checks, power experiments and isolated firmware. The historical counts below apply to the control files only.
+
 **Fabrication is on hold.** Revision C passed 95 checks. One supply check failed, four checks have incomplete evidence and five require hardware. No board, print, real cell or physical host was used. The design and the generated archive are for engineering review.
 
 [Revision C report](evidence/revision.md) · [Baseline report](evidence/baseline.md) · [Schematic](evidence/schematic.pdf) · [Assembly map](evidence/assembly.pdf) · [Purchase quantities](evidence/purchasing.csv) · [Reproduce](#run-locally)

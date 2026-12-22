@@ -27,7 +27,7 @@
     "group": "Electronics",
     "size": [
       37.6,
-      30.92,
+      31.92,
       0.0
     ],
     "surface": null
@@ -38,8 +38,8 @@
     "group": "Base",
     "size": [
       42.5872,
-      35.0872,
-      5.7
+      36.0872,
+      5.55
     ],
     "surface": "finish"
   },
@@ -225,7 +225,7 @@
     "group": "Collar",
     "size": [
       43.9056,
-      36.4056,
+      37.4056,
       2.885
     ],
     "surface": "finish"
@@ -235,8 +235,8 @@
     "name": "Copper and vias",
     "group": "Electronics",
     "size": [
-      37.0986,
-      30.419,
+      37.099,
+      31.419,
       2.3701
     ],
     "surface": null
@@ -246,8 +246,8 @@
     "name": "Copper and vias.001",
     "group": "Electronics",
     "size": [
-      35.225,
-      23.465,
+      35.6,
+      23.965,
       2.3701
     ],
     "surface": null
@@ -258,7 +258,7 @@
     "group": "Electronics",
     "size": [
       37.6,
-      30.92,
+      31.92,
       2.3004
     ],
     "surface": null
@@ -368,7 +368,7 @@
     "group": "Electronics",
     "size": [
       37.6,
-      30.92,
+      31.92,
       0.0
     ],
     "surface": null
@@ -412,7 +412,7 @@
     "group": "Keycaps",
     "size": [
       21.4,
-      36.5,
+      37.5,
       8.6598
     ],
     "surface": "finish"
@@ -478,7 +478,7 @@
     "group": "Electronics",
     "size": [
       36.475,
-      29.9675,
+      30.9675,
       2.3701
     ],
     "surface": null
@@ -512,7 +512,7 @@
     "size": [
       15.0,
       15.0,
-      0.725
+      0.625
     ],
     "surface": null
   },
@@ -694,6 +694,28 @@
   },
   {
     "id": "part_063",
+    "name": "Retainer 0",
+    "group": "Base",
+    "size": [
+      4.2,
+      4.1941,
+      0.25
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_064",
+    "name": "Retainer 1",
+    "group": "Base",
+    "size": [
+      4.2,
+      4.1941,
+      0.25
+    ],
+    "surface": null
+  },
+  {
+    "id": "part_065",
     "name": "Return spring 0",
     "group": "Switch 0",
     "size": [
@@ -704,7 +726,7 @@
     "surface": null
   },
   {
-    "id": "part_064",
+    "id": "part_066",
     "name": "Return spring 1",
     "group": "Switch 1",
     "size": [
@@ -715,18 +737,18 @@
     "surface": null
   },
   {
-    "id": "part_065",
+    "id": "part_067",
     "name": "Right plateau",
     "group": "Keycaps",
     "size": [
       21.4,
-      36.5,
+      37.5,
       8.6598
     ],
     "surface": "finish"
   },
   {
-    "id": "part_066",
+    "id": "part_068",
     "name": "SW3",
     "group": "Electronics",
     "size": [
@@ -737,7 +759,7 @@
     "surface": null
   },
   {
-    "id": "part_067",
+    "id": "part_069",
     "name": "Shim 0",
     "group": "Base",
     "size": [
@@ -748,7 +770,7 @@
     "surface": null
   },
   {
-    "id": "part_068",
+    "id": "part_070",
     "name": "Shim 1",
     "group": "Base",
     "size": [
@@ -759,7 +781,7 @@
     "surface": null
   },
   {
-    "id": "part_069",
+    "id": "part_071",
     "name": "Shim 2",
     "group": "Base",
     "size": [
@@ -770,7 +792,7 @@
     "surface": null
   },
   {
-    "id": "part_070",
+    "id": "part_072",
     "name": "Shim 3",
     "group": "Base",
     "size": [
@@ -781,18 +803,18 @@
     "surface": null
   },
   {
-    "id": "part_071",
+    "id": "part_073",
     "name": "Sleeve",
     "group": "Housing",
     "size": [
       44.0,
-      36.5,
+      37.5,
       9.445
     ],
     "surface": "finish"
   },
   {
-    "id": "part_072",
+    "id": "part_074",
     "name": "Slider",
     "group": "Slider",
     "size": [
@@ -803,7 +825,7 @@
     "surface": "slider"
   },
   {
-    "id": "part_073",
+    "id": "part_075",
     "name": "Solder fillets",
     "group": "Electronics",
     "size": [
@@ -814,7 +836,7 @@
     "surface": null
   },
   {
-    "id": "part_074",
+    "id": "part_076",
     "name": "Switch cover 0",
     "group": "Switch 0",
     "size": [
@@ -825,7 +847,7 @@
     "surface": null
   },
   {
-    "id": "part_075",
+    "id": "part_077",
     "name": "Switch cover 1",
     "group": "Switch 1",
     "size": [
@@ -836,7 +858,7 @@
     "surface": null
   },
   {
-    "id": "part_076",
+    "id": "part_078",
     "name": "Switch pins 0",
     "group": "Switch 0",
     "size": [
@@ -847,7 +869,7 @@
     "surface": null
   },
   {
-    "id": "part_077",
+    "id": "part_079",
     "name": "Switch pins 1",
     "group": "Switch 1",
     "size": [
@@ -858,18 +880,18 @@
     "surface": null
   },
   {
-    "id": "part_078",
+    "id": "part_080",
     "name": "Switch plate",
     "group": "Plate",
     "size": [
       36.1,
-      23.6,
-      2.68
+      24.9,
+      5.3
     ],
     "surface": "finish"
   },
   {
-    "id": "part_079",
+    "id": "part_081",
     "name": "U2",
     "group": "Electronics",
     "size": [
@@ -880,7 +902,7 @@
     "surface": null
   },
   {
-    "id": "part_080",
+    "id": "part_082",
     "name": "U3",
     "group": "Electronics",
     "size": [
@@ -891,7 +913,7 @@
     "surface": null
   },
   {
-    "id": "part_081",
+    "id": "part_083",
     "name": "U4",
     "group": "Electronics",
     "size": [
@@ -902,7 +924,7 @@
     "surface": null
   },
   {
-    "id": "part_082",
+    "id": "part_084",
     "name": "USB",
     "group": "Electronics",
     "size": [
@@ -913,7 +935,7 @@
     "surface": null
   },
   {
-    "id": "part_083",
+    "id": "part_085",
     "name": "USB contacts",
     "group": "Electronics",
     "size": [
@@ -924,7 +946,7 @@
     "surface": null
   },
   {
-    "id": "part_084",
+    "id": "part_086",
     "name": "USB tongue",
     "group": "Electronics",
     "size": [
@@ -935,7 +957,7 @@
     "surface": null
   },
   {
-    "id": "part_085",
+    "id": "part_087",
     "name": "Whale base 0",
     "group": "Switch 0",
     "size": [
@@ -946,7 +968,7 @@
     "surface": null
   },
   {
-    "id": "part_086",
+    "id": "part_088",
     "name": "Whale base 1",
     "group": "Switch 1",
     "size": [
@@ -957,7 +979,7 @@
     "surface": null
   },
   {
-    "id": "part_087",
+    "id": "part_089",
     "name": "Whale stem 0",
     "group": "Switch 0",
     "size": [
@@ -968,7 +990,7 @@
     "surface": null
   },
   {
-    "id": "part_088",
+    "id": "part_090",
     "name": "Whale stem 1",
     "group": "Switch 1",
     "size": [

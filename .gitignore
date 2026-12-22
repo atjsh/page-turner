@@ -290,4 +290,7 @@ var/
 # Hardware source data
 !cad/materials.csv
 !pcb/parts.csv
+!pcb/architecture/**/*.csv
+!pcb/single-cell/**/*.csv
 !validation/evidence/*.csv
+!pcb/cr2032/**/*.csv

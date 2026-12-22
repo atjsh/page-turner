@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from timing import CONTACTS, FPS, HOLD, mapping, press, views
 
-launch = Path(__file__).resolve().parents[1] / "out/launch"
+launch = Path(__file__).resolve().parents[1] / "out/cr2032-launch"
 work = launch / "work"
 labels = (
     "Twin highlights",
@@ -142,7 +142,7 @@ def assemble(proof):
         )
         draw.text(
             (x + w - 2, y + h + 6),
-            f"{views[i].start:03} – {views[i].end:03}",
+            f"{views[i].start:03} - {views[i].end:03}",
             anchor="rt",
             font=font,
             fill="#555559",

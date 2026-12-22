@@ -1,0 +1,55 @@
+layout,section,y_mm,case,width_mm,gap_mm,core_mm,copper_mm,Dk,mask_mm,side_mm,grid_mm,ohm,in_section_range
+Gate,U1 end,90.94,with pour,0.2,0.3,2.31,0.035,4.2,0.01,0.18,0.005,125.938,False
+Gate,U1 end,90.94,without pour,0.2,0.3,2.31,0.035,4.2,0.01,inf,0.005,143.41,False
+Gate,U1 end,90.94,combined -10%,0.18,0.32,2.54,0.03,4.0,0.005,inf,0.005,156.688,False
+Gate,U1 end,90.94,combined +10%,0.22,0.28,2.08,0.04,4.4,0.015,0.16,0.005,113.672,False
+Gate,U1 end,90.94,combined -5%,0.19,0.31,2.425,0.03,4.0,0.005,inf,0.005,152.942,False
+Gate,U1 end,90.94,combined +5%,0.21,0.29,2.195,0.04,4.4,0.015,0.17,0.005,117.238,False
+Gate,middle,99.0,with pour,0.96,0.28,2.31,0.035,4.2,0.01,0.36,0.005,84.414,True
+Gate,middle,99.0,without pour,0.96,0.28,2.31,0.035,4.2,0.01,inf,0.005,89.622,True
+Gate,middle,99.0,combined -10%,0.865,0.375,2.54,0.03,4.0,0.005,inf,0.005,104.81,False
+Gate,middle,99.0,combined +10%,1.055,0.185,2.08,0.04,4.4,0.015,0.265,0.005,70.228,False
+Gate,middle,99.0,combined -5%,0.91,0.33,2.425,0.03,4.0,0.005,inf,0.005,98.768,True
+Gate,middle,99.0,combined +5%,1.01,0.23,2.195,0.04,4.4,0.015,0.31,0.005,75.566,False
+Gate,USB end,107.51,with pour,0.2,0.3,2.31,0.035,4.2,0.01,0.18,0.005,125.938,False
+Gate,USB end,107.51,without pour,0.2,0.3,2.31,0.035,4.2,0.01,inf,0.005,143.41,False
+Gate,USB end,107.51,combined -10%,0.18,0.32,2.54,0.03,4.0,0.005,inf,0.005,156.688,False
+Gate,USB end,107.51,combined +10%,0.22,0.28,2.08,0.04,4.4,0.015,0.16,0.005,113.672,False
+Gate,USB end,107.51,combined -5%,0.19,0.31,2.425,0.03,4.0,0.005,inf,0.005,152.942,False
+Gate,USB end,107.51,combined +5%,0.21,0.29,2.195,0.04,4.4,0.015,0.17,0.005,117.238,False
+Tapered,U1 end,90.94,with pour,0.2,0.3,2.31,0.035,4.2,0.01,0.18,0.005,125.938,False
+Tapered,U1 end,90.94,without pour,0.2,0.3,2.31,0.035,4.2,0.01,inf,0.005,143.41,False
+Tapered,U1 end,90.94,combined -10%,0.18,0.32,2.54,0.03,4.0,0.005,inf,0.005,156.688,False
+Tapered,U1 end,90.94,combined +10%,0.22,0.28,2.08,0.04,4.4,0.015,0.16,0.005,113.672,False
+Tapered,U1 end,90.94,combined -5%,0.19,0.31,2.425,0.03,4.0,0.005,inf,0.005,152.942,False
+Tapered,U1 end,90.94,combined +5%,0.21,0.29,2.195,0.04,4.4,0.015,0.17,0.005,117.238,False
+Tapered,middle,99.0,with pour,0.96,0.28,2.31,0.035,4.2,0.01,0.36,0.005,84.414,True
+Tapered,middle,99.0,without pour,0.96,0.28,2.31,0.035,4.2,0.01,inf,0.005,89.622,True
+Tapered,middle,99.0,combined -10%,0.865,0.375,2.54,0.03,4.0,0.005,inf,0.005,104.81,False
+Tapered,middle,99.0,combined +10%,1.055,0.185,2.08,0.04,4.4,0.015,0.265,0.005,70.228,False
+Tapered,middle,99.0,combined -5%,0.91,0.33,2.425,0.03,4.0,0.005,inf,0.005,98.768,True
+Tapered,middle,99.0,combined +5%,1.01,0.23,2.195,0.04,4.4,0.015,0.31,0.005,75.566,False
+Tapered,USB end,107.51,with pour,0.2,0.3,2.31,0.035,4.2,0.01,0.18,0.005,125.938,False
+Tapered,USB end,107.51,without pour,0.2,0.3,2.31,0.035,4.2,0.01,inf,0.005,143.41,False
+Tapered,USB end,107.51,combined -10%,0.18,0.32,2.54,0.03,4.0,0.005,inf,0.005,156.688,False
+Tapered,USB end,107.51,combined +10%,0.22,0.28,2.08,0.04,4.4,0.015,0.16,0.005,113.672,False
+Tapered,USB end,107.51,combined -5%,0.19,0.31,2.425,0.03,4.0,0.005,inf,0.005,152.942,False
+Tapered,USB end,107.51,combined +5%,0.21,0.29,2.195,0.04,4.4,0.015,0.17,0.005,117.238,False
+Fallback,U1 end,90.94,with pour,0.2,0.45,0.12,0.035,4.45,0.01,0.18,0.005,89.512,True
+Fallback,U1 end,90.94,without pour,0.2,0.45,0.12,0.035,4.45,0.01,inf,0.005,90.964,True
+Fallback,U1 end,90.94,combined -10%,0.18,0.47,0.13,0.03,4.25,0.005,inf,0.005,104.172,False
+Fallback,U1 end,90.94,combined +10%,0.22,0.43,0.11,0.04,4.65,0.015,0.16,0.005,77.868,True
+Fallback,U1 end,90.94,combined -5%,0.19,0.46,0.125,0.03,4.25,0.005,inf,0.005,99.21,True
+Fallback,U1 end,90.94,combined +5%,0.21,0.44,0.115,0.04,4.65,0.015,0.17,0.005,82.11,True
+Fallback,middle,99.0,with pour,0.2,0.3,0.12,0.035,4.45,0.01,0.18,0.005,87.018,True
+Fallback,middle,99.0,without pour,0.2,0.3,0.12,0.035,4.45,0.01,inf,0.005,88.342,True
+Fallback,middle,99.0,combined -10%,0.18,0.32,0.13,0.03,4.25,0.005,inf,0.005,101.302,True
+Fallback,middle,99.0,combined +10%,0.22,0.28,0.11,0.04,4.65,0.015,0.16,0.005,75.602,False
+Fallback,middle,99.0,combined -5%,0.19,0.31,0.125,0.03,4.25,0.005,inf,0.005,96.482,True
+Fallback,middle,99.0,combined +5%,0.21,0.29,0.115,0.04,4.65,0.015,0.17,0.005,79.71,True
+Fallback,USB end,107.51,with pour,0.2,0.3,0.12,0.035,4.45,0.01,0.18,0.005,87.018,True
+Fallback,USB end,107.51,without pour,0.2,0.3,0.12,0.035,4.45,0.01,inf,0.005,88.342,True
+Fallback,USB end,107.51,combined -10%,0.18,0.32,0.13,0.03,4.25,0.005,inf,0.005,101.302,True
+Fallback,USB end,107.51,combined +10%,0.22,0.28,0.11,0.04,4.65,0.015,0.16,0.005,75.602,False
+Fallback,USB end,107.51,combined -5%,0.19,0.31,0.125,0.03,4.25,0.005,inf,0.005,96.482,True
+Fallback,USB end,107.51,combined +5%,0.21,0.29,0.115,0.04,4.65,0.015,0.17,0.005,79.71,True

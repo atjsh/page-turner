@@ -1,0 +1,302 @@
+{
+  "source": {
+    "variant": "H4",
+    "board_digest": "ace41cf6aebfb04497b2c6b95b1d5d27e2e04bc0e0abe1285eebd6464e435b38",
+    "kicad_geometry": "a194caaad4d6381259c83f044a4887d9edf68c1a4e527113fd5b6d9e6f1c0f8b",
+    "mechanics": "28c9411a44bfaa9cd64889b153ec34e4c99498f4563ab248879f805aef03dfcb"
+  },
+  "gallery": {
+    "film.mp4": "d8c33217d073ff45b690e84378fbd4a7abcc127f469b54936bd3ca7c04d01c0c",
+    "film-poster.png": "3c9e9fa8d8733dc61f206c6413724909aafbbaf584c67b62784f2c73963e8fe5",
+    "beige.png": "f66dcd15bc1fa76c4d3d77f8335590737030dc29815a609c2b027ea5dd9c7ad9",
+    "beige-rear.png": "98397ad95df266c8aac2cd004c263e16107b3bc825229344b51c63c8a3732f0b",
+    "white.png": "65003f476f6e1541d13e856730d4927e73a3713cd7b0e3ad1599ab8817b7e0c9",
+    "white-rear.png": "6417464f8b9a0717eae1f9ddc2cd85b0e18d2dfc283acb9b93a8b01ef4b4cf52",
+    "clear.png": "1426793cbd352618c45a5ae0e98641978529becce3ece8806f88e4ac066b4671",
+    "clear-rear.png": "d72057f38d52f27498a212f43012d275694726228068fef1b52d9d188f25f939"
+  },
+  "score": "3df925de2c97da903155977f8c71e83f49ef729516867e5921e5238bb012d17e",
+  "decoded_stereo": "faf7062867b51fd25a10c4d079af65a6ec5502ef98dec93642811c9c08402d49",
+  "lag_samples": 0,
+  "timeline": "fd392350fb4038044680f2d487ad84b80c2ffa52d02978560f70ded49da18f46",
+  "master": {
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "avg_frame_rate": "24/1",
+    "r_frame_rate": "24/1",
+    "nb_frames": "480",
+    "seconds": 20,
+    "timestamps_verified": 480
+  },
+  "hold_frames": 32,
+  "strokes": [
+    240,
+    293,
+    341,
+    363
+  ],
+  "ssim": {
+    "frames": 480,
+    "lowest_frame": 128,
+    "min": 0.956211,
+    "mean": 0.981945
+  },
+  "scenes": {
+    "width_delta_px": 1.22199999999998,
+    "scenes": [
+      {
+        "name": "shot-01",
+        "frames": 43,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-02",
+        "frames": 21,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-03",
+        "frames": 21,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-04",
+        "frames": 22,
+        "finish": "white",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-05",
+        "frames": 21,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-06",
+        "frames": 43,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 96
+      },
+      {
+        "name": "shot-07",
+        "frames": 42,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 96
+      },
+      {
+        "name": "shot-08",
+        "frames": 54,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [
+          240
+        ],
+        "spring_max_mm": 1.63052092716498e-07,
+        "samples": 96
+      },
+      {
+        "name": "shot-09",
+        "frames": 53,
+        "finish": "white",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [
+          293
+        ],
+        "spring_max_mm": 1.63052092716498e-07,
+        "samples": 56
+      },
+      {
+        "name": "shot-10",
+        "frames": 64,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [
+          341,
+          363
+        ],
+        "spring_max_mm": 1.63052092716498e-07,
+        "samples": 56
+      },
+      {
+        "name": "shot-11",
+        "frames": 22,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-12",
+        "frames": 21,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-13",
+        "frames": 21,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "shot-14",
+        "frames": 32,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "beige",
+        "frames": 1,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "beige-rear",
+        "frames": 1,
+        "finish": "beige",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "white",
+        "frames": 1,
+        "finish": "white",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "white-rear",
+        "frames": 1,
+        "finish": "white",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 56
+      },
+      {
+        "name": "clear",
+        "frames": 1,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 96
+      },
+      {
+        "name": "clear-rear",
+        "frames": 1,
+        "finish": "clear",
+        "parts": 91,
+        "packed_files": [
+          "studio.exr"
+        ],
+        "bottom_frames": [],
+        "spring_max_mm": 0,
+        "samples": 96
+      }
+    ]
+  }
+}

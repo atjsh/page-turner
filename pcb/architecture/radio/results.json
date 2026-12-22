@@ -1,0 +1,55 @@
+{
+  "nrf52833": {
+    "flash_start": "0x27000",
+    "flash_used_B": 217832,
+    "flash_slot_B": 282624,
+    "RAM_used_B": 48298,
+    "RAM_region_B": 131072,
+    "NVS_offset": "0x6c000"
+  },
+  "nrf5340": {
+    "flash_start": "0x10000",
+    "flash_used_B": 167848,
+    "flash_slot_B": 262144,
+    "RAM_used_B": 49790,
+    "RAM_region_B": 458752,
+    "NVS_offset": "0xf8000"
+  },
+  "stm32wb": {
+    "flash_start": "0x800c000",
+    "flash_used_B": 151660,
+    "flash_slot_B": 409600,
+    "RAM_used_B": 38838,
+    "RAM_region_B": 196608,
+    "SRAM1_used_B": 2908,
+    "SRAM1_region_B": 10240,
+    "NVS_offset": "0x70000"
+  },
+  "network": {
+    "flash_start": "0x1000000",
+    "flash_used_B": 125316,
+    "flash_slot_B": 262144,
+    "RAM_used_B": 38272,
+    "RAM_region_B": 65536,
+    "NVS_offset": null
+  },
+  "boot_nrf52833": {
+    "app_UF2_blocks": 851,
+    "UF2_family": "0x621e937a",
+    "first_address": "0x27000",
+    "last_address": "0x5c2ff",
+    "settings_first": "0x6c000",
+    "settings_end_exclusive": "0x74000",
+    "rejected": [
+      "nRF52840 family",
+      "first settings page"
+    ],
+    "application_sha256": "bb750004e881618ea6d1deba1bede573802ec167234045f0baae844bb7a97d9b",
+    "merged_loader_sha256": "1dca6936fb8df0da1ec2d211c231bad89050eafe2f6b904e9429c34a82759c97"
+  },
+  "host_tests": [
+    "keys.c with coin.h",
+    "usb.c with ZMK callback",
+    "500 traces / 4632 events, 200 startup sequences"
+  ]
+}

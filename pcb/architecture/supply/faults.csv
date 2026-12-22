@@ -1,0 +1,46 @@
+option,test,delta_V,series_ohm,absolute_mA,combined_resistor_mW,max_abnormal_mA,screen
+2032-control,reservoir,3.5,390,9.0650091,31.7275317,5,over
+2032-control,VBUS bypass,5.5,390,14.2450142,78.3475783,5,over
+2032-control,reverse insertion stress,7,390,18.1300181,126.9101269,,stress only
+2032-strict,reservoir,3.5,750,4.7138047,16.4983165,5,below
+2032-strict,VBUS bypass,5.5,750,7.4074074,40.7407407,5,over
+2032-strict,reverse insertion stress,7,750,9.4276094,65.993266,,stress only
+1632-control,reservoir,3.5,910,3.8850039,13.5975136,4,below
+1632-control,VBUS bypass,5.5,910,6.1050061,33.5775336,4,over
+1632-control,reverse insertion stress,7,910,7.7700078,54.3900544,,stress only
+1632-150,reservoir,3.5,150,23.5690236,82.4915825,25,below
+1632-150,VBUS bypass,5.5,150,37.037037,203.7037037,25,over
+1632-150,reverse insertion stress,7,150,47.1380471,329.96633,,stress only
+1632-226,reservoir,3.5,226,15.6431572,54.7510503,25,below
+1632-226,VBUS bypass,5.5,226,24.5821042,135.2015733,25,below
+1632-226,reverse insertion stress,7,226,31.2863145,219.0042013,,stress only
+2032-active390,reservoir,3.5,390,9.0650091,31.7275317,10,below
+2032-active390,VBUS bypass,5.5,390,14.2450142,78.3475783,10,over
+2032-active390,reverse insertion stress,7,390,18.1300181,126.9101269,,stress only
+2032-active390,local capacitor,3.5,0,,,10,unbounded
+2032-active390,local capacitor after bypass,5.5,0,,,10,unbounded
+2032-active560,reservoir,3.5,560,6.3131313,22.0959596,10,below
+2032-active560,VBUS bypass,5.5,560,9.9206349,54.5634921,10,below
+2032-active560,reverse insertion stress,7,560,12.6262626,88.3838384,,stress only
+2032-active560,local capacitor,3.5,0,,,10,unbounded
+2032-active560,local capacitor after bypass,5.5,0,,,10,unbounded
+2032-active750,reservoir,3.5,750,4.7138047,16.4983165,10,below
+2032-active750,VBUS bypass,5.5,750,7.4074074,40.7407407,10,below
+2032-active750,reverse insertion stress,7,750,9.4276094,65.993266,,stress only
+2032-active750,local capacitor,3.5,0,,,10,unbounded
+2032-active750,local capacitor after bypass,5.5,0,,,10,unbounded
+2032-split,reservoir,3.5,720,4.9102132,17.1857464,10,below
+2032-split,VBUS bypass,5.5,720,7.7160494,42.4382716,10,below
+2032-split,reverse insertion stress,7,720,9.8204265,68.7429854,,stress only
+2032-split,local capacitor,3.5,390,9.0650091,31.7275317,10,below
+2032-split,local capacitor after bypass,5.5,390,14.2450142,78.3475783,10,over
+1632-split,reservoir,3.5,350,10.1010101,35.3535354,25,below
+1632-split,VBUS bypass,5.5,350,15.8730159,87.3015873,25,below
+1632-split,reverse insertion stress,7,350,20.2020202,141.4141414,,stress only
+1632-split,local capacitor,3.5,150,23.5690236,82.4915825,25,below
+1632-split,local capacitor after bypass,5.5,150,37.037037,203.7037037,25,over
+1632-wide,reservoir,3.5,476,7.4272133,25.9952466,25,below
+1632-wide,VBUS bypass,5.5,476,11.6713352,64.1923436,25,below
+1632-wide,reverse insertion stress,7,476,14.8544266,103.9809863,,stress only
+1632-wide,local capacitor,3.5,226,15.6431572,54.7510503,25,below
+1632-wide,local capacitor after bypass,5.5,226,24.5821042,135.2015733,25,below

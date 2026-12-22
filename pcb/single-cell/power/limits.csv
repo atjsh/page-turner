@@ -1,0 +1,225 @@
+cell,access,option,scenario,delta_V,R_nom_ohm,current_mA,R_mW,abnormal_limit_mA,path_result,leak_183d_nA,leak_5y_nA,leak_5y_exceeded_at_100nA
+Panasonic CR2032 (NA 2005),conditional,revC,supply,3.393,390,8.78787879,29.81727273,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,revC,charged_cap,3.5,390,9.06500907,31.72753173,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,revC,bypass,5.5,390,14.24501425,78.34757835,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,strict,supply,3.393,750,4.56969697,15.50498182,5,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,strict,charged_cap,3.5,750,4.71380471,16.4983165,5,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,strict,bypass,5.5,750,7.40740741,40.74074074,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,wide,supply,3.393,226,15.16492357,51.45458568,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,wide,charged_cap,3.5,226,15.64315724,54.75105033,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,wide,bypass,5.5,226,24.58210423,135.20157325,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,active,supply,3.393,750,4.56969697,15.50498182,5,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,active,charged_cap,3.5,750,4.71380471,16.4983165,5,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,active,bypass,5.5,750,7.40740741,40.74074074,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,twin,supply,3.393,0,,,5,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,twin,charged_cap,3.5,0,,,5,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,twin,bypass,5.5,0,,,5,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,twin,reverse,7.0,0,,,,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost,supply,3.393,0,,,5,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost,charged_cap,3.5,0,,,5,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost,bypass,5.5,0,,,5,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost,reverse,7.0,0,,,,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost2450,supply,3.393,226,15.16492357,51.45458568,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost2450,bypass,5.5,226,24.58210423,135.20157325,5,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (NA 2005),conditional,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,revC,supply,3.393,390,8.78787879,29.81727273,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,revC,charged_cap,3.5,390,9.06500907,31.72753173,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,revC,bypass,5.5,390,14.24501425,78.34757835,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,strict,supply,3.393,750,4.56969697,15.50498182,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,strict,charged_cap,3.5,750,4.71380471,16.4983165,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,strict,bypass,5.5,750,7.40740741,40.74074074,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,wide,supply,3.393,226,15.16492357,51.45458568,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,wide,charged_cap,3.5,226,15.64315724,54.75105033,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,wide,bypass,5.5,226,24.58210423,135.20157325,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,active,supply,3.393,750,4.56969697,15.50498182,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,active,charged_cap,3.5,750,4.71380471,16.4983165,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,active,bypass,5.5,750,7.40740741,40.74074074,10,below,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,twin,supply,3.393,0,,,10,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,twin,charged_cap,3.5,0,,,10,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,twin,bypass,5.5,0,,,10,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,twin,reverse,7.0,0,,,,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost,supply,3.393,0,,,10,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost,charged_cap,3.5,0,,,10,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost,bypass,5.5,0,,,10,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost,reverse,7.0,0,,,,remaining diode unqualified,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost2450,supply,3.393,226,15.16492357,51.45458568,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost2450,bypass,5.5,226,24.58210423,135.20157325,10,over,1536.8852459,154.10958904,False
+Panasonic CR2032 (EU),check,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,1536.8852459,154.10958904,False
+Panasonic CR2050B2 (EU),check,revC,supply,3.393,390,8.78787879,29.81727273,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,revC,charged_cap,3.5,390,9.06500907,31.72753173,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,revC,bypass,5.5,390,14.24501425,78.34757835,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,strict,supply,3.393,750,4.56969697,15.50498182,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,strict,charged_cap,3.5,750,4.71380471,16.4983165,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,strict,bypass,5.5,750,7.40740741,40.74074074,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,wide,supply,3.393,226,15.16492357,51.45458568,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,wide,charged_cap,3.5,226,15.64315724,54.75105033,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,wide,bypass,5.5,226,24.58210423,135.20157325,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,active,supply,3.393,750,4.56969697,15.50498182,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,active,charged_cap,3.5,750,4.71380471,16.4983165,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,active,bypass,5.5,750,7.40740741,40.74074074,10,below,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,twin,supply,3.393,0,,,10,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,twin,charged_cap,3.5,0,,,10,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,twin,bypass,5.5,0,,,10,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,twin,reverse,7.0,0,,,,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost,supply,3.393,0,,,10,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost,charged_cap,3.5,0,,,10,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost,bypass,5.5,0,,,10,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost,reverse,7.0,0,,,,remaining diode unqualified,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost2450,supply,3.393,226,15.16492357,51.45458568,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost2450,bypass,5.5,226,24.58210423,135.20157325,10,over,2356.55737705,236.30136986,False
+Panasonic CR2050B2 (EU),check,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,2356.55737705,236.30136986,False
+Panasonic CR2450 (NA 2005),conditional,revC,supply,3.393,390,8.78787879,29.81727273,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,revC,charged_cap,3.5,390,9.06500907,31.72753173,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,revC,bypass,5.5,390,14.24501425,78.34757835,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,strict,supply,3.393,750,4.56969697,15.50498182,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,strict,charged_cap,3.5,750,4.71380471,16.4983165,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,strict,bypass,5.5,750,7.40740741,40.74074074,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,wide,supply,3.393,226,15.16492357,51.45458568,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,wide,charged_cap,3.5,226,15.64315724,54.75105033,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,wide,bypass,5.5,226,24.58210423,135.20157325,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,active,supply,3.393,750,4.56969697,15.50498182,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,active,charged_cap,3.5,750,4.71380471,16.4983165,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,active,bypass,5.5,750,7.40740741,40.74074074,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,twin,supply,3.393,0,,,30,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,twin,charged_cap,3.5,0,,,30,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,twin,bypass,5.5,0,,,30,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,twin,reverse,7.0,0,,,,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost,supply,3.393,0,,,30,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost,charged_cap,3.5,0,,,30,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost,bypass,5.5,0,,,30,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost,reverse,7.0,0,,,,remaining diode unqualified,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost2450,supply,3.393,226,15.16492357,51.45458568,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost2450,bypass,5.5,226,24.58210423,135.20157325,30,below,4234.9726776,424.65753425,False
+Panasonic CR2450 (NA 2005),conditional,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,4234.9726776,424.65753425,False
+Panasonic CR2477 (NA 2005),technician,revC,supply,3.393,390,8.78787879,29.81727273,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,revC,charged_cap,3.5,390,9.06500907,31.72753173,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,revC,bypass,5.5,390,14.24501425,78.34757835,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,strict,supply,3.393,750,4.56969697,15.50498182,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,strict,charged_cap,3.5,750,4.71380471,16.4983165,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,strict,bypass,5.5,750,7.40740741,40.74074074,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,wide,supply,3.393,226,15.16492357,51.45458568,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,wide,charged_cap,3.5,226,15.64315724,54.75105033,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,wide,bypass,5.5,226,24.58210423,135.20157325,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,active,supply,3.393,750,4.56969697,15.50498182,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,active,charged_cap,3.5,750,4.71380471,16.4983165,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,active,bypass,5.5,750,7.40740741,40.74074074,10,below,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,twin,supply,3.393,0,,,10,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,twin,charged_cap,3.5,0,,,10,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,twin,bypass,5.5,0,,,10,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,twin,reverse,7.0,0,,,,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost,supply,3.393,0,,,10,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost,charged_cap,3.5,0,,,10,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost,bypass,5.5,0,,,10,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost,reverse,7.0,0,,,,remaining diode unqualified,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost2450,supply,3.393,226,15.16492357,51.45458568,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost2450,bypass,5.5,226,24.58210423,135.20157325,10,over,6830.6010929,684.93150685,False
+Panasonic CR2477 (NA 2005),technician,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,6830.6010929,684.93150685,False
+Renata CR2032 MFR,conditional,revC,supply,3.393,390,8.78787879,29.81727273,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,revC,charged_cap,3.5,390,9.06500907,31.72753173,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,revC,bypass,5.5,390,14.24501425,78.34757835,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,strict,supply,3.393,750,4.56969697,15.50498182,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,strict,charged_cap,3.5,750,4.71380471,16.4983165,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,strict,bypass,5.5,750,7.40740741,40.74074074,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,wide,supply,3.393,226,15.16492357,51.45458568,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,wide,charged_cap,3.5,226,15.64315724,54.75105033,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,wide,bypass,5.5,226,24.58210423,135.20157325,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,active,supply,3.393,750,4.56969697,15.50498182,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,active,charged_cap,3.5,750,4.71380471,16.4983165,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,active,bypass,5.5,750,7.40740741,40.74074074,10,below,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,twin,supply,3.393,0,,,10,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,twin,charged_cap,3.5,0,,,10,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,twin,bypass,5.5,0,,,10,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,twin,reverse,7.0,0,,,,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost,supply,3.393,0,,,10,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost,charged_cap,3.5,0,,,10,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost,bypass,5.5,0,,,10,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost,reverse,7.0,0,,,,remaining diode unqualified,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost2450,supply,3.393,226,15.16492357,51.45458568,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost2450,bypass,5.5,226,24.58210423,135.20157325,10,over,512.29508197,51.36986301,True
+Renata CR2032 MFR,conditional,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,512.29508197,51.36986301,True
+Renata CR2450N,conditional,revC,supply,3.393,390,8.78787879,29.81727273,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,revC,charged_cap,3.5,390,9.06500907,31.72753173,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,revC,bypass,5.5,390,14.24501425,78.34757835,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,strict,supply,3.393,750,4.56969697,15.50498182,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,strict,charged_cap,3.5,750,4.71380471,16.4983165,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,strict,bypass,5.5,750,7.40740741,40.74074074,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,wide,supply,3.393,226,15.16492357,51.45458568,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,wide,charged_cap,3.5,226,15.64315724,54.75105033,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,wide,bypass,5.5,226,24.58210423,135.20157325,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,active,supply,3.393,750,4.56969697,15.50498182,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,active,charged_cap,3.5,750,4.71380471,16.4983165,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,active,bypass,5.5,750,7.40740741,40.74074074,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,twin,supply,3.393,0,,,25,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,twin,charged_cap,3.5,0,,,25,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,twin,bypass,5.5,0,,,25,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,twin,reverse,7.0,0,,,,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost,supply,3.393,0,,,25,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost,charged_cap,3.5,0,,,25,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost,bypass,5.5,0,,,25,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost,reverse,7.0,0,,,,remaining diode unqualified,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost2450,supply,3.393,226,15.16492357,51.45458568,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost2450,bypass,5.5,226,24.58210423,135.20157325,25,below,1229.50819672,123.28767123,False
+Renata CR2450N,conditional,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,1229.50819672,123.28767123,False
+Renata CR2477N,technician,revC,supply,3.393,390,8.78787879,29.81727273,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,revC,charged_cap,3.5,390,9.06500907,31.72753173,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,revC,bypass,5.5,390,14.24501425,78.34757835,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,revC,reverse,7.0,390,18.13001813,126.91012691,,reverse discharge only,2163.02367942,216.89497717,False
+Renata CR2477N,technician,strict,supply,3.393,750,4.56969697,15.50498182,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,strict,charged_cap,3.5,750,4.71380471,16.4983165,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,strict,bypass,5.5,750,7.40740741,40.74074074,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,strict,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,2163.02367942,216.89497717,False
+Renata CR2477N,technician,wide,supply,3.393,226,15.16492357,51.45458568,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,wide,charged_cap,3.5,226,15.64315724,54.75105033,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,wide,bypass,5.5,226,24.58210423,135.20157325,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,wide,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,2163.02367942,216.89497717,False
+Renata CR2477N,technician,active,supply,3.393,750,4.56969697,15.50498182,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,active,charged_cap,3.5,750,4.71380471,16.4983165,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,active,bypass,5.5,750,7.40740741,40.74074074,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,active,reverse,7.0,750,9.42760943,65.99326599,,reverse discharge only,2163.02367942,216.89497717,False
+Renata CR2477N,technician,twin,supply,3.393,0,,,25,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,twin,charged_cap,3.5,0,,,25,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,twin,bypass,5.5,0,,,25,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,twin,reverse,7.0,0,,,,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost,supply,3.393,0,,,25,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost,charged_cap,3.5,0,,,25,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost,bypass,5.5,0,,,25,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost,reverse,7.0,0,,,,remaining diode unqualified,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost2450,supply,3.393,226,15.16492357,51.45458568,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost2450,charged_cap,3.5,226,15.64315724,54.75105033,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost2450,bypass,5.5,226,24.58210423,135.20157325,25,below,2163.02367942,216.89497717,False
+Renata CR2477N,technician,boost2450,reverse,7.0,226,31.28631447,219.00420131,,reverse discharge only,2163.02367942,216.89497717,False

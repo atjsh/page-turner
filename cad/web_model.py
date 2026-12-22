@@ -8,14 +8,14 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 dest = root / "website/public"
 dest.mkdir(exist_ok=True, parents=True)
-bpy.ops.wm.open_mainfile(filepath=str(root / "cad/page-turner.blend"), load_ui=False)
+bpy.ops.wm.open_mainfile(filepath=str(root / "pcb/cr2032/model/page-turner.blend"), load_ui=False)
 scene = bpy.context.scene
 assert (
     scene["finish"] == "beige" and abs(scene.unit_settings.scale_length - 0.001) < 1e-7
 )
 objects = [o for o in scene.objects if o.type == "MESH" and o.name != "Backdrop"]
 bpy.ops.object.select_all(action="DESELECT")
-with (root / "pcb/dimensions.csv").open() as f:
+with (root / "pcb/cr2032/model/dimensions.csv").open() as f:
     rows = list(csv.reader(f))[1:]
 assert {o.name for o in objects} == {row[0] for row in rows}
 parts = []

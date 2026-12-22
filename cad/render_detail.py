@@ -5,10 +5,23 @@ from mathutils import Vector, Matrix
 import os, sys, math
 
 root = Path(__file__).resolve().parents[1]
-src = root / "pcb/out/detail"
-dest = root / "pcb/views"
+review = os.getenv("CR2032_REVIEW") == "1"
+src = root / ("var/cr2032/media" if review else "pcb/out/detail")
+model = root / ("pcb/cr2032/model" if review else "cad")
+dimensions = (model if review else root / "pcb") / "dimensions.csv"
+dest = model / "views" if review else root / "pcb/views"
+dest.mkdir(exist_ok=True)
+depth = 37.5 if review else 36.5
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+if review:
+    import json
+    import hashlib
+    manifest = json.loads((src / "assembly.json").read_text())
+    for filename, digest in manifest["exports"].items():
+        assert hashlib.sha256((src / filename).read_bytes()).hexdigest() == digest
+    sc["board_digest"] = manifest["board_digest"]
+    sc["variant"] = manifest["variant"]
 sc.unit_settings.system = "METRIC"
 sc.unit_settings.scale_length = 0.001
 sc.unit_settings.length_unit = "MILLIMETERS"
@@ -130,6 +143,8 @@ pieces = []
 
 
 def link(obj, group, bevel):
+    if review:
+        obj["CAD name"] = obj.name
     if group not in groups:
         groups[group] = bpy.data.collections.new(group)
         sc.collection.children.link(groups[group])
@@ -242,21 +257,21 @@ def measure():
         assert np.allclose(extent, expected, atol=0.01), (label, extent, expected)
         print(label, extent.round(3))
 
-    verify("Closed with slider", boxes, [44, 38.15, 20.8])
-    verify("Body", [n for n in boxes if n != "Slider"], [44, 36.5, 20.8])
-    verify("PCB", ["Front mask", "Core", "Back mask"], [37.6, 30.92, 2.4])
+    verify("Closed with slider", boxes, [44, depth + 1.65, 20.8])
+    verify("Body", [n for n in boxes if n != "Slider"], [44, depth, 20.8])
+    verify("PCB", ["Front mask", "Core", "Back mask"], [37.6, depth - 5.58, 2.4])
     verify("Radio", ["ISP1807 substrate", "ISP1807 package"], [8, 8, 1])
     verify("USB with anchors", ["USB"], [8.94, 6.50, 4.06])
     verify("CR2032", [o.name for o, g in pieces if g == "Battery"], [20, 20, 3.2])
     for i, side in enumerate(["Left", "Right"]):
-        verify(side, [side + " plateau"], [21.40, 36.5, 8.66])
+        verify(side, [side + " plateau"], [21.40, depth, 8.66])
         verify("Fastener", [f"M2 x 6 PH0 {i}"], [3.8, 3.8, 6])
         verify("Switch cover", [f"Switch cover {i}"], [15, 15, 4.71])
         center = boxes[f"Whale stem {i}"].mean(0)
         assert np.allclose(center[:2], [19.9 * (i - 0.5), 0], atol=0.001)
     assert np.isclose(boxes["Front mask"][0, 2], -3.6)
     assert np.isclose(boxes["Back mask"][0, 2], -1.2)
-    with (root / "pcb/dimensions.csv").open("w", newline="") as f:
+    with dimensions.open("w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(
             [
@@ -341,10 +356,10 @@ def save_assembly():
         for obj in printed:
             obj.data.materials[0] = pair[int(obj.name == "Slider")]
         sc["finish"] = variant
-        sc.render.filepath = f"//media/{variant}.png"
+        sc.render.filepath = "//views/assembled.png" if review else f"//media/{variant}.png"
         target = "page-turner" if variant == "beige" else variant
         bpy.ops.wm.save_as_mainfile(
-            filepath=str(root / f"cad/{target}.blend"), compress=True
+            filepath=str(model / f"{target}.blend"), compress=True
         )
 
 
@@ -353,7 +368,7 @@ def shot(name, direction, span, center=(0, 0, 0), save=False):
         Vector(center) + Vector(direction).normalized() * span * camera.lens / 36
     )
     at(cam, center)
-    if save and requested != ["measure"]:
+    if save and requested != ["measure"] and "views-only" not in requested:
         for space in [
             area.spaces.active
             for area in bpy.context.screen.areas
@@ -365,7 +380,7 @@ def shot(name, direction, span, center=(0, 0, 0), save=False):
             space.shading.color_type = "MATERIAL"
         save_assembly()
     sc.render.filepath = str(dest / (name + ".png"))
-    if not requested or name in requested:
+    if not requested or "views-only" in requested or name in requested:
         bpy.ops.render.render(write_still=True)
 
 
@@ -375,6 +390,13 @@ floor.hide_render = True
 for obj, group in pieces:
     obj.hide_render = group != "Electronics" and not group.startswith("Switch")
 shot("circuit", (-0.44, -0.72, -1.35), 65, (0, 0, -2))
+if review:
+    for obj, group in pieces:
+        obj.hide_render = group != "Electronics" or obj.name == "Solder fillets"
+    shot("switch-side", (-0.24, -0.50, 1.75), 62, (0, 0, -2))
+    for obj, group in pieces:
+        obj.hide_render = group in ("Base", "Screws", "Battery")
+    shot("contacts", (-0.27, -0.56, -1.38), 72, (0, 0, -1))
 for obj, group in pieces:
     obj.hide_render = False
 shot("underside", (0.4, -0.75, -1.45), 74, (0, 0, -1))
@@ -408,17 +430,17 @@ for obj, group in pieces:
         "Insulation": -6,
         "Battery": -11,
         "Base": -17,
-        "Screws": -25,
+        "Screws": -19 if review else -25,
     }.get(group, 0)
 shot("exploded", (0.75, 1.25, 0.74), 127)
-if not requested or "exploded" in requested:
-    sc.render.filepath = "//../pcb/views/exploded.png"
+if not requested or "views-only" in requested or "exploded" in requested:
+    sc.render.filepath = "//views/exploded.png" if review else "//../pcb/views/exploded.png"
     bpy.ops.wm.save_as_mainfile(
-        filepath=str(root / "cad/exploded.blend"), compress=True
+        filepath=str(model / "exploded.blend"), compress=True
     )
 for obj, group in pieces:
     obj.location.z = 0
-    obj.hide_render = group not in ("Screws", "Nuts")
+    obj.hide_render = group not in ("Screws", "Nuts") and not obj.name.startswith("Retainer ")
     if group == "Nuts":
         obj.location.z = 3
 shot("fastener", (0.37, 1, -0.5), 16, (-13.3, 10.85, -5.5))

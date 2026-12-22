@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1264" viewBox="0 0 1280 1264">
+<title>Page Turner cell carrier and keepout study</title>
+<rect width="1280" height="1264" fill="#f6f5f0"/>
+<g font-family="Arial, sans-serif">
+<text x="40" y="49" font-size="34" fill="#152f3c" font-weight="700" text-anchor="start">Two cells under the keys   /   ISP1807 and ISP1907</text>
+<text x="40" y="84" font-size="20" fill="#152f3c" font-weight="400" text-anchor="start">Through the service plate   /   USB at bottom   /   Same scale   /   Dimensions in mm</text>
+<rect x="40" y="108" width="20" height="17" rx="3" fill="#d5e7e4"/>
+<text x="71" y="124" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">Board</text>
+<rect x="190" y="108" width="20" height="17" rx="3" fill="#a7d6c9"/>
+<text x="221" y="124" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">Cell</text>
+<rect x="318" y="108" width="20" height="17" rx="3" fill="#fac9a9"/>
+<text x="349" y="124" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">Antenna exclusion</text>
+<rect x="564" y="108" width="20" height="17" rx="3" fill="#687f8a"/>
+<text x="595" y="124" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">Mounts</text>
+<rect x="736" y="108" width="20" height="17" rx="3" fill="#b89a55"/>
+<text x="767" y="124" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">Tall capacitors</text>
+<rect x="18" y="149" rx="16" width="604" height="510" fill="#ffffff"/>
+<text x="40" y="189" font-size="26" fill="#152f3c" font-weight="700" text-anchor="start">Staggered CR1632 pair</text>
+<text x="40" y="218" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">44 × 36.5 × 23.2    /    Existing towers and four supports</text>
+<g transform="translate(320,411) scale(9)">
+<rect x="-22.0" y="-18.25" width="44.0" height="36.5" rx="7.8" fill="#e8e4dc" stroke="#152f3c" stroke-width=".16"/>
+<rect x="-19.1" y="-15.2" width="38.2" height="30.4" rx="4.4" fill="#fff" stroke="#9fa8a5" stroke-width=".16"/>
+<polygon points="9.25,-14.900000000000006 9.25,-9.159999999999997 11.61,-6.799999999999997 14.989999999999995,-6.799999999999997 17.349999999999994,-9.159999999999997 18.799999999999997,-9.159999999999997 18.799999999999997,12.25 16.150000000000006,14.900000000000006 5.5,14.900000000000006 5.049999999999997,16.019999999999996 -5.049999999999997,16.019999999999996 -5.5,14.900000000000006 -9.25,14.900000000000006 -9.25,9.159999999999997 -11.61,6.799999999999997 -14.989999999999995,6.799999999999997 -17.349999999999994,9.159999999999997 -18.799999999999997,9.159999999999997 -18.799999999999997,-12.25 -16.150000000000006,-14.900000000000006" fill="#d5e7e4" stroke="#157569" stroke-width=".14"/>
+<rect x="-9.0" y="-14.9" width="18" height="4.55" rx="0" fill="#fac9a9" stroke="#be5721" stroke-width=".16"/>
+<rect x="-4.47" y="10.23" width="8.94" height="6.5" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="5.125" y="10.780000000000001" width="13.05" height="7.54" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="7.3" y="15.3" width="9.4" height="4.6" rx="1.3" fill="#7a8d97" stroke="#152f3c" stroke-width=".16"/>
+<circle cx="-13.3" cy="10.85" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-13.3" cy="10.85" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="13.3" cy="-10.85" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="13.3" cy="-10.85" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-17.75" cy="-9.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-17.75" cy="4.7" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="17.75" cy="-6.95" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="17.75" cy="4.8" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<rect x="14.410000000000002" y="-3.139999999999998" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="16.559999999999995" y="-4.480000000000001" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-11.48" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-13.98" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.8" y="-1.5" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="12.030000000000006" y="-5.909999999999994" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<g fill-opacity="0.77">
+<circle cx="-8.625" cy="-1.25" r="8" fill="#a7d6c9" stroke="#157569" stroke-width=".14"/>
+</g>
+<g fill-opacity="0.77">
+<circle cx="8.625" cy="1.25" r="8" fill="#a7d6c9" stroke="#157569" stroke-width=".14"/>
+</g>
+</g>
+<text x="318" y="537" font-size="15" fill="white" font-weight="700" text-anchor="middle">USB</text>
+<text x="320" y="304" font-size="14" fill="#883918" font-weight="700" text-anchor="middle">ANTENNA</text>
+<text x="242.375" y="405.75" font-size="20" fill="#125c53" font-weight="700" text-anchor="middle">1632</text>
+<text x="397.625" y="428.25" font-size="20" fill="#125c53" font-weight="700" text-anchor="middle">1632</text>
+<text x="40" y="615" font-size="20" fill="#157569" font-weight="700" text-anchor="start">0.42 mm to a support</text>
+<text x="40" y="641" font-size="17" fill="#152f3c" font-weight="400" text-anchor="start">Carrier height allowance   3.95 mm</text>
+<rect x="658" y="149" rx="16" width="604" height="510" fill="#ffffff"/>
+<text x="680" y="189" font-size="26" fill="#152f3c" font-weight="700" text-anchor="start">Side-by-side CR2032 pair</text>
+<text x="680" y="218" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">59.1 × 36.5 × 23.2    /    Wider board ears and moved fasteners</text>
+<g transform="translate(960,411) scale(9)">
+<rect x="-29.5291" y="-18.25" width="59.0582" height="36.5" rx="7.8" fill="#e8e4dc" stroke="#152f3c" stroke-width=".16"/>
+<rect x="-26.6291" y="-15.2" width="53.2582" height="30.4" rx="4.4" fill="#fff" stroke="#9fa8a5" stroke-width=".16"/>
+<rect x="-23.8" y="-5.0" width="47.6" height="10" rx="1" fill="#d5e7e4" stroke="#157569" stroke-width=".16"/>
+<polygon points="9.25,-14.900000000000006 9.25,-9.159999999999997 11.61,-6.799999999999997 14.989999999999995,-6.799999999999997 17.349999999999994,-9.159999999999997 18.799999999999997,-9.159999999999997 18.799999999999997,12.25 16.150000000000006,14.900000000000006 5.5,14.900000000000006 5.049999999999997,16.019999999999996 -5.049999999999997,16.019999999999996 -5.5,14.900000000000006 -9.25,14.900000000000006 -9.25,9.159999999999997 -11.61,6.799999999999997 -14.989999999999995,6.799999999999997 -17.349999999999994,9.159999999999997 -18.799999999999997,9.159999999999997 -18.799999999999997,-12.25 -16.150000000000006,-14.900000000000006" fill="#d5e7e4" stroke="#157569" stroke-width=".14"/>
+<rect x="-9.0" y="-14.9" width="18" height="4.55" rx="0" fill="#fac9a9" stroke="#be5721" stroke-width=".16"/>
+<rect x="-4.47" y="10.23" width="8.94" height="6.5" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="5.125" y="10.780000000000001" width="13.05" height="7.54" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="7.3" y="15.3" width="9.4" height="4.6" rx="1.3" fill="#7a8d97" stroke="#152f3c" stroke-width=".16"/>
+<circle cx="-22.65" cy="9.0" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-22.65" cy="9.0" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="22.65" cy="-9.0" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="22.65" cy="-9.0" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-22.5" cy="-3.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-22.5" cy="3.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="22.5" cy="-3.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="22.5" cy="3.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<rect x="14.410000000000002" y="-3.139999999999998" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="16.559999999999995" y="-4.480000000000001" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-11.48" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-13.98" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.8" y="-1.5" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="12.030000000000006" y="-5.909999999999994" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<g fill-opacity="0.77">
+<circle cx="-11.5" cy="0.0" r="10" fill="#a7d6c9" stroke="#157569" stroke-width=".14"/>
+</g>
+<g fill-opacity="0.77">
+<circle cx="11.5" cy="0.0" r="10" fill="#a7d6c9" stroke="#157569" stroke-width=".14"/>
+</g>
+</g>
+<text x="958" y="537" font-size="15" fill="white" font-weight="700" text-anchor="middle">USB</text>
+<text x="960" y="304" font-size="14" fill="#883918" font-weight="700" text-anchor="middle">ANTENNA</text>
+<text x="856.5" y="417.0" font-size="20" fill="#125c53" font-weight="700" text-anchor="middle">2032</text>
+<text x="1063.5" y="417.0" font-size="20" fill="#125c53" font-weight="700" text-anchor="middle">2032</text>
+<text x="680" y="615" font-size="20" fill="#157569" font-weight="700" text-anchor="start">0.15 mm to the antenna</text>
+<text x="680" y="641" font-size="17" fill="#152f3c" font-weight="400" text-anchor="start">Carrier height allowance   3.95 mm</text>
+<rect x="18" y="676" rx="16" width="604" height="510" fill="#ffffff"/>
+<text x="40" y="716" font-size="26" fill="#152f3c" font-weight="700" text-anchor="start">Stacked CR2025 pair</text>
+<text x="40" y="745" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">44 × 36.5 × 24.8    /    Split guides near USB and the antenna</text>
+<g transform="translate(320,938) scale(9)">
+<rect x="-22.0" y="-18.25" width="44.0" height="36.5" rx="7.8" fill="#e8e4dc" stroke="#152f3c" stroke-width=".16"/>
+<rect x="-19.1" y="-15.2" width="38.2" height="30.4" rx="4.4" fill="#fff" stroke="#9fa8a5" stroke-width=".16"/>
+<polygon points="9.25,-14.900000000000006 9.25,-9.159999999999997 11.61,-6.799999999999997 14.989999999999995,-6.799999999999997 17.349999999999994,-9.159999999999997 18.799999999999997,-9.159999999999997 18.799999999999997,12.25 16.150000000000006,14.900000000000006 5.5,14.900000000000006 5.049999999999997,16.019999999999996 -5.049999999999997,16.019999999999996 -5.5,14.900000000000006 -9.25,14.900000000000006 -9.25,9.159999999999997 -11.61,6.799999999999997 -14.989999999999995,6.799999999999997 -17.349999999999994,9.159999999999997 -18.799999999999997,9.159999999999997 -18.799999999999997,-12.25 -16.150000000000006,-14.900000000000006" fill="#d5e7e4" stroke="#157569" stroke-width=".14"/>
+<rect x="-9.0" y="-14.9" width="18" height="4.55" rx="0" fill="#fac9a9" stroke="#be5721" stroke-width=".16"/>
+<rect x="-4.47" y="10.23" width="8.94" height="6.5" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="5.125" y="10.780000000000001" width="13.05" height="7.54" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="7.3" y="15.3" width="9.4" height="4.6" rx="1.3" fill="#7a8d97" stroke="#152f3c" stroke-width=".16"/>
+<circle cx="-13.3" cy="10.85" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-13.3" cy="10.85" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="13.3" cy="-10.85" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="13.3" cy="-10.85" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-17.75" cy="-9.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-17.75" cy="4.7" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="17.75" cy="-6.95" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="17.75" cy="4.8" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<rect x="14.410000000000002" y="-3.139999999999998" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="16.559999999999995" y="-4.480000000000001" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-11.48" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-13.98" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.8" y="-1.5" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="12.030000000000006" y="-5.909999999999994" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<g fill-opacity="0.77">
+<circle cx="0.0" cy="0.0" r="10" fill="#a7d6c9" stroke="#157569" stroke-width=".14"/>
+</g>
+<circle cx="0.0" cy="0.0" r="9.4" fill="none" stroke="#157569" stroke-width=".14"/>
+</g>
+<text x="318" y="1064" font-size="15" fill="white" font-weight="700" text-anchor="middle">USB</text>
+<text x="320" y="831" font-size="14" fill="#883918" font-weight="700" text-anchor="middle">ANTENNA</text>
+<text x="320.0" y="944.0" font-size="20" fill="#125c53" font-weight="700" text-anchor="middle">2 × 2025</text>
+<text x="40" y="1142" font-size="20" fill="#157569" font-weight="700" text-anchor="start">0.04 mm to USB contacts</text>
+<text x="40" y="1168" font-size="17" fill="#152f3c" font-weight="400" text-anchor="start">Carrier height allowance   6.35 mm</text>
+<rect x="658" y="676" rx="16" width="604" height="510" fill="#ffffff"/>
+<text x="680" y="716" font-size="26" fill="#152f3c" font-weight="700" text-anchor="start">Stacked CR2032 pair</text>
+<text x="680" y="745" font-size="18" fill="#152f3c" font-weight="400" text-anchor="start">44 × 36.5 × 26.6    /    Extra height for isolated contacts</text>
+<g transform="translate(960,938) scale(9)">
+<rect x="-22.0" y="-18.25" width="44.0" height="36.5" rx="7.8" fill="#e8e4dc" stroke="#152f3c" stroke-width=".16"/>
+<rect x="-19.1" y="-15.2" width="38.2" height="30.4" rx="4.4" fill="#fff" stroke="#9fa8a5" stroke-width=".16"/>
+<polygon points="9.25,-14.900000000000006 9.25,-9.159999999999997 11.61,-6.799999999999997 14.989999999999995,-6.799999999999997 17.349999999999994,-9.159999999999997 18.799999999999997,-9.159999999999997 18.799999999999997,12.25 16.150000000000006,14.900000000000006 5.5,14.900000000000006 5.049999999999997,16.019999999999996 -5.049999999999997,16.019999999999996 -5.5,14.900000000000006 -9.25,14.900000000000006 -9.25,9.159999999999997 -11.61,6.799999999999997 -14.989999999999995,6.799999999999997 -17.349999999999994,9.159999999999997 -18.799999999999997,9.159999999999997 -18.799999999999997,-12.25 -16.150000000000006,-14.900000000000006" fill="#d5e7e4" stroke="#157569" stroke-width=".14"/>
+<rect x="-9.0" y="-14.9" width="18" height="4.55" rx="0" fill="#fac9a9" stroke="#be5721" stroke-width=".16"/>
+<rect x="-4.47" y="10.23" width="8.94" height="6.5" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="5.125" y="10.780000000000001" width="13.05" height="7.54" rx="0.4" fill="#607786" stroke="none" stroke-width=".16"/>
+<rect x="7.3" y="15.3" width="9.4" height="4.6" rx="1.3" fill="#7a8d97" stroke="#152f3c" stroke-width=".16"/>
+<circle cx="-13.3" cy="10.85" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-13.3" cy="10.85" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="13.3" cy="-10.85" r="3.675" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="13.3" cy="-10.85" r="1.22" fill="#fff" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-17.75" cy="-9.6" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="-17.75" cy="4.7" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="17.75" cy="-6.95" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<circle cx="17.75" cy="4.8" r="0.875" fill="#687f8a" stroke="#152f3c" stroke-width=".14"/>
+<rect x="14.410000000000002" y="-3.139999999999998" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="16.559999999999995" y="-4.480000000000001" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-11.48" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.05" y="-13.98" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="-16.8" y="-1.5" width="3.4000000000000004" height="1.8" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<rect x="12.030000000000006" y="-5.909999999999994" width="1.8" height="3.4000000000000004" rx="0.18" fill="#b89a55" stroke="none" stroke-width=".16"/>
+<g fill-opacity="0.77">
+<circle cx="0.0" cy="0.0" r="10" fill="#a7d6c9" stroke="#157569" stroke-width=".14"/>
+</g>
+<circle cx="0.0" cy="0.0" r="9.4" fill="none" stroke="#157569" stroke-width=".14"/>
+</g>
+<text x="958" y="1064" font-size="15" fill="white" font-weight="700" text-anchor="middle">USB</text>
+<text x="960" y="831" font-size="14" fill="#883918" font-weight="700" text-anchor="middle">ANTENNA</text>
+<text x="960.0" y="944.0" font-size="20" fill="#125c53" font-weight="700" text-anchor="middle">2 × 2032</text>
+<text x="680" y="1142" font-size="20" fill="#157569" font-weight="700" text-anchor="start">0.13 mm to USB</text>
+<text x="680" y="1168" font-size="17" fill="#152f3c" font-weight="400" text-anchor="start">Carrier height allowance   7.75 mm</text>
+<text x="40" y="1230" font-size="19" fill="#152f3c" font-weight="400" text-anchor="start">Volume screen only. Insulation, contact travel, wiring, retention and assembly still need verification.</text>
+</g></svg>
