@@ -1,0 +1,11 @@
+# name | keyboard build | host options | radio options | keyboard clock drift
+# Units: interval 1.25 ms, timeout 10 ms. accept_max=40 is the Linux rule for requests.
+stock-linux30|stock|-interval=24 -timeout=42||
+stock-change30|stock|-interval=24 -timeout=42 -change=400||
+stock-change7|stock|-interval=6 -timeout=42 -change=400||
+stock-android|stock|-interval=24 -timeout=500 -fast=6 -accept_max=3200||
+stock-loss10|stock|-interval=24 -timeout=42 -change=400|-defmodem=magic -argsdefmodem -PER=0.1|-xo_drift=50e-6
+stock-loss20|stock|-interval=24 -timeout=42 -change=400|-defmodem=magic -argsdefmodem -PER=0.2|-xo_drift=-50e-6
+stock-loss30|stock|-interval=24 -timeout=42 -change=400|-defmodem=magic -argsdefmodem -PER=0.3|-xo_drift=-50e-6
+stock-calm10|stock|-interval=24 -timeout=42 -change=5000|-defmodem=magic -argsdefmodem -PER=0.1|-xo_drift=50e-6
+stock-calm20|stock|-interval=24 -timeout=42 -change=5000|-defmodem=magic -argsdefmodem -PER=0.2|-xo_drift=50e-6

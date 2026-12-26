@@ -1,0 +1,180 @@
+use std::{collections::HashMap, fs, path::Path, process::ExitCode};
+
+use anyhow::{Context, Result};
+use clap::ValueEnum;
+
+use crate::parse::{ADVERTISING, RadioEvent, load_run};
+
+const SPACING: f64 = 60.0; // ms
+const JITTER: f64 = 1.0; // ms: receive window opens earlier after a skip, clock drift
+const TAPS: usize = 40;
+
+#[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum AirPart {
+    First,
+    Again,
+}
+
+fn gaps(events: &[&RadioEvent]) -> (usize, f64, usize, usize, usize) {
+    let (mut least, mut short, mut heard, mut row, mut longest) = (f64::MAX, 0, 0, 0, 0);
+    for w in events.windows(2) {
+        let gap = (w[1].start - w[0].start) / 1e3;
+        least = least.min(gap);
+        if gap < SPACING - JITTER {
+            short += 1;
+            row += 1;
+            longest = longest.max(row);
+            heard += usize::from(w[0].heard);
+        } else {
+            row = 0;
+        }
+    }
+    (
+        events.len(),
+        if least == f64::MAX { 0.0 } else { least },
+        short,
+        heard,
+        longest,
+    )
+}
+
+fn judge_one(dir: &Path, name: &str) -> Result<bool> {
+    let run = load_run(dir)?;
+    let (mut links, mut idx) = (Vec::<Vec<&RadioEvent>>::new(), HashMap::new());
+    for e in run.events.iter().filter(|e| e.address != ADVERTISING) {
+        let i = *idx.entry(&e.address).or_insert_with(|| {
+            links.push(Vec::new());
+            links.len() - 1
+        });
+        links[i].push(e);
+    }
+
+    let lost: Vec<&str> = run
+        .host_disconnects
+        .iter()
+        .map(|(_, r)| r.as_str())
+        .collect();
+    let seq = run.presses.iter().flat_map(|&(_, k)| [k, 0]);
+    let keys = run.presses.len() == TAPS && run.reports.iter().map(|&(_, k)| k).eq(seq);
+    let mut delay: Vec<f64> = run
+        .presses
+        .iter()
+        .zip(run.reports.iter().step_by(2))
+        .map(|(w, g)| g.0 - w.0)
+        .collect();
+    delay.sort_by(f64::total_cmp);
+
+    // Host disconnects first link intentionally (keyboard 0x13, host 0x16/0x08); 0x3e is a retried request.
+    let ends: Vec<&str> = run
+        .keyboard_disconnects
+        .iter()
+        .map(|(_, r)| r.as_str())
+        .collect();
+    let stable = ends == ["0x13"] && lost.iter().filter(|r| **r != "0x3e").count() == 1;
+
+    let ready = run.subscribed_ms.unwrap_or(f64::MAX) * 1e3;
+    let setup: Vec<_> = links
+        .iter()
+        .flatten()
+        .filter(|e| e.start < ready)
+        .copied()
+        .collect();
+    let use_: Vec<_> = links
+        .iter()
+        .flatten()
+        .filter(|e| e.start >= ready)
+        .copied()
+        .collect();
+    let (s, u) = (gaps(&setup), gaps(&use_));
+    let missed = use_.iter().filter(|e| !e.heard).count();
+
+    let busiest = |list: &[&RadioEvent]| {
+        let win = (0..list.len())
+            .map(|i| {
+                list[i..]
+                    .iter()
+                    .take_while(|e| e.start < list[i].start + (SPACING - 1.0) * 1e3)
+                    .map(|e| e.on)
+                    .sum()
+            })
+            .fold(0.0, f64::max);
+        (list.iter().map(|e| e.on).fold(0.0, f64::max), win)
+    };
+    let ((es, ws), (eu, wu)) = (busiest(&setup), busiest(&use_));
+    let pass = stable && keys;
+    let res = if pass { "ok" } else { "FAIL" };
+    let lost_s = lost.iter().take(12).copied().collect::<Vec<_>>().join(" ");
+    let med = delay.get(delay.len() / 2).unwrap_or(&f64::NAN);
+    let worst = delay.last().unwrap_or(&f64::NAN);
+    let req = run.requests.first().map_or("-", |r| r.1.as_str());
+    let par = run.param_updates.last().map_or("-", |p| p.1.as_str());
+
+    println!(
+        "{name}\t{res}\t{}/{TAPS}\t{lost_s}\t{med:.0}\t{worst:.0}\t{:.1}\t{}/{}\t{}\t{}\t{:.1}\t{}/{}\t{}\t{}\t{missed}\t{es:.0}/{ws:.0}\t{eu:.0}/{wu:.0}\t{}\t{req}\t{par}",
+        run.reports.len() / 2,
+        s.1,
+        s.2,
+        s.0,
+        s.3,
+        s.4,
+        u.1,
+        u.2,
+        u.0,
+        u.3,
+        u.4,
+        run.host_changes,
+    );
+    Ok(pass)
+}
+
+pub fn run_judge(root: &Path, prefixes: &[String]) -> Result<ExitCode> {
+    let mut names: Vec<String> = fs::read_dir(root)
+        .with_context(|| format!("read {}", root.display()))?
+        .map(|e| Ok(e?.file_name().to_string_lossy().into_owned()))
+        .collect::<Result<_>>()?;
+    names.retain(|n| prefixes.is_empty() || prefixes.iter().any(|p| n.starts_with(p.as_str())));
+    names.sort();
+
+    println!(
+        "run\tresult\ttaps\tlost\tdelay\tworst\tsetup_gap\tshort\theard\trow\tuse_gap\tshort\theard\trow\tmissed\tsetup_us(event/60ms)\tuse_us\tchanges\trequest\tparams"
+    );
+    let mut failed = 0;
+    for name in &names {
+        match judge_one(&root.join(name), name) {
+            Ok(pass) => failed += usize::from(!pass),
+            Err(e) => {
+                println!("{name}\tERROR {e}");
+                failed += 1;
+            }
+        }
+    }
+    eprintln!("{} runs, {failed} failed", names.len());
+    Ok(if names.is_empty() || failed > 0 {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    })
+}
+
+/// Radio events with charge for the supply model (7.2 uC base + 5.5 mA * on-time).
+pub fn run_air(dir: &Path, part: AirPart, length: f64) -> Result<()> {
+    let run = load_run(dir)?;
+    let split = run
+        .keyboard_disconnects
+        .iter()
+        .find(|(_, r)| r == "0x13")
+        .map_or(0.0, |(t, _)| *t);
+    let from = if part == AirPart::Again { split } else { 0.0 };
+    let until = if part == AirPart::Again {
+        from + length
+    } else {
+        split.min(length)
+    };
+    for e in &run.events {
+        if e.start < from * 1e3 || e.start >= until * 1e3 {
+            continue;
+        }
+        println!("{:.3} {:.2}", e.start / 1e3 - from, 7.2 + 5.5e-3 * e.on);
+    }
+    Ok(())
+}

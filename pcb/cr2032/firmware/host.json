@@ -1,6 +1,0 @@
-{
-  "test": "24576 timeout and suspend checks, held keys, warning stop, loader and reconnect OK\n85484 voltage checks, 1212 cold starts, 240 cable transitions OK",
-  "adc": "24576 timeout and suspend checks, held keys, warning stop, loader and reconnect OK\nSingle ADC owner, source edge during conversion, missed callback and 50 ms settle OK",
-  "usb": "pass",
-  "keys": "pass"
-}

@@ -1,0 +1,78 @@
+--- a/app/tests/ble/central/src/main.c
++++ b/app/tests/ble/central/src/main.c
+@@ -48,10 +48,12 @@
+ static bool subscribe_to_pointer_report = false;
+ static bool page_turner;
+ #include "central.h"
++#include "host.h"
+ static int32_t wait_on_start = 0;
+ 
+ static void ble_central_native_posix_options(void) {
+     static struct args_struct_t options[] = {
++        HOST_OPTIONS
+         {.is_switch = true, .option = "page_turner", .type = 'b',
+          .dest = (void *)&page_turner, .descript = "Check HID and BAS"},
+         {.is_switch = true,
+@@ -115,7 +117,6 @@
+ 
+ static int start_scan(void);
+ 
+-static struct bt_conn *default_conn;
+ 
+ static struct bt_uuid_16 uuid = BT_UUID_INIT_16(0);
+ static struct bt_gatt_discover_params discover_params;
+@@ -241,6 +242,7 @@
+                 LOG_DBG("[Subscribe failed] (err %d)", err);
+             } else {
+                 LOG_DBG("[CONSUMER SUBSCRIBED]");
++                host_discovered();
+                 if (page_turner) check_battery(conn);
+             }
+         } else {
+@@ -282,7 +284,7 @@
+         LOG_DBG("Stop LE scan failed (err %d)", err);
+     }
+ 
+-    param = BT_LE_CONN_PARAM_DEFAULT;
++    param = host_param(host_interval, host_timeout);
+     err = bt_conn_le_create(addr, BT_CONN_LE_CREATE_CONN, param, &default_conn);
+     if (err < 0) {
+         LOG_DBG("Create conn failed (err %d)", err);
+@@ -322,7 +324,7 @@
+                 continue;
+             }
+ 
+-            param = BT_LE_CONN_PARAM_DEFAULT;
++            param = host_param(host_interval, host_timeout);
+             err = bt_conn_le_create(addr, BT_CONN_LE_CREATE_CONN, param, &default_conn);
+             if (err) {
+                 LOG_DBG("[Create conn failed] (err %d)", err);
+@@ -444,7 +446,7 @@
+ static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_security_err err) {
+     if (err > BT_SECURITY_ERR_SUCCESS) {
+         LOG_DBG("[Security Change Failed]");
+-        exit(1);
++        return; // The link was lost. A real host scans again.
+     }
+ 
+     if (halt_after_bonding) {
+@@ -455,8 +457,8 @@
+     first_connect = false;
+     if (do_disconnect) {
+         k_work_reschedule(&disconnect_work, K_MSEC(500));
+-    } else if (!skip_discovery_on_connect) {
+-        discover_conn(conn);
++    } else if (!skip_discovery_on_connect && !consumer_subscribe_params.ccc_handle) {
++        host_discover(conn);
+     }
+ }
+ 
+@@ -483,6 +485,8 @@
+     .connected = connected,
+     .disconnected = disconnected,
+     .security_changed = security_changed,
++    .le_param_req = host_request,
++    .le_param_updated = host_updated,
+ };
+ 
+ struct bt_conn_auth_info_cb auth_info_cb = {

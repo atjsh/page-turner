@@ -1,0 +1,21 @@
+diff --git a/src/main.c b/src/main.c
+index c988ee4..412da33 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -164,6 +164,7 @@ static void disable_softdevice(void) {
+ //--------------------------------------------------------------------+
+ //
+ //--------------------------------------------------------------------+
++#include "boards/page_turner/entry.h"
+ int main(void) {
+   // Populate Boot Address and MBR Param into MBR if not already
+   // MBR_BOOTLOADER_ADDR/MBR_PARAM_PAGE_ADDR are used if available, else UICR registers are used
+@@ -271,7 +272,7 @@ static void check_dfu_mode(void) {
+   /*------------- Determine DFU mode (Serial, OTA, FRESET or normal) -------------*/
+   // DFU button pressed
+ #if defined(BUTTON_DFU)
+-  dfu_start = dfu_start || button_pressed(BUTTON_DFU);
++  dfu_start = dfu_start || page_update();
+ #endif
+ 
+   // DFU + FRESET are pressed --> OTA

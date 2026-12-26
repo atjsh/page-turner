@@ -1,3 +1,0 @@
-/^d_02: .*\[Connected\]/s/.*/connected/p
-/^d_02: .*\[Disconnected\]/s/.*/disconnected/p
-s/^d_0[02]: .*PAGE_TEST //p

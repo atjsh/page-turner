@@ -1,5 +1,0 @@
-(version 1)
-(rule "USB full speed"
-  (condition "A.NetName == '/USB_P' || A.NetName == '/USB_N'")
-  (constraint track_width (min 0.20mm) (max 0.20mm))
-  (constraint diff_pair_gap (min 0.28mm) (opt 0.30mm)))

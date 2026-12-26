@@ -1,0 +1,59 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/kscan_mock.h>
+
+// The first press happens at start-up, before any host is connected, and must not be sent.
+// Then 40 taps, left and right in turn: normal, quick, back to back and after long pauses.
+&kscan {
+    events = <ZMK_MOCK_PRESS(0,0,20)
+              ZMK_MOCK_RELEASE(0,0,16000)
+              ZMK_MOCK_PRESS(0,0,80) ZMK_MOCK_RELEASE(0,0,700)
+              ZMK_MOCK_PRESS(0,1,40) ZMK_MOCK_RELEASE(0,1,137)
+              ZMK_MOCK_PRESS(0,0,20) ZMK_MOCK_RELEASE(0,0,60)
+              ZMK_MOCK_PRESS(0,1,10) ZMK_MOCK_RELEASE(0,1,25)
+              ZMK_MOCK_PRESS(0,0,120) ZMK_MOCK_RELEASE(0,0,15)
+              ZMK_MOCK_PRESS(0,1,80) ZMK_MOCK_RELEASE(0,1,3000)
+              ZMK_MOCK_PRESS(0,0,40) ZMK_MOCK_RELEASE(0,0,211)
+              ZMK_MOCK_PRESS(0,1,20) ZMK_MOCK_RELEASE(0,1,90)
+              ZMK_MOCK_PRESS(0,0,10) ZMK_MOCK_RELEASE(0,0,700)
+              ZMK_MOCK_PRESS(0,1,120) ZMK_MOCK_RELEASE(0,1,137)
+              ZMK_MOCK_PRESS(0,0,80) ZMK_MOCK_RELEASE(0,0,60)
+              ZMK_MOCK_PRESS(0,1,40) ZMK_MOCK_RELEASE(0,1,25)
+              ZMK_MOCK_PRESS(0,0,20) ZMK_MOCK_RELEASE(0,0,15)
+              ZMK_MOCK_PRESS(0,1,10) ZMK_MOCK_RELEASE(0,1,3000)
+              ZMK_MOCK_PRESS(0,0,120) ZMK_MOCK_RELEASE(0,0,211)
+              ZMK_MOCK_PRESS(0,1,80) ZMK_MOCK_RELEASE(0,1,90)
+              ZMK_MOCK_PRESS(0,0,40) ZMK_MOCK_RELEASE(0,0,700)
+              ZMK_MOCK_PRESS(0,1,20) ZMK_MOCK_RELEASE(0,1,137)
+              ZMK_MOCK_PRESS(0,0,10) ZMK_MOCK_RELEASE(0,0,60)
+              ZMK_MOCK_PRESS(0,1,120) ZMK_MOCK_RELEASE(0,1,25)
+              ZMK_MOCK_PRESS(0,0,80) ZMK_MOCK_RELEASE(0,0,15)
+              ZMK_MOCK_PRESS(0,1,40) ZMK_MOCK_RELEASE(0,1,3000)
+              ZMK_MOCK_PRESS(0,0,20) ZMK_MOCK_RELEASE(0,0,211)
+              ZMK_MOCK_PRESS(0,1,10) ZMK_MOCK_RELEASE(0,1,90)
+              ZMK_MOCK_PRESS(0,0,120) ZMK_MOCK_RELEASE(0,0,700)
+              ZMK_MOCK_PRESS(0,1,80) ZMK_MOCK_RELEASE(0,1,137)
+              ZMK_MOCK_PRESS(0,0,40) ZMK_MOCK_RELEASE(0,0,60)
+              ZMK_MOCK_PRESS(0,1,20) ZMK_MOCK_RELEASE(0,1,25)
+              ZMK_MOCK_PRESS(0,0,10) ZMK_MOCK_RELEASE(0,0,15)
+              ZMK_MOCK_PRESS(0,1,120) ZMK_MOCK_RELEASE(0,1,3000)
+              ZMK_MOCK_PRESS(0,0,80) ZMK_MOCK_RELEASE(0,0,211)
+              ZMK_MOCK_PRESS(0,1,40) ZMK_MOCK_RELEASE(0,1,90)
+              ZMK_MOCK_PRESS(0,0,20) ZMK_MOCK_RELEASE(0,0,700)
+              ZMK_MOCK_PRESS(0,1,10) ZMK_MOCK_RELEASE(0,1,137)
+              ZMK_MOCK_PRESS(0,0,120) ZMK_MOCK_RELEASE(0,0,60)
+              ZMK_MOCK_PRESS(0,1,80) ZMK_MOCK_RELEASE(0,1,25)
+              ZMK_MOCK_PRESS(0,0,40) ZMK_MOCK_RELEASE(0,0,15)
+              ZMK_MOCK_PRESS(0,1,20) ZMK_MOCK_RELEASE(0,1,3000)
+              ZMK_MOCK_PRESS(0,0,10) ZMK_MOCK_RELEASE(0,0,211)
+              ZMK_MOCK_PRESS(0,1,120) ZMK_MOCK_RELEASE(0,1,90)>;
+};
+
+/ {
+    chosen { zmk,battery = &coin; };
+    coin: coin { compatible = "atjsh,coin-cell"; };
+    keymap {
+        compatible = "zmk,keymap";
+        arrows { bindings = <&kp LEFT &kp RIGHT &none &none>; };
+    };
+};

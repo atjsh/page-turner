@@ -1,8 +1,0 @@
-[project]
-name = "page-turner-validation"
-version = "0.1.0"
-requires-python = ">=3.12,<3.13"
-dependencies = [
-  "numpy>=2", "manifold3d>=4,<5", "gerbonara", "shapely>=2", "hypothesis",
-  "scipy", "cadquery", "sexpdata", "ruff", "intelhex", "pyelftools", "reportlab", "pillow"
-]

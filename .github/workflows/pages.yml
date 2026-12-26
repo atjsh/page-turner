@@ -5,11 +5,12 @@ on:
     branches: [codex/page-turner-pcb, main]
     paths:
       - .github/workflows/pages.yml
-      - website/**
-      - cad/media/**
-      - cad/check_web.py
-      - pcb/dimensions.csv
-      - pcb/views/**
+      - apps/website/**
+      - hardware/enclosure/**
+      - media/gallery/**
+      - tools/**
+      - Cargo.toml
+      - Cargo.lock
   workflow_dispatch:
 
 concurrency:
@@ -25,19 +26,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: python3 cad/check_web.py
+      - run: cargo run --locked -p tools -- model
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: website/package-lock.json
+          cache-dependency-path: apps/website/package-lock.json
       - run: npm ci
-        working-directory: website
+        working-directory: apps/website
       - run: npm run build
-        working-directory: website
+        working-directory: apps/website
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: website/dist
+          path: apps/website/dist
 
   deploy:
     needs: build

@@ -2,7 +2,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// Provisional CR2032 voltage estimate. Refit against delivered capacity on the assembled unit.
+// CR2032 voltage estimate
 enum { CELL_ABSENT_MV = 500, CELL_STOP_MV = 2500, CELL_START_MV = 2650,
        RAIL_STOP_MV = 2250, RAIL_START_MV = 2400, ADC_MAX = 4095 };
 

@@ -1,12 +1,12 @@
 [submodule "cad/music/instruments/SalamanderGrandPiano"]
-	path = cad/music/instruments/SalamanderGrandPiano
+	path = media/music/instruments/SalamanderGrandPiano
 	url = https://github.com/sfzinstruments/SalamanderGrandPiano.git
 	shallow = true
 [submodule "cad/music/instruments/DRSKit"]
-	path = cad/music/instruments/DRSKit
+	path = media/music/instruments/DRSKit
 	url = https://github.com/sfzinstruments/DrumGizmo.DRSKit.git
 	shallow = true
 [submodule "cad/music/instruments/Growlybass"]
-	path = cad/music/instruments/Growlybass
+	path = media/music/instruments/Growlybass
 	url = https://github.com/sfzinstruments/karoryfer.growlybass.git
 	shallow = true
