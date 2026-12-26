@@ -2,6 +2,7 @@
 	path = media/music/instruments/SalamanderGrandPiano
 	url = https://github.com/sfzinstruments/SalamanderGrandPiano.git
 	shallow = true
+	ignore = dirty
 [submodule "cad/music/instruments/DRSKit"]
 	path = media/music/instruments/DRSKit
 	url = https://github.com/sfzinstruments/DrumGizmo.DRSKit.git
