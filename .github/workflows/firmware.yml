@@ -36,10 +36,10 @@ jobs:
           west build -d build/turner -b page_turner -S studio-rpc-usb-uart -- \
             -DBOARD_ROOT="$GITHUB_WORKSPACE/firmware" \
             -DKEYMAP_FILE="$GITHUB_WORKSPACE/firmware/boards/page_turner/page_turner.keymap"
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_MIN_INT=36 build/turner/zephyr/.config
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_MAX_INT=48 build/turner/zephyr/.config
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_LATENCY=9 build/turner/zephyr/.config
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_TIMEOUT=400 build/turner/zephyr/.config
+          grep -qx CONFIG_BT_PERIPHERAL_PREF_MIN_INT=24 build/turner/zephyr/.config
+          grep -qx CONFIG_BT_PERIPHERAL_PREF_MAX_INT=36 build/turner/zephyr/.config
+          grep -qx CONFIG_BT_PERIPHERAL_PREF_LATENCY=4 build/turner/zephyr/.config
+          grep -qx CONFIG_BT_PERIPHERAL_PREF_TIMEOUT=500 build/turner/zephyr/.config
       - name: Build bootloader and check flash boundaries
         run: |
           git -C uf2 submodule update --init --depth 1 lib/nrfx lib/tinycrypt lib/tinyusb lib/uf2

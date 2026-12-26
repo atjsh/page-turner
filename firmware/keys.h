@@ -4,6 +4,7 @@
 
 enum startup { NORMAL, PAIR, STUDIO, UPDATE };
 enum { LEFT_PIN = 26, RIGHT_PIN = 8 };
+enum { BATTERY_STOP = 0x51 }; // GPREGRET2, separate from setup commands
 
 static inline enum startup gesture(bool cold, bool usb, bool left, bool right) {
     if (!cold) return NORMAL;

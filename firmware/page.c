@@ -1,6 +1,9 @@
 #include <zephyr/devicetree.h>
 #if DT_HAS_COMPAT_STATUS_OKAY(atjsh_coin_cell)
 #include <zephyr/kernel.h>
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/bluetooth/hci_types.h>
+#include <zephyr/bluetooth/services/bas.h>
 #include <zephyr/drivers/sensor.h>
 #include <zmk/endpoints.h>
 #include "coin.h"
@@ -8,95 +11,227 @@
 
 static struct battery cell;
 static atomic_t generation = ATOMIC_INIT(1);
+static atomic_t pair_allowed, pairing, usb_seen;
 
 #if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner)
 #include <zephyr/drivers/adc.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/settings/settings.h>
 #include <zephyr/sys/poweroff.h>
 #include <hal/nrf_gpio.h>
 #include <nrfx_power.h>
-#include <zmk/usb.h>
+#include <zmk/activity.h>
+#include <zmk/events/usb_conn_state_changed.h>
 
-static atomic_t can_pair;
+LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+enum { REST_MS = 250, LOAD_US = 200000, SAMPLE_GAP_MS = 51 };
+static atomic_t monitoring;
 
 static bool usb_power(void) {
     return (NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk) != 0;
 }
 
-// Runs directly in the POWER interrupt. Don't enqueue work, write flash, or wait for BLE.
-// Disconnect sense on both key pins so a held key cannot wake us on a rebounding cell.
+// Also catch a plug/unplug between two battery reports.
+static int usb_changed(const zmk_event_t *event) {
+    if (usb_power() || zmk_usb_get_status() == USB_DC_DISCONNECTED) {
+        atomic_clear(&pair_allowed);
+        atomic_set(&usb_seen, 1);
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+ZMK_LISTENER(page_supply, usb_changed);
+ZMK_SUBSCRIPTION(page_supply, zmk_usb_conn_state_changed);
+
+// Wake on the next change, so a held key cannot restart the chip until released.
+static void arm_key(unsigned pin, bool held) {
+    nrf_gpio_cfg_sense_set(pin, held ? NRF_GPIO_PIN_SENSE_HIGH : NRF_GPIO_PIN_SENSE_LOW);
+}
+
+// POWER interrupt. No flash or work queue here. Zephyr's nRF flash driver
+// suspends POF for NVMC operations on parts affected by erratum 242.
 static void power_warning(void) {
-    if (usb_power()) return;
-    (void)irq_lock();
-    nrf_gpio_cfg_default(LEFT_PIN);
-    nrf_gpio_cfg_default(RIGHT_PIN);
-    NRF_POWER->GPREGRET2 = 0;
+    unsigned key = irq_lock();
+    if (usb_power()) {
+        irq_unlock(key);
+        return;
+    }
+    // A stop can precede key scanner init. Disable sense and settle both pull-ups.
+    nrf_gpio_cfg_input(LEFT_PIN, NRF_GPIO_PIN_PULLUP);
+    nrf_gpio_cfg_input(RIGHT_PIN, NRF_GPIO_PIN_PULLUP);
+    k_busy_wait(10);
+    uint32_t held = ~NRF_P0->IN;
+    NRF_P0->LATCH = BIT(LEFT_PIN) | BIT(RIGHT_PIN);
+    arm_key(LEFT_PIN, held & BIT(LEFT_PIN));
+    arm_key(RIGHT_PIN, held & BIT(RIGHT_PIN));
+    // RESETREAS is cumulative. Only a fresh GPIO wake may authorize the gesture.
+    NRF_POWER->RESETREAS = POWER_RESETREAS_OFF_Msk | POWER_RESETREAS_VBUS_Msk;
+    NRF_POWER->GPREGRET2 = BATTERY_STOP;
+    if (usb_power()) NVIC_SystemReset();
     sys_poweroff();
 }
 
 static const struct device *const adc = DEVICE_DT_GET(DT_NODELABEL(adc));
 static bool available, calibrate = true;
 
-static void sample(void) {
-    int16_t raw[2];
+static int read_vdd(void) {
+    int16_t raw;
     struct adc_sequence sequence = {
-        .channels = BIT(0) | BIT(1), .buffer = raw, .buffer_size = sizeof(raw),
+        .channels = BIT(1), .buffer = &raw, .buffer_size = sizeof(raw),
         .resolution = 12, .calibrate = calibrate,
     };
-    int mv = -1, vdd = -1;
-    bool valid = available && adc_read(adc, &sequence) == 0;
-    if (valid && cell.state == ABSENT && cell_mv(raw[0]) >= CELL_ABSENT_MV) {
-        // A replacement can land just before the periodic sample on USB.
-        // Let the 10 nF filter settle before seeding the estimate.
-        k_msleep(15);
-        valid = adc_read(adc, &sequence) == 0;
+    if (!available || adc_read(adc, &sequence)) return -1;
+    calibrate = false;
+    return rail_mv(raw);
+}
+
+static bool supply_changed(void) {
+    return usb_power() || atomic_get(&usb_seen);
+}
+
+static void qualify_pairing(void) {
+    if (!ready_for_load(&cell) || supply_changed()) return;
+    // Deliberate CPU load in LDO mode. Keep interrupts, including POF, enabled.
+    bool dcdc = nrf_power_dcdcen_get(NRF_POWER);
+    nrf_power_dcdcen_set(NRF_POWER, false);
+    k_busy_wait(LOAD_US);
+    int loaded = read_vdd();
+    nrf_power_dcdcen_set(NRF_POWER, dcdc);
+    k_msleep(REST_MS);
+    if (supply_changed()) on_usb(&cell);
+    else qualify(&cell, loaded);
+}
+
+// Profiles have been read. Run before ZMK's priority-0 commit starts advertising.
+// A bonded reconnect skips the load test unless the user requested a new bond.
+static int prepare_pairing(void) {
+    uint32_t command = NRF_POWER->GPREGRET2;
+    if (command == (0xA0 | PAIR) || zmk_ble_active_profile_is_open()) {
+        qualify_pairing();
     }
-    if (valid) {
-        calibrate = false;
-        // SAADC single-ended samples can be slightly negative at ground.
-        if (raw[0] <= ADC_MAX) mv = cell_mv(MAX(raw[0], 0));
-        if (raw[1] >= 0 && raw[1] <= ADC_MAX) vdd = rail_mv(raw[1]);
+    atomic_set(&pair_allowed, can_pair(&cell));
+    atomic_set(&monitoring, 1);
+    return 0;
+}
+SETTINGS_STATIC_HANDLER_DEFINE_WITH_CPRIO(page_supply, "page_supply", NULL, NULL,
+                                          prepare_pairing, NULL, -1);
+
+static void measure(bool boot) {
+    if (atomic_clear(&usb_seen) || usb_power()) {
+        on_usb(&cell);
+        atomic_clear(&pair_allowed);
     }
-    if (observe(&cell, mv, vdd, usb_power(), false)) {
+    if (usb_power()) return;
+    bool unplugged = cell.usb;
+    if (unplugged) {
+        // Drain the USB charge on VDD under normal CPU load before resting.
+        k_busy_wait(LOAD_US);
+    }
+    if (boot || unplugged) k_msleep(REST_MS);
+
+    struct readings r = {0};
+    unsigned attempts = 0;
+    // 51 ms advances the sampling phase at 7.5, 30 and 45 ms intervals.
+    // Skip radio activity and discard windows interrupted by pairing.
+    for (int i = 0; i < 5; ++i) {
+        if (i) k_msleep(SAMPLE_GAP_MS);
+        if (supply_changed()) break;
+        if (atomic_get(&pairing) || zmk_activity_get_state() == ZMK_ACTIVITY_SLEEP) return;
+        if (NRF_RADIO->STATE != RADIO_STATE_STATE_Disabled) continue;
+        int mv = read_vdd();
+        if (NRF_RADIO->STATE != RADIO_STATE_STATE_Disabled) continue;
+        ++attempts;
+        record_vdd(&r, mv);
+    }
+    if (supply_changed()) {
+        on_usb(&cell);
+        atomic_clear(&pair_allowed);
+        return;
+    }
+    if (attempts < MIN_READINGS || atomic_get(&pairing)) return;
+
+    struct battery next = cell;
+    if (observe(&next, r)) {
         power_warning();
-        // VBUS arrived between the sample and shutdown. Re-evaluate the reading on USB.
-        cell = (struct battery){0};
-        observe(&cell, mv, vdd, true, false);
+        // USB arrived just before System OFF. Preserve the previous estimate.
+        on_usb(&cell);
+    } else {
+        if (next.state == LOW && cell.state != LOW) {
+            LOG_WRN("Low battery (%d mV)", next.quiet_mv);
+        }
+        cell = next;
+        if (unplugged && zmk_ble_active_profile_is_open()) qualify_pairing();
     }
-    atomic_set(&can_pair, cell.can_pair);
+    atomic_set(&pair_allowed, can_pair(&cell));
+}
+
+static void sample(void) {
+    if (atomic_get(&monitoring) && zmk_activity_get_state() != ZMK_ACTIVITY_SLEEP) measure(false);
 }
 
 static int init_sensor(const struct device *dev) {
-    const struct adc_channel_cfg sense = ADC_CHANNEL_CFG_DT(DT_CHILD(DT_NODELABEL(adc), channel_0));
     const struct adc_channel_cfg rail = ADC_CHANNEL_CFG_DT(DT_CHILD(DT_NODELABEL(adc), channel_1));
     static const nrfx_power_pofwarn_config_t pof = {
-        .handler = power_warning, .thr = NRF_POWER_POFTHR_V23, .thrvddh = NRF_POWER_POFTHRVDDH_V27,
+        .handler = power_warning, .thr = NRF_POWER_POFTHR_V19, .thrvddh = NRF_POWER_POFTHRVDDH_V27,
     };
     nrfx_power_pof_init(&pof);
     nrfx_power_pof_enable(&pof);
-    available = device_is_ready(adc) && !adc_channel_setup(adc, &sense) &&
-                !adc_channel_setup(adc, &rail);
-    k_busy_wait(15000);
-    sample();
+    available = device_is_ready(adc) && !adc_channel_setup(adc, &rail);
+    measure(true);
+    if (!cell.known && !usb_power()) power_warning();
     return 0;
 }
-
-bool page_may_pair(void) { return atomic_get(&can_pair) && !usb_power(); }
 #else
-// Only the BabbleSim test board provides this source. It has neither a physical ADC nor USB.
 #if !defined(CONFIG_ARCH_POSIX)
 #error Unsupported Page Turner board
 #endif
 #include "test_sensor.h"
 #endif
 
+bool page_may_pair(void) {
+    return atomic_get(&pair_allowed) && !atomic_get(&usb_seen) && !usb_power();
+}
+
+// page_may_pair() in ZMK main gates explicit bond clearing. An empty profile
+// also accepts incoming SMP requests without that gesture. Gate both paths.
+static enum bt_security_err accept_pairing(struct bt_conn *conn,
+                                           const struct bt_conn_pairing_feat *feat) {
+    if (!zmk_ble_active_profile_is_open() || !page_may_pair()) {
+        return BT_SECURITY_ERR_PAIR_NOT_ALLOWED;
+    }
+    atomic_set(&pairing, 1);
+    return BT_SECURITY_ERR_SUCCESS;
+}
+
+static void connected(struct bt_conn *conn, uint8_t err) {
+    static const struct bt_conn_auth_cb auth = {.pairing_accept = accept_pairing};
+    if (!err && bt_conn_auth_cb_overlay(conn, &auth)) {
+        bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
+    }
+}
+
+static void disconnected(struct bt_conn *conn, uint8_t reason) { atomic_clear(&pairing); }
+static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_security_err err) {
+    atomic_clear(&pairing);
+}
+BT_CONN_CB_DEFINE(page_connections) = {
+    .connected = connected, .disconnected = disconnected, .security_changed = security_changed,
+};
+
 static int fetch(const struct device *dev, enum sensor_channel channel) {
     if (channel != SENSOR_CHAN_GAUGE_STATE_OF_CHARGE) return -ENOTSUP;
     sample();
+    if (!cell.known) {
+        // Zephyr's numeric-only BAS starts at 100. Use zero until the sensor
+        // can provide a cell reading (e.g. when starting on USB alone).
+        if (bt_bas_get_battery_level()) bt_bas_set_battery_level(0);
+        return -ENODATA;
+    }
     return 0;
 }
 
 static int get(const struct device *dev, enum sensor_channel channel, struct sensor_value *value) {
     if (channel != SENSOR_CHAN_GAUGE_STATE_OF_CHARGE) return -ENOTSUP;
+    if (!cell.known) return -ENODATA;
     *value = (struct sensor_value){.val1 = cell.level};
     return 0;
 }

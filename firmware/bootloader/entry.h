@@ -10,7 +10,11 @@ static bool page_update(void) {
     nrf_gpio_cfg_input(LEFT_PIN, NRF_GPIO_PIN_PULLUP);
     nrf_delay_ms(15);
     bool usb = page_usb();
-    enum startup action = gesture(NRF_POWER->RESETREAS == 0, usb, !nrf_gpio_pin_read(LEFT_PIN),
+    uint32_t reason = NRF_POWER->RESETREAS;
+    uint32_t wake = reason & (POWER_RESETREAS_OFF_Msk | POWER_RESETREAS_VBUS_Msk);
+    bool resume = !usb && NRF_POWER->GPREGRET2 == BATTERY_STOP &&
+                  wake == POWER_RESETREAS_OFF_Msk;
+    enum startup action = gesture(reason == 0 || resume, usb, !nrf_gpio_pin_read(LEFT_PIN),
                                   button_pressed(BUTTON_DFU));
     struct confirmation c = {0};
     NRF_POWER->GPREGRET2 = 0xA0 | NORMAL;
