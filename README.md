@@ -8,7 +8,7 @@ A two-key keyboard that sends ← and → over Bluetooth Low Energy or USB-C. It
 | --- | --- |
 | [apps/website](apps/website) | Product page with the 3D viewer |
 | [firmware](firmware) | ZMK board, bootloader and tests for the nRF52840 |
-| [hardware/pcb](hardware/pcb) | KiCad symbols, footprints and 3D models |
+| [hardware/pcb](hardware/pcb) | KiCad [schematic](hardware/pcb/PageTurner.kicad_sch), symbols, footprints and 3D models |
 | [hardware/enclosure](hardware/enclosure) | Blender models, views and part dimensions |
 | [simulation/power](simulation/power) | Supply circuit in ngspice |
 | [simulation/radio](simulation/radio) | Keyboard and host in BabbleSim |
@@ -23,10 +23,14 @@ The supply simulation needs Rust and ngspice. Images and videos also need FFmpeg
 
 ```sh
 cargo run --release -p power -- parts
+cargo run --release -p power -- overvoltage
+cargo run --release -p power -- overvoltage --alternate
+cargo run --release -p power -- overvoltage --slow-off
+cargo run --release -p power -- overvoltage --bypass  # negative control, expect failure
 cargo run --release -p power -- view
 ```
 
-The other supply commands are `usb`, `uses` and `life`. `uses` also takes radio recordings from `simulation/power/air`, such as `uses again_stock-loss20.1`. `radio air` prints new ones.
+The other supply commands are `uses` and `life`. `uses` also takes radio recordings from `simulation/power/air`, such as `uses again_stock-loss20.1`. `radio air` prints new ones.
 
 The radio simulation needs Docker and the [prepared firmware](#firmware) in `var/firmware-work/run`.
 

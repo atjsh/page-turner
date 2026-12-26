@@ -1,15 +1,15 @@
+mod encode;
+use encode::{render_video, seconds_per_ms};
+
 use crate::circuit::{AGAIN, CAPS, CELLS, END, FAST, PAIR, PLUG, PULL, base, deck};
-use crate::judge::{PART, PHASE_FROM, judge, min_supply_from};
+use crate::judge::{PART, PHASE_FROM, POF, judge, min_supply, min_supply_from};
 use crate::solve::{Trace, solve};
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use clap::ValueEnum;
-use ffmpeg_sidecar::command::FfmpegCommand;
 use plotters::coord::Shift;
-use plotters::element::DashedPathElement;
 use plotters::prelude::*;
 use plotters::style::text_anchor::{HPos, HPos::*, Pos, VPos::Center as VMid};
 use rayon::prelude::*;
-use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -23,7 +23,6 @@ const DARK: RGBColor = RGBColor(28, 34, 42);
 const MUTED: RGBColor = RGBColor(108, 118, 132);
 const GRID: RGBColor = RGBColor(226, 232, 240);
 const PBG: RGBColor = RGBColor(248, 250, 252);
-const SEC_PER_MS: f64 = 1.25; // 1 ms event stays visible for 1.25 s
 
 type Area<'a> = DrawingArea<BitMapBackend<'a>, Shift>;
 type Tr<'a> = (&'a Trace, &'a str, RGBColor);
@@ -133,7 +132,7 @@ fn draw_panels(
     let bounds = [0., PAIR, AGAIN, FAST, PLUG, PULL, END];
     let v_yr = pick(t0 < 50., 0., 1.3)..pick(ph, 3.75, 3.55);
     let yr_all = [v_yr, (ilo - pad)..(ihi + pad), -0.3..5.6];
-    let ydescs = ["VDD (V)", "Cell (mA)", "USB (V)"];
+    let ydescs = ["VDD (V)", "Cell (mA)", "VBUS (V)"];
 
     for k in 0..3 {
         let (ylo, yhi) = (yr_all[k].start, yr_all[k].end);
@@ -184,9 +183,9 @@ fn draw_panels(
         }
         if k == 0 {
             let rs = RED.stroke_width(pick(vid, 3, 2));
-            let l17 = DashedLineSeries::new([(x0, 1.7), (x1, 1.7)], 10, 6, rs);
+            let pof = DashedLineSeries::new([(x0, POF), (x1, POF)], 10, 6, rs);
             let lg = |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RED.stroke_width(3));
-            ch.draw_series(l17)?.label("1.7 V stop").legend(lg);
+            ch.draw_series(pof)?.label("1.9 V POF").legend(lg);
         } else if k == 1 {
             let zs = DARK.mix(0.6).stroke_width(2);
             ch.draw_series(LineSeries::new([(x0, 0.), (x1, 0.)], zs))?;
@@ -245,13 +244,13 @@ fn render_details(path: &Path, pair: &[Tr<'_>]) -> Result<()> {
         min_supply_from(pair[1].0, PAIR),
     );
     let dt = pick(b.1 < a.1, b.0, a.0);
-    let (d0, d1, p0, p1) = (dt - 5., dt + 5., PLUG - 1., PLUG + 8.);
-    let (u0, u1) = (PULL - 1., PULL + 9.);
-    let t1 = format!("Deepest Dip ({d0:.1} - {d1:.1} ms)");
-    let t2 = format!("USB Plugged In ({p0:.0} - {p1:.0} ms)");
+    let (d0, d1, p0, p1) = (dt - 5., dt + 5., PLUG + 16., PLUG + 25.);
+    let (u0, u1) = (PULL - 1., PULL + 90.);
+    let t1 = format!("Deepest After Boot ({d0:.1} - {d1:.1} ms)");
+    let t2 = format!("USB Soft Start ({p0:.0} - {p1:.0} ms)");
     let t3 = format!("USB Pulled Out ({u0:.0} - {u1:.0} ms)");
     let w = [
-        ("Boot (0 - 100 ms)", (0., 100.), 1),
+        ("Boot (0 - 125 ms)", (0., 125.), 1),
         (&t1, (d0, d1), 2),
         (&t2, (p0, p1), 2),
         (&t3, (u0, u1), 2),
@@ -266,7 +265,7 @@ fn render_details(path: &Path, pair: &[Tr<'_>]) -> Result<()> {
 fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()> {
     let root = BitMapBackend::new(path, (1240, 920)).into_drawing_area();
     root.fill(&WHITE)?;
-    let ttl = "Lowest Supply Voltage (P-MOSFET; red border below 1.70 V)";
+    let ttl = "Lowest Supply Voltage (NID1101, red border below 1.90 V)";
     put(&root, ttl, (40, 42), 30, DARK, Left)?;
     let (gx0, gy0, cw, ch, nc) = (260, 125, 225, 118, CELLS.len());
     for (ci, &uf) in CAPS.iter().enumerate() {
@@ -285,7 +284,7 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
             let l = 0.45 + 0.12 * (1. - (2. * fr - 1.).abs());
             let bg = HSLColor(0.36 * fr, 0.55, l).to_rgba();
             let fg = pick((0.35..=0.85).contains(&fr), DARK, WHITE);
-            let bd = pick(mv < 1.7, RED.stroke_width(5), WHITE.stroke_width(3));
+            let bd = pick(mv < POF, RED.stroke_width(5), WHITE.stroke_width(3));
             bx(&root, (x0 + 2, y0 + 2), (x1 - 2, y1 - 2), bg, bd)?;
             put(&root, &format!("{mv:.2} V"), (cx, cy - 12), 28, fg, Center)?;
             put(&root, ph, (cx, cy + 20), 19, fg, Center)?;
@@ -308,19 +307,32 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
     root.fill(&WHITE)?;
     let cz = |v: f64, e: f64| if v.abs() < e { 0. } else { v };
     let vdd = cz(sample(&tr.t_ms, &tr.vdd_v, t_now), 1e-4);
-    let ic = cz(sample(&tr.t_ms, &tr.cell_ma, t_now), 0.05);
+    let ic = sample(&tr.t_ms, &tr.cell_ma, t_now);
+    let ic_s = if ic.abs() < 0.01 {
+        format!("{:+.2} uA", cz(ic * 1000., 0.005))
+    } else {
+        format!("{ic:+.2} mA")
+    };
     let vb = cz(sample(&tr.t_ms, &tr.vbus_v, t_now), 0.005);
-    let ir = tr
-        .reg_ma
-        .as_deref()
-        .map_or(0., |r| cz(sample(&tr.t_ms, r, t_now), 0.05));
-    let inv = (SEC_PER_MS * 1000.).round() as u32;
+    let reg = tr.reg_ma.as_deref().context("missing regulator current")?;
+    let ir = cz(sample(&tr.t_ms, reg, t_now), 0.005);
+    let speed = seconds_per_ms(w);
+    let inv = (speed * 1000.).round() as u32;
 
     root.draw(&Rectangle::new([(0, 0), (1920, 122)], PBG.filled()))?;
-    let h1 = format!("{title}  |  Weak cell (2.9 V, 45 ohm, 110 uF)");
-    let h2 = format!("1/{inv}x ({SEC_PER_MS:.2} s/ms)");
+    let (cell, description) = if let Some(pins) = &tr.pins {
+        let input = sample(&tr.t_ms, &pins.connector, t_now);
+        (
+            "3.0 V",
+            format!("3.0 V, 20 ohm, 110 uF  |  Input {input:.1} V"),
+        )
+    } else {
+        ("2.9 V", "Weak cell (2.9 V, 45 ohm, 110 uF)".to_owned())
+    };
+    let h1 = format!("{title}  |  {description}");
+    let h2 = format!("1/{inv}x ({speed:.3} s/ms)");
     let h3 = format!("t = {t_now:9.3} ms");
-    let h4 = format!("VDD {vdd:.3} V   Cell {ic:+.1} mA   USB {vb:.2} V");
+    let h4 = format!("VDD {vdd:.3} V   Cell {ic_s}   VBUS {vb:.2} V");
     put(&root, &h1, (24, 36), 40, DARK, Left)?;
     put(&root, &h2, (1896, 36), 38, MUTED, Right)?;
     put(&root, &h3, (24, 90), 42, BLUE, Left)?;
@@ -330,7 +342,7 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
     draw_panels(&left, &[(tr, "", BLUE)], "", w, Some(t_now), 3)?;
 
     let (lx, rx, mx) = (170, 495, 332);
-    let (c_on, c_rev, u_on) = (ic > 0.15, ic < -0.15, ir > 0.15);
+    let (c_on, c_rev, u_on) = (ic > 0.001, ic < -0.001, ir > 0.);
     let c_col = [MUTED, BLUE, RED][if c_rev { 2 } else { usize::from(c_on) }];
     let u_col = pick(u_on, GREEN, MUTED);
     let (cw, uw) = (pick(c_on || c_rev, 9, 4), pick(u_on, 9, 4));
@@ -347,9 +359,6 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
     for (pts, col, sw) in wires {
         right.draw(&PathElement::new(pts.to_vec(), col.stroke_width(sw)))?;
     }
-    let gc = pick(vb > 1.5, GREEN, MUTED).stroke_width(3);
-    let gw = DashedPathElement::new(vec![(rx, 260), (305, 260), (305, 370)], 10, 8, gc);
-    right.draw(&gw)?;
     let arrows = [
         (lx, [300, 478], 1, BLUE, c_on),
         (lx, [215, 446], -1, RED, c_rev),
@@ -362,17 +371,29 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
         }
     }
 
-    let fet = ["OFF", "DIODE", "ON"][if vdd - vb > 0.9 { 2 } else { usize::from(c_on) }];
+    let state = pick(c_rev, "REVERSE", pick(c_on, "ON", "OFF"));
     let (usb_s, vdd_s) = (format!("{vb:.1} V"), format!("{vdd:.2} V"));
-    let (ic_s, ir_s) = (format!("{ic:+.1} mA"), format!("{ir:+.1} mA"));
-    let reg_s = pick(vb > 1.1, "ON", "BLOCK");
-    let ch_c = pick(vdd < 1.7, RED, DARK);
+    let ir_s = format!("{ir:+.2} mA");
+    let reg_s = pick(u_on, "SUPPLY", "BLOCK");
+    if c_rev {
+        put(&right, "Current into cell", (mx, 858), 38, RED, Center)?;
+    }
+    let ch_c = pick(vdd < POF, RED, DARK);
     let boxes = [
-        (lx, 90, 250, 110, "Cell", "2.9 V", c_col, c_on || c_rev),
-        (lx, 315, 250, 115, "MOSFET", fet, c_col, c_on || c_rev),
-        (rx, 90, 250, 110, "USB", &usb_s, u_col, u_on),
+        (lx, 90, 250, 110, "Cell", cell, c_col, c_on || c_rev),
+        (
+            lx,
+            315,
+            250,
+            115,
+            "Ideal diode",
+            state,
+            c_col,
+            c_on || c_rev,
+        ),
+        (rx, 90, 250, 110, "After OVP", &usb_s, u_col, u_on),
         (rx, 315, 250, 115, "3.3V Reg", reg_s, u_col, u_on),
-        (mx, 665, 370, 125, "Chip (VDD)", &vdd_s, ch_c, vdd < 1.7),
+        (mx, 665, 370, 125, "Chip (VDD)", &vdd_s, ch_c, vdd < POF),
         (lx, 492, 290, 60, "", &ic_s, c_col, false),
         (rx, 492, 290, 60, "", &ir_s, u_col, false),
     ];
@@ -388,34 +409,6 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
         }
     }
     Ok(root.present()?)
-}
-
-fn render_video(dir: &Path, tr: &Trace, file: &str, title: &str, w: (f64, f64)) -> Result<()> {
-    let out = dir.join(file);
-    let n = ((w.1 - w.0) * SEC_PER_MS * 30.).round().max(1.) as usize;
-    let flags = "-f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 30 -i pipe:0 -an -c:v libx264 -pix_fmt yuv420p -preset:v fast -crf:v 20 -movflags +faststart";
-    let mut cmd = FfmpegCommand::new_with_path("ffmpeg");
-    cmd.hide_banner()
-        .overwrite()
-        .args(flags.split_whitespace())
-        .output(&out);
-    let mut child = cmd
-        .spawn()
-        .with_context(|| format!("ffmpeg failed: {}", out.display()))?;
-    let (mut stdin, stderr) = (child.take_stdin().unwrap(), child.take_stderr().unwrap());
-    let err_t = std::thread::spawn(move || io::read_to_string(stderr).unwrap_or_default());
-    let mut buf = vec![0u8; 1920 * 1080 * 3];
-    for f in 0..n {
-        let frac = f as f64 / n.saturating_sub(1).max(1) as f64;
-        frame(&mut buf, tr, title, w, w.0 + frac * (w.1 - w.0))?;
-        stdin.write_all(&buf)?;
-    }
-    drop(stdin);
-    let (log, st) = (err_t.join().unwrap_or_default(), child.wait()?);
-    if !st.success() {
-        bail!("ffmpeg failed for {} ({st}): {log}", out.display());
-    }
-    Ok(())
 }
 
 pub fn run(fault: Option<Fault>) -> Result<()> {
@@ -434,7 +427,7 @@ pub fn run(fault: Option<Fault>) -> Result<()> {
         .collect();
     let dip = solved[weak_i]
         .as_ref()
-        .map_or(PAIR + 300., |t| min_supply_from(t, PAIR).0);
+        .map_or(PAIR + 300., |t| min_supply(t, PAIR, AGAIN).0);
     let mut grid = vec![None; CAPS.len() * nc];
     for (i, res) in solved.iter_mut().enumerate() {
         match res {
@@ -460,23 +453,48 @@ pub fn run(fault: Option<Fault>) -> Result<()> {
     let (norm, weak, empty) = (get(3 * nc + 1)?, get(weak_i)?, get(3 * nc + 4)?);
     let pair = [
         (norm, "Normal (3.0 V, 20 ohm)", BLUE),
-        (empty, "Nearly empty (2.7 V, 80 ohm)", ORANGE),
+        (empty, "2.7 V, 80 ohm (pairing skipped)", ORANGE),
     ];
     let vp = dir.join("visit.png");
     let root = BitMapBackend::new(&vp, (2000, 1320)).into_drawing_area();
     root.fill(&WHITE)?;
-    let vt = "Full Visit Supply (0 to 15.5 s, P-MOSFET, 110 uF; neg cell current = into cell)";
+    let vt = "Full Visit Supply (0 to 15.5 s, NID1101, 110 uF, negative current enters cell)";
     draw_panels(&root.margin(16, 16, 20, 28), &pair, vt, (0., END), None, 0)?;
     root.present()?;
     render_details(&dir.join("details.png"), &pair)?;
     render_cells(&dir.join("cells.png"), &grid)?;
-    let (pt, _) = min_supply_from(weak, PAIR);
+    let mut idle = base();
+    idle.usb = vec![(0., 0.), (PLUG, 5.5), (PULL, 20.)];
+    idle.supply.idle = true;
+    idle.supply.high_rail = true;
+    idle.supply.inspect = true;
+    let cutoff = solve(&deck(&idle, true)?)?;
+    let path = dir.join("cutoff.png");
+    let plot = BitMapBackend::new(&path, (1500, 980)).into_drawing_area();
+    plot.fill(&WHITE)?;
+    draw_panels(
+        &plot.margin(16, 16, 20, 28),
+        &[(&cutoff, "3.0 V cell", BLUE)],
+        "Idle cutoff at 14000 ms (5.5 to 20 V input, negative current enters cell)",
+        (PULL - 100., PULL + 2200.),
+        None,
+        1,
+    )?;
+    plot.present()?;
+    let (pt, _) = min_supply(weak, PAIR, AGAIN);
     let vids = [
         ("boot.mp4", "Boot (Switch-On)", (9., 19.)),
         ("pairing.mp4", "First Pairing Dip", (pt - 4., pt + 4.)),
-        ("usb-in.mp4", "USB Plugged In", (PLUG - 1., PLUG + 8.)),
-        ("usb-out.mp4", "USB Pulled Out", (PULL - 1., PULL + 9.)),
+        ("usb-in.mp4", "USB Soft Start", (PLUG + 16., PLUG + 25.)),
+        ("usb-out.mp4", "USB Pulled Out", (PULL - 5., PULL + 95.)),
     ];
+    render_video(
+        &dir,
+        &cutoff,
+        "cutoff.mp4",
+        "Idle cutoff",
+        (PULL - 100., PULL + 2200.),
+    )?;
     vids.par_iter()
         .try_for_each(|&(f, t, w)| render_video(&dir, weak, f, t, w))
 }

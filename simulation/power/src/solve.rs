@@ -12,6 +12,16 @@ pub struct Trace {
     pub vbus_v: Vec<f64>,
     /// Regulator-to-VDD current in mA (present when solved with extra view saves).
     pub reg_ma: Option<Vec<f64>>,
+    pub pins: Option<Pins>,
+}
+
+#[derive(Clone, Debug)]
+pub struct Pins {
+    pub connector: Vec<f64>,
+    pub input: Vec<f64>,
+    pub anode: Vec<f64>,
+    pub trip: Vec<f64>,
+    pub ready: Vec<f64>,
 }
 
 fn find_col<'a>(plot: &'a dune_raw::Plot, names: &[&str]) -> Option<&'a [f64]> {
@@ -33,7 +43,7 @@ pub fn solve(body: &str) -> Result<Trace> {
         .context("failed to launch ngspice from PATH")?;
 
     let stderr = String::from_utf8_lossy(&out.stderr);
-    if !raw_path.exists() || stderr.contains("non-increasing") {
+    if !out.status.success() || !raw_path.exists() || stderr.contains("non-increasing") {
         bail!("{}", stderr.chars().take(300).collect::<String>());
     }
 
@@ -68,23 +78,35 @@ pub fn solve(body: &str) -> Result<Trace> {
         bail!("non-finite");
     }
 
-    // Exact regulator current (mA) from the Breg equation in circuit.rs.
-    let reg_ma = find_col(plot, &["v(reg)", "reg"]).map(|reg| {
-        vbus.iter()
-            .zip(reg.iter())
-            .map(|(&vb, &vr)| {
-                let enable = ((vb - 1.1) * 20.0).clamp(0.0, 1.0);
-                let i_a = (3.234 - vr).min((vb - vr) / 1.55).clamp(0.0, 0.15) * enable;
-                i_a * 1000.0
-            })
-            .collect()
-    });
+    // Read the actual source current for either regulator voltage corner.
+    let reg_ma =
+        find_col(plot, &["i(@breg[i])", "@breg[i]"]).map(|a| a.iter().map(|i| 1000. * i).collect());
 
+    let pin = |name: &str| -> Result<Vec<f64>> {
+        let col = find_col(plot, &[name, &format!("v({name})")])
+            .with_context(|| format!("missing {name}"))?;
+        if col.len() != t_ms.len() || col.iter().any(|v| !v.is_finite()) {
+            bail!("bad {name} trace");
+        }
+        Ok(col.to_vec())
+    };
+    let pins = if find_col(plot, &["v(vin)", "vin"]).is_some() {
+        Some(Pins {
+            connector: pin("conn")?,
+            input: pin("vin")?,
+            anode: pin("a")?,
+            trip: pin("trip")?,
+            ready: pin("ready")?,
+        })
+    } else {
+        None
+    };
     Ok(Trace {
         t_ms,
         cell_ma,
         vdd_v,
         vbus_v,
         reg_ma,
+        pins,
     })
 }

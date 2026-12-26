@@ -1,15 +1,17 @@
 //! Coin cell and USB power supply simulation:
-//! cell -> slider -> P-MOSFET -> chip, and USB -> 3.3 V regulator that blocks reverse current -> chip.
+//! cell -> slider -> NID1101 -> chip, and USB -> cutoff -> reverse-blocking regulator -> chip.
 //! One run is a whole visit: switch on, boot, first pairing with its cryptography, reconnect, 40 key taps,
 //! the fastest radio interval, USB plugged in and pulled out.
 
 mod circuit;
 mod judge;
+mod overvoltage;
+mod protection;
 mod solve;
 mod view;
 
 use anyhow::Result;
-use circuit::{CAPS, CELLS, Case, PULL, Part, UsbDiode, base, deck};
+use circuit::{CAPS, CELLS, Case, PULL, base, deck};
 use clap::{Parser, Subcommand};
 use judge::{PART, Row, judge};
 use rayon::prelude::*;
@@ -25,8 +27,20 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Sweep cell voltage, resistance and effective VDD capacitance.
     Parts,
-    Usb,
+    /// Test USB hot plug, invalid adapters, live steps and return to cell.
+    Overvoltage {
+        /// Substitute the MAX17613A for the MAX17615.
+        #[arg(long)]
+        alternate: bool,
+        /// Negative control: short across the switch and output resistor.
+        #[arg(long)]
+        bypass: bool,
+        /// Stress the ideal diode at ten times its typical reverse blocking time.
+        #[arg(long)]
+        slow_off: bool,
+    },
     Uses {
         air: Vec<String>,
     },
@@ -37,19 +51,20 @@ enum Cmd {
     },
 }
 
-fn columns(c: &Case, r: &Row) -> [(&'static str, String); 21] {
+fn columns(c: &Case, r: &Row) -> [(&'static str, String); 20] {
+    let pairs = c.pairs();
+    let pairing = |value: String| if pairs { value } else { String::new() };
     [
         ("case", c.name.clone()),
         ("cell_v", c.volt.to_string()),
         ("cell_ohm", c.ohm.to_string()),
         ("cap_uf", c.uf.to_string()),
-        ("diode", format!("{:?}", c.part)),
-        ("first", c.first.clone()),
+        ("first", pairing(c.first.clone())),
         ("again", c.again.clone()),
-        ("crypto_ms", c.crypto_ms.to_string()),
+        ("crypto_ms", pairing(c.crypto_ms.to_string())),
         ("rise_ms", format!("{:.2}", r.rise)),
         ("min_boot", format!("{:.3}", r.min[0])),
-        ("min_pairing", format!("{:.3}", r.min[1])),
+        ("min_pairing", pairing(format!("{:.3}", r.min[1]))),
         ("min_keys", format!("{:.3}", r.min[2])),
         ("min_7.5ms", format!("{:.3}", r.min[3])),
         ("min_usb", format!("{:.3}", r.min[4])),
@@ -90,21 +105,31 @@ fn run_and_report(cases: Vec<Case>) -> Result<bool> {
                 let mins = PART
                     .iter()
                     .zip(r.min)
-                    .map(|(p, v)| format!("{p} {v:.2}"))
+                    .map(|(p, v)| {
+                        if *p == "pairing" && !c.pairs() {
+                            "pairing skipped".into()
+                        } else {
+                            format!("{p} {v:.2}")
+                        }
+                    })
                     .collect::<Vec<_>>()
                     .join(" ");
-                let (part, name) = (format!("{:?}", c.part), &c.name);
+                let name = &c.name;
                 let (v, o, u, ri, mx, ir) = (c.volt, c.ohm, c.uf, r.rise, r.max, r.inrush);
                 let (pk, ua, uc, ou) = (r.peak, r.into_cell_ua, r.into_cell_uc, r.on_usb_ma);
+                if ua > 1. {
+                    failed = true;
+                    writeln!(err, "{name} reverse current above 1 uA")?;
+                }
                 writeln!(
                     err,
-                    "{name:16} {v:.1}V {o:3}ohm {u:3}uF {part:8} rise {ri:5.1}ms | {mins} | max {mx:.2} switch-on {ir:.0}mA peak {pk:.1}mA into cell {ua:.2}uA {uc:.1}uC, cell on usb {ou:.2}mA"
+                    "{name:16} {v:.1}V {o:3}ohm {u:3}uF rise {ri:5.1}ms | {mins} | max {mx:.2} switch-on {ir:.0}mA peak {pk:.1}mA into cell {ua:.2}uA {uc:.1}uC, cell on usb {ou:.2}mA"
                 )?;
             }
             Err(e) => {
                 failed = true;
                 let msg = format!("ERROR {}", format!("{e:#}").replace([',', '\n'], ";"));
-                let mut vals: Vec<_> = columns(c, &Row::default())[..8]
+                let mut vals: Vec<_> = columns(c, &Row::default())[..7]
                     .iter()
                     .map(|(_, v)| v.clone())
                     .collect();
@@ -119,6 +144,9 @@ fn run_and_report(cases: Vec<Case>) -> Result<bool> {
 }
 
 fn print_life() {
+    // Round up 1.10 uA (NID1101) + 0.05 uA (EN) + 10 uA (LT3060 OUT).
+    let supply_ua = 11.2;
+    println!("Includes {supply_ua} uA supply overhead throughout the day.");
     println!(
         "{:>9} | typical 180 mAh, 3 uA asleep | careful 110 mAh, 35 uA asleep",
         "interval"
@@ -129,6 +157,7 @@ fn print_life() {
                 + 21.5 * s / 1000.
                 + 400. * (100. * 0.23 + 9.7) / 3.6e6
                 + 4. * 5. / 3600.
+                + 24. * supply_ua / 1000.
         };
         let (a, b) = (day(3.), day(35.));
         let (da, db) = (180. / a, 110. / b);
@@ -181,35 +210,24 @@ fn main() -> ExitCode {
         }
         Cmd::Parts => {
             let mut v = Vec::new();
-            for part in [Part::Fet, Part::Ideal, Part::Schottky] {
-                for uf in CAPS {
-                    for (volt, ohm) in CELLS {
-                        v.push(Case {
-                            volt,
-                            ohm,
-                            uf,
-                            part,
-                            ..base()
-                        });
-                    }
-                }
-            }
-            run_and_report(v)
-        }
-        Cmd::Usb => {
-            let mut v = Vec::new();
-            for d in [UsbDiode::Bat54, UsbDiode::Low, UsbDiode::None] {
-                for warm in [false, true] {
-                    let s = d.as_str();
-                    let name = if warm { format!("{s}_warm") } else { s.into() };
-                    v.push(with(base(), &name, |c| {
-                        (c.volt, c.ohm, c.usb_diode, c.warm) = (3.3, 10., d, warm);
-                    }));
+            for uf in CAPS {
+                for (volt, ohm) in CELLS {
+                    v.push(Case {
+                        volt,
+                        ohm,
+                        uf,
+                        ..base()
+                    });
                 }
             }
             run_and_report(v)
         }
         Cmd::Uses { air } => run_and_report(uses_cases(&air)),
+        Cmd::Overvoltage {
+            alternate,
+            bypass,
+            slow_off,
+        } => overvoltage::run(alternate, bypass, slow_off),
         Cmd::View { fault } => view::run(fault).map(|()| false),
     };
     match res {
