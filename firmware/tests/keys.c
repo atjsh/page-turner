@@ -81,9 +81,9 @@ static void test_pairing(void) {
     assert(ready_for_load(&b) && !can_pair(&b));
     qualify(&b, -1);
     assert(!can_pair(&b));
-    qualify(&b, 2499);
+    qualify(&b, 2599);
     assert(!can_pair(&b) && !b.stopped);
-    qualify(&b, 2500);
+    qualify(&b, 2600);
     assert(can_pair(&b));
 }
 

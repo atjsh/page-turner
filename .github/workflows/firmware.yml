@@ -1,7 +1,5 @@
 name: Firmware
 on:
-  push:
-    paths: [firmware/**, tools/**, Cargo.toml, Cargo.lock, .github/workflows/firmware.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,40 +12,23 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check startup and input policy
+      - name: Check startup, input policy and leakage reading
         run: |
-          cc -std=c11 -Wall -Wextra -Werror firmware/tests/keys.c -o /tmp/test-keys
-          /tmp/test-keys
-      - name: Prepare ZMK and UF2
+          for test in keys leak; do
+            cc -std=c11 -Wall -Wextra -Werror firmware/tests/$test.c -o /tmp/test-$test
+            /tmp/test-$test
+          done
+      - name: Prepare ZMK
         run: |
           git clone --filter=blob:none https://github.com/zmkfirmware/zmk.git zmk
           git -C zmk checkout 603bc3c75759ae59ead26d7e772f91157833a2e8
-          git clone --filter=blob:none https://github.com/adafruit/Adafruit_nRF52_Bootloader.git uf2
-          git -C uf2 checkout 9f86eeda2210f1820b53d4fc42fac1435bec986a
           bash firmware/prepare.sh .
           cd zmk
           west init -l app
           west config manifest.group-filter -- +babblesim
           west update --fetch-opt=--filter=tree:0
-          west zephyr-export
-      - name: Build nRF52840 application
-        working-directory: zmk/app
-        run: |
-          west build -d build/turner -b page_turner -S studio-rpc-usb-uart -- \
-            -DBOARD_ROOT="$GITHUB_WORKSPACE/firmware" \
-            -DKEYMAP_FILE="$GITHUB_WORKSPACE/firmware/boards/page_turner/page_turner.keymap"
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_MIN_INT=24 build/turner/zephyr/.config
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_MAX_INT=36 build/turner/zephyr/.config
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_LATENCY=4 build/turner/zephyr/.config
-          grep -qx CONFIG_BT_PERIPHERAL_PREF_TIMEOUT=500 build/turner/zephyr/.config
-      - name: Build bootloader and check flash boundaries
-        run: |
-          git -C uf2 submodule update --init --depth 1 lib/nrfx lib/tinycrypt lib/tinyusb lib/uf2
-          export PATH="/opt/zephyr-sdk-0.16.9/arm-zephyr-eabi/bin:$PATH"
-          cmake -S uf2 -B out/boot -G Ninja -DBOARD=page_turner -DCROSS_COMPILE=arm-zephyr-eabi-
-          cmake --build out/boot
-          cp out/boot/page_turner_bootloader-*_s140_6.1.1.hex out/bootloader.hex
-          cp zmk/app/build/turner/zephyr/zmk.hex zmk/app/build/turner/zephyr/zmk.uf2 out/
+      - name: Build the images for the XIAO nRF52840
+        run: bash firmware/build.sh . out
       - name: Check firmware images
         run: |
           apt-get update

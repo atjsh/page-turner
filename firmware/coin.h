@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 enum { CELL_STOP_MV = 2450, CELL_START_MV = 2700, CELL_WARN_MV = 2770,
-       PAIR_QUIET_MV = 2840, PAIR_LOAD_MV = 2500, ADC_MAX = 4095, MIN_READINGS = 3 };
+       PAIR_QUIET_MV = 2840, PAIR_LOAD_MV = 2600, ADC_MAX = 4095, MIN_READINGS = 3 };
 
 static inline int rail_mv(int raw) {
     // Single-ended SAADC, 600 mV reference, gain 1/6, 12 bits.

@@ -18,21 +18,53 @@ static atomic_t pair_allowed, pairing, usb_seen;
 #include <zephyr/logging/log.h>
 #include <zephyr/settings/settings.h>
 #include <zephyr/sys/poweroff.h>
-#include <hal/nrf_gpio.h>
 #include <nrfx_power.h>
 #include <zmk/activity.h>
 #include <zmk/events/usb_conn_state_changed.h>
+#include "xiao.h"
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 enum { REST_MS = 250, LOAD_US = 200000, SAMPLE_GAP_MS = 51 };
 static atomic_t monitoring;
 
-static bool usb_power(void) {
-    return (NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk) != 0;
+// Before the kernel, long before the first battery check.
+static int init_module(void) {
+    feed_regulator(usb_power());
+    sleep_flash();
+    return 0;
+}
+SYS_INIT(init_module, PRE_KERNEL_1, 0);
+
+// Setup gestures at power-on. The stock bootloader does not read the keys, so it is done here.
+static void read_gesture(void) {
+    nrf_gpio_cfg_input(LEFT_PIN, NRF_GPIO_PIN_PULLUP);
+    nrf_gpio_cfg_input(RIGHT_PIN, NRF_GPIO_PIN_PULLUP);
+    k_msleep(15);
+    bool usb = usb_power();
+    uint32_t reason = NRF_POWER->RESETREAS;
+    uint32_t wake = reason & (POWER_RESETREAS_OFF_Msk | POWER_RESETREAS_VBUS_Msk);
+    bool resume = !usb && NRF_POWER->GPREGRET2 == BATTERY_STOP && wake == POWER_RESETREAS_OFF_Msk;
+    enum startup action = gesture(reason == 0 || resume, usb, !nrf_gpio_pin_read(LEFT_PIN),
+                                  !nrf_gpio_pin_read(RIGHT_PIN));
+    struct confirmation c = {0};
+    NRF_POWER->GPREGRET2 = 0xA0 | NORMAL;
+    for (int i = 0; action != NORMAL && i < 300; ++i) {
+        k_msleep(10);
+        if (usb_power() != usb) return;
+        if (!confirm(&c, action, usb, !nrf_gpio_pin_read(LEFT_PIN), !nrf_gpio_pin_read(RIGHT_PIN)))
+            continue;
+        if (action == UPDATE) {
+            NRF_POWER->GPREGRET = 0x57; // the bootloader opens its USB drive
+            NVIC_SystemReset();
+        }
+        NRF_POWER->GPREGRET2 = 0xA0 | action;
+        return;
+    }
 }
 
 // Also catch a plug/unplug between two battery reports.
 static int usb_changed(const zmk_event_t *event) {
+    feed_regulator(usb_power());
     if (usb_power() || zmk_usb_get_status() == USB_DC_DISCONNECTED) {
         atomic_clear(&pair_allowed);
         atomic_set(&usb_seen, 1);
@@ -116,6 +148,7 @@ SETTINGS_STATIC_HANDLER_DEFINE_WITH_CPRIO(page_supply, "page_supply", NULL, NULL
                                           prepare_pairing, NULL, -1);
 
 static void measure(bool boot) {
+    feed_regulator(usb_power());
     if (atomic_clear(&usb_seen) || usb_power()) {
         on_usb(&cell);
         atomic_clear(&pair_allowed);
@@ -170,6 +203,7 @@ static void sample(void) {
 
 static int init_sensor(const struct device *dev) {
     const struct adc_channel_cfg rail = ADC_CHANNEL_CFG_DT(DT_CHILD(DT_NODELABEL(adc), channel_1));
+    read_gesture();
     static const nrfx_power_pofwarn_config_t pof = {
         .handler = power_warning, .thr = NRF_POWER_POFTHR_V19, .thrvddh = NRF_POWER_POFTHRVDDH_V27,
     };

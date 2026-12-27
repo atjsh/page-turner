@@ -1,17 +1,16 @@
 /dts-v1/;
 #include <nordic/nrf52840_qiaa.dtsi>
+#include <nordic/nrf52840_partition_uf2_sdv7.dtsi>
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <physical_layouts.dtsi>
 #include <zephyr/dt-bindings/adc/adc.h>
 #include <zephyr/dt-bindings/adc/nrf-saadc-v2.h>
 
+// Seeed XIAO nRF52840, keys on D1 and D3. Only what the keyboard uses is switched on.
 / {
     model = "Page Turner";
     compatible = "atjsh,page-turner";
     chosen {
-        zephyr,code-partition = &code_partition;
-        zephyr,sram = &sram0;
-        zephyr,flash = &flash0;
         zmk,battery = &coin;
         zmk,physical-layout = &layout;
     };
@@ -35,27 +34,16 @@
     keys: kscan {
         compatible = "zmk,kscan-gpio-direct";
         wakeup-source;
-        input-gpios = <&gpio0 26 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
-                      <&gpio0 8 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        input-gpios = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                      <&gpio0 29 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
     };
 };
 &reg1 { regulator-initial-mode = <NRF5X_REG_MODE_DCDC>; };
+&uicr { gpio-as-nreset; };
 &gpiote { status = "okay"; };
 &gpio0 { status = "okay"; };
 &gpio1 { status = "okay"; };
 zephyr_udc0: &usbd { status = "okay"; };
-&flash0 {
-    partitions {
-        compatible = "fixed-partitions";
-        #address-cells = <1>;
-        #size-cells = <1>;
-        sd_partition: partition@0 { reg = <0 0x26000>; };
-        code_partition: partition@26000 { reg = <0x26000 0xc6000>; };
-        storage_partition: partition@ec000 { reg = <0xec000 0x8000>; };
-        boot_partition: partition@f4000 { reg = <0xf4000 0xc000>; };
-    };
-};
-
 &adc {
     status = "okay";
     #address-cells = <1>;
