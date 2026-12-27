@@ -108,7 +108,15 @@ python hardware/enclosure/case.py
 python hardware/enclosure/check.py
 ```
 
-Print the slider at least twice. Its toe is long on purpose: at the first assembly, file it until the base just comes off with the power slider at OFF.
+Print the frame and base of your board, two caps and all three sliders. The sliders differ only in the length of a hidden toe; one, two or three notches tell them apart. Use the first of 1, 2, 3 with which the base closes and comes off without force at OFF, then check that it holds at ON and halfway. The caps also come `-tight` and `-wide` for switches they do not fit well.
+
+You also need an M1.6 × 6 countersunk screw, an M1.6 nut and two self-adhesive rubber feet of 25 × 1.9 × 1.5 mm. Fix the nut in the base with two-part epoxy and keep the thread clean.
+
+Assemble in this order:
+
+1. Solder everything but the keys to the loose board, the empty cell holder last.
+2. Put in the slider, then the board, USB first. Choose the slider, and check with a meter that the power goes off before the base comes free.
+3. Solder the keys from below with the slider held at OFF, the two signal pins first. Try the lock again before the ground pins.
 
 ## Website
 
