@@ -1,4 +1,4 @@
-use crate::parts::{Board, Discharge, PROD2, U6, step, xiao};
+use crate::parts::{Board, Discharge, SM, U6, step, xiao};
 use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::fmt::Write;
@@ -145,7 +145,7 @@ pub struct Case {
 
 pub fn visit() -> Case {
     Case {
-        board: PROD2,
+        board: SM,
         volt: 3.,
         ohm: 15.,
         usb: plug(PLUG, PULL),

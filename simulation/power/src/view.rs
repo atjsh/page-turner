@@ -4,7 +4,7 @@ use encode::render_video;
 
 use crate::circuit::{AGAIN, CELLS, Case, END, FAST, PAIR, PLUG, PULL, visit};
 use crate::judge::{PART, PHASE_FROM, POF, min_supply, phases};
-use crate::parts::{Blocker, Board, PROD2, TH_HIGH, TH_LOW, TH_TYPICAL};
+use crate::parts::{Blocker, Board, SM, TH_HIGH, TH_LOW, TH_TYPICAL};
 use crate::scenes::{SETTLE, Scene, all};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result};
@@ -21,7 +21,7 @@ pub enum Fault {
     Dip,
 }
 
-const BOARDS: [Board; 4] = [PROD2, TH_HIGH, TH_TYPICAL, TH_LOW];
+const BOARDS: [Board; 4] = [SM, TH_HIGH, TH_TYPICAL, TH_LOW];
 const ORANGE: RGBColor = RGBColor(217, 79, 26);
 const DARK: RGBColor = RGBColor(28, 34, 42);
 const MUTED: RGBColor = RGBColor(108, 118, 132);
@@ -319,7 +319,7 @@ pub fn run(board: Board, fault: Option<Fault>) -> Result<()> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../var/view")
         .join(pick(fault.is_some(), "power-fault", "power"))
-        .join(pick(board.name == PROD2.name, "prod2", "prod2-th"));
+        .join(pick(board.name == SM.name, "prod2-sm", "prod2-th"));
     std::fs::create_dir_all(&dir)?;
     let nc = CELLS.len();
     let cases: Vec<Case> = BOARDS

@@ -46,7 +46,7 @@ XIAO = (-1, -4.432, HALF - 1.058, 19.65)
 # The boards differ beside the XIAO's outer pads and in the x of one post. The order
 # of the recesses changes only how the STL surface is cut into triangles.
 BOARDS = {
-    "prod2": ([(-1, 4.682, 15.562, 20.5), HOLDER], 0),
+    "prod2-sm": ([(-1, 4.682, 15.562, 20.5), HOLDER], 0),
     "prod2-th": ([HOLDER, (-1, 4.682, 15.562, 20.8)], 1.25),
 }
 # Holes in the deck above the switch pins and pegs: x, y, diameter.

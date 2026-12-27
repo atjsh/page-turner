@@ -255,9 +255,9 @@ pub struct Board {
     pub accepted_uc: f64,
 }
 
-/// Prod2 and Prod2-SM: 2 x 47 uF 1210 across the cell, XC8110, 1 uF at its input and output.
-pub const PROD2: Board = Board {
-    name: "prod2",
+/// Prod2-SM: 2 x 47 uF 1210 across the cell, XC8110, 1 uF at its input and output.
+pub const SM: Board = Board {
+    name: "prod2-sm",
     blocker: Blocker::Xc8110 {
         slow: 1.,
         drop_v: 0.02,

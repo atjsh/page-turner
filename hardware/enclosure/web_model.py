@@ -31,8 +31,8 @@ assert {o.users_collection[0].name for o in objects} == {row[0] for row in rows}
 
 # The printed parts in the .blend must be the ones released for printing.
 printed = {
-    "Frame": "prod2-frame",
-    "Base": "prod2-base",
+    "Frame": "prod2-sm-frame",
+    "Base": "prod2-sm-base",
     "Slider": "slider-2",  # the middle one of the three
     "Left keycap": "cap-left",
     "Right keycap": "cap-right",

@@ -15,14 +15,14 @@ use anyhow::Result;
 use circuit::{CELLS, Case, HARD, Use, visit};
 use clap::{Parser, ValueEnum};
 use judge::{PART, POF, into_cell, phases};
-use parts::{Board, PROD2, TH_HIGH, TH_HOT, TH_LOW, TH_TYPICAL};
+use parts::{Board, SM, TH_HIGH, TH_HOT, TH_LOW, TH_TYPICAL};
 use rayon::prelude::*;
 use std::process::ExitCode;
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
 enum Product {
-    /// XC8110. Prod2-SM is the same board with its small parts soldered by JLCPCB.
-    Prod2,
+    /// XC8110. JLCPCB solders the small parts.
+    Prod2Sm,
     /// LP0701 MOSFET at the high, typical and low end of its threshold.
     Prod2Th,
 }
@@ -59,7 +59,7 @@ enum Cli {
     Life,
     /// Pictures and videos in var/view/power.
     View {
-        #[arg(default_value = "prod2")]
+        #[arg(default_value = "prod2-sm")]
         product: Product,
         /// Draws a made-up fault, to see that the pictures would show one.
         #[arg(long, value_enum)]
@@ -69,9 +69,9 @@ enum Cli {
 
 fn boards(product: Option<Product>) -> Vec<Board> {
     match product {
-        Some(Product::Prod2) => vec![PROD2],
+        Some(Product::Prod2Sm) => vec![SM],
         Some(Product::Prod2Th) => vec![TH_HIGH, TH_TYPICAL, TH_LOW],
-        None => vec![PROD2, TH_HIGH, TH_TYPICAL, TH_LOW],
+        None => vec![SM, TH_HIGH, TH_TYPICAL, TH_LOW],
     }
 }
 
@@ -137,7 +137,7 @@ fn main() -> ExitCode {
         Cli::Visit { product, hard, air } => visits(&boards(product), hard, air.as_deref()),
         Cli::Usb { product } => {
             let mut list = boards(product);
-            if product != Some(Product::Prod2) {
+            if product != Some(Product::Prod2Sm) {
                 list.push(TH_HOT);
             }
             usb::run(&list)

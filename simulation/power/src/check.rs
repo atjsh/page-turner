@@ -1,5 +1,5 @@
 //! Puts each modelled part through its own datasheet test circuit.
-use crate::parts::{Blocker, Discharge, PROD2, TH_HIGH, TH_TYPICAL, U6, power_tree};
+use crate::parts::{Blocker, Discharge, SM, TH_HIGH, TH_TYPICAL, U6, power_tree};
 use crate::solve::raw;
 use anyhow::Result;
 
@@ -49,7 +49,7 @@ pub fn run() -> Result<bool> {
         let body = format!("Id 0 vbus {ma}m\nVs vin 0 0\nVb vbat 0 0\n{}", power_tree());
         settle(&body, "vbus")
     };
-    let (xc, typical, high) = (PROD2.blocker, TH_TYPICAL.blocker, TH_HIGH.blocker);
+    let (xc, typical, high) = (SM.blocker, TH_TYPICAL.blocker, TH_HIGH.blocker);
     // Quantity, model, lowest and highest allowed, datasheet.
     let rows = [
         (

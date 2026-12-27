@@ -16,7 +16,7 @@ The design passes its simulations and checks. It has not been built yet.
 | --- | --- |
 | [apps/website](apps/website) | Product page with the film and the 3D viewer |
 | [firmware](firmware) | ZMK board for the Seeed XIAO nRF52840, sleep test images and tests |
-| [hardware/pcb](hardware/pcb) | KiCad boards that carry the XIAO: [prod2](hardware/pcb/prod2), soldered by hand or with the small parts placed by JLCPCB (Prod2-SM), [prod2-th](hardware/pcb/prod2-th) with mostly leaded parts |
+| [hardware/pcb](hardware/pcb) | KiCad boards that carry the XIAO: [prod2-th](hardware/pcb/prod2-th) with mostly leaded parts, soldered by hand, and [prod2-sm](hardware/pcb/prod2-sm) with its small parts soldered by JLCPCB |
 | [hardware/enclosure](hardware/enclosure) | Printed case for both boards: Python source, checks and STL files; Blender model and part dimensions |
 | [simulation/power](simulation/power) | Supply circuit of the boards in ngspice |
 | [simulation/radio](simulation/radio) | Keyboard and host in BabbleSim |
@@ -38,7 +38,7 @@ cargo run --release -p power -- life           # days on one cell, switched off 
 cargo run --release -p power -- view prod2-th  # power-on, pairing, USB, restart, cell pushed in
 ```
 
-`visit`, `usb` and `restart` take `prod2` or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
+`visit`, `usb` and `restart` take `prod2-sm` or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
 
 The radio simulation needs Docker and the [prepared firmware](#firmware) in `var/firmware-work/run`.
 
