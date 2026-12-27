@@ -1,5 +1,5 @@
 import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { fade, pose, PRESS, steps, view } from './sequence';
+import { fade, nudge, pose, PRESS, steps, view } from './sequence';
 import { angles, createStage, direction, loadModel, picture } from './stage';
 
 type Part = { id: string; name: string; size: [number, number, number] };
@@ -23,11 +23,6 @@ const LEVER = 'Switch lever';
 const ORDER = ['Slider', 'Side screw', 'Base', 'CR2032'];
 const LAST = 5;
 
-// Which way a part gives a little when it is held, or when it holds another one. Millimetres, right and up.
-const GIVE: Record<string, [number, number]> = {
-  Slider: [-0.3, 0], 'Side screw': [-0.8, 0], Base: [0, -0.7], CR2032: [0, -1],
-};
-
 const element = (id: string) => document.getElementById(id)!;
 
 export async function mount(weak: boolean, lost: (gone: boolean) => void) {
@@ -39,7 +34,6 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
       return response.json();
     }),
   ]);
-  const section = element('explorer');
   const canvas = element('model') as HTMLCanvasElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
@@ -169,24 +163,24 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     const { object, skins } = part(cap.replace('keycap', 'switch'));
     return { cap, scale: object.scale.y, stem: skins.find(skin => skin.material.name === 'Switch stem')!.mesh };
   });
+  // Pulling at a part that is still held: the part that holds it, and how hard. The locked base takes the
+  // whole keyboard along, as it has no play of its own.
   let budge = 0;
-  let giving: string[] = [];
+  let holder = '';
+  let tug = 0;
 
   /** Put every part where it belongs now. */
   function place() {
     for (const { object, name } of pieces) {
-      const { position, quaternion } = pose(name, at);
+      const { position, quaternion } = budge && at === goal && name === holder ? nudge(name, budge) : pose(name, at);
       object.position.copy(position);
+      object.position.y -= 0.001 * tug * budge;
       object.quaternion.copy(quaternion);
     }
     for (const { cap, scale, stem } of stems) {
       const depth = PRESS * 0.001 * pressed[cap];
       part(cap).object.position.y -= depth;
       stem.position.y = -depth / scale;
-    }
-    for (const name of giving) {
-      const [x, y] = GIVE[name];
-      part(name).object.position.add(new Vector3(x, y, 0).multiplyScalar(0.001 * budge));
     }
     paint();
     measure();
@@ -218,13 +212,15 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     single = false;
     describe();
   }
+  const say = (text: string) => { element('said').textContent = text; };
   function describe() {
     for (const entry of entries) entry.button.setAttribute('aria-pressed', String(entry === selected));
     element('selection').hidden = !selected;
     isolate.setAttribute('aria-pressed', String(single));
-    if (!selected) return;
-    element('selected').textContent = selected.title;
-    element('size').textContent = selected.piece.size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm';
+    const size = selected ? selected.piece.size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm' : '';
+    element('selected').textContent = selected?.title ?? '';
+    element('size').textContent = size;
+    say(selected ? `${selected.title}, ${size}` : '');
   }
   function show() {
     describe();
@@ -255,7 +251,9 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   function filter() {
     const query = search.value.toLowerCase().trim();
     for (const { button, terms } of entries) button.hidden = !terms.includes(query);
-    element('empty').hidden = entries.some(entry => !entry.button.hidden);
+    const none = entries.every(entry => entry.button.hidden);
+    element('empty').hidden = !none;
+    say(none ? element('empty').textContent! : '');
   }
   search.oninput = filter;
   for (const entry of entries) entry.button.onclick = () => select(entry);
@@ -268,7 +266,7 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   const actions: Record<string, () => void> = {
     ArrowUp: () => controls.rotateUp(0.2), ArrowDown: () => controls.rotateUp(-0.2),
     'Shift ArrowLeft': () => controls.rotateLeft(0.2), 'Shift ArrowRight': () => controls.rotateLeft(-0.2),
-    '+': () => controls.dollyIn(1.25), '=': () => controls.dollyIn(1.25), '-': () => controls.dollyOut(1.25),
+    '+': () => controls.dollyIn(0.8), '=': () => controls.dollyIn(0.8), '-': () => controls.dollyOut(0.8),
     Home: () => { free = undefined; shoot(guided()); },
   };
   // The arrow keys press the keycaps, as the real thing does the other way round.
@@ -296,13 +294,13 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     document.documentElement.classList.toggle('viewer-full', on);
     full.setAttribute('aria-pressed', String(on));
     canvas.style.touchAction = on ? 'none' : 'pan-y';
-    for (const other of document.querySelectorAll<HTMLElement>('main > :not(#explorer), footer')) other.inert = on;
   }
   setFull(false);
   full.onclick = () => setFull(!isFull());
-  section.onkeydown = event => {
+  // On the whole page, as Safari does not give a clicked button the focus.
+  addEventListener('keydown', event => {
     if (event.key === 'Escape' && isFull()) setFull(false);
-  };
+  });
 
   // A key goes down while it is held and springs back. A quick tap still takes it all the way down.
   const held = new Set<string>();
@@ -352,13 +350,14 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     return stop === LAST && goal < 3 ? 3 : stop;
   }
 
-  /** Take a part off, put it back with all that came after it, or let it give a little together with what still holds it. */
+  /** Take a part off, put it back with all that came after it, or show what still holds it. */
   function act(piece: Piece) {
     const stop = stopOf(piece);
     if (stop <= goal) return go(stop - 1);
     // Nothing holds the screw, so the power may go off on the way.
     if (stop === goal + 1 || stop === 2) return go(stop);
-    giving = stop === 3 ? ['Base', ORDER[goal]] : [ORDER[goal]];
+    holder = ORDER[goal];
+    tug = stop === 3 ? 0.7 : 0;
     tween('budge', still.matches ? 150 : 420, t => {
       budge = t < 1 ? Math.sin(Math.PI * t) * (1 - t) * 1.7 : 0;
       place();
@@ -441,6 +440,7 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     if (event.touches.length > 1 && event.cancelable) event.preventDefault();
   }, { passive: false });
 
+  describe();
   place();
   stage.resize();
   new ResizeObserver(() => {

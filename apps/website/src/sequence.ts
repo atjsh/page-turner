@@ -100,6 +100,10 @@ export function pose(name: string, at: number) {
   return { quaternion, position: centre.clone().applyQuaternion(quaternion).negate().add(centre).add(place(shift)) };
 }
 
+// A part that holds another one shows it with the first bit of its own way, so it stays within its real play.
+const starts: Record<string, [number, number]> = { Slider: [0.55, 0.6], 'Side screw': [1.35, 1.358], CR2032: [3.25, 3.31] };
+export const nudge = (name: string, t: number) => pose(name, MathUtils.lerp(...starts[name], t));
+
 export function view(at: number) {
   const [angle, elevation, radius, ...target] = between(views, at, smooth);
   return { angle, elevation, radius: radius * 0.001, target: place(target) };

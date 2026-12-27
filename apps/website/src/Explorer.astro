@@ -5,6 +5,8 @@ import white from '../../../media/gallery/white.png';
 <!-- Without scripts or WebGL 2 this stays a picture. The script below reveals everything marked data-3d. -->
 <section id="explorer" aria-labelledby="explorer-title">
   <h2 id="explorer-title" class="unseen">3D 모델 <span lang="en">3D model</span></h2>
+  <!-- What a screen reader says after a selection or an empty search. -->
+  <p id="said" class="unseen" role="status"></p>
   <div class="workspace">
     <div class="view">
       <div class="stage">
@@ -12,7 +14,7 @@ import white from '../../../media/gallery/white.png';
         <canvas id="model" tabindex="0" role="application" aria-label="3D 모델 · 3D model" aria-describedby="keys" data-3d hidden></canvas>
         <p id="keys" class="unseen" data-3d hidden>왼쪽·오른쪽 화살표 키로 키캡을 누릅니다. Shift와 함께 누르면 돌아가고, 위·아래 화살표로 기울이고, +, −로 확대·축소합니다. <span lang="en">Left and right arrows press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.</span></p>
         <p id="loading" role="status" hidden>불러오는 중 <span lang="en">Loading</span></p>
-        <div id="selection" aria-live="polite" hidden>
+        <div id="selection" hidden>
           <div><strong id="selected"></strong><br /><span id="size"></span></div>
           <button type="button" id="isolate" aria-pressed="false">단독 <small lang="en">Isolate</small></button>
         </div>

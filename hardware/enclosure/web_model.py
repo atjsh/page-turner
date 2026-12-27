@@ -55,7 +55,9 @@ for name, stl in printed.items():
 
 # The toe of the battery lock is printed long and filed at the first assembly.
 # Show it filed by 0.6 mm; everything else stays as in the STL.
-bpy.ops.mesh.primitive_cube_add(size=1, location=(-10.25, 17.045, -8.35))
+bpy.ops.mesh.primitive_cube_add(
+    size=1, calc_uvs=False, location=(-10.25, 17.045, -8.35)
+)
 file = bpy.context.object
 file.scale = (0.7, 2.489, 2.1)
 file.hide_render = True
@@ -156,6 +158,8 @@ with path.open("rb") as f:
 assert {n["name"] for n in doc["nodes"]} == {p["id"] for p in parts}
 assert all("mesh" in n for n in doc["nodes"])
 assert [image["name"] for image in doc["images"]] == ["occlusion"]
+# All parts share the first set of picture coordinates.
+assert not any(m.get("occlusionTexture", {}).get("texCoord") for m in doc["materials"])
 assert not any("uri" in image for image in doc["images"])
 (dest / "parts.json").write_text(json.dumps(parts, indent=2) + "\n")
 print("Exported", len(parts), "parts", total, "bytes")
