@@ -2,7 +2,7 @@ name: GitHub Pages
 
 on:
   push:
-    branches: [codex/page-turner-pcb, main]
+    branches: [main]
     paths:
       - .github/workflows/pages.yml
       - apps/website/**

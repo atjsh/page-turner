@@ -409,9 +409,13 @@ canvas:active {
   }
 }
 
-/* Full window */
+/* Full window. The rest keeps its place, but takes no focus. */
 .viewer-full body {
   overflow: hidden;
+}
+
+.viewer-full main > :not(#explorer), .viewer-full footer {
+  visibility: hidden;
 }
 
 .viewer-full #explorer {
@@ -423,6 +427,7 @@ canvas:active {
   z-index: 1;
   display: flex;
   flex-direction: column;
+  margin: 0;
   padding: 0.75rem 1rem;
   background: white;
 }
@@ -436,6 +441,17 @@ canvas:active {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+/* A low window has no room for all ten parts. */
+.viewer-full #parts {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.viewer-full #parts button:focus-visible {
+  outline-offset: -2px;
 }
 
 .viewer-full .workspace .stage {
