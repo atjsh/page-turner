@@ -99,7 +99,8 @@ fn expected(th: bool) -> Nets {
     add("NC", "A1.9 SW1.1");
     if th {
         add("3V3", "Q1.1 C2.1");
-        add("USB5", "A1.14 Q1.2");
+        add("USB5", "A1.14 Q1.2 R1.1");
+        add("GND", "R1.2");
         add("VSW", "Q1.3");
     } else {
         add("CELL+", "C2.1");

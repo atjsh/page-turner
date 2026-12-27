@@ -108,7 +108,7 @@ pub struct Copper {
     tracks_and_fills: Vec<Shape>,
     pads: Vec<Shape>,
     vias: Vec<Shape>,
-    holes: Vec<Point>,
+    holes: Vec<(Point, f64)>,
     outline: MultiLineString,
 }
 
@@ -146,10 +146,7 @@ impl Copper {
                 Some("VIA") => c
                     .vias
                     .push(Shape(xy(hole)?.into(), attr(hole, "diameter")? / 2.)),
-                Some("PLATED") => {
-                    ensure!(attr(hole, "diameter")? == 1.30, "Unexpected plated hole");
-                    c.holes.push(xy(hole)?);
-                }
+                Some("PLATED") => c.holes.push((xy(hole)?, attr(hole, "diameter")?)),
                 _ => (),
             }
         }
@@ -212,13 +209,25 @@ impl Copper {
     }
 
     pub fn check(&self, th: bool) -> Result<()> {
-        ensure!(self.holes.len() == 4, "Expected four plated key holes");
-        for xy in [(-13.75, 5.), (-15.85, 0.), (4.95, -3.8), (9.95, -5.9)] {
+        let mut drills = vec![
+            ((-13.75, 5.), 1.30),
+            ((-15.85, 0.), 1.30),
+            ((4.95, -3.8), 1.30),
+            ((9.95, -5.9), 1.30),
+        ];
+        if th {
+            drills.extend([((8.10, -8.35), 0.90), ((17.60, -8.35), 0.90)]); // R1
+        }
+        ensure!(
+            self.holes.len() == drills.len(),
+            "Unexpected plated hole count"
+        );
+        for (xy, diameter) in drills {
             ensure!(
                 self.holes
                     .iter()
-                    .any(|&p| Euclidean.distance(p, Point::from(xy)) < 1e-5),
-                "Key drill missing at {xy:?}"
+                    .any(|&(p, d)| d == diameter && Euclidean.distance(p, Point::from(xy)) < 1e-5),
+                "Missing {diameter} mm plated hole at {xy:?}"
             );
         }
         ensure!(!self.vias.is_empty(), "Missing vias");

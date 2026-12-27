@@ -33,10 +33,11 @@ BODIES = {
     "C_1210": (3.2, 2.5, 3.0),
     "SOT-23-5": (1.7, 3.05, 1.45),
     "TWL": (12.5, 5.6, 5.6),  # Rubycon, lying down
-    "FG20": (7.0, 5.5, 4.0),  # TDK, lying down
+    "FG24_FG26": (6.0, 5.5, 3.5),  # TDK FG26 covers the smaller FG24
+    "R_Axial_MFR25": (6.8, 2.6, 2.6),  # Yageo MFR-25, maximum body
     "TO92": (5.2, 5.2, 4.2),
 }
-LEADED = ("TWL", "FG20", "TO92")
+LEADED = ("TWL", "FG24_FG26", "TO92")
 
 
 def tree(text):
@@ -190,6 +191,16 @@ def assemble(name, thick):
             out[ref + ".body"] = body
             joints = []
             for _, _, px, py, pw, pd, angle in pads:
+                if kind.startswith("R_Axial_MFR25"):
+                    # Body-side fillet and 0.60 wire, pre-cut 1 mm into the barrel.
+                    mid = BOARD - h / 2
+                    joints.append(rod(px, py, pw, BOARD - 0.6, BOARD))
+                    joints.append(rod(px, py, 0.6, mid - 0.3, BOARD + 1.0))
+                    wire = M.sphere(0.3, 24)
+                    a = wire.translate((x, y, mid))
+                    b = wire.translate((px, py, mid))
+                    joints.append((a + b).hull())
+                    continue
                 q = box(-pw / 2, pw / 2, -pd / 2, pd / 2, BOARD - 0.6, BOARD)
                 joints.append(q.rotate((0, 0, angle)).translate((px, py, 0)))
                 if kind.startswith(LEADED):  # leaves the body, spreads and bends down
@@ -335,7 +346,7 @@ def check(job):
         for t in np.linspace(0, 1, 15):
             y, z = np.array(a) + (np.array(b) - a) * t
             test(f"slider in, {z:.1f} down", long.translate((-0.7, -y, -z)), still)
-    soldered = some("PCB", "XIAO", "Holder", "SW1", "C", "U", "Q", but=("Cell",))
+    soldered = some("PCB", "XIAO", "Holder", "SW1", "C", "U", "Q", "R1", but=("Cell",))
     unit, still = (
         union(list(soldered.values())),
         Group({"frame": frame, "slider": long}),
