@@ -4,6 +4,8 @@ A two-key keyboard for e-readers. It sends ← and → over Bluetooth Low Energy
 
 ![Page Turner](hardware/enclosure/views/assembled.png)
 
+**[See the film and the 3D model](https://atjsh.github.io/page-turner/)**. In the model you can press the keys, switch the power and take the keyboard apart, by touch or with the slider below it.
+
 - **Electronics:** a Seeed XIAO nRF52840 on a two-layer carrier board, two Kailh Choc low-profile switches, a slide switch and a circuit that keeps USB from charging the coin cell
 - **Case:** five printed parts in white nylon and one side screw, 44 × 42.5 × 22.9 mm
 - **Changing the cell:** the base is locked while the power is on. Slide the power off, undo the screw and take off the base.
@@ -12,10 +14,10 @@ The design passes its simulations and checks. It has not been built yet.
 
 | Folder | Contents |
 | --- | --- |
-| [apps/website](apps/website) | Product page with the 3D viewer |
+| [apps/website](apps/website) | Product page with the film and the 3D viewer |
 | [firmware](firmware) | ZMK board for the Seeed XIAO nRF52840, sleep test images and tests |
 | [hardware/pcb](hardware/pcb) | KiCad boards that carry the XIAO: [prod2](hardware/pcb/prod2) for factory or hand assembly, [prod2-th](hardware/pcb/prod2-th) with mostly leaded parts |
-| [hardware/enclosure](hardware/enclosure) | Printed case for both boards: Python source, checks and STL files; Blender models and views |
+| [hardware/enclosure](hardware/enclosure) | Printed case for both boards: Python source, checks and STL files; Blender model and part dimensions |
 | [simulation/power](simulation/power) | Supply circuit of the boards in ngspice |
 | [simulation/radio](simulation/radio) | Keyboard and host in BabbleSim |
 | [media](media) | Film, music and the finished gallery |
@@ -32,8 +34,8 @@ cargo run --release -p power -- check          # modelled parts against their da
 cargo run --release -p power -- visit          # boot, pairing, keys and USB on five cells
 cargo run --release -p power -- usb            # charge into the cell when USB comes and goes
 cargo run --release -p power -- restart        # starts that upset the XIAO's regulator, takes some minutes
-cargo run --release -p power -- life
-cargo run --release -p power -- view prod2-th   # power-on, pairing, USB, restart, cell pushed in
+cargo run --release -p power -- life           # days on one cell
+cargo run --release -p power -- view prod2-th  # power-on, pairing, USB, restart, cell pushed in
 ```
 
 `visit`, `usb` and `restart` take `prod2` or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
@@ -105,11 +107,13 @@ Print the slider at least twice. Its toe is long on purpose: at the first assemb
 ## Website
 
 ```sh
-cargo run -p tools -- model
+cargo run -p tools -- model   # sizes and positions of the viewer model
 cd apps/website
 npm ci
 npm run dev
 ```
+
+The page is built for Chrome and Edge 109, Firefox 113, Safari 15.4 and later. Without JavaScript or WebGL it shows a picture instead of the model. GitHub Pages publishes it when a push to `main` changes the page or what it shows.
 
 After changing the enclosure, update `page-turner.blend` and export the viewer model with Blender 5.3.
 
