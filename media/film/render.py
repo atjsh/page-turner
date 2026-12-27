@@ -244,12 +244,11 @@ def load(v, still):
         dst.objects = [o.name for o in s.objects if o.type == "LIGHT"]
     s.world = dst.worlds[0]
     s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.087
-    rotation = 0 if still else math.radians(180)
     for ref in dst.objects:
         key = ref.name.rsplit(".", 1)[0]
         light = s.objects[key]
         light.data = ref.data
-        light.matrix_world = Matrix.Rotation(rotation, 4, "Z") @ Matrix.LocRotScale(
+        light.matrix_world = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.LocRotScale(
             ref.location, ref.rotation_euler, ref.scale
         )
         bpy.data.objects.remove(ref, do_unlink=True)

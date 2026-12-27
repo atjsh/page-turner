@@ -56,8 +56,8 @@ views = [
     View(448, 479, "beige", 180, 22, 82, (0, 0, -0.56)),
 ]
 photos = {
-    "white": View(0, 0, "white", 0, 11, 68, (0, 0, -0.6)),
-    "assembled": View(0, 0, "white", -29, 27, 82, (0, 0, -1)),
+    "white": View(0, 0, "white", 180, 14, 68),
+    "assembled": View(0, 0, "white", 180, 22, 82, (0, 0, -0.56)),
 }
 
 

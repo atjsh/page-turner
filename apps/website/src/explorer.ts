@@ -1,316 +1,452 @@
-import {
-  ACESFilmicToneMapping, Box3, DirectionalLight, Group, Mesh, MeshStandardMaterial,
-  OrthographicCamera, PCFShadowMap, PMREMGenerator, Raycaster, Scene, Vector2,
-  Vector3, WebGLRenderer,
-} from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { fade, pose, PRESS, steps, view } from './sequence';
+import { angles, createStage, direction, loadModel, picture } from './stage';
 
-type Part = {
-  id: string;
-  name: string;
-  group: string;
-  size: [number, number, number];
+type Part = { id: string; name: string; size: [number, number, number] };
+
+// Name on the list, and words that also find it.
+const details: Record<string, [title: string, words: string]> = {
+  'Left keycap': ['왼쪽 키캡 · Left keycap', ''],
+  'Right keycap': ['오른쪽 키캡 · Right keycap', ''],
+  'Left switch': ['왼쪽 스위치 · Left switch', 'Kailh Islet 키 key'],
+  'Right switch': ['오른쪽 스위치 · Right switch', 'Kailh Islet 키 key'],
+  Frame: ['프레임 · Frame', '케이스 case 나일론 nylon'],
+  Slider: ['전원 슬라이더 · Power slider', 'on off 잠금 lock'],
+  Board: ['기판 · Board', 'XIAO nRF52840 PCB USB-C 블루투스 Bluetooth 배터리 홀더 battery holder 전원 스위치 power switch'],
+  CR2032: ['배터리 · Battery', 'CR2032 전지 coin cell'],
+  Base: ['바닥판 · Base', '케이스 case 받침 feet 고무 rubber 너트 nut 걸쇠 hook'],
+  'Side screw': ['옆 나사 · Side screw', 'M1.6'],
 };
+// This piece only moves on its own. On the list it belongs to the board.
+const LEVER = 'Switch lever';
+// How the parts come off, one at each stop. All others follow at the last one.
+const ORDER = ['Slider', 'Side screw', 'Base', 'CR2032'];
+const LAST = 5;
 
-const groups = [
-  ['키캡 · Keycaps', 'Keycaps'],
-  ['케이스 · Case', 'Frame', 'Base', 'Slider'],
-  ['SW2 · 왼쪽 스위치 · Left switch', 'Left switch'],
-  ['SW3 · 오른쪽 스위치 · Right switch', 'Right switch'],
-  ['무선 모듈 · Seeed Studio XIAO nRF52840', 'XIAO'],
-  ['기판 · PCB', 'Board', 'Parts'],
-  ['배터리 · Battery', 'Battery'],
-  ['체결 부품 · Fasteners', 'Fasteners'],
-];
-
-const labels: Record<string, string> = {
-  'Left keycap': '왼쪽 키캡 · Left keycap', 'Right keycap': '오른쪽 키캡 · Right keycap',
-  Frame: '프레임 · Frame', Base: '바닥판 · Base', Slider: '전원 슬라이더 · Power slider',
-  'Left foot': '왼쪽 받침 · Left foot', 'Right foot': '오른쪽 받침 · Right foot',
-  'switch housing': '하우징 · Housing', 'switch stem': '스템 · Stem', 'switch cover': '커버 · Cover',
-  'switch damper': '댐퍼 · Damper', 'switch spring': '스프링 · Spring', 'switch pins': '핀 · Pins',
-  'XIAO board': '모듈 기판 · Module board', 'XIAO pads': '모듈 패드 · Module pads',
-  'XIAO shield': '무선 칩 덮개 · Radio shield', 'XIAO antenna': '안테나 · Antenna',
-  'XIAO small parts': '모듈 부품 · Module parts', 'XIAO solder': '모듈 납땜 · Module solder joints',
-  'USB-C': 'USB-C 단자 · USB-C port', 'USB-C tongue': 'USB-C 절연체 · USB-C tongue',
-  'USB-C contacts': 'USB-C 접점 · USB-C contacts',
-  PCB: '기판 · Board', 'Solder mask': '솔더 마스크 · Solder mask', Silkscreen: '인쇄 글자 · Silkscreen',
-  Copper: '구리 배선 · Copper', 'Pads and vias': '패드와 비아 · Pads and vias',
-  U1: 'U1 · 역전류 차단 · Ideal diode', SW1: 'SW1 · 전원 스위치 · Power switch',
-  C: '커패시터 · Capacitor',
-  'Battery holder': '배터리 홀더 · Battery holder', 'Holder contacts': '홀더 접점 · Holder contacts',
-  'CR2032 positive case': 'CR2032 · 양극 · Positive case', 'CR2032 negative cap': 'CR2032 · 음극 · Negative cap',
-  'CR2032 gasket': 'CR2032 · 개스킷 · Gasket', 'CR2032 crimp': 'CR2032 · 크림프 · Crimp',
-  'M1.6 x 6 screw': '옆 나사 · M1.6 × 6 side screw', 'M1.6 nut': '너트 · M1.6 nut',
+// Which way a part gives a little when it is held, or when it holds another one. Millimetres, right and up.
+const GIVE: Record<string, [number, number]> = {
+  Slider: [-0.3, 0], 'Side screw': [-0.8, 0], Base: [0, -0.7], CR2032: [0, -1],
 };
-
-const illustrative = ({group}: Part) => group.endsWith('switch') || group === 'XIAO';
-
-function title({name}: Part) {
-  if (/^C\d+$/.test(name)) return name + ' · ' + labels.C;
-  return labels[name] ?? labels[name.replace(/^(Left|Right) /, '')] ?? name;
-}
-
-// Exploded offsets in millimetres, up and toward the screw side.
-const offsets: Record<string, [number, number]> = {
-  Keycaps: [28, 0], 'Left switch': [16, 0], 'Right switch': [16, 0], Frame: [4, 0], Slider: [4, 0],
-  Board: [-12, 0], Parts: [-12, 0], XIAO: [-18, 0], Battery: [-20, 0], Base: [-32, 0], Fasteners: [-32, -12],
-};
-
-function setupStage(canvas: HTMLCanvasElement, model: Group) {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = ACESFilmicToneMapping;
-  const scene = new Scene();
-  const room = new RoomEnvironment();
-  const environment = new PMREMGenerator(renderer);
-  scene.environment = environment.fromScene(room, 0.04).texture;
-  scene.environmentIntensity = 0.58;
-  room.dispose();
-  environment.dispose();
-  const light = new DirectionalLight(0xfff7ea, 1.35);
-  light.position.set(-1, 2, -1);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  light.castShadow = true;
-  light.shadow.mapSize.set(1024, 1024);
-  Object.assign(light.shadow.camera, {
-    left: -0.05, right: 0.05, bottom: -0.05, top: 0.05, near: 2.36, far: 2.54,
-  });
-  light.shadow.camera.updateProjectionMatrix();
-  light.shadow.normalBias = 0.000065;
-  light.shadow.radius = 3;
-  scene.add(model, light);
-
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.001, 2);
-  const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  controls.minZoom = 0.35;
-  controls.maxZoom = 16;
-  const home = new Vector3(0, 0.4, -1).setLength(0.5);
-  camera.position.copy(home);
-  let frame = 0;
-  function draw() {
-    if (!frame && canvas.clientWidth) frame = requestAnimationFrame(() => {
-      frame = 0;
-      renderer.render(scene, camera);
-    });
-  }
-  controls.addEventListener('change', draw);
-
-  let current = new Box3().setFromObject(model);
-  function fit(bounds = current, reset = false) {
-    current = bounds;
-    renderer.shadowMap.needsUpdate = true;
-    const aspect = canvas.clientWidth / canvas.clientHeight;
-    if (!Number.isFinite(aspect) || !aspect) return;
-    const radius = bounds.getSize(new Vector3()).length() * 0.53;
-    const height = radius / Math.min(1, aspect);
-    camera.left = -height * aspect;
-    camera.right = height * aspect;
-    camera.top = height;
-    camera.bottom = -height;
-    camera.zoom = 1;
-    camera.updateProjectionMatrix();
-    const offset = reset ? home : camera.position.clone().sub(controls.target);
-    bounds.getCenter(controls.target);
-    camera.position.copy(controls.target).add(offset);
-    controls.update();
-    draw();
-  }
-
-  new ResizeObserver(() => {
-    if (!canvas.clientWidth) return;
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-    fit();
-  }).observe(canvas);
-
-  function zoom(scale: number) {
-    camera.zoom = Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * scale));
-    camera.updateProjectionMatrix();
-    draw();
-  }
-  element('in').onclick = () => zoom(1.25);
-  element('out').onclick = () => zoom(0.8);
-  canvas.onkeydown = event => {
-    const actions: Record<string, () => void> = {
-      ArrowLeft: () => controls.rotateLeft(0.2), ArrowRight: () => controls.rotateLeft(-0.2),
-      ArrowUp: () => controls.rotateUp(0.2), ArrowDown: () => controls.rotateUp(-0.2),
-      '+': () => zoom(1.25), '-': () => zoom(0.8), Home: () => fit(current, true),
-    };
-    if (!actions[event.key]) return;
-    event.preventDefault();
-    actions[event.key]();
-    controls.update();
-  };
-  const ray = new Raycaster();
-  function pick(x: number, y: number) {
-    const rect = canvas.getBoundingClientRect();
-    ray.setFromCamera(new Vector2(2 * (x - rect.left) / rect.width - 1, 1 - 2 * (y - rect.top) / rect.height), camera);
-    return ray.intersectObject(model)[0]?.object;
-  }
-  return { fit, pick };
-}
 
 const element = (id: string) => document.getElementById(id)!;
 
-export async function mount() {
-  const path = new URL(document.baseURI);
-  if (!path.pathname.endsWith('/')) path.pathname += '/';
-  const [{ scene: model }, parts]: [{scene: Group}, Part[]] = await Promise.all([
-    new GLTFLoader().loadAsync(new URL('page-turner.glb', path).href),
-    fetch(new URL('parts.json', path)).then(response => response.json()),
+export async function mount(weak: boolean, lost: (gone: boolean) => void) {
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+  const [model, parts] = await Promise.all([
+    loadModel(base + 'page-turner.glb'),
+    fetch(base + 'parts.json').then((response): Promise<Part[]> => {
+      if (!response.ok) throw new Error('parts.json: ' + response.status);
+      return response.json();
+    }),
   ]);
+  const section = element('explorer');
   const canvas = element('model') as HTMLCanvasElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
   const isolate = element('isolate');
-  const entries = parts.map(part => {
-    const object = model.getObjectByName(part.id);
-    if (!object) throw new Error('Missing model part ' + part.id);
-    const meshes: {mesh: Mesh, original: MeshStandardMaterial}[] = [];
-    object.traverse(mesh => {
-      if (mesh instanceof Mesh) meshes.push({mesh, original: mesh.material});
+  const pieces = parts.map(({ id, name, size }) => {
+    const object = model.getObjectByName(id);
+    if (!object) throw new Error('Missing model part ' + id);
+    const meshes: Mesh<any, MeshStandardMaterial>[] = [];
+    object.traverse(mesh => { if (mesh instanceof Mesh) meshes.push(mesh); });
+    // Every surface gets a material of its own, so it can fade alone. A veil, drawn before all fading
+    // surfaces, fills in depth only: just the nearest one shows, at any strength.
+    const skins = meshes.map(mesh => {
+      const material = mesh.material = mesh.material.clone();
+      const veil = new Mesh(mesh.geometry, material.clone());
+      Object.assign(veil.material, { colorWrite: false, transparent: true });
+      Object.assign(veil, { renderOrder: 1, visible: false, raycast: () => {} });
+      mesh.add(veil);
+      return { mesh, material, veil, opacity: material.opacity };
     });
+    return { name, size, object, skins };
+  });
+  type Piece = typeof pieces[number];
+  const part = (name: string) => pieces.find(piece => piece.name === name)!;
+  const lever = part(LEVER);
+  const entries = pieces.filter(piece => piece !== lever).map(piece => {
+    const [title, words] = details[piece.name];
     const button = document.createElement('button');
-    button.textContent = title(part);
-    const category = groups.findIndex(group => group.includes(part.group));
-    const terms = [part.name, button.textContent, groups[category][0]].join(' ').toLowerCase();
-    return { part, object, meshes, button, category, terms, home: object.position.clone() };
-  }).sort((a,b) => a.category - b.category || a.part.name.localeCompare(b.part.name, 'en', { numeric: true }));
-  const stage = setupStage(canvas, model);
-  const accent = new MeshStandardMaterial({ color: 0x2086db, roughness: 0.35, metalness: 0.22 });
-  const ghost = new MeshStandardMaterial({ color: 0xb5b8bc, transparent: true, opacity: 0.085, depthWrite: false });
+    button.type = 'button';
+    button.textContent = title;
+    return { piece, all: piece.name === 'Board' ? [piece, lever] : [piece], button, title, terms: `${title} ${words}`.toLowerCase() };
+  });
   type Entry = typeof entries[number];
+  const stage = createStage(canvas, model, weak, lost);
+  const { controls } = stage;
+  panel.replaceChildren(...entries.map(entry => entry.button));
+
+  const bar = element('progress') as HTMLInputElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let at = 0; // where the parts are now
+  let goal = 0; // the stop they move to
   let selected: Entry | undefined;
   let single = false;
-  let exploded = false;
 
-  function update(reset = false, from?: Vector3[], t = 1) {
-    cancelAnimationFrame(transition);
-    const bounds = new Box3();
-    for (const [i, entry] of entries.entries()) {
-      const { part, object, button, meshes, home } = entry;
-      const active = selected === entry;
-      button.setAttribute('aria-pressed', String(active));
-      object.visible = !single || active;
-      object.position.copy(home);
-      if (exploded) {
-        const [up, side] = offsets[part.group];
-        object.position.add(new Vector3(side, up, 0).multiplyScalar(0.001));
-      }
-      if (from) object.position.lerpVectors(from[i], object.position.clone(), t);
-      if (!object.visible) continue;
-      bounds.expandByObject(object);
-      for (const { mesh, original } of meshes) {
-        mesh.material = selected && !single ? (active ? accent : ghost) : original;
-        mesh.castShadow = !mesh.material.transparent;
-        mesh.receiveShadow = mesh.castShadow;
+  /** Every part keeps its own colours. What stands in front of the lock, or of a selected part, turns see-through. */
+  function paint() {
+    const lock = selected ? 0 : fade(at);
+    for (const piece of pieces) {
+      const active = selected?.all.includes(piece);
+      piece.object.visible = !single || !!active;
+      for (const { mesh, material, veil, opacity } of piece.skins) {
+        const shown = material.name === 'Base hook' || piece === lever || piece.name === 'Slider';
+        const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : piece.name === 'Side screw' ? lock * 0.6 : lock;
+        material.opacity = opacity * (1 - 0.84 * ghost);
+        const transparent = material.opacity < 1;
+        if (material.transparent !== transparent) material.needsUpdate = true;
+        material.transparent = transparent;
+        material.depthWrite = !transparent;
+        veil.visible = opacity === 1 && ghost > 0;
+        mesh.renderOrder = ghost > 0 ? 2 : 0;
+        mesh.castShadow = mesh.receiveShadow = opacity === 1 && ghost < 0.5;
       }
     }
-    stage.fit(bounds, reset);
-    element('assembled').setAttribute('aria-pressed', String(!exploded));
-    element('exploded').setAttribute('aria-pressed', String(exploded));
-    isolate.hidden = !selected;
-    isolate.setAttribute('aria-pressed', String(single));
-    element('selected').textContent = selected
-      ? title(selected.part) + (selected.part.group.endsWith('switch') ? ' · ' + groups[selected.category][0] : '')
-      : '전체 조립품 · Full assembly';
-    const note = selected && illustrative(selected.part) ? ' · 예시 / Illustrative' : '';
-    element('size').textContent = selected
-      ? selected.part.size.join(' × ') + ' mm' + note
-      : '44 × 42.5 × 22.9 mm';
+    // The case stops casting its shadow halfway, so the shadow is gone just then.
+    stage.shadow(Math.abs(1 - 2 * lock));
   }
 
-  function select(entry?: Entry) {
-    selected = entry === selected ? undefined : entry;
-    if (!selected) single = false;
-    update();
+  function measure() {
+    const bounds = new Box3();
+    for (const { object } of pieces) if (object.visible) bounds.expandByObject(object);
+    stage.measure(bounds);
+    return bounds;
   }
-  let transition = 0;
-  function mode(value: boolean, reset = false) {
-    const animate = !reset && !single && exploded !== value && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-    cancelAnimationFrame(transition);
+
+  // The camera follows the sequence. After a turn by hand it keeps the visitor's direction and only
+  // follows the size and place of the parts; their zoom and shift fade out as the bar moves on.
+  type Camera = { angle: number; elevation: number; distance: number; target: Vector3 };
+  let free: Camera & { at: number } | undefined;
+  let placing = false;
+  const present = (): Camera => ({
+    ...angles(stage.camera.position.clone().sub(controls.target)),
+    distance: controls.getDistance(), target: controls.target.clone(),
+  });
+  function guided(): Camera {
+    const { angle, elevation, radius, target } = view(at);
+    // A narrow view has room to spare above, so keep the parts clear of the buttons below.
+    if (stage.camera.aspect < 1) target.y -= radius * 0.19;
+    const guide = { angle, elevation, target, distance: stage.reach(radius) };
+    if (!free) return guide;
+    const keep = Math.max(0, 1 - Math.abs(at - free.at) / 0.2);
+    return {
+      angle: free.angle, elevation: free.elevation,
+      distance: guide.distance + (free.distance - guide.distance) * keep,
+      target: guide.target.lerp(free.target, keep),
+    };
+  }
+  function shoot({ angle, elevation, distance, target }: Camera) {
+    placing = true;
+    stage.aim(target, direction(angle, elevation), distance);
+    placing = false;
+  }
+  controls.addEventListener('change', () => { if (!placing) free = { ...present(), at }; });
+  function mix(a: Camera, b: Camera, t: number): Camera {
+    const turn = ((b.angle - a.angle + 540) % 360 + 360) % 360 - 180;
+    return {
+      angle: a.angle + turn * t, elevation: a.elevation + (b.elevation - a.elevation) * t,
+      distance: a.distance * (b.distance / a.distance) ** t, target: a.target.clone().lerp(b.target, t),
+    };
+  }
+
+  /** One movement at a time for each name. A new one takes over from where the last one is. */
+  const running = new Map<string, number>();
+  function tween(name: string, length: number, step: (t: number) => void) {
+    cancelAnimationFrame(running.get(name) ?? 0);
+    const start = performance.now();
+    const frame = (time: number) => {
+      const t = length ? Math.min(1, Math.max(0, (time - start) / length)) : 1;
+      running.set(name, t < 1 ? requestAnimationFrame(frame) : 0);
+      step(t);
+    };
+    frame(start);
+  }
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const motion = (length: number) => still.matches ? 0 : length;
+
+  const pressed: Record<string, number> = { 'Left keycap': 0, 'Right keycap': 0 };
+  const stems = Object.keys(pressed).map(cap => {
+    const { object, skins } = part(cap.replace('keycap', 'switch'));
+    return { cap, scale: object.scale.y, stem: skins.find(skin => skin.material.name === 'Switch stem')!.mesh };
+  });
+  let budge = 0;
+  let giving: string[] = [];
+
+  /** Put every part where it belongs now. */
+  function place() {
+    for (const { object, name } of pieces) {
+      const { position, quaternion } = pose(name, at);
+      object.position.copy(position);
+      object.quaternion.copy(quaternion);
+    }
+    for (const { cap, scale, stem } of stems) {
+      const depth = PRESS * 0.001 * pressed[cap];
+      part(cap).object.position.y -= depth;
+      stem.position.y = -depth / scale;
+    }
+    for (const name of giving) {
+      const [x, y] = GIVE[name];
+      part(name).object.position.add(new Vector3(x, y, 0).multiplyScalar(0.001 * budge));
+    }
+    paint();
+    measure();
+  }
+
+  /** Play from here to a stop, or jump there when less motion is wanted. A new stop may come halfway. */
+  function go(stop: number, opening?: Camera) {
+    clear();
+    goal = stop;
+    bar.value = String(stop);
+    bar.setAttribute('aria-valuetext', steps[stop]);
+    const from = at;
+    const first = opening ?? present();
+    // The still picture fades out first, over a view that stands still.
+    const wait = opening ? 350 : 0;
+    const length = wait + Math.min(5500, 700 + 1600 * Math.abs(stop - from));
+    free = undefined;
+    tween('opening', motion(length), t => {
+      at = from + (stop - from) * smooth(t);
+      place();
+      shoot(free ? guided() : mix(first, guided(), smooth(Math.min(1, Math.max(0, t * length - wait) / 700))));
+    });
+  }
+  bar.oninput = () => go(Number(bar.value));
+
+  function clear() {
+    if (!selected) return;
     selected = undefined;
     single = false;
-    exploded = value;
-    if (!animate) return update(reset);
-    const start = performance.now();
-    const from = entries.map(entry => entry.object.position.clone());
-    function advance(time: number) {
-      const t = Math.min(1, (time - start) / 380);
-      update(false, from, 1 - (1 - t) ** 3);
-      if (t < 1) transition = requestAnimationFrame(advance);
+    describe();
+  }
+  function describe() {
+    for (const entry of entries) entry.button.setAttribute('aria-pressed', String(entry === selected));
+    element('selection').hidden = !selected;
+    isolate.setAttribute('aria-pressed', String(single));
+    if (!selected) return;
+    element('selected').textContent = selected.title;
+    element('size').textContent = selected.piece.size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm';
+  }
+  function show() {
+    describe();
+    if (at !== goal) {
+      tween('opening', 0, () => { at = goal; });
+      place();
+      shoot(guided());
     }
-    transition = requestAnimationFrame(advance);
+    paint();
+    const bounds = measure();
+    if (!single) return;
+    const { angle, elevation } = present();
+    shoot({ angle, elevation, target: bounds.getCenter(new Vector3()), distance: stage.reach(bounds.getSize(new Vector3()).length() / 2) });
   }
-  element('assembled').onclick = () => mode(false);
-  element('exploded').onclick = () => mode(true);
-  isolate.onclick = () => { single = !single; update(); };
-
-  function tabStop(target?: Entry) {
-    const stop = target && !target.button.hidden ? target : entries.find(entry => !entry.button.hidden);
-    for (const entry of entries) entry.button.tabIndex = entry === stop ? 0 : -1;
+  function select(entry?: Entry) {
+    const alone = single;
+    selected = entry === selected ? undefined : entry;
+    single = alone && !!selected;
+    show();
+    if (alone && !single) shoot(guided());
   }
-  panel.onkeydown = event => {
-    const visible = entries.filter(entry => !entry.button.hidden);
-    const index = visible.findIndex(entry => entry.button === event.target);
-    const next: Record<string, number> = {
-      ArrowRight: index + 1, ArrowDown: index + 1, ArrowLeft: index - 1, ArrowUp: index - 1,
-      Home: 0, End: visible.length - 1,
-    };
-    if (!(event.key in next)) return;
-    event.preventDefault();
-    visible.at(next[event.key] % visible.length)?.button.focus();
+  isolate.onclick = () => {
+    single = !single;
+    show();
+    if (!single) shoot(guided());
   };
+
   function filter() {
     const query = search.value.toLowerCase().trim();
-    let count = 0;
-    for (const entry of entries) {
-      entry.button.hidden = !entry.terms.includes(query);
-      if (!entry.button.hidden) count++;
-    }
-    element('empty').hidden = count > 0;
-    tabStop(selected);
+    for (const { button, terms } of entries) button.hidden = !terms.includes(query);
+    element('empty').hidden = entries.some(entry => !entry.button.hidden);
   }
-  for (const [index, [name]] of groups.entries()) {
-    const section = document.createElement('section');
-    const heading = document.createElement('h3');
-    heading.textContent = name;
-    section.append(heading);
-    for (const entry of entries.filter(item => item.category === index)) {
-      entry.button.onfocus = () => tabStop(entry);
-      entry.button.onclick = () => select(entry);
-      section.append(entry.button);
-    }
-    panel.append(section);
-  }
-  filter();
   search.oninput = filter;
+  for (const entry of entries) entry.button.onclick = () => select(entry);
   element('reset').onclick = () => {
-    mode(false, true);
     search.value = '';
     filter();
-    panel.scrollTop = 0;
+    go(0);
   };
 
-  let start: Vector2 | undefined;
+  const actions: Record<string, () => void> = {
+    ArrowUp: () => controls.rotateUp(0.2), ArrowDown: () => controls.rotateUp(-0.2),
+    'Shift ArrowLeft': () => controls.rotateLeft(0.2), 'Shift ArrowRight': () => controls.rotateLeft(-0.2),
+    '+': () => controls.dollyIn(1.25), '=': () => controls.dollyIn(1.25), '-': () => controls.dollyOut(1.25),
+    Home: () => { free = undefined; shoot(guided()); },
+  };
+  // The arrow keys press the keycaps, as the real thing does the other way round.
+  const arrows: Record<string, string> = { ArrowLeft: 'Left keycap', ArrowRight: 'Right keycap' };
+  canvas.onkeydown = event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const cap = !event.shiftKey && arrows[event.key];
+    const action = actions[(event.shiftKey && event.key in arrows ? 'Shift ' : '') + event.key];
+    if (!cap && !action) return;
+    event.preventDefault();
+    if (action) action();
+    else if (cap && !event.repeat && goal < LAST && !single) hold(cap);
+  };
+  canvas.onkeyup = event => {
+    if (event.key in arrows) release(arrows[event.key]);
+  };
+  canvas.onblur = () => Object.keys(pressed).forEach(release);
+  element('in').onclick = actions['+'];
+  element('out').onclick = actions['-'];
+
+  // Full window is a plain layout change, so it also works on phones without a full-screen API.
+  const full = element('full');
+  const isFull = () => full.getAttribute('aria-pressed') === 'true';
+  function setFull(on: boolean) {
+    document.documentElement.classList.toggle('viewer-full', on);
+    full.setAttribute('aria-pressed', String(on));
+    canvas.style.touchAction = on ? 'none' : 'pan-y';
+    for (const other of document.querySelectorAll<HTMLElement>('main > :not(#explorer), footer')) other.inert = on;
+  }
+  setFull(false);
+  full.onclick = () => setFull(!isFull());
+  section.onkeydown = event => {
+    if (event.key === 'Escape' && isFull()) setFull(false);
+  };
+
+  // A key goes down while it is held and springs back. A quick tap still takes it all the way down.
+  const held = new Set<string>();
+  function hold(cap: string) {
+    held.add(cap);
+    const from = pressed[cap];
+    tween(cap, motion(80), t => {
+      pressed[cap] = from + (1 - from) * t;
+      place();
+      if (t === 1 && !held.has(cap)) release(cap);
+    });
+  }
+  function release(cap: string) {
+    held.delete(cap);
+    if (pressed[cap] < 1) return;
+    tween(cap, motion(150), t => {
+      pressed[cap] = (1 - t) ** 3;
+      place();
+    });
+  }
+
+  /** The part a tap here would reach. Small ones get a finger-sized area. */
+  function under(x: number, y: number): Piece | undefined {
+    if (single) return;
+    const lock = fade(at) > 0.5;
+    const small = [part('Slider'), part('Side screw'), ...goal > 2 ? [part('CR2032')] : []];
+    const solid = (lock ? [...small, lever] : pieces).map(piece => piece.object);
+    const find = (dx: number, dy: number) => {
+      const object = stage.pick(x + dx, y + dy, solid);
+      return pieces.find(piece => piece.object === object);
+    };
+    const hit = find(0, 0);
+    if (hit && small.includes(hit)) return hit;
+    if (small.some(piece => stage.near(piece.object, x, y, 22))) {
+      for (let turn = 0; turn < 8; turn++) {
+        const close = find(16 * Math.cos(turn * Math.PI / 4), 16 * Math.sin(turn * Math.PI / 4));
+        if (close && small.includes(close)) return close;
+      }
+    }
+    // The see-through case in the close-up still counts as the case.
+    return hit ?? (lock && stage.pick(x, y, pieces.map(piece => piece.object)) ? part('Frame') : undefined);
+  }
+  const isKey = (piece?: Piece) => !!piece && piece.name in pressed && goal < LAST;
+  /** The stop at which a part comes off. While the case is shut, its body stands for the base. */
+  function stopOf(piece: Piece) {
+    const stop = ORDER.indexOf(piece === lever && goal < LAST ? 'Slider' : piece.name) + 1 || LAST;
+    return stop === LAST && goal < 3 ? 3 : stop;
+  }
+
+  /** Take a part off, put it back with all that came after it, or let it give a little together with what still holds it. */
+  function act(piece: Piece) {
+    const stop = stopOf(piece);
+    if (stop <= goal) return go(stop - 1);
+    // Nothing holds the screw, so the power may go off on the way.
+    if (stop === goal + 1 || stop === 2) return go(stop);
+    giving = stop === 3 ? ['Base', ORDER[goal]] : [ORDER[goal]];
+    tween('budge', still.matches ? 150 : 420, t => {
+      budge = t < 1 ? Math.sin(Math.PI * t) * (1 - t) * 1.7 : 0;
+      place();
+    });
+  }
+
+  // A finger or the mouse button. A tap acts, a drag turns the model, and a scroll does neither.
+  type Touch = { x: number; y: number; time: number; piece?: Piece; wait: number; holds: boolean; tap: boolean; turns: boolean };
+  const touches = new Map<number, Touch>();
+  function drop(touch: Touch) {
+    touch.tap = false;
+    clearTimeout(touch.wait);
+    if (touch.holds) release(touch.piece!.name);
+  }
   canvas.addEventListener('pointerdown', event => {
-    start = event.isPrimary ? new Vector2(event.clientX, event.clientY) : undefined;
+    // three.js aims a pinch with page coordinates, which are wrong once the page has scrolled.
+    controls.zoomToCursor = event.pointerType !== 'touch';
+    if (event.button) return;
+    const { clientX: x, clientY: y } = event;
+    const touch: Touch = { x, y, time: event.timeStamp, piece: under(x, y), wait: 0, holds: false, tap: true, turns: false };
+    touches.set(event.pointerId, touch);
+    if (!isKey(touch.piece)) return;
+    // Wait a moment: it may be the start of a drag.
+    touch.wait = window.setTimeout(() => {
+      touch.holds = true;
+      hold(touch.piece!.name);
+    }, 90);
   });
-  canvas.addEventListener('pointerup', event => {
-    const { clientX, clientY } = event;
-    if (!start || start.distanceTo(new Vector2(clientX, clientY)) > 5 || single) return;
-    const mesh = stage.pick(clientX, clientY);
-    const match = entries.find(entry => entry.meshes.some(item => item.mesh === mesh));
-    select(match);
-    if (!selected) return;
-    search.value = '';
-    filter();
-    selected.button.scrollIntoView({block: 'nearest'});
+  addEventListener('pointermove', event => {
+    const touch = touches.get(event.pointerId);
+    if (!touch) return;
+    const across = Math.abs(event.clientX - touch.x);
+    const far = Math.hypot(across, event.clientY - touch.y) > 6;
+    if (far && touch.tap) {
+      drop(touch);
+      hover();
+    }
+    // On the page, one finger up or down scrolls it. Only sideways turns the model.
+    const scrolls = event.pointerType === 'touch' && touches.size === 1 && !isFull();
+    if (scrolls ? across > 6 : far) touch.turns = true;
+    if (![...touches.values()].some(({ turns }) => turns)) event.stopPropagation();
+  }, { capture: true });
+  addEventListener('pointercancel', event => {
+    const touch = touches.get(event.pointerId);
+    touches.delete(event.pointerId);
+    if (touch) drop(touch);
   });
-  update();
+  addEventListener('pointerup', event => {
+    const touch = touches.get(event.pointerId);
+    touches.delete(event.pointerId);
+    if (!touch?.tap || !touch.piece) return;
+    hover();
+    const { name } = touch.piece;
+    clearTimeout(touch.wait);
+    if (touch.holds) release(name);
+    else if (isKey(touch.piece)) {
+      hold(name);
+      setTimeout(release, 90, name);
+    } else if (event.timeStamp - touch.time < 600) act(touch.piece);
+  });
+
+  let glance = 0;
+  function hover(x?: number, y?: number) {
+    cancelAnimationFrame(glance);
+    glance = requestAnimationFrame(() => {
+      const piece = x === undefined || y === undefined ? undefined : under(x, y);
+      canvas.style.cursor = piece ? 'pointer' : '';
+    });
+  }
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse' && !event.buttons) hover(event.clientX, event.clientY);
+  });
+  canvas.addEventListener('pointerleave', () => hover());
+
+  // The page keeps scrolling over the viewer: a plain wheel never reaches the model.
+  canvas.parentElement!.addEventListener('wheel', event => {
+    if (event.target === canvas && !event.ctrlKey && !event.metaKey && !isFull()) event.stopPropagation();
+  }, { capture: true, passive: true });
+  canvas.addEventListener('touchmove', event => {
+    if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+  }, { passive: false });
+
+  place();
+  stage.resize();
+  new ResizeObserver(() => {
+    stage.resize();
+    if (!single) shoot(guided());
+  }).observe(canvas);
+  // Begin exactly on the placeholder picture, then turn to the first view.
+  go(0, picture);
 }
