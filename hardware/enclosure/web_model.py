@@ -33,7 +33,7 @@ assert {o.users_collection[0].name for o in objects} == {row[0] for row in rows}
 printed = {
     "Frame": "prod2-frame",
     "Base": "prod2-base",
-    "Slider": "slider",
+    "Slider": "slider-2",  # the middle one of the three
     "Left keycap": "cap-left",
     "Right keycap": "cap-right",
 }
@@ -52,18 +52,6 @@ for name, stl in printed.items():
     )
     if not same:
         sys.exit(f"{name} in page-turner.blend differs from {stl}.stl. Import it again.")
-
-# The toe of the battery lock is printed long and filed at the first assembly.
-# Show it filed by 0.6 mm; everything else stays as in the STL.
-bpy.ops.mesh.primitive_cube_add(
-    size=1, calc_uvs=False, location=(-10.25, 17.045, -8.35)
-)
-file = bpy.context.object
-file.scale = (0.7, 2.489, 2.1)
-file.hide_render = True
-cut = scene.objects["Slider"].modifiers.new("Filed toe", "BOOLEAN")
-cut.object, cut.operation, cut.solver = file, "DIFFERENCE", "EXACT"
-scene.objects["Slider"].modifiers.move(len(scene.objects["Slider"].modifiers) - 1, 0)
 
 
 def mark(ob, name, low, high):
@@ -103,7 +91,6 @@ for index, (name, *values) in enumerate(rows):
     ob = pieces[0]
     ob.name = ob.data.name = identifier
     ob.scale = (0.001,) * 3
-bpy.data.objects.remove(file)
 bpy.ops.object.select_all(action="SELECT")
 scene.unit_settings.scale_length = 1
 # The exporter reads soft shading from a node group with this name.

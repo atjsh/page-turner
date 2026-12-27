@@ -17,14 +17,14 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M
+from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M, TOES
 from case import along_y, box, cone, hexagon, holder_plan, parts, port, prism, read
 from case import real, rect, rod, shaft, union
 
 PCB = HERE.parent / "pcb"
 TOUCH = 1e-4  # mm3 of overlap that still counts as touching
 OFF = 1.7  # slider travel to its stop; the switch moves 1.5
-FILED = 0.6  # taken off the toe of the battery lock, a little more than usual
+PLAY = 0.2  # of the switch lever in the slider
 XIAO_BOARDS = (1.25, 1.60)  # Seeed's STEP file and KiCad file differ
 
 # Body width, depth and height by footprint, from the datasheets.
@@ -283,10 +283,11 @@ def check(job):
     name, thick = job
     faults, notes = [], []
     e = assemble(name, thick)
-    case = {k: stl(k) for k in ("slider", "cap-left", "cap-right")}
+    case = {k: stl(k) for k in ("cap-left", "cap-right")}
     case |= {k: stl(f"{name}-{k}") for k in ("frame", "base")}
-    long = case["slider"]
-    case["slider"] = slider = long - box(-10 - FILED, 0, 15, HALF - 3, -9.4, -7.3)
+    sliders = [stl(k) for k in TOES]
+    long, slider = sliders[0], sliders[1]  # the second one fits a print without error
+    case["slider"] = slider
     frame, base = case["frame"], case["base"]
 
     def test(what, moving, still, limit=TOUCH):
@@ -311,7 +312,7 @@ def check(job):
         {k: q for k, q in everything.items() if k not in ("slider", "SW1.lever")}
     )
     for t in np.linspace(-0.14, OFF, 24):
-        for q in (slider, long):
+        for q in sliders:
             test(f"slider at {t:.2f}", q.translate((-t, 0, 0)), rest)
     for side in ("Left", "Right"):
         cap = "cap-" + side.lower()
@@ -327,7 +328,13 @@ def check(job):
         "USB plug", plug, Group({"frame": frame, "base": base, "slider": slider, **low})
     )
 
-    # Assembly: the board, then the switches from above.
+    # Assembly: the slider, the board with the cell holder, then the switches from above.
+    still = Group({"frame": frame})
+    way = ((0, 0), (0, 0.4), (2.6, 0.4), (2.6, 14))  # to the front, down
+    for a, b in pairwise(way):
+        for t in np.linspace(0, 1, 15):
+            y, z = np.array(a) + (np.array(b) - a) * t
+            test(f"slider in, {z:.1f} down", long.translate((-0.7, -y, -z)), still)
     soldered = some("PCB", "XIAO", "Holder", "SW1", "C", "U", "Q", but=("Cell",))
     unit, still = (
         union(list(soldered.values())),
@@ -354,12 +361,6 @@ def check(job):
     for pose in opening():
         test(f"base off, {pose[0]:.0f} degrees", swing(lid, *pose), still)
     del fixed["slider"]
-    for t in (0, 0.75, 1.3):
-        q = union([*fixed.values(), slider.translate((-t, 0, 0))])
-        free, tried = escape(base, q)
-        notes.append(f"base held with the slider at {t}, {tried} positions tried")
-        if free:
-            faults.append(f"base comes off with the slider at {t}")
     ring = Group({k: q for k, q in fixed.items() if k not in ("Holder", "Cell")})
     cell = rod(10, 0, 20, 0, 3.2)
     for a, up in ((0, 0), (10, 0), (20, 0), (30, 0), (30, 3), (30, 6), (30, 10)):
@@ -385,6 +386,40 @@ def check(job):
     return f"{name} with a {thick:.2f} mm XIAO", faults, notes
 
 
+def lock(job):
+    """The base must hold until the switch is off, with each of the three sliders.
+
+    Until the keys are soldered, and a little after, the board can move 0.5 sideways and
+    takes the lever along. Both the middle and nearly the end of that way are tried.
+    """
+    name, key = job
+    faults, notes = [], []
+    e = assemble(name, 1.25)
+    still = [stl(f"{name}-frame"), stl("cap-left"), stl("cap-right")]
+    lever = e.pop("SW1.lever")
+    parts_ = union([q for k, q in e.items() if k not in ("Nut", "Screw")])
+    base, slider = stl(f"{name}-base"), stl(key)
+    for shift in (0, 0.45):
+        for travel in (0, 0.75, 1.5):
+            board = parts_ + lever.translate((-travel, 0, 0))
+            at = travel + shift + (PLAY if travel else 0)
+            q = [board.translate((-shift, 0, 0)), slider.translate((-at, 0, 0))]
+            free, tried = escape(base, union(still + q))
+            word = "comes off" if free else "holds"
+            notes.append(
+                f"lever at {travel} of 1.5, board {shift} aside: base {word}, {tried} tried"
+            )
+            if free and travel < 1.5:
+                faults.append(f"base comes off with the lever at {travel}")
+            if not free and travel == 1.5 and key != "slider-1":
+                faults.append("base does not come off at OFF")
+    return f"{name} with {key}, toe {TOES[key]:.2f} mm", faults, notes
+
+
+def run(job):
+    return lock(job) if job[1] in TOES else check(job)
+
+
 if __name__ == "__main__":
     faults = []
     for name, new in parts().items():
@@ -395,8 +430,9 @@ if __name__ == "__main__":
         print("ok   " if ok else "WRONG", f"{name}.stl: one closed part, as in case.py")
         faults += [] if ok else [name]
     jobs = [(board, thick) for board in BOARDS for thick in XIAO_BOARDS]
-    with Pool(len(jobs)) as pool:
-        for what, found, notes in pool.imap(check, jobs):
+    jobs += [(board, slider) for board in BOARDS for slider in TOES]
+    with Pool() as pool:
+        for what, found, notes in pool.imap(run, jobs):
             print("ok   " if not found else "WRONG", what)
             print(*(f"      {line}" for line in notes + found), sep="\n")
             faults += found

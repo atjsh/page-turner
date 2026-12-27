@@ -34,6 +34,9 @@ USB_X = -10.26
 USB_Z = (-8.845, -4.625)  # opening
 KNOB = -2.02  # shift of the power slider from its first place
 SCREW_Z = -6.75
+# Three sliders differ in the toe of the battery lock only; notches in the lower edge tell
+# them apart. Use the first of 1, 2, 3 with which the base comes off at OFF.
+TOES = {"slider-1": 2.30, "slider-2": 2.00, "slider-3": 1.70}
 CELL, CELL_TURN = (-7.0, -9.64), 345  # seen on the finished keyboard
 HOOKS = ((-11.8, 0.0), (-0.75, 0.5))  # y, and how much lower to pass the XIAO
 
@@ -275,12 +278,8 @@ def base(board):
     return s - box(14.4, 17.8, -5.5, -3.0, -9.23, -8.8)
 
 
-def slider():
-    """Shutter, knob, pocket for the switch lever, and the toe of the battery lock.
-
-    The toe is 0.6 longer than needed. File its flat end at the first assembly until
-    the base just comes off with the slider at OFF.
-    """
+def slider(name):
+    """Shutter, knob, pocket for the switch lever, and the toe of the battery lock."""
     y = HALF - 1.56
     plan = [(6.60, HALF - 3.36), (9.25, HALF - 3.36), (10.28, HALF - 2.96)]
     cut = 1.40 / 1.49
@@ -289,11 +288,14 @@ def slider():
     q = prism(C([[*plan, (6.60, HALF - 2.30)]]), -9.38, -5.12)
     left, right, low = 11.07 - 0.85, 11.07 + 0.85, -5.18
     q += box(left - 1.20, 13.10, HALF - 3.24, y, -6.62, -4.00)
-    toe = box(8.82 - 2.60, 8.97, HALF - 5.40, HALF - 2.30, -9.30, -7.40)
+    toe = box(8.82 - TOES[name], 8.97, HALF - 5.40, HALF - 2.30, -9.30, -7.40)
     q += toe.translate((5.8, 0, 0))
     q -= box(left, right, HALF - 3.5, HALF, low, -3.0)
     lead = [(HALF - 3.30, low - 0.30), (HALF - 2.63, low), (HALF - 3.30, low)]
     q -= along_x(lead, left, right)
+    for x in (8.0, 9.8, 11.6)[: int(name[-1])]:
+        notch = [(x - 0.4, -9.39), (x + 0.4, -9.39), (x + 0.2, -8.88), (x - 0.2, -8.88)]
+        q -= along_y(notch, HALF - 4, HALF)
     q = q.translate((KNOB, 0, 0))
 
     def slab(a, z):
@@ -391,7 +393,7 @@ def parts():
     """Every printed part by its STL name, as on the finished keyboard."""
     out = {f"{b}-frame": frame(b) for b in BOARDS}
     out |= {f"{b}-base": base(b) for b in BOARDS}
-    out["slider"] = slider()
+    out |= {name: slider(name) for name in TOES}
     for name, channel in (("", 1.27), ("-tight", 1.17), ("-wide", 1.42)):
         out["cap-left" + name] = cap(channel)
         out["cap-right" + name] = cap(channel).rotate((0, 0, 180))
