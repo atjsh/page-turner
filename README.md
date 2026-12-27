@@ -7,13 +7,13 @@ A two-key keyboard that sends ← and → over Bluetooth Low Energy or USB-C. It
 | Folder | Contents |
 | --- | --- |
 | [apps/website](apps/website) | Product page with the 3D viewer |
-| [firmware](firmware) | ZMK board, bootloader and tests for the nRF52840 |
-| [hardware/pcb](hardware/pcb) | KiCad [schematic](hardware/pcb/PageTurner.kicad_sch), symbols, footprints and 3D models |
-| [hardware/enclosure](hardware/enclosure) | Blender models, views and part dimensions |
-| [simulation/power](simulation/power) | Supply circuit in ngspice |
+| [firmware](firmware) | ZMK board for the Seeed XIAO nRF52840, sleep test images and tests |
+| [hardware/pcb](hardware/pcb) | KiCad boards that carry the XIAO: [prod2](hardware/pcb/prod2) for factory or hand assembly, [prod2-th](hardware/pcb/prod2-th) with mostly leaded parts |
+| [hardware/enclosure](hardware/enclosure) | Printed case for both boards: Python source, checks and STL files; Blender models and views |
+| [simulation/power](simulation/power) | Supply circuit of the boards in ngspice |
 | [simulation/radio](simulation/radio) | Keyboard and host in BabbleSim |
 | [media](media) | Film, music and the finished gallery |
-| [tools](tools) | Checks for firmware images and the web model |
+| [tools](tools) | Checks for the firmware images and the web model |
 
 Clone with `--recurse-submodules` to include the instrument samples for the music. `var/` holds local files and is ignored by Git.
 
@@ -22,15 +22,15 @@ Clone with `--recurse-submodules` to include the instrument samples for the musi
 The supply simulation needs Rust and ngspice. Images and videos also need FFmpeg and go to `var/view/`.
 
 ```sh
-cargo run --release -p power -- parts
-cargo run --release -p power -- overvoltage
-cargo run --release -p power -- overvoltage --alternate
-cargo run --release -p power -- overvoltage --slow-off
-cargo run --release -p power -- overvoltage --bypass  # negative control, expect failure
-cargo run --release -p power -- view
+cargo run --release -p power -- check          # modelled parts against their data sheets
+cargo run --release -p power -- visit          # boot, pairing, keys and USB on five cells
+cargo run --release -p power -- usb            # charge into the cell when USB comes and goes
+cargo run --release -p power -- restart        # starts that upset the XIAO's regulator, takes some minutes
+cargo run --release -p power -- life
+cargo run --release -p power -- view prod2-th
 ```
 
-The other supply commands are `uses` and `life`. `uses` also takes radio recordings from `simulation/power/air`, such as `uses again_stock-loss20.1`. `radio air` prints new ones.
+`visit`, `usb` and `restart` take `prod2` (also valid for Prod1) or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
 
 The radio simulation needs Docker and the [prepared firmware](#firmware) in `var/firmware-work/run`.
 
@@ -48,36 +48,52 @@ cargo run --release -p radio -- view "$work/run/results/stock-android.1"
 
 ## Firmware
 
-[CI](.github/workflows/firmware.yml) lists the pinned sources and builds the board. `prepare.sh` adds the board to fresh checkouts of ZMK and the UF2 bootloader.
-
-```sh
-firmware/prepare.sh <folder with zmk and uf2>
-cargo run -p tools -- images <folder with bootloader.hex, zmk.hex and zmk.uf2>
-```
-
-For the radio simulation, fetch the sources once. The second container downloads the cross compiler that builds the simulator on arm64.
+The XIAO keeps its own UF2 bootloader; 0.8.0 or later is recommended. `prepare.sh` adds the board to a fresh checkout of ZMK, and `build.sh` builds the keyboard and two sleep test images.
 
 ```sh
 work=$PWD/var/firmware-work
-mkdir -p "$work/cache" "$work/cross"
+mkdir -p "$work/cache" "$work/cross" "$work/run"
 git clone --filter=blob:none https://github.com/zmkfirmware/zmk.git "$work/cache/zmk"
 git -C "$work/cache/zmk" checkout 603bc3c75759ae59ead26d7e772f91157833a2e8
-git clone --filter=blob:none https://github.com/adafruit/Adafruit_nRF52_Bootloader.git "$work/cache/uf2"
-git -C "$work/cache/uf2" checkout 9f86eeda2210f1820b53d4fc42fac1435bec986a
 docker run --rm --platform linux/amd64 -v "$work/cache/zmk:/work/zmk" -w /work/zmk \
     zmkfirmware/zmk-build-arm:4.1 bash -ec '
     west init -l app
     west config manifest.group-filter -- +babblesim
     west update --fetch-opt=--filter=tree:0
     make -C tools/bsim everything'
+cp -R "$work/cache/zmk" "$work/run/"
+firmware/prepare.sh "$work/run"
+docker run --rm -v "$work/run:/work" -v "$PWD/firmware:/fw:ro" -v "$work/out:/out" \
+    zmkfirmware/zmk-dev-arm:4.1-branch bash /fw/build.sh /work /out
+cargo run -p tools -- images "$work/out"
+```
+
+The radio simulation also needs the cross compiler that builds the simulator on arm64:
+
+```sh
 docker run --rm -v "$work/cross:/cross" zmkfirmware/zmk-dev-arm:4.1-branch bash -ec '
     apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update
     apt-get --no-install-recommends --download-only -y install gcc-i686-linux-gnu g++-i686-linux-gnu libc6-dev-i386-cross
     cp /var/cache/apt/archives/*.deb /cross/'
-mkdir "$work/run"
-cp -R "$work/cache/zmk" "$work/cache/uf2" "$work/run/"
-firmware/prepare.sh "$work/run"
 ```
+
+## Boards and case
+
+The boards open in KiCad 10 with its standard libraries. `pcb-check` tests wiring, stored copper fills and clearances of both; set `KICAD_CLI` if it is not found.
+
+```sh
+cargo run -p pcb-check
+```
+
+`case.py` draws the printed case and writes `stl/`. `check.py` tests those files against the KiCad boards. Both need Python 3.12.
+
+```sh
+pip install -r hardware/enclosure/requirements.txt
+python hardware/enclosure/case.py
+python hardware/enclosure/check.py
+```
+
+Print the slider at least twice. Its toe is long on purpose: at the first assembly, file it until the base just comes off with the power slider at OFF.
 
 ## Website
 
