@@ -1,87 +1,27 @@
-from dataclasses import dataclass
-from math import cos, radians, sin
+"""The film's one clock and picture size. Every other script reads them here."""
 
-FPS = 24
-END = 480
-HITS = ((240, 0), (293, 1), (341, 0), (363, 1))
-CONTACTS = tuple(frame for frame, _ in HITS)
-TRAVEL = 2.8
-HOLD = 448
+FPS = 60
+SIZE = 854, 480
+DRAWN = 2  # frames are rendered this much larger and shrunk, for smooth edges
+SECONDS = 20
+END = FPS * SECONDS
 
+# The story is written in marks, 24 to a second. Frames fall between them.
+MARKS = 24
+CUTS = {"lift": 0, "reader": 47, "canyon": 153, "laptop": 279}
+PRESSES = (128, "right"), (256, "right"), (363, "left")
+REST = 458  # from here on the picture is the first one again
 
-@dataclass(frozen=True)
-class View:
-    start: int
-    end: int
-    finish: str
-    angle: float
-    elevation: float
-    field: float
-    target: tuple = (0.0, 0.0, 0.35)
-    dx: float = 0.0
-
-    def camera(self, f):
-        a = radians(self.angle)
-        e = radians(self.elevation)
-        d = self.field * 94 / 36
-        x, y, z = self.target
-        u = ease((f - self.start - 3) / 12)
-        x += u * self.dx
-        return (x + d * sin(a) * cos(e), y + d * cos(a) * cos(e), z + d * sin(e)), (
-            x,
-            y,
-            z,
-        )
+# Accents of the music, as frames with the key they were played for.
+HITS = tuple(
+    (at * FPS / MARKS, key) for at, key in ((240, 0), (293, 1), (341, 0), (363, 1))
+)
 
 
-def ease(v):
-    v = max(0, min(1, v))
-    return v * v * (3 - 2 * v)
+def mark(frame):
+    return frame * MARKS / FPS
 
 
-views = [
-    View(0, 42, "clear", 180, 8, 12, (0, -16, 9.8)),
-    View(43, 63, "clear", -155, 16, 18, (-18, -16, 8), 4),
-    View(64, 84, "clear", 180, 10, 30, (0, -17.5, 8.5)),
-    View(85, 106, "white", 180, 14, 68),
-    View(107, 127, "beige", 180, 14, 68),
-    View(128, 170, "clear", 180, 14, 68),
-    View(171, 212, "clear", 180, 90, 84),
-    View(213, 266, "clear", 180, 7, 86),
-    View(267, 319, "white", 180, 3, 55),
-    View(320, 383, "beige", 180, 12, 64),
-    View(384, 405, "beige", -155, 16, 18, (-18, -16, 8), 4),
-    View(406, 426, "beige", 180, 6, 24, (-8, -18, 2.1), 6),
-    View(427, 447, "beige", 180, 10, 30, (0, -17.5, 8.5)),
-    View(448, 479, "beige", 180, 22, 82, (0, 0, -0.56)),
-]
-photos = {
-    "white": View(0, 0, "white", 180, 14, 68),
-    "assembled": View(0, 0, "white", 180, 22, 82, (0, 0, -0.56)),
-}
-
-
-def press(f):
-    moves = [0.0, 0.0]
-    for t, i in HITS:
-        moves[i] += TRAVEL * max(0, min(1, (f - t + 2) / 2, (t + 3 - f) / 2))
-    return tuple(moves)
-
-
-def state(v, f):
-    if v.start == 0:
-        return (ease((f - 5) / 6), ease((f - 16) / 6))
-    if v.dx:
-        return (ease((f - v.start - 3) / 12),)
-    return press(f)
-
-
-def sources(v):
-    states = {}
-    return {f: states.setdefault(state(v, f), f) for f in range(v.start, v.end + 1)}
-
-
-def mapping():
-    frames = {f: source for view in views for f, source in sources(view).items()}
-    assert list(frames) == list(range(END))
-    return frames
+def frames(start, stop):
+    """Frames from one mark up to, not including, another."""
+    return [n for n in range(END) if start <= mark(n) < stop]

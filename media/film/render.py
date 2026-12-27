@@ -1,346 +1,102 @@
+"""Render the film's frames. Finished frames are kept, so a stopped run can go on.
+
+blender -b --factory-startup --python-exit-code 1 -P media/film/render.py
+Options after "--": scene names, --frames 0,320, --samples 8, --scale 1, --out folder
+"""
+
 import sys
 
 sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
 
 import argparse
-import math
 import time
+from importlib import import_module
 from pathlib import Path
 
 import bpy
-import numpy as np
-from mathutils import Matrix, Vector
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
-from assembly import bind
-from timing import FPS, TRAVEL, photos, press, sources, views
+import kit
+from product import camera, keyboard
+from timing import CUTS, DRAWN, END, FPS, SIZE, mark
 
-out = here.parent / "out"
-work = out / "work"
-lights = here / "rigs"
-parser = argparse.ArgumentParser()
-parser.add_argument("cases", nargs="+")
-parser.add_argument(
-    "--stage", choices=["look", "proof", "full", "still"], default="look"
-)
-parser.add_argument("--cpu", action="store_true")
-parser.add_argument("--samples", type=int)
-parser.add_argument("--width", type=int)
-parser.add_argument("--force", action="store_true")
-args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
-prefs = bpy.context.preferences.addons["cycles"].preferences
-gpu = False
-if sys.platform == "darwin" and not args.cpu:
-    prefs.compute_device_type = "METAL"
-    for dev in prefs.get_devices_for_type("METAL"):
-        dev.use = dev.type == "METAL"
-        gpu |= dev.use
+# Set and samples. The first and the last scene share one studio.
+SCENES = {
+    "studio": ("laptop", 16),
+    "reader": ("reader", 24),
+    "canyon": ("canyon", 16),
+}
+# Here the canyon's mist is lit from close by and needs more samples.
+MIST = range(477, 492), 64
 
 
-def mix_camera(tree, main, output, brightness, occlusion=False):
-    def new(kind, x, y):
-        n = tree.nodes.new("ShaderNode" + kind)
-        n.location = (x, y)
-        return n
-
-    output.location.x = 1030
-    add = tree.links.new
-    path = new("LightPath", -140, -480)
-    if occlusion:
-        ao = new("AmbientOcclusion", -640, -840)
-        ao.samples = 8
-        ao.inputs["Distance"].default_value = 3.95
-        power = new("Math", -380, -850)
-        power.operation = "POWER"
-        power.inputs[1].default_value = 2.45
-        add(ao.outputs["AO"], power.inputs[0])
-        lift = new("Math", -110, -850)
-        lift.operation = "MULTIPLY_ADD"
-        lift.inputs[1].default_value = 0.966
-        lift.inputs[2].default_value = 0.034
-        add(power.outputs[0], lift.inputs[0])
-        emission = new("BsdfTransparent", 420, -710)
-        position = new("NewGeometry", -630, -1140)
-        radius = new("VectorMath", -380, -1150)
-        radius.operation = "LENGTH"
-        add(position.outputs["Position"], radius.inputs[0])
-        outside = new("Math", -135, -1100)
-        outside.operation = "GREATER_THAN"
-        outside.inputs[1].default_value = 36
-        add(radius.outputs["Value"], outside.inputs[0])
-        limit = new("Math", 100, -840)
-        limit.operation = "MAXIMUM"
-        add(lift.outputs[0], limit.inputs[0])
-        add(outside.outputs[0], limit.inputs[1])
-        add(limit.outputs[0], emission.inputs[0])
-    else:
-        emission = new("Emission", 440, -285)
-        emission.inputs[1].default_value = brightness
-    mix = new("MixShader", 755, -12)
-    add(path.outputs["Is Camera Ray"], mix.inputs[0])
-    add(main, mix.inputs[1])
-    add(emission.outputs[0], mix.inputs[2])
-    add(mix.outputs[0], output.inputs["Surface"])
+def scene_of(frame):
+    scene = next(s for s in reversed(CUTS) if CUTS[s] <= mark(frame))
+    return "studio" if scene in ("lift", "laptop") else scene
 
 
-def field(s):
-    s.render.film_transparent = True
-    s.render.use_compositing = True
-    group = bpy.data.node_groups.new("Paper", "CompositorNodeTree")
-    s.compositing_node_group = group
-    group.interface.new_socket(
-        name="Image", in_out="OUTPUT", socket_type="NodeSocketColor"
-    )
-    render = group.nodes.new("CompositorNodeRLayers")
-    paper = group.nodes.new("CompositorNodeAlphaOver")
-    output = group.nodes.new("NodeGroupOutput")
-    paper.location = (360, 0)
-    output.location = (640, 0)
-    paper.inputs["Background"].default_value = (5.78, 5.78, 5.78, 1)
-    group.links.new(render.outputs["Image"], paper.inputs["Foreground"])
-    group.links.new(paper.outputs["Image"], output.inputs["Image"])
-
-
-def backdrop(s, dark):
-    brightness = 0.0 if dark else 5.78
-    ground = s.objects["Backdrop"]
-    mat = ground.active_material
-    mat.cycles.emission_sampling = "NONE"
-    tree = mat.node_tree
-    surf = tree.nodes["Principled BSDF"]
-    surf.inputs["Base Color"].default_value = (
-        (0.003, 0.003, 0.003, 1) if dark else (0.54, 0.54, 0.54, 1)
-    )
-    mix_camera(
-        tree, surf.outputs[0], tree.nodes["Material Output"], brightness, not dark
-    )
-    tree = s.world.node_tree
-    output = next(
-        n for n in tree.nodes if n.type == "OUTPUT_WORLD" and n.is_active_output
-    )
-    if dark:
-        mix_camera(
-            tree, output.inputs["Surface"].links[0].from_socket, output, brightness
-        )
-    else:
-        field(s)
-
-
-def shape_light(s, dark, opening):
-    strip = s.objects["Low edge"]
-    if not dark:
-        strip.location.x += 73 if strip.location.y > 0 else -73
-        strip.location.z = 47
-        strip.rotation_euler = (-strip.location).to_track_quat("-Z", "Y").to_euler()
-        return
-    strip.location = (0, 91, 24)
-    strip.rotation_euler = (-strip.location).to_track_quat("-Z", "Y").to_euler()
-    strip.data.size_y = 7.5
-    strip.data.energy *= 0.022
-    if not opening:
-        return
-    black = bpy.data.materials.new("Black flags")
-    if not black.use_nodes:
-        black.use_nodes = True
-    black.node_tree.nodes.clear()
-    tree = black.node_tree
-    out = tree.nodes.new("ShaderNodeOutputMaterial")
-    emission = tree.nodes.new("ShaderNodeEmission")
-    emission.inputs[1].default_value = 0
-    tree.links.new(emission.outputs[0], out.inputs["Surface"])
-    for j, sign in enumerate((-1, 1)):
-        bpy.ops.mesh.primitive_plane_add(
-            size=2, location=(sign * 23, 83, 23), rotation=(math.pi / 2, 0, 0)
-        )
-        card = bpy.context.object
-        card.name = "Flag " + ("L", "R")[j]
-        card.scale = (23, 12, 1)
-        card.visible_camera = False
-        card.data.materials.append(black)
-        card.keyframe_insert("location", frame=5 + j * 11)
-        card.location.x += sign * 23
-        card.keyframe_insert("location", frame=11 + j * 11)
-
-
-def pose(s, v, f):
-    loc, target = v.camera(f)
-    cam = s.camera
-    cam.location = loc
-    cam.rotation_euler = (
-        (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-        if v.elevation != 90
-        else (0, 0, 0)
-    )
-    cam.data.lens = 94
-    cam.data.sensor_fit = "HORIZONTAL"
-    cam.data.sensor_width = 36
-    cam.data.dof.use_dof = False
-    cam.data.clip_start = 0.04
-    cam.data.clip_end = 4500
-    bpy.context.view_layer.update()
-
-
-def vertices(obj):
-    return np.array([x.co[:] for x in obj.data.vertices])
-
-
-def spring(obj, drop):
-    center = np.array([-9.95 if obj.name.startswith("Left") else 9.95, 0, 0])
-    co = vertices(obj) - center
-    a = np.arctan2(co[:, 1], co[:, 0]) / (math.tau) - (0.5 if center[0] > 0 else 0)
-    u = a + np.rint((co[:, 2] - 0.47) / 4.16 * 7 - a)
-    assert abs(u.min()) < 1e-4 and abs(u.max() - 7) < 1e-4
-    r = np.hypot(co[:, 0], co[:, 1]) - 1.88
-    z = co[:, 2] - 0.47 - 4.16 * u / 7
-    assert np.max(np.abs(np.hypot(r, z) - 0.07)) < 0.0001
-    co[:, 2] -= drop * u / 7
-    for v, p in zip(obj.data.vertices, co + center):
-        v.co = p
-    obj.data.update()
-
-
-def keyframes(s, v):
-    s.frame_start = v.start
-    s.frame_end = v.end
-    if v.dx:
-        for f in range(v.start + 3, v.start + 16):
-            pose(s, v, f)
-            s.camera.keyframe_insert("location", frame=f)
-    for i, side in enumerate(("Left", "Right")):
-        frames = [
-            (f, press(f)[i])
-            for f in range(v.start, v.end + 1)
-            if any(press(g)[i] > 0 for g in (f - 1, f, f + 1))
-        ]
-        if not frames:
-            continue
-        coil = s.objects[f"{side} switch spring"]
-        basis = coil.shape_key_add(name="Rest")
-        spring(coil, TRAVEL)
-        pressed = coil.shape_key_add(name="Full stroke", from_mix=False)
-        for a, b, c in zip(pressed.data, basis.data, coil.data.vertices):
-            a.co = c.co.copy()
-            c.co = b.co.copy()
-        coil.data.update()
-        for f, d in frames:
-            for name in (f"{side} keycap", f"{side} switch stem"):
-                o = s.objects[name]
-                o.location.z = -d
-                o.keyframe_insert("location", frame=f)
-            pressed.value = d / TRAVEL
-            pressed.keyframe_insert("value", frame=f)
-    s.frame_set(v.start)
-
-
-def load(v, still):
-    bpy.ops.wm.open_mainfile(
-        filepath=str(lights / (v.finish + "-pick.blend")), load_ui=False
-    )
+def settings(scale):
     s = bpy.context.scene
-    bind(s)
-    with bpy.data.libraries.load(str(lights / "clear-soft.blend")) as (src, dst):
-        dst.worlds = [src.worlds[0]]
-        dst.objects = [o.name for o in s.objects if o.type == "LIGHT"]
-    s.world = dst.worlds[0]
-    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.087
-    for ref in dst.objects:
-        key = ref.name.rsplit(".", 1)[0]
-        light = s.objects[key]
-        light.data = ref.data
-        light.matrix_world = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.LocRotScale(
-            ref.location, ref.rotation_euler, ref.scale
-        )
-        bpy.data.objects.remove(ref, do_unlink=True)
-    dark = not still and v.end < 85
-    backdrop(s, dark)
-    if dark:
-        s.world.node_tree.nodes["Background"].inputs[1].default_value *= 0.08
-        for name, scale in zip(
-            ("Silk", "Card", "Rim", "Low edge", "Thumb fill"),
-            (0.14, 0.1, 0.38, 0.58, 0.035),
-        ):
-            s.objects[name].data.energy *= scale
-    shape_light(s, dark, dark and v.start == 0)
-    if v.elevation == 90:
-        fill = s.objects["Card"]
-        fill.location = (-6, -41, 109)
-        fill.rotation_euler = (-fill.location).to_track_quat("-Z", "Y").to_euler()
-        fill.data.size = 97
-        fill.data.size_y = 36
-        fill.data.energy = 92000
-    width = (
-        args.width
-        or {"look": 640, "proof": 640, "full": 1280, "still": 1920}[args.stage]
-    )
-    s.render.resolution_x = width
-    s.render.resolution_y = round(width * (2 / 3 if still else 9 / 16))
-    s.render.resolution_percentage = 100
-    s.render.fps = FPS
-    s.render.fps_base = 1
-    s.render.image_settings.file_format = "PNG"
-    s.render.image_settings.color_depth = "8"
-    s.render.image_settings.color_mode = "RGB"
-    s.render.dither_intensity = 0
-    s.render.use_stamp_filename = False  # keep local paths out of the PNG
-    s.render.use_persistent_data = True
-    s.cycles.device = "GPU" if gpu else "CPU"
-    s.cycles.use_adaptive_sampling = True
-    s.cycles.adaptive_min_samples = 4 if args.stage in ("look", "proof") else 12
-    s.cycles.adaptive_threshold = 0.064 if args.stage in ("look", "proof") else 0.023
-    s.cycles.samples = args.samples or (
-        16
-        if args.stage in ("look", "proof")
-        else 96
-        if v.finish == "clear" and not dark
-        else 56
-    )
-    s.cycles.use_animated_seed = False
-    s.cycles.seed = 422
-    s.cycles.use_denoising = True
-    s.view_settings.exposure = -0.05
-    pose(s, v, v.start)
-    keyframes(s, v)
-    bpy.context.view_layer.update()
-    return s
+    s.render.engine = "CYCLES"
+    s.cycles.device = kit.metal()
+    s.cycles.use_adaptive_sampling, s.cycles.adaptive_threshold = True, 0.01
+    s.cycles.use_denoising, s.cycles.denoiser = True, "OPENIMAGEDENOISE"
+    s.cycles.seed, s.cycles.use_animated_seed = 37, False
+    s.cycles.max_bounces, s.cycles.diffuse_bounces = 6, 2
+    s.cycles.glossy_bounces, s.cycles.transmission_bounces = 3, 4
+    s.cycles.volume_bounces, s.cycles.sample_clamp_indirect = 0, 4
+    r = s.render
+    r.resolution_x, r.resolution_y = SIZE
+    r.resolution_percentage = 100 * scale
+    r.fps, r.fps_base = FPS, 1
+    r.use_motion_blur, r.motion_blur_shutter = True, 0.5
+    r.use_persistent_data = True
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode, r.image_settings.color_depth = "RGB", "8"
+    r.dither_intensity = 0
+    r.use_stamp_filename = False  # keep local paths out of the PNG
+    s.view_settings.view_transform, s.view_settings.look = "Standard", "None"
+    s.frame_start, s.frame_end = 0, END - 1
 
 
-def shoot(case):
-    name, _, frames = case.partition(":")
-    still = name in photos
-    v = photos[name] if still else views[int(name) - 1]
-    base = work / args.stage if args.stage != "still" else out / "stills"
-    base.mkdir(exist_ok=True, parents=True)
-    to_render = [v.start] if still else list(dict.fromkeys(sources(v).values()))
-    if frames:
-        to_render = [int(n) for n in frames.split(",")]
-    if args.stage == "look" and not frames and not still:
-        to_render = [v.start + min(23, v.end - v.start)]
-
-    def image(f):
-        return base / ((name if still else f"{f:04}") + ".png")
-
-    if not args.force:
-        to_render = [f for f in to_render if not image(f).exists()]
-    if not to_render:
+def shoot(name, wanted, args):
+    todo = [n for n in wanted if not (args.out / f"{n:04}.png").exists()]
+    if not todo:
         return
-    s = load(v, still)
-    title = name if still else f"shot-{int(name):02}"
-    for f in to_render:
-        s.frame_set(f)
-        bpy.context.view_layer.update()
-        t = time.monotonic()
-        s.render.filepath = str(image(f))
+    start = time.monotonic()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene
+    s.world = bpy.data.worlds.new("Surroundings")
+    module, samples = SCENES[name]
+    settings(args.scale)
+    camera()
+    import_module(module).build(keyboard())
+    kit.straight()
+    print("Set", name, len(todo), round(time.monotonic() - start, 1), flush=True)
+    part = args.out / f"{name}.part.png"
+    for n in todo:
+        start = time.monotonic()
+        s.frame_set(n)
+        s.cycles.samples = args.samples or (MIST[1] if n in MIST[0] else samples)
+        s.cycles.adaptive_min_samples = s.cycles.samples // 2
+        s.render.filepath = str(part)
         bpy.ops.render.render(write_still=True)
-        print(
-            "Frame",
-            title,
-            image(f).name,
-            s.cycles.samples,
-            round(time.monotonic() - t, 2),
-            flush=True,
-        )
+        part.replace(args.out / f"{n:04}.png")
+        print("Frame", name, n, round(time.monotonic() - start, 2), flush=True)
 
 
-for case in args.cases:
-    shoot(case)
+parser = argparse.ArgumentParser()
+parser.add_argument("scenes", nargs="*", default=list(SCENES))
+parser.add_argument("--frames", help="only these, separated by commas")
+parser.add_argument("--samples", type=int)
+parser.add_argument("--scale", type=int, default=DRAWN, help="times the film's size")
+parser.add_argument("--out", type=Path, default=here.parent / "out/frames")
+args = parser.parse_args(
+    sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+)
+args.out = args.out.resolve()
+args.out.mkdir(parents=True, exist_ok=True)
+chosen = [int(n) for n in args.frames.split(",")] if args.frames else range(END)
+for name in args.scenes:
+    shoot(name, [n for n in chosen if scene_of(n) == name], args)

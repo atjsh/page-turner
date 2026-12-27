@@ -1,0 +1,137 @@
+"""Render the case pictures for the gallery and the README into media/out/stills.
+
+blender -b --factory-startup --python-exit-code 1 -P media/film/photo.py
+"""
+
+import sys
+
+sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
+
+import csv
+from math import cos, pi, radians, sin
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+
+here = Path(__file__).resolve().parent
+sys.path.insert(0, str(here))
+from kit import metal
+
+MODEL = here.parents[1] / "hardware/enclosure"
+RIGS = here / "rigs"
+WHITE = 5.78
+# Camera height in degrees, width of the picture and what it looks at, in millimetres.
+PHOTOS = {"white": (14, 68, (0, 0, 0.35)), "assembled": (22, 82, (0, 0, -0.56))}
+
+
+def model(s):
+    with (MODEL / "dimensions.csv").open() as f:
+        bottom = min(float(row["Min Z"]) for row in csv.DictReader(f))
+    with bpy.data.libraries.load(str(MODEL / "page-turner.blend")) as (src, dst):
+        dst.objects = sorted(src.objects)
+    for o in dst.objects:
+        if o.name in ("Left keycap", "Right keycap", "Frame", "Base", "Slider"):
+            role = "slider" if o.name == "Slider" else "finish"
+            o.data.materials[0] = bpy.data.materials[s[role + " material"]]
+        s.collection.objects.link(o)
+    s.objects["Backdrop"].location.z = bottom - 0.01
+
+
+def lights(s):
+    with bpy.data.libraries.load(str(RIGS / "clear-soft.blend")) as (src, dst):
+        dst.worlds = [src.worlds[0]]
+        dst.objects = [o.name for o in s.objects if o.type == "LIGHT"]
+    s.world = dst.worlds[0]
+    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.087
+    for soft in dst.objects:
+        o = s.objects[soft.name.rsplit(".", 1)[0]]
+        o.data = soft.data
+        o.matrix_world = Matrix.Rotation(pi, 4, "Z") @ Matrix.LocRotScale(
+            soft.location, soft.rotation_euler, soft.scale
+        )
+        bpy.data.objects.remove(soft, do_unlink=True)
+    strip = s.objects["Low edge"]
+    strip.location.x += 73 if strip.location.y > 0 else -73
+    strip.location.z = 47
+    strip.rotation_euler = (-strip.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def ground(s):
+    """White paper that shows nothing but the contact shadow around the case."""
+    m = s.objects["Backdrop"].active_material
+    m.cycles.emission_sampling = "NONE"
+    tree = m.node_tree
+    surf, output = tree.nodes["Principled BSDF"], tree.nodes["Material Output"]
+    surf.inputs["Base Color"].default_value = (0.54, 0.54, 0.54, 1)
+
+    def add(kind, *inputs, **options):
+        n = tree.nodes.new("ShaderNode" + kind)
+        for key, value in options.items():
+            setattr(n, key, value)
+        for socket, value in zip(n.inputs, inputs):
+            if isinstance(value, bpy.types.NodeSocket):
+                tree.links.new(value, socket)
+            elif value is not None:
+                socket.default_value = value
+        return n
+
+    ao = add("AmbientOcclusion", None, 3.95, samples=8).outputs["AO"]
+    ao = add("Math", ao, 2.45, operation="POWER").outputs[0]
+    ao = add("Math", ao, 0.966, 0.034, operation="MULTIPLY_ADD").outputs[0]
+    where = add("NewGeometry").outputs["Position"]
+    away = add("VectorMath", where, operation="LENGTH").outputs["Value"]
+    away = add("Math", away, 36, operation="GREATER_THAN").outputs[0]
+    clear = add("Math", ao, away, operation="MAXIMUM").outputs[0]
+    clear = add("BsdfTransparent", clear).outputs[0]
+    camera = add("LightPath").outputs["Is Camera Ray"]
+    mix = add("MixShader", camera, surf.outputs[0], clear)
+    tree.links.new(mix.outputs[0], output.inputs["Surface"])
+
+    s.render.film_transparent = s.render.use_compositing = True
+    group = bpy.data.node_groups.new("Paper", "CompositorNodeTree")
+    s.compositing_node_group = group
+    group.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    render = group.nodes.new("CompositorNodeRLayers")
+    paper = group.nodes.new("CompositorNodeAlphaOver")
+    out = group.nodes.new("NodeGroupOutput")
+    paper.inputs["Background"].default_value = (WHITE, WHITE, WHITE, 1)
+    group.links.new(render.outputs["Image"], paper.inputs["Foreground"])
+    group.links.new(paper.outputs["Image"], out.inputs["Image"])
+
+
+def camera(s, height, width, target):
+    e, distance = radians(height), width * 94 / 36
+    shot, away = s.camera, Vector((0, -cos(e), sin(e))) * distance
+    shot.location = Vector(target) + away
+    shot.rotation_euler = (-away).to_track_quat("-Z", "Y").to_euler()
+    lens = shot.data
+    lens.lens, lens.sensor_fit, lens.sensor_width = 94, "HORIZONTAL", 36
+    lens.dof.use_dof, lens.clip_start, lens.clip_end = False, 0.04, 4500
+
+
+def shoot(name):
+    bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
+    s = bpy.context.scene
+    model(s)
+    lights(s)
+    ground(s)
+    camera(s, *PHOTOS[name])
+    r, c = s.render, s.cycles
+    r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1280, 100
+    r.image_settings.file_format = "PNG"
+    r.image_settings.color_mode, r.image_settings.color_depth = "RGB", "8"
+    r.dither_intensity = 0
+    r.use_stamp_filename = False  # keep local paths out of the PNG
+    c.device = metal()
+    c.samples, c.seed, c.use_animated_seed = 56, 422, False
+    c.use_adaptive_sampling, c.adaptive_threshold = True, 0.023
+    c.adaptive_min_samples, c.use_denoising = 12, True
+    s.view_settings.exposure = -0.05
+    r.filepath = str(here.parent / f"out/stills/{name}.png")
+    bpy.ops.render.render(write_still=True)
+    print("Photo", r.filepath, flush=True)
+
+
+for name in PHOTOS:
+    shoot(name)

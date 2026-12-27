@@ -143,15 +143,14 @@ blender -b --factory-startup --python-exit-code 1 -P hardware/enclosure/web_mode
 
 ## Film and music
 
-The film needs Blender 5.3, FFmpeg and Python 3.12 with Pillow. Frames go to `media/out/`.
+The film needs Blender 5.3, FFmpeg and Python 3.12. Frames go to `media/out/`, and a stopped render goes on where it ended.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P media/film/render.py -- --stage full {1..14}
-python media/film/edit.py
+blender -b --factory-startup --python-exit-code 1 -P media/film/render.py
 python media/film/encode.py
 ```
 
-`--stage proof` with `edit.py --proof` and `encode.py --proof` makes a quick preview. `--stage still white assembled` renders the gallery and README pictures.
+`photo.py`, started like `render.py`, renders the gallery and README pictures.
 
 The music needs the packages in [requirements.txt](media/music/requirements.txt) and the instrument submodules. [Credits](media/music/CREDITS.md)
 
