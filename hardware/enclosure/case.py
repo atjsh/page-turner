@@ -1,8 +1,8 @@
 """Printed case for the two boards. `python case.py` writes the STL files to stl/.
 
 Millimetres. The origin lies midway between the keys, +y points to the USB side
-and +z to the keys. This file draws the case mirrored, with the side screw at +x;
-`real` turns a part round to the finished keyboard, which has the screw on the left.
+and +z to the keys. This file draws the case mirrored, with the power slider at +x;
+`real` turns a part round to the finished keyboard, which has the slider on the left.
 """
 
 import sys
@@ -33,21 +33,24 @@ CAPS = HALF - 18.75  # the caps were drawn for a case 37.5 deep
 USB_X = -10.26
 USB_Z = (-8.845, -4.625)  # opening
 KNOB = -2.02  # shift of the power slider from its first place
-SCREW_Z = -6.75
+SCREW_X, SCREW_Z = 1.60, -6.75  # rear screw, between USB port and slider
+SLIDE = 1.2  # the base closes with this last movement to the rear
 # Three sliders differ in the toe of the battery lock only; notches in the lower edge tell
 # them apart. Use the first of 1, 2, 3 with which the base comes off at OFF.
 TOES = {"slider-1": 2.30, "slider-2": 2.00, "slider-3": 1.70}
 CELL, CELL_TURN = (-7.0, -9.64), 345  # seen on the finished keyboard
 HOOKS = ((-11.8, 0.0), (-0.75, 0.5))  # y, and how much lower to pass the XIAO
+# Hooks at the slider's side: y, half width, reach. The first stands in the round corner.
+LEFT = ((-15.5, 1.1, 19.95), (0.4, 1.7, 20.35), (10.0, 1.7, 20.35))
 
 # Wider spots inside the frame, open from below: side, y from, y to, reach.
 HOLDER = (1, -12.32115, -4.085997, 20.721086)
 XIAO = (-1, -4.432, HALF - 1.058, 19.65)
-# The boards differ beside the XIAO's outer pads and in the x of one post. The order
-# of the recesses changes only how the STL surface is cut into triangles.
+# The boards differ beside the XIAO's outer pads. The order of the recesses changes only
+# how the STL surface is cut into triangles.
 BOARDS = {
-    "prod2-sm": ([(-1, 4.682, 15.562, 20.5), HOLDER], 0),
-    "prod2-th": ([HOLDER, (-1, 4.682, 15.562, 20.8)], 1.25),
+    "prod2-sm": [(-1, 4.682, 15.562, 20.5), HOLDER],
+    "prod2-th": [HOLDER, (-1, 4.682, 15.562, 20.8)],
 }
 # Holes in the deck above the switch pins and pegs: x, y, diameter.
 PINS = [
@@ -84,20 +87,17 @@ def port(x, z, w, h, y, Y, r):
     return prism(rect(w, h, x, z, r), -Y, -y).rotate((90, 0, 0))
 
 
-def shaft(x, X, d):
-    """Round bar along the side screw."""
-    return rod(-SCREW_Z, 0, d, x, X).rotate((0, 90, 0))
+def bar(d, y, Y, D=None):
+    """Round bar or cone along the rear screw."""
+    q = M.cylinder(Y - y, d / 2, (D or d) / 2, quality=72).rotate((-90, 0, 0))
+    return q.translate((SCREW_X, y, SCREW_Z))
 
 
-def cone(x, d, D, h):
-    q = M.cylinder(h, d / 2, D / 2, quality=48).rotate((0, 90, 0))
-    return q.translate((x, 0, SCREW_Z))
-
-
-def hexagon(x, X, across):
+def nut(y, Y, across):
+    """Hexagon on the rear screw with two sides upright."""
     r = across / sqrt(3)
-    c = C([[(r * cos(t * pi / 3), r * sin(t * pi / 3)) for t in range(6)]])
-    return prism(c, x, X).rotate((90, 0, 90)).translate((0, 0, SCREW_Z))
+    c = C([[(r * sin(t * pi / 3), -r * cos(t * pi / 3)) for t in range(6)]])
+    return prism(c, -Y, -y).rotate((90, 0, 0)).translate((SCREW_X, 0, SCREW_Z))
 
 
 def along_y(points, y, Y):
@@ -189,7 +189,7 @@ def frame(board):
         return outer.slice(z).offset(-WALL)
 
     plain = bore = rect(38.60, 2 * (HALF - 1.058), 0, 0, r=4.10)
-    tabs = BOARDS[board][0]
+    tabs = BOARDS[board]
     side, y, Y, reach = XIAO
     for r in tabs:
         bore = bore + slot(*r)
@@ -220,16 +220,25 @@ def frame(board):
     body -= port(10.26, -7.04, 7.24, 3.00, HALF - 3.5, HALF + 3.5, 1.00)  # power slider
     for y, d in HOOKS:
         pocket = [(-20.95, -7.23 - d), (-20.63, -7.23 - d), (-19, -8.76 - d)]
-        body -= along_y([*pocket, (-19, -4.42), (-20.95, -4.42)], y - 2.43, y + 2.43)
-    body -= shaft(18.8, 23, 2.28)
-    body -= cone(21.38, 2.28, 3.00, 0.36)
-    body -= shaft(21.74, 23, 3.44)
+        pocket = [*pocket, (-19, -4.42), (-20.95, -4.42)]
+        body -= along_y(pocket, y - 2.43 - SLIDE, y + 2.43)
+    for y, w, tip in LEFT:  # up through the channel, then to the rear over the ledge
+        front, tip = y - w - 0.35 - SLIDE, tip + 0.4
+        body -= box(18.0, tip, front, y + w + 0.35 - SLIDE, FLOOR - 1, -4.95)
+        body -= box(18.0, tip, front, y + w + 0.45, -7.23, -4.95)
+
+    a, b = SCREW_X - 2.3, SCREW_X + 2.3
+    boss = box(a, b, HALF - 2.2, HALF - 1.0, FLOOR, -4.25)
+    body += boss ^ prism(rect(43, 2 * HALF - 1), FLOOR - 1, BOARD_TOP)
+    body -= bar(2.28, HALF - 3, HALF + 1)
+    body -= bar(2.28, HALF - 0.72, HALF - 0.36, 3.00)
+    body -= bar(3.44, HALF - 0.36, HALF + 1)
     for x, y, d in PINS:
         body -= rod(x, y, d, BOARD_TOP - 0.1, 1)
     return body
 
 
-def base(board):
+def base():
     rings = []
     for f in np.linspace(0, 1, 24):  # rounded lower edge, a full wall up to the seam
         t = (1 - f) * pi / 2
@@ -240,26 +249,30 @@ def base(board):
 
     for y, d in HOOKS:
         y, Y = y - 1.9, y + 1.9
-        top, tip = (-6.20, -20.32) if d else (-5.30, -20.40)
+        top, tip = (-6.20, -20.45) if d else (-5.30, -20.50)
         hook = box(-17.0, -15.30, y, Y, FLOOR - 0.1, top)
         hook += box(tip, -15.30, y, Y, -6.95 - d, top)
         s += hook + box(tip, -18.50 if d else -15.3, y, Y, -6.95 - d, -5.30 - d)
+    for y, w, tip in LEFT:  # cut back at the rear end to find the ledge
+        s += box(17.10, min(19.0, tip - 1.35), y - w, y + w, FLOOR - 0.1, -5.30)
+        side = [(y - w, -7.12), (y + w - 0.84, -7.12), (y + w, -6.72)]
+        s += along_x([*side, (y + w, -5.30), (y - w, -5.30)], 17.10, tip)
 
-    # Post for the nut, open at its mouth and cut back below a switch pin.
-    post = box(16.43, 19.30, -3.25, 3.25, FLOOR - 0.1, -3.85) - shaft(14, 20, 2.12)
-    slant = [(19.75, -6.68), (19.75, -3.60), (19.02, -3.60), (19.30, -6.68)]
-    post -= along_y(slant, -4, 4)
-    post -= along_y([(16.33, -4.55), (17.05, -3.83), (16.33, -3.83)], -1.7, 1.7)
-    s += post - box(16.3, 17.10, -4, 4, SCREW_Z, -3)
+    # Post between slider and XIAO. The nut drops in from above, the screw pulls the
+    # post against the boss in the rear wall. Its higher part also holds up the board.
+    Y = HALF - 2.2
+    a, b, seat = SCREW_X - 2.55, SCREW_X + 2.55, Y - 1.85
+    post = box(a, b, Y - 3.55, Y, FLOOR - 0.1, -5.40)
+    post += box(SCREW_X - 1.15, SCREW_X + 1.90, seat, Y, -5.50, BOARD - 0.50)
+    post -= box(SCREW_X - 1.70, SCREW_X + 1.70, 15, seat, SCREW_Z, -5)
+    s += post - bar(2.12, 15, HALF) - nut(15, seat, 3.40)
 
     for x in (-16.13, 16.13):  # grooves for the feet
         s += prism(rect(3.20, 27.40, x, 0, 0.6), FLOOR - 0.16, -8.87)
         s -= prism(rect(1.90, 25.40, x, 0, 0.35), UNDER - 0.2, UNDER + 1.08)
-    s -= box(14.42, 16.43, -2.98, 2.98, -9.16, -8.4)
-    s -= hexagon(14.35, 17.94, 3.40)
 
     # Battery lock: this hook stands over the slider's toe until the power is off.
-    y, Y, tip, low, high = HALF - 7.55, HALF - 3.80, 8.82, -6.9, -5.40
+    y, Y, tip, low, high = HALF - 6.35, HALF - 3.80, 8.82, -6.9, -5.40
     lock = box(2.92, 5.42, y, Y, FLOOR - 0.1, high) + box(2.92, tip, y, Y, low, high)
     a, b = high + 1e-3, low - 1e-3  # both corners of its tip are cut back 0.5
     upper = [(tip, a - 0.5), (tip + 0.2, a - 0.7), (tip + 0.2, a), (tip - 0.5, a)]
@@ -270,12 +283,12 @@ def base(board):
     feet += along_y([(2.32, low), (2.94, low), (2.94, high)], y, Y)
     s += (lock + feet).translate((KNOB + 5.8, 0, 0))
 
-    s -= at_cell(prism(holder_plan().offset(0.4), -9.23, 0))
+    for y in (0, SLIDE):
+        s -= at_cell(prism(holder_plan().offset(0.4), -9.23, 0)).translate((0, y, 0))
     # These hold up the board under the keys.
-    posts = [(0, -0.25), (BOARDS[board][1], 16.25), (-6, -16.75)]
-    for x, y in (*posts, (15, 2.25), (-16, -4.25), (16, 15.75)):
+    for x, y in ((0, 1.0), (-6, -16.75), (15, 2.25), (-16, -4.25), (16, 15.75)):
         s += box(x - 0.8, x + 0.8, y - 0.8, y + 0.8, FLOOR - 0.1, BOARD - 0.50)
-    return s - box(14.4, 17.8, -5.5, -3.0, -9.23, -8.8)
+    return s
 
 
 def slider(name):
@@ -288,7 +301,7 @@ def slider(name):
     q = prism(C([[*plan, (6.60, HALF - 2.30)]]), -9.38, -5.12)
     left, right, low = 11.07 - 0.85, 11.07 + 0.85, -5.18
     q += box(left - 1.20, 13.10, HALF - 3.24, y, -6.62, -4.00)
-    toe = box(8.82 - TOES[name], 8.97, HALF - 5.40, HALF - 2.30, -9.30, -7.40)
+    toe = box(8.82 - TOES[name], 8.97, HALF - 5.95, HALF - 2.30, -9.30, -7.40)
     q += toe.translate((5.8, 0, 0))
     q -= box(left, right, HALF - 3.5, HALF, low, -3.0)
     lead = [(HALF - 3.30, low - 0.30), (HALF - 2.63, low), (HALF - 3.30, low)]
@@ -398,7 +411,7 @@ def cap(channel=1.12):
 def parts():
     """Every printed part by its STL name, as on the finished keyboard."""
     out = {f"{b}-frame": frame(b) for b in BOARDS}
-    out |= {f"{b}-base": base(b) for b in BOARDS}
+    out["base"] = base()
     out |= {name: slider(name) for name in TOES}
     for name, channel in (("", 1.12), ("-tight", 1.02), ("-wide", 1.22)):
         out["cap-left" + name] = cap(channel)

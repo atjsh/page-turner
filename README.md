@@ -7,8 +7,8 @@ A two-key keyboard for e-readers. It sends ← and → over Bluetooth Low Energy
 **[See the film and the 3D model](https://atjsh.github.io/page-turner/)**. In the model you can press the keys, switch the power and take the keyboard apart, by touch or with the slider below it.
 
 - **Electronics:** a Seeed XIAO nRF52840 on a two-layer carrier board, two Kailh Choc low-profile switches, a slide switch and a circuit that keeps USB from charging the coin cell
-- **Case:** five printed parts in white nylon and one side screw, 44 × 42.5 × 22.9 mm
-- **Changing the cell:** the base is locked while the power is on. Slide the power off, undo the screw and take off the base.
+- **Case:** five printed parts in white nylon and one screw at the rear, 44 × 42.5 × 22.9 mm
+- **Changing the cell:** the base is locked while the power is on. Slide the power off, undo the screw, push the base 1.2 mm to the front and take it off.
 
 The design passes its simulations and checks. It has not been built yet.
 
@@ -108,15 +108,21 @@ python hardware/enclosure/case.py
 python hardware/enclosure/check.py
 ```
 
-Print the frame and base of your board, two caps and all three sliders. The sliders differ only in the length of a hidden toe; one, two or three notches tell them apart. Use the first of 1, 2, 3 with which the base closes and comes off without force at OFF, then check that it holds at ON and halfway. The caps also come `-tight` and `-wide` for switches they do not fit well.
+Print the frame of your board, the base, which fits both, two caps and all three sliders. The sliders differ only in the length of a hidden toe; one, two or three notches tell them apart. Use the first of 1, 2, 3 with which the base closes and comes off without force at OFF, then check that it holds at ON and halfway. If the caps sit loose, lay a thin strip of tape over the switch's cross or print the `-tight` ones; if they will not go on by hand, print the `-wide` ones.
 
-You also need an M1.6 × 6 countersunk screw, an M1.6 nut and two self-adhesive rubber feet of 25 × 1.9 × 1.5 mm. Fix the nut in the base with gel superglue or two-part epoxy and keep the thread clean.
+You also need an M1.6 × 6 countersunk screw, an M1.6 nut and two self-adhesive rubber feet of 25 × 1.9 × 1.5 mm. Drop the nut into its pocket in the base, push it against the wall with the screw hole, fix it with gel superglue or two-part epoxy and keep the thread clean.
 
 Assemble in this order:
 
 1. Solder everything but the keys to the loose board, the empty cell holder last.
 2. Put in the slider, then the board, USB first. Choose the slider, and check with a meter that the power goes off before the base comes free.
 3. Solder the keys from below with the slider held at OFF, the two signal pins first. Try the lock again before the ground pins.
+4. Put in the cell and close the base.
+
+Left and right are as seen from the keys, with the USB port at the rear.
+
+- **Close:** with the power OFF, hook the base in on the right, about 1 mm further to the front than its final place. Swing it shut, push it to the rear until it stops and put in the screw.
+- **Open:** slide the power OFF, undo the screw, push the base 1.2 mm to the front and let its left side down. If it sticks, loosen the screw by only four turns and press on its head.
 
 ## Website
 

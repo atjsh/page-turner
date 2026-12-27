@@ -15,12 +15,12 @@ const details: Record<string, [title: string, words: string]> = {
   Board: ['기판 · Board', 'XIAO nRF52840 PCB USB-C 블루투스 Bluetooth 배터리 홀더 battery holder 전원 스위치 power switch'],
   CR2032: ['배터리 · Battery', 'CR2032 전지 coin cell'],
   Base: ['바닥판 · Base', '케이스 case 받침 feet 고무 rubber 너트 nut 걸쇠 hook'],
-  'Side screw': ['옆 나사 · Side screw', 'M1.6'],
+  'Rear screw': ['뒤 나사 · Rear screw', 'M1.6'],
 };
 // This piece only moves on its own. On the list it belongs to the board.
 const LEVER = 'Switch lever';
 // How the parts come off, one at each stop. All others follow at the last one.
-const ORDER = ['Slider', 'Side screw', 'Base', 'CR2032'];
+const ORDER = ['Slider', 'Rear screw', 'Base', 'CR2032'];
 const LAST = 5;
 
 const element = (id: string) => document.getElementById(id)!;
@@ -85,7 +85,7 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
       piece.object.visible = !single || !!active;
       for (const { mesh, material, veil, opacity } of piece.skins) {
         const shown = material.name === 'Base hook' || piece === lever || piece.name === 'Slider';
-        const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : piece.name === 'Side screw' ? lock * 0.6 : lock;
+        const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : piece.name === 'Rear screw' ? lock * 0.6 : lock;
         material.opacity = opacity * (1 - 0.84 * ghost);
         const transparent = material.opacity < 1;
         if (material.transparent !== transparent) material.needsUpdate = true;
@@ -326,7 +326,7 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   function under(x: number, y: number): Piece | undefined {
     if (single) return;
     const lock = fade(at) > 0.5;
-    const small = [part('Slider'), part('Side screw'), ...goal > 2 ? [part('CR2032')] : []];
+    const small = [part('Slider'), part('Rear screw'), ...goal > 2 ? [part('CR2032')] : []];
     const solid = (lock ? [...small, lever] : pieces).map(piece => piece.object);
     const find = (dx: number, dy: number) => {
       const object = stage.pick(x + dx, y + dy, solid);

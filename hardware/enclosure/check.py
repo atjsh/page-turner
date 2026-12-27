@@ -2,7 +2,7 @@
 
 `python check.py` rebuilds the case, reads the two KiCad boards and tries the normal
 handling: closing, pressing, switching, plugging in, assembling and changing the cell.
-Everything here is seen from the keys, as in the STL files: the side screw is at -x.
+Everything here is seen from the keys, as in the STL files: the power slider is at -x.
 """
 
 import sys
@@ -18,8 +18,8 @@ from multiprocessing import Pool
 import numpy as np
 
 from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M, TOES
-from case import along_y, box, cone, hexagon, holder_plan, parts, port, prism, read
-from case import real, rect, rod, shaft, union
+from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism, read
+from case import real, rect, rod, union
 
 PCB = HERE.parent / "pcb"
 TOUCH = 1e-4  # mm3 of overlap that still counts as touching
@@ -213,9 +213,10 @@ def assemble(name, thick):
                     ends = [M.sphere(0.35, 16).translate(e) for e in ends]
                     joints += [(a + b).hull() for a, b in pairwise(ends)]
             out[ref + ".joints"] = union(joints)
-    screw = shaft(16, 21.10, 1.6) + cone(21.04, 1.6, 3.0, 0.70) + shaft(21.74, 22, 3.0)
+    screw = bar(1.6, HALF - 6.10, HALF - 1.0) + bar(3.0, HALF - 0.36, HALF - 0.10)
+    screw += bar(1.6, HALF - 1.06, HALF - 0.36, 3.0)
     out["Screw"] = real(screw)
-    out["Nut"] = real(hexagon(16.64, 17.94, 3.20) - shaft(15, 20, 1.63))
+    out["Nut"] = real(nut(HALF - 5.35, HALF - 4.05, 3.20) - bar(1.63, 15, HALF))
     return out
 
 
@@ -252,14 +253,17 @@ def swing(q, angle, x=0, y=0, down=0):
 
 
 def opening():
-    """Turn it down, pull the hooks out and take it away."""
+    """Push it to the front, turn it down, pull the hooks out and take it away."""
+    for y in np.linspace(0, SLIDE, 9):
+        yield 0, 0, -y, 0
     for a in np.linspace(0, 37, 112):
-        yield a, 0.35 * min(1, max(0, (20 - a) / 11)), 0, 0
+        x = 0.35 * min(1, max(0, (20 - a) / 11)) - 0.12 * max(0, (a - 20) / 17)
+        yield a, x, -SLIDE, 0
     slope = tan(radians(37))
-    for x in np.linspace(0, 2.6, 14):
-        yield 37, -x, 0, x * slope
-    for z in np.linspace(2.6 * slope, 14, 30):
-        yield 37, -2.6, 0, z
+    for x in np.linspace(0, 2.8, 15):
+        yield 37, -0.12 - x, -SLIDE, x * slope
+    for z in np.linspace(2.8 * slope, 14, 30):
+        yield 37, -2.92, -SLIDE, z
 
 
 def escape(base, still):
@@ -274,7 +278,7 @@ def escape(base, still):
         for step in (*steps, (2, 0, 0, 0)):
             n = tuple(a + b for a, b in zip(at, step))
             a, x, y, z = n
-            if n in seen or a < 0 or z < 0 or abs(x) > 14 or abs(y) > 8:
+            if n in seen or a < 0 or z < 0 or abs(x) > 14 or abs(y) > 12:
                 continue
             seen.add(n)
             if overlap(swing(base, a, x * 0.108, y * 0.15, z * 0.2), still) < 4e-3:
@@ -285,8 +289,8 @@ def escape(base, still):
 # The soldered board goes in with the USB port first.
 # From its seat outward: tilt in degrees, shift to the front, distance below the seat.
 INSERT = (
-    *((0, 0, 0), (12, 1.2, 0.2), (12, 2.7, 0.5), (12, 3.0, 0.8), (12, 3.0, 2.6)),
-    *((20, 3.6, 3.4), (21, 3.9, 3.7), (22, 4.3, 3.7), (22, 4.6, 4.0), (22, 4.6, 11.2)),
+    *((0, 0, 0), (12, 1.35, 0.3), (17, 3.3, 0.75), (31, 4.65, 1.65)),
+    *((31, 4.95, 1.8), (31, 5.4, 4.2), (31, 5.4, 10.5)),
 )
 
 
@@ -295,7 +299,7 @@ def check(job):
     faults, notes = [], []
     e = assemble(name, thick)
     case = {k: stl(k) for k in ("cap-left", "cap-right")}
-    case |= {k: stl(f"{name}-{k}") for k in ("frame", "base")}
+    case |= {"frame": stl(f"{name}-frame"), "base": stl("base")}
     sliders = [stl(k) for k in TOES]
     long, slider = sliders[0], sliders[1]  # the second one fits a print without error
     case["slider"] = slider
@@ -388,7 +392,10 @@ def check(job):
         test(f"board moved by {x}, {y}", moved, Group({"frame": frame}))
     for a, b in (
         *(("frame", b) for b in ("XIAO.usb", "XIAO.board", "XIAO.solder", "Cell")),
-        *(("base", b) for b in ("XIAO.usb", "XIAO.shield", "XIAO.solder", "Cell")),
+        *(
+            ("base", b)
+            for b in ("XIAO.usb", "XIAO.board", "XIAO.shield", "XIAO.solder", "Cell")
+        ),
     ):
         gap = everything[a].min_gap(everything[b], 5)
         notes.append(f"{a} to {b} {gap:.2f} mm")
@@ -409,7 +416,7 @@ def lock(job):
     still = [stl(f"{name}-frame"), stl("cap-left"), stl("cap-right")]
     lever = e.pop("SW1.lever")
     parts_ = union([q for k, q in e.items() if k not in ("Nut", "Screw")])
-    base, slider = stl(f"{name}-base"), stl(key)
+    base, slider = stl("base"), stl(key)
     for shift in (0, 0.45):
         for travel in (0, 0.75, 1.5):
             board = parts_ + lever.translate((-travel, 0, 0))
