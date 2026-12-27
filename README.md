@@ -1,8 +1,14 @@
 # Page Turner
 
-A two-key keyboard that sends ← and → over Bluetooth Low Energy or USB-C. It runs on one replaceable CR2032 cell. USB-C is optional.
+A two-key keyboard for e-readers. It sends ← and → over Bluetooth Low Energy, or over USB-C if you plug it in, and runs on one replaceable CR2032 cell.
 
-![Page Turner with USB-C and the power slider](hardware/enclosure/views/assembled.png)
+![Page Turner](hardware/enclosure/views/assembled.png)
+
+- **Electronics:** a Seeed XIAO nRF52840 on a two-layer carrier board, two Kailh Choc low-profile switches, a slide switch and a circuit that keeps USB from charging the coin cell
+- **Case:** five printed parts in white nylon and one side screw, 44 × 42.5 × 22.9 mm
+- **Changing the cell:** the base is locked while the power is on. Slide the power off, undo the screw and take off the base.
+
+The design passes its simulations and checks. It has not been built yet.
 
 | Folder | Contents |
 | --- | --- |
@@ -30,7 +36,7 @@ cargo run --release -p power -- life
 cargo run --release -p power -- view prod2-th
 ```
 
-`visit`, `usb` and `restart` take `prod2` (also valid for Prod1) or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
+`visit`, `usb` and `restart` take `prod2` or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
 
 The radio simulation needs Docker and the [prepared firmware](#firmware) in `var/firmware-work/run`.
 
