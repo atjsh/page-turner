@@ -309,8 +309,13 @@ def slider(name):
     return q + union([(a + b).hull() for a, b in zip(knob, knob[1:])])
 
 
-def cap(channel=1.27):
-    """Right key cap. `channel` holds the 1.30 mm cross of a Choc V2 switch."""
+def cap(channel=1.12):
+    """Right key cap. Four posts hold the 1.30 mm cross of a Choc V2 switch.
+
+    `channel` is the slot at their free ends. Nearer the root it is wider, so a slot
+    printed too narrow bends the posts gently. The disc over them rests on the ring
+    round the cross, 5.7 to 6.5 across, and keeps the cap level.
+    """
     turn = np.arange(16) * pi / 30
     x = [
         4.66 - 1.79 * np.cos(turn),
@@ -380,12 +385,13 @@ def cap(channel=1.27):
     room = seat(1.85, 18.65, 22.0, 6.49) + seat(2.33, 18.10, 19.80, 6.86)
     q -= (room + seat(3.065, 17.50, 17.20, 8.80)).hull()
     q -= prism(rect(11.15, 12.0, 9.95, 0, 1.9), 8.15, 9.32)
-    q += rod(9.95, 0, 5.50, 8.55, 9.56)
+    q += rod(9.95, 0, 6.20, 8.55, 9.56)
     h = channel / 2
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            at = 9.95 + sx * (1.815 + h) / 2, sy * (1.815 + h) / 2
-            q += prism(rect(1.815 - h, 1.815 - h, *at, 0.105), 6.30, 9.6)
+    for a, z, top in ((h, 6.30, 7.10), (h + 0.17, 7.05, 9.6)):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                at = 9.95 + sx * (1.815 + a) / 2, sy * (1.815 + a) / 2
+                q += prism(rect(1.815 - a, 1.815 - a, *at, 0.105), z, top)
     return q
 
 
@@ -394,7 +400,7 @@ def parts():
     out = {f"{b}-frame": frame(b) for b in BOARDS}
     out |= {f"{b}-base": base(b) for b in BOARDS}
     out |= {name: slider(name) for name in TOES}
-    for name, channel in (("", 1.27), ("-tight", 1.17), ("-wide", 1.42)):
+    for name, channel in (("", 1.12), ("-tight", 1.02), ("-wide", 1.22)):
         out["cap-left" + name] = cap(channel)
         out["cap-right" + name] = cap(channel).rotate((0, 0, 180))
     return {name: real(q) for name, q in out.items()}
