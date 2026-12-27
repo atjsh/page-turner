@@ -10,12 +10,22 @@ pub struct Trace {
     pub cell_ma: Vec<f64>,
     /// Through the slider. The rest of the cell's current goes to the capacitor beside it.
     pub slide_ma: Vec<f64>,
+    /// Behind the slider, at the input of the XC8110 or the MOSFET.
+    pub feed_v: Vec<f64>,
+    /// Through the XC8110 or the MOSFET's channel to 3V3.
+    pub pass_ma: Vec<f64>,
+    /// Through the MOSFET's body diode to 3V3.
+    pub body_ma: Vec<f64>,
+    /// Leakage from 3V3 back to the slider.
+    pub back_ma: Vec<f64>,
     pub vdd_v: Vec<f64>,
     pub vbus_v: Vec<f64>,
     /// U6's input and enable, which the XIAO ties together.
     pub vin_v: Vec<f64>,
     /// U6 to 3V3.
     pub reg_ma: Vec<f64>,
+    /// 3V3 back into U6's input.
+    pub reg_back_ma: Vec<f64>,
     /// U6's output discharge.
     pub discharge_ma: Vec<f64>,
 }
@@ -64,6 +74,17 @@ pub fn raw(deck: &str) -> Result<impl Fn(&str) -> Result<Vec<f64>>> {
     })
 }
 
+/// Between the slider and 3V3: the element and its current.
+const PARTS: [(&str, &str); 3] = [
+    ("Bpass", "@bpass[i]"),
+    ("Dfet", "@dfet[id]"),
+    ("Bback", "@bback[i]"),
+];
+
+fn has(circuit: &str, part: &str) -> bool {
+    circuit.contains(&format!("\n{part} "))
+}
+
 /// Runs a circuit to `end_ms` with steps of at most `step_ms`. A run that the solver gives up is repeated with
 /// a shorter step, then with a coarser current limit.
 pub fn solve(circuit: &str, end_ms: f64, step_ms: f64) -> Result<Trace> {
@@ -74,10 +95,16 @@ pub fn solve(circuit: &str, end_ms: f64, step_ms: f64) -> Result<Trace> {
         ("gear maxord=2", coarse, 0.1),
         ("trap", coarse, 0.1),
     ];
+    // Only the parts that this circuit has.
+    let parts: String = PARTS
+        .iter()
+        .filter(|(name, _)| has(circuit, name))
+        .map(|(_, current)| format!("{current} "))
+        .collect();
     let mut last = Ok(());
     for (method, limits, share) in tries {
         let deck = format!(
-            "{circuit}.save i(vbat) @bsw[i] v(vdd) v(vbus) v(vin) @bdis[i] @breg[i]
+            "{circuit}.save i(vbat) @bsw[i] v(a) v(vdd) v(vbus) v(vin) @bdis[i] @breg[i] @brev[i] {parts}
 .options method={method} reltol=.001 {limits} itl4=200 gmin=1e-13
 .tran 50u {end_ms}m 0 {}m uic
 .end",
@@ -95,15 +122,28 @@ fn once(deck: &str, end_ms: f64) -> Result<Trace> {
     let get = raw(deck)?;
     let milli =
         |name: &str, k: f64| -> Result<Vec<f64>> { Ok(get(name)?.iter().map(|v| k * v).collect()) };
+    let t_ms = milli("time", 1000.)?;
+    let part = |(name, current): (&str, &str)| {
+        if has(deck, name) {
+            milli(current, 1000.)
+        } else {
+            Ok(vec![0.; t_ms.len()])
+        }
+    };
     let t = Trace {
-        t_ms: milli("time", 1000.)?,
+        feed_v: get("a")?,
+        pass_ma: part(PARTS[0])?,
+        body_ma: part(PARTS[1])?,
+        back_ma: part(PARTS[2])?,
         cell_ma: milli("vbat", -1000.)?,
         slide_ma: milli("@bsw", 1000.)?,
         vdd_v: get("vdd")?,
         vbus_v: get("vbus")?,
         vin_v: get("vin")?,
         reg_ma: milli("@breg", 1000.)?,
+        reg_back_ma: milli("@brev", 1000.)?,
         discharge_ma: milli("@bdis", 1000.)?,
+        t_ms,
     };
     if t.t_ms.last().copied().unwrap_or(0.) < end_ms - 0.01 {
         bail!("stopped at {:?} ms", t.t_ms.last());

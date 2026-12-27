@@ -9,18 +9,23 @@ fn numbers(s: &Scene) -> [String; 3] {
     let least = |v: &[f64]| (a..=b).fold(a, |m, k| pick(v[k] < v[m], k, m));
     let (low, into) = (least(&t.vdd_v), least(&t.cell_ma));
     let out = (a..=b).fold(a, |m, k| pick(t.cell_ma[k] > t.cell_ma[m], k, m));
+    // Leakage is far below a microampere, a pulse far above.
     let uc: f64 = (a + 1..=b)
-        .map(|k| (-t.cell_ma[k]).max(0.) * (t.t_ms[k] - t.t_ms[k - 1]))
+        .filter(|&k| t.cell_ma[k] < -0.001)
+        .map(|k| -t.cell_ma[k] * (t.t_ms[k] - t.t_ms[k - 1]))
         .sum();
-    let into = if t.cell_ma[into] > -5e-5 {
-        "Into cell  nothing".into()
+    let pulse = if t.cell_ma[into] > -0.001 {
+        "no pulse".into()
     } else if uc < 0.05 {
-        "Into cell  under 0.1 uC".into()
+        "under 0.1 uC".into()
     } else {
-        format!(
-            "Into cell  {uc:.1} uC, {:.2} mA at {:.1} ms",
-            -t.cell_ma[into], t.t_ms[into]
-        )
+        format!("{uc:.1} uC pulse")
+    };
+    let steady = s.steady.map_or(0., |ms| -1000. * t.cell_ma[t.at(ms)]);
+    let into = if steady > 0.05 {
+        format!("Into cell  {pulse}, {steady:.1} uA leaks in on USB")
+    } else {
+        format!("Into cell  {pulse}")
     };
     if let [one, two] = s.settled[..] {
         let at = |(ms, when): (f64, &str)| format!("Cell {when}  {}", current(t.cell_ma[t.at(ms)]));
@@ -57,7 +62,11 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let now = |v: &[f64]| sample(&tr.t_ms, v, t_now);
     let vdd = cz(now(&tr.vdd_v), 1e-4);
     let (ic, vb, vin) = (now(&tr.cell_ma), cz(now(&tr.vbus_v), 0.005), now(&tr.vin_v));
-    let (ir, drain) = (cz(now(&tr.reg_ma), 0.005), now(&tr.discharge_ma));
+    let (ir, back, drain) = (
+        cz(now(&tr.reg_ma), 0.005),
+        now(&tr.reg_back_ma),
+        now(&tr.discharge_ma),
+    );
     let slow = seconds_per_ms(w) * 1000.;
     let speed = if slow < 1.05 {
         "real time".into()
@@ -111,6 +120,10 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
 
     let (lx, rx, mx) = (170, 495, 332);
     let slide = now(&tr.slide_ma);
+    // What reaches 3V3 through the XC8110 or the MOSFET. Its input capacitor and own current are not part of it.
+    let (pass, body) = (now(&tr.pass_ma), now(&tr.body_ma));
+    let through = pass + body - now(&tr.back_ma);
+    let feed = now(&tr.feed_v);
     let sign = |ma: f64| {
         [MUTED, BLUE, RED][if ma < -0.001 {
             2
@@ -119,38 +132,35 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         }]
     };
     let wide = |on: bool| pick(on, 9, 4);
-    let (c_col, s_col) = (sign(ic), sign(slide));
-    let (s_on, u_on, dr) = (slide > 0.001, ir > 0., drain > 0.05);
-    // The XC8110 takes its own 3 uA from the cell while it keeps 3V3 off it.
-    let blocks = s_on && vdd > s.volt + 0.01;
+    let (c_col, s_col, t_col) = (sign(ic), sign(slide), sign(through));
     // After the plug is out the regulator lives on the capacitor at its input for a while.
-    let fed = u_on && vb > vin;
-    let u_col = pick(dr, RED, pick(u_on, GREEN, MUTED));
+    let fed = ir > 0. && vb > vin;
     let f_col = pick(fed, GREEN, MUTED);
+    let supply = |ma: f64| pick(ma < -0.001, RED, pick(ma > 0.001, GREEN, MUTED));
+    let (u_in, u_out) = (ir - back, ir - back - drain);
+    let (i_col, u_col) = (supply(u_in), supply(u_out));
 
     let (bg, bd) = (PBG.to_rgba(), GRID.stroke_width(3));
     bx(&right, (16, 8), (668, 816), bg, bd)?;
     put(&right, "Current path", (mx, 40), 40, DARK, Center)?;
-    let out = pick(blocks, MUTED, s_col);
-    let wires: [Wire<'_>; 6] = [
+    // The last piece belongs to the larger of the two.
+    let last = pick(through.abs() >= u_out.abs(), t_col, u_col);
+    let wires: [Wire<'_>; 7] = [
         (&[(lx, 172), (lx, 212)], c_col, wide(c_col != MUTED)),
         (&[(lx, 268), (lx, 308)], s_col, wide(s_col != MUTED)),
         (
-            &[(lx, 418), (lx, 580), (mx, 580), (mx, 640)],
-            out,
-            wide(out != MUTED),
+            &[(lx, 418), (lx, 580), (mx, 580)],
+            t_col,
+            wide(t_col != MUTED),
         ),
         (&[(rx, 172), (rx, 212)], f_col, wide(fed)),
+        (&[(rx, 268), (rx, 308)], i_col, wide(i_col != MUTED)),
         (
-            &[(rx, 268), (rx, 308)],
-            pick(u_on, GREEN, MUTED),
-            wide(u_on),
-        ),
-        (
-            &[(rx, 418), (rx, 580), (mx, 580), (mx, 640)],
+            &[(rx, 418), (rx, 580), (mx, 580)],
             u_col,
-            wide(u_on || dr),
+            wide(u_col != MUTED),
         ),
+        (&[(mx, 576), (mx, 640)], last, wide(last != MUTED)),
     ];
     for (pts, col, sw) in wires {
         right.draw(&PathElement::new(pts.to_vec(), col.stroke_width(sw)))?;
@@ -158,9 +168,9 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let arrows = [
         (lx, [204, 180], c_col),
         (lx, [300, 276], s_col),
-        (lx, [456, 430], out),
+        (lx, [456, 430], t_col),
         (rx, [204, 180], f_col),
-        (rx, [300, 276], pick(u_on, GREEN, MUTED)),
+        (rx, [300, 276], i_col),
         (rx, [456, 430], u_col),
     ];
     for (x, [down, up], col) in arrows.into_iter().filter(|a| a.2 != MUTED) {
@@ -169,14 +179,28 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         right.draw(&Polygon::new(tri, col.filled()))?;
     }
 
-    // Until the MOSFET's gate has fallen far enough, the current takes its body diode.
-    let (circuit, diode) = match s.board.blocker {
-        Blocker::Lp0701 { vth, .. } => ("MOSFET", vdd.max(s.volt) - vb < vth),
-        _ => ("XC8110", false),
+    // The MOSFET's channel is on as long as its gate, the 5V pad, is low enough, also without a current. Until then
+    // the current takes its body diode.
+    let (circuit, on) = match s.board.blocker {
+        Blocker::Lp0701 { vth, .. } => ("MOSFET", vdd.max(feed) - vb > vth),
+        _ => ("XC8110 + 1 uF", pass > 0.001),
     };
-    let state = pick(blocks, "BLOCKS", pick(diode, "BODY DIODE", "ON"));
-    let state = pick(s_col == RED, "REVERSE", pick(s_on, state, "OFF"));
-    let reg = pick(dr, "DRAINS", pick(u_on, "SUPPLY", "OFF"));
+    let state = if t_col == RED {
+        "REVERSE"
+    } else if body > pass.abs().max(0.001) {
+        "BODY DIODE"
+    } else if on {
+        "ON"
+    } else {
+        pick(vdd > feed + 0.01, "BLOCKS", "OFF")
+    };
+    let reg = if back > drain.max(0.001) {
+        "BACKWARDS"
+    } else if drain > 0.05 {
+        "DRAINS"
+    } else {
+        pick(ir > 0., "SUPPLY", "OFF")
+    };
     let store = match slide - ic {
         c if c.abs() < 5e-5 => "Capacitor idle".into(),
         c if c > 0. => format!("Cap. gives {}", &current(c)[1..]),
@@ -186,8 +210,8 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         current(ic),
         format!("{vb:.2} V"),
         format!("{vdd:.2} V"),
-        current(slide),
-        pick(dr, current(-drain), current(ir)),
+        current(through),
+        current(u_out),
         format!("Its input {vin:.2} V"),
     ];
     let cell = format!("Cell {:.2} V", s.volt);
@@ -195,11 +219,20 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let boxes = [
         (lx, 68, 290, 104, &*cell, &*texts[0], c_col, c_col != MUTED),
         (lx, 212, 290, 56, "", &*store, DARK, false),
-        (lx, 308, 290, 110, circuit, state, s_col, s_col != MUTED),
-        (lx, 464, 290, 58, "", &*texts[3], s_col, false),
+        (lx, 308, 290, 110, circuit, state, t_col, t_col != MUTED),
+        (lx, 464, 290, 58, "", &*texts[3], t_col, false),
         (rx, 68, 310, 104, "5V pad", &*texts[1], f_col, fed),
         (rx, 212, 310, 56, "", &*texts[5], DARK, false),
-        (rx, 308, 310, 110, "XIAO regulator", reg, u_col, u_on || dr),
+        (
+            rx,
+            308,
+            310,
+            110,
+            "XIAO regulator",
+            reg,
+            u_col,
+            u_col != MUTED,
+        ),
         (rx, 464, 310, 58, "", &*texts[4], u_col, false),
         (
             mx,
