@@ -1,6 +1,5 @@
-use super::frame;
-use crate::circuit::Case;
-use crate::solve::Trace;
+use super::frame::frame;
+use crate::scenes::Scene;
 use anyhow::{Context, Result, bail};
 use ffmpeg_sidecar::command::FfmpegCommand;
 use std::io::{self, Write};
@@ -8,16 +7,11 @@ use std::path::Path;
 
 pub(super) fn seconds_per_ms(w: (f64, f64)) -> f64 {
     let span = w.1 - w.0;
-    if span > 50. { 16. / span } else { 1.25 }
+    if span > 12.8 { 16. / span } else { 1.25 }
 }
 
-pub(super) fn render_video(
-    out: &Path,
-    tr: &Trace,
-    case: &Case,
-    title: &str,
-    w: (f64, f64),
-) -> Result<()> {
+pub(super) fn render_video(out: &Path, scene: &Scene) -> Result<()> {
+    let w = scene.window;
     let n = ((w.1 - w.0) * seconds_per_ms(w) * 30.).round().max(1.) as usize;
     let flags = "-f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 30 -i pipe:0 -an -c:v libx264 -pix_fmt yuv420p -preset:v fast -crf:v 20 -movflags +faststart";
     let mut cmd = FfmpegCommand::new_with_path("ffmpeg");
@@ -33,7 +27,7 @@ pub(super) fn render_video(
     let mut buf = vec![0u8; 1920 * 1080 * 3];
     for f in 0..n {
         let frac = f as f64 / n.saturating_sub(1).max(1) as f64;
-        frame(&mut buf, tr, case, title, w, w.0 + frac * (w.1 - w.0))?;
+        frame(&mut buf, scene, w.0 + frac * (w.1 - w.0))?;
         stdin.write_all(&buf)?;
     }
     drop(stdin);

@@ -4,7 +4,7 @@
 //!
 //! The datasheet leaves U6's behaviour open here, so every combination that agrees with published readings of a XIAO
 //! fed through 3V3 is tried: github.com/ms0216/hhkb-split, docs/hardware/task-c4-c5-power.md, August 2026.
-use crate::circuit::{Supply, plug};
+use crate::circuit::{Supply, closes, plug};
 use crate::parts::{Blocker, Board, Discharge, PROD2, U6, step};
 use crate::solve::{Trace, solve};
 use anyhow::Result;
@@ -12,7 +12,7 @@ use rayon::prelude::*;
 
 const RULE_MS: f64 = 100.;
 /// What an earlier visit left on 3V3 when the slider closes, or USB pulled with the slider on.
-const WAYS: [&str; 4] = ["cold", "3V3 at 2.0 V", "3V3 at 2.6 V", "USB pulled"];
+const WAYS: [&str; 4] = ["cold", "3V3 at 1.0 V", "3V3 at 2.0 V", "USB pulled"];
 
 fn behaviours() -> Vec<U6> {
     let gate = |from_out, vth| Discharge::Gate { from_out, vth };
@@ -81,6 +81,29 @@ impl End {
     }
 }
 
+/// The chip: 2 uA, and `runs_ma` once the firmware runs. `up` is 1 if it already does. nRF52840 PS v1.1 p. 80 to 83:
+/// reset ends at 1.75 V and up to 10 ms later, brownout at 1.6 V.
+pub fn chip(runs_ma: f64, up: u8) -> String {
+    format!(
+        "Bh1 h1 0 V=min(1,max(0,(v(vdd)-(1.75-.15*v(h)))*200))
+Rh h1 h 1k
+Ch h 0 20n ic={up}
+Bpr 0 pr I=1m*{0}*(v(pr)<1.2?1:0)
+Bpq pr 0 I=v(pr)*.1*(1-{0})
+Cpr pr 0 10u ic={up}
+Bload vdd 0 I={runs_ma}m*{RUNS}*max(.7,3/max(v(vdd),1.5))+2u*{1}
+",
+        step("v(h)-.5", 20.),
+        step("v(vdd)-.5", 2.),
+        RUNS = runs(),
+    )
+}
+
+/// 1 while the firmware runs.
+pub fn runs() -> String {
+    step("v(pr)-.99", 200.)
+}
+
 fn run(s: &Start) -> Result<End> {
     let usb = WAYS[s.way] == "USB pulled";
     let supply = Supply {
@@ -88,27 +111,13 @@ fn run(s: &Start) -> Result<End> {
         u6: s.u6,
         volt: s.volt,
         ohm: s.ohm,
-        slider: 7.,
+        slider: &closes(7.),
+        contact: &[],
         usb: &if usb { plug(1., 30.) } else { vec![(0., 0.)] },
-        rail_v: [0., 2., 2.6, 0.][s.way],
+        rail_v: [0., 1., 2., 0.][s.way],
     };
     let mut o = supply.netlist();
-    // The chip: 2 uA, and 0.7 mA once the firmware runs. nRF52840 PS v1.1 p. 80 to 83: reset ends at 1.75 V and up to
-    // 10 ms later, brownout at 1.6 V.
-    let runs_ma = if s.rule.is_some() { 0.7 } else { 0. };
-    o += &format!(
-        "Bh1 h1 0 V=min(1,max(0,(v(vdd)-(1.75-.15*v(h)))*200))
-Rh h1 h 1k
-Ch h 0 20n ic=0
-Bpr 0 pr I=1m*{0}*(v(pr)<1.2?1:0)
-Bpq pr 0 I=v(pr)*.1*(1-{0})
-Cpr pr 0 10u ic=0
-Bload vdd 0 I={runs_ma}m*{1}*max(.7,3/max(v(vdd),1.5))+2u*{2}
-",
-        step("v(h)-.5", 20.),
-        step("v(pr)-.99", 200.),
-        step("v(vdd)-.5", 2.),
-    );
+    o += &chip(if s.rule.is_some() { 0.7 } else { 0. }, 0);
     if usb {
         // U6's own 1 uA needs seconds to empty its input once USB is gone. This is faster, but only down to where the
         // way back through U6 takes over, so the settled state is the same.

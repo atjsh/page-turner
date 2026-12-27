@@ -6,6 +6,7 @@ mod judge;
 mod life;
 mod parts;
 mod restart;
+mod scenes;
 mod solve;
 mod usb;
 mod view;
@@ -56,7 +57,7 @@ enum Cli {
     },
     /// Days of cell life.
     Life,
-    /// Pictures and videos of a visit in var/view/power.
+    /// Pictures and videos in var/view/power.
     View {
         #[arg(default_value = "prod2")]
         product: Product,

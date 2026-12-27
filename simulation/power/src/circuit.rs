@@ -31,8 +31,10 @@ pub struct Supply<'a> {
     pub u6: U6,
     pub volt: f64,
     pub ohm: f64,
-    /// When the slider closes, ms.
-    pub slider: f64,
+    /// The slider and the cell's contact in its holder as corners of (ms, 0 open or 1 closed). A cell without
+    /// corners is in the holder from the start.
+    pub slider: &'a [(f64, f64)],
+    pub contact: &'a [(f64, f64)],
     /// Voltage at the USB plug as corners of (ms, V).
     pub usb: &'a [(f64, f64)],
     /// What an earlier visit left on 3V3.
@@ -42,25 +44,36 @@ pub struct Supply<'a> {
 impl Supply<'_> {
     pub fn netlist(&self) -> String {
         let s = self;
+        let cell = if s.contact.is_empty() {
+            format!("Rcell zc batp {}", s.ohm)
+        } else {
+            format!(
+                "Vct ct 0 {}\nBcell zc batp I=v(zc,batp)/{}*max(1e-9,v(ct))",
+                pwl(s.contact),
+                s.ohm
+            )
+        };
         let mut o = format!(
             "* Page Turner
 Vbat zc 0 {}
-Rcell zc batp {}
+{cell}
 Vslide sl 0 {}
 Bsw batp a I=v(batp,a)/{}*max(1e-10,v(sl))
 Vusb host 0 {}
 Bcable host vbus I=max(0,v(host,vbus))/.5
 ",
             s.volt,
-            s.ohm,
-            pwl(&[(0., 0.), (s.slider, 0.), (s.slider + 0.01, 1.)]),
+            pwl(s.slider),
             s.board.slide_ohm,
             pwl(s.usb),
         );
         // A small square wave makes the solver resolve every contact and the 5 ms after it, when the XC8110 opens and
         // 3V3 rises. With longer steps there the solver overshoots, which trips U6's comparator by mistake.
-        let mut edges: Vec<f64> = s.usb.iter().map(|c| c.0).filter(|t| *t > 0.).collect();
-        edges.push(s.slider);
+        let mut edges: Vec<f64> = [s.usb, s.slider, s.contact]
+            .iter()
+            .flat_map(|c| c.iter().map(|c| c.0))
+            .filter(|t| *t > 0.)
+            .collect();
         edges.sort_by(f64::total_cmp);
         edges.dedup_by(|b, a| *b - *a < 5.001);
         o.push_str("Vstep step 0 pwl(0 0");
@@ -72,7 +85,10 @@ Bcable host vbus I=max(0,v(host,vbus))/.5
                 write!(o, " {}n {}", (t * 1e6) as u64 + ns, n % 2).unwrap();
             }
         }
-        o + ")\n" + &s.board.netlist(s.volt, s.rail_v) + &xiao(&s.u6, s.rail_v)
+        o + ")\n"
+            + &s.board
+                .netlist(if s.contact.is_empty() { s.volt } else { 0. }, s.rail_v)
+            + &xiao(&s.u6, s.rail_v)
     }
 }
 
@@ -82,6 +98,11 @@ pub fn pwl(corners: &[(f64, f64)]) -> String {
         write!(s, " {t}m {v}").unwrap();
     }
     s + ")"
+}
+
+/// Open until `ms`, then closed.
+pub fn closes(ms: f64) -> [(f64, f64); 3] {
+    [(0., 0.), (ms, 0.), (ms + 0.01, 1.)]
 }
 
 /// 5 V from `on` to `off`.
@@ -157,7 +178,8 @@ impl Case {
             u6: self.u6,
             volt: self.volt,
             ohm: self.ohm,
-            slider: 10.,
+            slider: &closes(10.),
+            contact: &[],
             usb: &self.usb,
             rail_v: 0.,
         };

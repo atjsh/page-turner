@@ -8,6 +8,8 @@ pub struct Trace {
     pub t_ms: Vec<f64>,
     /// Positive is out of the cell, negative is into the cell.
     pub cell_ma: Vec<f64>,
+    /// Through the slider. The rest of the cell's current goes to the capacitor beside it.
+    pub slide_ma: Vec<f64>,
     pub vdd_v: Vec<f64>,
     pub vbus_v: Vec<f64>,
     /// U6's input and enable, which the XIAO ties together.
@@ -75,7 +77,7 @@ pub fn solve(circuit: &str, end_ms: f64, step_ms: f64) -> Result<Trace> {
     let mut last = Ok(());
     for (method, limits, share) in tries {
         let deck = format!(
-            "{circuit}.save i(vbat) v(vdd) v(vbus) v(vin) @bdis[i] @breg[i]
+            "{circuit}.save i(vbat) @bsw[i] v(vdd) v(vbus) v(vin) @bdis[i] @breg[i]
 .options method={method} reltol=.001 {limits} itl4=200 gmin=1e-13
 .tran 50u {end_ms}m 0 {}m uic
 .end",
@@ -96,6 +98,7 @@ fn once(deck: &str, end_ms: f64) -> Result<Trace> {
     let t = Trace {
         t_ms: milli("time", 1000.)?,
         cell_ma: milli("vbat", -1000.)?,
+        slide_ma: milli("@bsw", 1000.)?,
         vdd_v: get("vdd")?,
         vbus_v: get("vbus")?,
         vin_v: get("vin")?,

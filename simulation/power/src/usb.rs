@@ -2,11 +2,11 @@
 use crate::circuit::{Case, Use, plug, visit};
 use crate::judge::into_cell;
 use crate::parts::{Blocker, Board, U6};
-use crate::solve::solve;
-use anyhow::Result;
+use crate::solve::{Trace, solve};
+use anyhow::{Context, Result};
 use rayon::prelude::*;
 
-const AT: f64 = 200.;
+pub const AT: f64 = 200.;
 const CELLS: [(f64, f64); 4] = [(3.35, 10.), (3., 20.), (2.9, 21.), (2.7, 36.)];
 /// U6's output, 3.3 V +-2.5 %.
 const OUT: [f64; 2] = [3.2175, 3.3825];
@@ -49,49 +49,95 @@ fn shapes() -> Vec<(String, Vec<(f64, f64)>)> {
 /// Worst charge into the cell when USB comes at the end of a short load, for each gate speed of the XC8110.
 /// Its datasheet gives no maximum for the opening delay: twice the typical one is our estimate.
 fn plugged(board: &Board) -> Result<Vec<(String, f64)>> {
-    let mut parts = vec![("", board.blocker)];
+    let mut parts = vec![("", *board)];
     if let Blocker::Xc8110 { .. } = board.blocker {
-        let part = |slow| Blocker::Xc8110 {
-            slow,
-            drop_v: 0.005,
-        };
-        parts = vec![(", typical XC8110", part(1.)), (", slow XC8110", part(2.))];
+        parts = vec![
+            (", typical XC8110", xc8110(board, 1.)),
+            (", slow XC8110", xc8110(board, 2.)),
+        ];
     }
     let mut out = Vec::new();
-    for (name, blocker) in parts {
-        let mut cases = Vec::new();
-        for ms in [0.005, 0.02, 0.05, 0.1, 0.2] {
-            for (volt, ohm) in [(3.35, 10.), (3., 20.), (2.9, 45.), (2.7, 80.)] {
-                for out_v in OUT {
-                    cases.push(Case {
-                        board: Board { blocker, ..*board },
-                        volt,
-                        ohm,
-                        usb: plug(100., 1000.),
-                        u6: U6 {
-                            out_v,
-                            ..visit().u6
-                        },
-                        doing: Use::Burst {
-                            at: 100.,
-                            ma: 25.,
-                            ms,
-                        },
-                        end: 160.,
-                    });
-                }
-            }
-        }
-        let done: Result<Vec<f64>> = cases
-            .par_iter()
-            .map(|c| Ok(into_cell(&solve(&c.netlist()?, c.end, 0.1)?).0))
-            .collect();
+    for (name, board) in parts {
+        let worst = worst(&plug_cases(&board))?;
         out.push((
             format!("plugged in under load{name}"),
-            done?.into_iter().fold(0., f64::max),
+            into_cell(&worst.1).0,
         ));
     }
     Ok(out)
+}
+
+/// An XC8110 with a small drop, which blocks later, and slower gates.
+pub fn xc8110(board: &Board, slow: f64) -> Board {
+    let drop_v = 0.005;
+    Board {
+        blocker: Blocker::Xc8110 { slow, drop_v },
+        ..*board
+    }
+}
+
+/// The case with the most charge into the cell.
+pub fn worst(cases: &[Case]) -> Result<(Case, Trace)> {
+    let done: Result<Vec<Trace>> = cases
+        .par_iter()
+        .map(|c| solve(&c.netlist()?, c.end, 0.1))
+        .collect();
+    cases
+        .iter()
+        .cloned()
+        .zip(done?)
+        .max_by(|a, b| into_cell(&a.1).0.total_cmp(&into_cell(&b.1).0))
+        .context("no cases")
+}
+
+/// USB comes at the end of a short load.
+pub fn plug_cases(board: &Board) -> Vec<Case> {
+    let mut cases = Vec::new();
+    for ms in [0.005, 0.02, 0.05, 0.1, 0.2] {
+        for (volt, ohm) in [(3.35, 10.), (3., 20.), (2.9, 45.), (2.7, 80.)] {
+            for out_v in OUT {
+                cases.push(Case {
+                    board: *board,
+                    volt,
+                    ohm,
+                    usb: plug(100., 1000.),
+                    u6: U6 {
+                        out_v,
+                        ..visit().u6
+                    },
+                    doing: Use::Burst {
+                        at: 100.,
+                        ma: 25.,
+                        ms,
+                    },
+                    end: 160.,
+                });
+            }
+        }
+    }
+    cases
+}
+
+/// USB pulled while the keyboard sleeps.
+pub fn pull_cases(board: &Board) -> Vec<Case> {
+    let mut cases = Vec::new();
+    for (volt, ohm) in CELLS {
+        for out_v in OUT {
+            cases.push(Case {
+                board: *board,
+                volt,
+                ohm,
+                usb: plug(50., AT),
+                u6: U6 {
+                    out_v,
+                    ..visit().u6
+                },
+                doing: Use::Asleep,
+                end: 1500.,
+            });
+        }
+    }
+    cases
 }
 
 /// True if more goes into the cell than accepted, or a run fails.

@@ -123,12 +123,14 @@ C{name} q{name} 0 {uf}u ic={low:.6}
 /// Charger BQ25101, SLUSBV8C p. 5: 75 nA at most into BAT without USB, 1 mA at most from USB.
 /// Capacitors: C4 on VIN, C30 on BAT, C9 and C25 on 5V, five on 3V3. `rail_v` is what is left on 3V3.
 pub fn xiao(u6: &U6, rail_v: f64) -> String {
+    // U6's input is never lower than this, and Q1 keeps BAT at the same voltage.
+    let in_v = f64::max(0., rail_v - u6.body_v);
     format!(
         "{}{}{}{}{}{}Rown own 0 .02\n",
         u6.netlist("vin"),
         power_tree(),
-        ceramic("4", "vin", "0", 2.2, f64::max(0., rail_v - u6.body_v)),
-        ceramic("30", "vbat", "0", 2.2, 0.),
+        ceramic("4", "vin", "0", 2.2, in_v),
+        ceramic("30", "vbat", "0", 2.2, in_v),
         ceramic("9", "vbus", "0", 4.4, 0.),
         ceramic("3", "vdd", "own", 11., rail_v),
     )

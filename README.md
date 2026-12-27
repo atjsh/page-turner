@@ -25,7 +25,7 @@ Clone with `--recurse-submodules` to include the instrument samples for the musi
 
 ## Simulations
 
-The supply simulation needs Rust and ngspice. Images and videos also need FFmpeg and go to `var/view/`.
+The supply simulation needs Rust and ngspice. Images and videos also need FFmpeg; `view` writes them to `var/view/power/<board>` and `var/view/radio/<run>`.
 
 ```sh
 cargo run --release -p power -- check          # modelled parts against their data sheets
@@ -33,7 +33,7 @@ cargo run --release -p power -- visit          # boot, pairing, keys and USB on 
 cargo run --release -p power -- usb            # charge into the cell when USB comes and goes
 cargo run --release -p power -- restart        # starts that upset the XIAO's regulator, takes some minutes
 cargo run --release -p power -- life
-cargo run --release -p power -- view prod2-th
+cargo run --release -p power -- view prod2-th   # power-on, pairing, USB, restart, cell pushed in
 ```
 
 `visit`, `usb` and `restart` take `prod2` or `prod2-th`. `visit --air loss20.1` uses another radio recording from `simulation/power/air`. `radio air` prints new ones.
@@ -49,7 +49,8 @@ docker run --rm -v "$work/run:/work" -v "$PWD/simulation/radio:/ble:ro" -v "$wor
 docker run --rm --platform linux/amd64 -v "$work/run:/work" -v "$PWD/simulation/radio:/ble:ro" \
     zmkfirmware/zmk-build-arm:4.1 bash /ble/sim.sh run /ble/cases.txt 1
 cargo run --release -p radio -- judge "$work/run/results"
-cargo run --release -p radio -- view "$work/run/results/stock-android.1"
+cargo run --release -p radio -- view "$work/run/results/stock-android.1"     # ordinary and slowest press
+cargo run --release -p radio -- view "$work/run/results/stock-android30.1"   # with 30 % of the packets lost
 ```
 
 ## Firmware
