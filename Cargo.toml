@@ -1,5 +1,5 @@
 [workspace]
-members = ["simulation/power", "simulation/radio", "tools"]
+members = ["hardware/pcb/check", "simulation/power", "simulation/radio", "tools"]
 resolver = "3"
 
 [workspace.package]
