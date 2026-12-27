@@ -249,6 +249,8 @@ pub struct Board {
     /// On 3V3, besides the XIAO's own.
     pub rail_uf: f64,
     pub rail_esr: f64,
+    /// From the 5V pad to ground, 0 for none.
+    pub pull_ohm: f64,
     /// Slider contact and copper.
     pub slide_ohm: f64,
     /// Accepted charge into the cell per USB event, uC.
@@ -267,13 +269,16 @@ pub const SM: Board = Board {
     in_uf: 1.,
     rail_uf: 1.,
     rail_esr: 0.01,
+    pull_ohm: 0.,
     slide_ohm: 0.1,
     accepted_uc: 10.9,
 };
 
-/// Prod2-TH: 100 uF across the cell, LP0701, 22 uF on 3V3, with the parts at the high end of the MOSFET's threshold.
+/// Prod2-TH: 100 uF across the cell, LP0701, 4.7 uF on 3V3 and 270 ohm that empty the 5V pad, the MOSFET's gate, when
+/// USB is pulled. This is the high end of the MOSFET's threshold, with the other parts at the end that is worse there.
 /// LP0701N3-G, DS20005447A p. 2: 2, 1.7 and 1.3 ohm typical at 2, 3 and 5 V, 4 and 2 ohm at most at 2 and 3 V,
 /// threshold 0.5 to 1 V, 0.1 uA at most when off at 25 C.
+/// FG24X7R1E475KRT06, TDK's data sheet: +-10 %, -6 % at 3.3 V. The resistor is taken at +-5 %.
 pub const TH_HIGH: Board = Board {
     name: "prod2-th, high threshold",
     blocker: Blocker::Lp0701 {
@@ -286,8 +291,9 @@ pub const TH_HIGH: Board = Board {
     cell_uf: 80.,
     cell_esr: 2.9,
     in_uf: 0.01,
-    rail_uf: 16.,
+    rail_uf: 3.8,
     rail_esr: 0.02,
+    pull_ohm: 284.,
     slide_ohm: 0.21,
     accepted_uc: 22.,
 };
@@ -303,7 +309,8 @@ pub const TH_TYPICAL: Board = Board {
     },
     cell_uf: 100.,
     cell_esr: 1.5,
-    rail_uf: 18.,
+    rail_uf: 4.4,
+    pull_ohm: 270.,
     ..TH_HIGH
 };
 
@@ -312,8 +319,9 @@ pub const TH_LOW: Board = Board {
     blocker: low(0.1),
     cell_uf: 120.,
     cell_esr: 0.8,
-    rail_uf: 24.,
+    rail_uf: 4.9,
     rail_esr: 0.01,
+    pull_ohm: 257.,
     ..TH_HIGH
 };
 
@@ -360,6 +368,9 @@ impl Board {
                 self.rail_uf, self.rail_esr
             )
             .unwrap();
+        }
+        if self.pull_ohm > 0. {
+            writeln!(o, "Rpull vbus 0 {}", self.pull_ohm).unwrap();
         }
         o + &self.blocker.netlist()
     }

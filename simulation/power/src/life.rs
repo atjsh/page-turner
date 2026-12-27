@@ -18,10 +18,10 @@ const REST: [(&str, f64, f64); 6] = [
     ("D1 backwards, DS30393 p. 2", 0.08, 1.0),
     ("U6 enable pin, SGM2040 p. 5", 0.025, 0.5),
 ];
-/// Behind the slider: XC8110 p. 5, or the LP0701 at 0.1 uA at most and 22 uF at 500 megohm x uF.
+/// Behind the slider: XC8110 p. 5, or the LP0701 at 0.1 uA at most and 4.7 uF of 106 megohm at least.
 const BOARDS: [(&str, f64, f64); 2] = [
     ("prod2-sm: XC8110", 2.6, 6.5),
-    ("prod2-th: LP0701, 22 uF", 0.1, 0.1 + 0.7),
+    ("prod2-th: LP0701, 4.7 uF", 0.1, 0.1 + 0.03),
 ];
 /// Across the cell, so also with the slider OFF: ceramics at 500 megohm x uF, 100 uF Rubycon TWL at 0.002 CV.
 const CELL_SIDE: [(&str, f64, f64); 2] = [

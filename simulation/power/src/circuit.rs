@@ -16,6 +16,8 @@ pub const FAST: f64 = 10400.; // ms, 7.5 ms interval for 2 s, then 30 ms to the 
 pub const PLUG: f64 = 12600.; // ms, USB plugged in
 pub const PULL: f64 = 14000.; // ms, USB pulled out
 pub const END: f64 = 15500.; // ms, end of visit
+/// A radio packet starts this long after the pull, ms. At this moment 3V3 falls lowest on both boards.
+const PACKET: f64 = 4.5;
 /// Rested voltage and resistance under short pulses at room temperature, from fresh to nearly empty. Rounded up from
 /// Qoitech's CR2032 discharge measurements and Energizer's application manual.
 pub const CELLS: [(f64, f64); 5] = [(3.2, 10.), (3., 15.), (2.9, 21.), (2.8, 27.), (2.7, 36.)];
@@ -231,7 +233,7 @@ impl Case {
         events.extend((0..266).map(|k| (FAST + 7.5 * k as f64, 9.7)));
         events.extend(
             (0..)
-                .map(|k| (FAST + 2000. + 30. * k as f64, 9.7))
+                .map(|k| (PULL + PACKET - 1590. + 30. * k as f64, 9.7))
                 .take_while(|e| e.0 < END - 5.),
         );
         let mut radio = vec![(0., 0.)];

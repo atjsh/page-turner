@@ -231,7 +231,7 @@ fn draw_panels(
                 }
                 let mx = mt * sc;
                 let hp = pick(ph, pick(mx > 8., Right, Left), Center);
-                let dy = pick(ph, 24 + i as i32 * 24, -42);
+                let dy = pick(ph, 24, -42);
                 let s = format!("{mv:.3} V @ {mx:.pr$} {u}");
                 let dot = Circle::new((0, 0), 6, col.filled());
                 let el = EmptyElement::at((mx, mv)) + dot + Text::new(s, (0, dy), tf(f, col, hp));

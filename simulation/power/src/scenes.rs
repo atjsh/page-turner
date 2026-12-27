@@ -1,7 +1,7 @@
 //! The cases that `view` turns into videos.
 use crate::circuit::{AGAIN, Case, PAIR, PLUG, PULL, Supply, pwl, visit};
 use crate::judge::min_supply;
-use crate::parts::{Blocker, Board, Discharge, TH_LOW, TH_TYPICAL, U6};
+use crate::parts::{Blocker, Board, Discharge, TH_LOW, U6};
 use crate::restart::{chip, runs};
 use crate::solve::{Trace, solve};
 use crate::usb::{AT, plug_cases, pull_cases, worst, xc8110};
@@ -107,8 +107,7 @@ fn visits(board: Board) -> Result<Vec<Scene>> {
     Ok(vec![on, pair, into, out])
 }
 
-/// How long after USB is pulled the supply needs to settle, ms: the MOSFET's gate falls slowly, and the firmware reads
-/// the cell 250 ms after the pull.
+/// How long after USB is pulled the supply needs to settle, ms: the firmware reads the cell 250 ms after the pull.
 pub const SETTLE: f64 = 600.;
 
 /// The most charge into the cell when USB comes and when it goes.
@@ -141,11 +140,6 @@ fn charge(board: Board) -> Result<Vec<Scene>> {
 /// A cold start, asleep on the cell, OFF for a second, ON again.
 fn restart(board: Board, rule: bool) -> Result<Scene> {
     let (volt, ohm) = (3., 20.);
-    // At a high threshold the MOSFET lets 3V3 rise too slowly for the fault.
-    let board = match board.blocker {
-        Blocker::Lp0701 { .. } => TH_TYPICAL,
-        _ => board,
-    };
     let supply = Supply {
         board: &board,
         u6: FAULTY,
