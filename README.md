@@ -111,7 +111,7 @@ npm ci
 npm run dev
 ```
 
-After changing the enclosure, export the viewer model with Blender 5.3.
+After changing the enclosure, update `page-turner.blend` and export the viewer model with Blender 5.3.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 -P hardware/enclosure/web_model.py
@@ -127,7 +127,7 @@ python media/film/edit.py
 python media/film/encode.py
 ```
 
-`--stage proof` with `edit.py --proof` and `encode.py --proof` makes a quick preview. `--stage still beige white clear beige-rear white-rear clear-rear` renders the gallery images.
+`--stage proof` with `edit.py --proof` and `encode.py --proof` makes a quick preview. `--stage still white assembled` renders the gallery and README pictures.
 
 The music needs the packages in [requirements.txt](media/music/requirements.txt) and the instrument submodules. [Credits](media/music/CREDITS.md)
 
