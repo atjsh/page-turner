@@ -34,7 +34,7 @@ cargo run --release -p power -- check          # modelled parts against their da
 cargo run --release -p power -- visit          # boot, pairing, keys and USB on five cells
 cargo run --release -p power -- usb            # charge into the cell when USB comes and goes
 cargo run --release -p power -- restart        # starts that upset the XIAO's regulator, takes some minutes
-cargo run --release -p power -- life           # days on one cell
+cargo run --release -p power -- life           # days on one cell, switched off by hand or by itself
 cargo run --release -p power -- view prod2-th  # power-on, pairing, USB, restart, cell pushed in
 ```
 
@@ -76,6 +76,12 @@ docker run --rm -v "$work/run:/work" -v "$PWD/firmware:/fw:ro" -v "$work/out:/ou
     zmkfirmware/zmk-dev-arm:4.1-branch bash /fw/build.sh /work /out
 cargo run -p tools -- images "$work/out"
 ```
+
+To load the firmware the first time, connect the XIAO by USB and press its RESET button twice quickly. A USB drive appears; copy `page_turner.uf2` onto it. For later updates the case can stay closed: slide the power OFF for 10 seconds, hold the right key while you plug in the cable, let go, and hold the right key again within 3 seconds until the drive appears.
+
+The first reader pairs by itself: slide the power ON and choose "Page Turner" in its Bluetooth settings. The keyboard remembers one reader. To pair another, or the same one after it has forgotten the keyboard, unplug the cable and slide the power OFF for 10 seconds. Hold both keys while you slide it ON, let go, and hold both again for a moment within 3 seconds. Pairing works only on the cell, and only while the cell is still about one third full (2.84 V); otherwise the old pairing stays.
+
+After 10 minutes without a key the keyboard switches itself off, unless USB is plugged in. Press a key to wake it. That press turns no page; the reader is connected again after about 5 seconds.
 
 The radio simulation also needs the cross compiler that builds the simulator on arm64:
 

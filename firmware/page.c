@@ -5,7 +5,9 @@
 #include <zephyr/bluetooth/hci_types.h>
 #include <zephyr/bluetooth/services/bas.h>
 #include <zephyr/drivers/sensor.h>
+#include <zmk/activity.h>
 #include <zmk/endpoints.h>
+#include <zmk/events/activity_state_changed.h>
 #include "coin.h"
 #include "keys.h"
 
@@ -19,7 +21,6 @@ static atomic_t pair_allowed, pairing, usb_seen;
 #include <zephyr/settings/settings.h>
 #include <zephyr/sys/poweroff.h>
 #include <nrfx_power.h>
-#include <zmk/activity.h>
 #include <zmk/events/usb_conn_state_changed.h>
 #include "xiao.h"
 
@@ -79,7 +80,7 @@ static void arm_key(unsigned pin, bool held) {
     nrf_gpio_cfg_sense_set(pin, held ? NRF_GPIO_PIN_SENSE_HIGH : NRF_GPIO_PIN_SENSE_LOW);
 }
 
-// POWER interrupt. No flash or work queue here. Zephyr's nRF flash driver
+// POWER interrupt, or a long pause. No flash or work queue here. Zephyr's nRF flash driver
 // suspends POF for NVMC operations on parts affected by erratum 242.
 static void power_warning(void) {
     unsigned key = irq_lock();
@@ -156,7 +157,8 @@ static void measure(bool boot) {
     if (usb_power()) return;
     bool unplugged = cell.usb;
     if (unplugged) {
-        // Drain the USB charge on VDD under normal CPU load before resting.
+        // Let the MOSFET between cell and VDD close, then drain the USB charge on VDD under normal CPU load.
+        k_msleep(REST_MS);
         k_busy_wait(LOAD_US);
     }
     if (boot || unplugged) k_msleep(REST_MS);
@@ -219,6 +221,20 @@ static int init_sensor(const struct device *dev) {
 #error Unsupported Page Turner board
 #endif
 #include "test_sensor.h"
+#endif
+
+#if IS_ENABLED(CONFIG_ZMK_SLEEP)
+// No key for CONFIG_ZMK_IDLE_SLEEP_TIMEOUT and no USB: switch off as on a low cell, until a key is pressed.
+// ZMK's own way arms no key while one is held down.
+static int idle(const zmk_event_t *event) {
+    if (zmk_activity_get_state() == ZMK_ACTIVITY_SLEEP) {
+        power_warning();
+        NVIC_SystemReset(); // USB came in this moment.
+    }
+    return ZMK_EV_EVENT_BUBBLE;
+}
+ZMK_LISTENER(page_idle, idle);
+ZMK_SUBSCRIPTION(page_idle, zmk_activity_state_changed);
 #endif
 
 bool page_may_pair(void) {
