@@ -62,11 +62,7 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let now = |v: &[f64]| sample(&tr.t_ms, v, t_now);
     let vdd = cz(now(&tr.vdd_v), 1e-4);
     let (ic, vb, vin) = (now(&tr.cell_ma), cz(now(&tr.vbus_v), 0.005), now(&tr.vin_v));
-    let (ir, back, drain) = (
-        cz(now(&tr.reg_ma), 0.005),
-        now(&tr.reg_back_ma),
-        now(&tr.discharge_ma),
-    );
+    let (ir, back, drain) = (now(&tr.reg_ma), now(&tr.reg_back_ma), now(&tr.discharge_ma));
     let slow = seconds_per_ms(w) * 1000.;
     let speed = if slow < 1.05 {
         "real time".into()
@@ -134,7 +130,7 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let wide = |on: bool| pick(on, 9, 4);
     let (c_col, s_col, t_col) = (sign(ic), sign(slide), sign(through));
     // After the plug is out the regulator lives on the capacitor at its input for a while.
-    let fed = ir > 0. && vb > vin;
+    let fed = ir > 0.001 && vb > vin;
     let f_col = pick(fed, GREEN, MUTED);
     let supply = |ma: f64| pick(ma < -0.001, RED, pick(ma > 0.001, GREEN, MUTED));
     let (u_in, u_out) = (ir - back, ir - back - drain);
@@ -194,12 +190,11 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     } else {
         pick(vdd > feed + 0.01, "BLOCKS", "OFF")
     };
-    let reg = if back > drain.max(0.001) {
-        "BACKWARDS"
-    } else if drain > 0.05 {
-        "DRAINS"
-    } else {
-        pick(ir > 0., "SUPPLY", "OFF")
+    // The word goes with the arrow below the box.
+    let reg = match u_col {
+        RED => pick(back > drain, "BACKWARDS", "DRAINS"),
+        GREEN => "SUPPLY",
+        _ => "OFF",
     };
     let store = match slide - ic {
         c if c.abs() < 5e-5 => "Capacitor idle".into(),

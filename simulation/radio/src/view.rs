@@ -117,7 +117,7 @@ fn build_lanes<'a, 'b>(
     });
     if big {
         m.x_labels(6)
-            .x_desc("Simulated time (ms). Unheard: by the keyboard. A report the host misses is sent again.")
+            .x_desc("Time (ms). Bars widened, packets may overlap. Unheard: by the keyboard. A report the host misses is sent again.")
             .axis_desc_style(("sans-serif", 38));
         m.x_label_style(("sans-serif", 36))
             .x_label_formatter(&|v| format!("{v:.0}"));
