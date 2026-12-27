@@ -3,60 +3,37 @@ use crate::solve::Trace;
 
 pub const PART: [&str; 6] = ["boot", "pairing", "keys", "7.5ms", "usb", "unplug"];
 pub const PHASE_FROM: [f64; 6] = [79., PAIR, AGAIN, FAST, PLUG, PULL];
+/// The firmware switches off below this.
+pub const POF: f64 = 1.9;
 
-#[derive(Clone, Debug, Default)]
-pub struct Row {
-    pub rise: f64,
-    pub min: [f64; 6],
-    pub max: f64,
-    pub peak: f64,
-    pub inrush: f64,
-    pub into_cell_ua: f64,
-    pub into_cell_uc: f64,
-    pub on_usb_ma: f64,
-}
-
-pub fn judge(trace: &Trace) -> Row {
-    let t = &trace.t_ms;
-    let v = &trace.vdd_v;
-    let first = |x: f64| v.iter().position(|&y| y > x).map_or(f64::NAN, |k| t[k]);
-    let mut r = Row {
-        rise: first(1.7) - first(0.01),
-        min: [9.; 6],
-        ..Row::default()
-    };
-    let mut q = 0.;
-    for k in 1..t.len() {
-        let ma = trace.cell_ma[k];
-        r.max = r.max.max(v[k]);
-        if t[k] > 60. {
-            r.peak = r.peak.max(ma);
-        } else {
-            r.inrush = r.inrush.max(ma);
-        }
-        if t[k] > 60. && !(t[k] > PLUG - 1. && t[k] < PLUG + 2.) {
-            r.into_cell_ua = r.into_cell_ua.max(-1000. * ma);
-        }
-        if t[k] > 60. {
-            r.into_cell_uc += (-ma).max(0.) * (t[k] - t[k - 1]);
-        }
-        if t[k] > PLUG + 300. && t[k] < PULL - 1. {
-            q += ma * (t[k] - t[k - 1]);
-        }
-        if let Some(p) = PHASE_FROM.iter().rposition(|&f| t[k] >= f) {
-            r.min[p] = r.min[p].min(v[k]);
+/// Lowest 3V3 of each phase of a visit.
+pub fn phases(t: &Trace) -> [f64; 6] {
+    let mut low = [9.; 6];
+    for (ms, v) in t.t_ms.iter().zip(&t.vdd_v) {
+        if let Some(p) = PHASE_FROM.iter().rposition(|f| ms >= f) {
+            low[p] = v.min(low[p]);
         }
     }
-    r.on_usb_ma = q / (PULL - PLUG - 301.);
-    r
+    low
 }
 
-/// Lowest supply voltage at or after `start_ms`, returning `(time_ms, vdd_v)`.
-pub fn min_supply_from(trace: &Trace, start_ms: f64) -> (f64, f64) {
-    let mut best = (start_ms, f64::INFINITY);
-    for k in 1..trace.t_ms.len() {
-        if trace.t_ms[k] >= start_ms && trace.vdd_v[k] < best.1 {
-            best = (trace.t_ms[k], trace.vdd_v[k]);
+/// Charge into the cell in uC and its peak in uA.
+pub fn into_cell(t: &Trace) -> (f64, f64) {
+    let (mut uc, mut ua) = (0., 0f64);
+    for k in 1..t.t_ms.len() {
+        let ma = (-t.cell_ma[k]).max(0.);
+        uc += ma * (t.t_ms[k] - t.t_ms[k - 1]);
+        ua = ua.max(1000. * ma);
+    }
+    (uc, ua)
+}
+
+/// Lowest supply voltage from `from` to `to`, as (ms, V).
+pub fn min_supply(t: &Trace, from: f64, to: f64) -> (f64, f64) {
+    let mut best = (from, f64::INFINITY);
+    for (&ms, &v) in t.t_ms.iter().zip(&t.vdd_v) {
+        if (from..to).contains(&ms) && v < best.1 {
+            best = (ms, v);
         }
     }
     best

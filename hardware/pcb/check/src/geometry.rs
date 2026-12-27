@@ -1,0 +1,301 @@
+//! Read the two copper layers from KiCad 10's IPC-2581 export.
+//! Coordinates are mm in the key view, centred between the keys, +Y toward USB.
+use super::{Nets, net_name};
+use anyhow::{Context, Result, bail, ensure};
+use geo::{
+    Distance, Euclidean, Geometry, Line, LineString, MultiLineString, Point, Polygon, Rect, Rotate,
+};
+use roxmltree::{Document, Node};
+use std::collections::HashMap;
+
+fn child<'a>(node: Node<'a, 'a>, tag: &str) -> Result<Node<'a, 'a>> {
+    node.children()
+        .find(|n| n.has_tag_name(tag))
+        .with_context(|| format!("Expected {tag} in {}", node.tag_name().name()))
+}
+fn attr(n: Node, key: &str) -> Result<f64> {
+    Ok(n.attribute(key)
+        .with_context(|| format!("Missing {key}"))?
+        .parse()?)
+}
+fn xy(n: Node) -> Result<Point> {
+    Ok(Point::new(attr(n, "x")? - 120., attr(n, "y")? + 90.))
+}
+fn ring(node: Node) -> Result<LineString> {
+    let mut points = Vec::new();
+    for n in node.children().filter(Node::is_element) {
+        ensure!(
+            matches!(n.tag_name().name(), "PolyBegin" | "PolyStepSegment"),
+            "Expected straight contour segments"
+        );
+        points.push(xy(n)?);
+    }
+    ensure!(points.len() >= 3, "Empty contour");
+    Ok(LineString::from(points))
+}
+fn rect(x: f64, y: f64, u: f64, v: f64) -> Polygon {
+    Rect::new((x, y), (u, v)).to_polygon()
+}
+
+// The IPC profile chords cut up to 0.003 mm off these corners. Use the
+// actual Edge.Cuts lines and quarter arcs, at most 0.000002 mm chord error.
+fn outline(edges: Node) -> Result<MultiLineString> {
+    let mut lines = Vec::new();
+    for edge in edges.descendants().filter(|n| n.has_attribute("startX")) {
+        let point =
+            |x, y| -> Result<Point> { Ok(Point::new(attr(edge, x)? - 120., attr(edge, y)? + 90.)) };
+        let a = point("startX", "startY")?;
+        let b = point("endX", "endY")?;
+        match edge.tag_name().name() {
+            "Line" => lines.push(LineString::from(vec![a, b])),
+            "Arc" => {
+                let centre = point("centerX", "centerY")?;
+                let u = a - centre;
+                let v = b - centre;
+                ensure!(
+                    u.dot(v).abs() < 1e-5 && u.x().hypot(u.y()) <= 0.6,
+                    "Unexpected board corner"
+                );
+                let arc = (0..=360).map(|i| {
+                    let (sin, cos) = (f64::from(i) * std::f64::consts::FRAC_PI_2 / 360.).sin_cos();
+                    centre + u * cos + v * sin
+                });
+                lines.push(LineString::from_iter(arc));
+            }
+            _ => bail!("Unexpected board edge"),
+        }
+    }
+    ensure!(!lines.is_empty(), "No board edges");
+    Ok(MultiLineString(lines))
+}
+
+// A rounded pad is a smaller rectangle expanded by its corner radius.
+// Tracks and round pads use the same distance formula with a line or a point.
+struct Shape(Geometry, f64);
+impl Shape {
+    fn gap(&self, other: &Shape) -> f64 {
+        Euclidean.distance(&self.0, &other.0) - self.1 - other.1
+    }
+
+    fn pad(pad: Node, defs: &HashMap<&str, Node>) -> Result<Self> {
+        let at = xy(child(pad, "Location")?)?;
+        let key = child(pad, "StandardPrimitiveRef")?
+            .attribute("id")
+            .context("Missing pad id")?;
+        let def = defs.get(key).context("Unknown pad")?;
+        match def.tag_name().name() {
+            "Circle" => Ok(Self(at.into(), attr(*def, "diameter")? / 2.)),
+            "RectCenter" | "RectRound" => {
+                let r = def.attribute("radius").unwrap_or("0").parse::<f64>()?;
+                let dx = attr(*def, "width")? / 2. - r;
+                let dy = attr(*def, "height")? / 2. - r;
+                let rotation = pad
+                    .children()
+                    .find(|n| n.has_tag_name("Xform"))
+                    .and_then(|n| n.attribute("rotation"))
+                    .unwrap_or("0")
+                    .parse()?;
+                let p = rect(at.x() - dx, at.y() - dy, at.x() + dx, at.y() + dy);
+                Ok(Self(p.rotate_around_point(rotation, at).into(), r))
+            }
+            other => bail!("Unsupported pad {other}"),
+        }
+    }
+}
+
+pub struct Copper {
+    pub pins: Nets,
+    tracks_and_fills: Vec<Shape>,
+    pads: Vec<Shape>,
+    vias: Vec<Shape>,
+    holes: Vec<Point>,
+    outline: MultiLineString,
+}
+
+impl Copper {
+    pub fn read(doc: &Document) -> Result<Self> {
+        let nodes = |tag: &'static str| doc.descendants().filter(move |n| n.has_tag_name(tag));
+        let defs = nodes("EntryStandard")
+            .filter_map(|n| Some((n.attribute("id")?, n.first_element_child()?)))
+            .collect();
+        let a1 = nodes("Component")
+            .find(|n| n.attribute("refDes") == Some("A1"))
+            .context("Missing A1")?;
+        let centre = xy(child(a1, "Location")?)?;
+        ensure!(
+            a1.attribute("layerRef") == Some("B.Cu")
+                && Euclidean.distance(centre, Point::new(10.26, 8.7455)) < 1e-5,
+            "XIAO placement changed"
+        );
+        let layer = |name: &str| {
+            nodes("LayerFeature")
+                .find(|n| n.attribute("layerRef") == Some(name))
+                .with_context(|| format!("Missing {name}"))
+        };
+        let outline = outline(layer("Edge.Cuts")?)?;
+        let mut c = Self {
+            pins: Nets::new(),
+            tracks_and_fills: Vec::new(),
+            pads: Vec::new(),
+            vias: Vec::new(),
+            holes: Vec::new(),
+            outline,
+        };
+        for hole in nodes("Hole") {
+            match hole.attribute("platingStatus") {
+                Some("VIA") => c
+                    .vias
+                    .push(Shape(xy(hole)?.into(), attr(hole, "diameter")? / 2.)),
+                Some("PLATED") => {
+                    ensure!(attr(hole, "diameter")? == 1.30, "Unexpected plated hole");
+                    c.holes.push(xy(hole)?);
+                }
+                _ => (),
+            }
+        }
+        for side in ["F.Cu", "B.Cu"] {
+            for item in layer(side)?.descendants().filter(Node::is_element) {
+                match item.tag_name().name() {
+                    "Pad" => {
+                        let shape = Shape::pad(item, &defs)?;
+                        if let Some(pin) = item.children().find(|n| n.has_tag_name("PinRef")) {
+                            let number = pin.attribute("pin").context("Unnamed pin")?;
+                            if side == "B.Cu" && !number.starts_with("PAD") {
+                                let key = format!(
+                                    "{}.{number}",
+                                    pin.attribute("componentRef").context("Missing reference")?
+                                );
+                                let net = item
+                                    .parent()
+                                    .and_then(|n| n.attribute("net"))
+                                    .context("No pad net")?;
+                                ensure!(
+                                    c.pins.insert(key.clone(), net_name(net).into()).is_none(),
+                                    "Duplicate {key}"
+                                );
+                            }
+                            c.pads.push(shape);
+                        } else {
+                            c.tracks_and_fills.push(shape);
+                        }
+                    }
+                    "Line" => {
+                        let line = Line::new(
+                            (attr(item, "startX")? - 120., attr(item, "startY")? + 90.),
+                            (attr(item, "endX")? - 120., attr(item, "endY")? + 90.),
+                        );
+                        let width = attr(child(item, "LineDesc")?, "lineWidth")?;
+                        c.tracks_and_fills.push(Shape(line.into(), width / 2.));
+                    }
+                    "Contour" => {
+                        let exterior = ring(child(item, "Polygon")?)?;
+                        let holes = item
+                            .children()
+                            .filter(|n| n.has_tag_name("Cutout"))
+                            .map(ring)
+                            .collect::<Result<_>>()?;
+                        c.tracks_and_fills
+                            .push(Shape(Polygon::new(exterior, holes).into(), 0.));
+                    }
+                    "Arc" | "Polyline" | "UserPrimitiveRef" => {
+                        bail!("Unsupported copper primitive on {side}")
+                    }
+                    _ => (),
+                }
+            }
+        }
+        Ok(c)
+    }
+
+    fn copper(&self) -> impl Iterator<Item = &Shape> {
+        self.pads.iter().chain(&self.tracks_and_fills)
+    }
+
+    pub fn check(&self, th: bool) -> Result<()> {
+        ensure!(self.holes.len() == 4, "Expected four plated key holes");
+        for xy in [(-13.75, 5.), (-15.85, 0.), (4.95, -3.8), (9.95, -5.9)] {
+            ensure!(
+                self.holes
+                    .iter()
+                    .any(|&p| Euclidean.distance(p, Point::from(xy)) < 1e-5),
+                "Key drill missing at {xy:?}"
+            );
+        }
+        ensure!(!self.vias.is_empty(), "Missing vias");
+        let via_gap = self
+            .vias
+            .iter()
+            .flat_map(|v| self.pads.iter().map(move |p| p.gap(v)))
+            .fold(f64::INFINITY, f64::min);
+        ensure!(via_gap > 0., "Via drill on a pad");
+        let edge = Shape(self.outline.clone().into(), 0.);
+        let edge_gap = self
+            .copper()
+            .map(|p| p.gap(&edge))
+            .fold(f64::INFINITY, f64::min);
+        ensure!(
+            edge_gap >= 0.25 - 1e-5,
+            "Copper only {edge_gap:.4} mm from profile"
+        );
+        // Seeed XIAO nRF52840 PCB v1.2, ANT1, BAT0/GND0, TP1/2/3/5, NFC and U4.
+        // The antenna body needs 3 mm on both layers. The TH board also clears its pads.
+        let gap = |p: Polygon| {
+            let region = Shape(p.into(), 0.);
+            self.copper()
+                .map(|s| s.gap(&region))
+                .fold(f64::INFINITY, f64::min)
+        };
+        let ant = gap(rect(10.458325, -1.460121, 13.658325, 0.139879));
+        ensure!(ant >= 3., "Antenna clearance {ant:.4} mm");
+        if th {
+            ensure!(
+                gap(rect(10.108325, -1.460121, 14.008325, 0.139879)) >= 3.,
+                "Antenna pad clearance"
+            );
+        }
+        for (tag, p) in [
+            ("BAT", rect(13.689, 8.555, 15.721, 11.476)),
+            ("debug", rect(8.4185, 14.2065, 12.1015, 17.8895)),
+            ("NFC", rect(4.037, -1.478, 6.958, 0.554)),
+        ] {
+            ensure!(gap(p) > 0., "Copper under XIAO {tag}");
+        }
+        // On Q the shell and unused GPIO may lie over masked traces. No pad or
+        // via may touch them. USB shell bounds cover both v1.2 and v1.3.
+        let clear = |p: Polygon, all: bool| {
+            let area = Shape(p.into(), 0.);
+            self.pads
+                .iter()
+                .chain(&self.vias)
+                .all(|s| s.gap(&area) > 0.)
+                && (!all || self.tracks_and_fills.iter().all(|s| s.gap(&area) > 0.))
+        };
+        for x in [5.951, 14.569] {
+            for y in [13.931, 18.137] {
+                ensure!(
+                    clear(rect(x - 0.47, y - 0.915, x + 0.47, y + 0.915), th),
+                    "Copper conflict at USB shell"
+                );
+            }
+        }
+        for i in 1..=14 {
+            if self.pins.contains_key(&format!("A1.{i}")) {
+                continue;
+            }
+            let (x, row) = if i <= 7 {
+                (17.118, 4 - i)
+            } else {
+                (1.37, i - 11)
+            };
+            let y = 8.7455 + 2.54 * f64::from(row);
+            ensure!(
+                clear(rect(x, y - 0.813, x + 2.032, y + 0.813), th || i == 14),
+                "Copper conflict at unused A1.{i}"
+            );
+        }
+        println!(
+            "  Minimum gaps (mm): antenna {ant:.3}, edge {edge_gap:.3}, via drill to pad {via_gap:.3}"
+        );
+        Ok(())
+    }
+}

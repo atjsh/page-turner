@@ -1,0 +1,83 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_copper_edge_clearance": 0.25,
+        "min_clearance": 0.2,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.25,
+        "min_track_width": 0.2,
+        "min_via_diameter": 0.6,
+        "min_through_hole_diameter": 0.3,
+        "min_via_annular_width": 0.125
+      },
+      "track_widths": [
+        0,
+        0.22,
+        0.25,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.8
+      ],
+      "via_dimensions": [
+        {
+          "diameter": 0.65,
+          "drill": 0.3
+        }
+      ],
+      "drc_exclusions": [
+        [
+          "npth_inside_courtyard|110050000|90000000|d3b193fc-497a-43a2-a638-cbcab478972e|588082ad-88ec-4523-af20-6f5601319cbb",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ],
+        [
+          "npth_inside_courtyard|110050000|95500000|28f77036-0f0a-4362-a0b6-9e11e0b2efd7|588082ad-88ec-4523-af20-6f5601319cbb",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ],
+        [
+          "npth_inside_courtyard|115200000|95000000|a5aea224-46ec-4214-ae5f-567a86611ce9|588082ad-88ec-4523-af20-6f5601319cbb",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ],
+        [
+          "npth_inside_courtyard|134950000|84850000|7b2fe34c-e8a1-4660-a8fe-545fdb131208|7f9a4e50-a348-4a8c-92ad-92c9a11d464e",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ],
+        [
+          "npth_inside_courtyard|135450000|90000000|270fa45e-1361-4a36-82ec-2e8e7c8892e3|7f9a4e50-a348-4a8c-92ad-92c9a11d464e",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ],
+        [
+          "npth_inside_courtyard|129950000|90000000|9794cd23-c138-4aa1-9e13-437f5bd87683|7f9a4e50-a348-4a8c-92ad-92c9a11d464e",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ],
+        [
+          "npth_inside_courtyard|124450000|90000000|09f7fc9a-399d-413d-b166-3cac9032eed4|7f9a4e50-a348-4a8c-92ad-92c9a11d464e",
+          "Q deck 1.95 + PCB 1.60. Opposite key locator ends recessed. No plating, lead, land or solder."
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "filename": "prod2.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.2,
+        "track_width": 0.25,
+        "via_diameter": 0.65,
+        "via_drill": 0.3,
+        "diff_pair_width": 0.24,
+        "diff_pair_gap": 0.18,
+        "diff_pair_via_gap": 0.25
+      }
+    ],
+    "meta": {
+      "version": 3
+    }
+  }
+}

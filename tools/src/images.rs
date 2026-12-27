@@ -1,21 +1,36 @@
+//! Checks the images for the XIAO: address range, UF2 family and that both files hold the same bytes.
 use anyhow::{Context, Result, bail, ensure};
 use ihex::{Reader, Record};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::{fs, ops::Range, path::Path};
 
-const APP: Range<u32> = 0x26000..0xec000;
+// The XIAO keeps its own bootloader and SoftDevice s140 7.3.0 below the application.
+const APP: Range<u32> = 0x27000..0xec000;
 const UF2_FAMILY: u32 = 0xada5_2840;
 type Mem = BTreeMap<u32, u8>;
 
 pub fn check_folder(root: &Path) -> Result<()> {
-    let hex = |n| {
-        let p = root.join(n);
-        (|| load_hex(&fs::read_to_string(&p)?))().with_context(|| p.display().to_string())
-    };
-    let p = root.join("zmk.uf2");
-    let uf2 = (|| load_uf2(&fs::read(&p)?))().with_context(|| p.display().to_string())?;
-    let out = verify(&hex("bootloader.hex")?, &hex("zmk.hex")?, &uf2)?;
-    print!("{out}");
+    let mut found = 0;
+    let mut files: Vec<_> = fs::read_dir(root)?
+        .map(|f| Ok(f?.path()))
+        .collect::<Result<_>>()?;
+    files.sort();
+    for hex in files
+        .iter()
+        .filter(|f| f.extension().is_some_and(|e| e == "hex"))
+    {
+        let uf2 = hex.with_extension("uf2");
+        let out = (|| {
+            verify(
+                &load_hex(&fs::read_to_string(hex)?)?,
+                &load_uf2(&fs::read(&uf2)?)?,
+            )
+        })()
+        .with_context(|| hex.display().to_string())?;
+        println!("{}: {out}", uf2.file_name().unwrap().to_string_lossy());
+        found += 1;
+    }
+    ensure!(found > 0, "no images in {}", root.display());
     Ok(())
 }
 
@@ -62,22 +77,10 @@ fn load_uf2(bytes: &[u8]) -> Result<Mem> {
     Ok(map)
 }
 
-fn verify(boot: &Mem, app: &Mem, uf2: &Mem) -> Result<String> {
-    let min = *app.keys().next().context("empty zmk.hex")?;
+fn verify(app: &Mem, uf2: &Mem) -> Result<String> {
+    let min = *app.keys().next().context("empty HEX")?;
     let max = *app.keys().next_back().unwrap();
     ensure!(min == APP.start && max < APP.end, "app {min:#x}..={max:#x}");
-    ensure!(
-        boot.contains_key(&0) && boot.contains_key(&0xf4000),
-        "boot 0x0/0xf4000"
-    );
-    let mut pages = BTreeSet::new();
-    for &a in boot.keys() {
-        let ok = matches!(a, 0..0x26000 | 0xf4000..0x10_0000 | 0x1000_1000..0x1000_2000);
-        ensure!(!app.contains_key(&a) && ok, "bad boot addr {a:#x}");
-        if a >= APP.start {
-            pages.insert(format!("'{:#x}'", a >> 12));
-        }
-    }
     for (&a, &b) in app {
         ensure!(uf2.get(&a) == Some(&b), "UF2 differs from HEX at {a:#x}");
     }
@@ -87,9 +90,9 @@ fn verify(boot: &Mem, app: &Mem, uf2: &Mem) -> Result<String> {
             "UF2 {b:#04x}@{a:#x}"
         );
     }
-    let (n, ps) = (app.len(), Vec::from_iter(pages).join(", "));
     Ok(format!(
-        "Application {min:#x} to {max:#x}, {n} bytes\nBootloader pages [{ps}]\nUF2 matches HEX. Storage is clear.\n"
+        "{min:#x} to {max:#x}, {} bytes. UF2 matches HEX, storage and bootloader are clear.",
+        app.len()
     ))
 }
 
@@ -130,10 +133,6 @@ mod tests {
         b
     }
 
-    fn boot_map() -> Mem {
-        load_hex(&hex_image(&[(0, &[1]), (0xf4000, &[2])])).unwrap()
-    }
-
     #[test]
     fn rejects_broken_hex_checksum() {
         let mut text = hex_image(&[(APP.start, &[1, 2, 3, 4])])
@@ -165,7 +164,7 @@ mod tests {
         let app = load_hex(&hex_image(&[(APP.start, &[1, 2, 3, 4])])).unwrap();
         let uf2 = load_uf2(&uf2_block(APP.start, &[1, 9, 3, 4], 0, 1, UF2_FAMILY)).unwrap();
         assert!(
-            verify(&boot_map(), &app, &uf2)
+            verify(&app, &uf2)
                 .unwrap_err()
                 .to_string()
                 .contains("differs")
@@ -177,7 +176,7 @@ mod tests {
         let app = load_hex(&hex_image(&[(APP.start, &[1]), (APP.end, &[2])])).unwrap();
         let uf2 = load_uf2(&uf2_block(APP.start, &[1], 0, 1, UF2_FAMILY)).unwrap();
         assert!(
-            verify(&boot_map(), &app, &uf2)
+            verify(&app, &uf2)
                 .unwrap_err()
                 .to_string()
                 .contains("0xec000")

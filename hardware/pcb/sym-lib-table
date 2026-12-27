@@ -1,3 +1,0 @@
-(sym_lib_table
-  (version 7)
-  (lib (name "PageTurner") (type "KiCad") (uri "${KIPRJMOD}/PageTurner.kicad_sym")(options "")(descr "")))

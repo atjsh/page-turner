@@ -1,49 +1,8 @@
+use crate::parts::{Board, Discharge, PROD2, U6, step, xiao};
 use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::fmt::Write;
 use std::path::Path;
-
-/// What stands between the cell and the chip.
-/// `Fet` is a P-MOSFET whose gate connects to USB VBUS so the cell disconnects when USB is present.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Part {
-    Ideal,
-    Schottky,
-    Fet,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum UsbDiode {
-    None,
-    Low,
-    Bat54,
-}
-
-impl UsbDiode {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::None => "none",
-            Self::Low => "low",
-            Self::Bat54 => "bat54",
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub struct Case {
-    pub name: String,
-    pub volt: f64,
-    pub ohm: f64,
-    pub uf: f64,
-    pub part: Part,
-    pub first: String,
-    pub again: String,
-    pub slider: bool,
-    pub usb: Vec<(f64, f64)>,
-    pub crypto_ms: f64,
-    pub usb_diode: UsbDiode,
-    pub warm: bool,
-}
 
 pub const AIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/air/");
 pub const CPU: f64 = 6.3; // mA, processor on its linear regulator
@@ -53,8 +12,11 @@ pub const FAST: f64 = 10400.; // ms, 7.5 ms interval for 2 s, then 30 ms to the 
 pub const PLUG: f64 = 12600.; // ms, USB plugged in
 pub const PULL: f64 = 14000.; // ms, USB pulled out
 pub const END: f64 = 15500.; // ms, end of visit
-
-pub const CELLS: [(f64, f64); 6] = [
+/// Rested voltage and resistance under short pulses at room temperature, from fresh to nearly empty. Rounded up from
+/// Qoitech's CR2032 discharge measurements and Energizer's application manual.
+pub const CELLS: [(f64, f64); 5] = [(3.2, 10.), (3., 15.), (2.9, 21.), (2.8, 27.), (2.7, 36.)];
+/// The same with the resistance of a cold or worn cell.
+pub const HARD: [(f64, f64); 6] = [
     (3.2, 15.),
     (3., 20.),
     (2.9, 45.),
@@ -63,35 +25,255 @@ pub const CELLS: [(f64, f64); 6] = [
     (2.5, 100.),
 ];
 
-pub const CAPS: [f64; 4] = [5., 20., 55., 110.];
+/// The cell, the slider, one of our boards and the XIAO.
+pub struct Supply<'a> {
+    pub board: &'a Board,
+    pub u6: U6,
+    pub volt: f64,
+    pub ohm: f64,
+    /// The slider and the cell's contact in its holder as corners of (ms, 0 open or 1 closed). A cell without
+    /// corners is in the holder from the start.
+    pub slider: &'a [(f64, f64)],
+    pub contact: &'a [(f64, f64)],
+    /// Voltage at the USB plug as corners of (ms, V).
+    pub usb: &'a [(f64, f64)],
+    /// What an earlier visit left on 3V3.
+    pub rail_v: f64,
+}
 
-pub fn base() -> Case {
-    Case {
-        name: "visit".into(),
-        volt: 3.,
-        ohm: 20.,
-        uf: 110.,
-        part: Part::Fet,
-        first: "first_stock-android.1".into(),
-        again: "again_stock-android.1".into(),
-        slider: true,
-        usb: vec![(0., 0.), (PLUG, 5.), (PULL, 0.)],
-        crypto_ms: 277.,
-        usb_diode: UsbDiode::None,
-        warm: false,
+impl Supply<'_> {
+    pub fn netlist(&self) -> String {
+        let s = self;
+        let cell = if s.contact.is_empty() {
+            format!("Rcell zc batp {}", s.ohm)
+        } else {
+            format!(
+                "Vct ct 0 {}\nBcell zc batp I=v(zc,batp)/{}*max(1e-9,v(ct))",
+                pwl(s.contact),
+                s.ohm
+            )
+        };
+        let mut o = format!(
+            "* Page Turner
+Vbat zc 0 {}
+{cell}
+Vslide sl 0 {}
+Bsw batp a I=v(batp,a)/{}*max(1e-10,v(sl))
+Vusb host 0 {}
+Bcable host vbus I=max(0,v(host,vbus))/.5
+",
+            s.volt,
+            pwl(s.slider),
+            s.board.slide_ohm,
+            pwl(s.usb),
+        );
+        // A small square wave makes the solver resolve every contact and the 5 ms after it, when the XC8110 opens and
+        // 3V3 rises. With longer steps there the solver overshoots, which trips U6's comparator by mistake.
+        let mut edges: Vec<f64> = [s.usb, s.slider, s.contact]
+            .iter()
+            .flat_map(|c| c.iter().map(|c| c.0))
+            .filter(|t| *t > 0.)
+            .collect();
+        edges.sort_by(f64::total_cmp);
+        edges.dedup_by(|b, a| *b - *a < 5.001);
+        o.push_str("Vstep step 0 pwl(0 0");
+        for t in edges {
+            let after = (0..400)
+                .map(|n| n * 500)
+                .chain((200..=5000).step_by(5).map(|us| us * 1000));
+            for (n, ns) in after.enumerate() {
+                write!(o, " {}n {}", (t * 1e6) as u64 + ns, n % 2).unwrap();
+            }
+        }
+        o + ")\n"
+            + &s.board
+                .netlist(if s.contact.is_empty() { s.volt } else { 0. }, s.rail_v)
+            + &xiao(&s.u6, s.rail_v)
     }
 }
 
-fn pwl(p: &[(f64, f64)], edge: f64) -> String {
-    let mut s = format!("pwl(0 {}", p[0].1);
-    for w in p.windows(2) {
-        write!(s, " {}m {} {}m {}", w[1].0, w[0].1, w[1].0 + edge, w[1].1).unwrap();
+pub fn pwl(corners: &[(f64, f64)]) -> String {
+    let mut s = "pwl(".to_owned();
+    for (t, v) in corners {
+        write!(s, " {t}m {v}").unwrap();
     }
     s + ")"
 }
 
-fn st(x: &str, k: f64) -> String {
-    format!("min(1,max(0,({x})*{k}))")
+/// Open until `ms`, then closed.
+pub fn closes(ms: f64) -> [(f64, f64); 3] {
+    [(0., 0.), (ms, 0.), (ms + 0.01, 1.)]
+}
+
+/// 5 V from `on` to `off`.
+pub fn plug(on: f64, off: f64) -> Vec<(f64, f64)> {
+    vec![
+        (0., 0.),
+        (on, 0.),
+        (on + 0.001, 5.),
+        (off, 5.),
+        (off + 0.001, 0.),
+    ]
+}
+
+/// What the chip does.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Use {
+    /// Boot, pairing if the cell allows it, reconnection, 40 key taps, the fastest radio interval and USB.
+    /// Radio recordings of the first connection and of the reconnection.
+    Visit { first: String, again: String },
+    /// Asleep, and 16 mA for exactly as long as USB is there, which leaves the most charge for the cell.
+    Asleep,
+    /// Asleep, but with a load of (mA, ms) just before USB comes at the given time.
+    Burst { at: f64, ma: f64, ms: f64 },
+}
+
+#[derive(Clone, Debug)]
+pub struct Case {
+    pub board: Board,
+    pub volt: f64,
+    pub ohm: f64,
+    pub usb: Vec<(f64, f64)>,
+    pub u6: U6,
+    pub doing: Use,
+    pub end: f64,
+}
+
+pub fn visit() -> Case {
+    Case {
+        board: PROD2,
+        volt: 3.,
+        ohm: 15.,
+        usb: plug(PLUG, PULL),
+        // The discharge that lets go again: `restart` covers the others.
+        u6: U6 {
+            discharge: Discharge::FromOut,
+            ..U6::default()
+        },
+        doing: Use::Visit {
+            first: "first_stock-android.1".into(),
+            again: "again_stock-android.1".into(),
+        },
+        end: END,
+    }
+}
+
+impl Case {
+    /// firmware/coin.h allows pairing at 2.84 V rested and 2.60 V with the processor busy. Settled values.
+    pub fn pairs(&self) -> bool {
+        let rail = |cpu_ma: f64| {
+            let mut v = self.volt - 0.02;
+            for _ in 0..6 {
+                let ma = (0.030 + cpu_ma) * (1. + 0.32 * (2.7 - v));
+                v = self.volt - 0.02 - (self.ohm + 0.1) * ma / 1000.;
+            }
+            v
+        };
+        matches!(self.doing, Use::Visit { .. }) && rail(0.) >= 2.84 && rail(CPU) >= 2.6
+    }
+
+    pub fn netlist(&self) -> Result<String> {
+        let supply = Supply {
+            board: &self.board,
+            u6: self.u6,
+            volt: self.volt,
+            ohm: self.ohm,
+            slider: &closes(10.),
+            contact: &[],
+            usb: &self.usb,
+            rail_v: 0.,
+        };
+        // Loads in mA at 2.7 V. A lower supply draws more from the DC/DC converter. Asleep 22 uA with everything on.
+        let load = match &self.doing {
+            Use::Visit { first, again } => {
+                self.visit_loads(first, again)?
+                    + "Bload vdd 0 I=(.022+v(c)+v(r)/1.5+v(u)+v(k)*v(vdd)/13)"
+            }
+            Use::Asleep => format!("Bload vdd 0 I=(.022+16*{})", step("v(vbus)-4", 20.)),
+            Use::Burst { at, ma, ms } => format!(
+                "Vu u 0 {}\nVm m 0 {}\nBburst vdd 0 I=1m*v(m)*{}\nBload vdd 0 I=(.022+v(u))",
+                pwl(&[
+                    (0., 0.),
+                    (at + 5., 0.),
+                    (at + 5.01, 7.73),
+                    (at + 120., 7.73),
+                    (at + 120.01, 16.)
+                ]),
+                pwl(&[
+                    (0., 0.),
+                    (at - ms, 0.),
+                    (at - ms + 0.001, *ma),
+                    (at + 0.05, *ma),
+                    (at + 0.051, 0.)
+                ]),
+                step("v(vdd)-1.8", 10.)
+            ),
+        };
+        Ok(format!(
+            "{}{load}*1m*max(.5,1+.32*(2.7-v(vdd)))*{}\n",
+            supply.netlist(),
+            step("v(vdd)-1.6", 10.)
+        ))
+    }
+
+    fn visit_loads(&self, first: &str, again: &str) -> Result<String> {
+        let pairs = self.pairs();
+        let mut events = if pairs {
+            read_air(first, PAIR, AGAIN)?
+        } else {
+            Vec::new()
+        };
+        events.extend(read_air(again, AGAIN, FAST - 10.)?);
+        events.extend((0..266).map(|k| (FAST + 7.5 * k as f64, 9.7)));
+        events.extend(
+            (0..)
+                .map(|k| (FAST + 2000. + 30. * k as f64, 9.7))
+                .take_while(|e| e.0 < END - 5.),
+        );
+        let mut radio = vec![(0., 0.)];
+        for (t, uc) in events {
+            radio.extend([(t, 0.), (t + 0.003, uc), (t + 1.5, uc), (t + 1.503, 0.)]);
+        }
+        // The XIAO's bootloader waits 500 ms with the processor busy. Pairing and its cryptography, 277 ms a block, are
+        // laid over that wait, which is harder on the cell than the real order.
+        let mut cpu = vec![(0., 0.), (80., 0.), (80.01, CPU)];
+        let mut block = |on: f64, off: f64| {
+            if on > 0. {
+                cpu.extend([(on, 0.), (on + 0.01, CPU)]);
+            }
+            cpu.extend([(off, CPU), (off + 0.01, 0.)]);
+        };
+        if pairs {
+            block(0., PAIR + 240. + 277.);
+            block(PAIR + 244. + 2. * 277., PAIR + 244. + 3. * 277.);
+        } else {
+            block(0., 613.);
+        }
+        // On USB 7.73 mA typical for the USB part (nRF52840 PS v1.1), 16 mA in use. After the plug is pulled the
+        // firmware needs up to 6 ms to switch the USB part off.
+        let mut usb = vec![(0., 0.)];
+        for w in self.usb.windows(2) {
+            if w[1].1 > w[0].1 {
+                let t = w[1].0;
+                usb.extend([
+                    (t + 5., 0.),
+                    (t + 5.01, 7.73),
+                    (t + 120., 7.73),
+                    (t + 120.01, 16.),
+                ]);
+            } else if w[1].1 < w[0].1 {
+                let t = w[0].0;
+                usb.extend([(t, 16.), (t + 0.01, 7.73), (t + 6., 7.73), (t + 6.01, 0.)]);
+            }
+        }
+        Ok(format!(
+            "Vr r 0 {}\nVc c 0 {}\nVu u 0 {}\nVk k 0 PULSE(0 1 {}m 1u 1u 100m 200m)\n",
+            pwl(&radio),
+            pwl(&cpu),
+            pwl(&usb),
+            AGAIN + 1500.
+        ))
+    }
 }
 
 #[derive(Deserialize)]
@@ -100,6 +282,7 @@ struct AirEvent {
     uc: f64,
 }
 
+/// Radio events as (start ms, uC). `radio air` prints these files.
 fn read_air(name: &str, from: f64, to: f64) -> Result<Vec<(f64, f64)>> {
     let path = Path::new(AIR).join(format!("{name}.txt"));
     let mut rdr = csv::ReaderBuilder::new()
@@ -110,137 +293,10 @@ fn read_air(name: &str, from: f64, to: f64) -> Result<Vec<(f64, f64)>> {
     let mut events = Vec::new();
     for rec in rdr.deserialize::<AirEvent>() {
         let ev = rec.with_context(|| format!("failed to parse {}", path.display()))?;
-        let t = ev.ms + from;
-        if t >= to {
+        if ev.ms + from >= to {
             break;
         }
-        events.push((t, ev.uc));
+        events.push((ev.ms + from, ev.uc));
     }
     Ok(events)
-}
-
-/// Radio events as (start ms, uC).
-pub fn radio(c: &Case) -> Result<Vec<(f64, f64)>> {
-    let mut v = read_air(&c.first, PAIR, AGAIN)?;
-    v.extend(read_air(&c.again, AGAIN, FAST - 10.)?);
-    v.extend((0..266).map(|k| (FAST + 7.5 * k as f64, 9.7)));
-    v.extend(
-        (0..)
-            .map(|k| (FAST + 2000. + 30. * k as f64, 9.7))
-            .take_while(|e| e.0 < END - 5.),
-    );
-    Ok(v)
-}
-
-pub fn deck(c: &Case, extra_view_saves: bool) -> Result<String> {
-    let mut o = String::from("* power\n");
-    macro_rules! a { ($($t:tt)*) => { writeln!(o, $($t)*).unwrap() } }
-
-    a!(
-        "Vbat zc 0 {}\nRcell zc batp {}\nVslide sl 0 {}\nBsw batp a I=v(batp,a)/.1*max(1e-10,v(sl))",
-        c.volt,
-        c.ohm,
-        pwl(&[(0., 0.), (10., c.slider as u8 as f64)], 0.01)
-    );
-    // mud: ~0.7 V at 1 A when cool, about 50 C when warm
-    a!(
-        "Ca a 0 100n ic=0\nRa a 0 1e9\n.model mud D(Is={} N=1 Rs=.5)\n.model msch D(Is=.11u N=1.05 Rs=3)\n.model mdu D(Is=8.8n N=1.18 Rs=1)",
-        if c.warm { "5e-11" } else { "1.7e-12" }
-    );
-    match c.part {
-        Part::Schottky => a!("Dud a vdd msch"),
-        // DMP2035U class: 0.1 ohm, needs 0.9 V of drive; body diode starts the chip before the channel opens
-        Part::Fet => a!(
-            "Rgate vbus gate 1k\nCgate gate 0 1n ic=0\nBch a vdd I=v(a,vdd)/.1*{}\nDbody a vdd mud",
-            st("v(vdd,gate)-.9", 3.)
-        ),
-        Part::Ideal => {
-            // MAX40203 at its slow, high-drop corner
-            a!(
-                "Bt t 0 V={}*{}",
-                st("v(a,vdd)-.034", 200.),
-                st("max(v(a),v(vdd))-1.1", 10.)
-            );
-            a!(
-                "Bg t g I=v(t,g)*(v(t)>v(g)?{}:{})\nCg g 0 1n ic=0\nRg g 0 1e12",
-                1e-6 / 0.15,
-                1e-6 / 0.08
-            );
-            a!(
-                "Bud a vdd I=v(a,vdd)*max(0,v(g))/.3\nDud a vdd mud\nBul vdd a I=.15u*{}\nBuq vdd 0 I=1.4u*{}",
-                st("v(vdd,a)", 5.),
-                st("v(vdd)", 1.)
-            );
-        }
-    }
-    a!(
-        "Cvdd vdd cx {}u ic=0\nRcx cx 0 .02\nCv2 vdd 0 1u ic=0",
-        c.uf
-    );
-    a!(
-        "Vusb vh 0 {}\nRcab vh vbus .35\nCbus vbus 0 1u ic=0\nRbus vbus 0 8.2k",
-        pwl(&c.usb, 0.05)
-    );
-    // UsbDiode::None: the regulator itself blocks reverse current (TPS709)
-    a!(
-        "Breg vbus reg I=min(.15,max(0,min(3.234-v(reg),v(vbus,reg)/1.55)))*{}\nCreg reg 0 2.2u ic=0\nRreg reg 0 1meg\n{}",
-        st("v(vbus)-1.1", 20.),
-        match c.usb_diode {
-            UsbDiode::None => "Rusb reg vdd .01",
-            UsbDiode::Low => "Dusb reg vdd msch",
-            UsbDiode::Bat54 => "Dusb reg vdd mdu",
-        }
-    );
-    // Load: 1.5 ms radio pulses, 208 uC boot, crypto bursts, key pull-up, and wired USB load
-    let events = radio(c)?;
-    let radio_pwl: String = events
-        .iter()
-        .map(|(t, q)| {
-            format!(
-                " {t}m 0 {}m {q} {}m {q} {}m 0",
-                t + 0.003,
-                t + 1.5,
-                t + 1.503
-            )
-        })
-        .collect();
-    a!("Vr r 0 pwl(0 0{radio_pwl})");
-    let k = c.crypto_ms;
-    a!(
-        "Vc c 0 {}",
-        pwl(
-            &[
-                (0., 0.),
-                (80., 1.),
-                (113., 0.),
-                (PAIR + 236., 1.),
-                (PAIR + 236. + k, 0.),
-                (PAIR + 240. + 2. * k, 1.),
-                (PAIR + 240. + 3. * k, 0.),
-            ],
-            0.01
-        )
-    );
-    a!("Vk k 0 PULSE(0 1 {}m 1u 1u 100m 200m)", AGAIN + 1500.);
-    a!(
-        "Vu u 0 {}",
-        pwl(
-            &[(0., 0.), (PLUG + 5., 7.73), (PULL, 16.), (PULL + 6., 0.)],
-            0.01
-        )
-    );
-    a!(
-        "Bload vdd 0 I=(22u+{CPU}m*v(c)+1m*v(r)/1.5+1m*v(u)*{}+v(k)*v(vdd)/13k)*max(.5,1+.32*(2.7-v(vdd)))*{}",
-        if c.usb.iter().any(|u| u.1 > 0.) { 1 } else { 0 },
-        st("v(vdd)-.5", 1.)
-    );
-    let saves = if extra_view_saves {
-        "i(vbat) v(vdd) v(vbus) v(reg)"
-    } else {
-        "i(vbat) v(vdd) v(vbus)"
-    };
-    a!(
-        ".save {saves}\n.options method=gear reltol=.001 abstol=1n vntol=10u itl4=200 gmin=1e-13\n.tran .1m {END}m 0 .1m uic\n.end"
-    );
-    Ok(o)
 }

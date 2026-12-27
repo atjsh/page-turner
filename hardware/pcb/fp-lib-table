@@ -1,3 +1,0 @@
-(fp_lib_table
-  (version 7)
-  (lib (name "PageTurner") (type "KiCad") (uri "${KIPRJMOD}/PageTurner.pretty")(options "")(descr "")))

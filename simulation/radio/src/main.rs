@@ -3,8 +3,8 @@
 //!
 //! - `radio judge <results> [prefix]...`: judge runs and print a summary table.
 //! - `radio air <run> <first|again> <ms>`: print radio events and charge for the power model.
-//! - `radio view <run> [--fault <lost|late>]`: write `taps.png`, `zoom.png`, and `tap.mp4` into
-//!   `var/view/radio`.
+//! - `radio view <run> [--fault <lost|late>]`: write `presses.mp4`, `slowest.mp4`, `taps.png` and
+//!   `zoom.png` into `var/view/radio/<run>`.
 
 mod judge;
 mod parse;

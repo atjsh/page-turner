@@ -1,0 +1,403 @@
+"""Checks the released STL files and moves the parts of both keyboards by calculation.
+
+`python check.py` rebuilds the case, reads the two KiCad boards and tries the normal
+handling: closing, pressing, switching, plugging in, assembling and changing the cell.
+Everything here is seen from the keys, as in the STL files: the side screw is at -x.
+"""
+
+import sys
+
+sys.dont_write_bytecode = True
+
+import heapq
+import re
+from itertools import combinations, pairwise
+from math import cos, dist, radians, sin, tan
+from multiprocessing import Pool
+
+import numpy as np
+
+from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M
+from case import along_y, box, cone, hexagon, holder_plan, parts, port, prism, read
+from case import real, rect, rod, shaft, union
+
+PCB = HERE.parent / "pcb"
+TOUCH = 1e-4  # mm3 of overlap that still counts as touching
+OFF = 1.7  # slider travel to its stop; the switch moves 1.5
+FILED = 0.6  # taken off the toe of the battery lock, a little more than usual
+XIAO_BOARDS = (1.25, 1.60)  # Seeed's STEP file and KiCad file differ
+
+# Body width, depth and height by footprint, from the datasheets.
+BODIES = {
+    "C_1206": (3.2, 1.6, 1.9),
+    "C_1210": (3.2, 2.5, 3.0),
+    "SOT-23-5": (1.7, 3.05, 1.45),
+    "TWL": (12.5, 5.6, 5.6),  # Rubycon, lying down
+    "FG20": (7.0, 5.5, 4.0),  # TDK, lying down
+    "TO92": (5.2, 5.2, 4.2),
+}
+LEADED = ("TWL", "FG20", "TO92")
+
+
+def tree(text):
+    stack = [[]]
+    for string, token in re.findall(r'"((?:[^"\\]|\\.)*)"|([()]|[^\s()"]+)', text):
+        if token == "(":
+            stack.append([])
+        elif token == ")":
+            done = stack.pop()
+            stack[-1].append(done)
+        else:
+            stack[-1].append(token or string)
+    return stack[0][0]
+
+
+def find(node, name):
+    return [n for n in node if isinstance(n, list) and n and n[0] == name]
+
+
+def numbers(node, name):
+    return [float(v) for v in find(node, name)[0][1:] if re.match(r"-?[\d.]", v)]
+
+
+def load(name):
+    """Outline and footprints of a board. The case's origin is at (120, 90) in KiCad."""
+    board = tree((PCB / name / f"{name}.kicad_pcb").read_text())
+
+    def here(x, y):
+        return x - 120, 90 - y
+
+    lines = []
+    for kind in ("gr_line", "gr_arc"):
+        for g in find(board, kind):
+            if find(g, "layer")[0][1] == "Edge.Cuts":
+                names = (
+                    ("start", "mid", "end") if kind == "gr_arc" else ("start", "end")
+                )
+                lines.append([here(*numbers(g, n)) for n in names])
+    outline = lines.pop()
+    while lines:
+        end = outline[-1]
+        line = min(lines, key=lambda q: min(dist(end, q[0]), dist(end, q[-1])))
+        lines.remove(line)
+        outline += (line if dist(end, line[0]) < dist(end, line[-1]) else line[::-1])[
+            1:
+        ]
+    assert dist(outline[0], outline[-1]) < 0.01, "open board outline"
+    plan = C([outline[:-1]])
+    plan = plan if plan.area() > 0 else C([outline[-2::-1]])
+
+    footprints, holes = {}, []
+    for f in find(board, "footprint"):
+        fx, fy, *turn = numbers(f, "at")
+        turn = turn[0] if turn else 0
+        a, pads = radians(turn), []
+        for p in find(f, "pad"):
+            px, py, *angle = numbers(p, "at")
+            x, y = here(fx + px * cos(a) + py * sin(a), fy - px * sin(a) + py * cos(a))
+            angle = angle[0] if angle else 0
+            pads.append((p[1], p[2], x, y, *numbers(p, "size"), angle))
+            if find(p, "drill"):
+                w, d = (numbers(p, "drill") * 2)[:2]
+                r = min(w, d) / 2
+                ends = C.circle(r, 72).translate((r - w / 2, r - d / 2))
+                hole = (ends + ends.rotate(180)).hull()
+                hole = prism(hole, -4, -1).rotate((0, 0, angle))
+                holes.append(hole.translate((x, y, 0)))
+        ref = next(p[2] for p in find(f, "property") if p[1] == "Reference")
+        footprints[ref] = (f[1].split(":")[-1], *here(fx, fy), turn, pads)
+    return prism(plan, BOARD, BOARD_TOP) - union(holes), footprints
+
+
+def xiao(x, y, thick):
+    """Seeed XIAO nRF52840 (Sense), parts toward the floor, on 0.10 of solder.
+
+    Sizes from Seeed's STEP file of 2023-06-02 and its KiCad board v1.2 of 2026-08-28;
+    where they differ, the larger one. Module coordinates: +y to the USB port.
+    """
+
+    def down(q):
+        return q.rotate((0, 180, 0)).translate((x, y, BOARD - 0.10))
+
+    def block(a, A, b, B, h):
+        return box(a, A, b, B, thick, thick + h)
+
+    usb = port(0, thick + 1.605, 9.0, 3.21, 4.64, 12.0045, 1.25)
+    usb -= port(0, thick + 1.605, 8.34, 2.59, 6.70, 13, 1.0)
+    small = [block(-6.52, -4.92, 7.0, 10.17, 0.73), block(-6.35, 6.35, 3.6, 5.1, 0.55)]
+    small += [block(4.90, 6.40, 7.1, 10.3, 0.55), block(-7.4, -4.4, -9.9, -7.2, 0.55)]
+    small += [block(0.2, 7.4, -9.9, -7.2, 0.55), block(2.84, 6.48, -10.68, -7.56, 0.94)]
+    return {
+        "XIAO.board": down(prism(rect(17.78, 20.955, r=1.905), 0, thick)),
+        "XIAO.shield": down(block(-6.30, 6.30, -7.06, 3.54, 2.0)),
+        "XIAO.antenna": down(block(-3.45, -0.15, -10.21, -8.60, 1.04)),
+        "XIAO.usb": down(usb + block(-3.36, 3.36, 6.60, 11.30, 1.95)),
+        "XIAO.small parts": down(union(small)),
+    }
+
+
+def switch(x, y, pads):
+    """Outside of a low-profile Choc V2 switch, on a deck at -0.05."""
+
+    def square(w, z, Z):
+        return box(x - w / 2, x + w / 2, y - w / 2, y + w / 2, z, Z)
+
+    body = rod(x, y, 4.8, -3.35, 0) + square(13.95, -0.05, 2.15)
+    body += square(14.5, 2.14, 2.51) + square(15.0, 2.5, 3.76) + square(8.12, 5.1, 5.65)
+    body += (square(15.0, 3.75, 3.76) + square(13.7, 5.15, 5.16)).hull()
+    body -= square(7.1, 1.4, 6)  # the stem moves in here
+    pins = [rod(p[2], p[3], 0.9, -3.05, 0.5) for p in pads if p[1] == "thru_hole"]
+    assert len(pins) == 2
+    return body + union(pins), square(6.5, 4.70, 8.55)
+
+
+def assemble(name, thick):
+    pcb, footprints = load(name)
+    out = {"PCB": pcb}
+    for ref, (kind, x, y, turn, pads) in footprints.items():
+        if ref == "A1":
+            out |= xiao(x, y, thick)
+            fillets = []
+            for _, _, px, py, w, *_ in pads:
+                side = 1 if px > x else -1
+                a, b = x + side * 8.89, px + side * w / 2  # module edge, end of the pad
+                fillet = [(a, BOARD), (b, BOARD), (b, BOARD - 0.05), (a, BOARD - 1.2)]
+                fillets.append(along_y(fillet[::-side], py - 0.9, py + 0.9))
+            out["XIAO.solder"] = union(fillets)
+        elif ref == "BT1":  # MYOUNG BS-08-B2AA016; its floor carries the cell
+            low, plan = BOARD - 5.30, holder_plan()
+            q = prism(plan, BOARD - 0.9, BOARD)
+            q += prism(plan ^ rect(5, 16, -8.95, 0), low, BOARD)
+            q += prism(plan ^ rect(7, 16, 9.86, 0), low + 0.6, BOARD)
+            q -= rod(0, 0, 20.3, BOARD - 6, BOARD - 0.9)
+            out["Holder"] = q.rotate((0, 0, turn)).translate((x, y, 0))
+            out["Cell"] = rod(x, y, 20, BOARD - 4.35, BOARD - 1.15)
+        elif ref == "SW1":  # Alps SSSS811101, drawn at ON
+            y += 0.33
+            q = box(x - 3.35, x + 3.35, y - 1.3, y + 1.3, BOARD - 1.4, BOARD)
+            q += box(x - 3.85, x + 3.85, y - 1.3, y + 1.3, BOARD - 0.2, BOARD)
+            leads = box(x - 2.75, x + 2.75, y - 2.2, y, BOARD - 0.15, BOARD)
+            out["SW1.body"] = q + leads
+            lever = box(x + 0.10, x + 1.40, y + 1.3, y + 2.8, BOARD - 1.2, BOARD - 0.1)
+            out["SW1.lever"] = lever
+        elif ref in ("SW2", "SW3"):
+            key = "Left" if x < 0 else "Right"
+            out[key + ".switch"], out[key + ".stem"] = switch(x, y, pads)
+        elif not kind.startswith(("TestPoint", "Tooling")):
+            w, d, h = next(v for k, v in BODIES.items() if kind.startswith(k))
+            w, d = (d, w) if turn % 180 else (w, d)
+            body = box(x - w / 2, x + w / 2, y - d / 2, y + d / 2, BOARD - h, BOARD)
+            out[ref + ".body"] = body
+            joints = []
+            for _, _, px, py, pw, pd, angle in pads:
+                q = box(-pw / 2, pw / 2, -pd / 2, pd / 2, BOARD - 0.6, BOARD)
+                joints.append(q.rotate((0, 0, angle)).translate((px, py, 0)))
+                if kind.startswith(LEADED):  # leaves the body, spreads and bends down
+                    a = np.clip((px - x, py - y), (-w / 2, -d / 2), (w / 2, d / 2))
+                    a += x, y
+                    if kind.startswith("TO92"):
+                        a[0] = x + (px - x) / 2
+                    b, mid = a + ((px, py) - a) * 0.6, BOARD - h / 2
+                    ends = (*a, mid), (*b, mid), (px, py, BOARD - 0.36)
+                    ends = [M.sphere(0.35, 16).translate(e) for e in ends]
+                    joints += [(a + b).hull() for a, b in pairwise(ends)]
+            out[ref + ".joints"] = union(joints)
+    screw = shaft(16, 21.10, 1.6) + cone(21.04, 1.6, 3.0, 0.70) + shaft(21.74, 22, 3.0)
+    out["Screw"] = real(screw)
+    out["Nut"] = real(hexagon(16.64, 17.94, 3.20) - shaft(15, 20, 1.63))
+    return out
+
+
+def stl(name):
+    return read(HERE / "stl" / f"{name}.stl")
+
+
+def overlap(a, b):
+    p, q = a.bounding_box(), b.bounding_box()
+    if any(p[k] > q[k + 3] or p[k + 3] < q[k] for k in range(3)):
+        return 0
+    return (a ^ b).volume()
+
+
+class Group:
+    """Parts that stand still together."""
+
+    def __init__(self, items):
+        self.items, self.all = dict(items), union(list(items.values()))
+
+    def hit(self, q, limit=TOUCH):
+        if overlap(q, self.all) <= limit:
+            return ""
+        names = [n for n, p in self.items.items() if overlap(q, p) > 0]
+        return ", ".join(names) or "several parts"
+
+
+def swing(q, angle, x=0, y=0, down=0):
+    """The base turns on its two hooks on the right and drops on the left."""
+    a = radians(angle)
+    down += max(0, 0.98 * sin(a) - (-6.65 - FLOOR) * (1 - cos(a)))
+    q = q.translate((-20.60, 0, 6.65)).rotate((0, -angle, 0))
+    return q.translate((20.60 + x, y, -6.65 - down))
+
+
+def opening():
+    """Turn it down, pull the hooks out and take it away."""
+    for a in np.linspace(0, 37, 112):
+        yield a, 0.35 * min(1, max(0, (20 - a) / 11)), 0, 0
+    slope = tan(radians(37))
+    for x in np.linspace(0, 2.6, 14):
+        yield 37, -x, 0, x * slope
+    for z in np.linspace(2.6 * slope, 14, 30):
+        yield 37, -2.6, 0, z
+
+
+def escape(base, still):
+    """Tries every reachable position of the base; true if it comes off."""
+    start = (0, 0, 0, 0)
+    seen, queue = {start}, [(0, start)]
+    steps = [*np.eye(4, dtype=int).tolist(), *(-np.eye(4, dtype=int)).tolist()]
+    while queue:
+        _, at = heapq.heappop(queue)
+        if at[0] >= 25 or at[3] >= 20:
+            return True, len(seen)
+        for step in (*steps, (2, 0, 0, 0)):
+            n = tuple(a + b for a, b in zip(at, step))
+            a, x, y, z = n
+            if n in seen or a < 0 or z < 0 or abs(x) > 14 or abs(y) > 8:
+                continue
+            seen.add(n)
+            if overlap(swing(base, a, x * 0.108, y * 0.15, z * 0.2), still) < 4e-3:
+                heapq.heappush(queue, (-a - 4 * z + 0.2 * (abs(x) + abs(y)), n))
+    return False, len(seen)
+
+
+# The soldered board goes in with the USB port first.
+# From its seat outward: tilt in degrees, shift to the front, distance below the seat.
+INSERT = (
+    *((0, 0, 0), (12, 1.2, 0.2), (12, 2.7, 0.5), (12, 3.0, 0.8), (12, 3.0, 2.6)),
+    *((20, 3.6, 3.4), (21, 3.9, 3.7), (22, 4.3, 3.7), (22, 4.6, 4.0), (22, 4.6, 11.2)),
+)
+
+
+def check(job):
+    name, thick = job
+    faults, notes = [], []
+    e = assemble(name, thick)
+    case = {k: stl(k) for k in ("slider", "cap-left", "cap-right")}
+    case |= {k: stl(f"{name}-{k}") for k in ("frame", "base")}
+    long = case["slider"]
+    case["slider"] = slider = long - box(-10 - FILED, 0, 15, HALF - 3, -9.4, -7.3)
+    frame, base = case["frame"], case["base"]
+
+    def test(what, moving, still, limit=TOUCH):
+        hit = still.hit(moving, limit)
+        if hit:
+            faults.append(f"{what}: {hit}")
+
+    def some(*names, but=()):
+        return {k: q for k, q in e.items() if k.startswith(names) and k not in but}
+
+    # Closed.
+    everything = {**case, **e}
+    for (a, p), (b, q) in combinations(everything.items(), 2):
+        pair = {a, b}
+        meant = a.split(".")[0] == b.split(".")[0] or pair == {"Holder", "Cell"}
+        meant |= pair in ({"cap-left", "Left.stem"}, {"cap-right", "Right.stem"})
+        if not meant and overlap(p, q) > TOUCH:
+            faults.append(f"closed: {a} and {b} overlap {overlap(p, q):.4f} mm3")
+
+    # Power slider, keys, and the plug of a USB-C cable.
+    rest = Group(
+        {k: q for k, q in everything.items() if k not in ("slider", "SW1.lever")}
+    )
+    for t in np.linspace(-0.14, OFF, 24):
+        for q in (slider, long):
+            test(f"slider at {t:.2f}", q.translate((-t, 0, 0)), rest)
+    for side in ("Left", "Right"):
+        cap = "cap-" + side.lower()
+        skip = (cap, side + ".stem")
+        still = Group({k: q for k, q in everything.items() if k not in skip})
+        for z in np.linspace(0, 3.2, 17):
+            test(f"{cap} down {z:.1f}", case[cap].translate((0, 0, -z)), still)
+    y, z = HALF - 0.50 - 5.30, BOARD - 0.10 - thick - 1.605
+    plug = port(10.26, z, 8.34, 2.56, y, y + 6.51, 1.2)
+    plug += port(10.26, z, 12.85, 7.0, y + 6.51, y + 26, 2.5)
+    low = {k: case[k].translate((0, 0, -3.2)) for k in ("cap-left", "cap-right")}
+    test(
+        "USB plug", plug, Group({"frame": frame, "base": base, "slider": slider, **low})
+    )
+
+    # Assembly: the board, then the switches from above.
+    soldered = some("PCB", "XIAO", "Holder", "SW1", "C", "U", "Q", but=("Cell",))
+    unit, still = (
+        union(list(soldered.values())),
+        Group({"frame": frame, "slider": long}),
+    )
+    for a, b in pairwise(INSERT):
+        for t in np.linspace(0, 1, 9):
+            tilt, shift, drop = np.array(a) + (np.array(b) - a) * t
+            q = unit.translate((0, 1.55 - HALF, 1.6)).rotate((tilt, 0, 0))
+            q = q.translate((0, HALF - 1.55 - shift, -1.6 - drop))
+            test(f"board in, {tilt:.0f} degrees, {drop:.1f} down", q, still, 0.01)
+    still = Group({"frame": frame, **soldered})
+    for z in np.linspace(0, 6, 25):
+        for k, q in some("Left", "Right").items():
+            test(f"{k} in, {z:.2f} up", q.translate((0, 0, z)), still)
+
+    # Changing the cell: the base comes off at OFF only, then the cell comes out.
+    lid = base + e["Nut"]
+    fixed = {k: q for k, q in e.items() if k not in ("Nut", "Screw", "SW1.lever")}
+    fixed |= {k: case[k] for k in ("frame", "cap-left", "cap-right")}
+    fixed["SW1.lever"] = e["SW1.lever"].translate((-1.5, 0, 0))
+    fixed["slider"] = slider.translate((-OFF, 0, 0))
+    still = Group(fixed)
+    for pose in opening():
+        test(f"base off, {pose[0]:.0f} degrees", swing(lid, *pose), still)
+    del fixed["slider"]
+    for t in (0, 0.75, 1.3):
+        q = union([*fixed.values(), slider.translate((-t, 0, 0))])
+        free, tried = escape(base, q)
+        notes.append(f"base held with the slider at {t}, {tried} positions tried")
+        if free:
+            faults.append(f"base comes off with the slider at {t}")
+    ring = Group({k: q for k, q in fixed.items() if k not in ("Holder", "Cell")})
+    cell = rod(10, 0, 20, 0, 3.2)
+    for a, up in ((0, 0), (10, 0), (20, 0), (30, 0), (30, 3), (30, 6), (30, 10)):
+        q = (
+            cell.rotate((0, a, 0))
+            .translate((-10, 0, BOARD - 4.35 - up))
+            .rotate((0, 0, 345))
+        )
+        test(f"cell out, {a} degrees", q.translate((*CELL, 0)), ring)
+
+    # Room for a print that is 0.3 mm off.
+    for x, y in ((0.3, 0), (-0.3, 0), (0, 0.3), (0, -0.3)):
+        moved = e["PCB"].translate((x, y, 0))
+        test(f"board moved by {x}, {y}", moved, Group({"frame": frame}))
+    for a, b in (
+        *(("frame", b) for b in ("XIAO.usb", "XIAO.board", "XIAO.solder", "Cell")),
+        *(("base", b) for b in ("XIAO.usb", "XIAO.shield", "XIAO.solder", "Cell")),
+    ):
+        gap = everything[a].min_gap(everything[b], 5)
+        notes.append(f"{a} to {b} {gap:.2f} mm")
+        if gap < 0.30:
+            faults.append(f"{a} to {b} is too close")
+    return f"{name} with a {thick:.2f} mm XIAO", faults, notes
+
+
+if __name__ == "__main__":
+    faults = []
+    for name, new in parts().items():
+        q = stl(name)
+        apart = (q - new).volume() + (new - q).volume()
+        closed = q.status().name == "NoError" and len(q.decompose()) == 1
+        ok = closed and abs(apart) < 1e-3
+        print("ok   " if ok else "WRONG", f"{name}.stl: one closed part, as in case.py")
+        faults += [] if ok else [name]
+    jobs = [(board, thick) for board in BOARDS for thick in XIAO_BOARDS]
+    with Pool(len(jobs)) as pool:
+        for what, found, notes in pool.imap(check, jobs):
+            print("ok   " if not found else "WRONG", what)
+            print(*(f"      {line}" for line in notes + found), sep="\n")
+            faults += found
+    sys.exit(bool(faults))

@@ -19,14 +19,20 @@ const MISS: RGBColor = RGBColor(214, 48, 49);
 const INTV: RGBColor = RGBColor(15, 118, 110);
 const GRID: RGBColor = RGBColor(222, 228, 238);
 
-/// Time window around the slowest tap, in ms.
-#[derive(Clone, Copy)]
+/// A part of the run in ms, seen from one press.
 struct Focus {
+    title: &'static str,
+    which: &'static str,
     start: f64,
     end: f64,
     press: f64,
     down: Option<f64>,
     key: u32,
+    /// Arrival and delay of every press in the window.
+    delays: Vec<(f64, f64)>,
+    /// Connection, and the key numbers of the run.
+    case: String,
+    numbers: [String; 3],
 }
 
 type Area<'a> = DrawingArea<BitMapBackend<'a>, Shift>;
@@ -111,7 +117,7 @@ fn build_lanes<'a, 'b>(
     });
     if big {
         m.x_labels(6)
-            .x_desc("Simulated time (ms)")
+            .x_desc("Simulated time (ms), bars wider than the packets")
             .axis_desc_style(("sans-serif", 38));
         m.x_label_style(("sans-serif", 36))
             .x_label_formatter(&|v| format!("{v:.0}"));
@@ -128,33 +134,7 @@ pub fn run_view(dir: &Path, fault: Option<FaultKind>) -> Result<()> {
         apply_fault(&mut run, f)?;
     }
     let (matched, extra) = match_taps(&run.presses, &run.reports);
-    // A tap that never arrived, otherwise the slowest one
-    let delay =
-        |i: usize| matched[i].map_or(f64::INFINITY, |r| run.reports[r].0 - run.presses[i].0);
-    let tap = (0..matched.len())
-        .max_by(|&a, &b| delay(a).total_cmp(&delay(b)))
-        .context("no presses")?;
-    let (press, key) = run.presses[tap];
-    let down = matched[tap].map(|r| run.reports[r].0);
-    let start = (press - 20.0).max(0.0);
-    let window = down.map_or(0.0, |d| d + 20.0).max(start + 120.0);
-    let mut end = window;
-    // Every tap inside the window also shows its arrival
-    for (&(t, _), r) in run.presses.iter().zip(&matched) {
-        if let Some(r) = r
-            && t >= start
-            && t <= window
-        {
-            end = end.max(run.reports[*r].0 + 20.0);
-        }
-    }
-    let focus = Focus {
-        start,
-        end,
-        press,
-        down,
-        key,
-    };
+    let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or("run");
     let folder = if fault.is_some() {
         "radio-fault"
     } else {
@@ -162,16 +142,119 @@ pub fn run_view(dir: &Path, fault: Option<FaultKind>) -> Result<()> {
     };
     let out = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../var/view")
-        .join(folder);
+        .join(folder)
+        .join(name);
     fs::create_dir_all(&out).with_context(|| format!("create {}", out.display()))?;
-    let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or("run");
+
+    // From the fastest press to the slowest. One that never arrived counts as slowest.
+    let delay =
+        |i: usize| matched[i].map_or(f64::INFINITY, |r| run.reports[r].0 - run.presses[i].0);
+    let mut order: Vec<usize> = (0..matched.len()).collect();
+    order.sort_by(|&a, &b| delay(a).total_cmp(&delay(b)));
+    let slowest = *order.last().context("no presses")?;
+    let median = order[order.len() / 2];
+    let slow = focus(
+        &run,
+        &matched,
+        name,
+        "Slowest press",
+        slowest,
+        0,
+        delay(median),
+    );
+    let usual = focus(
+        &run,
+        &matched,
+        name,
+        "Ordinary presses",
+        median,
+        1,
+        delay(median),
+    );
 
     draw_taps(&out.join("taps.png"), name, &run, &matched, &extra)?;
     let zoom = out.join("zoom.png");
     let root = BitMapBackend::new(&zoom, (1920, 1080)).into_drawing_area();
-    draw_window(&root, &run, focus, None)?;
+    draw_window(&root, &run, &slow, None)?;
     root.present()?;
-    render_mp4(&out.join("tap.mp4"), &run, focus)
+    render_mp4(&out.join("presses.mp4"), &run, &usual)?;
+    render_mp4(&out.join("slowest.mp4"), &run, &slow)
+}
+
+/// The window around a press and `more` presses on either side.
+fn focus(
+    run: &RunData,
+    matched: &[Option<usize>],
+    name: &str,
+    title: &'static str,
+    tap: usize,
+    more: usize,
+    median: f64,
+) -> Focus {
+    let (press, key) = run.presses[tap];
+    let arrival = |i: usize| matched[i].map(|r| run.reports[r].0);
+    let (first, last) = (
+        tap.saturating_sub(more),
+        (tap + more).min(matched.len() - 1),
+    );
+    let mut start = run.presses[first].0;
+    // Presses that arrive in the window belong into it as well.
+    while let Some(i) =
+        (0..first).find(|&i| run.presses[i].0 < start && arrival(i).is_some_and(|t| t >= start))
+    {
+        start = run.presses[i].0;
+    }
+    let start = (start - 20.0).max(0.0);
+    let window = arrival(last).map_or(0.0, |d| d + 20.0).max(start + 120.0);
+    // Every arrival in the window shows its delay, and every press inside the window also arrives in it.
+    let delays: Vec<(f64, f64)> = (0..matched.len())
+        .filter_map(|i| arrival(i).map(|t| (t, run.presses[i].0)))
+        .filter(|&(t, p)| t >= start && p <= window)
+        .map(|(t, p)| (t, t - p))
+        .collect();
+    let end = delays.iter().fold(window, |m, d| m.max(d.0 + 20.0));
+
+    // The host reports interval (1.25 ms units), latency and timeout.
+    let units = run.param_updates.iter().rfind(|u| u.0 <= press);
+    let mut units = units.map_or("", |u| &u.1).split_whitespace();
+    let interval = units.next().and_then(|v| v.parse().ok()).unwrap_or(0.0) * 1.25;
+    let skips = units.nth(1).unwrap_or("0");
+    let heard: Vec<bool> = run
+        .events
+        .iter()
+        .filter(|e| e.address != ADVERTISING)
+        .map(|e| e.heard)
+        .collect();
+    let slowest = (0..matched.len()).filter_map(|i| arrival(i).map(|t| t - run.presses[i].0));
+    let lost = matched.iter().filter(|m| m.is_none()).count();
+    let unheard = heard.iter().filter(|h| !**h).count();
+    Focus {
+        title,
+        which: if more > 0 { "median press " } else { "" },
+        start,
+        end,
+        press,
+        down: arrival(tap),
+        key,
+        delays,
+        case: format!("{name}  |  {interval:.1} ms interval, may skip {skips}"),
+        numbers: [
+            format!(
+                "Median {median:.1} ms, slowest {:.1} ms",
+                slowest.fold(0.0, f64::max)
+            ),
+            format!(
+                "{} of {} presses arrived",
+                matched.len() - lost,
+                matched.len()
+            ),
+            format!(
+                "{unheard} of {} radio events not heard, {:.0} %",
+                heard.len(),
+                100.0 * unheard as f64 / heard.len().max(1) as f64
+            ),
+        ],
+    }
 }
 
 fn draw_taps(
@@ -323,26 +406,48 @@ fn draw_taps(
     Ok(root.present()?)
 }
 
-fn draw_window(root: &Area<'_>, run: &RunData, f: Focus, cursor: Option<f64>) -> Result<()> {
-    let Focus {
-        start,
-        end,
-        press,
-        down,
-        key,
-    } = f;
+fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -> Result<()> {
+    let (start, end, press, down) = (f.start, f.end, f.press, f.down);
     let u = (end - start) / 120.0;
-    let (kc, kn) = (kcol(key), if key == KEY_LEFT { "LEFT" } else { "RIGHT" });
+    let kc = kcol(f.key);
     root.fill(&WHITE)?;
-    let (hdr, body) = root.split_vertically(96);
-    hdr.fill(&RGBColor(241, 245, 249))?;
-
-    let dtxt = down.map_or_else(|| "no report".into(), |d| format!("{:.1} ms", d - press));
-    let bar = match cursor {
-        Some(t) => format!("{kn} ({key})   |   {t:.1} ms   |   0.01x   |   delay {dtxt}"),
-        None => format!("{kn} ({key})   |   {start:.1} .. {end:.1} ms   |   delay {dtxt}"),
+    let (hdr, body) = root.split_vertically(176);
+    let (body, foot) = body.split_vertically(836);
+    let back = RGBColor(241, 245, 249);
+    let dark = RGBColor(28, 34, 42);
+    let muted = RGBColor(108, 118, 132);
+    hdr.fill(&back)?;
+    foot.fill(&back)?;
+    let now = match cursor {
+        Some(t) => format!("t = {t:.1} ms"),
+        None => format!("{start:.1} to {end:.1} ms"),
     };
-    hdr.draw(&Text::new(bar, (36, 28), st(38, kc, HPos::Left, VPos::Top)))?;
+    let speed = cursor.map_or(String::new(), |_| format!("{:.0}x slower", slower(f)));
+    let arrives = match down {
+        None => "never arrives".into(),
+        Some(d) => format!("{}arrives after {:.1} ms", f.which, d - press),
+    };
+    let texts = [
+        (&hdr, f.title, (24, 38), 52, dark, HPos::Left),
+        (&hdr, &*speed, (1896, 38), 46, muted, HPos::Right),
+        (&hdr, &*now, (24, 98), 52, LEFT, HPos::Left),
+        (&hdr, &*arrives, (1896, 98), 48, RIGHT, HPos::Right),
+        (&hdr, &*f.case, (24, 150), 36, dark, HPos::Left),
+        (
+            &hdr,
+            "simulated, not measured",
+            (1896, 150),
+            34,
+            muted,
+            HPos::Right,
+        ),
+        (&foot, &*f.numbers[0], (24, 34), 36, dark, HPos::Left),
+        (&foot, &*f.numbers[1], (960, 34), 36, dark, HPos::Center),
+        (&foot, &*f.numbers[2], (1896, 34), 36, dark, HPos::Right),
+    ];
+    for (area, text, at, size, col, side) in texts {
+        area.draw(&Text::new(text, at, st(size, col, side, VPos::Center)))?;
+    }
 
     let (lim, yr) = (
         cursor.unwrap_or(end),
@@ -353,6 +458,12 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: Focus, cursor: Option<f64>) ->
         },
     );
     let mut c = build_lanes(&body, start..end, yr, "", 36)?;
+    if let Some(t) = cursor {
+        c.draw_series([PathElement::new(
+            vec![(t, 0.0), (t, 5.0)],
+            RED.stroke_width(4),
+        )])?;
+    }
     for &(t, k) in run.presses.iter().filter(|&&(t, _)| t >= start && t <= lim) {
         let (col, nm) = (kcol(k), if k == KEY_LEFT { "LEFT" } else { "RIGHT" });
         c.draw_series([rect(t - 0.4 * u, t + 0.4 * u, 4.24, 4.70, col)])?;
@@ -408,18 +519,24 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: Focus, cursor: Option<f64>) ->
         {
             c.draw_series([Circle::new((t, y), 9, col.filled())])?;
             if t - last >= 16.0 * u {
-                let style = st(36, col, HPos::Right, VPos::Center);
-                c.draw_series([Text::new(lbl, (t - 1.6 * u, y), style)])?;
+                // Left of the dot, unless the axis is in the way.
+                let (side, x) = if t - start < 16.0 * u {
+                    (HPos::Left, t + 1.6 * u)
+                } else {
+                    (HPos::Right, t - 1.6 * u)
+                };
+                let style = st(36, col, side, VPos::Center);
+                c.draw_series([Text::new(lbl, (x, y), style)])?;
                 last = t;
             }
         }
     }
 
     if let Some(t) = cursor {
-        c.draw_series([PathElement::new(
-            vec![(t, 0.0), (t, 5.0)],
-            RED.stroke_width(4),
-        )])?;
+        for &(at, ms) in f.delays.iter().filter(|d| d.0 <= t) {
+            let x = at.clamp(start + 9.0 * u, end - 9.0 * u);
+            put(&mut c, &format!("+{ms:.1} ms"), (x, 1.02), 36, BLACK)?;
+        }
     } else {
         let mut prev: Option<f64> = None;
         for e in run.events.iter().filter(|e| e.address != ADVERTISING) {
@@ -456,8 +573,12 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: Focus, cursor: Option<f64>) ->
     Ok(())
 }
 
-/// 100 times slower than real time: 3 frames per ms at 30 fps.
-fn render_mp4(path: &Path, run: &RunData, f: Focus) -> Result<()> {
+/// How many times slower than real time: at most 100, and 16 s at most for the whole video.
+fn slower(f: &Focus) -> f64 {
+    (16_000.0 / (f.end - f.start)).min(100.0)
+}
+
+fn render_mp4(path: &Path, run: &RunData, f: &Focus) -> Result<()> {
     let args = "-v error -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 30 -i pipe:0 -an -c:v libx264 -pix_fmt yuv420p -preset fast -crf 20 -movflags +faststart";
     let mut cmd = FfmpegCommand::new_with_path("ffmpeg");
     cmd.hide_banner()
@@ -474,8 +595,9 @@ fn render_mp4(path: &Path, run: &RunData, f: Focus) -> Result<()> {
         })
     });
     let mut buf = vec![0u8; 1920 * 1080 * 3];
-    for frame in 0..((f.end - f.start) * 3.0) as u32 {
-        let t = f.start + f64::from(frame) / 3.0;
+    let per_ms = slower(f) * 0.03;
+    for frame in 0..((f.end - f.start) * per_ms) as u32 {
+        let t = f.start + f64::from(frame) / per_ms;
         let root = BitMapBackend::with_buffer(&mut buf, (1920, 1080)).into_drawing_area();
         draw_window(&root, run, f, Some(t))?;
         root.present()?;
