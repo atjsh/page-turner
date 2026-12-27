@@ -1,8 +1,9 @@
 mod encode;
 use encode::{render_video, seconds_per_ms};
 
-use crate::circuit::{AGAIN, CAPS, CELLS, END, FAST, PAIR, PLUG, PULL, base, deck};
-use crate::judge::{PART, PHASE_FROM, POF, judge, min_supply, min_supply_from};
+use crate::circuit::{AGAIN, CELLS, Case, END, FAST, PAIR, PLUG, PULL, visit};
+use crate::judge::{PART, PHASE_FROM, POF, min_supply, phases};
+use crate::parts::{Blocker, Board, PROD2, TH_HIGH, TH_LOW, TH_TYPICAL};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result};
 use clap::ValueEnum;
@@ -18,6 +19,7 @@ pub enum Fault {
     Dip,
 }
 
+const BOARDS: [Board; 4] = [PROD2, TH_HIGH, TH_TYPICAL, TH_LOW];
 const ORANGE: RGBColor = RGBColor(217, 79, 26);
 const DARK: RGBColor = RGBColor(28, 34, 42);
 const MUTED: RGBColor = RGBColor(108, 118, 132);
@@ -211,8 +213,8 @@ fn draw_panels(
         if k == 0 && (ph || title.starts_with("Deepest")) {
             let (s0, u, pr) = pick(ph, (PHASE_FROM[0], "s", 3), (PAIR, "ms", 2));
             for (i, &(tr, _, col)) in trs.iter().enumerate() {
-                let (mt, mv) = min_supply_from(tr, s0);
-                if !ph && i == 0 && min_supply_from(trs[1].0, s0).1 < mv {
+                let (mt, mv) = min_supply(tr, s0, END);
+                if !ph && i == 0 && min_supply(trs[1].0, s0, END).1 < mv {
                     continue;
                 }
                 let mx = mt * sc;
@@ -236,18 +238,23 @@ fn draw_panels(
     Ok(())
 }
 
-fn render_details(path: &Path, pair: &[Tr<'_>]) -> Result<()> {
+/// How long after USB is pulled the supply needs to settle. The MOSFET's gate falls slowly.
+fn settle(board: &Board) -> f64 {
+    if board.name == PROD2.name { 90. } else { 600. }
+}
+
+fn render_details(path: &Path, pair: &[Tr<'_>], board: &Board) -> Result<()> {
     let root = BitMapBackend::new(path, (2400, 1360)).into_drawing_area();
     root.fill(&WHITE)?;
     let (a, b) = (
-        min_supply_from(pair[0].0, PAIR),
-        min_supply_from(pair[1].0, PAIR),
+        min_supply(pair[0].0, PAIR, END),
+        min_supply(pair[1].0, PAIR, END),
     );
     let dt = pick(b.1 < a.1, b.0, a.0);
-    let (d0, d1, p0, p1) = (dt - 5., dt + 5., PLUG + 16., PLUG + 25.);
-    let (u0, u1) = (PULL - 1., PULL + 90.);
+    let (d0, d1, p0, p1) = (dt - 5., dt + 5., PLUG - 2., PLUG + 8.);
+    let (u0, u1) = (PULL - 1., PULL + settle(board));
     let t1 = format!("Deepest After Boot ({d0:.1} - {d1:.1} ms)");
-    let t2 = format!("USB Soft Start ({p0:.0} - {p1:.0} ms)");
+    let t2 = format!("USB Plugged In ({p0:.0} - {p1:.0} ms)");
     let t3 = format!("USB Pulled Out ({u0:.0} - {u1:.0} ms)");
     let w = [
         ("Boot (0 - 125 ms)", (0., 125.), 1),
@@ -263,14 +270,15 @@ fn render_details(path: &Path, pair: &[Tr<'_>]) -> Result<()> {
 }
 
 fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()> {
-    let root = BitMapBackend::new(path, (1240, 920)).into_drawing_area();
+    let root = BitMapBackend::new(path, (1240, 760)).into_drawing_area();
     root.fill(&WHITE)?;
-    let ttl = "Lowest Supply Voltage (NID1101, red border below 1.90 V)";
+    let ttl = "Lowest 3V3 of a visit (red border below 1.90 V)";
     put(&root, ttl, (40, 42), 30, DARK, Left)?;
     let (gx0, gy0, cw, ch, nc) = (260, 125, 225, 118, CELLS.len());
-    for (ci, &uf) in CAPS.iter().enumerate() {
+    for (ci, board) in BOARDS.iter().enumerate() {
         let p = (gx0 + ci as i32 * cw + cw / 2, gy0 - 24);
-        put(&root, &format!("{uf:.0} uF"), p, 24, DARK, Center)?;
+        let name = board.name.trim_end_matches(" threshold");
+        put(&root, name, p, 22, DARK, Center)?;
     }
     for (ri, &(v, o)) in CELLS.iter().enumerate() {
         let p = (gx0 - 18, gy0 + ri as i32 * ch + ch / 2);
@@ -297,12 +305,17 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
             put(&root, "ERROR", (cx, cy), 24, RED, Center)?;
         }
     }
-    let bp = (gx0 + CAPS.len() as i32 * cw / 2, gy0 + nc as i32 * ch + 44);
-    put(&root, "Decoupling capacitance", bp, 25, DARK, Center)?;
     Ok(root.present()?)
 }
 
-fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> Result<()> {
+fn frame(
+    buf: &mut [u8],
+    tr: &Trace,
+    case: &Case,
+    title: &str,
+    w: (f64, f64),
+    t_now: f64,
+) -> Result<()> {
     let root = BitMapBackend::with_buffer(buf, (1920, 1080)).into_drawing_area();
     root.fill(&WHITE)?;
     let cz = |v: f64, e: f64| if v.abs() < e { 0. } else { v };
@@ -314,22 +327,17 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
         format!("{ic:+.2} mA")
     };
     let vb = cz(sample(&tr.t_ms, &tr.vbus_v, t_now), 0.005);
-    let reg = tr.reg_ma.as_deref().context("missing regulator current")?;
-    let ir = cz(sample(&tr.t_ms, reg, t_now), 0.005);
+    let ir = cz(sample(&tr.t_ms, &tr.reg_ma, t_now), 0.005);
     let speed = seconds_per_ms(w);
     let inv = (speed * 1000.).round() as u32;
 
     root.draw(&Rectangle::new([(0, 0), (1920, 122)], PBG.filled()))?;
-    let (cell, description) = if let Some(pins) = &tr.pins {
-        let input = sample(&tr.t_ms, &pins.connector, t_now);
-        (
-            "3.0 V",
-            format!("3.0 V, 20 ohm, 110 uF  |  Input {input:.1} V"),
-        )
-    } else {
-        ("2.9 V", "Weak cell (2.9 V, 45 ohm, 110 uF)".to_owned())
+    let cell = format!("{:.1} V", case.volt);
+    let blocker = match case.board.blocker {
+        Blocker::Lp0701 { .. } => "MOSFET",
+        _ => "Ideal diode",
     };
-    let h1 = format!("{title}  |  {description}");
+    let h1 = format!("{title}  |  {}, {cell}, {} ohm", case.board.name, case.ohm);
     let h2 = format!("1/{inv}x ({speed:.3} s/ms)");
     let h3 = format!("t = {t_now:9.3} ms");
     let h4 = format!("VDD {vdd:.3} V   Cell {ic_s}   VBUS {vb:.2} V");
@@ -371,29 +379,20 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
         }
     }
 
-    let state = pick(c_rev, "REVERSE", pick(c_on, "ON", "OFF"));
+    let state = pick(c_rev, "REVERSE", pick(c_on, "ON", "OFF")).to_owned();
     let (usb_s, vdd_s) = (format!("{vb:.1} V"), format!("{vdd:.2} V"));
     let ir_s = format!("{ir:+.2} mA");
-    let reg_s = pick(u_on, "SUPPLY", "BLOCK");
+    let reg_s = pick(u_on, "SUPPLY", "BLOCK").to_owned();
     if c_rev {
         put(&right, "Current into cell", (mx, 858), 38, RED, Center)?;
     }
     let ch_c = pick(vdd < POF, RED, DARK);
     let boxes = [
-        (lx, 90, 250, 110, "Cell", cell, c_col, c_on || c_rev),
-        (
-            lx,
-            315,
-            250,
-            115,
-            "Ideal diode",
-            state,
-            c_col,
-            c_on || c_rev,
-        ),
-        (rx, 90, 250, 110, "After OVP", &usb_s, u_col, u_on),
-        (rx, 315, 250, 115, "3.3V Reg", reg_s, u_col, u_on),
-        (mx, 665, 370, 125, "Chip (VDD)", &vdd_s, ch_c, vdd < POF),
+        (lx, 90, 250, 110, "Cell", &cell, c_col, c_on || c_rev),
+        (lx, 315, 250, 115, blocker, &state, c_col, c_on || c_rev),
+        (rx, 90, 250, 110, "USB, 5V pad", &usb_s, u_col, u_on),
+        (rx, 315, 250, 115, "XIAO reg.", &reg_s, u_col, u_on),
+        (mx, 665, 370, 125, "Chip (3V3)", &vdd_s, ch_c, vdd < POF),
         (lx, 492, 290, 60, "", &ic_s, c_col, false),
         (rx, 492, 290, 60, "", &ir_s, u_col, false),
     ];
@@ -411,35 +410,46 @@ fn frame(buf: &mut [u8], tr: &Trace, title: &str, w: (f64, f64), t_now: f64) -> 
     Ok(root.present()?)
 }
 
-pub fn run(fault: Option<Fault>) -> Result<()> {
+pub fn run(board: Board, fault: Option<Fault>) -> Result<()> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../var/view")
         .join(pick(fault.is_some(), "power-fault", "power"));
     std::fs::create_dir_all(&dir)?;
-    let (nc, weak_i) = (CELLS.len(), 3 * CELLS.len() + 2);
-    let mut solved: Vec<_> = (0..CAPS.len() * nc)
-        .into_par_iter()
-        .map(|i| {
-            let mut c = base();
-            (c.volt, c.ohm, c.uf) = (CELLS[i % nc].0, CELLS[i % nc].1, CAPS[i / nc]);
-            deck(&c, i == weak_i).and_then(|b| solve(&b))
+    let nc = CELLS.len();
+    let cases: Vec<Case> = BOARDS
+        .iter()
+        .flat_map(|&board| {
+            CELLS.map(|(volt, ohm)| Case {
+                board,
+                volt,
+                ohm,
+                ..visit()
+            })
         })
+        .collect();
+    let first = BOARDS
+        .iter()
+        .position(|b| b.name == board.name)
+        .context("board")?
+        * nc;
+    let (normal_i, weak_i, empty_i) = (first + 1, first + 2, first + 4);
+    let mut solved: Vec<_> = cases
+        .par_iter()
+        .map(|c| c.netlist().and_then(|n| solve(&n, c.end, 0.1)))
         .collect();
     let dip = solved[weak_i]
         .as_ref()
         .map_or(PAIR + 300., |t| min_supply(t, PAIR, AGAIN).0);
-    let mut grid = vec![None; CAPS.len() * nc];
+    let mut grid = vec![None; cases.len()];
     for (i, res) in solved.iter_mut().enumerate() {
         match res {
             Ok(tr) => {
                 if let Some(f) = fault {
                     apply_fault(tr, f, dip - 0.5);
                 }
-                let r = judge(tr);
-                let pi = (0..6)
-                    .min_by(|&a, &b| r.min[a].total_cmp(&r.min[b]))
-                    .unwrap();
-                grid[i] = Some((r.min[pi], PART[pi]));
+                let low = phases(tr);
+                let pi = (0..6).min_by(|&a, &b| low[a].total_cmp(&low[b])).unwrap();
+                grid[i] = Some((low[pi], PART[pi]));
             }
             Err(e) => eprintln!("view solve failed (#{i}): {e:#}"),
         }
@@ -450,51 +460,37 @@ pub fn run(fault: Option<Fault>) -> Result<()> {
             .ok()
             .context("required view solve failed")
     };
-    let (norm, weak, empty) = (get(3 * nc + 1)?, get(weak_i)?, get(3 * nc + 4)?);
+    let (normal, weak, empty) = (get(normal_i)?, get(weak_i)?, get(empty_i)?);
+    let label = |i: usize| {
+        let c = &cases[i];
+        let note = pick(c.pairs(), "", " (pairing skipped)");
+        format!("{:.1} V, {} ohm{note}", c.volt, c.ohm)
+    };
+    let labels = [label(normal_i), label(empty_i)];
     let pair = [
-        (norm, "Normal (3.0 V, 20 ohm)", BLUE),
-        (empty, "2.7 V, 80 ohm (pairing skipped)", ORANGE),
+        (normal, labels[0].as_str(), BLUE),
+        (empty, labels[1].as_str(), ORANGE),
     ];
     let vp = dir.join("visit.png");
     let root = BitMapBackend::new(&vp, (2000, 1320)).into_drawing_area();
     root.fill(&WHITE)?;
-    let vt = "Full Visit Supply (0 to 15.5 s, NID1101, 110 uF, negative current enters cell)";
-    draw_panels(&root.margin(16, 16, 20, 28), &pair, vt, (0., END), None, 0)?;
+    let vt = format!(
+        "Full visit, 0 to 15.5 s, {} (negative current enters the cell)",
+        board.name
+    );
+    draw_panels(&root.margin(16, 16, 20, 28), &pair, &vt, (0., END), None, 0)?;
     root.present()?;
-    render_details(&dir.join("details.png"), &pair)?;
+    render_details(&dir.join("details.png"), &pair, &board)?;
     render_cells(&dir.join("cells.png"), &grid)?;
-    let mut idle = base();
-    idle.usb = vec![(0., 0.), (PLUG, 5.5), (PULL, 20.)];
-    idle.supply.idle = true;
-    idle.supply.high_rail = true;
-    idle.supply.inspect = true;
-    let cutoff = solve(&deck(&idle, true)?)?;
-    let path = dir.join("cutoff.png");
-    let plot = BitMapBackend::new(&path, (1500, 980)).into_drawing_area();
-    plot.fill(&WHITE)?;
-    draw_panels(
-        &plot.margin(16, 16, 20, 28),
-        &[(&cutoff, "3.0 V cell", BLUE)],
-        "Idle cutoff at 14000 ms (5.5 to 20 V input, negative current enters cell)",
-        (PULL - 100., PULL + 2200.),
-        None,
-        1,
-    )?;
-    plot.present()?;
     let (pt, _) = min_supply(weak, PAIR, AGAIN);
-    let vids = [
-        ("boot.mp4", "Boot (Switch-On)", (9., 19.)),
-        ("pairing.mp4", "First Pairing Dip", (pt - 4., pt + 4.)),
-        ("usb-in.mp4", "USB Soft Start", (PLUG + 16., PLUG + 25.)),
-        ("usb-out.mp4", "USB Pulled Out", (PULL - 5., PULL + 95.)),
+    let out = PULL + settle(&board);
+    let videos = [
+        ("boot.mp4", "Switched on", (9., 19.)),
+        ("pairing.mp4", "Lowest point of pairing", (pt - 4., pt + 4.)),
+        ("usb-in.mp4", "USB plugged in", (PLUG - 2., PLUG + 8.)),
+        ("usb-out.mp4", "USB pulled out", (PULL - 5., out)),
     ];
-    render_video(
-        &dir,
-        &cutoff,
-        "cutoff.mp4",
-        "Idle cutoff",
-        (PULL - 100., PULL + 2200.),
-    )?;
-    vids.par_iter()
-        .try_for_each(|&(f, t, w)| render_video(&dir, weak, f, t, w))
+    videos.par_iter().try_for_each(|&(file, title, w)| {
+        render_video(&dir.join(file), weak, &cases[weak_i], title, w)
+    })
 }

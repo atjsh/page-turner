@@ -1,39 +1,35 @@
-use crate::circuit::END;
 use anyhow::{Context, Result, bail};
 use dune_raw::Rawfile;
 use std::process::{Command, Stdio};
 
+/// One ngspice run. Times in ms, currents in mA.
 #[derive(Clone, Debug)]
 pub struct Trace {
     pub t_ms: Vec<f64>,
-    /// Cell current in mA; positive is out of the cell, negative is into the cell.
+    /// Positive is out of the cell, negative is into the cell.
     pub cell_ma: Vec<f64>,
     pub vdd_v: Vec<f64>,
     pub vbus_v: Vec<f64>,
-    /// Regulator-to-VDD current in mA (present when solved with extra view saves).
-    pub reg_ma: Option<Vec<f64>>,
-    pub pins: Option<Pins>,
+    /// U6's input and enable, which the XIAO ties together.
+    pub vin_v: Vec<f64>,
+    /// U6 to 3V3.
+    pub reg_ma: Vec<f64>,
+    /// U6's output discharge.
+    pub discharge_ma: Vec<f64>,
 }
 
-#[derive(Clone, Debug)]
-pub struct Pins {
-    pub connector: Vec<f64>,
-    pub input: Vec<f64>,
-    pub anode: Vec<f64>,
-    pub trip: Vec<f64>,
-    pub ready: Vec<f64>,
+impl Trace {
+    /// First index at or after `ms`.
+    pub fn at(&self, ms: f64) -> usize {
+        self.t_ms
+            .partition_point(|&t| t < ms)
+            .min(self.t_ms.len() - 1)
+    }
 }
 
-fn find_col<'a>(plot: &'a dune_raw::Plot, names: &[&str]) -> Option<&'a [f64]> {
-    names.iter().find_map(|n| plot.real_values(n))
-}
-
-pub fn solve(body: &str) -> Result<Trace> {
+pub fn raw(deck: &str) -> Result<impl Fn(&str) -> Result<Vec<f64>>> {
     let dir = tempfile::tempdir().context("failed to create temp directory for ngspice")?;
-    let cir_path = dir.path().join("m.cir");
-    let raw_path = dir.path().join("t.raw");
-    std::fs::write(&cir_path, body).context("failed to write ngspice deck")?;
-
+    std::fs::write(dir.path().join("m.cir"), deck)?;
     let out = Command::new("ngspice")
         .args(["-n", "-b", "-r", "t.raw", "m.cir"])
         .env("OMP_NUM_THREADS", "1")
@@ -41,72 +37,73 @@ pub fn solve(body: &str) -> Result<Trace> {
         .stdin(Stdio::null())
         .output()
         .context("failed to launch ngspice from PATH")?;
-
-    let stderr = String::from_utf8_lossy(&out.stderr);
-    if !out.status.success() || !raw_path.exists() || stderr.contains("non-increasing") {
-        bail!("{}", stderr.chars().take(300).collect::<String>());
+    let err = String::from_utf8_lossy(&out.stderr).into_owned();
+    let path = dir.path().join("t.raw");
+    if !out.status.success() || !path.exists() || err.contains("non-increasing") {
+        bail!("{}", err.chars().take(300).collect::<String>());
     }
-
-    let raw = Rawfile::read_from(&raw_path)
-        .map_err(|e| anyhow::anyhow!("rawfile parse error ({e}): {stderr}"))?;
-    let plot = raw
-        .plots
-        .first()
-        .context("ngspice rawfile contained no plots")?;
-
-    let time_s = find_col(plot, &["time"]).context("missing time column in rawfile")?;
-    let i_vbat =
-        find_col(plot, &["i(vbat)", "vbat#branch"]).context("missing i(vbat) column in rawfile")?;
-    let vdd = find_col(plot, &["v(vdd)", "vdd"]).context("missing v(vdd) column in rawfile")?;
-    let vbus = find_col(plot, &["v(vbus)", "vbus"]).context("missing v(vbus) column in rawfile")?;
-
-    let t_ms: Vec<f64> = time_s.iter().map(|v| v * 1000.).collect();
-    if t_ms.last().copied().unwrap_or(0.) < END - 0.01 {
-        bail!("stopped at {:?} ms", t_ms.last());
-    }
-
-    let cell_ma: Vec<f64> = i_vbat.iter().map(|v| -1000. * v).collect();
-    let vdd_v = vdd.to_vec();
-    let vbus_v = vbus.to_vec();
-
-    if cell_ma
+    let raw = Rawfile::read_from(&path).map_err(|e| anyhow::anyhow!("rawfile: {e}: {err}"))?;
+    Ok(move |name: &str| {
+        let plot = raw.plots.first().context("no plots")?;
+        let col = [
+            name.to_owned(),
+            format!("v({name})"),
+            format!("i({name})"),
+            format!("{name}#branch"),
+            format!("i({name}[i])"),
+        ]
         .iter()
-        .chain(vdd_v.iter())
-        .chain(vbus_v.iter())
-        .any(|v| !v.is_finite())
-    {
-        bail!("non-finite");
-    }
-
-    // Read the actual source current for either regulator voltage corner.
-    let reg_ma =
-        find_col(plot, &["i(@breg[i])", "@breg[i]"]).map(|a| a.iter().map(|i| 1000. * i).collect());
-
-    let pin = |name: &str| -> Result<Vec<f64>> {
-        let col = find_col(plot, &[name, &format!("v({name})")])
-            .with_context(|| format!("missing {name}"))?;
-        if col.len() != t_ms.len() || col.iter().any(|v| !v.is_finite()) {
-            bail!("bad {name} trace");
+        .find_map(|n| plot.real_values(n))
+        .with_context(|| format!("missing column {name}"))?;
+        if col.iter().any(|v| !v.is_finite()) {
+            bail!("non-finite {name}");
         }
         Ok(col.to_vec())
-    };
-    let pins = if find_col(plot, &["v(vin)", "vin"]).is_some() {
-        Some(Pins {
-            connector: pin("conn")?,
-            input: pin("vin")?,
-            anode: pin("a")?,
-            trip: pin("trip")?,
-            ready: pin("ready")?,
-        })
-    } else {
-        None
-    };
-    Ok(Trace {
-        t_ms,
-        cell_ma,
-        vdd_v,
-        vbus_v,
-        reg_ma,
-        pins,
     })
+}
+
+/// Runs a circuit to `end_ms` with steps of at most `step_ms`. A run that the solver gives up is repeated with
+/// a shorter step, then with a coarser current limit.
+pub fn solve(circuit: &str, end_ms: f64, step_ms: f64) -> Result<Trace> {
+    let (fine, coarse) = ("abstol=1n vntol=10u", "abstol=10n vntol=50u");
+    let tries = [
+        ("gear", fine, 1.),
+        ("gear", fine, 0.1),
+        ("gear maxord=2", coarse, 0.1),
+        ("trap", coarse, 0.1),
+    ];
+    let mut last = Ok(());
+    for (method, limits, share) in tries {
+        let deck = format!(
+            "{circuit}.save i(vbat) v(vdd) v(vbus) v(vin) @bdis[i] @breg[i]
+.options method={method} reltol=.001 {limits} itl4=200 gmin=1e-13
+.tran 50u {end_ms}m 0 {}m uic
+.end",
+            step_ms * share
+        );
+        match once(&deck, end_ms) {
+            Ok(trace) => return Ok(trace),
+            Err(e) => last = Err(e),
+        }
+    }
+    last.and_then(|()| bail!("no run"))
+}
+
+fn once(deck: &str, end_ms: f64) -> Result<Trace> {
+    let get = raw(deck)?;
+    let milli =
+        |name: &str, k: f64| -> Result<Vec<f64>> { Ok(get(name)?.iter().map(|v| k * v).collect()) };
+    let t = Trace {
+        t_ms: milli("time", 1000.)?,
+        cell_ma: milli("vbat", -1000.)?,
+        vdd_v: get("vdd")?,
+        vbus_v: get("vbus")?,
+        vin_v: get("vin")?,
+        reg_ma: milli("@breg", 1000.)?,
+        discharge_ma: milli("@bdis", 1000.)?,
+    };
+    if t.t_ms.last().copied().unwrap_or(0.) < end_ms - 0.01 {
+        bail!("stopped at {:?} ms", t.t_ms.last());
+    }
+    Ok(t)
 }
