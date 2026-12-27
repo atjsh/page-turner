@@ -3,11 +3,13 @@ import sys
 sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
 
 import argparse
-import bpy
 import csv
 import json
 import struct
 from pathlib import Path
+
+import bpy
+import numpy as np
 
 here = Path(__file__).resolve().parent
 root = here.parents[1]
@@ -20,35 +22,53 @@ dest = parser.parse_args(argv).output
 dest.mkdir(exist_ok=True, parents=True)
 bpy.ops.wm.open_mainfile(filepath=str(here / "page-turner.blend"), load_ui=False)
 scene = bpy.context.scene
-assert (
-    scene["finish"] == "beige" and abs(scene.unit_settings.scale_length - 0.001) < 1e-7
-)
-objects = [o for o in scene.objects if o.type == "MESH" and o.name != "Backdrop"]
-bpy.ops.object.select_all(action="DESELECT")
+assert abs(scene.unit_settings.scale_length - 0.001) < 1e-7
+objects = [o for o in scene.objects if o.type == "MESH"]
 with (here / "dimensions.csv").open() as f:
     rows = list(csv.reader(f))[1:]
 assert {o.name for o in objects} == {row[0] for row in rows}
+
+# The printed parts in the .blend must be the ones released for printing.
+printed = {
+    "Frame": "prod2-frame",
+    "Base": "prod2-base",
+    "Slider": "slider",
+    "Left keycap": "cap-left",
+    "Right keycap": "cap-right",
+}
+facet = np.dtype([("normal", "<3f4"), ("corners", "<9f4"), ("attribute", "<u2")])
+for name, stl in printed.items():
+    path = here / "stl" / f"{stl}.stl"
+    if not path.is_file():
+        sys.exit(f"{path.relative_to(root)} is missing. Build the case STLs first.")
+    corners = np.frombuffer(path.read_bytes(), facet, offset=84)["corners"]
+    mesh = scene.objects[name].data
+    points = np.empty(len(mesh.vertices) * 3, "f4")
+    mesh.vertices.foreach_get("co", points)
+    same = len(corners) == len(mesh.polygons) and np.array_equal(
+        np.unique(corners.reshape(-1, 3), axis=0),
+        np.unique(points.reshape(-1, 3), axis=0),
+    )
+    if not same:
+        sys.exit(f"{name} in page-turner.blend differs from {stl}.stl. Import it again.")
+
+bpy.ops.object.select_all(action="DESELECT")
 parts = []
 for index, (name, *values) in enumerate(rows):
     ob = scene.objects[name]
-    group = ob.users_collection[0].name
     identifier = f"part_{index:03}"
-    finish = group in ("Housing", "Collar", "Plate", "Keycaps") or name == "Base"
-    surface = "finish" if finish else "slider" if name == "Slider" else None
     parts.append(
         dict(
             id=identifier,
             name=name,
-            group=group,
+            group=ob.users_collection[0].name,
             size=[float(n) for n in values[:3]],
-            surface=surface,
         )
     )
     ob.name = identifier
     ob.data.name = identifier
     ob.select_set(True)
     ob.scale = (0.001,) * 3
-    ob.location *= 0.001
 scene.unit_settings.scale_length = 1
 for material in bpy.data.materials:
     if not material.node_tree:
@@ -63,8 +83,6 @@ for material in bpy.data.materials:
     tree.links.new(
         shader.outputs["BSDF"], tree.nodes["Material Output"].inputs["Surface"]
     )
-    if material.name == "Green resist":
-        shader.inputs["Transmission Weight"].default_value = 0
     if material.name == "Polycarbonate":
         shader.inputs["Transmission Weight"].default_value = 0
         shader.inputs["Alpha"].default_value = 0.24

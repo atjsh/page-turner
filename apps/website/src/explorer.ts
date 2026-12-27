@@ -1,7 +1,7 @@
 import {
-  ACESFilmicToneMapping, Box3, DirectionalLight, Group, Mesh, MeshPhysicalMaterial,
-  MeshStandardMaterial, PCFShadowMap, OrthographicCamera, PMREMGenerator, Raycaster,
-  Scene, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, Box3, DirectionalLight, Group, Mesh, MeshStandardMaterial,
+  OrthographicCamera, PCFShadowMap, PMREMGenerator, Raycaster, Scene, Vector2,
+  Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -12,54 +12,51 @@ type Part = {
   name: string;
   group: string;
   size: [number, number, number];
-  surface: 'finish' | 'slider' | null;
 };
 
 const groups = [
   ['키캡 · Keycaps', 'Keycaps'],
-  ['하우징 · Enclosure', 'Housing', 'Plate', 'Slider', 'Collar', 'Base'],
-  ['SW1 · 왼쪽 스위치 · Left switch', 'Switch 1'],
-  ['SW2 · 오른쪽 스위치 · Right switch', 'Switch 0'],
-  ['기판 · PCB', 'Electronics'],
-  ['배터리 · CR2032', 'Battery', 'Insulation'],
-  ['체결 부품 · Fasteners', 'Screws', 'Nuts'],
+  ['케이스 · Case', 'Frame', 'Base', 'Slider'],
+  ['SW2 · 왼쪽 스위치 · Left switch', 'Left switch'],
+  ['SW3 · 오른쪽 스위치 · Right switch', 'Right switch'],
+  ['무선 모듈 · Seeed Studio XIAO nRF52840', 'XIAO'],
+  ['기판 · PCB', 'Board', 'Parts'],
+  ['배터리 · Battery', 'Battery'],
+  ['체결 부품 · Fasteners', 'Fasteners'],
 ];
 
 const labels: Record<string, string> = {
-  'Right plateau': 'SW1 · 왼쪽 키캡 · Left keycap', 'Left plateau': 'SW2 · 오른쪽 키캡 · Right keycap',
-  Sleeve: '슬리브 · Sleeve', Collar: '칼라 · Collar', Slider: '전원 슬라이더 · Slider',
-  Base: '바닥판 · Base', 'Switch plate': '스위치 보강판 · Switch plate',
-  Foot: '받침 · Foot', 'Pressure pad': '압착 패드 · Pressure pad',
-  'Whale base': '하우징 · Whale base', 'Whale stem': '스템 · Whale stem',
-  Damper: '댐퍼 · Damper', 'Return spring': '스프링 · Return spring',
-  'Switch pins': '핀 · Switch pins', 'Switch cover': '커버 · Switch cover',
-  Retainer: '나사 고정 링 · Split retainer',
-  'M2 nut': '너트 · M2 nut', 'M2 x 6 PH0': '이탈 방지 나사 · Captive M2 × 6 PH0',
-  'Cell insulation': '절연판 · Cell insulation', 'Positive case': '양극 · Positive case',
-  'Negative terminal': '음극 · Negative terminal', Gasket: '개스킷 · Gasket', Crimp: '크림프 · Crimp',
-  'ISP1807 package': 'U1 · ISP1807-LR', 'ISP1807 substrate': 'U1 · 기판 · Substrate',
-  'Pin 1': 'U1 · 1번 핀 · Pin 1', U2: 'U2 · 전압 조정기 · LDO',
-  U3: 'U3 · 전압 감시기 · Voltage supervisor', U4: 'U4 · 부하 스위치 · Load switch',
-  SW3: 'SW3 · 전원 · Power', USB: 'J1 · USB-C', 'USB tongue': 'J1 · 절연체 · USB tongue',
-  'USB contacts': 'J1 · 접점 · USB contacts', BT1: 'BT1 · 양극 · Positive', BT2: 'BT2 · 음극 · Negative',
-  Core: '기판 코어 · Core', Pads: '패드 · Pads', 'Solder fillets': '납땜 · Solder fillets',
-  'Back mask': '뒷면 · Back mask', 'Front mask': '앞면 · Front mask',
-  'Copper and vias': '구리층 · Copper and vias 1', 'Copper and vias.001': '구리층 · Copper and vias 2',
-  R: '저항 · Resistor', C: '커패시터 · Capacitor', D: '다이오드 · Diode', Q: '트랜지스터 · MOSFET',
+  'Left keycap': '왼쪽 키캡 · Left keycap', 'Right keycap': '오른쪽 키캡 · Right keycap',
+  Frame: '프레임 · Frame', Base: '바닥판 · Base', Slider: '전원 슬라이더 · Power slider',
+  'Left foot': '왼쪽 받침 · Left foot', 'Right foot': '오른쪽 받침 · Right foot',
+  'switch housing': '하우징 · Housing', 'switch stem': '스템 · Stem', 'switch cover': '커버 · Cover',
+  'switch damper': '댐퍼 · Damper', 'switch spring': '스프링 · Spring', 'switch pins': '핀 · Pins',
+  'XIAO board': '모듈 기판 · Module board', 'XIAO pads': '모듈 패드 · Module pads',
+  'XIAO shield': '무선 칩 덮개 · Radio shield', 'XIAO antenna': '안테나 · Antenna',
+  'XIAO small parts': '모듈 부품 · Module parts', 'XIAO solder': '모듈 납땜 · Module solder joints',
+  'USB-C': 'USB-C 단자 · USB-C port', 'USB-C tongue': 'USB-C 절연체 · USB-C tongue',
+  'USB-C contacts': 'USB-C 접점 · USB-C contacts',
+  PCB: '기판 · Board', 'Solder mask': '솔더 마스크 · Solder mask', Silkscreen: '인쇄 글자 · Silkscreen',
+  Copper: '구리 배선 · Copper', 'Pads and vias': '패드와 비아 · Pads and vias',
+  U1: 'U1 · 역전류 차단 · Ideal diode', SW1: 'SW1 · 전원 스위치 · Power switch',
+  C: '커패시터 · Capacitor',
+  'Battery holder': '배터리 홀더 · Battery holder', 'Holder contacts': '홀더 접점 · Holder contacts',
+  'CR2032 positive case': 'CR2032 · 양극 · Positive case', 'CR2032 negative cap': 'CR2032 · 음극 · Negative cap',
+  'CR2032 gasket': 'CR2032 · 개스킷 · Gasket', 'CR2032 crimp': 'CR2032 · 크림프 · Crimp',
+  'M1.6 x 6 screw': '옆 나사 · M1.6 × 6 side screw', 'M1.6 nut': '너트 · M1.6 nut',
 };
 
-function title({name, group}: Part) {
-  if (/^Shim [0-3]$/.test(name)) return '기판 지지대 · Board shim ' + (Number(name.slice(-1)) + 1);
-  if (labels[name]) return labels[name];
-  if (/^[RCDQ]\d+$/.test(name)) return name + ' · ' + labels[name[0]];
-  const stem = name.replace(/ [01]$/, '');
-  const side = name.endsWith(' 0') ? 'R' : 'L';
-  return labels[stem] ? labels[stem] + (group.startsWith('Switch') ? '' : ' ' + side) : name;
+const illustrative = ({group}: Part) => group.endsWith('switch') || group === 'XIAO';
+
+function title({name}: Part) {
+  if (/^C\d+$/.test(name)) return name + ' · ' + labels.C;
+  return labels[name] ?? labels[name.replace(/^(Left|Right) /, '')] ?? name;
 }
 
-const rise: Record<string, number> = {
-  Keycaps: 22, 'Switch 0': 12, 'Switch 1': 12, Plate: 8, Housing: 4, Nuts: 4,
-  Collar: -6, Slider: -6, Insulation: -6, Battery: -11, Base: -17, Screws: -19,
+// Exploded offsets in millimetres, up and toward the screw side.
+const offsets: Record<string, [number, number]> = {
+  Keycaps: [28, 0], 'Left switch': [16, 0], 'Right switch': [16, 0], Frame: [4, 0], Slider: [4, 0],
+  Board: [-12, 0], Parts: [-12, 0], XIAO: [-18, 0], Battery: [-20, 0], Base: [-32, 0], Fasteners: [-32, -12],
 };
 
 function setupStage(canvas: HTMLCanvasElement, model: Group) {
@@ -93,7 +90,7 @@ function setupStage(canvas: HTMLCanvasElement, model: Group) {
   controls.enablePan = false;
   controls.minZoom = 0.35;
   controls.maxZoom = 16;
-  const home = new Vector3(0.58, 0.67, -1).setLength(0.5);
+  const home = new Vector3(0, 0.4, -1).setLength(0.5);
   camera.position.copy(home);
   let frame = 0;
   function draw() {
@@ -168,7 +165,6 @@ export async function mount() {
     fetch(new URL('parts.json', path)).then(response => response.json()),
   ]);
   const canvas = element('model') as HTMLCanvasElement;
-  const material = element('material') as HTMLSelectElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
   const isolate = element('isolate');
@@ -182,18 +178,10 @@ export async function mount() {
     const button = document.createElement('button');
     button.textContent = title(part);
     const category = groups.findIndex(group => group.includes(part.group));
-    const terms = [part.group === 'Keycaps' ? 'plateau' : part.name, button.textContent, groups[category][0]].join(' ').toLowerCase();
-    return { part, object, meshes, button, category, terms, y: object.position.y };
-  }).sort((a,b) => a.category - b.category || title(a.part).localeCompare(title(b.part), 'en', { numeric: true }));
+    const terms = [part.name, button.textContent, groups[category][0]].join(' ').toLowerCase();
+    return { part, object, meshes, button, category, terms, home: object.position.clone() };
+  }).sort((a,b) => a.category - b.category || a.part.name.localeCompare(b.part.name, 'en', { numeric: true }));
   const stage = setupStage(canvas, model);
-  const white = new MeshStandardMaterial({ color: 0xf8f7f4, roughness: 0.48 });
-  const clear = new MeshPhysicalMaterial({
-    color: 0xb4cfdb, roughness: 0.09, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.12,
-    transparent: true, depthWrite: false, opacity: 0.31,
-  });
-  const frost = clear.clone();
-  frost.roughness = 0.5;
-  frost.opacity = 0.65;
   const accent = new MeshStandardMaterial({ color: 0x2086db, roughness: 0.35, metalness: 0.22 });
   const ghost = new MeshStandardMaterial({ color: 0xb5b8bc, transparent: true, opacity: 0.085, depthWrite: false });
   type Entry = typeof entries[number];
@@ -201,23 +189,24 @@ export async function mount() {
   let single = false;
   let exploded = false;
 
-  function update(reset = false, from?: number[], t = 1) {
+  function update(reset = false, from?: Vector3[], t = 1) {
     cancelAnimationFrame(transition);
     const bounds = new Box3();
     for (const [i, entry] of entries.entries()) {
-      const { part, object, button, meshes, y } = entry;
+      const { part, object, button, meshes, home } = entry;
       const active = selected === entry;
       button.setAttribute('aria-pressed', String(active));
       object.visible = !single || active;
-      object.position.y = y + (exploded ? (rise[part.group] || 0) * 0.001 : 0);
-      if (from) object.position.y = from[i] + (object.position.y - from[i]) * t;
+      object.position.copy(home);
+      if (exploded) {
+        const [up, side] = offsets[part.group];
+        object.position.add(new Vector3(side, up, 0).multiplyScalar(0.001));
+      }
+      if (from) object.position.lerpVectors(from[i], object.position.clone(), t);
       if (!object.visible) continue;
       bounds.expandByObject(object);
       for (const { mesh, original } of meshes) {
-        let finish = original;
-        if (part.surface && material.value === 'white') finish = white;
-        if (part.surface && material.value === 'clear') finish = part.surface === 'slider' ? frost : clear;
-        mesh.material = selected && !single ? (active ? accent : ghost) : finish;
+        mesh.material = selected && !single ? (active ? accent : ghost) : original;
         mesh.castShadow = !mesh.material.transparent;
         mesh.receiveShadow = mesh.castShadow;
       }
@@ -228,13 +217,12 @@ export async function mount() {
     isolate.hidden = !selected;
     isolate.setAttribute('aria-pressed', String(single));
     element('selected').textContent = selected
-      ? title(selected.part) + (selected.part.group.startsWith('Switch') ? ' · ' + groups[selected.category][0] : '')
+      ? title(selected.part) + (selected.part.group.endsWith('switch') ? ' · ' + groups[selected.category][0] : '')
       : '전체 조립품 · Full assembly';
-    const note = selected?.part.group.startsWith('Switch') ? ' · 예시 / Illustrative'
-      : selected?.part.size[2] === 0 ? ' · 표면 / Surface' : '';
+    const note = selected && illustrative(selected.part) ? ' · 예시 / Illustrative' : '';
     element('size').textContent = selected
       ? selected.part.size.join(' × ') + ' mm' + note
-      : '44 × 37.5 × 20.8 mm';
+      : '44 × 42.5 × 22.9 mm';
   }
 
   function select(entry?: Entry) {
@@ -251,7 +239,7 @@ export async function mount() {
     exploded = value;
     if (!animate) return update(reset);
     const start = performance.now();
-    const from = entries.map(entry => entry.object.position.y);
+    const from = entries.map(entry => entry.object.position.clone());
     function advance(time: number) {
       const t = Math.min(1, (time - start) / 380);
       update(false, from, 1 - (1 - t) ** 3);
@@ -262,7 +250,6 @@ export async function mount() {
   element('assembled').onclick = () => mode(false);
   element('exploded').onclick = () => mode(true);
   isolate.onclick = () => { single = !single; update(); };
-  material.onchange = () => { if (!single) selected = undefined; update(); };
 
   function tabStop(target?: Entry) {
     const stop = target && !target.button.hidden ? target : entries.find(entry => !entry.button.hidden);

@@ -13,7 +13,7 @@ body {
   word-break: keep-all;
 }
 
-header, .controls, .controls [role="radiogroup"], .viewer label {
+header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,12 +30,22 @@ h1 {
 }
 
 h2 {
-  margin: 2.5rem 0 1rem;
-  font-weight: 500;
+  margin: 3rem 0 1rem;
+  font-size: clamp(1.25rem, 4vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 small {
-  font-size: 0.8em;
+  font-size: 0.875em;
+  color: #686765;
+}
+
+h1 small, h2 small {
+  font-size: 0.76em;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  margin-left: 0.15em;
 }
 
 p, footer {
@@ -53,88 +63,19 @@ a {
 
 header a {
   text-decoration: none;
-}
-
-header a {
-  font-weight: 600;
+  font-weight: 500;
   font-size: 0.9rem;
   white-space: nowrap;
 }
 
-a:hover, label:hover {
+a:hover {
   text-decoration: underline;
 }
 
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: clamp(0.45rem, 1.6vw, 0.875rem);
-}
-
-@media (max-width: 640px) {
-  .gallery {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.gallery label {
-  cursor: pointer;
-  align-self: center;
-  position: relative;
-}
-
-.gallery input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  cursor: pointer;
-  opacity: 0;
-}
-
-.gallery label img {
-  border-radius: 0.5rem;
-}
-
-.gallery input:checked + img {
-  outline: 2px solid;
-  outline-offset: 2px;
-}
-
-.gallery figure {
-  display: none;
-  grid-area: 1 / 1 / 2 / -1;
-  margin: 0;
-}
-
-.gallery label:has(:checked) + figure {
-  display: block;
-}
-
-.gallery figure img {
+.photo, video {
   border-radius: 1rem;
-}
-
-figcaption {
-  margin-top: 0.65rem;
-  font-size: 0.95rem;
-}
-
-.viewer {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.photos {
   background: #fafafa;
-  border-radius: 1rem;
   overflow: hidden;
-}
-
-video {
-  border-radius: 1rem;
-  background: #fafafa;
 }
 
 img, video {
@@ -143,97 +84,24 @@ img, video {
   height: auto;
 }
 
-.photos img {
+.photo {
   aspect-ratio: 8 / 5;
   object-fit: cover;
-  object-position: center 75%;
-}
-
-.photos div, .photos img:last-child,
-.viewer:has(#rear:checked) img:first-child {
-  display: none;
-}
-
-.viewer:has([value="Beige"]:checked) .photos div:first-child,
-.viewer:has([value="White"]:checked) .photos div:nth-child(2),
-.viewer:has([value="Clear"]:checked) .photos div:last-child,
-.viewer:has(#rear:checked) img:last-child {
-  display: block;
-}
-
-.controls {
-  margin-top: 0.75rem;
-  font-size: 0.95rem;
-}
-
-.controls [role="radiogroup"] {
-  gap: clamp(0.75rem, 3vw, 1.75rem);
-}
-
-.viewer label {
-  gap: 0.55em;
-  cursor: pointer;
-  min-height: 2.75rem;
-}
-
-.controls input[type="radio"] {
-  appearance: none;
-  width: 1.5em;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1px solid #0002;
-  font: inherit;
-  margin: 0;
-  cursor: pointer;
-}
-
-.controls input[type="radio"]:checked, #rear:checked + svg {
-  box-shadow: 0 0 0 2px white, 0 0 0 4px currentColor;
-}
-
-#rear {
-  position: absolute;
-  opacity: 0;
-}
-
-svg {
-  border-radius: 50%;
-}
-
-label:has(:focus-visible) {
-  outline: 2px solid #005a9c;
-  outline-offset: 3px;
-}
-
-details {
-  margin-top: 1.25rem;
-  padding: 0.8rem 0;
-  border-block: 1px solid #e4e3e2;
-}
-
-summary {
-  cursor: pointer;
-  font-weight: 500;
 }
 
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 0.625rem;
-  font-size: 0.9rem;
-}
-
-dt small, figcaption small {
-  color: #686765;
+  gap: 0.875rem 0.75rem;
+  font-size: 0.95rem;
+  align-items: baseline;
 }
 
 dd {
   margin: 0;
   text-align: right;
-}
-
-.dimensions dt:first-child, .dimensions dd:first-of-type {
-  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
 }
 
 footer {
@@ -247,48 +115,30 @@ footer {
     font-size: 0.9rem;
   }
 
-  .controls {
-    font-size: 0.8rem;
+  dl {
+    font-size: 0.875rem;
   }
 
-  .controls label {
-    flex-direction: column;
-    min-width: 2.75rem;
-    gap: 0.5rem;
-    justify-content: center;
-    padding-top: 0.5rem;
-  }
-
-  .photos img {
-    aspect-ratio: 5 / 4;
-  }
-
-  h2 small {
-    display: inline-block;
-    font-size: 1rem;
-  }
-
-  .dimensions dt small {
+  dl small {
     display: block;
   }
 
-  .dimensions dd {
-    align-self: center;
-    white-space: nowrap;
+  dl {
+    grid-template-columns: 38% 1fr;
   }
 }
 
-#renders, #explorer {
-  position: relative;
+#explorer {
+  margin-top: 2rem;
   scroll-margin: 1rem;
 }
 
-button, input, select {
+button, input {
   font: inherit;
   color: inherit;
 }
 
-button, select {
+button {
   cursor: pointer;
   background: white;
   border: none;
@@ -302,21 +152,19 @@ button:hover {
   background: #efefef;
 }
 
-button:focus-visible, select:focus-visible, canvas:focus-visible {
+button:focus-visible, canvas:focus-visible {
   outline: 2px solid #005a9c;
   outline-offset: 2px;
 }
 
 #launch:not([hidden]) {
-  position: absolute;
-  top: clamp(0.75rem, 2vw, 1.1rem);
-  right: clamp(0.75rem, 2vw, 1.1rem);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding-inline: 0.85rem;
-  font-weight: 600;
-  box-shadow: 0 1px 3px #0002;
+  gap: 0.6rem;
+  margin: 2rem auto 0;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid #d8d8d8;
+  font-weight: 500;
 }
 
 #launch:disabled {
@@ -333,7 +181,7 @@ button:focus-visible, select:focus-visible, canvas:focus-visible {
   margin-bottom: 0.8rem;
 }
 
-.toolbar [role="group"], #material, #isolate {
+.toolbar [role="group"], #isolate {
   border: 1px solid #d8d8d8;
   border-radius: 0.7rem;
 }
@@ -346,6 +194,10 @@ button:focus-visible, select:focus-visible, canvas:focus-visible {
 .toolbar button[aria-pressed="true"], #isolate[aria-pressed="true"] {
   color: white;
   background: #242321;
+}
+
+button small {
+  color: inherit;
 }
 
 #back {
@@ -492,7 +344,7 @@ canvas:active {
     gap: 0.25rem;
   }
 
-  .toolbar button, #material {
+  .toolbar button {
     padding: 0.35rem;
     font-size: 0.8rem;
   }
@@ -507,22 +359,5 @@ canvas:active {
 
   #back svg {
     margin: auto;
-  }
-
-  #launch-label small {
-    display: none;
-  }
-}
-
-@media (max-width: 28rem) {
-  #launch:not([hidden]) {
-    min-height: 2.35rem;
-    padding-inline: 0.6rem;
-    top: 0.5rem;
-    right: 0.5rem;
-  }
-
-  #launch-label span {
-    display: none;
   }
 }

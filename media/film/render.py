@@ -186,13 +186,13 @@ def vertices(obj):
 
 
 def spring(obj, drop):
-    center = np.array([-9.95 if obj.name.endswith("0") else 9.95, 0, 0])
+    center = np.array([-9.95 if obj.name.startswith("Left") else 9.95, 0, 0])
     co = vertices(obj) - center
     a = np.arctan2(co[:, 1], co[:, 0]) / (math.tau) - (0.5 if center[0] > 0 else 0)
-    u = a + np.rint((co[:, 2] + 0.68) / 4.16 * 7 - a)
+    u = a + np.rint((co[:, 2] - 0.47) / 4.16 * 7 - a)
     assert abs(u.min()) < 1e-4 and abs(u.max() - 7) < 1e-4
     r = np.hypot(co[:, 0], co[:, 1]) - 1.88
-    z = co[:, 2] + 0.68 - 4.16 * u / 7
+    z = co[:, 2] - 0.47 - 4.16 * u / 7
     assert np.max(np.abs(np.hypot(r, z) - 0.07)) < 0.0001
     co[:, 2] -= drop * u / 7
     for v, p in zip(obj.data.vertices, co + center):
@@ -207,7 +207,7 @@ def keyframes(s, v):
         for f in range(v.start + 3, v.start + 16):
             pose(s, v, f)
             s.camera.keyframe_insert("location", frame=f)
-    for i, key in enumerate(("Left plateau", "Right plateau")):
+    for i, side in enumerate(("Left", "Right")):
         frames = [
             (f, press(f)[i])
             for f in range(v.start, v.end + 1)
@@ -215,7 +215,7 @@ def keyframes(s, v):
         ]
         if not frames:
             continue
-        coil = s.objects[f"Return spring {i}"]
+        coil = s.objects[f"{side} switch spring"]
         basis = coil.shape_key_add(name="Rest")
         spring(coil, TRAVEL)
         pressed = coil.shape_key_add(name="Full stroke", from_mix=False)
@@ -224,7 +224,7 @@ def keyframes(s, v):
             c.co = b.co.copy()
         coil.data.update()
         for f, d in frames:
-            for name in (key, f"Whale stem {i}"):
+            for name in (f"{side} keycap", f"{side} switch stem"):
                 o = s.objects[name]
                 o.location.z = -d
                 o.keyframe_insert("location", frame=f)
@@ -238,13 +238,13 @@ def load(v, still):
         filepath=str(lights / (v.finish + "-pick.blend")), load_ui=False
     )
     s = bpy.context.scene
-    bind(s, v.finish)
+    bind(s)
     with bpy.data.libraries.load(str(lights / "clear-soft.blend")) as (src, dst):
         dst.worlds = [src.worlds[0]]
         dst.objects = [o.name for o in s.objects if o.type == "LIGHT"]
     s.world = dst.worlds[0]
     s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.087
-    rotation = 0 if still and v.angle == 0 else math.radians(180)
+    rotation = 0 if still else math.radians(180)
     for ref in dst.objects:
         key = ref.name.rsplit(".", 1)[0]
         light = s.objects[key]
@@ -283,6 +283,7 @@ def load(v, still):
     s.render.image_settings.color_depth = "8"
     s.render.image_settings.color_mode = "RGB"
     s.render.dither_intensity = 0
+    s.render.use_stamp_filename = False  # keep local paths out of the PNG
     s.render.use_persistent_data = True
     s.cycles.device = "GPU" if gpu else "CPU"
     s.cycles.use_adaptive_sampling = True

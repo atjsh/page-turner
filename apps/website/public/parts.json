@@ -1,1003 +1,472 @@
 [
   {
     "id": "part_000",
-    "name": "BT1",
-    "group": "Electronics",
-    "size": [
-      5.7754,
-      5.3428,
-      3.2
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_001",
-    "name": "BT2",
-    "group": "Electronics",
-    "size": [
-      1.5,
-      2.7,
-      1.425
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_002",
-    "name": "Back mask",
-    "group": "Electronics",
-    "size": [
-      37.6,
-      31.92,
-      0.0
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_003",
     "name": "Base",
     "group": "Base",
     "size": [
-      42.5872,
-      36.0872,
-      5.55
-    ],
-    "surface": "finish"
+      42.88,
+      42.42,
+      7.66
+    ]
+  },
+  {
+    "id": "part_001",
+    "name": "Battery holder",
+    "group": "Battery",
+    "size": [
+      25.3396,
+      19.5942,
+      5.3
+    ]
+  },
+  {
+    "id": "part_002",
+    "name": "C1",
+    "group": "Parts",
+    "size": [
+      3.2,
+      2.5,
+      2.5
+    ]
+  },
+  {
+    "id": "part_003",
+    "name": "C2",
+    "group": "Parts",
+    "size": [
+      3.2,
+      2.5,
+      2.5
+    ]
   },
   {
     "id": "part_004",
-    "name": "C1",
-    "group": "Electronics",
+    "name": "C3",
+    "group": "Parts",
     "size": [
+      3.2,
       1.6,
-      0.8,
-      0.8
-    ],
-    "surface": null
+      1.6
+    ]
   },
   {
     "id": "part_005",
-    "name": "C10",
-    "group": "Electronics",
+    "name": "C4",
+    "group": "Parts",
     "size": [
-      3.2,
       1.6,
-      1.9
-    ],
-    "surface": null
+      3.2,
+      1.6
+    ]
   },
   {
     "id": "part_006",
-    "name": "C11",
-    "group": "Electronics",
-    "size": [
-      3.2,
-      1.6,
-      1.9
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_007",
-    "name": "C12",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.8
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_008",
-    "name": "C13",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.5
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_009",
-    "name": "C14",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.5
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_010",
-    "name": "C15",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.5
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_011",
-    "name": "C2",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.8
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_012",
-    "name": "C3",
-    "group": "Electronics",
-    "size": [
-      3.2,
-      1.6,
-      1.9
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_013",
-    "name": "C4",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.8
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_014",
-    "name": "C5",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.8
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_015",
-    "name": "C6",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.8
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_016",
-    "name": "C7",
-    "group": "Electronics",
-    "size": [
-      3.2,
-      1.6,
-      1.9
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_017",
-    "name": "C8",
-    "group": "Electronics",
-    "size": [
-      3.2,
-      1.6,
-      1.9
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_018",
-    "name": "C9",
-    "group": "Electronics",
-    "size": [
-      3.2,
-      1.6,
-      1.9
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_019",
-    "name": "Cell insulation",
-    "group": "Insulation",
-    "size": [
-      20.65,
-      20.385,
-      0.1
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_020",
-    "name": "Collar",
-    "group": "Collar",
-    "size": [
-      43.9056,
-      37.4056,
-      2.885
-    ],
-    "surface": "finish"
-  },
-  {
-    "id": "part_021",
-    "name": "Copper and vias",
-    "group": "Electronics",
-    "size": [
-      37.099,
-      31.419,
-      2.3701
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_022",
-    "name": "Copper and vias.001",
-    "group": "Electronics",
-    "size": [
-      35.6,
-      23.965,
-      2.3701
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_023",
-    "name": "Core",
-    "group": "Electronics",
-    "size": [
-      37.6,
-      31.92,
-      2.3004
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_024",
-    "name": "Crimp",
+    "name": "CR2032 crimp",
     "group": "Battery",
     "size": [
       20.0,
       20.0,
       0.12
-    ],
-    "surface": null
+    ]
   },
   {
-    "id": "part_025",
-    "name": "D1",
-    "group": "Electronics",
-    "size": [
-      2.5,
-      3.0,
-      1.2
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_026",
-    "name": "D2",
-    "group": "Electronics",
-    "size": [
-      3.5,
-      1.6,
-      1.1
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_027",
-    "name": "D3",
-    "group": "Electronics",
-    "size": [
-      1.05,
-      0.55,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_028",
-    "name": "D4",
-    "group": "Electronics",
-    "size": [
-      1.05,
-      0.55,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_029",
-    "name": "Damper 0",
-    "group": "Switch 0",
-    "size": [
-      6.58,
-      6.58,
-      0.32
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_030",
-    "name": "Damper 1",
-    "group": "Switch 1",
-    "size": [
-      6.58,
-      6.58,
-      0.32
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_031",
-    "name": "Foot 0",
-    "group": "Base",
-    "size": [
-      1.78,
-      12.0,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_032",
-    "name": "Foot 1",
-    "group": "Base",
-    "size": [
-      1.78,
-      12.0,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_033",
-    "name": "Front mask",
-    "group": "Electronics",
-    "size": [
-      37.6,
-      31.92,
-      0.0
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_034",
-    "name": "Gasket",
+    "id": "part_007",
+    "name": "CR2032 gasket",
     "group": "Battery",
     "size": [
       18.5,
       18.5,
       0.42
-    ],
-    "surface": null
+    ]
   },
   {
-    "id": "part_035",
-    "name": "ISP1807 package",
-    "group": "Electronics",
-    "size": [
-      8.0,
-      8.0,
-      0.77
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_036",
-    "name": "ISP1807 substrate",
-    "group": "Electronics",
-    "size": [
-      8.0,
-      8.0,
-      0.23
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_037",
-    "name": "Left plateau",
-    "group": "Keycaps",
-    "size": [
-      21.4,
-      37.5,
-      8.6598
-    ],
-    "surface": "finish"
-  },
-  {
-    "id": "part_038",
-    "name": "M2 nut 0",
-    "group": "Nuts",
-    "size": [
-      4.6188,
-      4.0,
-      1.6
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_039",
-    "name": "M2 nut 1",
-    "group": "Nuts",
-    "size": [
-      4.6188,
-      4.0,
-      1.6
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_040",
-    "name": "M2 x 6 PH0 0",
-    "group": "Screws",
-    "size": [
-      3.8,
-      3.8,
-      6.0
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_041",
-    "name": "M2 x 6 PH0 1",
-    "group": "Screws",
-    "size": [
-      3.8,
-      3.8,
-      6.0
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_042",
-    "name": "Negative terminal",
+    "id": "part_008",
+    "name": "CR2032 negative cap",
     "group": "Battery",
     "size": [
       17.4,
       17.4,
       0.575
-    ],
-    "surface": null
+    ]
   },
   {
-    "id": "part_043",
-    "name": "Pads",
-    "group": "Electronics",
-    "size": [
-      36.475,
-      30.9675,
-      2.3701
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_044",
-    "name": "Pin 1",
-    "group": "Electronics",
-    "size": [
-      0.39,
-      0.39,
-      0.005
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_045",
-    "name": "Positive case",
+    "id": "part_009",
+    "name": "CR2032 positive case",
     "group": "Battery",
     "size": [
       20.0,
       20.0,
       2.885
-    ],
-    "surface": null
+    ]
   },
   {
-    "id": "part_046",
-    "name": "Pressure pad",
+    "id": "part_010",
+    "name": "Copper",
+    "group": "Board",
+    "size": [
+      36.224,
+      36.65,
+      1.58
+    ]
+  },
+  {
+    "id": "part_011",
+    "name": "Frame",
+    "group": "Frame",
+    "size": [
+      44.0,
+      42.5,
+      12.94
+    ]
+  },
+  {
+    "id": "part_012",
+    "name": "Holder contacts",
+    "group": "Battery",
+    "size": [
+      25.7409,
+      8.9147,
+      4.95
+    ]
+  },
+  {
+    "id": "part_013",
+    "name": "Left foot",
     "group": "Base",
     "size": [
-      15.0,
-      15.0,
-      0.625
-    ],
-    "surface": null
+      1.9,
+      25.0,
+      1.5
+    ]
   },
   {
-    "id": "part_047",
-    "name": "Q2",
-    "group": "Electronics",
-    "size": [
-      2.5,
-      3.0,
-      1.2
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_048",
-    "name": "R1",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_049",
-    "name": "R10",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_050",
-    "name": "R11",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_051",
-    "name": "R12",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_052",
-    "name": "R13",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_053",
-    "name": "R14",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_054",
-    "name": "R15",
-    "group": "Electronics",
-    "size": [
-      1.0,
-      0.5,
-      0.35
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_055",
-    "name": "R2",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_056",
-    "name": "R3",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_057",
-    "name": "R4",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_058",
-    "name": "R5",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_059",
-    "name": "R6",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_060",
-    "name": "R7",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_061",
-    "name": "R8",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_062",
-    "name": "R9",
-    "group": "Electronics",
-    "size": [
-      1.6,
-      0.8,
-      0.45
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_063",
-    "name": "Retainer 0",
-    "group": "Base",
-    "size": [
-      4.2,
-      4.1941,
-      0.25
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_064",
-    "name": "Retainer 1",
-    "group": "Base",
-    "size": [
-      4.2,
-      4.1941,
-      0.25
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_065",
-    "name": "Return spring 0",
-    "group": "Switch 0",
-    "size": [
-      3.9,
-      3.9,
-      4.2931
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_066",
-    "name": "Return spring 1",
-    "group": "Switch 1",
-    "size": [
-      3.9,
-      3.9,
-      4.2931
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_067",
-    "name": "Right plateau",
+    "id": "part_014",
+    "name": "Left keycap",
     "group": "Keycaps",
     "size": [
-      21.4,
-      37.5,
-      8.6598
-    ],
-    "surface": "finish"
+      21.55,
+      42.5,
+      7.9198
+    ]
   },
   {
-    "id": "part_068",
-    "name": "SW3",
-    "group": "Electronics",
+    "id": "part_015",
+    "name": "Left switch cover",
+    "group": "Left switch",
+    "size": [
+      15.0,
+      15.0,
+      4.71
+    ]
+  },
+  {
+    "id": "part_016",
+    "name": "Left switch damper",
+    "group": "Left switch",
+    "size": [
+      6.58,
+      6.58,
+      0.32
+    ]
+  },
+  {
+    "id": "part_017",
+    "name": "Left switch housing",
+    "group": "Left switch",
+    "size": [
+      14.5,
+      14.5,
+      5.85
+    ]
+  },
+  {
+    "id": "part_018",
+    "name": "Left switch pins",
+    "group": "Left switch",
+    "size": [
+      2.7,
+      9.85,
+      6.81
+    ]
+  },
+  {
+    "id": "part_019",
+    "name": "Left switch spring",
+    "group": "Left switch",
+    "size": [
+      3.9,
+      3.9,
+      4.2931
+    ]
+  },
+  {
+    "id": "part_020",
+    "name": "Left switch stem",
+    "group": "Left switch",
+    "size": [
+      6.5,
+      6.5,
+      7.55
+    ]
+  },
+  {
+    "id": "part_021",
+    "name": "M1.6 nut",
+    "group": "Fasteners",
+    "size": [
+      1.3,
+      3.695,
+      3.2
+    ]
+  },
+  {
+    "id": "part_022",
+    "name": "M1.6 x 6 screw",
+    "group": "Fasteners",
+    "size": [
+      6.0,
+      3.0,
+      3.0
+    ]
+  },
+  {
+    "id": "part_023",
+    "name": "PCB",
+    "group": "Board",
+    "size": [
+      40.221,
+      39.4,
+      1.51
+    ]
+  },
+  {
+    "id": "part_024",
+    "name": "Pads and vias",
+    "group": "Board",
+    "size": [
+      39.5711,
+      36.33,
+      1.59
+    ]
+  },
+  {
+    "id": "part_025",
+    "name": "Right foot",
+    "group": "Base",
+    "size": [
+      1.9,
+      25.0,
+      1.5
+    ]
+  },
+  {
+    "id": "part_026",
+    "name": "Right keycap",
+    "group": "Keycaps",
+    "size": [
+      21.55,
+      42.5,
+      7.9198
+    ]
+  },
+  {
+    "id": "part_027",
+    "name": "Right switch cover",
+    "group": "Right switch",
+    "size": [
+      15.0,
+      15.0,
+      4.71
+    ]
+  },
+  {
+    "id": "part_028",
+    "name": "Right switch damper",
+    "group": "Right switch",
+    "size": [
+      6.58,
+      6.58,
+      0.32
+    ]
+  },
+  {
+    "id": "part_029",
+    "name": "Right switch housing",
+    "group": "Right switch",
+    "size": [
+      14.5,
+      14.5,
+      5.85
+    ]
+  },
+  {
+    "id": "part_030",
+    "name": "Right switch pins",
+    "group": "Right switch",
+    "size": [
+      9.85,
+      2.7,
+      6.81
+    ]
+  },
+  {
+    "id": "part_031",
+    "name": "Right switch spring",
+    "group": "Right switch",
+    "size": [
+      3.9,
+      3.9,
+      4.2931
+    ]
+  },
+  {
+    "id": "part_032",
+    "name": "Right switch stem",
+    "group": "Right switch",
+    "size": [
+      6.5,
+      6.5,
+      7.55
+    ]
+  },
+  {
+    "id": "part_033",
+    "name": "SW1",
+    "group": "Parts",
     "size": [
       7.7,
       5.0,
-      2.0
-    ],
-    "surface": null
+      1.4
+    ]
   },
   {
-    "id": "part_069",
-    "name": "Shim 0",
-    "group": "Base",
+    "id": "part_034",
+    "name": "Silkscreen",
+    "group": "Board",
     "size": [
-      1.6,
-      1.6,
-      0.55
-    ],
-    "surface": null
+      29.2873,
+      36.9734,
+      1.66
+    ]
   },
   {
-    "id": "part_070",
-    "name": "Shim 1",
-    "group": "Base",
-    "size": [
-      1.6,
-      1.6,
-      0.55
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_071",
-    "name": "Shim 2",
-    "group": "Base",
-    "size": [
-      1.6,
-      1.6,
-      0.55
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_072",
-    "name": "Shim 3",
-    "group": "Base",
-    "size": [
-      1.6,
-      1.6,
-      0.55
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_073",
-    "name": "Sleeve",
-    "group": "Housing",
-    "size": [
-      44.0,
-      37.5,
-      9.445
-    ],
-    "surface": "finish"
-  },
-  {
-    "id": "part_074",
+    "id": "part_035",
     "name": "Slider",
     "group": "Slider",
     "size": [
-      9.4,
-      4.65,
-      3.31
-    ],
-    "surface": "slider"
+      9.7,
+      6.62,
+      5.38
+    ]
   },
   {
-    "id": "part_075",
-    "name": "Solder fillets",
-    "group": "Electronics",
+    "id": "part_036",
+    "name": "Solder mask",
+    "group": "Board",
     "size": [
-      14.12,
-      11.82,
-      0.45
-    ],
-    "surface": null
+      40.221,
+      39.4,
+      1.61
+    ]
   },
   {
-    "id": "part_076",
-    "name": "Switch cover 0",
-    "group": "Switch 0",
+    "id": "part_037",
+    "name": "U1",
+    "group": "Parts",
     "size": [
-      15.0,
-      15.0,
-      4.71
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_077",
-    "name": "Switch cover 1",
-    "group": "Switch 1",
-    "size": [
-      15.0,
-      15.0,
-      4.71
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_078",
-    "name": "Switch pins 0",
-    "group": "Switch 0",
-    "size": [
-      2.7,
-      9.85,
-      6.81
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_079",
-    "name": "Switch pins 1",
-    "group": "Switch 1",
-    "size": [
-      2.7,
-      9.85,
-      6.81
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_080",
-    "name": "Switch plate",
-    "group": "Plate",
-    "size": [
-      36.1,
-      24.9,
-      5.3
-    ],
-    "surface": "finish"
-  },
-  {
-    "id": "part_081",
-    "name": "U2",
-    "group": "Electronics",
-    "size": [
-      2.8,
       2.9,
-      1.55
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_082",
-    "name": "U3",
-    "group": "Electronics",
-    "size": [
-      1.5,
-      1.48,
-      0.77
-    ],
-    "surface": null
-  },
-  {
-    "id": "part_083",
-    "name": "U4",
-    "group": "Electronics",
-    "size": [
-      2.8,
       2.9,
-      1.55
-    ],
-    "surface": null
+      1.17
+    ]
   },
   {
-    "id": "part_084",
-    "name": "USB",
-    "group": "Electronics",
+    "id": "part_038",
+    "name": "USB-C",
+    "group": "XIAO",
     "size": [
       8.94,
-      6.5,
-      4.06
-    ],
-    "surface": null
+      7.3045,
+      3.21
+    ]
   },
   {
-    "id": "part_085",
-    "name": "USB contacts",
-    "group": "Electronics",
+    "id": "part_039",
+    "name": "USB-C contacts",
+    "group": "XIAO",
     "size": [
-      6.65,
-      5.15,
-      2.07
-    ],
-    "surface": null
+      5.76,
+      3.4,
+      0.76
+    ]
   },
   {
-    "id": "part_086",
-    "name": "USB tongue",
-    "group": "Electronics",
+    "id": "part_040",
+    "name": "USB-C tongue",
+    "group": "XIAO",
     "size": [
-      6.69,
-      3.45,
+      6.72,
+      4.7,
       0.7
-    ],
-    "surface": null
+    ]
   },
   {
-    "id": "part_087",
-    "name": "Whale base 0",
-    "group": "Switch 0",
+    "id": "part_041",
+    "name": "XIAO antenna",
+    "group": "XIAO",
     "size": [
-      14.5,
-      14.5,
-      5.85
-    ],
-    "surface": null
+      3.2,
+      1.6,
+      1.04
+    ]
   },
   {
-    "id": "part_088",
-    "name": "Whale base 1",
-    "group": "Switch 1",
+    "id": "part_042",
+    "name": "XIAO board",
+    "group": "XIAO",
     "size": [
-      14.5,
-      14.5,
-      5.85
-    ],
-    "surface": null
+      17.78,
+      20.955,
+      1.25
+    ]
   },
   {
-    "id": "part_089",
-    "name": "Whale stem 0",
-    "group": "Switch 0",
+    "id": "part_043",
+    "name": "XIAO pads",
+    "group": "XIAO",
     "size": [
-      6.5,
-      6.5,
-      7.55
-    ],
-    "surface": null
+      17.78,
+      16.94,
+      1.31
+    ]
   },
   {
-    "id": "part_090",
-    "name": "Whale stem 1",
-    "group": "Switch 1",
+    "id": "part_044",
+    "name": "XIAO shield",
+    "group": "XIAO",
     "size": [
-      6.5,
-      6.5,
-      7.55
-    ],
-    "surface": null
+      12.6,
+      10.6,
+      2.0
+    ]
+  },
+  {
+    "id": "part_045",
+    "name": "XIAO small parts",
+    "group": "XIAO",
+    "size": [
+      12.8,
+      20.05,
+      0.55
+    ]
+  },
+  {
+    "id": "part_046",
+    "name": "XIAO solder",
+    "group": "XIAO",
+    "size": [
+      19.02,
+      11.96,
+      1.2
+    ]
   }
 ]

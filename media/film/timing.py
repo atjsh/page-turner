@@ -7,7 +7,6 @@ HITS = ((240, 0), (293, 1), (341, 0), (363, 1))
 CONTACTS = tuple(frame for frame, _ in HITS)
 TRAVEL = 2.8
 HOLD = 448
-FINISHES = ("beige", "white", "clear")
 
 
 @dataclass(frozen=True)
@@ -57,11 +56,8 @@ views = [
     View(448, 479, "beige", 180, 22, 82, (0, 0, -0.56)),
 ]
 photos = {
-    k + ext: View(0, 0, k, -151, 25, 78, (0.4, -0.2, -0.6))
-    if ext
-    else View(0, 0, k, 0, 11, 68, (0, 0, 0.17))
-    for k in FINISHES
-    for ext in ("", "-rear")
+    "white": View(0, 0, "white", 0, 11, 68, (0, 0, -0.6)),
+    "assembled": View(0, 0, "white", -29, 27, 82, (0, 0, -1)),
 }
 
 
