@@ -21,7 +21,7 @@ use std::process::ExitCode;
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
 enum Product {
-    /// XC8110. Prod1 is the same board.
+    /// XC8110. Prod2-SM is the same board with its small parts soldered by JLCPCB.
     Prod2,
     /// LP0701 MOSFET at the high, typical and low end of its threshold.
     Prod2Th,

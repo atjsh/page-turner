@@ -16,7 +16,7 @@ The design passes its simulations and checks. It has not been built yet.
 | --- | --- |
 | [apps/website](apps/website) | Product page with the film and the 3D viewer |
 | [firmware](firmware) | ZMK board for the Seeed XIAO nRF52840, sleep test images and tests |
-| [hardware/pcb](hardware/pcb) | KiCad boards that carry the XIAO: [prod2](hardware/pcb/prod2) for factory or hand assembly, [prod2-th](hardware/pcb/prod2-th) with mostly leaded parts |
+| [hardware/pcb](hardware/pcb) | KiCad boards that carry the XIAO: [prod2](hardware/pcb/prod2), soldered by hand or with the small parts placed by JLCPCB (Prod2-SM), [prod2-th](hardware/pcb/prod2-th) with mostly leaded parts |
 | [hardware/enclosure](hardware/enclosure) | Printed case for both boards: Python source, checks and STL files; Blender model and part dimensions |
 | [simulation/power](simulation/power) | Supply circuit of the boards in ngspice |
 | [simulation/radio](simulation/radio) | Keyboard and host in BabbleSim |
