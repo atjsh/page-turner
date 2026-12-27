@@ -5,7 +5,7 @@ use encode::render_video;
 use crate::circuit::{AGAIN, CELLS, Case, END, FAST, PAIR, PLUG, PULL, visit};
 use crate::judge::{PART, PHASE_FROM, POF, min_supply, phases};
 use crate::parts::{Blocker, Board, PROD2, TH_HIGH, TH_LOW, TH_TYPICAL};
-use crate::scenes::{Scene, all, settle};
+use crate::scenes::{SETTLE, Scene, all};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result};
 use clap::ValueEnum;
@@ -250,7 +250,7 @@ fn draw_panels(
     Ok(())
 }
 
-fn render_details(path: &Path, pair: &[Tr<'_>], board: &Board) -> Result<()> {
+fn render_details(path: &Path, pair: &[Tr<'_>]) -> Result<()> {
     let root = BitMapBackend::new(path, (2400, 1360)).into_drawing_area();
     root.fill(&WHITE)?;
     let (a, b) = (
@@ -259,7 +259,7 @@ fn render_details(path: &Path, pair: &[Tr<'_>], board: &Board) -> Result<()> {
     );
     let dt = pick(b.1 < a.1, b.0, a.0);
     let (d0, d1, p0, p1) = (dt - 5., dt + 5., PLUG - 2., PLUG + 8.);
-    let (u0, u1) = (PULL - 1., PULL + settle(board));
+    let (u0, u1) = (PULL - 1., PULL + SETTLE);
     let t1 = format!("Deepest After Boot ({d0:.1} - {d1:.1} ms)");
     let t2 = format!("USB Plugged In ({p0:.0} - {p1:.0} ms)");
     let t3 = format!("USB Pulled Out ({u0:.0} - {u1:.0} ms)");
@@ -394,7 +394,7 @@ pub fn run(board: Board, fault: Option<Fault>) -> Result<()> {
         false,
     )?;
     root.present()?;
-    render_details(&dir.join("details.png"), &pair, &board)?;
+    render_details(&dir.join("details.png"), &pair)?;
     render_cells(&dir.join("cells.png"), &grid)?;
     let mut scenes = all(board)?;
     if let Some(f) = fault {

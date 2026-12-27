@@ -90,7 +90,7 @@ fn build_lanes<'a, 'b>(
     cap: &str,
     sz: i32,
 ) -> Result<Chart<'a, 'b>> {
-    const NAMES: [&str; 10] = ["", "Host", "", "Missed", "", "RX", "", "TX", "", "Key"];
+    const NAMES: [&str; 10] = ["", "Host", "", "Unheard", "", "RX", "", "TX", "", "Key"];
     let big = sz > 30;
     let mut b = ChartBuilder::on(area);
     b.margin(14)
@@ -117,7 +117,7 @@ fn build_lanes<'a, 'b>(
     });
     if big {
         m.x_labels(6)
-            .x_desc("Simulated time (ms), bars wider than the packets")
+            .x_desc("Simulated time (ms). Unheard: by the keyboard. A report the host misses is sent again.")
             .axis_desc_style(("sans-serif", 38));
         m.x_label_style(("sans-serif", 36))
             .x_label_formatter(&|v| format!("{v:.0}"));
@@ -249,7 +249,7 @@ fn focus(
                 matched.len()
             ),
             format!(
-                "{unheard} of {} radio events not heard, {:.0} %",
+                "Keyboard heard nothing in {unheard} of {} events, {:.0} %",
                 heard.len(),
                 100.0 * unheard as f64 / heard.len().max(1) as f64
             ),
@@ -351,7 +351,7 @@ fn draw_taps(
         ("Right", RIGHT, 4.10, 4.46, rp),
         ("TX", TX, 3.16, 3.84, tx),
         ("RX", RX, 2.16, 2.84, rx),
-        ("Missed", MISS, 1.16, 1.84, ms),
+        ("Unheard", MISS, 1.16, 1.84, ms),
         ("Up", BLACK, 0.10, 0.44, up),
     ] {
         let rs = pts

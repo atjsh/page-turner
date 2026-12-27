@@ -6,6 +6,10 @@ use std::path::Path;
 
 pub const AIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/air/");
 pub const CPU: f64 = 6.3; // mA, processor on its linear regulator
+/// mA at 2.7 V, processor on the DC/DC converter: 3.3 at 3 V, nRF52840 PS v1.1.
+const BUSY: f64 = 3.65;
+/// The firmware's first battery reading after USB waits 250 ms, then keeps the processor busy for 200 ms.
+const READING: f64 = 250.;
 pub const PAIR: f64 = 300.; // ms, advertising starts
 pub const AGAIN: f64 = 2300.; // ms, reconnection and key taps, 8 s recorded
 pub const FAST: f64 = 10400.; // ms, 7.5 ms interval for 2 s, then 30 ms to the end
@@ -248,6 +252,15 @@ impl Case {
             block(PAIR + 244. + 2. * 277., PAIR + 244. + 3. * 277.);
         } else {
             block(0., 613.);
+        }
+        for w in self.usb.windows(2).filter(|w| w[1].1 < w[0].1) {
+            let on = w[1].0 + READING;
+            cpu.extend([
+                (on, 0.),
+                (on + 0.01, BUSY),
+                (on + 200., BUSY),
+                (on + 200.01, 0.),
+            ]);
         }
         // On USB 7.73 mA typical for the USB part (nRF52840 PS v1.1), 16 mA in use. After the plug is pulled the
         // firmware needs up to 6 ms to switch the USB part off.

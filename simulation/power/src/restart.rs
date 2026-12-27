@@ -203,7 +203,8 @@ fn agreeing() -> Result<Vec<U6>> {
     Ok(keep)
 }
 
-/// True if a start stays wrong at U6's typical current, or a run fails.
+/// True if a start stays wrong at U6's typical current, leaves too little for the firmware to put it right, or a run
+/// fails.
 pub fn restarts(boards: &[Board], volt: f64, ohm: f64, leaks: &[f64]) -> Result<bool> {
     let keep = agreeing()?;
     let mut failed = false;
@@ -275,7 +276,7 @@ pub fn restarts(boards: &[Board], volt: f64, ohm: f64, leaks: &[f64]) -> Result<
             println!("  left with the rule at {leak} uA more leakage: {left}, {lost} failed runs");
             failed |= lost > 0 || (leak == 0. && left > 0);
         }
-        failed |= lost > 0;
+        failed |= lost > 0 || wrong.iter().any(|(_, v)| *v < 1.8);
     }
     Ok(failed)
 }

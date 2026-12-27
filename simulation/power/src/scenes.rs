@@ -26,6 +26,8 @@ pub struct Scene {
     pub now: Vec<(f64, &'static str)>,
     /// Added to the line that names the case.
     pub about: &'static str,
+    /// When USB is in and settled, for the leakage into the cell. ms.
+    pub steady: Option<f64>,
     /// When the settled current of the cell is printed, instead of the lowest 3V3 and the peak.
     pub settled: Vec<(f64, &'static str)>,
 }
@@ -63,12 +65,12 @@ fn scene(file: &'static str, title: &str, case: &Case, trace: Trace, window: (f6
         input: false,
         now: Vec::new(),
         about: "",
+        steady: None,
         settled: Vec::new(),
     }
 }
 
 fn visits(board: Board) -> Result<Vec<Scene>> {
-    let fall = settle(&board);
     let show = |volt, ohm| -> Result<(Case, Trace)> {
         let c = Case {
             board,
@@ -97,19 +99,17 @@ fn visits(board: Board) -> Result<Vec<Scene>> {
         (PLUG - 2., PLUG + 8.),
     );
     into.now = vec![(0., "on the cell"), (PLUG, "USB in")];
+    into.steady = Some(PULL - 1.);
     let title = "USB pulled out in use, nearly empty cell";
-    let mut out = scene("usb-out.mp4", title, &empty, c, (PULL - 5., PULL + fall));
+    let mut out = scene("usb-out.mp4", title, &empty, c, (PULL - 5., PULL + SETTLE));
     out.now = vec![(0., "USB in"), (PULL, "USB out")];
+    out.steady = Some(PULL - 1.);
     Ok(vec![on, pair, into, out])
 }
 
-/// How long after USB is pulled the supply needs to settle, ms. The MOSFET's gate falls slowly.
-pub fn settle(board: &Board) -> f64 {
-    match board.blocker {
-        Blocker::Lp0701 { .. } => 600.,
-        _ => 90.,
-    }
-}
+/// How long after USB is pulled the supply needs to settle, ms: the MOSFET's gate falls slowly, and the firmware reads
+/// the cell 250 ms after the pull.
+pub const SETTLE: f64 = 600.;
 
 /// The most charge into the cell when USB comes and when it goes.
 fn charge(board: Board) -> Result<Vec<Scene>> {
@@ -123,6 +123,7 @@ fn charge(board: Board) -> Result<Vec<Scene>> {
     let (case, trace) = worst(&plug_cases(&part))?;
     let mut into = scene("usb-in-charge.mp4", title, &case, trace, (99., 130.));
     into.now = vec![(0., "on the cell"), (100., "USB in")];
+    into.steady = Some(159.);
     let (case, trace) = worst(&pull_cases(&part))?;
     let title = "USB pulled out asleep, worst cell";
     let mut out = scene(
@@ -130,9 +131,10 @@ fn charge(board: Board) -> Result<Vec<Scene>> {
         title,
         &case,
         trace,
-        (AT - 20., AT + settle(&board) * 1.5),
+        (AT - 20., AT + 1.5 * SETTLE),
     );
     out.now = vec![(0., "USB in"), (AT, "USB out")];
+    out.steady = Some(AT - 1.);
     Ok(vec![into, out])
 }
 
@@ -213,6 +215,7 @@ fn restart(board: Board, rule: bool) -> Result<Scene> {
             (ON + RULE, asleep),
         ],
         about: "one of the regulator models that fail",
+        steady: None,
         settled: vec![(OFF - 10., "before OFF"), (LAST, "at the end")],
     })
 }
@@ -253,6 +256,7 @@ fn insert(board: Board) -> Result<Scene> {
             (at + 2., "cell in"),
         ],
         about: "",
+        steady: None,
         settled: Vec::new(),
     })
 }
