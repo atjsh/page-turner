@@ -2,6 +2,7 @@
 //! For Page Turner use radio judge <results> stock-. Use radio air and radio view for one run.
 mod judge;
 mod parse;
+mod pause;
 mod split;
 mod view;
 
@@ -39,6 +40,10 @@ enum Command {
         #[arg(long, default_value_t = 0.)]
         offset: f64,
     },
+    /// Judge split-pause or split-order runs, all of one kind: keys, delays and radio events.
+    Pause { runs: Vec<PathBuf> },
+    /// Time to reconnect when the left half wakes later than the right one.
+    Search { runs: Vec<PathBuf> },
     View {
         run: PathBuf,
         #[arg(long)]
@@ -60,6 +65,8 @@ fn main() -> Result<ExitCode> {
             prefixes,
             split: None,
         } => judge::run_judge(&results, &prefixes),
+        Command::Search { runs } => Ok(sim_core::cli::finish(pause::search(&runs))),
+        Command::Pause { runs } => Ok(sim_core::cli::finish(pause::run(&runs))),
         Command::Air {
             run,
             part,

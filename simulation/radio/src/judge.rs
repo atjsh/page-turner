@@ -4,7 +4,8 @@ use std::{collections::HashMap, fs, path::Path, process::ExitCode};
 use anyhow::{Context, Result};
 use clap::ValueEnum;
 
-use crate::parse::{ADVERTISING, RadioEvent, load_run};
+use crate::parse::{ADVERTISING, RadioEvent, RadioUse, group_events, load_run};
+use sim_core::event::{DCDC, Event};
 
 const SPACING: f64 = 60.0; // ms
 const JITTER: f64 = 1.0; // ms: receive window opens earlier after a skip, clock drift
@@ -164,7 +165,31 @@ pub enum Role {
     Host,
 }
 
-/// Radio events with charge for the supply model (7.2 uC base + 5.5 mA * on-time).
+/// Start in ms and charge in uC of each event of a split run, at the 2.7 V of supply::load.
+fn charges(uses: &[RadioUse]) -> Vec<(f64, f64)> {
+    let charge = |e: RadioEvent| {
+        let from = uses.partition_point(|u| u.start < e.start);
+        let mut sum = Event {
+            send: 0.,
+            receive: 0.,
+            starts: [0.; 2],
+            span: e.end - e.start + 40.,
+        };
+        for u in uses[from..].iter().take_while(|u| u.start < e.end) {
+            let time = if u.receive {
+                &mut sum.receive
+            } else {
+                &mut sum.send
+            };
+            *time += u.end - u.start;
+            sum.starts[usize::from(u.receive)] += 1.;
+        }
+        (e.start / 1e3, sum.charge(&DCDC) * DCDC.at(2.7))
+    };
+    group_events(uses).into_iter().map(charge).collect()
+}
+
+/// Radio events with charge for the supply model. Page Turner: 7.2 uC base + 5.5 mA * on-time.
 pub fn run_air(
     dir: &Path,
     part: AirPart,
@@ -184,7 +209,11 @@ pub fn run_air(
         };
         let uses = crate::parse::Device::SPLIT[id].uses(dir)?;
         // Pair and wake are separate simulations with their own zero of time.
-        emit_air(&crate::parse::group_events(&uses), offset, offset + length);
+        for (ms, uc) in charges(&uses) {
+            if ms >= offset && ms < offset + length {
+                println!("{:.3} {uc:.2}", ms - offset);
+            }
+        }
         return Ok(());
     }
     let run = load_run(dir)?;
@@ -210,5 +239,30 @@ fn emit_air(events: &[RadioEvent], from: f64, until: f64) {
             continue;
         }
         println!("{:.3} {:.2}", e.start / 1e3 - from, 7.2 + 5.5e-3 * e.on);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sim_core::event::UNANSWERED;
+    /// Two events of the right half as recorded in split-wake: it sends, listens and hears nothing.
+    #[test]
+    fn a_recorded_event_costs_what_the_battery_model_takes() {
+        let part = |start: f64, end: f64, receive| RadioUse {
+            start,
+            end,
+            address: "0x1".into(),
+            receive,
+            heard: false,
+        };
+        let uses = [0., 15_000.].map(|t| [part(t, t + 43., false), part(t + 148., t + 186., true)]);
+        let got = charges(uses.as_flattened());
+        let want = UNANSWERED.charge(&DCDC) * DCDC.at(2.7);
+        assert_eq!(got.len(), 2);
+        assert!(
+            (got[1].0 - 15.).abs() < 1e-9 && (got[1].1 - want).abs() < 0.01,
+            "{got:?} {want}"
+        );
     }
 }

@@ -50,13 +50,15 @@ jobs:
           export BSIM_OUT_PATH="$GITHUB_WORKSPACE/zmk/tools/bsim"
           export BSIM_COMPONENTS_PATH="$BSIM_OUT_PATH/components"
           ./run-ble-test.sh tests/ble/profiles/reconnect-then-output-to-selection
-      - name: Connect both halves of Split Keyboard and a host, type, sleep, wake, change the host
+      - name: Connect both halves of Split Keyboard and a host, type, pause, sleep, wake, change the host
         run: |
           ln -s "$GITHUB_WORKSPACE" /work
           ln -s "$GITHUB_WORKSPACE/firmware" /firmware
           ln -s "$GITHUB_WORKSPACE/simulation/radio" /ble
           git -C zmk apply /ble/central.patch
           cp /ble/host.h zmk/app/tests/ble/central/src/
-          bash /ble/sim.sh build split_host split_right split_left split_forget
+          bash /ble/sim.sh build split_host split_{,pause_,order_}{right,left} split_forget
           bash /ble/sim.sh split 1
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- judge results --split 1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause results/split-pause.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause results/split-order.1

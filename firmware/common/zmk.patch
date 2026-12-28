@@ -1,5 +1,5 @@
 diff --git a/app/CMakeLists.txt b/app/CMakeLists.txt
-index c41153c..a61c28f 100644
+index c41153c..e693fe9 100644
 --- a/app/CMakeLists.txt
 +++ b/app/CMakeLists.txt
 @@ -29,7 +29,7 @@ target_sources(app PRIVATE src/activity.c)
@@ -7,7 +7,7 @@ index c41153c..a61c28f 100644
  target_sources_ifdef(CONFIG_ZMK_KSCAN_SIDEBAND_BEHAVIORS app PRIVATE src/kscan_sideband_behaviors.c)
  target_sources(app PRIVATE src/matrix_transform.c)
 -target_sources(app PRIVATE src/physical_layouts.c)
-+target_sources(app PRIVATE src/physical_layouts.c src/page.c src/xiao.c src/cells.c)
++target_sources(app PRIVATE src/physical_layouts.c src/page.c src/xiao.c src/cells.c src/rest.c src/computer.c)
  target_sources(app PRIVATE src/sensors.c)
  target_sources_ifdef(CONFIG_ZMK_WPM app PRIVATE src/wpm.c)
  target_sources(app PRIVATE src/event_manager.c)
@@ -129,10 +129,10 @@ index 0f77382..d6f6aa9 100644
  
  #ifdef CONFIG_ZMK_DISPLAY
 diff --git a/app/src/physical_layouts.c b/app/src/physical_layouts.c
-index ba21ae3..5541ae9 100644
+index ba21ae3..18a1fcd 100644
 --- a/app/src/physical_layouts.c
 +++ b/app/src/physical_layouts.c
-@@ -201,7 +201,26 @@ size_t zmk_physical_layouts_get_list(struct zmk_physical_layout const *const **d
+@@ -201,7 +201,35 @@ size_t zmk_physical_layouts_get_list(struct zmk_physical_layout const *const **d
  #define ZMK_KSCAN_EVENT_STATE_PRESSED 0
  #define ZMK_KSCAN_EVENT_STATE_RELEASED 1
  
@@ -152,14 +152,23 @@ index ba21ae3..5541ae9 100644
 +#endif
 +#endif
 +
++// Right half of Split Keyboard, see rest.c
++#define REST (IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
++#if REST
++extern bool rest_holds_key(uint32_t at);
++#endif
++
  struct zmk_kscan_event {
 +#if DT_HAS_COMPAT_STATUS_OKAY(atjsh_coin_cell)
 +    uint32_t ticket;
 +#endif
++#if REST
++    uint32_t at;
++#endif
      uint32_t row;
      uint32_t column;
      uint32_t state;
-@@ -263,6 +282,10 @@ static void zmk_physical_layout_input_event_cb(struct input_event *evt, void *us
+@@ -263,6 +291,10 @@ static void zmk_physical_layout_input_event_cb(struct input_event *evt, void *us
  
  #endif
  
@@ -170,12 +179,15 @@ index ba21ae3..5541ae9 100644
  static void zmk_physical_layout_kscan_callback(const struct device *dev, uint32_t row,
                                                 uint32_t column, bool pressed) {
      if (dev != active->kscan) {
-@@ -270,11 +293,20 @@ static void zmk_physical_layout_kscan_callback(const struct device *dev, uint32_
+@@ -270,18 +302,35 @@ static void zmk_physical_layout_kscan_callback(const struct device *dev, uint32_
      }
  
      struct zmk_kscan_event ev = {
 +#if DT_HAS_COMPAT_STATUS_OKAY(atjsh_coin_cell)
 +        .ticket = atomic_get(&enabled) ? page_ticket() : 0,
++#endif
++#if REST
++        .at = k_uptime_get_32(),
 +#endif
          .row = row,
          .column = column,
@@ -191,7 +203,19 @@ index ba21ae3..5541ae9 100644
      k_work_submit(&msg_processor.work);
  }
  
-@@ -294,6 +326,17 @@ static void zmk_physical_layouts_kscan_process_msgq(struct k_work *item) {
+ static void zmk_physical_layouts_kscan_process_msgq(struct k_work *item) {
+     struct zmk_kscan_event ev;
+ 
++#if REST
++    while (k_msgq_peek(&physical_layouts_kscan_msgq, &ev) == 0 && !rest_holds_key(ev.at)) {
++        k_msgq_get(&physical_layouts_kscan_msgq, &ev, K_NO_WAIT);
++#else
+     while (k_msgq_get(&physical_layouts_kscan_msgq, &ev, K_NO_WAIT) == 0) {
++#endif
+         bool pressed = (ev.state == ZMK_KSCAN_EVENT_STATE_PRESSED);
+         int32_t position = zmk_matrix_transform_row_column_to_position(active->matrix_transform,
+                                                                        ev.row, ev.column);
+@@ -294,6 +343,17 @@ static void zmk_physical_layouts_kscan_process_msgq(struct k_work *item) {
  
          LOG_DBG("Row: %d, col: %d, position: %d, pressed: %s", ev.row, ev.column, position,
                  (pressed ? "true" : "false"));
@@ -209,6 +233,110 @@ index ba21ae3..5541ae9 100644
          raise_zmk_position_state_changed(
              (struct zmk_position_state_changed){.source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
                                                  .state = pressed,
+@@ -302,6 +362,10 @@ static void zmk_physical_layouts_kscan_process_msgq(struct k_work *item) {
+     }
+ }
+ 
++#if REST
++void rest_process_keys(void) { zmk_physical_layouts_kscan_process_msgq(NULL); }
++#endif
++
+ static const struct zmk_physical_layout *get_default_layout(void) {
+     const struct zmk_physical_layout *initial;
+ 
+diff --git a/app/src/split/bluetooth/central.c b/app/src/split/bluetooth/central.c
+index b4b61ce..081085f 100644
+--- a/app/src/split/bluetooth/central.c
++++ b/app/src/split/bluetooth/central.c
+@@ -138,7 +138,12 @@ static bool is_scanning = false;
+ 
+ static const struct bt_uuid_128 split_service_uuid = BT_UUID_INIT_128(ZMK_SPLIT_BT_SERVICE_UUID);
+ 
++// Time of a key of the left half on the clock of this one, see rest.c.
++extern uint32_t rest_left_time(uint32_t stamp);
++extern void rest_before_left_key(uint32_t at);
++
+ struct peripheral_event_wrapper {
++    uint32_t at;
+     uint8_t source;
+     struct zmk_split_transport_peripheral_event event;
+ };
+@@ -364,7 +369,9 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
+ 
+     LOG_DBG("[NOTIFICATION] data %p length %u", data, length);
+ 
+-    for (int i = 0; i < POSITION_STATE_DATA_LEN; i++) {
++    // The last four bytes are the time of the key.
++    uint32_t at = rest_left_time(sys_get_le32((const uint8_t *)data + 12));
++    for (int i = 0; i < 12; i++) {
+         slot->changed_positions[i] = ((uint8_t *)data)[i] ^ slot->position_state[i];
+         slot->position_state[i] = ((uint8_t *)data)[i];
+     }
+@@ -376,6 +383,7 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
+                 uint32_t position = (i * 8) + j;
+                 bool pressed = slot->position_state[i] & BIT(j);
+                 struct peripheral_event_wrapper ev = {
++                    .at = at,
+                     .source = peripheral_slot_index_for_conn(conn),
+                     .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
+                               .data = {.key_position_event = {
+@@ -882,6 +890,16 @@ static void split_central_device_found(const bt_addr_le_t *addr, int8_t rssi, ui
+     }
+ }
+ 
++// Searching for the left half takes more than ten times what both links do. After 10 s without it, listen for 11 ms in
++// every 640 ms. The first key of the left half makes it call every 4 ms for 1.28 s, so two of these windows hear it.
++static bool search_slowly;
++static void slow_down(struct k_work *work) {
++    if (!is_scanning || stop_scanning()) return;
++    search_slowly = true;
++    start_scanning();
++}
++static K_WORK_DELAYABLE_DEFINE(slow_search, slow_down);
++
+ static int start_scanning(void) {
+     if (!is_enabled) {
+         LOG_DBG("Not scanning, we're disabled");
+@@ -909,11 +927,16 @@ static int start_scanning(void) {
+ 
+     // Start scanning otherwise.
+     is_scanning = true;
+-    int err = bt_le_scan_start(BT_LE_SCAN_PASSIVE, split_central_device_found);
++    static const struct bt_le_scan_param slow =
++        BT_LE_SCAN_PARAM_INIT(BT_LE_SCAN_TYPE_PASSIVE, BT_LE_SCAN_OPT_FILTER_DUPLICATE,
++                              BT_GAP_MS_TO_SCAN_INTERVAL(640), BT_GAP_SCAN_SLOW_WINDOW_1);
++    int err = bt_le_scan_start(search_slowly ? &slow : BT_LE_SCAN_PASSIVE, split_central_device_found);
+     if (err < 0) {
+         LOG_ERR("Scanning failed to start (err %d)", err);
+         return err;
+     }
++    if (!search_slowly) k_work_reschedule(&slow_search, K_SECONDS(10));
++    search_slowly = false;
+ 
+     LOG_DBG("Scanning successfully started");
+     return 0;
+@@ -1285,6 +1308,7 @@ void peripheral_event_work_callback(struct k_work *work) {
+     struct peripheral_event_wrapper ev;
+     while (k_msgq_get(&peripheral_event_msgq, &ev, K_NO_WAIT) == 0) {
+         LOG_DBG("Trigger key position state change of type %d", ev.event.type);
++        if (ev.at) rest_before_left_key(ev.at);
+         zmk_split_transport_central_peripheral_event_handler(&bt_central, ev.source, ev.event);
+     }
+ }
+diff --git a/app/src/split/bluetooth/service.c b/app/src/split/bluetooth/service.c
+index a51e8c3..a4f540b 100644
+--- a/app/src/split/bluetooth/service.c
++++ b/app/src/split/bluetooth/service.c
+@@ -228,6 +228,9 @@ void send_position_state_callback(struct k_work *work) {
+ K_WORK_DEFINE(service_position_notify_work, send_position_state_callback);
+ 
+ int send_position_state() {
++    // The time of the key takes the last four bytes, which are for keys 96 to 127. See rest.c.
++    BUILD_ASSERT(ZMK_KEYMAP_LEN <= 96);
++    sys_put_le32(k_uptime_get_32(), &position_state[12]);
+     int err = k_msgq_put(&position_state_msgq, position_state, K_MSEC(100));
+     if (err) {
+         switch (err) {
 diff --git a/app/src/usb.c b/app/src/usb.c
 index cf76341..b39e509 100644
 --- a/app/src/usb.c

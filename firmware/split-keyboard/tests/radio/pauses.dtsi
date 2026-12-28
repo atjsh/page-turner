@@ -1,0 +1,23 @@
+// The same rhythm for both halves: typing, pauses and typing again. The judge takes the expected order of the keys from
+// the logs of both halves. Each round starts 17 ms later in the 120 ms between the events of a resting link.
+#include <dt-bindings/zmk/kscan_mock.h>
+// The key goes down, comes up after hold ms, and the next event follows after next ms.
+#define TAP(row, col, hold, next) ZMK_MOCK_PRESS(row, col, hold) ZMK_MOCK_RELEASE(row, col, next)
+
+// split-pause: 10 keys per second for 10 s, 64 times two keys of each half after more than 3 s, and five times one key
+// after 31 s. shift moves the next keys of one half against those of the other.
+#define TYPE TAP(1,1,40,160) TAP(1,2,40,160) TAP(1,3,40,160) TAP(2,2,40,160) TAP(2,3,40,160) TAP(2,4,40,160)
+#define TYPING(shift) TYPE TYPE TYPE TYPE TYPE TYPE TYPE TYPE TAP(1,5,40,2960 + (shift))
+#define PAIR(pause) TAP(1,2,15,235) TAP(2,3,15,235 + pause)
+#define PAIRS(shift) PAIR(2997) PAIR(3117) PAIR(3237) PAIR(3357) PAIR(3477) PAIR(3597) PAIR(3717) PAIR(3822 + (shift))
+#define LONG TAP(1,2,15,31473)
+#define LONG_PAUSES LONG LONG LONG LONG TAP(1,3,15,100)
+
+// split-order: after each pause of 3 s one key of each half. EIGHT(key, shift) is eight such rounds, KEYS(key, step)
+// is 15 times that, while one half falls back by step ms each time.
+#define LETTER(next) TAP(1,2,60,3197 + (next))
+#define SHIFT(next) TAP(3,0,230,3027 + (next))
+#define EIGHT(key, shift) key(0) key(0) key(0) key(0) key(0) key(0) key(0) key(-15 + (shift))
+#define KEYS(key, step, last) EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) \
+    EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) \
+    EIGHT(key, step) EIGHT(key, step) EIGHT(key, step) EIGHT(key, last)

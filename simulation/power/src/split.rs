@@ -1,4 +1,4 @@
-// Split Keyboard supply checks. Run power visit split-left, power usb split-pair or power life split-pair.
+// Split Keyboard supply checks. Run power visit split-left, or power usb split-pair. Days of cell life are in battery.rs.
 use crate::{
     link::{COLD, EMPTY, FAST, FRESH, Link, PC, Pulse, Wave},
     parts::{U6, half, step},
@@ -9,7 +9,6 @@ use rayon::prelude::*;
 use sim_core::{
     charge,
     cli::{Part, Product},
-    life::{days, radio_ma},
     supply::{CPU, Supply, closes, load, plug, pwl},
 };
 use std::fmt::Write;
@@ -130,42 +129,6 @@ pub fn single(
         failed |= !hard && low < 1.9 || uc > ACCEPTED_UC;
     }
     Ok(failed)
-}
-
-pub fn life(product: Product) {
-    // 20,000 daily presses including 10,000 relayed by the left half. Four wakes.
-    println!(
-        "Split Keyboard | 15 ms links | hours include the idle timeout | days per matched pair"
-    );
-    for (mah, e, key, supply, off) in [
-        (180., 10.1, 31.5, 0.00508, 0.0004),
-        (110., 20.2, 63., 0.016175, 0.005),
-    ] {
-        for h in [8., 9.5, 24.] {
-            let fixed = 24. * supply + (24. - h) * off + 4. * 5. / 3600.;
-            let keys = 10000. * (key + e) / 3.6e6;
-            let use_day = |ma, k| days(mah, 2, fixed + h * (0.022 + ma) + k * keys);
-            let radio = radio_ma(e, 15., 0);
-            let host = radio_ma(e, 15., 3);
-            print!("{mah:.0} mAh {e:.1} uC {h:4.1} h");
-            if product != Product::SplitLeft {
-                // While typing, the simulated radio uses every fourth interval of the computer's link.
-                print!(
-                    " | right busy {:.1} host latency 3 {:.1}",
-                    use_day(2. * radio, 2.),
-                    use_day(radio + host, 2.)
-                );
-            }
-            if product != Product::SplitRight {
-                print!(
-                    " | left busy {:.1} idle latency 30 {:.1}",
-                    use_day(radio, 1.),
-                    use_day(radio_ma(e, 15., 30), 1.)
-                );
-            }
-            println!();
-        }
-    }
 }
 
 pub fn check() -> Result<bool> {

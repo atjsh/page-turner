@@ -1,0 +1,14 @@
+#include "pauses.dtsi"
+&positions { col-offset = <6>; };
+&kscan {
+    rows = <6>;
+    columns = <6>;
+    events = <
+        // The press that wakes the half: H. Its keys come 100 ms after those of the left half
+        TAP(2,0,60,9980) TYPING(-100 + 25)
+        // 25, 50, 90 and 130 ms after the left half, or first key of a pair
+        PAIRS(-25) PAIRS(50) PAIRS(-50) PAIRS(90) PAIRS(-90) PAIRS(130) PAIRS(-130) PAIRS(60)
+        // 60 ms after the left half
+        LONG_PAUSES
+    >;
+};

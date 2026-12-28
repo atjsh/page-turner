@@ -12,6 +12,7 @@ static uint32_t host_interval = 24, host_timeout = 42; // Always given. 1.25 ms 
 static uint32_t host_max;    // Largest requested interval that is accepted. 0 rejects everything.
 static uint32_t host_fast;   // Interval during discovery, 0 keeps host_interval
 static uint32_t host_change; // Period in ms of host-initiated updates, 0 for none
+static uint32_t host_refuse; // Number of requests that are rejected before any is accepted
 
 #define HOST_OPTIONS                                                                               \
     {.option = "interval", .name = "units", .type = 'u', .dest = (void *)&host_interval,           \
@@ -22,6 +23,8 @@ static uint32_t host_change; // Period in ms of host-initiated updates, 0 for no
      .descript = "Largest accepted interval request"},                                             \
     {.option = "fast", .name = "units", .type = 'u', .dest = (void *)&host_fast,                   \
      .descript = "Interval during discovery"},                                                     \
+    {.option = "refuse", .name = "count", .type = 'u', .dest = (void *)&host_refuse,               \
+     .descript = "Rejected requests before one is accepted"},                                      \
     {.option = "change", .name = "ms", .type = 'u', .dest = (void *)&host_change,                  \
      .descript = "Period of channel map and parameter updates"},
 
@@ -76,7 +79,8 @@ static void host_discovered(void) {
 }
 
 static bool host_request(struct bt_conn *conn, struct bt_le_conn_param *param) {
-    bool ok = param->interval_max <= given(host_max);
+    static uint32_t requests;
+    bool ok = param->interval_max <= given(host_max) && requests++ >= given(host_refuse);
     LOG_DBG("HOST request %u-%u latency %u timeout %u %s", param->interval_min,
             param->interval_max, param->latency, param->timeout, ok ? "accepted" : "rejected");
     return ok;

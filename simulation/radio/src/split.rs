@@ -90,7 +90,11 @@ pub fn read(dir: &Path) -> Result<Recording> {
     );
     let host_ms = ready(&h, r"@(\S+).*HOST keyboard subscribed err 0")?;
     let halves_ms = ready(&r, r"@(\S+).*SPLIT positions subscribed err 0")?;
-    let sleep_ms = ready(&r, r"@(\S+).*split_central_disconnected: Disconnected")?;
+    // With packet loss the first attempts to connect may fail.
+    let sleep_ms = scan(&r, r"@(\S+).*split_central_disconnected: Disconnected")?
+        .last()
+        .context("left half did not disconnect")?
+        .0;
     let reports = hid(&h)?;
     let name = dir
         .file_name()

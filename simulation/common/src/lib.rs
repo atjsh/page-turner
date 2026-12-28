@@ -1,6 +1,8 @@
 //! Shared power and radio simulation. Run cargo test -p sim-core.
+pub mod cells;
 pub mod cli;
 pub mod draw;
+pub mod event;
 pub mod life;
 pub mod parts;
 pub mod solve;

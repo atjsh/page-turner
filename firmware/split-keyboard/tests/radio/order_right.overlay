@@ -1,0 +1,12 @@
+#include "pauses.dtsi"
+&positions { col-offset = <6>; };
+&kscan {
+    rows = <6>;
+    columns = <6>;
+    events = <
+        // The press that wakes the half: H
+        TAP(2,0,60,9890)
+        // A letter 10 to 150 ms after a letter, then after Shift of the left half, then first letter
+        KEYS(LETTER, 10, -140) KEYS(LETTER, 10, -150) KEYS(LETTER, 0, 0)
+    >;
+};

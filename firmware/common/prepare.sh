@@ -16,12 +16,14 @@ if [ ! -e "$zmk/.git" ] || [ "$(git -C "$zmk" rev-parse HEAD)" != "$rev" ]; then
     echo "Expected a git checkout of ZMK at $rev: $zmk" >&2
     exit 1
 fi
-if [ -e "$zmk/app/src/page.c" ] || ! git -C "$zmk" apply --check "$root/common/zmk.patch"; then
+if [ -e "$zmk/app/src/page.c" ] || ! git -C "$zmk" apply --check "$root/common/zmk.patch" ||
+    ! git -C "$zmk/zephyr" apply --check "$root/split-keyboard/rest.patch"; then
     echo "Already prepared, or the patch does not apply: $zmk" >&2
     exit 1
 fi
 
-cp -- "$root/common/"{xiao.h,xiao.c,cell.h,vdd.h} "$root/split-keyboard/"{pair.h,cells.c} "$zmk/app/src/"
+cp -- "$root/common/"{xiao.h,xiao.c,cell.h,vdd.h} "$root/split-keyboard/"{pair.h,cells.c,rest.c,computer.c} "$zmk/app/src/"
 cp -- "$root/page-turner/"{coin.h,keys.h,page.c,tests/test_sensor.h} "$zmk/app/src/"
 cp -- "$root/page-turner/tests/central.h" "$zmk/app/tests/ble/central/src/central.h"
 git -C "$zmk" apply "$root/common/zmk.patch"
+git -C "$zmk/zephyr" apply "$root/split-keyboard/rest.patch"

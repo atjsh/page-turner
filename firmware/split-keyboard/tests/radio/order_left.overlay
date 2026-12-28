@@ -1,0 +1,11 @@
+#include "pauses.dtsi"
+&kscan {
+    rows = <5>;
+    columns = <6>;
+    events = <
+        // The press that wakes the half: A
+        TAP(2,1,60,9880)
+        // First letter, then first Shift, then a letter 10 to 150 ms after one of the right half
+        KEYS(LETTER, 0, 0) KEYS(SHIFT, 0, 10) KEYS(LETTER, 10, 0)
+    >;
+};

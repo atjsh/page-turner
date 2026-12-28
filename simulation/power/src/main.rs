@@ -1,4 +1,5 @@
 //! Simulate the XIAO supply. Run cargo run -p power -- --help.
+mod battery;
 mod check;
 mod circuit;
 mod judge;
@@ -71,8 +72,18 @@ enum Command {
         #[arg(long, value_delimiter = ',', default_value = "0,0.55")]
         leak: Vec<f64>,
     },
-    /// Days of cell life.
-    Life { product: Option<Product> },
+    /// Days of cell life. The options describe the Split Keyboard's design, by default the present one.
+    Life {
+        product: Option<Product>,
+        #[command(flatten)]
+        design: battery::Design,
+        /// Compare the designs of the Split Keyboard and draw them.
+        #[arg(long)]
+        compare: bool,
+        /// Directory for the pictures of --compare.
+        #[arg(long)]
+        out: Option<std::path::PathBuf>,
+    },
     /// Attach the second half and measure the dip at the first.
     Plug {
         #[arg(default_value = "split-pair")]
@@ -219,9 +230,18 @@ fn run(cli: Cli) -> Result<bool> {
             ohm,
             leak,
         } => restart::restarts(&boards(product), volt, ohm, &leak, part),
-        Command::Life { product } => {
+        Command::Life {
+            product,
+            design,
+            compare,
+            out,
+        } => {
             match product {
-                Some(p @ (SplitPair | SplitLeft | SplitRight)) => split::life(p),
+                Some(SplitPair | SplitLeft | SplitRight) if compare => {
+                    let folder = || sim_core::draw::folder("battery", false);
+                    battery::chart::compare(&out.unwrap_or_else(folder))?;
+                }
+                Some(p @ (SplitPair | SplitLeft | SplitRight)) => battery::life(p, &design)?,
                 _ => life::run(product),
             }
             Ok(false)
