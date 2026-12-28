@@ -79,6 +79,37 @@
   margin-top: 0;
 }
 
+/* Warnings: the text is as wide as all the other, so the line around it stands out on both sides. */
+.manual blockquote {
+  --room: 0.75rem;
+  margin: 1.25rem calc(-1px - var(--room));
+  padding: 1rem var(--room);
+  border: 1px solid #d2d2d7;
+  border-radius: 1.25rem;
+}
+
+@supports (corner-shape: squircle) {
+  .manual blockquote {
+    border-radius: 2rem;
+    corner-shape: squircle;
+  }
+}
+
+.manual blockquote p {
+  margin: 0;
+}
+
+.manual blockquote p + p {
+  margin-top: 0.25rem;
+}
+
+@media (min-width: 40rem) {
+  .manual blockquote {
+    --room: 1.5rem;
+    padding: 1.25rem var(--room);
+  }
+}
+
 /* Drawings keep their own size, so that lines and lettering are the same everywhere. */
 .manual img {
   display: block;
@@ -129,7 +160,7 @@
     break-after: avoid;
   }
 
-  .manual img, .manual li, .manual tr {
+  .manual img, .manual li, .manual tr, .manual blockquote {
     break-inside: avoid;
   }
 
