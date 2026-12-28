@@ -6,7 +6,7 @@ use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::{fs, path::Path};
 
-type Dims = BTreeMap<String, [f64; 9]>;
+pub type Dims = BTreeMap<String, [f64; 9]>;
 
 #[derive(Deserialize)]
 struct Part {
@@ -15,7 +15,8 @@ struct Part {
     size: [f64; 3],
 }
 
-pub fn check_files(glb: &Path, parts: &Path, dims: &Path) -> Result<()> {
+/// Returns the table, for further checks.
+pub fn check_files(glb: &Path, parts: &Path, dims: &Path) -> Result<Dims> {
     let gltf = (|| load_glb(&fs::read(glb)?))().with_context(|| glb.display().to_string())?;
     let p_txt = fs::read_to_string(parts).with_context(|| parts.display().to_string())?;
     let parts: Vec<Part> =
@@ -28,7 +29,7 @@ pub fn check_files(glb: &Path, parts: &Path, dims: &Path) -> Result<()> {
     }
     let out = verify(&gltf, &parts, &exp).with_context(|| glb.display().to_string())?;
     print!("{out}");
-    Ok(())
+    Ok(exp)
 }
 
 fn load_glb(bytes: &[u8]) -> Result<Gltf> {

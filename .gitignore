@@ -11,6 +11,7 @@ dist/
 __pycache__/
 .ruff_cache/
 .venv/
+*.npz
 
 # KiCad
 *.kicad_prl

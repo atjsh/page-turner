@@ -362,7 +362,9 @@ def publish(bundle, dest):
     triangles = sum(len(meshes[key].polygons) for _, key, _, _ in nodes)
     print(len(layout), "distinct meshes,", triangles, "drawn triangles")
     assert triangles <= 250000 and path.stat().st_size <= 4400000
-    with (HERE / "dimensions.csv").open("w", newline="") as f:
+    # A trial export keeps its table to itself.
+    table = HERE if dest.resolve() == PUBLIC.resolve() else dest
+    with (table / "dimensions.csv").open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(
             [

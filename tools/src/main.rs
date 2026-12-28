@@ -1,10 +1,11 @@
 //! Checks of the firmware images and the website models, for both products.
 //!
-//! cargo run -p tools -- model            the models in apps/website/public against the CAD sizes
+//! cargo run -p tools -- model            the models in apps/website/public against the CAD sizes and prints
 //! cargo run -p tools -- images <folder>  the hex and uf2 files in a folder
 
 mod images;
 mod model;
+mod prints;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -26,11 +27,17 @@ fn main() -> Result<()> {
             .iter()
             .try_for_each(|slug| {
                 let public = root.join("apps/website/public");
-                model::check_files(
+                let enclosure = root.join(format!("hardware/{slug}/enclosure"));
+                let dims = model::check_files(
                     &public.join(format!("{slug}.glb")),
                     &public.join(format!("{slug}.json")),
-                    &root.join(format!("hardware/{slug}/enclosure/dimensions.csv")),
-                )
+                    &enclosure.join("dimensions.csv"),
+                )?;
+                // Page Turner's web_model.py compares its prints itself.
+                if *slug == "split-keyboard" {
+                    prints::check_files(&enclosure.join("stl"), &dims)?;
+                }
+                Ok(())
             }),
     }
 }

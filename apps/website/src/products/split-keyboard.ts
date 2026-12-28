@@ -70,7 +70,7 @@ const product: Product = {
   ],
   specs: [
     half(['왼쪽', 'Left'], '29', '137.1', '145', 'USB-C'),
-    half(['오른쪽', 'Right'], '34', '165.6', '175', 'USB-C × 2'),
+    half(['오른쪽', 'Right'], '34', '165.6', '175', 'USB-C\u00a0×\u00a02'),
   ],
   viewer: {
     steps: [
