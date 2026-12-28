@@ -16,6 +16,8 @@ import manifold3d as m
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1]))
+from common.cad import box, prism, rect, solid, union, write
 M, C = m.Manifold, m.CrossSection
 
 # Outside: 44 x 42.5 mm.
@@ -59,23 +61,6 @@ PINS = [
     *((-9.95, 0, 5.8), (-15.45, 0, 2.5), (-4.45, 0, 2.5)),
     *((-14.95, 5.15, 2.6), (-4.95, -3.8, 2.1), (-9.95, -5.9, 2.1)),
 ]
-
-
-def union(parts):
-    return M.batch_boolean(parts, m.OpType.Add)
-
-
-def rect(w, d, x=0, y=0, r=0):
-    a = C.square((w - 2 * r, d - 2 * r), True)
-    return (a.offset(r, quality=48) if r else a).translate((x, y))
-
-
-def prism(a, z, top):
-    return M.extrude(a, top - z).translate((0, 0, z))
-
-
-def box(x, X, y, Y, z, Z):
-    return M.cube([X - x, Y - y, Z - z]).translate((x, y, z))
 
 
 def rod(x, y, d, z, Z):
@@ -126,11 +111,6 @@ def corner(t):
     a, b = cos(t * pi / 2), sin(t * pi / 2)
     f = (a**POWER + b**POWER) ** (-1 / POWER)
     return a * f, b * f
-
-
-def solid(points, faces):
-    points = np.ascontiguousarray(points, dtype="f")
-    return M(m.Mesh(points, np.ascontiguousarray(faces, dtype="I")))
 
 
 def neck(w, d, r):
@@ -417,29 +397,6 @@ def parts():
         out["cap-left" + name] = cap(channel)
         out["cap-right" + name] = cap(channel).rotate((0, 0, 180))
     return {name: real(q) for name, q in out.items()}
-
-
-def triangles(q):
-    mesh = q.to_mesh()
-    return np.array(mesh.vert_properties[:, :3], float)[mesh.tri_verts]
-
-
-STL = np.dtype([("normal", "<f4", 3), ("points", "<f4", (3, 3)), ("extra", "<u2")])
-
-
-def write(path, q):
-    points = triangles(q)
-    n = np.cross(points[:, 1] - points[:, 0], points[:, 2] - points[:, 1])
-    data = np.zeros(len(points), STL)
-    data["points"] = points
-    data["normal"] = n / np.linalg.norm(n, axis=1, keepdims=True)
-    path.write_bytes(bytes(80) + np.uint32(len(data)).tobytes() + data.tobytes())
-
-
-def read(path):
-    points = np.frombuffer(path.read_bytes(), STL, offset=84)["points"]
-    points, faces = np.unique(points.reshape(-1, 3), axis=0, return_inverse=True)
-    return solid(points, faces.reshape(-1, 3))
 
 
 if __name__ == "__main__":

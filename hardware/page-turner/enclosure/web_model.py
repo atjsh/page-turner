@@ -1,11 +1,11 @@
+"""Page Turner GLB and part list. Run blender -b -P web_model.py [-- output-directory]."""
+
 import sys
 
 sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
 
 import argparse
 import csv
-import json
-import struct
 from pathlib import Path
 
 import bpy
@@ -13,6 +13,9 @@ import numpy as np
 
 here = Path(__file__).resolve().parent
 root = here.parents[2]
+sys.path.insert(0, str(here.parents[1]))
+from common.web import export
+
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -120,33 +123,7 @@ for material in bpy.data.materials:
         material.surface_render_method = "BLENDED"
 
 path = dest / "page-turner.glb"
-bpy.ops.export_scene.gltf(
-    filepath=str(path),
-    export_format="GLB",
-    use_selection=True,
-    export_apply=True,
-    export_yup=True,
-    export_cameras=False,
-    export_lights=False,
-    export_animations=False,
-    export_texcoords=True,
-    export_normals=True,
-    export_materials="EXPORT",
-)
-with path.open("rb") as f:
-    magic, version, total, length, kind = struct.unpack("<4sIII4s", f.read(20))
-    assert (
-        magic == b"glTF"
-        and version == 2
-        and total == path.stat().st_size
-        and kind == b"JSON"
-    )
-    doc = json.loads(f.read(length))
-assert {n["name"] for n in doc["nodes"]} == {p["id"] for p in parts}
-assert all("mesh" in n for n in doc["nodes"])
+doc = export(path, parts)
 assert [image["name"] for image in doc["images"]] == ["occlusion"]
 # All parts share the first set of picture coordinates.
 assert not any(m.get("occlusionTexture", {}).get("texCoord") for m in doc["materials"])
-assert not any("uri" in image for image in doc["images"])
-(dest / "parts.json").write_text(json.dumps(parts, indent=2) + "\n")
-print("Exported", len(parts), "parts", total, "bytes")

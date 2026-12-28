@@ -1,0 +1,362 @@
+"""Check the Split Keyboard print files. Run python case.py, python caps.py, then python check_caps.py.
+
+Distances are in mm. A positive margin means clearance. The switch can stop
+a tilted press after actuation. A straight nominal press must reach full travel.
+"""
+
+import sys
+from functools import cache
+from itertools import combinations
+from math import cos, hypot, radians, sin
+
+sys.dont_write_bytecode = True
+
+import numpy as np
+
+import caps
+import case
+from geometry import HALF, HERE, KEYS, TOP, U, box, local, read, stab
+
+# geometry sets up the shared hardware package.
+# isort: split
+from common.cad import STL, triangles
+
+# The print allowance is one relative error, including between printed parts.
+ERROR = 0.30
+ACTUATION = 1.60  # Islet 1.30 ± 0.30
+NORMAL = 2.80
+STROKE = 3.05  # Islet 2.80 ± 0.25
+GROOVE = 3.88
+BUDGET = 3.60  # includes travel, tilt and print error
+WALL = 1.00  # straight skirt runs and roof
+LEDGE = 0.80
+CHANNEL = 1.12  # stem and stabiliser post gaps at the grip
+ROOT = 1.46  # relieved part of the channel
+END = 0.40  # shortest ray through the round end of a 1.01 rail with R0.60
+TILT = {1.75: 0.67, 2.25: 0.60}
+FREE_TILT = 2.0
+CONTACT = 0.0001
+MESH_TOL = 0.0001
+VOLUME_TOL = 0.002  # mm³, after conversion to binary STL
+WEB_BOUNDS = 0.05
+WEB_VOLUME = 0.005  # relative to the print mesh
+OUT = HERE / "stl"
+
+
+def require(test, reason):
+    if not test:
+        raise ValueError(reason)
+
+
+def closed(q, label):
+    require(
+        q.status().name == "NoError" and q.volume() > 0 and len(q.decompose()) == 1,
+        f"{label} must be one closed solid",
+    )
+
+
+def read_cap(stem, design, light):
+    # Check the actual facets before allowing the CAD reader to weld vertices.
+    path = OUT / f"{stem}.stl"
+    data = path.read_bytes()
+    count = int.from_bytes(data[80:84], "little")
+    require(
+        count > 0 and len(data) == 84 + count * STL.itemsize, f"{stem} invalid STL size"
+    )
+    records = np.frombuffer(data, STL, offset=84)
+    p = records["points"].astype(float)
+    area = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    require(
+        np.all(np.sum(area * records["normal"], axis=1) > 0),
+        f"{stem} invalid facet or normal",
+    )
+    _, idx = np.unique(p.reshape(-1, 3), axis=0, return_inverse=True)
+    faces = idx.reshape(-1, 3)
+    edges = np.column_stack((faces.ravel(), np.roll(faces, -1, axis=1).ravel()))
+    directed = set(map(tuple, edges.tolist()))
+    require(
+        len(directed) == 3 * count and all((b, a) in directed for a, b in directed),
+        f"{stem} open or non-manifold edge",
+    )
+    q = read(path)
+    closed(q, stem)
+    closed(design, stem + " CAD")
+    closed(light, stem + " web")
+    size = np.array(q.bounding_box())
+    require(
+        np.max(abs(size - design.bounding_box())) < MESH_TOL
+        and abs(q.volume() - design.volume()) < VOLUME_TOL
+        and (q - design).volume() + (design - q).volume() < VOLUME_TOL,
+        f"{stem} stale print file",
+    )
+    require(
+        np.max(abs(size - light.bounding_box())) <= WEB_BOUNDS
+        and abs(light.volume() / q.volume() - 1) <= WEB_VOLUME,
+        f"{stem} web shape differs",
+    )
+    return q
+
+
+def post_gaps(q, k, label):
+    """Check both sides of the stem and each stabiliser at the grip and root."""
+    seats = [(k.dx, 6.30)]
+    if k.units in TILT:
+        z = 7.0 if k.step is None else k.step + 4.8
+        seats.extend([(k.dx - HALF, z), (k.dx + HALF, z)])
+    for x, base in seats:
+        for z, width in [(base + 0.40, CHANNEL), (base + 1.20, ROOT)]:
+            for side in (-1, 1):
+                probe = x + side * 1.20
+                for sign in (-1, 1):
+                    hits = q.ray_cast((probe, k.dy, z), (probe, k.dy + sign, z))
+                    require(
+                        hits and abs(2 * hits[0].distance - width) < MESH_TOL,
+                        f"{label} post gap at x={probe:.3f}, z={z:.3f}",
+                    )
+
+
+def thickness(q, k):
+    """Inward normal rays on both faces. Include every triangle and sample by area."""
+    t = triangles(q)
+    a, b, c = t.transpose(1, 0, 2)
+    n = np.cross(c - a, b - a)
+    area2 = np.linalg.norm(n, axis=1)
+    n /= area2[:, None]
+    rng = np.random.default_rng(411)
+    ids = np.repeat(
+        np.arange(len(t)), np.floor(6 * area2 + rng.random(len(t))).astype(int)
+    )
+    u, v = rng.random((2, len(ids), 1))
+    r = np.sqrt(u)
+    p = (1 - r) * a[ids] + r * ((1 - v) * b[ids] + v * c[ids])
+    p = np.concatenate([p, t.mean(axis=1)])
+    direction = np.concatenate([n[ids], n])
+    # Step just inside the surface, then stop at the first exit. Longer rays
+    # inform the roof minimum but cannot affect a 1 mm thickness test.
+    length = 3.0
+    start = p + direction * 1e-5
+    end = p + direction * length
+
+    def depth(x, y):
+        hits = q.ray_cast(x, y)
+        return 1e-5 + (length - 1e-5) * hits[0].distance if hits else length
+
+    d = np.fromiter((depth(x, y) for x, y in zip(start, end)), float, count=len(p))
+    x, y, z = np.abs(p).T
+    nx, ny, nz = direction.T
+    # Separate the short path across a rounded rail end from its straight wall.
+    ledge = (z >= 8.098 - MESH_TOL) & (z <= 10.5)
+    roof = (z > 10.5) & (nz < -0.7)
+    xs = (abs(x - k.half) < MESH_TOL) & (abs(nx) > 0.9999) & (y < 8.39)
+    ys = (abs(y - 9) < MESH_TOL) & (abs(ny) > 0.9999) & (x < k.half - 0.61)
+    rails = (xs | ys) & (z < 8.098 - MESH_TOL)
+    return (d.min(), d[ledge].min(), d[roof].min(), d[rails].min(initial=length))
+
+
+def tilt(row):
+    return TILT.get(float(row["span_u"]), FREE_TILT)
+
+
+@cache
+def pose(q, k, azimuth):
+    """Rock around an axis through the circular seat. Keep the shell stationary."""
+    if azimuth is None:
+        return q
+    x, y = k.dx, k.dy
+    t = TILT.get(k.units, FREE_TILT)
+    return (
+        q.translate((-x, -y, -caps.SEAT))
+        .rotate((0, 0, -azimuth))
+        .rotate((t, 0, 0))
+        .rotate((0, 0, azimuth))
+        .translate((x, y, caps.SEAT))
+    )
+
+
+def stop(moving, fixed, until, error):
+    """Lower bound on free travel, including the gap between sampled positions.
+
+    Rigid translation cannot close a gap faster than one mm per mm of travel.
+    Advance by the clearance remaining after the error allowance.
+    """
+    t = 0.0
+    while True:
+        gap = moving.translate((0, 0, -t)).min_gap(fixed, 1.5) - error
+        if gap <= CONTACT:
+            return t
+        if t == until or t + gap > until + CONTACT:
+            return until
+        t = min(until, t + gap)
+
+
+@cache
+def obstacles(k, turn):
+    housing = caps.islet(turn)
+    if k.units in TILT:
+        # Fixed walls of the guides. The sliders move with the cap and their
+        # intentional grip is not a collision.
+        frame, _, _ = stab(0, 0, parts=True)
+        height = k.step if k.step is not None else TOP
+        housing += frame.translate((0, 0, height - TOP))
+    return housing.translate((k.dx, k.dy, 0))
+
+
+@cache
+def travel(moving, housing):
+    nominal = stop(moving, housing, STROKE, 0)
+    return nominal, stop(moving, housing, nominal, ERROR)
+
+
+def deck_patch(deck, row):
+    x, y = float(row["cap_x"]), float(row["cap_y"])
+    half = caps.shape(row).half + 2
+    return deck.translate((-x, -y, 0)) ^ box(-half, half, -11, 11, -1, 12)
+
+
+def neighbours(meshes):
+    """Independent opposing tilts, including simultaneous presses and fixed covers."""
+    boxes = []
+    for row in KEYS:
+        if row["key"] == "cover":
+            cover = local(read(OUT / f"cover-{row['id']}.stl"))
+            x, y, _, X, Y, _ = cover.bounding_box()
+            boxes.append((row, x, y, X, Y, 0.0))
+            continue
+        x, y = float(row["cap_x"]), float(row["cap_y"])
+        q = meshes[caps.name(row)]
+        a, b, c, A, B, C = q.bounding_box()
+        dx, dy = float(row["dx"]), float(row["dy"])
+        r = hypot(max(A - dx, dx - a), max(B - dy, dy - b))
+        angle = radians(tilt(row))
+        reach = max(C - caps.SEAT, caps.SEAT - c) * sin(angle) + r * (1 - cos(angle))
+        boxes.append((row, x + a, y + b, x + A, y + B, reach))
+    for p, q in combinations(boxes, 2):
+        if p[0]["side"] != q[0]["side"] or not (p[5] or q[5]):
+            continue
+        gap = max(p[1] - q[3], q[1] - p[3], p[2] - q[4], q[2] - p[4])
+        yield gap - p[5] - q[5], p[0]["id"] + " / " + q[0]["id"]
+
+
+def check():
+    print_shapes = caps.parts()
+    web = caps.parts(light=True)
+    labels = {p.stem for p in OUT.glob("cap-*.stl")}
+    require(
+        labels == set(print_shapes),
+        f"Missing or extra print files: {labels ^ set(print_shapes)}",
+    )
+    require(
+        len(KEYS) == 72 and len(caps.CAPS) == 63, "Expected 63 caps and nine covers"
+    )
+    require(
+        {int(r["position"]) for r in caps.CAPS} == set(range(63)),
+        "Incomplete key positions",
+    )
+    minima = {}
+
+    def record(what, label, value, limit):
+        require(
+            value >= limit - 1e-6,
+            f"{label} {what} {value:.5f} below {limit:.5f} mm",
+        )
+        if what not in minima or value < minima[what][0]:
+            minima[what] = value, label
+
+    blanks, meshes = {}, {}
+    for row in caps.CAPS:
+        stem = caps.print_name(row)
+        if stem not in blanks:
+            q = read_cap(stem, print_shapes[stem], web[stem])
+            blanks[stem] = q
+            for (what, limit), d in zip(
+                [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)],
+                thickness(q, caps.blank(row)),
+            ):
+                record(what, stem, d, limit)
+        key = caps.name(row)
+        if key not in meshes:
+            meshes[key] = blanks[stem].rotate((0, 0, caps.rotation(row)))
+            post_gaps(meshes[key], caps.shape(row), key)
+            closed(caps.cap(row, light=True), key)
+    print(
+        f"{len(caps.CAPS)} keys, {len(print_shapes)} closed solids, {len(web)} web shapes, {len(meshes)} orientations"
+    )
+    for gap, pair in neighbours(meshes):
+        record("neighbour", pair, gap, ERROR)
+
+    # Both halves use the same pitch-frame shoulder and the same closed wall.
+    wall = case.wall(7.25 * U)
+    floor, top = wall.bounding_box()[2::3]
+    require(top >= caps.SKIRT, "The neck no longer overlaps the skirt")
+    record("neck overlap", "at rest", top - caps.SKIRT, CONTACT)
+    require(GROOVE >= BUDGET, "Skirt budget exhausted")
+    decks = {
+        s: local(read(OUT / f"{word}-deck.stl"))
+        for s, word in [("L", "left"), ("R", "right")]
+    }
+    for row in caps.CAPS:
+        key = row["id"]
+        k = caps.shape(row)
+        q = meshes[caps.name(row)]
+        housing = obstacles(k, int(row["turn"]))
+        deck = deck_patch(decks[row["side"]], row)
+        if k.edges:
+            at_rest = q.bounding_box()[2] - floor
+            require(
+                abs(at_rest - GROOVE) < MESH_TOL, f"{key} groove height {at_rest:.4f}"
+            )
+            # Worst vertical projection for any tilt axis. Ignore the small
+            # favourable rise as the bottom face rotates about the seat.
+            radius = hypot(k.half + abs(k.dx), 9 + abs(k.dy))
+            low = at_rest - radius * sin(radians(tilt(row)))
+            record("groove at 2.80", key, low - NORMAL, ERROR)
+            record("groove at 3.05", key, low - STROKE, CONTACT)
+        for az in (None, 0, 45, 90, 135, 180, 225, 270, 315):
+            moving = pose(q, k, az)
+            bottom = moving.translate((0, 0, -STROKE))
+            nominal, housing_stop = travel(moving, housing)
+            record("travel", key, nominal, STROKE if az is None else ACTUATION)
+            record("deck travel", key, stop(moving, deck, nominal, 0), nominal)
+            at_stop = moving.translate((0, 0, -nominal))
+            record("deck at stop", key, at_stop.min_gap(deck, 1), CONTACT)
+            deck_stop = stop(moving, deck, nominal, ERROR)
+            record("deck at error", key, deck_stop, ACTUATION)
+            adverse = min(housing_stop, deck_stop)
+            record("travel at error", key, adverse, ACTUATION)
+            if az is None:
+                record("straight bottom air", key, bottom.min_gap(housing, 1), CONTACT)
+                record("straight deck air", key, bottom.min_gap(deck, 1), ERROR)
+            if k.edges:
+                # The inclusive budget is independent of these physical contacts.
+                # All three adverse cases shift only one interface at a time.
+                gap = at_stop.bounding_box()[2] - floor
+                record("skirt at stop", key, gap, CONTACT)
+                record(
+                    "skirt travel at error",
+                    key,
+                    min(STROKE, nominal + gap - ERROR),
+                    NORMAL,
+                )
+
+    for what, (d, label) in minima.items():
+        print(f"{what:23} {d:8.4f} mm  {label}")
+    print(f"Inclusive groove reserve {GROOVE - BUDGET:.2f} mm")
+    for what in [
+        "neighbour",
+        "neck overlap",
+        "groove at 2.80",
+        "groove at 3.05",
+        "straight deck air",
+    ]:
+        d = minima[what][0]
+        print(f"{what:23} {d - ERROR:8.4f} to {d + ERROR:.4f} mm with print error")
+    print(
+        "A short skirt can expose the top of the neck. A long skirt can limit the end of a tilted press."
+    )
+
+
+if __name__ == "__main__":
+    try:
+        check()
+    except (ValueError, OSError) as exc:
+        sys.exit(str(exc))

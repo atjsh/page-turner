@@ -1,0 +1,452 @@
+"""Split Keyboard. Run python case.py to write the case STLs to stl/.
+
+Install the packages pinned in ../../page-turner/enclosure/requirements.txt.
+In each half the origin is the front left pitch corner, y points to the USB
+ports, z is normal to the keys. The desk frame puts the flat base at z = 0.
+Dimensions in mm. Key rows are numbered from the back. Turn is counterclockwise
+from pins on the left. Matrix columns 0–5 are left, 6–11 right.
+"""
+
+import sys
+
+sys.dont_write_bytecode = True
+import math
+
+import covers
+import manifold3d as m
+import numpy as np
+from fittings import bay, cells, power, rear, screw, supports
+from geometry import (
+    HERE,
+    C,
+    D,
+    H,
+    S,
+    U,
+    Y,
+    axis,
+    box,
+    cross,
+    cut,
+    cyl,
+    floor,
+    loft,
+    post,
+    rot,
+    rows,
+    rr,
+    socket,
+    stab,
+    union,
+    world,
+    write,
+)
+
+
+def outer(W):
+    # Upper station controls the silhouette. 0.6 degree inward draft below.
+    def ring(h, s):
+        pts = []
+        for x, y in rr(0.725 + s, W - 0.725 - s, 0.725 + s, Y - s, 2.2 - s):
+            z = (h - H - y * S) / C
+            d = (0.42 - z) * math.tan(math.radians(0.6))
+            yy = y + d * (1 - 2 * (y - 0.725) / (D - 1.45))
+            pts.append(
+                (x + d * (1 - 2 * (x - 0.725) / (W - 1.45)), yy, (h - H - yy * S) / C)
+            )
+        return pts
+
+    pts = [(x, y, 0.42) for x, y in rr(0.725, W - 0.725, 0.725, Y, 2.20)]
+    for a in np.linspace(0, np.pi / 2, 21):
+        pts += ring(0.72 * (1 - np.cos(a)), 0.72 * (1 - np.sin(a)))
+    return m.Manifold.hull_points(pts)
+
+
+def pan(W, r):
+    a = outer(W)
+    void = m.Manifold.hull_points(
+        [
+            (x, y, z)
+            for i in range(2)
+            for x, y in rr(
+                1.83 + 0.055 * i,
+                W - 1.83 - 0.055 * i,
+                1.83 + 0.055 * i,
+                D - 1.83 - 0.055 * i,
+                1.05,
+            )
+            for z in ((1 - H - y * S) / C if i else 2.0,)
+        ]
+    )
+    p = a - void
+    for x in [10.85, W - 10.85] if r else [10.85]:
+        p -= axis(x, 10.36, 4.22, -4, 2, 1.72)
+    p -= axis(W - 37.57 if r else 37.57, 8.40, 3.0, -4, 2, 1.0)
+    return p
+
+
+def lowseat(r, k):
+    return {
+        (False, "Space"): 0.40,
+        (False, "Control"): 0.29,
+        (True, "Shift"): 0.85,
+    }.get((r, k), 2.20)
+
+
+def lift(r, k):
+    if r and k == "7":
+        return 0.25
+    if k == "Esc":
+        return 0.12
+    if not r and k == "Space":
+        return -0.34
+    return 0.0
+
+
+def stepcut(x, y, h):
+    shift = h - 2.2
+    # The standard clip lip and hook passage move with the complete flange. The switch stays on the main plane.
+    void = cut(x, y).translate((0, 0, shift))
+    for s in (-1, 1):
+        u = x + 12 * s
+        void += box(
+            u - 3.25, u + 3.25, y - (7.47 if x < 25 else 7.55), y + 8.84, h, 4.0
+        )
+        void += box(u - 3.125, u + 3.125, y - 5.67, y + 7.38, -4.0, 4.0)
+    void += box(x - 9.15, x + 9.15, y + 5.60, y + 7.28, -4.0, h - 1.10)
+    void += box(x - 9.15, x + 9.15, y + 3.50, y + 5.70, -1.6, h - 1.10)
+    # Merge narrow returns into the adjacent through-openings. Keep the central switch clip shelves.
+    void += box(x - 7.13, x + 7.13, y + 3.5, y + 7.50, -4.0, 0.01)
+    for s in [-1, 1]:
+        a, b = sorted((x + s * 6.85, x + s * 9.13))
+        void += box(a, b, y + 3.5, y + 6.95, -4.0, 4.0)
+    if x < 25:
+        void += box(0.8, 4.1, y - 7.47, y + 10.07, -3.0, 0.42)
+        void += box(3.05, 4.1, y - 7.47, y + 8.84, h, 4.0)
+    if y < 15:
+        void += box(x - 15.25, x - 8.75, 4.10, 4.45, -4.0, -0.70) + box(
+            x + 8.75, x + 15.25, 4.10, 4.45, -4.0, -0.70
+        )
+        void += box(134.3, 137.0, 1.8, 21.55, -3.0, 0.42)
+        void += box(134.3, 135.0625, y - 7.55, y + 8.84, h, 4.0)
+        void += (
+            box(102.2, 104.5, 3.05, y + 9.22, -3.0, 4.0)
+            + box(102.0, 110.75, 1.85, 4.10, -4.0, 0.42)
+            + box(128.25, 137.0, 1.8, 4.10, -4.0, 0.42)
+        )
+    if x > 125:
+        void += box(138.5, 147.0, 21.0, 23.95, -3.0, -0.25)
+        void += box(143.25, 146.40, 21.95, 23.95, -3.0, 4.0)
+    return void
+
+
+def deck(r, W):
+    deck = box(2.05, W - 2.05, 2.05, D - 2.05, -1.6, 2.2)
+    holes = []
+    sw = []
+    ribs = []
+    sb = []
+    blanks = []
+    trim = []
+    for row in rows(r):
+        k, e = row["key"], row["edge"]
+        j, i = int(row["row"]), int(row["index"])
+        span, x, cy = map(float, (row["span_u"], row["x_start"], row["cap_y"]))
+        if k == "cover":
+            y = cy - U / 2
+            if "f" in e:
+                blanks.append(
+                    box(
+                        max(x, 2.05),
+                        min(W - 2.05, x + span * U),
+                        2.05,
+                        3.05,
+                        0.42,
+                        4.25,
+                    )
+                )
+            if "r" in e:
+                blanks.append(
+                    box(
+                        W - 3.05,
+                        W - 2.05,
+                        max(y, 2.05),
+                        min(y + U, D - 2.05),
+                        0.42,
+                        4.25,
+                    )
+                )
+            if "l" in e:
+                blanks.append(
+                    box(2.05, 3.05, max(y, 2.05), min(y + U, D - 2.05), 0.42, 4.25)
+                )
+            if "b" in e:
+                blanks.append(
+                    box(
+                        max(x, 2.05),
+                        min(x + span * U, W - 2.05),
+                        D - 3.05,
+                        D - 2.05,
+                        0.42,
+                        4.25,
+                    )
+                )
+            continue
+        mx, my, d = float(row["stem_x"]), float(row["stem_y"]), int(row["turn"])
+        z = lift(r, k)
+        holes.extend(
+            [
+                box(
+                    max(3.008, mx - 7.125),
+                    min(W - 3.008, mx + 7.125),
+                    max(3.008, my - 7.125),
+                    min(D - 3.008, my + 7.125),
+                    0,
+                    5,
+                ),
+                box(mx - 7.5, mx + 7.5, my - 3.5, my + 3.5, 0, 1.1),
+                box(mx - 3.5, mx + 3.5, my - 7.5, my + 7.5, 0, 1.1),
+                cyl(mx, my, 2.70, -2, 0),
+            ]
+        )
+        # Open the throat inward below the butt seat, leaving the neck face solid.
+        if "l" in e and mx < 11:
+            holes.append(box(1.0, 3.80, my - 7.135, my + 7.135, 0.0, 0.42))
+        if "r" in e and W - mx < 11:
+            holes.append(box(W - 3.80, W - 1, my - 7.135, my + 7.135, 0.0, 0.42))
+        if "b" in e:
+            holes.append(box(mx - 7.135, mx + 7.135, D - 3.80, D - 1.0, 0.0, 0.42))
+        if "f" in e:
+            holes.append(box(mx - 7.135, mx + 7.135, 1.0, 3.80, 0.0, 0.42))
+        for p in [(-5.9, 0), (-3.8, 5)]:
+            a, b = rot(p, d)
+            holes.append(cyl(mx + a, my + b, 1.70, -2, 0))
+        if z < 0:
+            deck += box(mx - 8.30, mx + 7.30, my - 6.6, my + 7.65, -1.6 + z, -1.59)
+        if z > 0:
+            holes.append(box(mx - 9.2, mx + 9.2, my - 9.2, my + 9.2, -2, -1.6 + z))
+        # Solder pads already hang .60 off the tray. No shallow closed lead wells.
+        if span == 1.75:
+            hs = lowseat(r, k)
+            holes.append(stepcut(mx, my, hs))
+            sb.append(stab(mx, my).translate((0, 0, hs - 2.20)))
+        if span == 2.25:
+            holes.extend(
+                [
+                    cut(mx, my),
+                    box(mx - 9.15, mx + 9.15, my + 5.60, my + 7.28, -3.0, 1.10),
+                    box(mx - 9.15, mx + 9.15, my + 3.50, my + 5.70, 0.0, 1.10),
+                ]
+            )
+
+            sb.append(stab(mx, my))
+        sw.append(socket(mx, my, d, z))
+        trim.append(post(mx, my))
+        if k in ("Esc", "Del"):
+            continue
+        X, Y0 = cross(mx, my, d)
+        if r and j == 0 and 1 <= i <= 5:
+            X, Y0 = [21.75, 40.3625, 59.4125, 78.4625, 97.5125][i - 1], 80.325
+        zz = floor(Y0) + 0.50
+        rib = box(X - 2.4, X + 2.4, Y0 - 0.6, Y0 + 0.6, zz, -3.77 + z) + box(
+            X - 0.6, X + 0.6, Y0 - 1.7, Y0 + 1.7, zz, -3.77 + z
+        )
+        ribs.append(rib)
+    # Trunk grooves in the underside. Leave the wire-arm lids solid at each stabiliser.
+    for y in [19.05, 38.1, 57.15, 76.2]:
+        q = box(4.6, W - 4.6, y - 1.05, y + 1.05, -2, 0.0)
+        if y == 19.05 and r:
+            q -= box(0, 38, y - 2, y + 2, -3, 2)
+        if y == 38.1 and not r:
+            q -= box(0, 38, y - 2, y + 2, -3, 2)
+        if y == 57.15 and r:
+            q -= box(W - 38, W, y - 2, y + 2, -3, 2)
+        if not r and y == 19.05:
+            q -= box(103.0, 137.0, y - 2, y + 2, -3, 2)
+        if not r and y == 57.15:
+            q -= box(1.0, 37.0, y - 2, y + 2, -3, 2)
+        if r and y == 38.1:
+            q -= box(113.0, 149.0, y - 2, y + 2, -3, 2)
+        holes.append(q)
+    # Keep a continuous 1 mm seat on the low cover edges.
+    for x in cells[r]:
+        lo = max(3.05, x - 13.35)
+        hi = min(W - 3.05, x + 13.35)
+        if x == 17.61:
+            hi = 31.0
+            holes.append(box(6.20, 31.20, 21.90, 22.88, -4, 1.10))
+        if x == 149.0775:
+            lo = W - 31.0
+            holes.append(box(W - 6.0, W - 2.92, 20.0, 23.6, -3.0, 0.0))
+        holes.extend(
+            [
+                box(lo, hi, 3.05, 20.38, -5, 3.0),
+                box(
+                    x - 5.8275 if x == 149.0775 else x - 8,
+                    x + 8,
+                    20.0,
+                    23.95,
+                    -4.0,
+                    0.0,
+                ),
+                box(lo, hi, 19.8, 22.12, -4, 1.185),
+                box(lo, hi, 1.50, 22.12, -3.0, 0.42),
+            ]
+        )
+    if r:
+        holes.extend(
+            [
+                box(43.90, 64.50, 3.05, 17.75, -4.0, 4.0),
+                box(43.9, 65.0, 1.0, 19.0, -3.0, 0.42),
+            ]
+        )
+    holes += [
+        box(1.0, W - 1.0, 1.0, D - 1.0, -4.0, 0.42)
+        ^ box(*([1.0, 4.7] if not r else [W - 4.7, W - 1.0]), 1.5, 22.12, -4.0, 1.0)
+    ]
+
+    # Remove isolated ends of the under-seat cut at the two rear corners.
+    holes.append(box(1.0, 3.8, D - 3.8, D - 1.0, 0.0, 0.42))
+    if r:
+        holes.append(box(W - 3.8, W - 1.0, D - 3.8, D - 1.0, 0.0, 0.42))
+    plate = (deck - union(holes)) + union(blanks)
+    ring = rr(2.05, W - 2.05, 2.05, D - 2.05, 0.95)
+    plate ^= loft([(ring, -2.0), (ring, 6.0)])
+    # Rebate behind the lip. Flush seat under neck, clear the inner walls below.
+    inner = rr(2.30, W - 2.30, 2.30, D - 2.30, 0.9)
+    plate -= box(1.0, W - 1.0, 1.0, D - 1.0, -3, 0.42) - loft(
+        [(inner, -4.0), (inner, 1.0)]
+    )
+    return plate, union(sw), union(trim), union(sb), union(ribs)
+
+
+BOSSES = (
+    [
+        (4.25, 61.25),
+        (41.25, 31.0),
+        (131.0, 40.25),
+        (25.25, 70.20),
+        (76.25, 86.75),
+        (114.25, 86.75),
+    ],
+    [
+        (5.5, 40.25),
+        (85.75, 49.25),
+        (125.25, 44.0),
+        (28.5, 55.0),
+        (66.75, 55.0),
+        (139.25, 67.75),
+    ],
+)
+
+
+def ring(W, inset, z, Z, r):
+    q = rr(inset, W - inset, inset, D - inset, r)
+    return loft([(q, z), (q, Z)])
+
+
+def meet(r, W, P, d):
+    # Butt seat is .47 wide. Positive location from short lands under the seat.
+    lip = ring(W, 1.41, -0.66, 0.42, 1.51) - ring(W, 2.52, -1.0, 1.0, 0.40)
+    # local back of the neck relieved below the seat
+    rel = ring(W, 1.1, -4, 0.42, 1.7) - ring(W, 2.92, -5.0, 0.75, 0.42)
+    d -= rel
+    # Local rear butt seat 0.18 wide along the two 270 degree socket ends, hidden from view.
+    if not r:
+        lip -= box(7.8, 14.20, 92.73, 93.02, -1.0, 0.44)
+    if r:
+        for a in (24.25, 89.95):
+            lip -= box(a, a + 3.10, 92.73, 93.02, -1.0, 0.44)
+    P += lip
+    # Lands align with stock remaining below the seat. Opposite stops allow 0.8 float.
+    for yy in (32.5, 51.25):
+        for x in (1.5, W - 2.52):
+            P += box(x, x + 1.02, yy - 1.8, yy + 1.8, -2.90, 0.42)
+    for xx in (61.0, 98.0) if r else (52.0, 105.0):
+        for a in (1.50, D - 2.52):
+            P += box(xx - 2.0, xx + 2.0, a, a + 1.02, -2.9, 0.42)
+    bolts = []
+    drills = []
+    for x, y in BOSSES[r]:
+        z0 = floor(y) + (0.84 if x == 4.25 else 0.30)
+        tower = cyl(x, y, 3.36, z0, -2.97) + cyl(x, y, 2.26, -4.10, -1.60)
+        P += tower
+        drills += [cyl(x, y, 2.30, -16.0, -4.03), cyl(x, y, 1.22, -12.0, -0.5)]
+        d -= cyl(x, y, 0.85, -2.0, 1.19)
+        bolts.append(screw(x, y, -4.03))
+    return P - union(drills), d, union(bolts)
+
+
+SET = 2.05
+INNER = 3.05
+WALL_TOP = 4.50
+
+
+def wall(W):
+    cut = rr(SET, W - SET, SET, D - SET, 0.95)
+    return loft([(cut, 0.42), (cut, WALL_TOP)]) - box(
+        INNER, W - INNER, INNER, D - INNER, 0.0, 6.0
+    )
+
+
+def assemble(r, seated=True):
+    """True for latched covers. Print the deck with unloaded spring catches."""
+    W = (8.75 if r else 7.25) * U
+    deck0, sk, pt, stabs, ribs = deck(r, W)
+    a = pan(W, r)
+    p = power(r)
+    bays = [bay(x, W) for x in cells[r]]
+    for ba in bays:
+        a = (a - ba["opening"]) + ba["stand"]
+        deck0 = (deck0 - ba["socketcut"] + ba["post"] + ba["clip"]) - ba["pilot"]
+    base, plate, modules = rear(r, W, a + ribs, deck0)
+    base, plate, bolts = meet(r, W, base, plate)
+    if r:
+        base, plate = supports(base, plate)
+    bare = plate + wall(W)
+    hooks = union(
+        [covers.hook(rec, 0.2 if seated else 0.0) for rec in covers.blanks(r)]
+    )
+    return dict(
+        base=base,
+        deck=bare + hooks,
+        bare=bare,
+        screw=bolts,
+        socket=sk,
+        peg=pt,
+        stab=stabs,
+        power=p,
+        **modules,
+    ), bays
+
+
+def printed(r, assembly, bays):
+    """Separate printable pieces in their assembled positions, including both knobs."""
+    side = "right" if r else "left"
+    out = {
+        side + "-deck": assembly["deck"],
+        side + "-base": assembly["base"],
+        side + "-knob": assembly["button"],
+    }
+    for i, cell in enumerate(bays):
+        out[f"{side}-door-{i + 1}"] = cell["door"]
+    for rec in covers.blanks(r):
+        out["cover-" + rec["id"]] = covers.lid(rec)
+    return out
+
+
+def parts():
+    return {
+        name: world(q)
+        for r in (False, True)
+        for name, q in printed(r, *assemble(r, False)).items()
+    }
+
+
+if __name__ == "__main__":
+    directory = HERE / "stl"
+    directory.mkdir(exist_ok=True)
+    for name, q in parts().items():
+        assert q.status().name == "NoError" and len(q.decompose()) == 1, name
+        write(directory / (name + ".stl"), q)
+        print(f"{name:18} {q.volume() / 1000:8.4f} cm3")

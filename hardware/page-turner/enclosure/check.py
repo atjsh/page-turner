@@ -10,7 +10,6 @@ import sys
 sys.dont_write_bytecode = True
 
 import heapq
-import re
 from itertools import combinations, pairwise
 from math import cos, dist, radians, sin, tan
 from multiprocessing import Pool
@@ -18,11 +17,11 @@ from multiprocessing import Pool
 import numpy as np
 
 from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M, TOES
-from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism, read
+from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism
 from case import real, rect, rod, union
+from common.cad import Group, TOUCH, overlap, find, numbers, read, tree
 
 PCB = HERE.parent / "pcb"
-TOUCH = 1e-4  # mm3 of overlap that still counts as touching
 OFF = 1.7  # slider travel to its stop; the switch moves 1.5
 PLAY = 0.2  # of the switch lever in the slider
 XIAO_BOARDS = (1.25, 1.60)  # Seeed's STEP file and KiCad file differ
@@ -38,27 +37,6 @@ BODIES = {
     "TO92": (5.2, 5.2, 4.2),
 }
 LEADED = ("TWL", "FG24_FG26", "TO92")
-
-
-def tree(text):
-    stack = [[]]
-    for string, token in re.findall(r'"((?:[^"\\]|\\.)*)"|([()]|[^\s()"]+)', text):
-        if token == "(":
-            stack.append([])
-        elif token == ")":
-            done = stack.pop()
-            stack[-1].append(done)
-        else:
-            stack[-1].append(token or string)
-    return stack[0][0]
-
-
-def find(node, name):
-    return [n for n in node if isinstance(n, list) and n and n[0] == name]
-
-
-def numbers(node, name):
-    return [float(v) for v in find(node, name)[0][1:] if re.match(r"-?[\d.]", v)]
 
 
 def load(name):
@@ -222,26 +200,6 @@ def assemble(name, thick):
 
 def stl(name):
     return read(HERE / "stl" / f"{name}.stl")
-
-
-def overlap(a, b):
-    p, q = a.bounding_box(), b.bounding_box()
-    if any(p[k] > q[k + 3] or p[k + 3] < q[k] for k in range(3)):
-        return 0
-    return (a ^ b).volume()
-
-
-class Group:
-    """Parts that stand still together."""
-
-    def __init__(self, items):
-        self.items, self.all = dict(items), union(list(items.values()))
-
-    def hit(self, q, limit=TOUCH):
-        if overlap(q, self.all) <= limit:
-            return ""
-        names = [n for n, p in self.items.items() if overlap(q, p) > 0]
-        return ", ".join(names) or "several parts"
 
 
 def swing(q, angle, x=0, y=0, down=0):
