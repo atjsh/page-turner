@@ -45,12 +45,12 @@ function cover({ out: [x, y, z] = [0, 0, 0] }: Part): Track {
 }
 
 // The three USB-C openings, all at the rear: one on each controller, and the outlet that feeds the left half.
-const port = (x: number): Point => [x, 47.2, 4.33];
+const port = (x: number, y = 47.2): Point => [x, y, 4.33];
 const [LEFT, OUTLET, RIGHT] = [port(-144.03), port(-0.96), port(144.03)];
 const cables: Record<string, Cable> = {
-  'computer right': { ports: [RIGHT], by: [[146, 100, 1.7], [152, 130, 1.7], [150, 165, 1.7], [140, 200, 1.7]] },
-  'computer left': { ports: [LEFT], by: [[-146, 100, 1.7], [-152, 130, 1.7], [-150, 165, 1.7], [-140, 200, 1.7]] },
-  halves: { ports: [OUTLET, LEFT], by: [[-6, 98, 1.7], [-32, 110, 1.7], [-72, 113, 1.7], [-113, 110, 1.7], [-139, 98, 1.7]] },
+  'computer right': { ports: [RIGHT], by: [port(144.03, 200)] },
+  'computer left': { ports: [LEFT], by: [port(-144.03, 200)] },
+  halves: { ports: [OUTLET, LEFT], by: [port(-0.96, 112), port(-144.03, 112)] },
 };
 
 /** The halves differ in these; the rest is the same. */

@@ -13,7 +13,7 @@ export type View = [at: number, angle: number, elevation: number, radius: number
 /** One entry of the parts list that comes with a model. */
 export type Part = { id: string; name: string; size: Point; key?: string; out?: Point };
 
-/** The openings of the ports it is plugged into, one or two, and points on its way between them or to its far end. */
+/** The openings of the ports it is plugged into, one or two, and the corners on its way between them, or its far end. */
 export type Cable = { ports: Point[]; by: Point[] };
 /** A way to connect the product, to choose below the viewer. */
 export type Connection = { name: [ko: string, en: string]; text: [ko: string, en: string]; cables: string[] };
