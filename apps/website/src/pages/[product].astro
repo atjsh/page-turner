@@ -1,5 +1,5 @@
 ---
-// The page of one product: film if there is one, 3D viewer, specifications.
+// The page of one product: film if there is one, 3D viewer, links to its other pages.
 import { getImage } from 'astro:assets';
 import Explorer from '../Explorer.astro';
 import Layout from '../Layout.astro';
@@ -28,21 +28,14 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
 
   <Explorer product={product} />
 
-  <section class:list={['specs', { pair: product.specs.length > 1 }]}>
-    <h2>설계 사양 <small lang="en">Design specifications</small></h2>
-    {product.specs.map(({ name, rows }) => (
-      <div>
-        {name && <h3>{name[0]} <small lang="en">{name[1]}</small></h3>}
-        <dl>
-          {rows.map(([title, english, value, translation]) => (
-            <Fragment>
-              <dt>{title} <small lang="en">{english}</small></dt>
-              <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
-            </Fragment>
-          ))}
-        </dl>
-      </div>
-    ))}
-    <p class="guide"><a href={`${base}${slug}/assembly/`}>조립 안내 <small lang="en">Assembly guide</small></a></p>
-  </section>
+  <div class="cards">
+    <a href={`${base}${slug}/assembly/`}>
+      <strong>조립 안내</strong>
+      <span><span lang="en">Assembly guide</span> →</span>
+    </a>
+    <a href={`${base}${slug}/specs/`}>
+      <strong>제품 사양</strong>
+      <span><span lang="en">Specifications</span> →</span>
+    </a>
+  </div>
 </Layout>

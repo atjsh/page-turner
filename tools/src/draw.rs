@@ -24,6 +24,8 @@ const THIN: f64 = 0.5;
 const PALE: &str = "#b4b4b8";
 /// Full black, for a clear black and white print.
 const BLACK: &str = "#000";
+/// Leader lines, and letters on parts that do not matter in the figure.
+const GREY: &str = "#86868b";
 const TEXT: f64 = 13.;
 
 #[derive(Deserialize)]
@@ -41,6 +43,8 @@ struct Figure {
     name: String,
     /// Where the viewer stands: degrees to the right of the front, degrees above the desk, and the turn of the picture.
     view: V3,
+    /// The point looked at and how far away the viewer stands from it, in mm. Without it there is no perspective.
+    eye: Option<(V3, f64)>,
     /// Largest width and height of the drawing without its labels.
     size: P2,
     /// Names of parts. A star stands for any text. Later rules win.
@@ -52,9 +56,9 @@ struct Figure {
     frame: Vec<String>,
     /// Space around the frame in mm that is still drawn. Everything beyond is cut off.
     crop: Option<f64>,
-    /// Parts drawn in light lines.
+    /// The parts that matter, by default all. The others get light lines and, where they have a fill, a grey one.
     #[serde(default)]
-    pale: Vec<String>,
+    focus: Vec<String>,
     /// Parts drawn in thin lines, for small detail.
     #[serde(default)]
     thin: Vec<String>,
@@ -234,6 +238,9 @@ fn load(path: &Path) -> Result<Vec<Part>> {
 /// From mm to the drawing: right, down, and toward the viewer.
 struct Camera {
     axes: [V3; 3],
+    target: V3,
+    /// One divided by the distance of the viewer.
+    near: f64,
     scale: f64,
     origin: P2,
 }
@@ -248,12 +255,17 @@ impl Camera {
         let y = sub(mul(right, s), mul(up, c));
         Self {
             axes: [x, y, near],
+            target: [0.; 3],
+            near: 0.,
             scale: 1.,
             origin: [0.; 2],
         }
     }
+    /// Straight lines stay straight and flat faces flat, also in depth, so the buffer needs no other rules.
     fn see(&self, p: V3) -> V3 {
-        let [x, y, z] = self.axes.map(|a| dot(a, p) * self.scale);
+        let place = self.axes.map(|a| dot(a, sub(p, self.target)));
+        let larger = 1. / (1. - place[2] * self.near);
+        let [x, y, z] = place.map(|v| v * self.scale * larger);
         [x - self.origin[0], y - self.origin[1], z]
     }
     fn flat(&self, p: V3) -> P2 {
@@ -597,7 +609,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
             f.name
         );
     }
-    let used = [&f.frame, &f.pale, &f.thin].into_iter();
+    let used = [&f.frame, &f.focus, &f.thin].into_iter();
     let used = (used.chain(f.fill.values()).chain(f.stroke.values()))
         .chain(f.moves.iter().map(|m| &m.parts))
         .flatten();
@@ -640,6 +652,9 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
 
     // Scale and place.
     let mut camera = Camera::new(f.view);
+    if let Some((target, distance)) = f.eye {
+        (camera.target, camera.near) = (target, 1. / distance);
+    }
     let mut box2 = Bounds::default();
     for (_, points, _) in (shown.iter()).filter(|s| f.frame.is_empty() || listed(&f.frame, s.0)) {
         points.iter().for_each(|&p| box2.add(camera.flat(p)));
@@ -677,13 +692,15 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         }
     }
 
+    let aside = |name: &str| !f.focus.is_empty() && !listed(&f.focus, name);
+
     // Lines by colour.
     let mut lines: BTreeMap<(&str, bool), Vec<[P2; 2]>> = BTreeMap::new();
     let slack = 0.04 * camera.scale;
     for ((name, points, faces), round) in shown.iter().zip(rounds) {
         let colour = (f.stroke.iter())
             .find(|(_, list)| listed(list, name))
-            .map_or(if listed(&f.pale, name) { PALE } else { BLACK }, |s| s.0);
+            .map_or(if aside(name) { PALE } else { BLACK }, |s| s.0);
         let thin = listed(&f.thin, name);
         let all = (edges(points, faces).into_iter().map(|e| (thin, e)))
             .chain(round.into_iter().map(|e| (true, e)));
@@ -716,8 +733,16 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
     let mut whole = Bounds::default();
     whole.add([0., 0.]);
     whole.add([w, h]);
+    // Areas by colour, the grey ones of the surroundings first.
+    let (mut near, mut far) = (Vec::new(), Vec::new());
     for (colour, list) in &f.fill {
-        let rings = buffer.rings(&|i| shown.get(i as usize).is_some_and(|s| listed(list, s.0)));
+        near.push((colour.as_str(), list, false));
+        far.push((GREY, list, true));
+    }
+    for (colour, list, apart) in far.into_iter().chain(near) {
+        let rings = buffer.rings(&|i| {
+            (shown.get(i as usize)).is_some_and(|s| listed(list, s.0) && aside(s.0) == apart)
+        });
         if !rings.is_empty() {
             write!(
                 out,
@@ -804,7 +829,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         let d = path(&leaders, false);
         write!(
             out,
-            r##"<path stroke="#fff" stroke-width="3" d="{d}"/><path stroke="#86868b" d="{d}"/>"##
+            r##"<path stroke="#fff" stroke-width="3" d="{d}"/><path stroke="{GREY}" d="{d}"/>"##
         )?;
         let rows: Vec<&str> = l.text.split('\n').collect();
         let wide = rows.iter().map(|r| text_width(r)).fold(0., f64::max);

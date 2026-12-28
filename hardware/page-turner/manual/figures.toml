@@ -4,6 +4,14 @@
 
 round = ["* keycap"]
 
+# The product picture, white.png, as a drawing: the same place of the camera.
+[[figure]]
+name = "hero"
+view = [0, 14, 0]
+eye = [[0, 0, 0.35], 177.6]
+size = [400, 400]
+show = ["* keycap", "Frame", "Base"]
+
 [[figure]]
 name = "case-parts"
 view = [28, 20, 0]
@@ -62,6 +70,7 @@ name = "resistor"
 view = [-14, -58, 180]
 size = [380, 400]
 show = ["Board/PCB", "Board/fine/Pad *", "Board/fine/Letters", "Board/*R1*"]
+focus = ["Board/R1 *", "Board/fine/R1 bands", "Board/Joint R1 *"]
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint *"], "#d9d9dc" = ["Board/R1 body"] }
 
@@ -70,6 +79,7 @@ name = "transistor"
 view = [-14, -58, 180]
 size = [300, 240]
 show = ["Board/PCB", "Board/fine/Pad *", "Board/fine/Letters", "Board/*R1*", "Board/*Q1*"]
+focus = ["Board/Q1 *", "Board/Joint Q1 *"]
 frame = ["Board/*Q1*"]
 crop = 6
 thin = ["Board/fine/*"]
@@ -83,6 +93,7 @@ name = "capacitors"
 view = [-14, -58, 180]
 size = [380, 400]
 show = ["Board/PCB", "Board/fine/Pad *", "Board/fine/Letters", "Board/*R1*", "Board/*Q1*", "Board/*C1*", "Board/*C2*", "Board/*SW1*"]
+focus = ["Board/C1 *", "Board/C2 *", "Board/Joint C1 *", "Board/Joint C2 *"]
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint C*"], "#d9d9dc" = ["Board/C1 body", "Board/C2 body"] }
 label = [
@@ -95,6 +106,7 @@ name = "switch"
 view = [-14, -58, 180]
 size = [330, 220]
 show = ["Board/PCB", "Board/fine/Pad *", "Board/fine/Letters", "Board/*SW1*"]
+focus = ["Board/fine/SW1*", "Board/Joint SW1*"]
 frame = ["Board/*SW1*"]
 crop = 4
 thin = ["Board/fine/*"]
@@ -106,6 +118,7 @@ view = [-14, -58, 180]
 size = [380, 400]
 show = ["Board/*"]
 hide = ["Board/*older*", "Board/Joint BT1*"]
+focus = ["Board/XIAO *", "Board/fine/XIAO *", "Board/Joint A1 *"]
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint A1*"], "#d9d9dc" = ["Board/XIAO board", "Board/XIAO shield"] }
 mark = [
@@ -122,6 +135,7 @@ name = "holder"
 view = [-14, -58, 180]
 size = [380, 400]
 show = ["Board/*"]
+focus = ["Board/Holder", "Board/fine/Holder contacts", "Board/Joint BT1 *"]
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint BT1*"], "#d9d9dc" = ["Board/Holder"] }
 
@@ -130,6 +144,7 @@ name = "check"
 view = [0, -89.9, 180]
 size = [330, 170]
 show = ["Board/*"]
+focus = ["Board/fine/Pad TP*", "Board/fine/SW1*", "Board/fine/Letters"]
 frame = ["Board/fine/Pad TP*", "Board/fine/SW1"]
 crop = 2.5
 thin = ["Board/fine/*"]
@@ -141,6 +156,7 @@ view = [0, -89.9, 180]
 size = [330, 330]
 show = ["Board/*"]
 hide = ["Board/Joint BT1*"]
+focus = ["Board/fine/Pad SW2 1", "Board/fine/Pad SW3 1", "Board/Joint A1 2", "Board/Joint A1 4", "Board/Joint A1 13", "Board/Joint A1 14"]
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint A1 2", "Board/Joint A1 4", "Board/Joint A1 13", "Board/Joint A1 14", "Board/fine/Pad SW2 1", "Board/fine/Pad SW3 1"] }
 mark = [
@@ -157,6 +173,7 @@ name = "reset"
 view = [-14, -58, 180]
 size = [300, 260]
 show = ["Board/*"]
+focus = ["Board/XIAO *", "Board/fine/XIAO *"]
 frame = ["Board/XIAO *"]
 crop = 3
 thin = ["Board/fine/*"]
@@ -168,6 +185,7 @@ name = "nut"
 view = [-28, 34, 0]
 size = [330, 260]
 show = ["Base", "Nut", "Screw"]
+focus = ["Nut", "Screw"]
 frame = ["Nut", "Screw"]
 crop = 7
 fill = { "#d9d9dc" = ["Nut"] }
@@ -187,6 +205,7 @@ name = "feet"
 view = [-24, -46, 180]
 size = [340, 340]
 show = ["Base", "* foot"]
+focus = ["* foot"]
 fill = { "#d9d9dc" = ["* foot"] }
 move = [{ parts = ["* foot"], by = [0, 0, -7] }]
 arrow = [
@@ -199,6 +218,7 @@ name = "slider-in"
 view = [-24, -46, 180]
 size = [340, 380]
 show = ["Frame", "Slider 1"]
+focus = ["Slider 1"]
 fill = { "#d9d9dc" = ["Slider 1"] }
 move = [{ parts = ["Slider 1"], by = [-0.7, -2.6, -14] }]
 arrow = [{ from = [-9.4, 12, -19], to = [-9.4, 12, -10] }]
@@ -208,6 +228,7 @@ name = "board-in"
 view = [32, -36, 180]
 size = [380, 420]
 show = ["Frame", "Slider 1", "Board/*"]
+focus = ["Board/*"]
 thin = ["Board/fine/*"]
 fill = { "#d9d9dc" = ["Board/PCB"] }
 move = [{ parts = ["Board/*"], turn = [[0, 19.7, -1.6], [1, 0, 0], 31], by = [0, -5.4, -15] }]
@@ -233,6 +254,7 @@ name = "keys-in"
 view = [24, 32, 0]
 size = [320, 400]
 show = ["Frame", "Slider 1", "Left switch *", "Right switch *", "Board/PCB"]
+focus = ["* switch *"]
 thin = ["* switch *"]
 fill = { "#d9d9dc" = ["* switch housing", "* switch cover"] }
 move = [{ parts = ["* switch *"], by = [0, 0, 16] }]
@@ -246,6 +268,7 @@ name = "keys-solder"
 view = [0, -89.9, 180]
 size = [400, 400]
 show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *"]
+focus = ["Key joint *"]
 thin = ["Board/fine/*", "* switch *"]
 fill = { "#000" = ["Board/fine/Letters", "Key joint *"] }
 move = [
@@ -264,6 +287,7 @@ name = "caps"
 view = [24, 32, 0]
 size = [320, 400]
 show = ["Frame", "Slider 1", "* switch *", "* keycap"]
+focus = ["* keycap"]
 thin = ["* switch *"]
 fill = { "#d9d9dc" = ["* keycap"] }
 move = [{ parts = ["* keycap"], by = [0, 0, 18] }]
@@ -277,6 +301,7 @@ name = "cell"
 view = [-24, -46, 180]
 size = [380, 420]
 show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *", "CR2032 *"]
+focus = ["CR2032 *", "Board/Holder", "Board/fine/Holder contacts"]
 thin = ["Board/fine/*", "* switch *", "CR2032 *"]
 fill = { "#000" = ["Board/fine/Letters"], "#d9d9dc" = ["CR2032 *"] }
 move = [
@@ -291,6 +316,7 @@ name = "base-on"
 view = [-24, -46, 180]
 size = [400, 460]
 show = ["Frame", "Slider 1", "Board/*", "Base", "Nut", "* foot"]
+focus = ["Base", "Nut", "* foot"]
 thin = ["Board/fine/*"]
 fill = { "#d9d9dc" = ["Base", "* foot"] }
 move = [
@@ -309,6 +335,7 @@ name = "base-slide"
 view = [-24, -46, 180]
 size = [340, 340]
 show = ["Frame", "Slider 1", "Base", "* foot"]
+focus = ["Base", "* foot"]
 fill = { "#d9d9dc" = ["Base", "* foot"] }
 move = [
   { parts = ["Base", "* foot"], by = [0, -1.2, 0] },
@@ -321,6 +348,7 @@ name = "screw-in"
 view = [155, 14, 0]
 size = [380, 300]
 show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*"]
+focus = ["Screw"]
 thin = ["Screw", "Board/fine/*"]
 fill = { "#d9d9dc" = ["Screw"] }
 move = [
@@ -335,6 +363,7 @@ name = "power"
 view = [160, 10, 0]
 size = [380, 260]
 show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*"]
+focus = ["Slider 1"]
 thin = ["Screw", "Board/fine/*"]
 fill = { "#d9d9dc" = ["Slider 1"] }
 move = [
@@ -348,6 +377,7 @@ name = "pair"
 view = [24, 32, 0]
 size = [320, 330]
 show = ["Frame", "* keycap", "* switch *", "Base", "* foot", "Slider 1"]
+focus = ["* keycap"]
 thin = ["* switch *"]
 fill = { "#d9d9dc" = ["* keycap"] }
 arrow = [
@@ -360,6 +390,7 @@ name = "open-rear"
 view = [160, 12, 0]
 size = [380, 260]
 show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*"]
+focus = ["Slider 1", "Screw"]
 thin = ["Screw", "Board/fine/*"]
 fill = { "#d9d9dc" = ["Slider 1", "Screw"] }
 move = [{ parts = ["Screw"], by = [0, 14, 0] }]
@@ -377,6 +408,7 @@ name = "open-base"
 view = [-24, -46, 180]
 size = [340, 340]
 show = ["Frame", "Slider 1", "Base", "* foot"]
+focus = ["Base", "* foot"]
 fill = { "#d9d9dc" = ["Base", "* foot"] }
 move = [
   { parts = ["Base", "* foot"], by = [0, -1.2, 0] },
@@ -389,6 +421,7 @@ name = "open-cell"
 view = [-24, -46, 180]
 size = [400, 460]
 show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *", "CR2032 *", "Base", "Nut", "* foot"]
+focus = ["Base", "Nut", "* foot", "CR2032 *"]
 thin = ["Board/fine/*", "* switch *", "CR2032 *"]
 fill = { "#d9d9dc" = ["Base", "* foot"] }
 move = [

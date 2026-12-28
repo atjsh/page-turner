@@ -5,11 +5,12 @@ const pictures = import.meta.glob<ImageMetadata>('../../../media/*/gallery/*.png
 const films = import.meta.glob<string>('../../../media/*/gallery/film.mp4', { eager: true, import: 'default', query: '?url' });
 
 const from = (slug: string, file: string) => `../../../media/${slug}/gallery/${file}`;
-export const still = (slug: string) => pictures[from(slug, 'white.png')];
+export const photo = (slug: string, file: string) => pictures[from(slug, `${file}.png`)];
+export const still = (slug: string) => photo(slug, 'white');
 /** For the home page; a wider view where the product would look too large beside the others. */
-export const tile = (slug: string) => pictures[from(slug, 'tile.png')] ?? still(slug);
+export const tile = (slug: string) => photo(slug, 'tile') ?? still(slug);
 /** Not every product has a film. */
 export const film = (slug: string) => {
   const src = films[from(slug, 'film.mp4')];
-  return src && { src, poster: pictures[from(slug, 'film-poster.png')] };
+  return src && { src, poster: photo(slug, 'film-poster') };
 };

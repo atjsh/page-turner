@@ -119,7 +119,7 @@ a:hover {
   transition: opacity 0.24s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-a.home:hover, #menu a:hover, .tiles a:hover {
+a.home:hover, #menu a:hover, .tiles a:hover, .cards a:hover {
   text-decoration: none;
 }
 
@@ -267,6 +267,47 @@ main.wide {
   }
 }
 
+/* Links to the other pages of a product, like the cards on atj.sh. */
+.cards {
+  margin-top: 2.5rem;
+}
+
+.cards a {
+  display: block;
+  margin-top: 1rem;
+  padding: 1.4em;
+  border-radius: 1em;
+  background: #efefef;
+  font-size: 1.1em;
+  text-decoration: none;
+}
+
+.cards strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.4em;
+  line-height: 1.2;
+}
+
+.cards a > span, .cards a:hover > span {
+  text-decoration: underline;
+}
+
+/* With room they stand side by side, and only the one under the pointer has a line. */
+@media (min-width: 48rem) {
+  .cards {
+    display: flex;
+  }
+
+  .cards a {
+    margin: 0 1rem 0 0;
+  }
+
+  .cards a > span {
+    text-decoration: none;
+  }
+}
+
 /* A box of fixed shape, so nothing moves when the film or the picture arrives. */
 #explorer {
   position: relative;
@@ -319,23 +360,40 @@ dl, dd {
   margin: 0 auto;
 }
 
-h3 {
+.specs h2 {
   margin: 0 0 0.875rem;
   font-size: 1rem;
-  font-weight: 500;
 }
 
-.pair div + div {
+.specs header {
+  margin-bottom: 2.5rem;
+}
+
+.specs header p {
+  margin-bottom: 0;
+}
+
+.specs section + section {
   margin-top: 2.5rem;
 }
 
-.guide {
-  margin: 2.5rem 0 0;
-  color: inherit;
+.specs img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  background: #fafafa;
 }
 
-.guide small {
-  display: inline;
+/* The two halves from behind are wide and flat. */
+.pair .back img {
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  object-position: 50% 58%;
+}
+
+.specs dl {
+  margin-top: 1.5rem;
 }
 
 /* The tables of the two halves stand side by side, like the halves. */
@@ -347,11 +405,11 @@ h3 {
     max-width: 50rem;
   }
 
-  .pair h2, .pair .guide {
+  .pair header, .pair .back {
     grid-column: 1 / -1;
   }
 
-  .pair div + div {
+  .pair section + section:not(.back) {
     margin-top: 0;
   }
 }

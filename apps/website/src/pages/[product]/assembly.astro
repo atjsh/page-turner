@@ -1,6 +1,7 @@
 ---
 // How to build one product. The text is in manual/<product>.md, its drawings come from hardware/<product>/manual.
-import type { MarkdownInstance } from 'astro';
+import type { ImageMetadata, MarkdownInstance } from 'astro';
+import { Image } from 'astro:assets';
 import Layout from '../../Layout.astro';
 import { still } from '../../gallery';
 import { products } from '../../products';
@@ -9,16 +10,22 @@ import '../../manual.css';
 
 export const getStaticPaths = () => {
   const guides = import.meta.glob<MarkdownInstance<{ description: string }>>('../../manual/*.md', { eager: true });
-  return products.map(product => ({ params: { product: product.slug }, props: { product, guide: guides[`../../manual/${product.slug}.md`] } }));
+  const heroes = import.meta.glob<ImageMetadata>('../../manual/*/hero.svg', { eager: true, import: 'default' });
+  return products.map(product => ({
+    params: { product: product.slug },
+    props: { product, guide: guides[`../../manual/${product.slug}.md`], hero: heroes[`../../manual/${product.slug}/hero.svg`] },
+  }));
 };
-const { product, guide } = Astro.props as { product: Product; guide: MarkdownInstance<{ description: string }> };
-const { slug, name: [ko, en] } = product;
+const { product, guide, hero } = Astro.props as { product: Product; guide: MarkdownInstance<{ description: string }>; hero: ImageMetadata };
+const { slug, name: [ko, en], line, picture } = product;
 const { Content, frontmatter } = guide;
 const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
 <Layout title={`${ko} 조립 안내 · ${en}`} name={`${en} Assembly guide`} description={frontmatter.description} picture={still(slug)}>
   <article class="manual">
     <h1>{ko} 조립 안내 <small lang="en">{en} Assembly guide</small></h1>
+    <p class="line">{line}</p>
+    <Image class="hero" src={hero} alt={picture} loading="eager" />
     <nav aria-label="차례 · Contents">
       <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ol>
     </nav>
@@ -31,4 +38,12 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
   addEventListener('load', () => {
     for (const image of document.querySelectorAll<HTMLImageElement>('.manual img')) image.loading = 'eager';
   });
+
+  // On a reload Safari finds the reader's place, then leaves it for the heading in the address. Hide that until it is done.
+  const { hash } = location;
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (hash && visit?.type === 'reload') {
+    history.replaceState(history.state, '', location.pathname);
+    addEventListener('load', () => setTimeout(() => history.replaceState(history.state, '', hash)));
+  }
 </script>

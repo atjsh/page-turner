@@ -1,12 +1,14 @@
-"""Render the picture of the Split Keyboard, white.png, in the light and with the lens of Page Turner's.
+"""Render the pictures of the Split Keyboard in the light and with the lens of Page Turner's: all of it as white.png, each
+half, and the back.
 
-blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard/gallery/photo.py
+blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard/gallery/photo.py [-- name ...]
 """
 
 import sys
 
 sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
 
+from functools import partial
 from math import radians
 from pathlib import Path
 
@@ -20,19 +22,42 @@ import photo
 
 FRAME = 68  # width of Page Turner's picture in mm; the keyboard shrinks into it, so the light keeps its proportions
 FILL = 0.84  # how much of the width it takes
-HEIGHT = 24  # camera height in degrees, above Page Turner's 14, as this one is so flat
 LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 0.83}
 MIDDLE = 3.2  # what it looks at, in mm above the ground
+# The halves in the picture, what fills the width, degrees turned, and camera height in degrees: above Page Turner's 14 for
+# the keys, as this one is so flat. Both halves alone have the same scale.
+PHOTOS = {
+    "white": ("LR", "LR", 0, 24),
+    "left": ("L", "R", 0, 24),
+    "right": ("R", "R", 0, 24),
+    "back": ("LR", "LR", 180, 14),
+}
 
 
-def model(s):
+def model(s, halves, widest, turn):
     known = set(bpy.data.materials)
     bpy.ops.import_scene.gltf(filepath=str(root / "apps/website/public/split-keyboard.glb"), merge_vertices=True)
-    parts = [o for o in bpy.context.selected_objects if o.type == "MESH"]
-    corners = [o.matrix_world @ Vector(c) for o in parts for c in o.bound_box]
-    scale = FRAME * FILL / (max(c.x for c in corners) - min(c.x for c in corners))
+    every = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+
+    def of(names):
+        return [o for o in every if any(f"-{half}" in o.name for half in names)]
+
+    def box(objects):
+        corners = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
+        return Vector(map(min, zip(*corners))), Vector(map(max, zip(*corners)))
+
+    low, high = box(of(widest))
+    scale = FRAME * FILL / (high.x - low.x)
+    parts = of(halves)
+    low, high = box(parts)
+    # The whole keyboard stands where the site has it, a half alone in the middle.
+    middle = Vector() if halves == "LR" else Vector(((low.x + high.x) / 2, 0, 0))
+    for o in every:
+        if o not in parts:
+            bpy.data.objects.remove(o)
+    place = Matrix.Rotation(radians(turn), 4, "Z") @ Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
     for o in parts:
-        o.matrix_world = Matrix.Scale(scale, 4) @ o.matrix_world
+        o.matrix_world = place @ o.matrix_world
     nylon = bpy.data.materials[s["finish material"]]
     for node in nylon.node_tree.nodes:
         if node.type == "BSDF_PRINCIPLED":  # the light enters less deep, too
@@ -51,9 +76,9 @@ def model(s):
     s.objects["Backdrop"].location.z = -0.01
 
 
-def scene(s):
+def scene(s, halves, widest, turn):
     """Page Turner's lamps, further away and smaller, so that the small steps of the caps show."""
-    model(s)
+    model(s, halves, widest, turn)
     photo.lights(s)
     bpy.context.view_layer.update()
     for name, power in LAMPS.items():
@@ -66,5 +91,6 @@ def scene(s):
 
 
 # Small keys need a cleaner picture than two large ones.
-view = HEIGHT, FRAME, (0, 0, MIDDLE)
-photo.shoot(here / "white.png", scene, *view, reach=42, samples=256, noise=0.01)
+for name, (halves, widest, turn, height) in photo.wanted(PHOTOS):
+    set_up = partial(scene, halves=halves, widest=widest, turn=turn)
+    photo.shoot(here / f"{name}.png", set_up, height, FRAME, (0, 0, MIDDLE), reach=42, samples=256, noise=0.01)

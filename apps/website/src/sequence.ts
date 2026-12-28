@@ -26,10 +26,14 @@ export type Product = {
   /** What the picture shows, and the round-up of keyboard use for screen readers. */
   picture: string;
   usage: [ko: string, en: string];
-  /** One table, or one for each half. */
-  specs: { name?: [ko: string, en: string]; rows: [ko: string, en: string, value: string, small?: string][] }[];
+  /** One table, or one for each half, below a picture of it from the gallery. */
+  specs: { name?: [ko: string, en: string]; photo: Photo; rows: [ko: string, en: string, value: string, small?: string][] }[];
+  /** The picture from behind. */
+  back: Photo;
   viewer: Viewer;
 };
+/** A file of the gallery without its ending, and what it shows. */
+export type Photo = [file: string, shows: string];
 
 export type Viewer = {
   /** Names of the stops, for screen readers. */

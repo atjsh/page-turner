@@ -13,7 +13,24 @@
   margin-top: 4rem;
   padding-top: 1.5rem;
   border-top: 1px solid #d2d2d7;
-  scroll-margin-top: 3rem;
+  /* A link stops with the line behind the bar and the heading right below it. */
+  scroll-margin-top: 2.25rem;
+}
+
+.manual h3, .manual h4 {
+  scroll-margin-top: 4rem;
+}
+
+/* The link of a heading to itself. The sign is no part of the heading's text. */
+.manual .anchor {
+  margin-left: 0.25em;
+  color: var(--grey);
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.manual .anchor::before {
+  content: "#";
 }
 
 .manual h3 {
@@ -25,6 +42,19 @@
 .manual p {
   margin: 0.75rem 0;
   color: inherit;
+}
+
+/* Title, line and picture, as on the page of the product. The longer title has a line for each language. */
+.manual h1 small {
+  display: block;
+}
+
+.manual .line {
+  color: var(--grey);
+}
+
+.manual .hero {
+  margin: 3rem auto;
 }
 
 .manual nav ol {
@@ -82,7 +112,7 @@
 
 /* On paper: smaller text, headings and the line before a drawing stay with what follows, drawings stay whole. */
 @media print {
-  .bar, footer, .manual nav {
+  .bar, footer, .manual nav, .manual .anchor {
     display: none;
   }
 

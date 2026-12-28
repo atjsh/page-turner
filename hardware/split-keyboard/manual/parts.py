@@ -12,7 +12,8 @@ Bare/ one socket for each diode shape, Loose/ the bought parts side by side. In 
 while the deck stands up behind the base. Name/ and Part/ only mark the place for the name of a key or a part.
 Wires come in two parts, dark and light, so that a figure can fill the dark one and tell them apart by a pattern.
 wires.csv holds the routes and diodes.csv the diodes, both in the frame of the keys (../enclosure/geometry.py).
-Its column `bench` is the way of a wire in the pictures of a whole half, spread where several lie on each other.
+Its column `bench` is the first part of a way while the XIAO and the switch lie 25 mm farther back, for the pictures
+of a whole half. It ends in a point of the route, which goes on from there.
 """
 
 import sys
@@ -50,6 +51,7 @@ WIRE = 0.55  # AWG30 with its insulation
 BOLD = 0.9  # thicker than the wire is, so that its pattern shows in the picture of a whole half
 # Black and white along a wire in mm. Without white it is black, without black hollow. All others are black.
 SHORT_BANDS, LONG_BANDS, HOLLOW = (1.6, 1.6), (5, 5), (0, 1)
+FRONT = ("L/3V3", "L/CELL+", "R/GND", "R/CELL+")
 PATTERN = {
     "3V3": HOLLOW, "5V": LONG_BANDS, "CELL+": SHORT_BANDS, "BT1": LONG_BANDS, "BT2": HOLLOW,
     "S1": HOLLOW, "S2": SHORT_BANDS, "S5": HOLLOW, "C5": HOLLOW, "4396 V": HOLLOW, "4396 G": HOLLOW,
@@ -109,6 +111,34 @@ def smooth(points):
     return p
 
 
+def rounded(points, r=1.5):
+    """Straight runs with small round corners."""
+    p = [np.array(q, float) for q in points]
+    out = [p[0]]
+    for a, b, c in zip(p, p[1:], p[2:]):
+        u, v = a - b, c - b
+        n, k = np.linalg.norm(u), np.linalg.norm(v)
+        turn = math.acos(np.clip(-u @ v / (n * k), -1, 1))
+        cut = min(r * math.tan(min(turn, 2.4) / 2), n / 2, k / 2)
+        t = np.linspace(0, 1, 2 + int(turn * 8))[:, None]
+        out.extend((b + u / n * cut) * (1 - t) ** 2 + 2 * b * t * (1 - t) + (b + v / k * cut) * t**2)
+    return np.array([*out, p[-1]])
+
+
+def bend(a, u, v, b):
+    """One bend of a loose wire: it leaves a towards u and comes to b from v."""
+    t = np.linspace(0, 1, 40)[:, None]
+    a, b = np.array(a, float), np.array(b, float)
+    return a * (1 - t) ** 3 + 3 * (a + u) * (1 - t) ** 2 * t + 3 * (b + v) * (1 - t) * t**2 + b * t**3
+
+
+def flat(points, z):
+    """A way under the deck, all of it at the height z."""
+    p = np.array(points, float)
+    p[:, 2] = np.where(p[:, 2] < 0.4, np.interp(p[:, 2], (-0.4, 0.4), (z, 0.4)), p[:, 2])
+    return p[np.append(True, np.linalg.norm(np.diff(p, axis=0), axis=1) > 1e-6)]
+
+
 def tube(points, d=0.55, sides=12):
     """A wire as one skin, so that its bends draw no lines."""
     p = np.array(points, float)
@@ -131,7 +161,7 @@ def tube(points, d=0.55, sides=12):
 
 def wire(name, points, pattern=(1, 0), d=WIRE, tilt=True):
     """Puts the parts name/dark and name/light. The pattern is stretched, so that both ends are black."""
-    p, (black, white) = smooth(points), pattern
+    p, (black, white) = rounded(points), pattern
     s = np.append(0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1)))
     if black and white and s[-1] > black:
         n = max(1, round((s[-1] - black) / (black + white)))
@@ -312,6 +342,7 @@ def half(side, wires, diodes, xiao, holder, cell):
         turn = 180 if x == 17.61 else 0
         for part, mesh in holder.items():
             put(f"{side}/Holder/{i}/{'Body' if part[0] == 'B' else 'fine/Contacts'}", mesh, (x, seat, 6.86), turn, tilt=False)
+        put(f"{side}/Blank/{i}", cyl(0, 0, 9, -0.6, -0.5), (x, seat, 6.86), tilt=False)  # closes the opening of the holder
         for part, mesh in cell.items():
             put(f"{side}/Cell/{i}/{part.removeprefix('CR2032 ')}", mesh, (x, seat, 6.86), turn, tilt=False)
         put(f"{side}/Door/{i}", b["door"])
@@ -341,17 +372,21 @@ def half(side, wires, diodes, xiao, holder, cell):
         name, step, route = w["wire"], w["step"], w["points"]
         group = "Port" if name.startswith("outlet") else side
         name = name.replace("outlet ", "4396 ")
-        line = [tuple(map(float, p.split())) for p in w["bench"].split("; ")] if w["bench"] else route
+        line = [tuple(map(float, p.split())) for p in w["bench"].split("; ") if p]
+        line = np.array([*line, *route[route.index(line[-1]) + 1 :]] if line else route)
+        if group == "Port":  # loose on the bench: B5 and G over the boards, A5 and V round the front edge
+            ways = {"B5": ((0, 0, 9), (0, 0, 10)), "G": ((0, -5, 5), (0, -4, 4)), "A5": ((0, -14, 4), (0, -9, -2)), "V": ((0, -6, 4), (0, -4, -2))}
+            line = bend(route[0], *ways[name[5:]], route[-1])
+        if group == side:  # flat, in front of the sockets, and one that crosses others in front of them
+            line = flat(line, -6.4 if f"{side}/{name}" in FRONT else -5)
         wire(f"{group}/Wire/{name}/{step}", line, PATTERN.get(name, (1, 0)), BOLD if group == side else WIRE)
         if w["from"].startswith(("XIAO", "switch")):
             # The deck stands up on its rear edge: turned about its seat on the rear wall.
-            up = (np.array(route) - lid) @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]]) + lid
-            i = min(3, len(up) - 1)
-            a_, b_ = np.array(route[0]), up[i]
-            bend = [a_, a_ + (0, -2, 7), b_ + (0, 6, -8), b_]
-            t = np.linspace(0, 1, 14)[:, None]
-            curve = sum(k * (1 - t) ** (3 - n) * t**n * p for n, (k, p) in enumerate(zip((1, 3, 3, 1), bend)))
-            put(f"{side}/Open/{name}", tube(smooth([*curve, *up[i + 1 :]])))
+            way = flat(route, -3.4)
+            i = next((i for i, p in enumerate(way) if np.hypot(*(p - way[0])[:2]) > 8), len(way) - 1)
+            up = (way - lid) @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]]) + lid
+            curve = bend(route[0], (0, -2, 7), (0, 6, -8), up[i])
+            put(f"{side}/Open/{name}", tube(rounded([*curve, *up[i + 1 :]])))
     for n, p in named.items():
         if n.startswith(("board", "4396")):
             continue
@@ -543,7 +578,7 @@ def patterns():
     """A piece of wire for each pattern, as thick as in the picture of a whole half."""
     for i, (name, pattern) in enumerate((("black", (1, 0)), ("hollow", HOLLOW), ("short", SHORT_BANDS), ("long", LONG_BANDS))):
         x = -240 + 36 * i
-        wire(f"Pattern/{name}", [(x, 0, 0), (x + 9, 2.5, 0), (x + 18, -2.5, 0), (x + 27, 0, 0)], pattern, BOLD, tilt=False)
+        wire(f"Pattern/{name}", [(x, 0, 0), (x + 27, 0, 0)], pattern, BOLD, tilt=False)
 
 
 def tools():

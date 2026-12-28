@@ -1,5 +1,5 @@
 import table from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
-import type { Cable, Key, Part, Point, Product, Track } from '../sequence';
+import type { Cable, Key, Part, Photo, Point, Product, Track } from '../sequence';
 
 // The key table of the enclosure says which key sits where; here it only gets the visitor's own keys.
 const [head, ...rows] = table.trim().split(/\r?\n/).map(line => line.split(','));
@@ -54,8 +54,9 @@ const cables: Record<string, Cable> = {
 };
 
 /** The halves differ in these; the rest is the same. */
-const half = (name: [string, string], keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
+const half = (name: [string, string], photo: Photo, keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
   name,
+  photo,
   rows: [
     ['키', 'Keys', keys],
     ['크기', 'Size', `${width} × 94.7 × 21.4 mm`],
@@ -78,9 +79,10 @@ const product: Product = {
     'Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model. The buttons below zoom.',
   ],
   specs: [
-    half(['왼쪽', 'Left'], '29', '137.1', '145', 'USB-C'),
-    half(['오른쪽', 'Right'], '34', '165.6', '175', 'USB-C\u00a0×\u00a02'),
+    half(['왼쪽', 'Left'], ['left', '앞에서 본 왼쪽 절반'], '29', '137.1', '145', 'USB-C'),
+    half(['오른쪽', 'Right'], ['right', '앞에서 본 오른쪽 절반'], '34', '165.6', '175', 'USB-C\u00a0×\u00a02'),
   ],
+  back: ['back', '뒤에서 본 스플릿 키보드. 양쪽 바깥 끝에 USB-C와 전원 슬라이더가 하나씩, 오른쪽 절반의 안쪽 끝에 USB-C가 하나 더 있음'],
   viewer: {
     steps: [
       '닫힘 · Closed', '키캡과 덮개 빼기 · Take off the keycaps and covers', '스위치 빼기 · Take out the switches',
