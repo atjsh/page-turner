@@ -1,4 +1,13 @@
-// Included in the copied ZMK test central. Makes it behave like a given host.
+// Host controls for BabbleSim. Apply central.patch and run sim.sh build host or split_host.
+#if defined(CONFIG_BT_SETTINGS)
+#include <zephyr/settings/settings.h>
+#endif
+
+static void host_subscribed(struct bt_conn *conn, uint8_t err,
+                            struct bt_gatt_subscribe_params *params) {
+    LOG_DBG("HOST keyboard subscribed err %d", err);
+}
+
 static uint32_t host_interval = 24, host_timeout = 42; // Always given. 1.25 ms and 10 ms units
 static uint32_t host_max;    // Largest requested interval that is accepted. 0 rejects everything.
 static uint32_t host_fast;   // Interval during discovery, 0 keeps host_interval
@@ -81,3 +90,12 @@ static void host_updated(struct bt_conn *conn, uint16_t interval, uint16_t laten
         discover_conn(conn);
     }
 }
+// The simulated controller loses its address at restart. Keep it with the bonds.
+
+#if defined(CONFIG_BT_SETTINGS)
+extern int bt_settings_store_id(void);
+static void store_address(struct k_work *work) { bt_settings_store_id(); }
+static K_WORK_DELAYABLE_DEFINE(store_work, store_address);
+static int keep_address(void) { return k_work_schedule(&store_work, K_SECONDS(1)) < 0; }
+SYS_INIT(keep_address, APPLICATION, 99);
+#endif

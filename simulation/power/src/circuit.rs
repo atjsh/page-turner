@@ -1,11 +1,12 @@
-use crate::parts::{Board, Discharge, SM, U6, step, xiao};
-use anyhow::{Context, Result};
-use serde::Deserialize;
-use std::fmt::Write;
+//! Page Turner circuit and activity. Run power visit prod2-th.
+use crate::parts::{Board, Discharge, SM, U6, step};
+use anyhow::Result;
+
+pub use sim_core::supply::{CPU, Supply, closes, plug, pwl};
 use std::path::Path;
 
 pub const AIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/air/");
-pub const CPU: f64 = 6.3; // mA, processor on its linear regulator
+
 /// mA at 2.7 V, processor on the DC/DC converter: 3.3 at 3 V, nRF52840 PS v1.1.
 const BUSY: f64 = 3.65;
 /// The firmware's first battery reading after USB waits 250 ms, then keeps the processor busy for 200 ms.
@@ -30,97 +31,6 @@ pub const HARD: [(f64, f64); 6] = [
     (2.7, 80.),
     (2.5, 100.),
 ];
-
-/// The cell, the slider, one of our boards and the XIAO.
-pub struct Supply<'a> {
-    pub board: &'a Board,
-    pub u6: U6,
-    pub volt: f64,
-    pub ohm: f64,
-    /// The slider and the cell's contact in its holder as corners of (ms, 0 open or 1 closed). A cell without
-    /// corners is in the holder from the start.
-    pub slider: &'a [(f64, f64)],
-    pub contact: &'a [(f64, f64)],
-    /// Voltage at the USB plug as corners of (ms, V).
-    pub usb: &'a [(f64, f64)],
-    /// What an earlier visit left on 3V3.
-    pub rail_v: f64,
-}
-
-impl Supply<'_> {
-    pub fn netlist(&self) -> String {
-        let s = self;
-        let cell = if s.contact.is_empty() {
-            format!("Rcell zc batp {}", s.ohm)
-        } else {
-            format!(
-                "Vct ct 0 {}\nBcell zc batp I=v(zc,batp)/{}*max(1e-9,v(ct))",
-                pwl(s.contact),
-                s.ohm
-            )
-        };
-        let mut o = format!(
-            "* Page Turner
-Vbat zc 0 {}
-{cell}
-Vslide sl 0 {}
-Bsw batp a I=v(batp,a)/{}*max(1e-10,v(sl))
-Vusb host 0 {}
-Bcable host vbus I=max(0,v(host,vbus))/.5
-",
-            s.volt,
-            pwl(s.slider),
-            s.board.slide_ohm,
-            pwl(s.usb),
-        );
-        // A small square wave makes the solver resolve every contact and the 5 ms after it, when the XC8110 opens and
-        // 3V3 rises. With longer steps there the solver overshoots, which trips U6's comparator by mistake.
-        let mut edges: Vec<f64> = [s.usb, s.slider, s.contact]
-            .iter()
-            .flat_map(|c| c.iter().map(|c| c.0))
-            .filter(|t| *t > 0.)
-            .collect();
-        edges.sort_by(f64::total_cmp);
-        edges.dedup_by(|b, a| *b - *a < 5.001);
-        o.push_str("Vstep step 0 pwl(0 0");
-        for t in edges {
-            let after = (0..400)
-                .map(|n| n * 500)
-                .chain((200..=5000).step_by(5).map(|us| us * 1000));
-            for (n, ns) in after.enumerate() {
-                write!(o, " {}n {}", (t * 1e6) as u64 + ns, n % 2).unwrap();
-            }
-        }
-        o + ")\n"
-            + &s.board
-                .netlist(if s.contact.is_empty() { s.volt } else { 0. }, s.rail_v)
-            + &xiao(&s.u6, s.rail_v)
-    }
-}
-
-pub fn pwl(corners: &[(f64, f64)]) -> String {
-    let mut s = "pwl(".to_owned();
-    for (t, v) in corners {
-        write!(s, " {t}m {v}").unwrap();
-    }
-    s + ")"
-}
-
-/// Open until `ms`, then closed.
-pub fn closes(ms: f64) -> [(f64, f64); 3] {
-    [(0., 0.), (ms, 0.), (ms + 0.01, 1.)]
-}
-
-/// 5 V from `on` to `off`.
-pub fn plug(on: f64, off: f64) -> Vec<(f64, f64)> {
-    vec![
-        (0., 0.),
-        (on, 0.),
-        (on + 0.001, 5.),
-        (off, 5.),
-        (off + 0.001, 0.),
-    ]
-}
 
 /// What the chip does.
 #[derive(Clone, Debug, PartialEq)]
@@ -238,7 +148,7 @@ impl Case {
         );
         let mut radio = vec![(0., 0.)];
         for (t, uc) in events {
-            radio.extend([(t, 0.), (t + 0.003, uc), (t + 1.5, uc), (t + 1.503, 0.)]);
+            radio.extend(sim_core::supply::event(t, uc));
         }
         // The XIAO's bootloader waits 500 ms with the processor busy. Pairing and its cryptography, 277 ms a block, are
         // laid over that wait, which is harder on the cell than the real order.
@@ -264,23 +174,7 @@ impl Case {
                 (on + 200.01, 0.),
             ]);
         }
-        // On USB 7.73 mA typical for the USB part (nRF52840 PS v1.1), 16 mA in use. After the plug is pulled the
-        // firmware needs up to 6 ms to switch the USB part off.
-        let mut usb = vec![(0., 0.)];
-        for w in self.usb.windows(2) {
-            if w[1].1 > w[0].1 {
-                let t = w[1].0;
-                usb.extend([
-                    (t + 5., 0.),
-                    (t + 5.01, 7.73),
-                    (t + 120., 7.73),
-                    (t + 120.01, 16.),
-                ]);
-            } else if w[1].1 < w[0].1 {
-                let t = w[0].0;
-                usb.extend([(t, 16.), (t + 0.01, 7.73), (t + 6., 7.73), (t + 6.01, 0.)]);
-            }
-        }
+        let usb = sim_core::supply::usb_load(&self.usb);
         Ok(format!(
             "Vr r 0 {}\nVc c 0 {}\nVu u 0 {}\nVk k 0 PULSE(0 1 {}m 1u 1u 100m 200m)\n",
             pwl(&radio),
@@ -291,27 +185,7 @@ impl Case {
     }
 }
 
-#[derive(Deserialize)]
-struct AirEvent {
-    ms: f64,
-    uc: f64,
-}
-
-/// Radio events as (start ms, uC). `radio air` prints these files.
 fn read_air(name: &str, from: f64, to: f64) -> Result<Vec<(f64, f64)>> {
     let path = Path::new(AIR).join(format!("{name}.txt"));
-    let mut rdr = csv::ReaderBuilder::new()
-        .has_headers(false)
-        .delimiter(b' ')
-        .from_path(&path)
-        .with_context(|| format!("failed to open {}", path.display()))?;
-    let mut events = Vec::new();
-    for rec in rdr.deserialize::<AirEvent>() {
-        let ev = rec.with_context(|| format!("failed to parse {}", path.display()))?;
-        if ev.ms + from >= to {
-            break;
-        }
-        events.push((ev.ms + from, ev.uc));
-    }
-    Ok(events)
+    sim_core::supply::air(&path, from, to)
 }

@@ -1,3 +1,4 @@
+//! Page Turner rail minima. Run power visit prod2-sm.
 use crate::circuit::{AGAIN, FAST, PAIR, PLUG, PULL};
 use crate::solve::Trace;
 
@@ -17,16 +18,7 @@ pub fn phases(t: &Trace) -> [f64; 6] {
     low
 }
 
-/// Charge into the cell in uC and its peak in uA.
-pub fn into_cell(t: &Trace) -> (f64, f64) {
-    let (mut uc, mut ua) = (0., 0f64);
-    for k in 1..t.t_ms.len() {
-        let ma = (-t.cell_ma[k]).max(0.);
-        uc += ma * (t.t_ms[k] - t.t_ms[k - 1]);
-        ua = ua.max(1000. * ma);
-    }
-    (uc, ua)
-}
+pub use sim_core::into_cell;
 
 /// Lowest supply voltage from `from` to `to`, as (ms, V).
 pub fn min_supply(t: &Trace, from: f64, to: f64) -> (f64, f64) {

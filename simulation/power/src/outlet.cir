@@ -1,0 +1,46 @@
+* Split Keyboard right-port J1 to J2. Run power plug split-pair.
+.func clip(x) {max(0,min(1,x))}
+.func pos(x) {max(0,x)}
+* J1.1 right VBUS, J1.2 return. C1 + C2, then Eaton PTR060V0010-BK
+* initial resistance, copper and Panasonic AQY211EH (no thermal dynamics).
+* Switched 5 V: PTC, board/input wire, bilateral contact, R11, C-C cable
+Rfeed right in5 .20
+Cfilt in5 0 200n
+Rptc in5 fused {fuse}
+Rcu fused src {copper}
+* alpha = fraction of final current in a 5 ohm resistive timing fixture.
+Brelay src out I=v(src,out)*(1n+v(ctl)/(.25+5*(1-v(ctl))))
+Rbleed out 0 10k
+Cstray out 0 1n
+Bnear out near I=v(out,near)*(1p+100)
+Cnear near 0 500p
+Rccable near from .48
+Llink from far .35u
+Cfar far 0 500p
+Bfar far left I=v(far,left)*(1p+100*(v(conn))^2)
+* J2 is the Adafruit 4396. A5 and B5 have one 5.1k sink on the attached side.
+* R3 + R4 + R5 load IN. LM393P windows use 560/12060 and 2060/12060.
+* The output resistance, propagation time and 2N7000 curves are estimates.
+* R10 plus an estimated 2 ohm LED slope. R11 bleeds the output.
+* Two equivalent CC paths, comparator output clamp ~130 mV, 100 nF each.
+Rbias in5 0 12060
+Bicc in5 0 I=0.9m*clip(v(in5)-1)
+Rpa in5 cca 56k
+Rpb in5 ccb 56k
+Ccca cca 0 350p
+Cccb ccb 0 350p
+Bcontacta cca 0 I=v(cca)*v(conn)*{ga}
+Bcontactb ccb 0 I=v(ccb)*v(conn)*{gb}
+Xg1 in5 cca g1 gate
+Xg2 in5 ccb g2 gate
+.subckt gate v cc g
+Bvalid alg 0 V=clip((v(v)-2.0)*10)*clip((v(cc)-.0464345*v(v))*200)*clip((.170813*v(v)-v(cc))*200)
+Rprop alg ok 1k
+Cprop ok 0 700p
+Rrise v w 56k
+Bpull w 0 I=(1-v(ok))*(v(w)-min(.13,v(v)*.1))/40
+Rgate w g 1500
+Cgate g 0 100n ic=0
+.ends gate
+Vsense in5 driver 0
+Bled driver 0 I=min(pos(v(driver)-1.25)/562,.040*(pos(v(g1)-2.0)^2+pos(v(g2)-2.0)^2))

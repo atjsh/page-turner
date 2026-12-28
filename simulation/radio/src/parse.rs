@@ -1,3 +1,4 @@
+//! BabbleSim CSV and device logs. Run radio air <run> again 8000.
 use std::{fs, io::Read, path::Path};
 
 use anyhow::{Context, Result, ensure};
@@ -87,7 +88,7 @@ fn read_radio<R: Read>(input: R, receive: bool) -> Result<Vec<RadioUse>> {
     Ok(out)
 }
 
-fn group_events(uses: &[RadioUse]) -> Vec<RadioEvent> {
+pub fn group_events(uses: &[RadioUse]) -> Vec<RadioEvent> {
     let mut out: Vec<RadioEvent> = Vec::new();
     for u in uses {
         match out.last_mut() {
@@ -109,7 +110,7 @@ fn group_events(uses: &[RadioUse]) -> Vec<RadioEvent> {
     out
 }
 
-fn scan(log: &str, pat: &str) -> Result<Vec<(f64, String)>> {
+pub fn scan(log: &str, pat: &str) -> Result<Vec<(f64, String)>> {
     let re = Regex::new(pat)?;
     let mut out = Vec::new();
     for line in log.lines() {
@@ -123,15 +124,43 @@ fn scan(log: &str, pat: &str) -> Result<Vec<(f64, String)>> {
     Ok(out)
 }
 
+/// The two-device runs retain the original host log2 despite its PHY index of 1.
+#[derive(Clone, Copy)]
+pub struct Device {
+    phy: u8,
+    log: u8,
+}
+impl Device {
+    pub const PAGE: [Self; 2] = [Self { phy: 0, log: 0 }, Self { phy: 1, log: 2 }];
+    pub const SPLIT: [Self; 3] = [
+        Self { phy: 0, log: 0 },
+        Self { phy: 1, log: 1 },
+        Self { phy: 2, log: 2 },
+    ];
+    pub fn log(self, dir: &Path) -> Result<String> {
+        let path = dir.join(format!("log{}", self.log));
+        fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))
+    }
+    pub fn uses(self, dir: &Path) -> Result<Vec<RadioUse>> {
+        let file = |kind: &str| dir.join(format!("d_2G4_{:02}.{kind}.csv", self.phy));
+        let mut uses = Vec::new();
+        for (kind, rx) in [("Rx", true), ("Tx", false)] {
+            let path = file(kind);
+            let input =
+                fs::File::open(&path).with_context(|| format!("read {}", path.display()))?;
+            let rows = read_radio(input, rx)?;
+            ensure!(!rows.is_empty(), "empty {}", path.display());
+            uses.extend(rows);
+        }
+        uses.sort_by(|a, b| a.start.total_cmp(&b.start));
+        Ok(uses)
+    }
+}
 pub fn load_run(dir: &Path) -> Result<RunData> {
-    let host = fs::read_to_string(dir.join("log2")).context("read log2")?;
-    let kbd = fs::read_to_string(dir.join("log0")).context("read log0")?;
-    let mut uses = read_radio(fs::File::open(dir.join("d_2G4_00.Rx.csv"))?, true)?;
-    uses.extend(read_radio(
-        fs::File::open(dir.join("d_2G4_00.Tx.csv"))?,
-        false,
-    )?);
-    uses.sort_by(|a, b| a.start.total_cmp(&b.start));
+    let [keyboard, computer] = Device::PAGE;
+    let host = computer.log(dir)?;
+    let kbd = keyboard.log(dir)?;
+    let uses = keyboard.uses(dir)?;
     let events = group_events(&uses);
 
     let mut reports = Vec::new();

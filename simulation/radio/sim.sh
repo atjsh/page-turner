@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# sim.sh build split_host split_right split_left split_forget, then sim.sh split 1
+# After firmware/common/prepare.sh apply central.patch to ZMK, copy host.h next to central.h.
+# Mount firmware as /firmware for Split Keyboard builds.
 # Inside a container. /work is the patched workspace copy, /ble is simulation/radio.
 #   sim.sh build <name>...            in zmk-dev-arm (arm64) with /cross mounted
 #   sim.sh run <list> <seed>...      in zmk-build-arm (amd64)
@@ -7,26 +10,68 @@ export BSIM_OUT_PATH=/work/zmk/tools/bsim BSIM_COMPONENTS_PATH=/work/zmk/tools/b
 export CCACHE_DIR=/work/ccache
 cd /work/zmk/app
 
+# Both products use the same PHY and result layout. Device IDs follow the array order.
+# Page Turner has always kept the host log as log2 even though its PHY ID is 1.
+run_devices() {
+    local id=$1 seed=$2 duration=$3 phy=$4
+    local i out="/work/results/$1" n=${#images[@]}
+    local -a children=()
+    [[ $id =~ ^[a-zA-Z0-9_.-]+$ && $seed =~ ^[0-9]+$ ]] || return 2
+    mkdir -p "$out"
+    for ((i=0; i<n; i++)); do
+        local -a options=()
+        read -ra options <<< "${args[i]}"
+        ./ble_"${images[i]}" -s="$id" -rs="${seeds[i]:-$seed}" -d="$i" "${options[@]}" > "$out/log${logs[i]}" 2>&1 &
+        children+=("$!")
+    done
+    local -a channel=()
+    read -ra channel <<< "$phy"
+    ./bs_2G4_phy_v1 -s="$id" -rs="$seed" -D="$n" -sim_length="$duration" "${channel[@]}" > "$out/phy" 2>&1 &
+    children+=("$!")
+    local status=0 pid
+    for pid in "${children[@]}"; do wait "$pid" || status=$?; done
+    for ((i=0; i<n; i++)); do
+        cp ../results/"$id"/d_2G4_0"$i".*.csv "$out/"
+    done
+    echo "RAN $id"
+    return "$status"
+}
+
 case "${1:-}" in
 build)
     # The simulator is x86-32 only.
-    for package in /cross/*.deb; do dpkg-deb -x "$package" /; done
-    ldconfig
-    mkdir -p /host
-    for tool in /usr/bin/i686-linux-gnu-*; do ln -sf "$tool" "/host/${tool##*linux-gnu-}"; done
-    export PATH=/host:$PATH
-    echo 'set(CMAKE_HOST_SYSTEM_PROCESSOR x86_64)' > /host.cmake
+    cross=()
+    if [[ $(uname -m) != x86_64 ]]; then
+        for package in /cross/*.deb; do dpkg-deb -x "$package" /; done
+        ldconfig
+        mkdir -p /host
+        for tool in /usr/bin/i686-linux-gnu-*; do ln -sf "$tool" "/host/${tool##*linux-gnu-}"; done
+        export PATH=/host:$PATH
+        echo 'set(CMAKE_HOST_SYSTEM_PROCESSOR x86_64)' > /host.cmake
+        cross=(-DCMAKE_USER_MAKE_RULES_OVERRIDE=/host.cmake)
+    fi
     west zephyr-export > /dev/null
+    split=${FIRMWARE:-/firmware}/split-keyboard
     for name in "${@:2}"; do
         out=build/ble/$name
+        extra=()
+        config=/ble/keyboard
         # stock: Zephyr 4.1 as is, with /ble/keyboard/nrf52_bsim.conf
         case "$name" in
         host) board=nrf52_bsim; src=tests/ble/central; exe=zephyr.exe ;;
         stock) board=nrf52_bsim//zmk_test_mock; src=.; exe=zmk.exe ;;
+        split_host)
+            board=nrf52_bsim; src=tests/ble/central; exe=zephyr.exe
+            extra=(-DEXTRA_CONF_FILE="$split/tests/radio/nrf52_bsim.conf") ;;
+        split_left|split_right|split_forget)
+            board=nrf52_bsim//zmk_test_mock; src=.; exe=zmk.exe
+            config=$split/tests/radio
+            side=${name#split_}
+            extra=(-DEXTRA_DTC_OVERLAY_FILE="$config/$side.overlay" -DEXTRA_CONF_FILE="$split/${side/forget/right}.conf") ;;
         *) echo "Unknown build $name"; exit 2 ;;
         esac
-        west build -d "$out" -b "$board" "$src" -o=-j3 -- -DZMK_CONFIG=/ble/keyboard \
-            -DCMAKE_USER_MAKE_RULES_OVERRIDE=/host.cmake
+        west build -d "$out" -b "$board" "$src" -o=-j3 -- -DZMK_CONFIG="$config" "${extra[@]}" \
+            "${cross[@]}"
         cp "$out/zephyr/$exe" "$BSIM_OUT_PATH/bin/ble_$name"
         echo "BUILT $name"
     done
@@ -37,21 +82,35 @@ run)
     while IFS='|' read -r name keyboard host phy drift; do
         [[ -z $name || $name == \#* ]] && continue
         for seed in "${@:3}"; do
-            id=$name.$seed
-            out=/work/results/$id
-            rm -rf "$out" "../results/$id"
-            mkdir -p "$out"
-            # shellcheck disable=SC2086
-            {
-                ./ble_"$keyboard" -s="$id" -rs="$seed" -d=0 $drift > "$out/log0" 2>&1 &
-                ./ble_host -s="$id" -rs="$seed" -d=1 -disconnect_and_reconnect -page_turner $host > "$out/log2" 2>&1 &
-                ./bs_2G4_phy_v1 -s="$id" -rs="$seed" -D=2 -sim_length="${SIM_US:-45e6}" $phy > "$out/phy" 2>&1 &
-            }
-            wait
-            cp ../results/"$id"/d_2G4_00.*.csv "$out/"
-            echo "RAN $id"
+            images=("$keyboard" host)
+            logs=(0 2)
+            seeds=()
+            args=("$drift" "-disconnect_and_reconnect -page_turner $host")
+            run_devices "$name.$seed" "$seed" "${SIM_US:-45e6}" "$phy"
         done
     done < "$2"
+    ;;
+split)
+    # Split Keyboard. Wake is a new process with the same persistent flash for each device.
+    cd "$BSIM_OUT_PATH/bin"
+    logs=(0 1 2)
+    for seed in "${@:2}"; do
+        flash=$(mktemp -d)
+        for stage in pair wake forget; do
+            images=(split_right split_left split_host)
+            seeds=("$seed" "$((seed + 100))" "$((seed + 200))")
+            host=$flash/host
+            if [[ $stage == forget ]]; then
+                images[0]=split_forget
+                seeds[2]=$((seed + 1000))
+                host=$flash/new
+            fi
+            args=("-flash=$flash/right" "-flash=$flash/left" "-flash=$host -interval=12 -timeout=500 -accept_max=3200")
+            # Start the new computer after the previous bond has been cleared.
+            if [[ $stage == forget ]]; then args[2]+=" -wait_on_start=15000"; fi
+            run_devices "split-$stage.$seed" "$seed" "${SIM_US:-35e6}" ""
+        done
+    done
     ;;
 *) exit 2 ;;
 esac

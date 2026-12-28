@@ -855,6 +855,7 @@ name = "pcb-check"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "csv",
  "geo",
  "roxmltree",
  "tempfile",
@@ -924,13 +925,9 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
- "csv",
- "dune-raw",
- "ffmpeg-sidecar",
  "plotters",
  "rayon",
- "serde",
- "tempfile",
+ "sim-core",
 ]
 
 [[package]]
@@ -965,10 +962,10 @@ dependencies = [
  "chrono",
  "clap",
  "csv",
- "ffmpeg-sidecar",
  "plotters",
  "regex",
  "serde",
+ "sim-core",
 ]
 
 [[package]]
@@ -1150,6 +1147,20 @@ name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+
+[[package]]
+name = "sim-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "csv",
+ "dune-raw",
+ "ffmpeg-sidecar",
+ "plotters",
+ "serde",
+ "tempfile",
+]
 
 [[package]]
 name = "simd-adler32"

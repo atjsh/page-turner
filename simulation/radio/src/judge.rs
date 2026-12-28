@@ -1,3 +1,4 @@
+//! Page Turner report and timing checks. Run radio judge <results> stock-.
 use std::{collections::HashMap, fs, path::Path, process::ExitCode};
 
 use anyhow::{Context, Result};
@@ -156,9 +157,38 @@ pub fn run_judge(root: &Path, prefixes: &[String]) -> Result<ExitCode> {
     })
 }
 
+#[derive(Clone, Copy, ValueEnum)]
+pub enum Role {
+    Right,
+    Left,
+    Host,
+}
+
 /// Radio events with charge for the supply model (7.2 uC base + 5.5 mA * on-time).
-pub fn run_air(dir: &Path, part: AirPart, length: f64) -> Result<()> {
+pub fn run_air(
+    dir: &Path,
+    part: AirPart,
+    length: f64,
+    device: Option<Role>,
+    offset: f64,
+) -> Result<()> {
+    anyhow::ensure!(
+        offset >= 0. && length > 0. && (offset + length).is_finite(),
+        "invalid radio window"
+    );
+    if dir.join("log1").exists() || device.is_some() {
+        let id = match device.unwrap_or(Role::Right) {
+            Role::Right => 0,
+            Role::Left => 1,
+            Role::Host => 2,
+        };
+        let uses = crate::parse::Device::SPLIT[id].uses(dir)?;
+        // Pair and wake are separate simulations with their own zero of time.
+        emit_air(&crate::parse::group_events(&uses), offset, offset + length);
+        return Ok(());
+    }
     let run = load_run(dir)?;
+    anyhow::ensure!(offset == 0., "offset requires a split recording");
     let split = run
         .keyboard_disconnects
         .iter()
@@ -170,11 +200,15 @@ pub fn run_air(dir: &Path, part: AirPart, length: f64) -> Result<()> {
     } else {
         split.min(length)
     };
-    for e in &run.events {
+    emit_air(&run.events, from, until);
+    Ok(())
+}
+
+fn emit_air(events: &[RadioEvent], from: f64, until: f64) {
+    for e in events {
         if e.start < from * 1e3 || e.start >= until * 1e3 {
             continue;
         }
         println!("{:.3} {:.2}", e.start / 1e3 - from, 7.2 + 5.5e-3 * e.on);
     }
-    Ok(())
 }

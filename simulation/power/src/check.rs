@@ -1,3 +1,4 @@
+//! Run power check.
 //! Puts each modelled part through its own datasheet test circuit.
 use crate::parts::{Blocker, Discharge, SM, TH_HIGH, TH_TYPICAL, U6, power_tree};
 use crate::solve::raw;

@@ -1,19 +1,20 @@
-mod encode;
+//! Page Turner plots. Run power view prod2-sm --part 1/10.
 mod frame;
-use encode::render_video;
+pub mod split;
+use frame::render_video;
 
 use crate::circuit::{AGAIN, CELLS, Case, END, FAST, PAIR, PLUG, PULL, visit};
 use crate::judge::{PART, PHASE_FROM, POF, min_supply, phases};
 use crate::parts::{Blocker, Board, SM, TH_HIGH, TH_LOW, TH_TYPICAL};
-use crate::scenes::{SETTLE, Scene, all};
+use crate::scenes::{SETTLE, Scene, movies};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result};
 use clap::ValueEnum;
-use plotters::coord::Shift;
 use plotters::prelude::*;
-use plotters::style::text_anchor::{HPos, HPos::*, Pos, VPos::Center as VMid};
+use plotters::style::text_anchor::HPos::*;
 use rayon::prelude::*;
-use std::path::{Path, PathBuf};
+use sim_core::draw::{Area, bx, decimate, put, sample, tf};
+use std::path::Path;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum Fault {
@@ -28,30 +29,11 @@ const MUTED: RGBColor = RGBColor(108, 118, 132);
 const GRID: RGBColor = RGBColor(226, 232, 240);
 const PBG: RGBColor = RGBColor(248, 250, 252);
 
-type Area<'a> = DrawingArea<BitMapBackend<'a>, Shift>;
 type Tr<'a> = (&'a Trace, &'a str, RGBColor);
 type Wire<'a> = (&'a [(i32, i32)], RGBColor, u32);
 
 fn pick<T>(cond: bool, yes: T, no: T) -> T {
     if cond { yes } else { no }
-}
-
-fn tf(sz: u32, c: RGBColor, h: HPos) -> TextStyle<'static> {
-    ("sans-serif", sz, FontStyle::Bold)
-        .into_font()
-        .color(&c)
-        .pos(Pos::new(h, VMid))
-}
-
-fn put(a: &Area<'_>, s: &str, p: (i32, i32), sz: u32, c: RGBColor, h: HPos) -> Result<()> {
-    a.draw(&Text::new(s, p, tf(sz, c, h)))?;
-    Ok(())
-}
-
-fn bx(a: &Area<'_>, p: (i32, i32), q: (i32, i32), bg: RGBAColor, bd: ShapeStyle) -> Result<()> {
-    a.draw(&Rectangle::new([p, q], bg.filled()))?;
-    a.draw(&Rectangle::new([p, q], bd))?;
-    Ok(())
 }
 
 fn apply_fault(tr: &mut Trace, fault: Fault, dip_t0: f64) {
@@ -64,38 +46,6 @@ fn apply_fault(tr: &mut Trace, fault: Fault, dip_t0: f64) {
             }
         }
     }
-}
-
-/// Pixel-column min/max reduction so spikes survive downsampling.
-fn decimate(t: &[f64], y: &[f64], (t0, t1): (f64, f64), sc: f64, bins: usize) -> Vec<(f64, f64)> {
-    let lo = t.partition_point(|&v| v < t0).saturating_sub(1);
-    let hi = t.partition_point(|&v| v <= t1).min(t.len());
-    if hi.saturating_sub(lo) <= bins * 2 {
-        return (lo..hi).map(|i| (t[i] * sc, y[i])).collect();
-    }
-    let (step, mut out, mut i) = ((t1 - t0).max(1e-9) / bins as f64, Vec::new(), lo);
-    for b in 0..bins {
-        let end = t0 + (b + 1) as f64 * step;
-        let (mut mn, mut mx) = ((0., f64::INFINITY), (0., f64::NEG_INFINITY));
-        while i < hi && t[i] <= end {
-            let p = (t[i] * sc, y[i]);
-            (mn, mx) = (
-                if p.1 < mn.1 { p } else { mn },
-                if p.1 > mx.1 { p } else { mx },
-            );
-            i += 1;
-        }
-        if mn.1.is_finite() {
-            out.extend(if mn.0 <= mx.0 { [mn, mx] } else { [mx, mn] });
-        }
-    }
-    out
-}
-
-fn sample(t: &[f64], y: &[f64], q: f64) -> f64 {
-    let i = t.partition_point(|&v| v < q).clamp(1, t.len() - 1);
-    let f = ((q - t[i - 1]) / (t[i] - t[i - 1]).max(1e-12)).clamp(0., 1.);
-    y[i - 1] + f * (y[i] - y[i - 1])
 }
 
 /// Draw three aligned panels (VDD, cell current, USB).
@@ -315,12 +265,7 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
     Ok(root.present()?)
 }
 
-pub fn run(board: Board, fault: Option<Fault>) -> Result<()> {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../var/view")
-        .join(pick(fault.is_some(), "power-fault", "power"))
-        .join(pick(board.name == SM.name, "prod2-sm", "prod2-th"));
-    std::fs::create_dir_all(&dir)?;
+fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
     let nc = CELLS.len();
     let cases: Vec<Case> = BOARDS
         .iter()
@@ -396,13 +341,37 @@ pub fn run(board: Board, fault: Option<Fault>) -> Result<()> {
     root.present()?;
     render_details(&dir.join("details.png"), &pair)?;
     render_cells(&dir.join("cells.png"), &grid)?;
-    let mut scenes = all(board)?;
+    Ok(dip)
+}
+
+pub fn run(
+    board: Board,
+    fault: Option<Fault>,
+    dir: &Path,
+    part: sim_core::cli::Part,
+) -> Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let jobs = part.range(10)?;
+    let dip = if jobs.contains(&0) {
+        stills(board, fault, dir)?
+    } else if fault == Some(Fault::Dip) {
+        let c = Case {
+            board,
+            volt: 2.9,
+            ohm: 21.,
+            ..visit()
+        };
+        min_supply(&solve(&c.netlist()?, c.end, 0.1)?, PAIR, AGAIN).0
+    } else {
+        0.
+    };
+    let mut scenes = movies(board, jobs)?;
     if let Some(f) = fault {
         for s in &mut scenes {
             apply_fault(&mut s.trace, f, dip - 0.5);
         }
     }
     scenes
-        .par_iter()
+        .iter()
         .try_for_each(|s| render_video(&dir.join(s.file), s))
 }

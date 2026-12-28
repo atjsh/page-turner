@@ -1,3 +1,4 @@
+//! Run power view prod2-th --part 8/10.
 //! The cases that `view` turns into videos.
 use crate::circuit::{AGAIN, Case, PAIR, PLUG, PULL, Supply, pwl, visit};
 use crate::judge::min_supply;
@@ -6,7 +7,6 @@ use crate::restart::{chip, runs};
 use crate::solve::{Trace, solve};
 use crate::usb::{AT, plug_cases, pull_cases, worst, xc8110};
 use anyhow::Result;
-use rayon::prelude::*;
 use std::fmt::Write;
 
 pub struct Scene {
@@ -255,24 +255,32 @@ fn insert(board: Board) -> Result<Scene> {
     })
 }
 
-pub fn all(board: Board) -> Result<Vec<Scene>> {
-    let ((a, b), (c, d)) = rayon::join(
-        || rayon::join(|| visits(board), || charge(board)),
-        || {
-            rayon::join(
-                || {
-                    [false, true]
-                        .par_iter()
-                        .map(|&rule| restart(board, rule))
-                        .collect::<Result<Vec<_>>>()
-                },
-                || insert(board),
-            )
-        },
-    );
-    let mut all = a?;
-    all.extend(b?);
-    all.extend(c?);
-    all.push(d?);
-    Ok(all)
+/// Job zero produces the three stills. The next nine are one movie each.
+/// Related movies share a solve when selected together.
+pub fn movies(board: Board, jobs: std::ops::Range<usize>) -> Result<Vec<Scene>> {
+    let mut out = Vec::new();
+    let selected = |i: usize| jobs.contains(&i);
+    if (1..=4).any(selected) {
+        for (i, s) in visits(board)?.into_iter().enumerate() {
+            if selected(i + 1) {
+                out.push(s);
+            }
+        }
+    }
+    if (5..=6).any(selected) {
+        for (i, s) in charge(board)?.into_iter().enumerate() {
+            if selected(i + 5) {
+                out.push(s);
+            }
+        }
+    }
+    for (i, rule) in [(7, false), (8, true)] {
+        if selected(i) {
+            out.push(restart(board, rule)?);
+        }
+    }
+    if selected(9) {
+        out.push(insert(board)?);
+    }
+    Ok(out)
 }

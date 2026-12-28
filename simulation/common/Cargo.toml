@@ -1,0 +1,15 @@
+[package]
+name = "sim-core"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+dune-raw = "0.12"
+ffmpeg-sidecar.workspace = true
+plotters.workspace = true
+tempfile = "3"
+csv.workspace = true
+serde.workspace = true

@@ -1,5 +1,6 @@
-use super::encode::seconds_per_ms;
+//! Animated trace and readouts. Run power view prod2-sm --part 2/10.
 use super::*;
+use sim_core::draw::{HD, video};
 
 /// When 3V3 comes up or how low it falls, the peak out of the cell, and what goes into the cell.
 fn numbers(s: &Scene) -> [String; 3] {
@@ -54,8 +55,8 @@ fn current(ma: f64) -> String {
     }
 }
 
-pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
-    let root = BitMapBackend::with_buffer(buf, (1920, 1080)).into_drawing_area();
+fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
+    let root = BitMapBackend::with_buffer(buf, HD).into_drawing_area();
     root.fill(&WHITE)?;
     let (tr, w) = (&s.trace, s.window);
     let cz = |v: f64, e: f64| if v.abs() < e { 0. } else { v };
@@ -253,4 +254,18 @@ pub(super) fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         }
     }
     Ok(root.present()?)
+}
+
+pub(super) fn seconds_per_ms(w: (f64, f64)) -> f64 {
+    let span = w.1 - w.0;
+    if span > 12.8 { 16. / span } else { 1.25 }
+}
+
+pub(super) fn render_video(out: &Path, scene: &Scene) -> Result<()> {
+    let w = scene.window;
+    let n = ((w.1 - w.0) * seconds_per_ms(w) * 30.).round().max(1.) as usize;
+    video(out, HD, 30, n, |buf, f| {
+        let frac = f as f64 / n.saturating_sub(1).max(1) as f64;
+        frame(buf, scene, w.0 + frac * (w.1 - w.0))
+    })
 }

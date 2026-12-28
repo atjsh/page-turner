@@ -1,9 +1,10 @@
+//! Run power restart prod2-th --part 1/48.
 //! Starts of the XIAO on a cell. While 3V3 rises, the reverse comparator of its regulator U6 can trip, so that U6's
 //! input is no longer fed. That input then empties within seconds, EN falls and the output discharge drains the cell
 //! for good. The firmware prevents it: from 100 ms on it holds P0.31 high, which feeds the input through R16 (1 Mohm).
 //!
 //! The datasheet leaves U6's behaviour open here, so every combination that agrees with published readings of a XIAO
-//! fed through 3V3 is tried: github.com/ms0216/hhkb-split, docs/hardware/task-c4-c5-power.md, August 2026.
+//! fed through 3V3 is tried: github.com/ms0216/hhkb-split, docs/hardware/task-c4-c5-power.md.
 use crate::circuit::{Supply, closes, plug};
 use crate::parts::{Blocker, Board, Discharge, SM, U6, step};
 use crate::solve::{Trace, solve};
@@ -151,7 +152,7 @@ Bleak vin 0 I={leak_ua}u*{}
 }
 
 /// The behaviours that agree with the published sleep currents and start limits.
-fn agreeing() -> Result<Vec<U6>> {
+fn agreeing(part: sim_core::cli::Part) -> Result<Vec<U6>> {
     let jig = Board {
         name: "published",
         blocker: Blocker::Wire,
@@ -166,7 +167,8 @@ fn agreeing() -> Result<Vec<U6>> {
         rail_esr: 0.5,
         ..jig
     };
-    let all = behaviours();
+    let trials = behaviours();
+    let all = part.slice(&trials)?;
     let start = |board, u6, volt, ohm| {
         run(&Start {
             board,
@@ -205,8 +207,14 @@ fn agreeing() -> Result<Vec<U6>> {
 
 /// True if a start stays wrong at U6's typical current, leaves too little for the firmware to put it right, or a run
 /// fails.
-pub fn restarts(boards: &[Board], volt: f64, ohm: f64, leaks: &[f64]) -> Result<bool> {
-    let keep = agreeing()?;
+pub fn restarts(
+    boards: &[Board],
+    volt: f64,
+    ohm: f64,
+    leaks: &[f64],
+    part: sim_core::cli::Part,
+) -> Result<bool> {
+    let keep = agreeing(part)?;
     let mut failed = false;
     println!(
         "starts on a {volt} V, {ohm} ohm cell, by what 3V3 holds: {}",

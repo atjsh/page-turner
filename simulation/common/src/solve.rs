@@ -1,3 +1,4 @@
+//! Batch ngspice driver and raw data extraction. Run power check.
 use anyhow::{Context, Result, bail};
 use dune_raw::Rawfile;
 use std::process::{Command, Stdio};
@@ -8,6 +9,7 @@ pub struct Trace {
     pub t_ms: Vec<f64>,
     /// Positive is out of the cell, negative is into the cell.
     pub cell_ma: Vec<f64>,
+    pub other_ma: Option<Vec<f64>>,
     /// Through the slider. The rest of the cell's current goes to the capacitor beside it.
     pub slide_ma: Vec<f64>,
     /// Behind the slider, at the input of the XC8110 or the MOSFET.
@@ -39,7 +41,7 @@ impl Trace {
     }
 }
 
-pub fn raw(deck: &str) -> Result<impl Fn(&str) -> Result<Vec<f64>>> {
+pub fn raw(deck: &str) -> Result<impl Fn(&str) -> Result<Vec<f64>> + use<>> {
     let dir = tempfile::tempdir().context("failed to create temp directory for ngspice")?;
     std::fs::write(dir.path().join("m.cir"), deck)?;
     let out = Command::new("ngspice")
@@ -103,8 +105,13 @@ pub fn solve(circuit: &str, end_ms: f64, step_ms: f64) -> Result<Trace> {
         .collect();
     let mut last = Ok(());
     for (method, limits, share) in tries {
+        let second = if has(circuit, "Vbat2") {
+            " i(vbat2)"
+        } else {
+            ""
+        };
         let deck = format!(
-            "{circuit}.save i(vbat) @bsw[i] v(a) v(vdd) v(vbus) v(vin) @bdis[i] @breg[i] @brev[i] {parts}
+            "{circuit}.save i(vbat){second} @bsw[i] v(a) v(vdd) v(vbus) v(vin) @bdis[i] @breg[i] @brev[i] {parts}
 .options method={method} reltol=.001 {limits} itl4=200 gmin=1e-13
 .tran 50u {end_ms}m 0 {}m uic
 .end",
@@ -135,6 +142,9 @@ fn once(deck: &str, end_ms: f64) -> Result<Trace> {
         pass_ma: part(PARTS[0])?,
         body_ma: part(PARTS[1])?,
         back_ma: part(PARTS[2])?,
+        other_ma: has(deck, "Vbat2")
+            .then(|| milli("vbat2", -1000.))
+            .transpose()?,
         cell_ma: milli("vbat", -1000.)?,
         slide_ma: milli("@bsw", 1000.)?,
         vdd_v: get("vdd")?,

@@ -1,3 +1,4 @@
+//! Run power usb prod2-th --part 1/12.
 //! What USB does to the cell and to 3V3: plugged in, pulled, slow, sagging or stuck low.
 use crate::circuit::{Case, Use, plug, visit};
 use crate::judge::into_cell;
@@ -141,17 +142,27 @@ pub fn pull_cases(board: &Board) -> Vec<Case> {
 }
 
 /// True if more goes into the cell than accepted, or a run fails.
-pub fn run(boards: &[Board]) -> Result<bool> {
+pub fn run(boards: &[Board], part: sim_core::cli::Part) -> Result<bool> {
     let shapes = shapes();
+    let selected = part.range(boards.len() * shapes.len())?;
     let mut over = false;
-    for board in boards {
+    for (n, board) in boards.iter().enumerate() {
+        let offset = n * shapes.len();
+        let start = selected.start.saturating_sub(offset);
+        let stop = selected.end.saturating_sub(offset).min(shapes.len());
+        if start >= stop {
+            continue;
+        }
+        let shapes = &shapes[start..stop];
         println!(
             "{}, accepted into the cell per event: {} uC",
             board.name, board.accepted_uc
         );
-        for (name, uc) in plugged(board)? {
-            over |= uc > board.accepted_uc;
-            println!("  {name:40} {uc:6.2} uC");
+        if start == 0 {
+            for (name, uc) in plugged(board)? {
+                over |= uc > board.accepted_uc;
+                println!("  {name:40} {uc:6.2} uC");
+            }
         }
         let mut cases = Vec::new();
         for (k, (_, usb)) in shapes.iter().enumerate() {

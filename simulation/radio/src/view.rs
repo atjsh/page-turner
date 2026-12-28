@@ -1,10 +1,14 @@
-use std::{fs, io::Read, io::Write, ops::Range, path::Path, thread};
+//! Render radio traces. Run radio view <run>.
+mod focus;
+mod split;
+use focus::{focus, render_mp4, slower};
+use std::{fs, ops::Range, path::Path};
 
-use anyhow::{Context, Result, anyhow, bail};
-use ffmpeg_sidecar::command::FfmpegCommand;
+use anyhow::{Context, Result};
 use plotters::coord::types::RangedCoordf64;
-use plotters::style::text_anchor::{HPos, Pos, VPos};
-use plotters::{coord::Shift, prelude::*};
+use plotters::prelude::*;
+use plotters::style::text_anchor::{HPos, VPos};
+use sim_core::draw::{Area, HD, st, video};
 
 use crate::parse::{
     ADVERTISING, FaultKind, KEY_LEFT, KEY_RIGHT, RunData, apply_fault, interval_changes, load_run,
@@ -35,18 +39,8 @@ struct Focus {
     numbers: [String; 3],
 }
 
-type Area<'a> = DrawingArea<BitMapBackend<'a>, Shift>;
 type Chart<'a, 'b> =
     ChartContext<'a, BitMapBackend<'b>, Cartesian2d<RangedCoordf64, RangedCoordf64>>;
-
-fn st(sz: i32, col: RGBColor, h: HPos, v: VPos) -> TextStyle<'static> {
-    let font = FontDesc::new(FontFamily::SansSerif, f64::from(sz), FontStyle::Bold);
-    TextStyle {
-        font,
-        color: col.to_backend_color(),
-        pos: Pos::new(h, v),
-    }
-}
 
 fn kcol(k: u32) -> RGBColor {
     if k == KEY_LEFT { LEFT } else { RIGHT }
@@ -128,24 +122,22 @@ fn build_lanes<'a, 'b>(
     Ok(c)
 }
 
-pub fn run_view(dir: &Path, fault: Option<FaultKind>) -> Result<()> {
+pub fn run_view(
+    dir: &Path,
+    fault: Option<FaultKind>,
+    out: Option<std::path::PathBuf>,
+) -> Result<()> {
+    let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or("run");
+    let out = out.unwrap_or_else(|| sim_core::draw::folder("radio", fault.is_some()).join(name));
+    fs::create_dir_all(&out).with_context(|| format!("create {}", out.display()))?;
+    if dir.join("log1").exists() {
+        return split::draw(dir, &out, name, fault);
+    }
     let mut run = load_run(dir)?;
     if let Some(f) = fault {
         apply_fault(&mut run, f)?;
     }
     let (matched, extra) = match_taps(&run.presses, &run.reports);
-    let name = dir.file_name().and_then(|s| s.to_str()).unwrap_or("run");
-    let folder = if fault.is_some() {
-        "radio-fault"
-    } else {
-        "radio"
-    };
-    let out = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../var/view")
-        .join(folder)
-        .join(name);
-    fs::create_dir_all(&out).with_context(|| format!("create {}", out.display()))?;
-
     // From the fastest press to the slowest. One that never arrived counts as slowest.
     let delay =
         |i: usize| matched[i].map_or(f64::INFINITY, |r| run.reports[r].0 - run.presses[i].0);
@@ -179,82 +171,6 @@ pub fn run_view(dir: &Path, fault: Option<FaultKind>) -> Result<()> {
     root.present()?;
     render_mp4(&out.join("presses.mp4"), &run, &usual)?;
     render_mp4(&out.join("slowest.mp4"), &run, &slow)
-}
-
-/// The window around a press and `more` presses on either side.
-fn focus(
-    run: &RunData,
-    matched: &[Option<usize>],
-    name: &str,
-    title: &'static str,
-    tap: usize,
-    more: usize,
-    median: f64,
-) -> Focus {
-    let (press, key) = run.presses[tap];
-    let arrival = |i: usize| matched[i].map(|r| run.reports[r].0);
-    let (first, last) = (
-        tap.saturating_sub(more),
-        (tap + more).min(matched.len() - 1),
-    );
-    let mut start = run.presses[first].0;
-    // Presses that arrive in the window belong into it as well.
-    while let Some(i) =
-        (0..first).find(|&i| run.presses[i].0 < start && arrival(i).is_some_and(|t| t >= start))
-    {
-        start = run.presses[i].0;
-    }
-    let start = (start - 20.0).max(0.0);
-    let window = arrival(last).map_or(0.0, |d| d + 20.0).max(start + 120.0);
-    // Every arrival in the window shows its delay, and every press inside the window also arrives in it.
-    let delays: Vec<(f64, f64)> = (0..matched.len())
-        .filter_map(|i| arrival(i).map(|t| (t, run.presses[i].0)))
-        .filter(|&(t, p)| t >= start && p <= window)
-        .map(|(t, p)| (t, t - p))
-        .collect();
-    let end = delays.iter().fold(window, |m, d| m.max(d.0 + 20.0));
-
-    // The host reports interval (1.25 ms units), latency and timeout.
-    let units = run.param_updates.iter().rfind(|u| u.0 <= press);
-    let mut units = units.map_or("", |u| &u.1).split_whitespace();
-    let interval = units.next().and_then(|v| v.parse().ok()).unwrap_or(0.0) * 1.25;
-    let skips = units.nth(1).unwrap_or("0");
-    let heard: Vec<bool> = run
-        .events
-        .iter()
-        .filter(|e| e.address != ADVERTISING)
-        .map(|e| e.heard)
-        .collect();
-    let slowest = (0..matched.len()).filter_map(|i| arrival(i).map(|t| t - run.presses[i].0));
-    let lost = matched.iter().filter(|m| m.is_none()).count();
-    let unheard = heard.iter().filter(|h| !**h).count();
-    Focus {
-        title,
-        which: if more > 0 { "median press " } else { "" },
-        start,
-        end,
-        press,
-        down: arrival(tap),
-        key,
-        delays,
-        case: format!("{name}  |  {interval:.1} ms interval, may skip {skips}"),
-        numbers: [
-            format!(
-                "Median {median:.1} ms, slowest {:.1} ms",
-                slowest.fold(0.0, f64::max)
-            ),
-            format!(
-                "{} of {} presses arrived",
-                matched.len() - lost,
-                matched.len()
-            ),
-            format!(
-                "Keyboard heard nothing in {unheard} of {} events, {:.0} %",
-                heard.len(),
-                100.0 * unheard as f64 / heard.len().max(1) as f64
-            ),
-        ],
-    }
 }
 
 fn draw_taps(
@@ -569,47 +485,6 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
             let lbl = format!("delay {:.1} ms", d_t - press);
             put(&mut c, &lbl, (0.5 * (press + d_t), -0.34), 36, kc)?;
         }
-    }
-    Ok(())
-}
-
-/// How many times slower than real time: at most 100, and 16 s at most for the whole video.
-fn slower(f: &Focus) -> f64 {
-    (16_000.0 / (f.end - f.start)).min(100.0)
-}
-
-fn render_mp4(path: &Path, run: &RunData, f: &Focus) -> Result<()> {
-    let args = "-v error -f rawvideo -pix_fmt rgb24 -s 1920x1080 -r 30 -i pipe:0 -an -c:v libx264 -pix_fmt yuv420p -preset fast -crf 20 -movflags +faststart";
-    let mut cmd = FfmpegCommand::new_with_path("ffmpeg");
-    cmd.hide_banner()
-        .overwrite()
-        .args(args.split_whitespace())
-        .output(path);
-    let mut child = cmd.spawn().context("spawn ffmpeg")?;
-    let mut stdin = child.take_stdin().ok_or_else(|| anyhow!("no stdin"))?;
-    let err = child.take_stderr().map(|mut e| {
-        thread::spawn(move || {
-            let mut s = String::new();
-            let _ = e.read_to_string(&mut s);
-            s
-        })
-    });
-    let mut buf = vec![0u8; 1920 * 1080 * 3];
-    let per_ms = slower(f) * 0.03;
-    for frame in 0..((f.end - f.start) * per_ms) as u32 {
-        let t = f.start + f64::from(frame) / per_ms;
-        let root = BitMapBackend::with_buffer(&mut buf, (1920, 1080)).into_drawing_area();
-        draw_window(&root, run, f, Some(t))?;
-        root.present()?;
-        drop(root);
-        stdin.write_all(&buf)?;
-    }
-    drop(stdin);
-    if !child.wait()?.success() {
-        bail!(
-            "ffmpeg failed: {}",
-            err.and_then(|h| h.join().ok()).unwrap_or_default()
-        );
     }
     Ok(())
 }
