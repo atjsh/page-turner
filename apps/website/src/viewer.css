@@ -111,6 +111,40 @@ canvas:active {
   cursor: pointer;
 }
 
+/* The ways to connect it: one row, or two by two on a phone. */
+#connections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+#connections button {
+  padding: 0.5rem;
+  line-height: 1.3;
+}
+
+#connections button[aria-pressed="true"] {
+  background: #e4effa;
+  color: #004d85;
+}
+
+#connection {
+  min-height: 4.5em;
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  #connections {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  #connection {
+    min-height: 2.6em;
+  }
+}
+
 #find {
   border: 1px solid #ccc;
   border-radius: 0.65rem;

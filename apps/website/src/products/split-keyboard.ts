@@ -1,5 +1,5 @@
 import table from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
-import type { Key, Part, Product, Track } from '../sequence';
+import type { Cable, Key, Part, Point, Product, Track } from '../sequence';
 
 // The key table of the enclosure says which key sits where; here it only gets the visitor's own keys.
 const [head, ...rows] = table.trim().split(/\r?\n/).map(line => line.split(','));
@@ -43,6 +43,15 @@ function cover({ out: [x, y, z] = [0, 0, 0] }: Part): Track {
   const above = tracks.Keycap.keys.filter(([at]) => at >= 1.1).map(([at, , , , height]) => [at, 0, x, y, height] as Key);
   return { keys: [[0.4, 0, 0, 0, 0], [0.55, 0, x, y, z], [1, 0, x, y, 42], ...above] };
 }
+
+// The three USB-C openings, all at the rear: one on each controller, and the outlet that feeds the left half.
+const port = (x: number): Point => [x, 47.2, 4.33];
+const [LEFT, OUTLET, RIGHT] = [port(-144.03), port(-0.96), port(144.03)];
+const cables: Record<string, Cable> = {
+  'computer right': { ports: [RIGHT], by: [[146, 100, 1.7], [152, 130, 1.7], [150, 165, 1.7], [140, 200, 1.7]] },
+  'computer left': { ports: [LEFT], by: [[-146, 100, 1.7], [-152, 130, 1.7], [-150, 165, 1.7], [-140, 200, 1.7]] },
+  halves: { ports: [OUTLET, LEFT], by: [[-6, 98, 1.7], [-32, 110, 1.7], [-72, 113, 1.7], [-113, 110, 1.7], [-139, 98, 1.7]] },
+};
 
 /** The halves differ in these; the rest is the same. */
 const half = (name: [string, string], keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
@@ -112,6 +121,26 @@ const product: Product = {
       [5, -156, 16, 184, 0, 0, 42],
     ],
     flat: 0.71,
+    connections: [
+      {
+        name: ['완전 무선', 'Wireless'], cables: [],
+        text: ['양쪽 모두 배터리로 작동하고, 컴퓨터와는 블루투스로 연결합니다.', 'Both halves run on batteries. Bluetooth to the computer.'],
+      },
+      {
+        name: ['오른쪽만 USB', 'USB on the right'], cables: ['computer right'],
+        text: ['오른쪽은 컴퓨터에 USB로 연결합니다. 왼쪽은 배터리로 작동합니다.', 'The right half connects to the computer by USB. The left half runs on batteries.'],
+      },
+      {
+        name: ['전원 공유', 'Shared power'], cables: ['computer right', 'halves'],
+        text: ['오른쪽이 받은 USB 전원을 왼쪽에 나눠 줍니다. 좌우는 그대로 무선으로 통신합니다.', 'The right half passes USB power on to the left. The halves still talk by radio.'],
+      },
+      {
+        name: ['양쪽 따로 USB', 'USB on both'], cables: ['computer right', 'computer left'],
+        text: ['양쪽이 USB 전원을 따로 받습니다. 좌우는 그대로 무선으로 통신합니다.', 'Each half has its own USB power. The halves still talk by radio.'],
+      },
+    ],
+    cables,
+    room: [1.14, 0, 26, 0],
     still: { width: 367.5, middle: 17.3, elevation: 24 },
     caps: ['Keycap'],
     switches: ['Switch'],

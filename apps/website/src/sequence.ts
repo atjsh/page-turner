@@ -13,6 +13,11 @@ export type View = [at: number, angle: number, elevation: number, radius: number
 /** One entry of the parts list that comes with a model. */
 export type Part = { id: string; name: string; size: Point; key?: string; out?: Point };
 
+/** The openings of the ports it is plugged into, one or two, and points on its way between them or to its far end. */
+export type Cable = { ports: Point[]; by: Point[] };
+/** A way to connect the product, to choose below the viewer. */
+export type Connection = { name: [ko: string, en: string]; text: [ko: string, en: string]; cables: string[] };
+
 export type Product = {
   slug: string;
   name: [ko: string, en: string];
@@ -49,6 +54,11 @@ export type Viewer = {
   views: View[];
   /** Height to width of the parts on the screen. A flat product comes closer in a wide window. */
   flat?: number;
+  /** Ways to connect it, the first without a cable, and the cables they use. Only the closed product shows them. */
+  connections?: Connection[];
+  cables?: Record<string, Cable>;
+  /** How far the camera steps back for a cable, and the shift of what it looks at, in mm. */
+  room?: [times: number, ...shift: Point];
   /** The camera of the still picture: width at the model, height of its middle, both in mm, and degrees above the desk. */
   still: { width: number; middle: number; elevation: number };
   /** Keycaps, the switches below them, how far they go, and from which stop on they are off. */
@@ -80,7 +90,7 @@ export function between<T extends [number, ...number[]]>(rows: T[], at: number, 
 export const smooth = (t: number) => t * t * (3 - 2 * t);
 
 /** STL millimetres to the model's metres with y up. */
-const place = ([x, y, z]: number[]) => new Vector3(x, z, -y).multiplyScalar(0.001);
+export const place = ([x, y, z]: number[]) => new Vector3(x, z, -y).multiplyScalar(0.001);
 
 /** Where a part that rests at a place stands on the sequence. */
 export function pose({ pivot, axis = [0, 0, 1], keys }: Track, rest: { position: Vector3; quaternion: Quaternion; middle: Vector3 }, at: number) {

@@ -1,5 +1,6 @@
 import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { between, pose, smooth, view, type Part, type Product } from './sequence';
+import { between, place as toModel, pose, smooth, view, type Part, type Product } from './sequence';
+import { createCable } from './cables';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
 // The 3D viewer of a product page: loads the model, plays the opening sequence, finds parts, presses keys.
@@ -108,6 +109,11 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
   let selected: Entry | undefined;
   let single = false;
 
+  // Cables show at the closed product only: whoever opens it has unplugged it.
+  const cables = Object.entries(viewer.cables ?? {}).map(([name, cable]) => ({ name, ...createCable(cable), amount: 0 }));
+  for (const { object } of cables) model.add(object);
+  const plugged = (amount: number) => single ? 0 : amount * smooth(Math.max(0, 1 - at / 0.3));
+
   const { inside } = viewer;
   const fade = (at: number) => inside ? between(inside.fade, at, smooth)[0] : 0;
 
@@ -137,7 +143,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
 
   function measure() {
     const bounds = new Box3();
-    for (const { object } of pieces) if (object.visible) bounds.expandByObject(object);
+    for (const { object } of [...pieces, ...cables]) if (object.visible) bounds.expandByObject(object);
     stage.measure(bounds);
     return bounds;
   }
@@ -152,7 +158,11 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     distance: controls.getDistance(), target: controls.target.clone(),
   });
   function guided(): Camera {
-    const { angle, elevation, radius, target } = view(viewer.views, at);
+    const { angle, elevation, target, ...shot } = view(viewer.views, at);
+    const [times, ...shift] = viewer.room ?? [1, 0, 0, 0];
+    const cabled = plugged(Math.max(0, ...cables.map(({ amount }) => amount)));
+    const radius = shot.radius * (1 + (times - 1) * cabled);
+    target.addScaledVector(toModel(shift), cabled);
     // A narrow view has room to spare above, so keep the parts clear of the buttons below.
     if (stage.camera.aspect < 1) target.y -= radius * 0.19;
     const guide = { angle, elevation, target, distance: stage.reach(radius, viewer.flat) };
@@ -219,6 +229,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
       cap.object.position.sub(new Vector3(0, way, 0).applyQuaternion(cap.object.quaternion));
       if (stem && below) stem.position.y = -way / below.object.scale.y;
     }
+    for (const { show, amount } of cables) show(plugged(amount));
     model.updateMatrixWorld();
     const back = spot.copy(model.matrixWorld).invert();
     for (const { mesh, sources } of kinds.flatMap(({ skins }) => skins)) {
@@ -249,6 +260,22 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     });
   }
   bar.oninput = () => go(Number(bar.value));
+
+  /** Plug in the cables of one way to connect it, and pull out the others. */
+  const ways = [...document.querySelectorAll('#connections button')];
+  function connect(chosen: number) {
+    const { text: [ko, en], cables: used } = viewer.connections![chosen];
+    ways.forEach((button, i) => button.setAttribute('aria-pressed', String(i === chosen)));
+    element('connection').replaceChildren(...label(`${ko} · ${en}`));
+    const from = cables.map(({ amount }) => amount);
+    if (goal || single) go(0);
+    tween('cables', motion(900), t => {
+      cables.forEach((cable, i) => { cable.amount = from[i] + (Number(used.includes(cable.name)) - from[i]) * smooth(t); });
+      place();
+      if (at === goal) shoot(guided());
+    });
+  }
+  ways.forEach((button, i) => button.addEventListener('click', () => connect(i)));
 
   function clear() {
     if (!selected) return;
@@ -487,6 +514,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     if (event.touches.length > 1 && event.cancelable) event.preventDefault();
   }, { passive: false });
 
+  if (ways.length) connect(0);
   describe();
   place();
   stage.resize();

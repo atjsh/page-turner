@@ -5,7 +5,7 @@ import './viewer.css';
 import type { Product } from './sequence';
 
 const { product } = Astro.props as { product: Product };
-const { steps } = product.viewer;
+const { steps, connections } = product.viewer;
 ---
 <!-- Without scripts or WebGL 2 this stays a picture. The script below reveals everything marked data-3d. -->
 <section id="explorer" data-product={product.slug} data-long={Object.keys(product.viewer.details).length > 12 || undefined} aria-labelledby="explorer-title">
@@ -36,6 +36,16 @@ const { steps } = product.viewer;
       <datalist id="stops">
         {steps.map((_, stop) => <option value={stop} />)}
       </datalist>
+      {connections && (
+        <div class="connect" data-3d hidden>
+          <div id="connections" role="group" aria-label="연결 방식 · Connection">
+            {connections.map(({ name: [ko, en] }, i) => (
+              <button type="button" aria-pressed={String(!i)}>{ko} <small lang="en">{en}</small></button>
+            ))}
+          </div>
+          <p id="connection" role="status"></p>
+        </div>
+      )}
     </div>
     {/* Out of sight for now: the list and its search. "data-3d hidden" instead brings the list back, and then the search needs no "hidden". */}
     <div class="browser" hidden>
