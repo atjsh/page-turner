@@ -85,10 +85,10 @@ const ONE_HAND: usize = 6;
 const OFF: usize = 7;
 const LOST: usize = 8;
 const GUESSES: [Guess; 9] = [
-    // Low and high from the crystal types on p. 99 and 275 to 700 us of processor time. Others measured 1.2 to 1.5.
+    // Six measurements of similar boards lie between 1.17 and 1.48, 1.34 on average. Nobody has measured the bare sum.
     (
         "charge per radio event / datasheet sum",
-        [0.85, 1., 1.5],
+        [1.05, 1.34, 1.6],
         "mean current of the right half, connected and idle",
     ),
     // Chip and clock 3.2 (p. 59). ZMK's whole quiet half takes 20 with its link, RMK's about 20 without.

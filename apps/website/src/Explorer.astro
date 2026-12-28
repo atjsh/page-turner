@@ -43,7 +43,7 @@ const { steps, connections } = product.viewer;
               <button type="button" aria-pressed={String(!i)}>{ko} <small lang="en">{en}</small></button>
             ))}
           </div>
-          <p id="connection" role="status"></p>
+          <p id="connection" role="status">{connections[0].text[0]} <small lang="en">{connections[0].text[1]}</small></p>
         </div>
       )}
     </div>

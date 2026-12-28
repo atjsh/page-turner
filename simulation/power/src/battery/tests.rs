@@ -51,10 +51,15 @@ fn a_heavy_day_is_eight_hours_on_and_then_off() {
 #[test]
 fn resting_halves_the_use_of_the_right_half() {
     let (always, used, _) = heavy(NO_REST);
-    // By hand: 8.3 h at one event of 2.8 uC and 1.1 for the voltage every 15 ms is 1.7 mAh.
-    assert!((1.5..1.9).contains(&used[1][0]), "{}", used[1][0]);
+    // By hand: 8.3 h at one event of 2.8 uC times 1.34 measured and 1.1 for the voltage every 15 ms is 2.3 mAh.
+    assert!((2.1..2.5).contains(&used[1][0]), "{}", used[1][0]);
     let (rests, ..) = heavy("");
     assert!(rests[1] > 2. * always[1] && rests[0] > rests[1]);
+    // The present figures. A change here changes what the owner has been told.
+    assert!(
+        (650. ..760.).contains(&rests[0]) && (285. ..330.).contains(&rests[1]),
+        "{rests:?}"
+    );
     assert!((rests[0] / always[0] - 1.).abs() < 0.03);
     let slow = heavy("--halves 15/465,100/500@5").0[1];
     assert!(always[1] < slow && slow < rests[1]);

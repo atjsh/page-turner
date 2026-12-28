@@ -272,7 +272,8 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     tween('cables', motion(900), t => {
       cables.forEach((cable, i) => { cable.amount = from[i] + (Number(used.includes(cable.name)) - from[i]) * smooth(t); });
       place();
-      if (at === goal) shoot(guided());
+      // While the opening sequence plays, it leads the camera.
+      if (!running.get('opening')) shoot(guided());
     });
   }
   ways.forEach((button, i) => button.addEventListener('click', () => connect(i)));
@@ -514,7 +515,6 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     if (event.touches.length > 1 && event.cancelable) event.preventDefault();
   }, { passive: false });
 
-  if (ways.length) connect(0);
   describe();
   place();
   stage.resize();

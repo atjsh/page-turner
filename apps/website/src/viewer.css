@@ -260,6 +260,18 @@ canvas:active {
   }
 }
 
+/* A phone on its side: the model needs the height. */
+@media (max-height: 30rem) {
+  .viewer-full #connections {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 0;
+  }
+
+  .viewer-full #connection {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live #still, .loading #still {
     transition: none;

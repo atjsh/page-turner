@@ -6,6 +6,10 @@
 int main(void) {
     assert(pair_percentage(0) == 0 && pair_percentage(3599) == 100);
     assert(pair_percentage(2743) == 0 && pair_percentage(2791) == 11 && pair_percentage(2840) == 62);
+    assert(pair_percentage(2775) == 5 && pair_percentage(2799) == 16 && pair_percentage(2815) == 32);
+    assert(pair_percentage(2830) == 47 && pair_percentage(2851) == 79 && pair_percentage(2862) == 100);
+    // At the same charge the left half reads 25 mV more, and a half that has just started reads less.
+    assert(pair_percentage(2800 + LEFT_MV) == 5 && pair_percentage(2746 + START_MV) == 43);
     for (int mv = 1; mv < 3600; ++mv) assert(pair_percentage(mv) >= pair_percentage(mv - 1));
     // The load of a start limits the level of low cells only.
     assert(start_limit(1936) == 0 && start_limit(2262) == 0 && start_limit(2454) == 5 && start_limit(2509) == 11);
