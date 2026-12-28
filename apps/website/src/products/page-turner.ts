@@ -81,6 +81,7 @@ const product: Product = {
   ],
   specs: [
     ['크기', 'Size', '44 × 42.5 × 22.9 mm'],
+    ['무게', 'Weight', '약 33 g'],
     ['연결', 'Connection', 'Bluetooth LE · USB-C'],
     ['배터리', 'Battery', 'CR2032'],
     ['케이스', 'Case', '흰색 나일론', 'White nylon'],

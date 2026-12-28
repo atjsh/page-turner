@@ -14,10 +14,7 @@ const movie = film(slug);
 const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quality: 92 });
 ---
 <Layout title={`${ko} · ${en}`} name={en} description={product.description} picture={still(slug)}>
-  <header>
-    <h1>{ko} <small lang="en">{en}</small></h1>
-    <a href={`https://github.com/atjsh/things/tree/main/hardware/${slug}`} lang="en">GitHub ↗</a>
-  </header>
+  <h1>{ko} <small lang="en">{en}</small></h1>
   <p>{product.line}</p>
 
   {movie && (

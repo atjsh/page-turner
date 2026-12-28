@@ -58,6 +58,7 @@ const product: Product = {
     ['키', 'Keys', '63'],
     ['왼쪽 크기', 'Left half', '137.1 × 94.7 × 21.4 mm'],
     ['오른쪽 크기', 'Right half', '165.6 × 94.7 × 21.4 mm'],
+    ['무게', 'Weight', '약 320 g'],
     ['연결', 'Connection', 'Bluetooth LE · USB-C'],
     ['배터리', 'Battery', 'CR2032 × 4'],
     ['케이스', 'Case', '흰색 나일론', 'White nylon'],
