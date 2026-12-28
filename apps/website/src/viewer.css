@@ -1,0 +1,233 @@
+/* The viewer. Only browsers that can run it get past "picture". */
+#explorer.loading [data-3d] {
+  visibility: hidden;
+}
+
+.tools, #selection {
+  display: flex;
+  align-items: center;
+}
+
+.live .stage, .loading .stage {
+  height: 30rem;
+  padding: 0;
+  background: #e8eaed radial-gradient(ellipse at 50% 45%, #f1f2f4, #d9dce0);
+}
+
+.live #still, .loading #still {
+  object-fit: contain;
+  /* Its near-white background turns pure white and disappears. */
+  filter: brightness(1.021);
+  mix-blend-mode: multiply;
+  transition: opacity 0.35s;
+}
+
+.live #still {
+  opacity: 0;
+  pointer-events: none;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas:focus-visible {
+  outline-offset: -3px;
+}
+
+canvas:active {
+  cursor: grabbing;
+}
+
+#loading {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin: 1rem;
+  text-align: center;
+  color: inherit;
+  font-size: var(--small);
+}
+
+.tools {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  border-radius: 0.7rem;
+  background: white;
+}
+
+.tools button {
+  width: 2.75rem;
+  padding: 0;
+  font-size: var(--heading);
+}
+
+.tools svg {
+  display: block;
+  margin: auto;
+}
+
+#selection {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.5rem 0.5rem 0.5rem 0.8rem;
+  border-radius: 0.7rem;
+  background: white;
+}
+
+#size {
+  font-size: var(--small);
+}
+
+#isolate {
+  flex: none;
+  margin-left: 0.75rem;
+  border: 1px solid #d8d8d8;
+}
+
+#isolate[aria-pressed="true"] {
+  color: white;
+  background: black;
+}
+
+#progress {
+  display: block;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0.5rem 0 0;
+  accent-color: #1f6fb8;
+  cursor: pointer;
+}
+
+#find {
+  border: 1px solid #ccc;
+  border-radius: 0.65rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  background: #fafafa;
+}
+
+#parts button {
+  text-align: left;
+  width: 100%;
+}
+
+#parts button[aria-pressed="true"] {
+  background: #e4effa;
+  color: #004d85;
+}
+
+@media (min-width: 48rem) {
+  .workspace {
+    display: flex;
+  }
+
+  .view {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* A long list ends where the bar below the model does. */
+  [data-long] #parts button {
+    min-height: 1.875rem;
+    padding: 0.2rem 0.8rem;
+  }
+
+  .live .browser, .loading .browser {
+    display: flex;
+    flex-direction: column;
+    width: 14.5rem;
+    margin-left: 1rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .live .stage, .loading .stage {
+    height: 26rem;
+    max-height: 70vh;
+  }
+
+  #parts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+  }
+
+  .browser {
+    margin-top: 0.75rem;
+  }
+}
+
+/* Full window. The rest keeps its place, but takes no focus. */
+.viewer-full body {
+  overflow: hidden;
+}
+
+.viewer-full main > :not(#explorer), .viewer-full footer, .viewer-full .bar {
+  visibility: hidden;
+}
+
+.viewer-full #explorer {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background: white;
+}
+
+.viewer-full .workspace {
+  flex: 1;
+  min-height: 0;
+}
+
+.viewer-full .view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* A low window has no room for all parts. */
+.viewer-full #parts {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.viewer-full #parts button:focus-visible {
+  outline-offset: -2px;
+}
+
+.viewer-full .workspace .stage {
+  flex: 1;
+  height: auto;
+  max-height: none;
+}
+
+@media (max-width: 47.99rem) {
+  .viewer-full .browser {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live #still, .loading #still {
+    transition: none;
+  }
+}

@@ -12,7 +12,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <div class="tiles">
     {products.map(({ slug, name: [ko, en], picture }) => (
       <a href={`${base}${slug}/`} aria-label={`${ko} · ${en}`}>
-        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt={picture} />
+        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 30rem, (min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt={picture} />
       </a>
     ))}
   </div>

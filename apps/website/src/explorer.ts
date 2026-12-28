@@ -6,6 +6,12 @@ import { angles, createStage, direction, loadModel, photo } from './stage';
 
 const element = (id: string) => document.getElementById(id)!;
 
+/** "Korean · English" as the page shows it: the English smaller, after a space. */
+function label(title: string, count = '') {
+  const [ko, en] = title.split(' · ');
+  return [`${ko} `, Object.assign(document.createElement('small'), { lang: 'en', textContent: en + count })];
+}
+
 export async function mount(product: Product, weak: boolean, lost: (gone: boolean) => void) {
   const { viewer } = product;
   const file = import.meta.env.BASE_URL.replace(/\/?$/, '/') + product.slug;
@@ -80,15 +86,14 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     const [title, words] = viewer.details[kind.name];
     const button = document.createElement('button');
     button.type = 'button';
-    button.textContent = title;
     const { length } = kind.pieces;
-    if (length > 1) button.append(Object.assign(document.createElement('small'), { textContent: ` ${length}` }));
+    button.append(...label(title, length > 1 ? ` ${length}` : ''));
     const same = kind.pieces.every(({ size }) => String(size) === String(kind.pieces[0].size));
     const size = [
       ...same ? [kind.pieces[0].size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm'] : [],
       ...length > 1 ? [`${length}개 · ${length} pcs`] : [],
     ].join(', ');
-    return { all: kinds.filter(({ name }) => name === kind.name || belongs[name] === kind.name) as Kind[], button, title, size, terms: `${title} ${words}`.toLowerCase() };
+    return { all: kinds.filter(({ name }) => name === kind.name || belongs[name] === kind.name) as Kind[], button, title, size, terms: `${title.replace(' · ', ' ')} ${words}`.toLowerCase() };
   });
   type Entry = typeof entries[number];
   const stage = createStage(canvas, model, weak, lost);
@@ -257,7 +262,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     element('selection').hidden = !selected;
     isolate.setAttribute('aria-pressed', String(single));
     const size = selected?.size ?? '';
-    element('selected').textContent = selected?.title ?? '';
+    element('selected').replaceChildren(...selected ? label(selected.title) : []);
     element('size').textContent = size;
     say(selected ? `${selected.title}, ${size}` : '');
   }

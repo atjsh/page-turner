@@ -3,7 +3,21 @@
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI",
     "Helvetica Neue", Helvetica, Cantarell, Ubuntu, Roboto, Noto, Arial, sans-serif;
-  color: #1e1d1c;
+  color: black;
+  /* All text sizes there are: page title, headings and the 16 px of the browser. English beside or below Korean is "small". */
+  --title: 2rem;
+  --heading: 1.5rem;
+  --small: 0.8em;
+  --grey: #767676;
+  /* Bar, menu and content share the same left and right edge, at most 60rem apart. */
+  --gutter: 1rem;
+  --edge: max(var(--gutter), calc(50% - 30rem));
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --gutter: 2rem;
+  }
 }
 
 * {
@@ -27,19 +41,17 @@
 
 body {
   margin: 0;
-  line-height: 1.5;
   word-break: keep-all;
 }
 
 main {
-  margin: 0 auto;
-  max-width: 60rem;
   padding: 1.25rem 1rem 0;
+  padding: 1.25rem var(--edge) 0;
 }
 
 header {
   position: relative;
-  padding-right: 5.5rem;
+  padding-right: 5rem;
 }
 
 /* These links stand alone, so they get room for a finger. */
@@ -49,52 +61,44 @@ header a {
   right: 0;
   padding: 0.7rem 0;
   text-decoration: none;
-  font-weight: 500;
-  font-size: 0.9rem;
   white-space: nowrap;
 }
 
-h1, h2 {
-  line-height: 1.25;
+h1 {
   margin: 0;
+  font-size: var(--title);
+  font-weight: 700;
 }
 
-h1 {
-  font-size: 1.5rem;
-  letter-spacing: -0.035em;
+/* Both names stay in one line on a phone. */
+@media (max-width: 39.99rem) {
+  h1 {
+    font-size: var(--heading);
+  }
 }
 
 h2 {
   margin: 3rem 0 1rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: var(--heading);
+  font-weight: 500;
 }
 
+/* A translation moves to the next line as a whole. */
 small {
-  font-size: 0.875em;
-  color: #686765;
-}
-
-h1 small, h2 small {
-  font-size: 0.76em;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  margin-left: 0.15em;
-}
-
-p, footer {
-  color: #686765;
+  display: inline-block;
+  font-size: var(--small);
 }
 
 p {
   margin: 0.75rem 0 1.5rem;
-  font-size: 0.95rem;
+}
+
+p, footer, #menu [aria-current] {
+  color: var(--grey);
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
 }
 
 footer a {
@@ -114,7 +118,8 @@ a:hover {
   top: 0;
   z-index: 2;
   height: 3rem;
-  padding: 0 0.25rem 0 0;
+  padding: 0 1rem;
+  padding: 0 var(--edge);
   background: white;
 }
 
@@ -122,10 +127,8 @@ a:hover {
   position: relative;
   z-index: 1;
   float: left;
-  padding: 0 1.375rem;
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  padding-right: 1rem;
+  font-weight: 500;
   line-height: 3rem;
   text-decoration: none;
   transition: opacity 0.24s cubic-bezier(0.4, 0, 0.6, 1);
@@ -142,6 +145,7 @@ a.home:hover, #menu a:hover, .tiles a:hover {
   outline-offset: -7px !important;
   width: 3rem;
   height: 3rem;
+  margin-right: -15px;
   padding: 0;
   background: none;
 }
@@ -157,43 +161,30 @@ a.home:hover, #menu a:hover, .tiles a:hover {
 
 /* Two lines that meet in the middle, then cross. */
 #toggle path {
+  --away: translateY(-3.5px);
+  --turned: rotate(45deg);
   transform-origin: 9px 9px;
-  transform: translateY(-3.5px);
-  animation: uncross-a 0.24s linear;
+  transform: var(--away);
+  animation: uncross 0.24s linear;
 }
 
 #toggle path + path {
-  transform: translateY(3.5px);
-  animation-name: uncross-b;
+  --away: translateY(3.5px);
+  --turned: rotate(-45deg);
 }
 
 .menu-open #toggle path {
-  transform: rotate(45deg);
-  animation: cross-a 0.24s linear;
+  transform: var(--turned);
+  animation-name: cross;
 }
 
-.menu-open #toggle path + path {
-  transform: rotate(-45deg);
-  animation-name: cross-b;
-}
-
-@keyframes cross-a {
-  0% { transform: translateY(-3.5px); animation-timing-function: ease-in; }
+@keyframes cross {
+  0% { transform: var(--away); animation-timing-function: ease-in; }
   50% { transform: none; animation-timing-function: ease-out; }
 }
 
-@keyframes cross-b {
-  0% { transform: translateY(3.5px); animation-timing-function: ease-in; }
-  50% { transform: none; animation-timing-function: ease-out; }
-}
-
-@keyframes uncross-a {
-  0% { transform: rotate(45deg); animation-timing-function: ease-in; }
-  50% { transform: none; animation-timing-function: ease-out; }
-}
-
-@keyframes uncross-b {
-  0% { transform: rotate(-45deg); animation-timing-function: ease-in; }
+@keyframes uncross {
+  0% { transform: var(--turned); animation-timing-function: ease-in; }
   50% { transform: none; animation-timing-function: ease-out; }
 }
 
@@ -204,7 +195,8 @@ a.home:hover, #menu a:hover, .tiles a:hover {
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 4rem 1.375rem 2rem;
+  padding: 4rem 1rem 2rem;
+  padding: 4rem var(--edge) 2rem;
   overflow: hidden;
   background: #fafafc;
   visibility: hidden;
@@ -227,33 +219,23 @@ a.home:hover, #menu a:hover, .tiles a:hover {
 #menu a {
   display: inline-block;
   padding: 0.375rem 0;
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+  font-size: var(--heading);
+  font-weight: 500;
   text-decoration: none;
   opacity: 0;
   transform: translateY(-8px);
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), transform 0.2s cubic-bezier(0.4, 0, 0.6, 1), color 0.32s;
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), transform 0.2s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
 .menu-open #menu a {
   opacity: 1;
   transform: none;
-  transition-delay: 0.2s, 0.2s, 0s;
+  transition-delay: 0.2s;
   transition-duration: 0.32s;
 }
 
 .menu-open #menu li + li a {
-  transition-delay: 0.26s, 0.26s, 0s;
-}
-
-#menu a:hover {
-  color: #000;
-}
-
-#menu [aria-current] {
-  color: #86868b;
+  transition-delay: 0.26s;
 }
 
 .menu-open {
@@ -270,8 +252,7 @@ a.home:hover, #menu a:hover, .tiles a:hover {
 
 /* Home: a picture for each product, side by side or one above the other. */
 main.wide {
-  max-width: none;
-  padding: 0 0.75rem;
+  padding-top: 0;
 }
 
 .tiles a {
@@ -285,11 +266,6 @@ main.wide {
 }
 
 .tiles img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
   object-fit: contain;
 }
 
@@ -321,7 +297,7 @@ main.wide {
   background: #fafafa;
 }
 
-.film video, #still {
+.film video, #still, .tiles img {
   position: absolute;
   top: 0;
   left: 0;
@@ -333,84 +309,51 @@ main.wide {
   padding-top: 66.66%;
 }
 
-dl {
-  margin: 0;
-  font-size: 0.95rem;
-}
-
-dt {
-  margin-top: 0.875rem;
-  font-weight: 600;
-}
-
-dd {
-  margin: 0;
-}
-
 footer {
   margin: 3rem 0 2.25rem;
   text-align: center;
-  font-size: 0.875rem;
 }
 
 @media (min-width: 40rem) {
   main {
-    padding: 3rem 2rem 0;
+    padding-top: 3rem;
   }
 
   footer {
     margin-bottom: 4rem;
   }
+}
 
-  h1 {
-    font-size: 2rem;
-  }
+dl, dd {
+  margin: 0;
+}
 
-  h2 {
-    font-size: 1.5rem;
-  }
+dl {
+  max-width: 36rem;
+  margin: 0 auto;
+}
 
-  p {
-    font-size: 1rem;
-  }
+dt {
+  margin-top: 0.875rem;
 }
 
 @supports (display: grid) {
   dl {
     display: grid;
-    grid-template-columns: 38% 1fr;
+    grid-template-columns: auto 1fr;
     gap: 0.875rem 0.75rem;
     align-items: baseline;
-    font-size: 0.875rem;
   }
 
   dt {
     margin: 0;
-    font-weight: 400;
   }
 
   dd {
     text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
-  dl small {
-    display: block;
-  }
-
-  @media (min-width: 40rem) {
-    dl {
-      grid-template-columns: auto 1fr;
-      font-size: 0.95rem;
-    }
-
-    dl small {
-      display: inline;
-    }
   }
 }
 
-/* The viewer. Only browsers that can run it get past "picture". */
 button, input {
   font: inherit;
   color: inherit;
@@ -423,7 +366,6 @@ button {
   border-radius: 0.55rem;
   min-height: 2.75rem;
   padding: 0.4rem 0.8rem;
-  font-size: 0.9rem;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -436,261 +378,12 @@ a:focus-visible, button:focus-visible, canvas:focus-visible, input:focus-visible
   outline-offset: 2px;
 }
 
-button small {
-  color: inherit;
-}
-
-#explorer.loading [data-3d] {
-  visibility: hidden;
-}
-
-.tools, #selection {
-  display: flex;
-  align-items: center;
-}
-
-.live .stage, .loading .stage {
-  height: 30rem;
-  padding: 0;
-  background: #e8eaed radial-gradient(ellipse at 50% 45%, #f1f2f4, #d9dce0);
-}
-
-.live #still, .loading #still {
-  object-fit: contain;
-  /* Its near-white background turns pure white and disappears. */
-  filter: brightness(1.021);
-  mix-blend-mode: multiply;
-  transition: opacity 0.35s;
-}
-
-.live #still {
-  opacity: 0;
-  pointer-events: none;
-}
-
-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  cursor: grab;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-
-canvas:focus-visible {
-  outline-offset: -3px;
-}
-
-canvas:active {
-  cursor: grabbing;
-}
-
-#loading {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  margin: 1rem;
-  text-align: center;
-  font-size: 0.85rem;
-}
-
-.tools {
-  position: absolute;
-  bottom: 0.75rem;
-  right: 0.75rem;
-  border-radius: 0.7rem;
-  background: white;
-}
-
-.tools button {
-  width: 2.75rem;
-  font-size: 1.25rem;
-  line-height: 1;
-  padding: 0;
-}
-
-.tools svg {
-  display: block;
-  margin: auto;
-}
-
-#selection {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  max-width: calc(100% - 1.5rem);
-  padding: 0.5rem 0.5rem 0.5rem 0.8rem;
-  border-radius: 0.7rem;
-  background: white;
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-#size {
-  color: #686765;
-  font-variant-numeric: tabular-nums;
-}
-
-#isolate {
-  flex: none;
-  margin-left: 0.75rem;
-  border: 1px solid #d8d8d8;
-}
-
-#isolate[aria-pressed="true"] {
-  color: white;
-  background: #242321;
-}
-
-#progress {
-  display: block;
-  width: 100%;
-  height: 2.75rem;
-  margin: 0.5rem 0 0;
-  accent-color: #1f6fb8;
-  cursor: pointer;
-}
-
-#find {
-  border: 1px solid #ccc;
-  border-radius: 0.65rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  margin-bottom: 0.5rem;
-  background: #fafafa;
-  /* iOS enlarges the page for smaller text fields. */
-  font-size: 1rem;
-}
-
-#parts button {
-  text-align: left;
-  width: 100%;
-  font-size: 0.85rem;
-  line-height: 1.35;
-}
-
-#parts small {
-  color: #686765;
-  font-variant-numeric: tabular-nums;
-}
-
-#parts button[aria-pressed="true"] {
-  background: #e4effa;
-  color: #004d85;
-  font-weight: 600;
-}
-
-@media (min-width: 48rem) {
-  .workspace {
-    display: flex;
-  }
-
-  .view {
-    flex: 1;
-    min-width: 0;
-  }
-
-  /* A long list ends where the bar below the model does. */
-  [data-long] #parts button {
-    min-height: 1.875rem;
-    padding: 0.2rem 0.8rem;
-    font-size: 0.8125rem;
-  }
-
-  .live .browser, .loading .browser {
-    display: flex;
-    flex-direction: column;
-    width: 14.5rem;
-    margin-left: 1rem;
-  }
-}
-
-@media (max-width: 47.99rem) {
-  .live .stage, .loading .stage {
-    height: 26rem;
-    max-height: 70vh;
-  }
-
-  #parts {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.25rem;
-  }
-
-  .browser {
-    margin-top: 0.75rem;
-  }
-}
-
-/* Full window. The rest keeps its place, but takes no focus. */
-.viewer-full body {
-  overflow: hidden;
-}
-
-.viewer-full main > :not(#explorer), .viewer-full footer, .viewer-full .bar {
-  visibility: hidden;
-}
-
-.viewer-full #explorer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0.75rem 1rem;
-  background: white;
-}
-
-.viewer-full .workspace {
-  flex: 1;
-  min-height: 0;
-}
-
-.viewer-full .view {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-/* A low window has no room for all parts. */
-.viewer-full #parts {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.viewer-full #parts button:focus-visible {
-  outline-offset: -2px;
-}
-
-.viewer-full .workspace .stage {
-  flex: 1;
-  height: auto;
-  max-height: none;
-}
-
-@media (max-width: 47.99rem) {
-  .viewer-full .browser {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .live #still, .loading #still, .home, #menu, .menu-open #menu, #menu a, .menu-open #menu a {
+  .home, #menu, .menu-open #menu, #menu a, .menu-open #menu a {
     transition: none;
   }
 
-  #toggle path, .menu-open #toggle path {
+  #toggle path {
     animation: none;
   }
 }

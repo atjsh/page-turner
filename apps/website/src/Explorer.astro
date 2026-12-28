@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { still } from './gallery';
+import './viewer.css';
 import type { Product } from './sequence';
 
 const { product } = Astro.props as { product: Product };
@@ -14,12 +15,12 @@ const { steps } = product.viewer;
   <div class="workspace">
     <div class="view">
       <div class="stage">
-        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} alt={product.picture} />
+        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} alt={product.picture} />
         <canvas id="model" tabindex="0" role="application" aria-label="3D 모델 · 3D model" aria-describedby="keys" data-3d hidden></canvas>
         <p id="keys" class="unseen" data-3d hidden>{product.usage[0]} <span lang="en">{product.usage[1]}</span></p>
         <p id="loading" role="status" hidden>불러오는 중 <span lang="en">Loading</span></p>
         <div id="selection" hidden>
-          <div><strong id="selected"></strong><br /><span id="size"></span></div>
+          <div><span id="selected"></span><br /><span id="size"></span></div>
           <button type="button" id="isolate" aria-pressed="false">단독 <small lang="en">Isolate</small></button>
         </div>
         <div class="tools" data-3d hidden>
@@ -37,9 +38,9 @@ const { steps } = product.viewer;
       </datalist>
     </div>
     <div class="browser" data-3d hidden>
-      <input type="search" id="find" placeholder="부품 검색 · Find a part" aria-label="부품 검색 · Find a part" />
+      <input type="search" id="find" placeholder="부품 검색 Find a part" aria-label="부품 검색 · Find a part" />
       <div id="parts" role="group" aria-label="부품 · Parts"></div>
-      <span id="empty" hidden>결과 없음 · No matches</span>
+      <span id="empty" hidden>결과 없음 <small lang="en">No matches</small></span>
     </div>
   </div>
 </section>
