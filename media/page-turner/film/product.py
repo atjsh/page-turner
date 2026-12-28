@@ -11,7 +11,7 @@ from mathutils import Matrix, Vector
 from motion import HEIGHT, ease, mix, moment
 from timing import frames, mark
 
-MODEL = Path(__file__).resolve().parents[2] / "hardware/enclosure"
+MODEL = Path(__file__).resolve().parents[3] / "hardware/page-turner/enclosure"
 
 
 def track(start, stop):

@@ -15,20 +15,20 @@ jobs:
       - name: Check startup, input policy and leakage reading
         run: |
           for test in keys leak; do
-            cc -std=c11 -Wall -Wextra -Werror firmware/tests/$test.c -o /tmp/test-$test
+            cc -std=c11 -Wall -Wextra -Werror firmware/page-turner/tests/$test.c -o /tmp/test-$test
             /tmp/test-$test
           done
       - name: Prepare ZMK
         run: |
           git clone --filter=blob:none https://github.com/zmkfirmware/zmk.git zmk
           git -C zmk checkout 603bc3c75759ae59ead26d7e772f91157833a2e8
-          bash firmware/prepare.sh .
+          bash firmware/page-turner/prepare.sh .
           cd zmk
           west init -l app
           west config manifest.group-filter -- +babblesim
           west update --fetch-opt=--filter=tree:0
       - name: Build the images for the XIAO nRF52840
-        run: bash firmware/build.sh . out
+        run: bash firmware/page-turner/build.sh . out
       - name: Check firmware images
         run: |
           apt-get update
@@ -37,7 +37,7 @@ jobs:
           "$HOME/.cargo/bin/cargo" run --locked -p tools -- images out
       - name: Check left and right reports
         working-directory: zmk/app
-        run: ./run-test.sh "$GITHUB_WORKSPACE/firmware/tests/arrows"
+        run: ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner/tests/arrows"
       - name: Build BabbleSim
         working-directory: zmk/tools/bsim
         run: make everything

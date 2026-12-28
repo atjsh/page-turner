@@ -2,7 +2,7 @@
 //! goes OFF, or the firmware switches off by itself after a pause.
 
 /// The firmware's own setting, in ms.
-const DEFCONFIG: &str = include_str!("../../../firmware/boards/page_turner/page_turner_defconfig");
+const DEFCONFIG: &str = include_str!("../../../firmware/page-turner/boards/page_turner/page_turner_defconfig");
 const PAUSE: &str = "CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=";
 
 /// Constant draw besides the blocker and its capacitors, typical and at the datasheet limit, uA.

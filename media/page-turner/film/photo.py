@@ -1,6 +1,6 @@
-"""Render the case pictures for the gallery and the README into media/out/stills.
+"""Render the case pictures for the gallery and the README into media/page-turner/out/stills.
 
-blender -b --factory-startup --python-exit-code 1 -P media/film/photo.py
+blender -b --factory-startup --python-exit-code 1 -P media/page-turner/film/photo.py
 """
 
 import sys
@@ -18,7 +18,7 @@ here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
 from kit import metal
 
-MODEL = here.parents[1] / "hardware/enclosure"
+MODEL = here.parents[2] / "hardware/page-turner/enclosure"
 RIGS = here / "rigs"
 WHITE = 5.78
 # Camera height in degrees, width of the picture and what it looks at, in millimetres.

@@ -12,7 +12,7 @@ import bpy
 import numpy as np
 
 here = Path(__file__).resolve().parent
-root = here.parents[1]
+root = here.parents[2]
 argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 parser = argparse.ArgumentParser()
 parser.add_argument(

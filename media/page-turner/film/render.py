@@ -1,6 +1,6 @@
 """Render the film's frames. Finished frames are kept, so a stopped run can go on.
 
-blender -b --factory-startup --python-exit-code 1 -P media/film/render.py
+blender -b --factory-startup --python-exit-code 1 -P media/page-turner/film/render.py
 Options after "--": scene names, --frames 0,320, --samples 8, --scale 1, --out folder
 """
 

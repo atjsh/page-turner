@@ -34,7 +34,7 @@ fn main() -> Result<()> {
         } => model::check_files(
             &or(glb, "apps/website/public/page-turner.glb"),
             &or(parts, "apps/website/public/parts.json"),
-            &or(dimensions, "hardware/enclosure/dimensions.csv"),
+            &or(dimensions, "hardware/page-turner/enclosure/dimensions.csv"),
         ),
     }
 }

@@ -6,8 +6,8 @@ on:
     paths:
       - .github/workflows/pages.yml
       - apps/website/**
-      - hardware/enclosure/**
-      - media/gallery/**
+      - hardware/*/enclosure/**
+      - media/*/gallery/**
       - tools/**
       - Cargo.toml
       - Cargo.lock

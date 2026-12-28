@@ -201,9 +201,9 @@ fn check(dir: &Path, name: &str) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../page-turner/pcb");
     for name in ["prod2-sm", "prod2-th"] {
-        check(dir, name).with_context(|| name)?;
+        check(&dir, name).with_context(|| name)?;
     }
     Ok(())
 }

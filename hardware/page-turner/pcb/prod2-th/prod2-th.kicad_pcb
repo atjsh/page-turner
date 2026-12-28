@@ -789,7 +789,7 @@
 			(uuid "ff6bb637-fe3f-4d00-beef-c3c331aa13f3")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../models/SSSS811101.wrl"
+		(model "${KIPRJMOD}/../../../library/models/SSSS811101.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1851,7 +1851,7 @@
 			(uuid "9a064dab-2d25-412f-93dc-7743e549667b")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../models/BS08-envelope.wrl"
+		(model "${KIPRJMOD}/../../../library/models/BS08-envelope.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

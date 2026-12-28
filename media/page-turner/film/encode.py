@@ -1,4 +1,4 @@
-"""Join the frames and the music into media/out/film.mp4, with the first frame as
+"""Join the frames and the music into media/page-turner/out/film.mp4, with the first frame as
 film-poster.png."""
 
 import shutil
