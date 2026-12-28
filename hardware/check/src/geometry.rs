@@ -1,6 +1,7 @@
 //! Read the two copper layers from KiCad 10's IPC-2581 export.
-//! Coordinates are mm in the key view, centred between the keys, +Y toward USB.
-use super::{Nets, net_name};
+//! Run `cargo run -p pcb-check`. Both products use mm with +Y toward USB.
+mod port;
+use super::{Nets, Project, net_name};
 use anyhow::{Context, Result, bail, ensure};
 use geo::{
     Distance, Euclidean, Geometry, Line, LineString, MultiLineString, Point, Polygon, Rect, Rotate,
@@ -18,17 +19,24 @@ fn attr(n: Node, key: &str) -> Result<f64> {
         .with_context(|| format!("Missing {key}"))?
         .parse()?)
 }
-fn xy(n: Node) -> Result<Point> {
-    Ok(Point::new(attr(n, "x")? - 120., attr(n, "y")? + 90.))
+#[derive(Clone, Copy)]
+struct Frame(f64, f64);
+impl Frame {
+    fn point(self, n: Node, x: &str, y: &str) -> Result<Point> {
+        Ok(Point::new(attr(n, x)? - self.0, attr(n, y)? + self.1))
+    }
+    fn xy(self, n: Node) -> Result<Point> {
+        self.point(n, "x", "y")
+    }
 }
-fn ring(node: Node) -> Result<LineString> {
+fn ring(node: Node, frame: Frame) -> Result<LineString> {
     let mut points = Vec::new();
     for n in node.children().filter(Node::is_element) {
         ensure!(
             matches!(n.tag_name().name(), "PolyBegin" | "PolyStepSegment"),
             "Expected straight contour segments"
         );
-        points.push(xy(n)?);
+        points.push(frame.xy(n)?);
     }
     ensure!(points.len() >= 3, "Empty contour");
     Ok(LineString::from(points))
@@ -39,11 +47,10 @@ fn rect(x: f64, y: f64, u: f64, v: f64) -> Polygon {
 
 // The IPC profile chords cut up to 0.003 mm off these corners. Use the
 // actual Edge.Cuts lines and quarter arcs, at most 0.000002 mm chord error.
-fn outline(edges: Node) -> Result<MultiLineString> {
+fn outline(edges: Node, frame: Frame) -> Result<MultiLineString> {
     let mut lines = Vec::new();
     for edge in edges.descendants().filter(|n| n.has_attribute("startX")) {
-        let point =
-            |x, y| -> Result<Point> { Ok(Point::new(attr(edge, x)? - 120., attr(edge, y)? + 90.)) };
+        let point = |x, y| frame.point(edge, x, y);
         let a = point("startX", "startY")?;
         let b = point("endX", "endY")?;
         match edge.tag_name().name() {
@@ -77,8 +84,8 @@ impl Shape {
         Euclidean.distance(&self.0, &other.0) - self.1 - other.1
     }
 
-    fn pad(pad: Node, defs: &HashMap<&str, Node>) -> Result<Self> {
-        let at = xy(child(pad, "Location")?)?;
+    fn pad(pad: Node, defs: &HashMap<&str, Node>, frame: Frame) -> Result<Self> {
+        let at = frame.xy(child(pad, "Location")?)?;
         let key = child(pad, "StandardPrimitiveRef")?
             .attribute("id")
             .context("Missing pad id")?;
@@ -113,26 +120,39 @@ pub struct Copper {
 }
 
 impl Copper {
-    pub fn read(doc: &Document) -> Result<Self> {
+    pub fn read(doc: &Document, project: Project) -> Result<Self> {
+        let port = matches!(project, Project::Port);
+        // Page Turner coordinates are centred between the keys. The port
+        // uses the enclosure's desk datum at the front left of the right half.
+        let frame = if port {
+            Frame(39., 172.9)
+        } else {
+            Frame(120., 90.)
+        };
         let nodes = |tag: &'static str| doc.descendants().filter(move |n| n.has_tag_name(tag));
         let defs = nodes("EntryStandard")
             .filter_map(|n| Some((n.attribute("id")?, n.first_element_child()?)))
             .collect();
-        let a1 = nodes("Component")
-            .find(|n| n.attribute("refDes") == Some("A1"))
-            .context("Missing A1")?;
-        let centre = xy(child(a1, "Location")?)?;
-        ensure!(
-            a1.attribute("layerRef") == Some("B.Cu")
-                && Euclidean.distance(centre, Point::new(10.26, 8.7455)) < 1e-5,
-            "XIAO placement changed"
-        );
+        if !port {
+            let a1 = nodes("Component")
+                .find(|n| n.attribute("refDes") == Some("A1"))
+                .context("Missing A1")?;
+            let centre = frame.xy(child(a1, "Location")?)?;
+            ensure!(
+                a1.attribute("layerRef") == Some("B.Cu")
+                    && Euclidean.distance(centre, Point::new(10.26, 8.7455)) < 1e-5,
+                "XIAO placement changed"
+            );
+        }
         let layer = |name: &str| {
             nodes("LayerFeature")
                 .find(|n| n.attribute("layerRef") == Some(name))
                 .with_context(|| format!("Missing {name}"))
         };
-        let outline = outline(layer("Edge.Cuts")?)?;
+        let outline = outline(layer("Edge.Cuts")?, frame)?;
+        if port {
+            port::outline_and_stackup(doc, &outline)?;
+        }
         let mut c = Self {
             pins: Nets::new(),
             tracks_and_fills: Vec::new(),
@@ -145,16 +165,17 @@ impl Copper {
             match hole.attribute("platingStatus") {
                 Some("VIA") => c
                     .vias
-                    .push(Shape(xy(hole)?.into(), attr(hole, "diameter")? / 2.)),
-                Some("PLATED") => c.holes.push((xy(hole)?, attr(hole, "diameter")?)),
+                    .push(Shape(frame.xy(hole)?.into(), attr(hole, "diameter")? / 2.)),
+                Some("PLATED") => c.holes.push((frame.xy(hole)?, attr(hole, "diameter")?)),
                 _ => (),
             }
         }
         for side in ["F.Cu", "B.Cu"] {
+            let mut filled = false;
             for item in layer(side)?.descendants().filter(Node::is_element) {
                 match item.tag_name().name() {
                     "Pad" => {
-                        let shape = Shape::pad(item, &defs)?;
+                        let shape = Shape::pad(item, &defs, frame)?;
                         if let Some(pin) = item.children().find(|n| n.has_tag_name("PinRef")) {
                             let number = pin.attribute("pin").context("Unnamed pin")?;
                             if side == "B.Cu" && !number.starts_with("PAD") {
@@ -162,6 +183,15 @@ impl Copper {
                                     "{}.{number}",
                                     pin.attribute("componentRef").context("Missing reference")?
                                 );
+                                if port {
+                                    let at = frame.xy(child(item, "Location")?)?;
+                                    let (pos, dia) = port::drill(&key)?;
+                                    ensure!(
+                                        Euclidean.distance(at, pos) < 1e-5,
+                                        "Pad {key} moved to {at:?}"
+                                    );
+                                    c.check_hole(pos, dia)?;
+                                }
                                 let net = item
                                     .parent()
                                     .and_then(|n| n.attribute("net"))
@@ -178,18 +208,21 @@ impl Copper {
                     }
                     "Line" => {
                         let line = Line::new(
-                            (attr(item, "startX")? - 120., attr(item, "startY")? + 90.),
-                            (attr(item, "endX")? - 120., attr(item, "endY")? + 90.),
+                            frame.point(item, "startX", "startY")?,
+                            frame.point(item, "endX", "endY")?,
                         );
                         let width = attr(child(item, "LineDesc")?, "lineWidth")?;
                         c.tracks_and_fills.push(Shape(line.into(), width / 2.));
                     }
                     "Contour" => {
-                        let exterior = ring(child(item, "Polygon")?)?;
+                        filled |= item
+                            .ancestors()
+                            .any(|n| n.has_tag_name("Set") && n.attribute("net") == Some("GND"));
+                        let exterior = ring(child(item, "Polygon")?, frame)?;
                         let holes = item
                             .children()
                             .filter(|n| n.has_tag_name("Cutout"))
-                            .map(ring)
+                            .map(|n| ring(n, frame))
                             .collect::<Result<_>>()?;
                         c.tracks_and_fills
                             .push(Shape(Polygon::new(exterior, holes).into(), 0.));
@@ -200,6 +233,7 @@ impl Copper {
                     _ => (),
                 }
             }
+            ensure!(!port || filled, "No ground fill on {side}");
         }
         Ok(c)
     }
@@ -208,7 +242,7 @@ impl Copper {
         self.pads.iter().chain(&self.tracks_and_fills)
     }
 
-    pub fn check(&self, th: bool) -> Result<()> {
+    fn page_turner_holes(&self, th: bool) -> Result<()> {
         let mut drills = vec![
             ((-13.75, 5.), 1.30),
             ((-15.85, 0.), 1.30),
@@ -223,12 +257,26 @@ impl Copper {
             "Unexpected plated hole count"
         );
         for (xy, diameter) in drills {
-            ensure!(
-                self.holes
-                    .iter()
-                    .any(|&(p, d)| d == diameter && Euclidean.distance(p, Point::from(xy)) < 1e-5),
-                "Missing {diameter} mm plated hole at {xy:?}"
-            );
+            self.check_hole(xy.into(), diameter)?;
+        }
+        Ok(())
+    }
+
+    fn check_hole(&self, point: Point, diameter: f64) -> Result<()> {
+        ensure!(
+            self.holes
+                .iter()
+                .any(|&(p, d)| d == diameter && Euclidean.distance(p, point) < 1e-5),
+            "Missing {diameter} mm plated hole at {point:?}"
+        );
+        Ok(())
+    }
+
+    pub fn check(&self, project: Project) -> Result<()> {
+        let th = matches!(project, Project::PageTurner { through_hole: true });
+        let port = matches!(project, Project::Port);
+        if !port {
+            self.page_turner_holes(th)?;
         }
         ensure!(!self.vias.is_empty(), "Missing vias");
         let via_gap = self
@@ -243,9 +291,12 @@ impl Copper {
             .map(|p| p.gap(&edge))
             .fold(f64::INFINITY, f64::min);
         ensure!(
-            edge_gap >= 0.25 - 1e-5,
+            edge_gap >= (if port { 0.20 } else { 0.25 }) - 1e-5,
             "Copper only {edge_gap:.4} mm from profile"
         );
+        if port {
+            return port::check(self, via_gap, edge_gap);
+        }
         // Seeed XIAO nRF52840 PCB v1.2, ANT1, BAT0/GND0, TP1/2/3/5, NFC and U4.
         // The antenna body needs 3 mm on both layers. The TH board also clears its pads.
         let gap = |p: Polygon| {

@@ -1,5 +1,6 @@
-//! Check both carriers from the KiCad sources. All exports live in a temporary directory.
+//! Run `cargo run -p pcb-check` to verify KiCad 10 boards and hand-wired circuits.
 mod geometry;
+mod split;
 
 use anyhow::{Context, Result, ensure};
 use roxmltree::Document;
@@ -83,31 +84,43 @@ fn check_fills(pcb: &Path, tmp: &Path) -> Result<()> {
 
 type Nets = BTreeMap<String, String>;
 
+fn connect(map: &mut Nets, net: &str, pins: &str) {
+    for pin in pins.split_whitespace() {
+        assert!(
+            map.insert(pin.into(), net.into()).is_none(),
+            "Duplicate expectation for {pin}"
+        );
+    }
+}
+
+// Page Turner Prod2-TH and both keyboard halves share the same
+// slide, drain/source orientation, USB gate drive and ground return.
+fn through_hole_supply(map: &mut Nets, usb: &str) {
+    connect(map, "CELL+", "C1.1 SW1.2");
+    connect(map, "VSW", "SW1.3 Q1.3");
+    connect(map, "3V3", "A1.12 Q1.1 C2.1");
+    connect(map, "GND", "A1.13 C1.2 C2.2 R1.2");
+    connect(map, usb, "A1.14 Q1.2 R1.1");
+    connect(map, "NC", "SW1.1");
+}
+
 fn expected(th: bool) -> Nets {
     let mut map = Nets::new();
-    let mut add = |net: &str, pins: &str| {
-        for pin in pins.split_whitespace() {
-            map.insert(pin.into(), net.into());
-        }
-    };
-    add("CELL+", "BT1.1 C1.1 SW1.2 TP1.1");
-    add("VSW", "SW1.3 TP2.1");
-    add("3V3", "A1.12 TP3.1");
-    add("GND", "A1.13 BT1.2 C1.2 C2.2 SW2.2 SW3.2 TP4.1");
-    add("LEFT", "A1.2 SW2.1");
-    add("RIGHT", "A1.4 SW3.1");
-    add("NC", "A1.9 SW1.1");
+    connect(&mut map, "CELL+", "BT1.1 TP1.1");
+    connect(&mut map, "VSW", "TP2.1");
+    connect(&mut map, "3V3", "TP3.1");
+    connect(&mut map, "GND", "BT1.2 SW2.2 SW3.2 TP4.1");
+    connect(&mut map, "LEFT", "A1.2 SW2.1");
+    connect(&mut map, "RIGHT", "A1.4 SW3.1");
+    connect(&mut map, "NC", "A1.9");
     if th {
-        add("3V3", "Q1.1 C2.1");
-        add("USB5", "A1.14 Q1.2 R1.1");
-        add("GND", "R1.2");
-        add("VSW", "Q1.3");
+        through_hole_supply(&mut map, "USB5");
     } else {
-        add("CELL+", "C2.1");
-        add("VSW", "C3.1 U1.1 U1.3");
-        add("3V3", "C4.1 U1.5");
-        add("GND", "C3.2 C4.2 U1.2");
-        add("NC", "A1.3 A1.10 A1.11 U1.4");
+        connect(&mut map, "CELL+", "C1.1 C2.1 SW1.2");
+        connect(&mut map, "VSW", "SW1.3 C3.1 U1.1 U1.3");
+        connect(&mut map, "3V3", "A1.12 C4.1 U1.5");
+        connect(&mut map, "GND", "A1.13 C1.2 C2.2 C3.2 C4.2 U1.2");
+        connect(&mut map, "NC", "SW1.1 A1.3 A1.10 A1.11 U1.4");
     }
     map
 }
@@ -153,11 +166,33 @@ fn compare(source: &str, pins: &Nets, target: &Nets) -> Result<()> {
     Ok(())
 }
 
-fn check(dir: &Path, name: &str) -> Result<()> {
-    let th = name == "prod2-th";
-    let project = dir.join(name).join(name);
-    let pcb = project.with_extension("kicad_pcb");
-    let sch = project.with_extension("kicad_sch");
+// Only board projects have a layout. Do not infer this from a possibly missing PCB file.
+#[derive(Clone, Copy)]
+enum Project {
+    PageTurner { through_hole: bool },
+    Port,
+    Wiring { right: bool },
+}
+
+impl Project {
+    fn path(self) -> (&'static str, &'static str) {
+        match self {
+            Self::PageTurner { through_hole } => (
+                "page-turner",
+                if through_hole { "prod2-th" } else { "prod2-sm" },
+            ),
+            Self::Port => ("split-keyboard", "right-port"),
+            Self::Wiring { right } => ("split-keyboard", if right { "right" } else { "left" }),
+        }
+    }
+}
+
+fn check(hardware: &Path, project: Project) -> Result<()> {
+    let (product, name) = project.path();
+    let root = hardware.join(product);
+    let path = root.join("pcb").join(name).join(name);
+    let pcb = path.with_extension("kicad_pcb");
+    let sch = path.with_extension("kicad_sch");
     let temp = tempfile::tempdir()?;
     let tmp = temp.path();
     kicad(
@@ -165,6 +200,28 @@ fn check(dir: &Path, name: &str) -> Result<()> {
         &sch,
         &tmp.join("erc.rpt"),
     )?;
+    let xml = tmp.join("net.xml");
+    kicad(
+        &["sch", "export", "netlist", "--format", "kicadxml"],
+        &sch,
+        &xml,
+    )?;
+    let data = fs::read_to_string(xml)?;
+    let doc = Document::parse(&data)?;
+    let target = match project {
+        Project::PageTurner { through_hole } => expected(through_hole),
+        Project::Port => split::port(&doc)?,
+        Project::Wiring { right } => split::wiring(&doc, &root, right)?,
+    };
+    compare("schematic", &schematic(&doc)?, &target)?;
+    if let Project::Wiring { .. } = project {
+        ensure!(!pcb.exists(), "Hand wiring must not have a PCB");
+        println!(
+            "Split Keyboard {name}: ERC, matrix, GPIOs, power and {} connections OK",
+            target.len()
+        );
+        return Ok(());
+    }
     check_fills(&pcb, tmp)?;
     // Check the stored board itself. Rebuilding it for DRC can hide stale islands.
     kicad(
@@ -178,21 +235,12 @@ fn check(dir: &Path, name: &str) -> Result<()> {
         &pcb,
         &tmp.join("drc.rpt"),
     )?;
-    let xml = tmp.join("net.xml");
-    kicad(
-        &["sch", "export", "netlist", "--format", "kicadxml"],
-        &sch,
-        &xml,
-    )?;
-    let nets = fs::read_to_string(xml)?;
-    let target = expected(th);
-    compare("schematic", &schematic(&Document::parse(&nets)?)?, &target)?;
     let ipc = tmp.join("board.xml");
     kicad(&["pcb", "export", "ipc2581", "--units", "mm"], &pcb, &ipc)?;
     let board = fs::read_to_string(ipc)?;
-    let copper = geometry::Copper::read(&Document::parse(&board)?)?;
+    let copper = geometry::Copper::read(&Document::parse(&board)?, project)?;
     compare("PCB", &copper.pins, &target)?;
-    copper.check(th)?;
+    copper.check(project)?;
     println!(
         "{name}: ERC, stored fills, DRC, parity and {} connections OK",
         target.len()
@@ -201,9 +249,17 @@ fn check(dir: &Path, name: &str) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../page-turner/pcb");
-    for name in ["prod2-sm", "prod2-th"] {
-        check(&dir, name).with_context(|| name)?;
+    let hardware = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    for project in [
+        Project::PageTurner {
+            through_hole: false,
+        },
+        Project::PageTurner { through_hole: true },
+        Project::Port,
+        Project::Wiring { right: false },
+        Project::Wiring { right: true },
+    ] {
+        check(&hardware, project).with_context(|| project.path().1)?;
     }
     Ok(())
 }

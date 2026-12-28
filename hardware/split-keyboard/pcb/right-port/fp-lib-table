@@ -1,0 +1,4 @@
+(fp_lib_table
+    (version 7)
+    (lib (name "Carrier") (type "KiCad") (uri "${KIPRJMOD}/../../../library/Carrier.pretty") (options "") (descr ""))
+)

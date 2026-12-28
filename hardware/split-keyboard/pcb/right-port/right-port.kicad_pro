@@ -1,0 +1,45 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.16,
+        "min_track_width": 0.16,
+        "min_via_diameter": 0.55,
+        "min_through_hole_diameter": 0.3,
+        "min_copper_edge_clearance": 0.2,
+        "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "min_via_annular_width": 0.125
+      },
+      "via_dimensions": [
+        {
+          "diameter": 0.6,
+          "drill": 0.3
+        }
+      ],
+      "track_widths": [
+        0,
+        0.26,
+        0.4
+      ]
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.16,
+        "track_width": 0.26,
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      }
+    ],
+    "meta": {
+      "version": 3
+    }
+  },
+  "meta": {
+    "filename": "right-port.kicad_pro",
+    "version": 3
+  }
+}
