@@ -56,46 +56,31 @@ fn field(part: Node, key: &str, value: &str) -> Result<()> {
 
 pub fn port(doc: &Document) -> Result<Nets> {
     let mut parts = Parts::read(doc);
-    for (refs, value, height) in [
-        ("U1 U2", "LM393P", "5.08"),
-        ("Q1 Q2", "2N7000", "4.19"),
+    for (r, value, height) in [
         ("K1", "AQY211EH", "3.4"),
         ("F1", "PTR060V0010-BK", "3.5"),
-        ("R1 R2 R6 R7", "56k", "2.1"),
-        ("R3 R11", "10k", "2.1"),
-        ("R4 R8 R9", "1k5", "2.1"),
-        ("R5 R10", "560", "2.1"),
-        ("C1 C2 C3 C4", "100n", "2.41"),
+        ("R1", "330", "2.1"),
+        ("R2", "10k", "2.1"),
+        ("D21", "BAT85S", "2.1"),
+        ("D22", "BAT85S", "2.1"),
     ] {
-        for r in refs.split_whitespace() {
-            field(parts.take(r, value)?, "Height", height)?;
-        }
+        field(parts.take(r, value)?, "Height", height)?;
     }
-    parts.take("J1", "XIAO 5V")?;
+    parts.take("J1", "XIAO")?;
     parts.take("J2", "Adafruit 4396")?;
     parts.finish()?;
     let mut map = Nets::new();
     for (net, pins) in [
-        (
-            "IN",
-            "J1.1 F1.1 U1.8 U2.8 C1.2 C2.2 R1.1 R2.1 R3.1 R6.1 R7.1 R10.1",
-        ),
-        (
-            "GND",
-            "J1.2 J2.4 U1.4 U2.4 Q1.1 Q2.1 C1.1 C2.1 C3.1 C4.1 R5.2 R11.2",
-        ),
+        ("ON", "J1.1 R1.2"),
+        ("A", "R1.1 K1.1"),
+        ("IN", "J1.4 F1.1"),
         ("FUSED", "F1.2 K1.4"),
-        ("OUT", "K1.3 J2.2 R11.1"),
-        ("A", "R10.2 K1.1"),
-        ("K", "K1.2 Q1.3 Q2.3"),
-        ("CC1", "J2.1 R1.2 U1.3 U1.6"),
-        ("CC2", "J2.3 R2.2 U2.3 U2.6"),
-        ("HI", "R3.2 R4.1 U1.5 U2.5"),
-        ("LO", "R4.2 R5.1 U1.2 U2.2"),
-        ("W1", "U1.1 U1.7 R6.2 R8.1"),
-        ("W2", "U2.1 U2.7 R7.2 R9.1"),
-        ("G1", "R8.2 Q1.2 C3.2"),
-        ("G2", "R9.2 Q2.2 C4.2"),
+        ("OUT", "K1.3 J2.2 R2.2"),
+        ("GND", "J1.5 J2.4 K1.2 R2.1"),
+        ("SENSE1", "J1.2 D21.2"),
+        ("CC1", "J2.1 D21.1"),
+        ("SENSE2", "J1.3 D22.2"),
+        ("CC2", "J2.3 D22.1"),
     ] {
         connect(&mut map, net, pins);
     }
@@ -129,8 +114,11 @@ fn power(parts: &mut Parts, right: bool) -> Result<Nets> {
     if right {
         parts.take("A2", "right-port")?;
         parts.take("A3", "Adafruit 4396")?;
-        connect(&mut map, "VBUS", "A2.J1.1");
-        connect(&mut map, "GND", "A2.J1.2 A2.J2.4 A3.G");
+        connect(&mut map, "PORT_ON", "A2.J1.1");
+        connect(&mut map, "VBUS", "A2.J1.4");
+        connect(&mut map, "GND", "A2.J1.5 A2.J2.4 A3.G");
+        connect(&mut map, "SENSE1", "A2.J1.2");
+        connect(&mut map, "SENSE2", "A2.J1.3");
         connect(&mut map, "CC1", "A2.J2.1 A3.A5");
         connect(&mut map, "OUT", "A2.J2.2 A3.V");
         connect(&mut map, "CC2", "A2.J2.3 A3.B5");
@@ -179,7 +167,7 @@ fn transform(text: &str) -> Result<Vec<(usize, usize)>> {
     Ok(rc)
 }
 
-fn module(doc: &Document, text: &str, right: bool, map: &mut Nets) -> Result<()> {
+fn module(doc: &Document, text: &str, outlet: &str, right: bool, map: &mut Nets) -> Result<()> {
     let n = if right { 6 } else { 5 };
     ensure!(
         property(text, "diode-direction")? == "\"col2row\"",
@@ -196,7 +184,6 @@ fn module(doc: &Document, text: &str, right: bool, map: &mut Nets) -> Result<()>
             "Left columns must start at zero"
         );
     }
-    // Pad 12 is the supply. D11 on the Plus is an underside pad.
     let module = if right {
         "XIAO_nRF52840_Plus_Wired"
     } else {
@@ -206,32 +193,27 @@ fn module(doc: &Document, text: &str, right: bool, map: &mut Nets) -> Result<()>
         .descendants()
         .find(|x| x.has_tag_name("libpart") && x.attribute("part") == Some(module))
         .context("Wrong XIAO symbol")?;
-    for (prop, prefix, start, len) in [("row-gpios", "S", 0, n), ("col-gpios", "C", n, 6)] {
+    // The names in the symbol give the module pad of every GPIO.
+    let pad = |port: u8, bit: u8| -> Result<&str> {
+        let gpio = format!("_/_P{port}.{bit:02}");
+        pins.descendants()
+            .find(|p| {
+                p.has_tag_name("pin") && p.attribute("name").is_some_and(|n| n.ends_with(&gpio))
+            })
+            .and_then(|p| p.attribute("num"))
+            .with_context(|| format!("No module pad for P{port}.{bit:02}"))
+    };
+    for (prop, prefix, len) in [("row-gpios", "S", n), ("col-gpios", "C", 6)] {
         let gpio = property(text, prop)?;
         let list: Vec<_> = gpio.split(',').map(str::trim).collect();
         ensure!(list.len() == len, "Wrong {prop} count");
         for (i, entry) in list.into_iter().enumerate() {
-            let d = start + i;
-            let id = if d == 11 {
-                "D11".into()
-            } else {
-                (d + 1).to_string()
-            };
-            let pin = pins
-                .descendants()
-                .find(|p| p.has_tag_name("pin") && p.attribute("num") == Some(&id))
-                .context("Module pad absent")?;
             let mut fields = entry
                 .strip_prefix("<&gpio")
                 .context("Expected GPIO")?
                 .split_whitespace();
             let port: u8 = fields.next().context("GPIO port")?.parse()?;
-            let bit: u8 = fields.next().context("GPIO index")?.parse()?;
-            let expected = format!("D{d}_/_P{port}.{bit:02}");
-            ensure!(
-                pin.attribute("name") == Some(&expected),
-                "{prop}[{i}] differs from A1.{id} ({expected})"
-            );
+            let id = pad(port, fields.next().context("GPIO index")?.parse()?)?;
             let flags = fields.collect::<String>();
             let want = if prefix == "S" {
                 "(GPIO_ACTIVE_HIGH|GPIO_PULL_DOWN)>"
@@ -240,6 +222,41 @@ fn module(doc: &Document, text: &str, right: bool, map: &mut Nets) -> Result<()>
             };
             ensure!(flags == want, "Wrong scan polarity on {id}");
             connect(map, &format!("{prefix}{i}"), &format!("A1.{id}"));
+        }
+    }
+    if right {
+        // Its pins on port 0 for the outlet, and the ADC inputs that belong to them.
+        for (net, name) in [
+            ("PORT_ON", "PORT_ON_PIN = "),
+            ("SENSE1", "SENSE1_PIN = "),
+            ("SENSE2", "SENSE2_PIN = "),
+        ] {
+            let (_, rest) = outlet.split_once(name).context("Missing pin in port.c")?;
+            let digits = rest.split(|c: char| !c.is_ascii_digit()).next().unwrap();
+            let bit: u8 = digits.parse()?;
+            connect(map, net, &format!("A1.{}", pad(0, bit)?));
+            if let Some(i) = net.strip_prefix("SENSE") {
+                // AIN0 to AIN3 are P0.02 to P0.05.
+                let (_, channel) = text
+                    .split_once(&format!("cc{i}:"))
+                    .context("No ADC channel")?;
+                let channel = channel.split('}').next().unwrap();
+                // The limits in port.h are shares of the supply, read with the pull-up on.
+                for want in [
+                    &format!("zephyr,input-positive = <NRF_SAADC_AIN{}>", bit - 2),
+                    "zephyr,gain = \"ADC_GAIN_1_4\"",
+                    "zephyr,reference = \"ADC_REF_VDD_1_4\"",
+                ] {
+                    ensure!(
+                        channel.contains(want),
+                        "Wrong ADC setting for {net}: {want}"
+                    );
+                }
+                ensure!(
+                    outlet.contains("on ? NRF_GPIO_PIN_PULLUP :"),
+                    "No pull-up on {net}"
+                );
+            }
         }
     }
     Ok(())
@@ -263,7 +280,8 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
     let mut map = power(&mut parts, right)?;
     let firmware = root.join("../../firmware/split-keyboard/boards/split_keyboard");
     let text = source(&firmware.join(format!("split_keyboard_{half}.dts")))?;
-    module(doc, &text, right, &mut map)?;
+    let outlet = source(&root.join("../../firmware/split-keyboard/port.c"))?;
+    module(doc, &text, &outlet, right, &mut map)?;
     let rc = transform(&source(&firmware.join("split_keyboard.dtsi"))?)?;
     let mut ids = BTreeSet::new();
     let mut positions = BTreeSet::new();
@@ -344,33 +362,46 @@ mod tests {
     }
 
     #[test]
-    fn reject_wrong_direction_and_wrong_underside_gpio() {
-        let pins = [
-            "P0.02", "P0.03", "P0.28", "P0.29", "P0.04", "P0.05", "P1.11", "P1.12", "P1.13",
-            "P1.14", "P1.15", "P0.15",
-        ];
-        let pins: String = pins
-            .iter()
-            .enumerate()
-            .map(|(i, gpio)| {
-                let pad = if i == 11 {
-                    "D11".into()
-                } else {
-                    (i + 1).to_string()
-                };
-                format!(r#"<pin num="{pad}" name="D{i}_/_{gpio}"/>"#)
+    fn reject_wrong_direction_and_wrong_gpio() {
+        let library = include_str!("../../library/Carrier.kicad_sym");
+        let (_, symbol) = library.split_once("XIAO_nRF52840_Plus_Wired").unwrap();
+        // Only the pads and names matter here. The netlist writes a line for a space.
+        let pins: String = symbol
+            .split("(name \"D")
+            .skip(1)
+            .take(15)
+            .map(|p| {
+                let name = p.split('"').next().unwrap().replace("  ", "_");
+                let pad = p
+                    .split("(number \"")
+                    .nth(1)
+                    .unwrap()
+                    .split('"')
+                    .next()
+                    .unwrap();
+                format!(r#"<pin num="{pad}" name="D{name}"/>"#)
             })
             .collect();
         let xml = format!(r#"<libpart part="XIAO_nRF52840_Plus_Wired">{pins}</libpart>"#);
         let doc = Document::parse(&xml).unwrap();
-        let dts =
-            source(&Path::new(env!("CARGO_MANIFEST_DIR")).join(
-                "../../firmware/split-keyboard/boards/split_keyboard/split_keyboard_right.dts",
-            ))
-            .unwrap();
-        let scan = |text: &str| module(&doc, text, true, &mut Nets::new());
-        scan(&dts).unwrap();
-        assert!(scan(&dts.replace("col2row", "row2col")).is_err());
-        assert!(scan(&dts.replace("&gpio0 15", "&gpio0 19")).is_err());
+        let firmware = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../firmware/split-keyboard");
+        let dts = source(&firmware.join("boards/split_keyboard/split_keyboard_right.dts")).unwrap();
+        let outlet = source(&firmware.join("port.c")).unwrap();
+        let scan = |text: &str, outlet: &str| {
+            let mut map = Nets::new();
+            module(&doc, text, outlet, true, &mut map).map(|()| map)
+        };
+        let good = scan(&dts, &outlet).unwrap();
+        assert_eq!(
+            (good["A1.D13"].as_str(), good["A1.5"].as_str()),
+            ("S4", "SENSE1")
+        );
+        assert!(scan(&dts.replace("col2row", "row2col"), &outlet).is_err());
+        assert!(scan(&dts.replace("&gpio0 15", "&gpio0 20"), &outlet).is_err());
+        assert!(scan(&dts.replace("AIN2", "AIN4"), &outlet).is_err());
+        assert_ne!(
+            scan(&dts.replace("&gpio0 28", "&gpio0 31"), &outlet).ok(),
+            Some(good)
+        );
     }
 }

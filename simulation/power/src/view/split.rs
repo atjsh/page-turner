@@ -1,6 +1,7 @@
 // Korean voltage timelines. Run power view split-pair --out <folder> or select split-left / split-right.
 use crate::{
-    link::{COLD, FRESH, PC, Wave},
+    link::{COLD, FIRST, FRESH, LAST, Link, PC, Wave},
+    port::Rule,
     split,
 };
 use anyhow::Result;
@@ -142,39 +143,50 @@ fn value(a: &Area, y: i32, label: &str, v: f64, c: RGBColor) -> Result<()> {
 fn frame(a: &Area, w: &Wave, i: usize, fraction: f64) -> Result<()> {
     let (title, desc, start, span, note) = match i {
         0 => (
+            "케이블 구분",
+            "칩이 든 100 W 케이블로 두 키보드를 연결  ·  오른쪽은 USB 전원 사용 중",
+            30.,
+            130.,
+            format!(
+                "점선 두 개 사이의 전압이 왼쪽 키보드  ·  꽂고 {:.0} ms 뒤 왼쪽에 5 V 공급",
+                w.start - 45.
+            ),
+        ),
+        1 => (
             "왼쪽 전원 연결",
-            "오른쪽은 USB 전원 사용 중  ·  양쪽에 새 전지 2개씩 장착",
-            45.,
+            "같은 100 W 케이블  ·  꽂고 0.1초 뒤 접점이 닫히는 순간을 확대  ·  양쪽에 새 전지 2개씩",
+            w.start - 2.,
             8.,
             format!(
                 "접점이 닫히기 시작한 뒤 오른쪽 VBUS 최저 전압   {:.3} V",
                 w.min(&w.right, w.start - 0.02, w.start + 3.)
             ),
         ),
-        1 => (
+        2 => (
             "왼쪽 전원 케이블 분리",
-            "오른쪽은 USB 전원 유지  ·  왼쪽만 전지로 전환",
-            87.5,
-            10.,
+            "같은 100 W 케이블을 왼쪽 키보드에서 뽑음  ·  오른쪽은 USB 전원 유지  ·  왼쪽만 전지로 전환",
+            FIRST - 2.,
+            42.,
             format!(
-                "분리 후 3V3 최저 전압    오른쪽 {:.3} V     왼쪽 {:.3} V",
-                w.min(&w.qr, 88., 108.),
-                w.min(&w.ql, 88., 108.)
+                "분리 후 3V3 최저 전압    오른쪽 {:.3} V     왼쪽 {:.3} V     ·     접점은 {:.0} ms 뒤 열림",
+                w.min(&w.qr, FIRST, LAST),
+                w.min(&w.ql, FIRST, LAST),
+                w.release - FIRST
             ),
         ),
         _ => (
             "전지 없이 함께 켜기",
-            "두 키보드를 먼저 연결한 뒤 오른쪽에 USB 전원 공급",
-            45.,
+            "칩이 없는 케이블로 미리 연결해 둔 두 키보드에 USB 전원 공급  ·  접점이 닫히는 순간을 확대",
+            w.start - 2.,
             10.,
             format!(
-                "전원 공급 후 왼쪽 접점이 닫히기 시작하는 시간   {:.2} ms",
+                "전원 공급 {:.0} ms 뒤 접점이 닫힘  ·  왼쪽 전압이 잠깐 내려가는 것은 빈 커패시터를 채우기 때문",
                 w.start - 45.
             ),
         ),
     };
     let t = start + span * fraction;
-    header(a, title, desc, &format!("0{}   /   03", i + 1))?;
+    header(a, title, desc, &format!("0{}   /   04", i + 1))?;
     let axis = Axis {
         ms: &w.ms,
         start,
@@ -188,18 +200,33 @@ fn frame(a: &Area, w: &Wave, i: usize, fraction: f64) -> Result<()> {
         (0., 5.2),
         &[(&w.right, BLUE), (&w.left, ORANGE)],
     )?;
-    axis.plot(
-        a,
-        475,
-        "칩 공급 전압   3V3 (V)",
-        if i == 2 { (0., 3.6) } else { (2.8, 3.4) },
-        &[(&w.qr, BLUE), (&w.ql, ORANGE)],
-    )?;
+    let (name, scale, lines) = if i == 0 {
+        ("CC 접점 전압   (V)", (0., 3.6), [&w.pins[0], &w.pins[1]])
+    } else {
+        let scale = if i == 3 { (0., 3.6) } else { (2.8, 3.4) };
+        ("칩 공급 전압   3V3 (V)", scale, [&w.qr, &w.ql])
+    };
+    axis.plot(a, 475, name, scale, &[(lines[0], BLUE), (lines[1], ORANGE)])?;
+    let lower = if i == 0 {
+        // The limits of port.h, as dashes.
+        for share in Rule::read()?.limits() {
+            let y = 475 + ((1. - share * 3.3 / 3.6) * HEIGHT as f64) as i32;
+            for x in (X..END).step_by(16) {
+                rule(a, (x, y), (x + 8, y), INK, 2)?;
+            }
+        }
+        [
+            ("오른쪽 XIAO의 D4", &w.pins[0]),
+            ("오른쪽 XIAO의 D5", &w.pins[1]),
+        ]
+    } else {
+        [("오른쪽 3V3", &w.qr), ("왼쪽 3V3", &w.ql)]
+    };
     for (y, label, values, col) in [
         (235, "오른쪽 VBUS", &w.right, BLUE),
         (330, "왼쪽 VBUS", &w.left, ORANGE),
-        (485, "오른쪽 3V3", &w.qr, BLUE),
-        (580, "왼쪽 3V3", &w.ql, ORANGE),
+        (485, lower[0].0, lower[0].1, BLUE),
+        (580, lower[1].0, lower[1].1, ORANGE),
     ] {
         value(a, y, label, sample(&w.ms, values, t), col)?;
     }
@@ -209,7 +236,7 @@ fn frame(a: &Area, w: &Wave, i: usize, fraction: f64) -> Result<()> {
     rule(
         a,
         (0, 806),
-        (((i as f64 + fraction) * 480.) as i32, 806),
+        (((i as f64 + fraction) * 360.) as i32, 806),
         BLUE,
         7,
     )
@@ -287,14 +314,14 @@ pub fn render(dir: &Path, product: Product) -> Result<()> {
             right,
         );
     }
-    let pair = PC.solve()?;
+    let marked = Link { chip: true, ..PC }.solve()?;
     let cold = COLD.solve()?;
     const N: usize = 100;
-    video(&dir.join("pair.mp4"), SIZE, 20, N * 3, |buf, f| {
+    video(&dir.join("pair.mp4"), SIZE, 20, N * 4, |buf, f| {
         let i = f / N;
         let t = ((f % N) as f64 / 88.).min(1.);
         let area = BitMapBackend::with_buffer(buf, SIZE).into_drawing_area();
-        frame(&area, if i == 2 { &cold } else { &pair }, i, t)?;
+        frame(&area, [&marked, &marked, &marked, &cold][i], i, t)?;
         area.present()?;
         Ok(())
     })

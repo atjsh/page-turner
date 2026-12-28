@@ -201,12 +201,15 @@ fn legends(board: &str, project: Project) -> Result<()> {
         ],
         Project::PageTurner { .. } => &[("ON", 1), ("OFF", 1), ("+", 2), ("-", 1)],
         Project::Port => &[
-            ("S G D", 2),
-            (r"FLAT\nUP", 2),
+            ("D12", 2),
+            ("5V", 2),
+            ("G", 4),
+            ("D4", 2),
+            ("D5", 2),
             ("A5", 2),
             ("V", 2),
             ("B5", 2),
-            ("5V", 2),
+            ("1", 2),
         ],
         Project::Wiring { .. } => &[],
     };
@@ -319,7 +322,7 @@ mod tests {
             .join("../split-keyboard/pcb/right-port/right-port.kicad_pcb");
         let board = fs::read_to_string(path).unwrap();
         assert!(legends(&board, Project::Port).is_ok());
-        let wrong = board.replacen("\"S G D\"", "\"D G S\"", 1);
+        let wrong = board.replacen("\"D12\"", "\"D11\"", 1);
         assert!(legends(&wrong, Project::Port).is_err());
     }
 }

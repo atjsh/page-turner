@@ -1,6 +1,6 @@
 // Split Keyboard supply checks. Run power visit split-left, or power usb split-pair. Days of cell life are in battery.rs.
 use crate::{
-    link::{COLD, EMPTY, FAST, FRESH, Link, PC, Pulse, Wave},
+    link::{COLD, EMPTY, END, FAST, FIRST, FRESH, Link, PC, Pulse, Wave},
     parts::{U6, half, step},
     solve::{Trace, raw, solve},
 };
@@ -134,11 +134,10 @@ pub fn single(
 
 pub fn check() -> Result<bool> {
     // Worst post-trip DC fixture. With bleed at OUT, solve for Vout before cable loss.
-    let left = (4.75 - 0.0165 * 0.20 - 0.040 * 8.8) / (1. + 8.8 / 9900.) - 0.040 * 0.50;
+    let left = (4.75 - 0.040 * 8.8) / (1. + 8.8 / 9900.) - 0.040 * 0.50;
     let dc = raw("Post-trip left supply
 Vin r 0 4.75
 Rfeed r c .20
-Icontrol c 0 16.5m
 Rptc c t 7.5
 Rsw t f .5
 Rcu f o .60
@@ -212,7 +211,7 @@ fn report(c: Link, w: &Wave) -> Result<()> {
     let r = w.min(&w.right, a, b);
     let i = w.branch[w.range(a, b)].iter().copied().fold(0., f64::max);
     let qr = w.min(&w.qr, a, b);
-    let hold = w.min(&w.left, 85., 87.99);
+    let hold = w.min(&w.left, FIRST - 3., FIRST - 0.01);
     println!(
         "{} | attach {:.3} ms | right VBUS {r:.6} V | <4.35 {:.3} us <3.90 {:.3} us | 3V3 {qr:.4} V | left settled {hold:.4} V | peak {i:.1} mA{}",
         if c.cold {
@@ -232,6 +231,8 @@ fn report(c: Link, w: &Wave) -> Result<()> {
         }
     );
     ensure!(qr > 1.9 && hold > 4.35, "rail below target");
+    let light = w.min(&w.led, a, b);
+    ensure!(light > 3., "light of K1 only {light:.2} mA");
     if c.live {
         let peak = w.right[w.range(2., 3.5)].iter().copied().fold(0., f64::max);
         let backwards = (-w.min(&w.host, 2., 3.5)).max(0.);
@@ -240,8 +241,8 @@ fn report(c: Link, w: &Wave) -> Result<()> {
         );
     }
     if c.cells != EMPTY || c.left.is_some() {
-        let right = w.min(&w.qr, 88., 128.);
-        let left = w.min(&w.ql, 88., 128.);
+        let right = w.min(&w.qr, FIRST, END);
+        let left = w.min(&w.ql, FIRST, END);
         if c.cells != EMPTY && right < 1.7 || c.left.unwrap_or(c.cells) != EMPTY && left < 1.7 {
             println!("  below 1.7 V | reset possible");
         }
@@ -252,7 +253,7 @@ fn report(c: Link, w: &Wave) -> Result<()> {
             if c.host_out { "host" } else { "link" },
             right,
             left,
-            w.release - 88.,
+            w.release - FIRST,
             into(0),
             into(1)
         );
@@ -282,6 +283,17 @@ pub fn pair(scene: Scene, part: Part) -> Result<bool> {
             },
             Link {
                 name: "reversed CC",
+                flip: true,
+                ..PC
+            },
+            Link {
+                name: "marked cable",
+                chip: true,
+                ..PC
+            },
+            Link {
+                name: "marked cable turned over",
+                chip: true,
                 flip: true,
                 ..PC
             },

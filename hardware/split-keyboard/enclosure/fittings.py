@@ -277,7 +277,7 @@ def rear(r, W, P, DD):
 
 
 # Landing pads in desk coordinates. The PCB is level under the sloping deck.
-LANDS = ((29.8, 73.5), (24.8, 91.6), (90.5, 73.5), (90.5, 91.6))
+LANDS = ((29.8, 83.0), (24.8, 91.6), (105.0, 83.0), (78.0, 91.6))
 
 
 def supports(P, d):
@@ -287,8 +287,7 @@ def supports(P, d):
         d += local(box(x0, x1, y0, min(y1, 92.61), 2.75, 8.16))
         if y0 > 90.0:
             d += local(box(x0, x1, 89.9, 92.61, 6.92, 9.34))
-    for x in (24.8, 90.5):
-        P += local(box(x, x + 2.0, 93.25, 94.28, 0.44, 2.80))
-    for x in (29.8, 90.5):
-        d += local(box(x, x + 2.0, 72.04, 73.14, 1.53, 8.05))
+            P += local(box(x0, x1, 93.25, 94.28, 0.44, 2.80))
+        else:
+            d += local(box(x0, x1, y0 - 1.46, y0 - 0.36, 1.53, 8.16))
     return P, d

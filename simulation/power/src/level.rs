@@ -14,13 +14,14 @@ use sim_core::{
 };
 
 const POINTS: [f64; 10] = [0., 2., 5., 10., 15., 20., 35., 50., 80., 100.];
-/// Shown as 0 %. The bootloader still leaves 2.26 V there and the search for the left half 2.14 V: some reserve for
+/// Shown as 0 %. A start still leaves 2.26 V there and the search for the left half 2.14 V: some reserve for
 /// the cold and for diodes with a high forward voltage.
 const ZERO: f64 = 5.;
-/// As in pair.h: the first reading, 10 ms after the bootloader, less the one at rest.
+/// As in pair.h: the first reading, 10 ms after the load of the start, less the one at rest.
 const NO_RADIO_MV: f64 = -80.;
-/// ms: the bootloader without the DC/DC converter, typing, the last key, the link rests, and the reading.
-const BOOT: f64 = 500.;
+/// ms: a start without the DC/DC converter, typing, the last key, the link rests, and the reading.
+/// The wait of the plain XIAO after new cells, 500 ms, lowers it by at most 6 mV more.
+const BOOT: f64 = 60.;
 const TYPING: f64 = 600.;
 const LAST: f64 = 1_600.;
 const REST: f64 = LAST + 1_500.;
@@ -69,7 +70,7 @@ fn radio(right: bool, more: f64) -> Vec<(f64, f64)> {
 }
 
 struct Reading {
-    /// At the end of the bootloader, and 10 ms later without radio.
+    /// At the end of its load at a start, and 10 ms later without radio.
     start: f64,
     first: f64,
     /// Median over all phases of the highest of five readings, while typing and at READ.
@@ -162,7 +163,7 @@ pub fn run() -> Result<bool> {
     let (weak, more) = (solve(true, true, 1.)?, solve(true, false, 1.5)?);
     println!("3V3 in mV by charge left until a start fails");
     println!(
-        "       cell at rest   bootloader  +10 ms | right typing, 2, 3, 5 and 10 s after a key | left"
+        "       cell at rest        start  +10 ms | right typing, 2, 3, 5 and 10 s after a key | left"
     );
     for (k, percent) in POINTS.iter().enumerate() {
         let ((volt, ohm), r, l) = (cell(*percent), &right[k], &left[k]);

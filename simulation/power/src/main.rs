@@ -8,6 +8,7 @@ mod level;
 mod life;
 mod link;
 mod parts;
+mod port;
 mod restart;
 mod scenes;
 mod split;
@@ -76,6 +77,8 @@ enum Command {
         #[command(flatten)]
         firmware: battery::Firmware,
     },
+    /// What the right half reads on its inner outlet for every kind of cable.
+    Port,
     /// Attach the second half and measure the dip at the first.
     Plug {
         #[arg(default_value = "split-pair")]
@@ -170,6 +173,7 @@ fn run(cli: Cli) -> Result<bool> {
     let part = cli.part;
     match cli.command {
         Command::Level => level::run(),
+        Command::Port => port::run(),
         Command::Check { product } => {
             if matches!(product, Some(SplitPair | SplitLeft | SplitRight)) {
                 split::check()

@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - name: Check startup, input policy, leakage and cell readings
         run: |
-          for test in page-turner/tests/keys page-turner/tests/leak split-keyboard/tests/pair; do
+          for test in page-turner/tests/keys page-turner/tests/leak split-keyboard/tests/pair split-keyboard/tests/port; do
             cc -std=c11 -Wall -Wextra -Werror -Ifirmware/common firmware/$test.c -o /tmp/check
             /tmp/check
           done

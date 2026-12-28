@@ -23,7 +23,7 @@ if [ -e "$zmk/app/src/page.c" ] || ! git -C "$zmk" apply --check "$root/common/z
 fi
 
 cp -- "$root/common/"{xiao.h,xiao.c,cell.h,vdd.h} "$zmk/app/src/"
-cp -- "$root/split-keyboard/"{pair.h,cells.c,rest.c,computer.c,tests/test_cells.h} "$zmk/app/src/"
+cp -- "$root/split-keyboard/"{pair.h,cells.c,rest.c,computer.c,port.h,port.c,tests/test_cells.h} "$zmk/app/src/"
 cp -- "$root/page-turner/"{coin.h,keys.h,page.c,tests/test_sensor.h} "$zmk/app/src/"
 cp -- "$root/page-turner/tests/central.h" "$zmk/app/tests/ble/central/src/central.h"
 git -C "$zmk" apply "$root/common/zmk.patch"

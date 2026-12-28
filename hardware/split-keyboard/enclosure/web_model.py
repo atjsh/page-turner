@@ -270,7 +270,7 @@ def prepare():
     board, chips, tails = outlet.carrier()
     pcb = {"Green resist": board, "Solder finish": tails}
     for ref, q in chips.items():
-        mat = {"C": "Ceramic", "R": "Elastomer"}.get(ref[0], "Package")
+        mat = "Elastomer" if ref[0] == "R" else "Package"
         pcb[mat] = pcb[mat] + q if mat in pcb else q
     add("Power board", "power-board-R", "board", pcb, tilt=False)
     port = outlet.breakout()

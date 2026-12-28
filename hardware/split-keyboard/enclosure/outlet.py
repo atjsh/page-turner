@@ -3,56 +3,14 @@
 import math
 
 import manifold3d as m
-import numpy as np
 from geometry import HERE, F, box, union
 
 # isort: split
 # geometry places the shared hardware directory on the search path.
-from common.cad import find, numbers, prism, rect, tree
+from common.cad import find, numbers, tree
 
 BOTTOM, TOP = 1.60, 2.40
 X = 10.85
-
-
-def outline(board):
-    """Trace the outside (including the open notch) and the four closed slots."""
-    segments = []
-    for kind in ("gr_line", "gr_arc"):
-        for edge in find(board, kind):
-            if find(edge, "layer")[0][1] != "Edge.Cuts":
-                continue
-            start, end = (np.array(numbers(edge, key)) for key in ("start", "end"))
-            if kind == "gr_arc":
-                # All rounded slot ends are quarter circles. Use the given arc midpoint.
-                mid = np.array(numbers(edge, "mid"))
-                centre = np.linalg.solve(
-                    2 * np.array([start - mid, end - mid]),
-                    [p @ p - mid @ mid for p in (start, end)],
-                )
-                a, b = start - centre, end - centre
-                theta = math.atan2(a[0] * b[1] - a[1] * b[0], a @ b)
-                assert abs(abs(theta) - math.pi / 2) < 0.001
-                t = np.linspace(0, theta, 11)[1:-1, None]
-                curve = centre + np.cos(t) * a + np.sin(t) * np.array([-a[1], a[0]])
-                segments.append([start, *curve, end])
-            else:
-                segments.append([start, end])
-    loops = []
-    while segments:
-        loop = segments.pop()
-        while math.dist(loop[0], loop[-1]) > 0.0001:
-            for i, s in enumerate(segments):
-                if math.dist(loop[-1], s[-1]) < 0.0001:
-                    s = s[::-1]
-                if math.dist(loop[-1], s[0]) < 0.0001:
-                    loop.extend(s[1:])
-                    segments.pop(i)
-                    break
-            else:
-                raise ValueError("Open Edge.Cuts")
-        loops.append([(x - 39, 172.9 - y) for x, y in loop[:-1]])
-    assert len(loops) == 5
-    return m.CrossSection.even_odd(loops)
 
 
 def carrier():
@@ -61,13 +19,14 @@ def carrier():
     assert (
         abs(numbers(find(board, "general")[0], "thickness")[0] - (TOP - BOTTOM)) < 1e-6
     )
-    plan = outline(board)
-    expected = rect(91, 19.4, 66.5, 83.2)
-    for x in (21.75, 40.3625, 59.4125, 78.4625, 97.5125):
-        expected -= rect(6.2, 4.8, x, 80.5755, 0.5)
-    assert (expected - plan).area() + (plan - expected).area() < 0.05, (
-        "Carrier slots moved"
-    )
+    edge = [g for g in find(board, "gr_line") if find(g, "layer")[0][1] == "Edge.Cuts"]
+    corners = {tuple(numbers(g, "start")) for g in edge}
+    assert len(edge) == 4 and corners == {
+        (60, 80),
+        (155, 80),
+        (155, 89.9),
+        (60, 89.9),
+    }, "Port board outline moved"
     bodies = {}
     tails = []
     holes = []
@@ -86,10 +45,9 @@ def carrier():
             x, y = point(*numbers(pad, "at")[:2])
             pads.append((x, y))
             holes.append(
-                m.CrossSection.circle(numbers(pad, "drill")[0] / 2, 12).translate(
-                    (x, y)
-                )
+                m.Manifold.cylinder(1, numbers(pad, "drill")[0] / 2, quality=12)
             )
+            holes[-1] = holes[-1].translate((x, y, BOTTOM - 0.1))
             tails.append(
                 m.Manifold.cylinder(
                     0.26, numbers(pad, "size")[0] / 2, quality=12
@@ -101,15 +59,14 @@ def carrier():
         x, Y = point(*numbers(fab, "start"))
         X, y = point(*numbers(fab, "end"))
         bodies[ref] = box(x, X, y, Y, TOP, TOP + float(props["Height"]))
-        if ref[0] in "QF":
+        if ref[0] == "F":
+            # Leads bend down from the middle of the lying fuse.
             a, b = pads[0]
-            if ref[0] == "Q":
-                legs.append(box(x, X, b - 0.4, y, TOP, TOP + 2.85))
-            else:
-                legs.append(box(a - 0.4, a + 5.5, b - 0.4, y, TOP, TOP + 2.30))
-    assert len(bodies) == 21 and len(holes) == 64
+            legs.append(box(a - 0.4, x, b - 0.4, b + 5.4, TOP, TOP + 2.30))
+    assert len(bodies) == 6 and len(holes) == 23
     return (
-        prism(plan - m.CrossSection.batch_boolean(holes, m.OpType.Add), BOTTOM, TOP),
+        box(21, 116, 83, 92.9, BOTTOM, TOP)
+        - m.Manifold.batch_boolean(holes, m.OpType.Add),
         bodies,
         union(legs + tails),
     )
