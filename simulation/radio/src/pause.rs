@@ -11,6 +11,13 @@ const PAUSE: f64 = 1500.;
 const AWAKE: f64 = 1000.;
 /// Keys of the two halves that are closer than this may swap. One interval between the halves is 15 ms.
 const CLOSE: u32 = 16;
+/// The saving of the resting link and its price. The right half uses 8.5 events per second to the left half in pauses,
+/// instead of 66, and at most 9.6 to a computer that refuses skipped events. The first right key takes 58 ms, and 80 ms
+/// with such a computer.
+const MOST_EVENTS: f64 = 15.;
+const MOST_DELAY: f64 = 90.;
+/// Share of the time that the right half may listen for a missing left half. It takes 1.8 %, without rest 47 %.
+const MOST_SEARCH: f64 = 3.;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 struct Key {
@@ -318,8 +325,31 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
             part(2)
         );
     }
+    let mut broken = false;
+    let mut limit = |name: &str, value: f64, most: f64| {
+        if value > most {
+            println!("too much: {name} {value:.1}, at most {most}");
+            broken = true;
+        }
+    };
+    let pause = &sum.air[2];
+    if pause.seconds > 0. {
+        for (link, name) in [(0, "left half"), (2, "computer")] {
+            let rate = pause.count[link] as f64 / pause.seconds;
+            limit(
+                &format!("events per second to the {name} in pauses"),
+                rate,
+                MOST_EVENTS,
+            );
+        }
+    }
+    for (name, ms) in &sum.delays.0 {
+        if name == "first key after 3 s, right" {
+            limit(name, ms[ms.len() / 2], MOST_DELAY);
+        }
+    }
     let close: usize = sum.by_gap.iter().filter(|x| x.1 < CLOSE).map(|x| x.3).sum();
-    Ok(sum.wrong.iter().sum::<usize>() - close + sum.dropped > 0)
+    Ok(broken || sum.wrong.iter().sum::<usize>() - close + sum.dropped > 0)
 }
 
 /// Time until the left half is back when it wakes while the right one searches. Run radio search <results>/split-late.*
@@ -377,7 +407,7 @@ pub fn search(dirs: &[PathBuf]) -> Result<bool> {
             at(1.)
         );
     }
-    Ok(missing > 0)
+    Ok(missing > 0 || on / seconds / 10. > MOST_SEARCH)
 }
 
 /// The battery levels that the computer sees in split-level, see test_cells.h. Run radio level <results>/split-level.*

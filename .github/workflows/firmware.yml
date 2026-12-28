@@ -22,11 +22,12 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/zmkfirmware/zmk.git zmk
           git -C zmk checkout 603bc3c75759ae59ead26d7e772f91157833a2e8
-          bash firmware/common/prepare.sh .
           cd zmk
           west init -l app
           west config manifest.group-filter -- +babblesim
           west update --fetch-opt=--filter=tree:0
+          cd ..
+          bash firmware/common/prepare.sh .
       - name: Build the images of both products
         run: bash firmware/common/build.sh . out
       - name: Check firmware images and the key table

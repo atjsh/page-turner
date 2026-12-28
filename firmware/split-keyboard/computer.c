@@ -34,7 +34,8 @@ static void connected(struct bt_conn *conn, uint8_t err) {
     if (err || bt_conn_get_info(conn, &info) || info.role != BT_CONN_ROLE_PERIPHERAL) return;
     computer = conn;
     asked = 0;
-    ask_later();
+    // The long wait of an earlier connection may still be running.
+    k_work_reschedule(&ask_work, K_SECONDS(FIRST_S));
 }
 static void disconnected(struct bt_conn *conn, uint8_t reason) {
     if (conn == computer) computer = NULL;

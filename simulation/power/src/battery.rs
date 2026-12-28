@@ -53,10 +53,11 @@ pub enum Pattern {
 #[derive(Clone, clap::Args)]
 pub struct Firmware {
     /// Link between the halves: interval/answer in ms, @ seconds since the last key. Without rest: 15/465.
+    /// After 30 s it rests for 240 ms, but Zephyr's encryption ping keeps it at 5.2 to 6.3 events per second.
     #[arg(
         long,
         value_delimiter = ',',
-        default_value = "15/480,120/480@1.5,240/480@30"
+        default_value = "15/480,120/480@1.5,175/480@30"
     )]
     pub halves: Vec<Pace>,
     /// Link to the computer. 15/15 if it allows no skipping.
