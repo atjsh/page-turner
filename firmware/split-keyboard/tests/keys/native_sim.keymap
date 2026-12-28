@@ -1,0 +1,24 @@
+// Presses all 63 keys in the order of keys.csv, alone and then with Fn held. Run it with ZMK's run-test.sh.
+// The cargo tests of tools compare these presses and the snapshot with keys.csv.
+#include "../../boards/split_keyboard/split_keyboard.dtsi"
+#include "../../boards/split_keyboard/split_keyboard.keymap"
+#include <dt-bindings/zmk/kscan_mock.h>
+#define TAP(row, col) ZMK_MOCK_PRESS(row, col, 10) ZMK_MOCK_RELEASE(row, col, 10)
+&kscan {
+    rows = <6>;
+    columns = <12>;
+    events = <
+        TAP(0,0) TAP(0,1) TAP(0,2) TAP(0,3) TAP(0,4) TAP(0,5) TAP(4,5) TAP(0,7) TAP(0,8) TAP(0,9) TAP(0,10) TAP(0,11) TAP(4,9) TAP(4,10) TAP(4,11)
+        TAP(1,0) TAP(1,1) TAP(1,2) TAP(1,3) TAP(1,4) TAP(1,5) TAP(4,4) TAP(1,6) TAP(1,7) TAP(1,8) TAP(1,9) TAP(1,10) TAP(1,11) TAP(4,7) TAP(4,8)
+        TAP(2,0) TAP(2,1) TAP(2,2) TAP(2,3) TAP(2,4) TAP(2,5) TAP(2,6) TAP(2,7) TAP(2,8) TAP(2,9) TAP(2,10) TAP(2,11) TAP(4,6)
+        TAP(3,0) TAP(3,1) TAP(3,2) TAP(3,3) TAP(3,4) TAP(3,5) TAP(3,6) TAP(3,7) TAP(3,8) TAP(3,9) TAP(3,10) TAP(3,11) TAP(5,10) TAP(5,11)
+        TAP(4,1) TAP(4,2) TAP(4,3) TAP(5,6) TAP(5,8) TAP(5,9)
+        ZMK_MOCK_PRESS(5,11,10)
+        TAP(0,0) TAP(0,1) TAP(0,2) TAP(0,3) TAP(0,4) TAP(0,5) TAP(4,5) TAP(0,7) TAP(0,8) TAP(0,9) TAP(0,10) TAP(0,11) TAP(4,9) TAP(4,10) TAP(4,11)
+        TAP(1,0) TAP(1,1) TAP(1,2) TAP(1,3) TAP(1,4) TAP(1,5) TAP(4,4) TAP(1,6) TAP(1,7) TAP(1,8) TAP(1,9) TAP(1,10) TAP(1,11) TAP(4,7) TAP(4,8)
+        TAP(2,0) TAP(2,1) TAP(2,2) TAP(2,3) TAP(2,4) TAP(2,5) TAP(2,6) TAP(2,7) TAP(2,8) TAP(2,9) TAP(2,10) TAP(2,11) TAP(4,6)
+        TAP(3,0) TAP(3,1) TAP(3,2) TAP(3,3) TAP(3,4) TAP(3,5) TAP(3,6) TAP(3,7) TAP(3,8) TAP(3,9) TAP(3,10) TAP(3,11) TAP(5,10)
+        TAP(4,1) TAP(4,2) TAP(4,3) TAP(5,6) TAP(5,8) TAP(5,9)
+        ZMK_MOCK_RELEASE(5,11,10)
+    >;
+};

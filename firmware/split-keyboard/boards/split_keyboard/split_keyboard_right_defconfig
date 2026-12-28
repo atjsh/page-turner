@@ -1,0 +1,19 @@
+# The right half switches off after 15 minutes without a key, not on USB. Its radio is in right.conf.
+CONFIG_ZMK_SLEEP=y
+CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=900000
+CONFIG_POWEROFF=y
+# Fn and B enters the bootloader
+CONFIG_RETAINED_MEM=y
+CONFIG_RETENTION=y
+CONFIG_RETENTION_BOOT_MODE=y
+CONFIG_ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52=y
+# Pins are read 5 us after a column goes high, and columns follow each other after 10 us.
+CONFIG_ZMK_KSCAN_MATRIX_WAIT_BEFORE_INPUTS=5
+CONFIG_ZMK_KSCAN_MATRIX_WAIT_BETWEEN_OUTPUTS=10
+# Keyboard over USB. Its 5 V also feed the left half: 200 mA, in units of 2 mA.
+CONFIG_ZMK_USB=y
+CONFIG_USB_SELF_POWERED=n
+CONFIG_USB_MAX_POWER=100
+# Battery level of this half for the computer, see cells.c
+CONFIG_ZMK_BATTERY_REPORTING=y
+CONFIG_ADC=y

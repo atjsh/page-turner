@@ -1,3 +1,5 @@
+// Page Turner's own part of ZMK: cell check, setup gestures, pairing and switch-off. Copied into ZMK by
+// firmware/common/prepare.sh, which also applies zmk.patch.
 #include <zephyr/devicetree.h>
 #if DT_HAS_COMPAT_STATUS_OKAY(atjsh_coin_cell)
 #include <zephyr/kernel.h>
@@ -16,25 +18,17 @@ static atomic_t generation = ATOMIC_INIT(1);
 static atomic_t pair_allowed, pairing, usb_seen;
 
 #if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner)
-#include <zephyr/drivers/adc.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/settings/settings.h>
 #include <zephyr/sys/poweroff.h>
 #include <nrfx_power.h>
 #include <zmk/events/usb_conn_state_changed.h>
+#include "vdd.h"
 #include "xiao.h"
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
-enum { REST_MS = 250, LOAD_US = 200000, SAMPLE_GAP_MS = 51 };
+enum { REST_MS = 250, LOAD_US = 200000 };
 static atomic_t monitoring;
-
-// Before the kernel, long before the first battery check.
-static int init_module(void) {
-    feed_regulator(usb_power());
-    sleep_flash();
-    return 0;
-}
-SYS_INIT(init_module, PRE_KERNEL_1, 0);
 
 // Setup gestures at power-on. The stock bootloader does not read the keys, so it is done here.
 static void read_gesture(void) {
@@ -65,7 +59,6 @@ static void read_gesture(void) {
 
 // Also catch a plug/unplug between two battery reports.
 static int usb_changed(const zmk_event_t *event) {
-    feed_regulator(usb_power());
     if (usb_power() || zmk_usb_get_status() == USB_DC_DISCONNECTED) {
         atomic_clear(&pair_allowed);
         atomic_set(&usb_seen, 1);
@@ -101,20 +94,6 @@ static void power_warning(void) {
     NRF_POWER->GPREGRET2 = BATTERY_STOP;
     if (usb_power()) NVIC_SystemReset();
     sys_poweroff();
-}
-
-static const struct device *const adc = DEVICE_DT_GET(DT_NODELABEL(adc));
-static bool available, calibrate = true;
-
-static int read_vdd(void) {
-    int16_t raw;
-    struct adc_sequence sequence = {
-        .channels = BIT(1), .buffer = &raw, .buffer_size = sizeof(raw),
-        .resolution = 12, .calibrate = calibrate,
-    };
-    if (!available || adc_read(adc, &sequence)) return -1;
-    calibrate = false;
-    return rail_mv(raw);
 }
 
 static bool supply_changed(void) {
@@ -165,15 +144,13 @@ static void measure(bool boot) {
 
     struct readings r = {0};
     unsigned attempts = 0;
-    // 51 ms advances the sampling phase at 7.5, 30 and 45 ms intervals.
     // Skip radio activity and discard windows interrupted by pairing.
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < WINDOW; ++i) {
         if (i) k_msleep(SAMPLE_GAP_MS);
         if (supply_changed()) break;
         if (atomic_get(&pairing) || zmk_activity_get_state() == ZMK_ACTIVITY_SLEEP) return;
-        if (NRF_RADIO->STATE != RADIO_STATE_STATE_Disabled) continue;
-        int mv = read_vdd();
-        if (NRF_RADIO->STATE != RADIO_STATE_STATE_Disabled) continue;
+        int mv;
+        if (!read_quiet_vdd(&mv)) continue;
         ++attempts;
         record_vdd(&r, mv);
     }
@@ -204,14 +181,13 @@ static void sample(void) {
 }
 
 static int init_sensor(const struct device *dev) {
-    const struct adc_channel_cfg rail = ADC_CHANNEL_CFG_DT(DT_CHILD(DT_NODELABEL(adc), channel_1));
     read_gesture();
     static const nrfx_power_pofwarn_config_t pof = {
         .handler = power_warning, .thr = NRF_POWER_POFTHR_V19, .thrvddh = NRF_POWER_POFTHRVDDH_V27,
     };
     nrfx_power_pof_init(&pof);
     nrfx_power_pof_enable(&pof);
-    available = device_is_ready(adc) && !adc_channel_setup(adc, &rail);
+    init_vdd();
     measure(true);
     if (!cell.known && !usb_power()) power_warning();
     return 0;

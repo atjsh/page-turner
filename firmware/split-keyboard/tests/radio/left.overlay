@@ -1,0 +1,23 @@
+#include <dt-bindings/zmk/kscan_mock.h>
+// The key goes down, comes up after hold ms, and the next event follows after next ms.
+#define TAP(row, col, hold, next) ZMK_MOCK_PRESS(row, col, hold) ZMK_MOCK_RELEASE(row, col, next)
+&kscan {
+    rows = <5>;
+    columns = <6>;
+    exit-after;
+    events = <
+        // The press that wakes the half: A
+        TAP(2,1,60,11880)
+        // 12 s: Q W E R T Y Space
+        TAP(1,1,40,160) TAP(1,2,40,160) TAP(1,3,40,160) TAP(1,4,40,160) TAP(1,5,40,160) TAP(4,4,40,160) TAP(4,3,40,2760)
+        // 16 s: Shift, while the right half types 7
+        TAP(3,0,500,700)
+        // 17.2 s: 1, while the right half holds Fn
+        TAP(0,1,100,700)
+        // 18 s, quickly: A S D F G Z X C V B
+        TAP(2,1,30,30) TAP(2,2,30,30) TAP(2,3,30,30) TAP(2,4,30,30) TAP(2,5,30,30)
+        TAP(3,1,30,30) TAP(3,2,30,30) TAP(3,3,30,30) TAP(3,4,30,30) TAP(3,5,30,3430)
+        // 22 s: no key there. The half switches off.
+        ZMK_MOCK_RELEASE(4,0,20)
+    >;
+};

@@ -1,0 +1,17 @@
+// The right half again. It forgets its computer.
+#include <dt-bindings/zmk/kscan_mock.h>
+// The key goes down, comes up after hold ms, and the next event follows after next ms.
+#define TAP(row, col, hold, next) ZMK_MOCK_PRESS(row, col, hold) ZMK_MOCK_RELEASE(row, col, next)
+&positions { col-offset = <6>; };
+&kscan {
+    rows = <6>;
+    columns = <6>;
+    events = <
+        // The press that wakes the half: H
+        TAP(2,0,60,9880)
+        // 10 s: Fn and N held for more than 3 seconds
+        ZMK_MOCK_PRESS(5,5,100) TAP(3,1,3500,100) ZMK_MOCK_RELEASE(5,5,14300)
+        // 28 s: J, for the new computer
+        TAP(2,1,40,160)
+    >;
+};

@@ -1,15 +1,13 @@
 /dts-v1/;
-#include <nordic/nrf52840_qiaa.dtsi>
-#include <nordic/nrf52840_partition_uf2_sdv7.dtsi>
+#include "../../../common/xiao.dtsi"
+#include "../../../common/cell.dtsi"
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <physical_layouts.dtsi>
-#include <zephyr/dt-bindings/adc/adc.h>
-#include <zephyr/dt-bindings/adc/nrf-saadc-v2.h>
 
-// Seeed XIAO nRF52840, keys on D1 and D3. Only what the keyboard uses is switched on.
+// Seeed XIAO nRF52840, keys on D1 and D3.
 / {
     model = "Page Turner";
-    compatible = "atjsh,page-turner";
+    compatible = "atjsh,page-turner", "atjsh,xiao-on-cells";
     chosen {
         zmk,battery = &coin;
         zmk,physical-layout = &layout;
@@ -36,23 +34,5 @@
         wakeup-source;
         input-gpios = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
                       <&gpio0 29 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
-    };
-};
-&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_DCDC>; };
-&uicr { gpio-as-nreset; };
-&gpiote { status = "okay"; };
-&gpio0 { status = "okay"; };
-&gpio1 { status = "okay"; };
-zephyr_udc0: &usbd { status = "okay"; };
-&adc {
-    status = "okay";
-    #address-cells = <1>;
-    #size-cells = <0>;
-    channel@1 {
-        reg = <1>;
-        zephyr,gain = "ADC_GAIN_1_6";
-        zephyr,reference = "ADC_REF_INTERNAL";
-        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 40)>;
-        zephyr,input-positive = <NRF_SAADC_VDD>;
     };
 };

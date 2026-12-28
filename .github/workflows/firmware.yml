@@ -6,38 +6,41 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     container: zmkfirmware/zmk-build-arm:4.1
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check startup, input policy and leakage reading
+      - name: Check startup, input policy, leakage and cell readings
         run: |
-          for test in keys leak; do
-            cc -std=c11 -Wall -Wextra -Werror firmware/page-turner/tests/$test.c -o /tmp/test-$test
-            /tmp/test-$test
+          for test in page-turner/tests/keys page-turner/tests/leak split-keyboard/tests/pair; do
+            cc -std=c11 -Wall -Wextra -Werror -Ifirmware/common firmware/$test.c -o /tmp/check
+            /tmp/check
           done
       - name: Prepare ZMK
         run: |
           git clone --filter=blob:none https://github.com/zmkfirmware/zmk.git zmk
           git -C zmk checkout 603bc3c75759ae59ead26d7e772f91157833a2e8
-          bash firmware/page-turner/prepare.sh .
+          bash firmware/common/prepare.sh .
           cd zmk
           west init -l app
           west config manifest.group-filter -- +babblesim
           west update --fetch-opt=--filter=tree:0
-      - name: Build the images for the XIAO nRF52840
-        run: bash firmware/page-turner/build.sh . out
-      - name: Check firmware images
+      - name: Build the images of both products
+        run: bash firmware/common/build.sh . out
+      - name: Check firmware images and the key table
         run: |
           apt-get update
           apt-get install -y --no-install-recommends curl ca-certificates
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          "$HOME/.cargo/bin/cargo" test --locked -p tools
           "$HOME/.cargo/bin/cargo" run --locked -p tools -- images out
-      - name: Check left and right reports
+      - name: Check the keys of both products
         working-directory: zmk/app
-        run: ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner/tests/arrows"
+        run: |
+          ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner/tests/arrows"
+          ./run-test.sh "$GITHUB_WORKSPACE/firmware/split-keyboard/tests/keys"
       - name: Build BabbleSim
         working-directory: zmk/tools/bsim
         run: make everything
@@ -47,3 +50,13 @@ jobs:
           export BSIM_OUT_PATH="$GITHUB_WORKSPACE/zmk/tools/bsim"
           export BSIM_COMPONENTS_PATH="$BSIM_OUT_PATH/components"
           ./run-ble-test.sh tests/ble/profiles/reconnect-then-output-to-selection
+      - name: Connect both halves of Split Keyboard and a host, type, sleep, wake, change the host
+        run: |
+          ln -s "$GITHUB_WORKSPACE" /work
+          ln -s "$GITHUB_WORKSPACE/firmware" /firmware
+          ln -s "$GITHUB_WORKSPACE/simulation/radio" /ble
+          git -C zmk apply /ble/central.patch
+          cp /ble/host.h zmk/app/tests/ble/central/src/
+          bash /ble/sim.sh build split_host split_right split_left split_forget
+          bash /ble/sim.sh split 1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- judge results --split 1

@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Builds all images of both products inside a ZMK container: build.sh <workspace from prepare.sh> <output> [image...]
+#   page_turner                                      Page Turner
+#   sleep_test_rule_on, sleep_test_rule_off          sleep current of a bare XIAO, see page-turner/sleep_test
+#   split_keyboard_left, split_keyboard_right        Split Keyboard, one image per half
+#   split_keyboard_left_reset, split_keyboard_right_reset
+#                                                    forget all pairings of a half, then flash its image again
+set -euo pipefail
+
+if [ $# -lt 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
+    echo "Usage: $0 <workspace from prepare.sh> <output> [image...]" >&2
+    exit 2
+fi
+
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+work=$(CDPATH= cd -- "$1" && pwd)
+mkdir -p -- "$2"
+out=$(CDPATH= cd -- "$2" && pwd)
+shift 2
+[ $# -gt 0 ] || set -- page_turner sleep_test_rule_{on,off} split_keyboard_{left,right}{,_reset}
+
+# The checkout may belong to another user than the container's.
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
+cd "$work/zmk"
+west zephyr-export > /dev/null
+cd app
+
+# image <name> <board> <west options> -- <cmake options>
+image() {
+    local name=$1 board=$2
+    shift 2
+    west build -p always -d "$work/build/$name" -b "$board" "$@"
+}
+split=$root/split-keyboard/boards/split_keyboard
+
+for name; do
+    file=zmk
+    case $name in
+    page_turner)
+        image "$name" page_turner -S studio-rpc-usb-uart -- -DBOARD_ROOT="$root/page-turner" \
+            -DEXTRA_CONF_FILE="$root/common/xiao.conf" \
+            -DKEYMAP_FILE="$root/page-turner/boards/page_turner/page_turner.keymap"
+        for want in MIN_INT=24 MAX_INT=36 LATENCY=4 TIMEOUT=500; do
+            grep -qx "CONFIG_BT_PERIPHERAL_PREF_$want" "$work/build/$name/zephyr/.config"
+        done
+        ;;
+    sleep_test_rule_*)
+        # The same bare module with and without the rule for P0.31.
+        file=zephyr
+        rule=0
+        [ "$name" = sleep_test_rule_off ] || rule=1
+        image "$name" xiao_ble/nrf52840 "$root/page-turner/sleep_test" -- -DRULE=$rule
+        ;;
+    split_keyboard_*_reset)
+        image "$name" "${name%_reset}" -- -DBOARD_ROOT="$root/split-keyboard" \
+            -DEXTRA_CONF_FILE="$root/common/xiao.conf" -DSHIELD=settings_reset
+        ;;
+    split_keyboard_*)
+        image "$name" "$name" -- -DBOARD_ROOT="$root/split-keyboard" -DKEYMAP_FILE="$split/split_keyboard.keymap" \
+            -DEXTRA_CONF_FILE="$root/common/xiao.conf;$root/split-keyboard/${name#split_keyboard_}.conf"
+        ;;
+    *)
+        echo "Unknown image $name" >&2
+        exit 2
+        ;;
+    esac
+    cp -- "$work/build/$name/zephyr/$file.hex" "$out/$name.hex"
+    cp -- "$work/build/$name/zephyr/$file.uf2" "$out/$name.uf2"
+done

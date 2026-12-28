@@ -1,41 +1,16 @@
 #pragma once
-#include <stdbool.h>
-#include <stdint.h>
+#include "cell.h"
 
 enum { CELL_STOP_MV = 2450, CELL_START_MV = 2700, CELL_WARN_MV = 2770,
-       PAIR_QUIET_MV = 2840, PAIR_LOAD_MV = 2600, ADC_MAX = 4095, MIN_READINGS = 3 };
-
-static inline int rail_mv(int raw) {
-    // Single-ended SAADC, 600 mV reference, gain 1/6, 12 bits.
-    if (raw < 0 || raw > ADC_MAX) return -1;
-    return (raw * 3600 + 2048) / 4096;
-}
+       PAIR_QUIET_MV = 2840, PAIR_LOAD_MV = 2600 };
 
 // Approximate available charge from recovered VDD on the CR2032.
 static inline uint8_t percentage(int mv) {
-    static const struct { int mv, pct; } curve[] = {
+    static const struct point curve[] = {
         {2450, 0}, {2500, 1}, {2600, 4}, {2700, 10}, {2770, 19}, {2800, 23},
         {2840, 31}, {2860, 35}, {2890, 65}, {2920, 90}, {3000, 100},
     };
-    if (mv <= curve[0].mv) return curve[0].pct;
-    for (unsigned i = 1; i < sizeof(curve) / sizeof(curve[0]); ++i) {
-        if (mv > curve[i].mv) continue;
-        int span = curve[i].mv - curve[i - 1].mv;
-        int rise = curve[i].pct - curve[i - 1].pct;
-        return curve[i - 1].pct + ((mv - curve[i - 1].mv) * rise + span / 2) / span;
-    }
-    return 100;
-}
-
-struct readings {
-    int peak_mv;
-    unsigned good;
-};
-
-static inline void record_vdd(struct readings *r, int mv) {
-    if (mv < 0) return;
-    if (mv > r->peak_mv) r->peak_mv = mv;
-    ++r->good;
+    return on_curve(curve, sizeof(curve) / sizeof(curve[0]), mv);
 }
 
 enum cell_state { UNKNOWN, PRESENT, LOW, DEPLETED };
