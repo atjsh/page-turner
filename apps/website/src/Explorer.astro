@@ -15,20 +15,19 @@ const { steps, connections } = product.viewer;
   <div class="workspace">
     <div class="view">
       <div class="stage">
-        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} alt={product.picture} />
+        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" fetchpriority="high" alt={product.picture} />
         <canvas id="model" tabindex="0" role="application" aria-label="3D 모델 · 3D model" aria-describedby="keys" data-3d hidden></canvas>
         <p id="keys" class="unseen" data-3d hidden>{product.usage[0]} <span lang="en">{product.usage[1]}</span></p>
-        <p id="loading" role="status" hidden>불러오는 중 <span lang="en">Loading</span></p>
         <div id="selection" hidden>
           <div><span id="selected"></span><br /><span id="size"></span></div>
           <button type="button" id="isolate" aria-pressed="false">단독 <small lang="en">Isolate</small></button>
         </div>
         <div class="tools" data-3d hidden>
-          <button type="button" id="out" aria-label="축소 · Zoom out">−</button>
-          <button type="button" id="in" aria-label="확대 · Zoom in">+</button>
-          <button type="button" id="reset" aria-label="처음으로 · Back to the start">↺</button>
+          <button type="button" id="out" aria-label="축소 · Zoom out"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10" /></svg></button>
+          <button type="button" id="in" aria-label="확대 · Zoom in"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M9 4v10" /></svg></button>
+          <button type="button" id="reset" aria-label="처음으로 · Back to the start"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3v3.5h3.5M3.36 11.05A6 6 0 1 0 3.55 6.5" /></svg></button>
           <button type="button" id="full" aria-label="크게 보기 · Full window" aria-pressed="false">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" /></svg>
           </button>
         </div>
       </div>
@@ -89,14 +88,12 @@ const { steps, connections } = product.viewer;
 
   const data = import.meta.glob<{ default: Product }>(['./products/*.ts', '!./products/index.ts']);
   const section = document.getElementById('explorer')!;
-  const loading = document.getElementById('loading')!;
   const controls = [...section.querySelectorAll<HTMLElement>('[data-3d]')];
 
-  /** picture: only the still. loading: room for the viewer, still on show. live: the viewer. */
+  /** picture: only the still. loading: the still, with room for the viewer. live: the viewer. */
   function show(state: 'picture' | 'loading' | 'live') {
     section.className = state;
     for (const element of controls) element.hidden = state === 'picture';
-    loading.hidden = state !== 'loading';
   }
 
   async function open(weak: boolean) {

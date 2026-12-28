@@ -20,24 +20,11 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
 
   <Explorer product={product} />
 
-  <div class="cards">
-    <a href={`${base}${slug}/assembly/`}>
-      <strong>조립 안내</strong>
-      <span><span lang="en">Assembly guide</span> →</span>
-    </a>
-  </div>
-  <div class="cards">
-    <a class="minor" href={`${base}${slug}/specs/`}>
-      <strong>제품 사양</strong>
-      <span><span lang="en">Specifications</span> →</span>
-    </a>
-    {movie && (
-      <a class="minor" id="watch" href={movie.src}>
-        <strong>영상 보기</strong>
-        <span><span lang="en">Watch film</span> →</span>
-      </a>
-    )}
-  </div>
+  <ul class="links">
+    <li><a href={`${base}${slug}/assembly/`}>조립 안내 <small lang="en">Assembly guide</small></a></li>
+    <li><a href={`${base}${slug}/specs/`}>제품 사양 <small lang="en">Specifications</small></a></li>
+    {movie && <li><a id="watch" href={movie.src}>영상 보기 <small lang="en">Watch film</small></a></li>}
+  </ul>
 
   {movie && (
     <dialog id="film" aria-label={`${ko} 영상 · ${en} film`}>
