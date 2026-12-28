@@ -30,13 +30,15 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
 
   <Explorer product={product} />
 
-  <h2>설계 사양 <small lang="en">Design specifications</small></h2>
-  <dl>
-    {product.specs.map(([title, english, value, translation]) => (
-      <Fragment>
-        <dt>{title} <small lang="en">{english}</small></dt>
-        <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
-      </Fragment>
-    ))}
-  </dl>
+  <section class="specs">
+    <h2>설계 사양 <small lang="en">Design specifications</small></h2>
+    <dl>
+      {product.specs.map(([title, english, value, translation]) => (
+        <Fragment>
+          <dt>{title} <small lang="en">{english}</small></dt>
+          <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
+        </Fragment>
+      ))}
+    </dl>
+  </section>
 </Layout>

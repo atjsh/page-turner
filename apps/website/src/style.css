@@ -328,7 +328,8 @@ dl, dd {
   margin: 0;
 }
 
-dl {
+/* The specifications are a narrower column in the middle. */
+.specs {
   max-width: 36rem;
   margin: 0 auto;
 }
