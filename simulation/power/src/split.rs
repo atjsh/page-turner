@@ -9,6 +9,7 @@ use rayon::prelude::*;
 use sim_core::{
     charge,
     cli::{Part, Product},
+    event,
     supply::{CPU, Supply, closes, load, plug, pwl},
 };
 use std::fmt::Write;
@@ -17,8 +18,8 @@ use std::fmt::Write;
 const ACCEPTED_UC: f64 = 25.;
 const CELLS: [(f64, f64); 3] = [FRESH, (2.9, 45.), (2.7, 80.)];
 
-/// Boot, then typing. 10.1 uC events spread over 1.5 ms on a 15 ms link.
-/// The central has a second link to the host. Offset those events by half an interval.
+/// Boot, then the heaviest radio of each half, with keys. The right half searches for the left one, 30 ms of every
+/// 62.5 as recorded in split-wake. The left half has an event of 10.1 uC every 15 ms, more than it ever needs.
 pub fn trace(
     right: bool,
     cell: (f64, f64),
@@ -63,12 +64,12 @@ pub fn trace(
             let events = sim_core::supply::air(std::path::Path::new(file), 300., 1200.)?;
             sim_core::supply::replay(&mut deck, &events)?
         } else {
-            writeln!(
-                deck,
-                "Vrf rf 0 PULSE(0 {}m 300m 1u 1u 1.499m {}m)",
-                10.1 / 1.5,
-                if right { 7.5 } else { 15. }
-            )?;
+            let (ma, on, every) = if right {
+                (event::LISTEN * event::at(2.7), 30., 62.5)
+            } else {
+                (10.1 / 1.5, 1.499, 15.)
+            };
+            writeln!(deck, "Vrf rf 0 PULSE(0 {ma}m 300m 1u 1u {on}m {every}m)")?;
             "v(rf)".to_owned()
         };
         deck += "Vkey key 0 PULSE(0 1 450m 1u 1u 100m 200m)\n";
@@ -122,7 +123,7 @@ pub fn single(
         println!(
             "{v:.2} V {r:2} ohm | boot {:.3} V | {} {low:.3} V | into each {ua:.3} uA {uc:.6} uC{}",
             min(90., 299.),
-            if usb { "unplug" } else { "typing" },
+            if usb { "unplug" } else { "radio" },
             if low < 1.9 { " | below 1.9 V" } else { "" }
         );
         // The high forward voltage of the diodes is a look at the edge, not a limit.

@@ -1,5 +1,6 @@
 //! Simulate the XIAO supply. Run cargo run -p power -- --help.
 mod battery;
+mod cells;
 mod check;
 mod circuit;
 mod judge;
@@ -42,11 +43,8 @@ struct Cli {
 
 #[derive(clap::Subcommand)]
 enum Command {
-    /// Recovered VDD and state-of-charge estimates for the central.
-    Level {
-        #[arg(default_value = "split-right")]
-        product: Product,
-    },
+    /// What each half of the Split Keyboard reads at every charge of its cells.
+    Level,
     /// Exercise component models and compare against reference values.
     Check { product: Option<Product> },
     /// Boot, pairing, keys, the fastest radio interval and USB on cells from fresh to nearly empty.
@@ -72,17 +70,11 @@ enum Command {
         #[arg(long, value_delimiter = ',', default_value = "0,0.55")]
         leak: Vec<f64>,
     },
-    /// Days of cell life. The options describe the Split Keyboard's design, by default the present one.
+    /// Days of cell life. The options are for the Split Keyboard, by default its present firmware.
     Life {
         product: Option<Product>,
         #[command(flatten)]
-        design: battery::Design,
-        /// Compare the designs of the Split Keyboard and draw them.
-        #[arg(long)]
-        compare: bool,
-        /// Directory for the pictures of --compare.
-        #[arg(long)]
-        out: Option<std::path::PathBuf>,
+        firmware: battery::Firmware,
     },
     /// Attach the second half and measure the dip at the first.
     Plug {
@@ -177,10 +169,7 @@ fn visits(boards: &[Board], hard: bool, air: Option<&str>, part: Part) -> Result
 fn run(cli: Cli) -> Result<bool> {
     let part = cli.part;
     match cli.command {
-        Command::Level {
-            product: SplitRight,
-        } => level::run(part),
-        Command::Level { .. } => anyhow::bail!("the right half reports battery level"),
+        Command::Level => level::run(),
         Command::Check { product } => {
             if matches!(product, Some(SplitPair | SplitLeft | SplitRight)) {
                 split::check()
@@ -230,18 +219,9 @@ fn run(cli: Cli) -> Result<bool> {
             ohm,
             leak,
         } => restart::restarts(&boards(product), volt, ohm, &leak, part),
-        Command::Life {
-            product,
-            design,
-            compare,
-            out,
-        } => {
+        Command::Life { product, firmware } => {
             match product {
-                Some(SplitPair | SplitLeft | SplitRight) if compare => {
-                    let folder = || sim_core::draw::folder("battery", false);
-                    battery::chart::compare(&out.unwrap_or_else(folder))?;
-                }
-                Some(p @ (SplitPair | SplitLeft | SplitRight)) => battery::life(p, &design)?,
+                Some(p @ (SplitPair | SplitLeft | SplitRight)) => battery::life(p, &firmware)?,
                 _ => life::run(product),
             }
             Ok(false)

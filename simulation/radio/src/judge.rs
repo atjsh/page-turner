@@ -5,7 +5,7 @@ use anyhow::{Context, Result};
 use clap::ValueEnum;
 
 use crate::parse::{ADVERTISING, RadioEvent, RadioUse, group_events, load_run};
-use sim_core::event::{DCDC, Event};
+use sim_core::event::{self, Event};
 
 const SPACING: f64 = 60.0; // ms
 const JITTER: f64 = 1.0; // ms: receive window opens earlier after a skip, clock drift
@@ -184,7 +184,7 @@ fn charges(uses: &[RadioUse]) -> Vec<(f64, f64)> {
             *time += u.end - u.start;
             sum.starts[usize::from(u.receive)] += 1.;
         }
-        (e.start / 1e3, sum.charge(&DCDC) * DCDC.at(2.7))
+        (e.start / 1e3, sum.charge() * event::at(2.7))
     };
     group_events(uses).into_iter().map(charge).collect()
 }
@@ -258,7 +258,7 @@ mod tests {
         };
         let uses = [0., 15_000.].map(|t| [part(t, t + 43., false), part(t + 148., t + 186., true)]);
         let got = charges(uses.as_flattened());
-        let want = UNANSWERED.charge(&DCDC) * DCDC.at(2.7);
+        let want = UNANSWERED.charge() * event::at(2.7);
         assert_eq!(got.len(), 2);
         assert!(
             (got[1].0 - 15.).abs() < 1e-9 && (got[1].1 - want).abs() < 0.01,

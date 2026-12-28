@@ -219,18 +219,14 @@ fn picture(path: &Path, right: bool) -> Result<()> {
     let w = split::trace(right, FRESH, false, false, None)?;
     let root = BitMapBackend::new(path, SIZE).into_drawing_area();
     let (side, color, detail) = if right {
-        (
-            "오른쪽",
-            BLUE,
-            "컴퓨터와 왼쪽 키보드에 각각 15 ms 주기로 통신",
-        )
+        ("오른쪽", BLUE, "왼쪽 키보드를 찾는 동안, 가장 큰 무선 부하")
     } else {
         ("왼쪽", ORANGE, "오른쪽 키보드와 15 ms 주기로 통신")
     };
     header(
         &root,
         &format!("{side} 키보드의 전지 전원"),
-        &format!("{detail}  ·  입력 시작 후 100~300 ms 구간"),
+        &format!("{detail}  ·  통신 시작 후 100~300 ms 구간"),
         "CR2032   ×   2",
     )?;
     let axis = Axis {
@@ -264,8 +260,8 @@ fn picture(path: &Path, right: bool) -> Result<()> {
             .fold(f64::INFINITY, f64::min)
     };
     value(&root, 239, "시작 중 최저 전압", low(90., 250.), color)?;
-    value(&root, 342, "입력 중 최저 전압", low(400., 600.), color)?;
-    text(&root, "입력 중 최대 전류", 1135, 484, 23, color)?;
+    value(&root, 342, "통신 중 최저 전압", low(400., 600.), color)?;
+    text(&root, "통신 중 최대 전류", 1135, 484, 23, color)?;
     text(&root, &format!("{hi:.2} mA"), 1133, 526, 38, INK)?;
     text(&root, "새 전지 한 쌍", 1135, 599, 23, SUB)?;
     text(&root, "각 3.20 V  /  15 Ω", 1135, 635, 24, INK)?;

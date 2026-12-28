@@ -1,5 +1,5 @@
 //! Key presses of a day and what they do to both halves. Run cargo test -p power battery.
-use super::{Design, GUESSES, Pattern, Waits, World};
+use super::{Firmware, GUESSES, Pattern, World};
 
 /// Xorshift, so that every run prints the same days.
 pub struct Dice(pub u64);
@@ -13,7 +13,7 @@ impl Dice {
     /// Every guess falls below its typical value as often as above, and rarely near its ends.
     pub fn world(&mut self) -> World {
         std::array::from_fn(|i| {
-            let [low, middle, high] = GUESSES[i].at;
+            let [low, middle, high] = GUESSES[i].1;
             let end = if self.roll() < 0.5 { low } else { high };
             middle + (end - middle) * (1. - (1. - self.roll()).sqrt())
         })
@@ -74,66 +74,74 @@ pub fn day(pattern: Pattern, one_hand: f64, breaks: f64, dice: &mut Dice) -> Vec
     out
 }
 
-/// Per day for the left and right half: seconds, starts and keys.
-#[derive(Default, Clone, Debug)]
+/// Per day, in seconds or as a number, for the left and right half.
+#[derive(Default, Debug)]
 pub struct Lived {
     pub on: [f64; 2],
-    /// Linked, for each pace.
-    pub linked: [Vec<f64>; 2],
-    pub alone: [f64; 2],
     pub starts: [f64; 2],
     pub keys: [f64; 2],
+    /// Both on, for each pace of the link.
+    pub linked: Vec<f64>,
+    /// The left half on alone. The right half on alone, searching as in the first 10 s and later.
+    pub calling: f64,
+    pub search: [f64; 2],
 }
-pub fn live(design: &Design, pattern: Pattern, one_hand: f64, days: u32, dice: &mut Dice) -> Lived {
-    let off = design.off_after * 60.;
-    let n = design.halves.len();
+const LEFT: usize = 0;
+const RIGHT: usize = 1;
+pub fn live(
+    firmware: &Firmware,
+    pattern: Pattern,
+    one_hand: f64,
+    days: u32,
+    dice: &mut Dice,
+) -> Lived {
+    let off = firmware.off_after * 60.;
+    let share = 1. / f64::from(days);
     let mut l = Lived {
-        linked: [vec![0.; n], vec![0.; n]],
+        linked: vec![0.; firmware.halves.len()],
         ..Default::default()
     };
     for _ in 0..days {
         let presses = day(pattern, one_hand, off, dice);
-        let (mut until, mut last) = ([0f64; 2], 0.);
-        let night = (86_400., 2);
+        let (mut until, mut last, mut searched) = ([0f64; 2], 0., 0.);
+        let night = (86_400., usize::MAX);
         for &(t, side) in presses.iter().chain([&night]) {
             let on = until.map(|u| (u.min(t) - last).max(0.));
-            let both = on[0].min(on[1]);
-            for (h, on) in on.into_iter().enumerate() {
-                let linked = if design.waits == Waits::Receiver {
-                    on
-                } else {
-                    both
-                };
-                l.on[h] += on;
-                l.alone[h] += on - linked;
-                for (k, p) in design.halves.iter().enumerate() {
-                    let end = design.halves.get(k + 1).map_or(f64::INFINITY, |p| p.after);
-                    l.linked[h][k] += (linked.min(end) - p.after).max(0.);
-                }
+            let both = on[LEFT].min(on[RIGHT]);
+            for (k, p) in firmware.halves.iter().enumerate() {
+                let end = firmware
+                    .halves
+                    .get(k + 1)
+                    .map_or(f64::INFINITY, |p| p.after);
+                l.linked[k] += (both.min(end) - p.after).max(0.) * share;
             }
+            if both > 0. {
+                searched = 0.;
+            }
+            let alone = on[RIGHT] - both;
+            let fast = alone.min(f64::max(10. - searched, 0.));
+            searched += alone;
+            l.search[0] += fast * share;
+            l.search[1] += (alone - fast) * share;
+            l.calling += (on[LEFT] - both) * share;
+            l.on[LEFT] += on[LEFT] * share;
+            l.on[RIGHT] += on[RIGHT] * share;
             last = t;
-            if side == 2 {
+            if side > RIGHT {
                 break;
             }
             if until[side] > t {
-                l.keys[side] += 1.;
-                // The half that keeps the link also counts the other's keys.
-                if let Some(k) = design.keeper().filter(|&k| until[k] > t) {
-                    until[k] = t + off;
+                l.keys[side] += share;
+                // The right half also counts the keys of the left one.
+                if until[RIGHT] > t {
+                    until[RIGHT] = t + off;
                 }
             } else {
-                l.starts[side] += 1.;
+                l.starts[side] += share;
+                searched = 0.;
             }
             until[side] = t + off;
         }
-    }
-    let d = f64::from(days);
-    for h in 0..2 {
-        l.on[h] /= d;
-        l.alone[h] /= d;
-        l.starts[h] /= d;
-        l.keys[h] /= d;
-        l.linked[h].iter_mut().for_each(|s| *s /= d);
     }
     l
 }

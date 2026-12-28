@@ -17,7 +17,8 @@ pub const ASLEEP: [f64; 2] = [3.16, 35.];
 /// Chip switched off until a key is pressed, same page. 5 is our estimate.
 pub const SWITCHED_OFF: [f64; 2] = [0.4, 5.];
 /// Charge per radio event: 6.4 mA at 0 dBm (PS v1.1 p. 58). User measurements on Nordic DevZone 78918 give 5.5 for an
-/// empty event and 9.7 with 20 bytes. Zephyr's own radio code has no published figure, so it is swept.
+/// empty event and 9.7 with 20 bytes. ZMK's 490 uA on Zephyr's radio code are 3.7 at 3.3 V, see event.rs, so the lowest
+/// column is the likely one and the others are reserve.
 pub const EVENT_UC: [f64; 6] = [5.5, 9.7, 10.1, 13.1, 16.2, 20.2];
 
 /// Interval is in ms, current in mA. A peripheral may skip idle events.
