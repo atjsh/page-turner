@@ -38,7 +38,8 @@ const { steps } = product.viewer;
       </datalist>
     </div>
     <div class="browser" data-3d hidden>
-      <input type="search" id="find" placeholder="부품 검색 Find a part" aria-label="부품 검색 · Find a part" />
+      {/* Out of sight for now: without "hidden" the search is back. */}
+      <input type="search" id="find" placeholder="부품 검색 Find a part" aria-label="부품 검색 · Find a part" hidden />
       <div id="parts" role="group" aria-label="부품 · Parts"></div>
       <span id="empty" hidden>결과 없음 <small lang="en">No matches</small></span>
     </div>
