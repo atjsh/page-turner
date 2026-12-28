@@ -111,7 +111,7 @@ const product: Product = {
       [3.9, -160, 20, 178, 0, 0, 24],
       [5, -156, 16, 184, 0, 0, 42],
     ],
-    flat: 0.62,
+    flat: 0.71,
     still: { width: 367.5, middle: 17.3, elevation: 24 },
     caps: ['Keycap'],
     switches: ['Switch'],

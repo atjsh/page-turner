@@ -37,8 +37,8 @@ const { steps } = product.viewer;
         {steps.map((_, stop) => <option value={stop} />)}
       </datalist>
     </div>
-    <div class="browser" data-3d hidden>
-      {/* Out of sight for now: without "hidden" the search is back. */}
+    {/* Out of sight for now: the list and its search. "data-3d hidden" instead brings the list back, and then the search needs no "hidden". */}
+    <div class="browser" hidden>
       <input type="search" id="find" placeholder="부품 검색 Find a part" aria-label="부품 검색 · Find a part" hidden />
       <div id="parts" role="group" aria-label="부품 · Parts"></div>
       <span id="empty" hidden>결과 없음 <small lang="en">No matches</small></span>
