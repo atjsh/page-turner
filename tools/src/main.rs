@@ -2,7 +2,9 @@
 //!
 //! cargo run -p tools -- model            the models in apps/website/public against the CAD sizes and prints
 //! cargo run -p tools -- images <folder>  the hex and uf2 files in a folder
+//! cargo run -p tools -- draw <model.glb> <figures.toml> <folder> [name]  the line drawings of an assembly guide
 
+mod draw;
 mod images;
 mod model;
 mod prints;
@@ -13,8 +15,18 @@ use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 enum Cli {
-    Images { folder: PathBuf },
+    Images {
+        folder: PathBuf,
+    },
     Model,
+    Draw {
+        model: PathBuf,
+        figures: PathBuf,
+        folder: PathBuf,
+        /// Draw only the figures whose name begins with this
+        #[arg(default_value = "")]
+        only: String,
+    },
 }
 
 fn main() -> Result<()> {
@@ -23,6 +35,12 @@ fn main() -> Result<()> {
         .context("root")?;
     match Cli::parse() {
         Cli::Images { folder } => images::check_folder(&folder),
+        Cli::Draw {
+            model,
+            figures,
+            folder,
+            only,
+        } => draw::draw(&model, &figures, &folder, &only),
         Cli::Model => ["page-turner", "split-keyboard"]
             .iter()
             .try_for_each(|slug| {

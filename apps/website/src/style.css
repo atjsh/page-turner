@@ -329,6 +329,15 @@ h3 {
   margin-top: 2.5rem;
 }
 
+.guide {
+  margin: 2.5rem 0 0;
+  color: inherit;
+}
+
+.guide small {
+  display: inline;
+}
+
 /* The tables of the two halves stand side by side, like the halves. */
 @media (min-width: 52rem) {
   .pair {
@@ -338,7 +347,7 @@ h3 {
     max-width: 50rem;
   }
 
-  .pair h2 {
+  .pair h2, .pair .guide {
     grid-column: 1 / -1;
   }
 

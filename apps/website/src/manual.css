@@ -1,0 +1,109 @@
+/* The assembly guides: a narrow column of text, numbered steps, line drawings. */
+.manual {
+  max-width: 40rem;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.manual h1, .manual h2, .manual h3 {
+  line-height: 1.3;
+}
+
+.manual h2 {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #d2d2d7;
+  scroll-margin-top: 3rem;
+}
+
+.manual h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.manual p {
+  margin: 0.75rem 0;
+  color: inherit;
+}
+
+.manual nav ol {
+  margin: 1.5rem 0 2rem;
+}
+
+.manual ol, .manual ul {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.manual li {
+  margin: 0.625rem 0;
+  padding-left: 0.25rem;
+}
+
+.manual nav li {
+  margin: 0.25rem 0;
+}
+
+.manual li > p:first-child {
+  margin-top: 0;
+}
+
+/* Drawings keep their own size, so that lines and lettering are the same everywhere. */
+.manual img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.75rem 0;
+}
+
+/* A wide table scrolls on its own. */
+.manual table {
+  display: block;
+  max-width: 100%;
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.manual th, .manual td {
+  padding: 0.5rem 1.25rem 0.5rem 0;
+  border-bottom: 1px solid #e8e8ed;
+  text-align: left;
+  vertical-align: top;
+}
+
+.manual th {
+  border-top: 1px solid #d2d2d7;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* On paper: smaller text, headings and the line before a drawing stay with what follows, drawings stay whole. */
+@media print {
+  .bar, footer, .manual nav {
+    display: none;
+  }
+
+  .manual {
+    max-width: none;
+    font-size: 0.875rem;
+  }
+
+  .manual h2 {
+    margin-top: 2rem;
+  }
+
+  .manual h2, .manual h3, .manual h4, .manual p:has(+ p > img) {
+    break-after: avoid;
+  }
+
+  .manual img, .manual li, .manual tr {
+    break-inside: avoid;
+  }
+
+  .manual img {
+    margin: 1rem 0;
+  }
+}

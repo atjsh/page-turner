@@ -8,7 +8,9 @@ publish.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 csv.workspace = true
+geo = { version = "0.30", default-features = false }
 gltf = { version = "1", default-features = false, features = ["names", "utils"] }
 ihex = "3"
 serde.workspace = true
 serde_json = "1"
+toml = "0.9"

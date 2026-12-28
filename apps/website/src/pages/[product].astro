@@ -10,6 +10,7 @@ import type { Product } from '../sequence';
 export const getStaticPaths = () => products.map(product => ({ params: { product: product.slug }, props: { product } }));
 const { product } = Astro.props as { product: Product };
 const { slug, name: [ko, en] } = product;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const movie = film(slug);
 const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quality: 92 });
 ---
@@ -42,5 +43,6 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
         </dl>
       </div>
     ))}
+    <p class="guide"><a href={`${base}${slug}/assembly/`}>조립 안내 <small lang="en">Assembly guide</small></a></p>
   </section>
 </Layout>

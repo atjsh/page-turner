@@ -1,0 +1,34 @@
+---
+// How to build one product. The text is in manual/<product>.md, its drawings come from hardware/<product>/manual.
+import type { MarkdownInstance } from 'astro';
+import Layout from '../../Layout.astro';
+import { still } from '../../gallery';
+import { products } from '../../products';
+import type { Product } from '../../sequence';
+import '../../manual.css';
+
+export const getStaticPaths = () => {
+  const guides = import.meta.glob<MarkdownInstance<{ description: string }>>('../../manual/*.md', { eager: true });
+  return products.map(product => ({ params: { product: product.slug }, props: { product, guide: guides[`../../manual/${product.slug}.md`] } }));
+};
+const { product, guide } = Astro.props as { product: Product; guide: MarkdownInstance<{ description: string }> };
+const { slug, name: [ko, en] } = product;
+const { Content, frontmatter } = guide;
+const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
+---
+<Layout title={`${ko} 조립 안내 · ${en}`} name={`${en} Assembly guide`} description={frontmatter.description} picture={still(slug)}>
+  <article class="manual">
+    <h1>{ko} 조립 안내 <small lang="en">{en} Assembly guide</small></h1>
+    <nav aria-label="차례 · Contents">
+      <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ol>
+    </nav>
+    <Content />
+  </article>
+</Layout>
+
+<script>
+  // Drawings load as they come into view. Get the rest after that, so that a print has them all.
+  addEventListener('load', () => {
+    for (const image of document.querySelectorAll<HTMLImageElement>('.manual img')) image.loading = 'eager';
+  });
+</script>
