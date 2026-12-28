@@ -10,9 +10,10 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 <Layout title="atjsh" name="atjsh" description="페이지 터너와 스플릿 키보드. Page Turner and Split Keyboard." picture={still(products[0].slug)} wide>
   <h1 class="unseen">atjsh</h1>
   <div class="tiles">
-    {products.map(({ slug, name: [ko, en], picture }) => (
-      <a href={`${base}${slug}/`} aria-label={`${ko} · ${en}`}>
-        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 30rem, (min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt={picture} />
+    {products.map(({ slug, name: [ko, en] }) => (
+      <a href={`${base}${slug}/`}>
+        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 30rem, (min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
+        <span class="name">{ko} <small lang="en">{en}</small> <span aria-hidden="true">→</span></span>
       </a>
     ))}
   </div>

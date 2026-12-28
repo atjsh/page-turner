@@ -259,6 +259,22 @@ main.wide {
   object-fit: contain;
 }
 
+/* The whole tile is the link, and its name shows it. */
+.name {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  color: #0000ee;
+}
+
+.name small {
+  display: inline;
+}
+
+.tiles a:hover .name {
+  text-decoration: underline;
+}
+
 @media (min-width: 46rem) {
   .tiles {
     display: flex;
