@@ -112,7 +112,7 @@
 
 /* On paper: smaller text, headings and the line before a drawing stay with what follows, drawings stay whole. */
 @media print {
-  .bar, footer, .manual nav, .manual .anchor {
+  .bar, .local, footer, .manual nav, .manual .anchor {
     display: none;
   }
 

@@ -11,8 +11,6 @@ const { title, name, description, picture, wide, product } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quality: 90 });
-// The pages below that of a product keep the bar in sight, with links to the product and to each other.
-const links = product ? [{ path: '', name: product.name }, ...pages].map(({ path, name }) => ({ href: `${base}${product.slug}/${path}`, name })) : [];
 ---
 <!doctype html>
 <html lang="ko">
@@ -26,25 +24,41 @@ const links = product ? [{ path: '', name: product.name }, ...pages].map(({ path
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23968c7b'/%3E%3Cg fill='%23ded6c6'%3E%3Crect x='2' y='2' width='13' height='23' rx='4'/%3E%3Crect x='17' y='2' width='13' height='23' rx='4'/%3E%3C/g%3E%3C/svg%3E" />
   </head>
   <body>
-    <div class:list={['bar', { stay: product }]}>
+    <div class="bar">
       <a class="home" href={base} aria-current={here === base ? 'page' : undefined}>atjsh</a>
-      {product && (
-        <button type="button" id="toggle" popovertarget="menu" aria-label="메뉴 · Menu">
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14" /><path d="M2 9h14" /></svg>
-        </button>
-        <nav id="menu" popover aria-label="관련 페이지 · Related pages">
-          <ul>
-            {links.map(({ href, name: [ko, en] }) => (
-              <li><a href={href === here ? undefined : href} aria-current={href === here ? 'page' : undefined}>{ko} <small lang="en">{en}</small></a></li>
-            ))}
-          </ul>
-        </nav>
-        <script>
-          // Whoever comes back to the page finds the menu closed.
-          addEventListener('pagehide', () => document.getElementById('menu')?.hidePopover?.());
-        </script>
-      )}
     </div>
+    {product && (
+      <nav class="local" aria-label={product.name.join(' · ')}>
+        <div class="sheet">
+          <a class="title" href={`${base}${product.slug}/`}>{product.name[0]} <small lang="en">{product.name[1]}</small></a>
+          <button type="button" id="toggle" aria-label="관련 페이지 · Related pages" aria-expanded="false" aria-controls="related">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5.5l7 7 7-7" /></svg>
+          </button>
+          <div id="related">
+            <ul>
+              {pages.map(({ path, name: [ko, en] }) => {
+                const href = `${base}${product.slug}/${path}`;
+                return <li><a href={href} aria-current={href === here ? 'page' : undefined}>{ko} <small lang="en">{en}</small></a></li>;
+              })}
+            </ul>
+          </div>
+        </div>
+      </nav>
+      <script>
+        const toggle = document.getElementById('toggle')!;
+        const set = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
+        const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+        toggle.onclick = () => set(!isOpen());
+        addEventListener('pointerdown', event => { if (!(event.target as Element).closest('.local')) set(false); });
+        addEventListener('keydown', event => {
+          if (event.key !== 'Escape' || !isOpen()) return;
+          set(false);
+          toggle.focus();
+        });
+        // Whoever comes back to the page finds it closed.
+        addEventListener('pagehide', () => set(false));
+      </script>
+    )}
     <main class:list={{ wide }}>
       <slot />
     </main>

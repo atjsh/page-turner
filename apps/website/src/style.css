@@ -115,120 +115,108 @@ a:hover {
   text-decoration: none;
 }
 
-.stay {
+/* The bar of a product on the pages below its own. It stays in sight, and grows over the page to show the others. */
+.local {
   position: -webkit-sticky;
   position: sticky;
   top: 0;
   z-index: 2;
+  height: 3rem;
+}
+
+.sheet {
+  padding: 0 1rem;
+  padding: 0 var(--edge);
+  border-bottom: 1px solid #d2d2d7;
   background: white;
 }
 
-/* Where popovers are unknown, the links stand in the bar and there is no button. */
-#toggle {
-  display: none;
-}
-
-#menu ul {
-  display: flex;
-  justify-content: flex-end;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  line-height: 3rem;
-}
-
-#menu li + li {
-  margin-left: 1rem;
-}
-
-#menu small {
-  display: none;
-}
-
-@supports selector(:popover-open) {
-  #toggle {
-    display: block;
-    float: right;
-    width: 3rem;
-    height: 3rem;
-    margin-right: -15px;
-    padding: 0;
-    background: none;
-    outline-offset: -7px;
-  }
-
-  /* The bar grows by a line, or by three on a phone. */
-  #menu {
-    display: block;
-    inset: 3rem 0 auto;
-    width: auto;
-    margin: 0;
-    padding: 0 var(--edge) 0.75rem;
-    border: none;
-    border-bottom: 1px solid #d2d2d7;
-    color: inherit;
-    background: white;
-    visibility: hidden;
-    clip-path: inset(0 0 100%);
-    transition: clip-path 0.24s cubic-bezier(0.4, 0, 0.6, 1), visibility 0.24s;
-  }
-
-  #menu:popover-open {
-    visibility: visible;
-    clip-path: inset(0);
-  }
-
-  #menu ul {
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    line-height: inherit;
-  }
-
-  #menu li, #menu li + li {
-    width: 100%;
-    margin: 0;
-  }
-
-  #menu small {
-    display: inline;
-  }
-}
-
-@media (min-width: 40rem) {
-  #menu li, #menu li + li {
-    width: auto;
-    margin-right: 1.5rem;
-  }
-}
-
-#menu [aria-current] {
-  color: inherit;
+.local a {
   text-decoration: none;
 }
 
-/* Two lines that meet in the middle, then cross, and back the other way round. */
+.local .title {
+  float: left;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 3rem;
+}
+
+#toggle {
+  float: right;
+  width: 3rem;
+  height: 3rem;
+  margin-right: -15px;
+  padding: 0;
+  background: none;
+  outline-offset: -7px;
+}
+
 #toggle path {
   transform-origin: 9px 9px;
-  translate: 0 -3.5px;
-  transition: rotate 0.12s ease-in, translate 0.12s ease-out 0.12s;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-#toggle path + path {
-  translate: 0 3.5px;
+[aria-expanded="true"] path {
+  transform: scaleY(-1);
 }
 
-.bar:has(#menu:popover-open) path {
-  translate: 0;
-  rotate: 45deg;
-  transition: translate 0.12s ease-in, rotate 0.12s ease-out 0.12s;
+#related {
+  display: grid;
+  grid-template-rows: 0fr;
+  clear: both;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.6, 1), visibility 0.3s;
 }
 
-.bar:has(#menu:popover-open) path + path {
-  rotate: -45deg;
+[aria-expanded="true"] + #related {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+#related ul {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+#related a {
+  display: block;
+  padding: 0.5rem 0;
+}
+
+#related li:last-child {
+  padding-bottom: 1rem;
+}
+
+#related a:hover {
+  text-decoration: underline;
+}
+
+#related [aria-current] {
+  color: var(--grey);
+}
+
+@media (scripting: none) {
+  #toggle {
+    display: none;
+  }
+
+  #related {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .local {
+    position: static;
+    height: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #menu, #toggle path, .bar:has(#menu:popover-open) path {
+  #toggle path, #related {
     transition: none;
   }
 }
@@ -287,7 +275,7 @@ main.wide {
   padding-left: 1.25rem;
 }
 
-.links a, #menu a {
+.links a {
   display: inline-block;
   padding: 0.25rem 0;
   color: #0000ee;

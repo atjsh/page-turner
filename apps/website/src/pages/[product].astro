@@ -21,7 +21,7 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
   <Explorer product={product} />
 
   <ul class="links">
-    {pages.map(({ path, name }) => <li><a href={`${base}${slug}/${path}`}>{name[0]} <small lang="en">{name[1]}</small></a></li>)}
+    {pages.slice(1).map(({ path, name }) => <li><a href={`${base}${slug}/${path}`}>{name[0]} <small lang="en">{name[1]}</small></a></li>)}
     {movie && <li><a id="watch" href={movie.src}>영상 보기 <small lang="en">Watch film</small></a></li>}
   </ul>
 
