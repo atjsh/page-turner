@@ -4,13 +4,13 @@
 // 0.09 V lower, so the level is an estimate. Zero is where typing stops being reliable.
 #include "cell.h"
 
-// Before the radio starts the supply is 0.10 to 0.15 V higher than with both links.
-enum { NO_RADIO_MV = 120 };
+// Before the radio starts the supply is 0.08 to 0.12 V higher than with both links.
+enum { NO_RADIO_MV = 80 };
 
 static inline uint8_t pair_percentage(int mv) {
     static const struct point curve[] = {
-        {2192, 0}, {2251, 1}, {2366, 4}, {2477, 10}, {2552, 19}, {2585, 23},
-        {2626, 31}, {2648, 35}, {2679, 65}, {2711, 90}, {2795, 100},
+        {2233, 0}, {2289, 1}, {2399, 4}, {2505, 10}, {2578, 19}, {2610, 23},
+        {2651, 31}, {2672, 35}, {2703, 65}, {2734, 90}, {2816, 100},
     };
     return on_curve(curve, sizeof(curve) / sizeof(curve[0]), mv);
 }

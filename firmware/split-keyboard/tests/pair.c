@@ -4,7 +4,7 @@
 #include "../pair.h"
 int main(void) {
     assert(pair_percentage(0) == 0 && pair_percentage(3599) == 100);
-    assert(pair_percentage(2192) == 0 && pair_percentage(2477) == 10 && pair_percentage(2695) == 78);
+    assert(pair_percentage(2233) == 0 && pair_percentage(2505) == 10 && pair_percentage(2719) == 78);
     for (int mv = 1; mv < 3600; ++mv) assert(pair_percentage(mv) >= pair_percentage(mv - 1));
     struct readings r = {0};
     record_vdd(&r, -1);

@@ -1,4 +1,4 @@
-// Recovered VDD under the right half's two 15 ms links. Run power level split-right.
+// Recovered VDD under the right half's two links. Run power level split-right.
 use crate::parts::{U6, half, step};
 use crate::solve::solve;
 use anyhow::Result;
@@ -47,10 +47,10 @@ fn reading(volt: f64, ohm: f64, high_vf: bool, corner: bool) -> Result<Reading> 
         rail_v: volt - 0.22,
     };
     let mut deck = supply.netlist() + &crate::link::idle_outlet();
-    // Two interleaved 10.1 uC events. Both links during typing, central only
-    // when the host skips, then a quiet interval without radio activity.
+    // 10.1 uC events: every 15 ms to the left half, every fourth of them to the host, which is what the radio
+    // simulation shows while typing. Then the left half only, then a quiet interval without radio activity.
     deck += "Vrf rf 0 PULSE(0 6.733333m 0 1u 1u 1.499m 15m 41)
-Vhost user 0 PULSE(0 6.733333m 7.5m 1u 1u 1.499m 15m 27)
+Vhost user 0 PULSE(0 6.733333m 7.5m 1u 1u 1.499m 60m 7)
 Vkeys keys 0 PULSE(0 .315m 0 1u 1u 100m 200m 2)
 ";
     deck += &load("v(rf)+v(user)+v(keys)", &step("v(vdd)-1.6", 10.));

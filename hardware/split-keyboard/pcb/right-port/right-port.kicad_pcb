@@ -1083,7 +1083,7 @@
 		(layer "F.Cu")
 		(uuid "39f6abd1-a836-421d-9f5f-f00da2fe77d0")
 		(at 132.4 88.4)
-		(descr "2N7000, 5.2 x 5.33 x 4.19 mm")
+		(descr "2N7000 laid on its round back, flat face up, 5.2 x 5.33 x 4.19 mm")
 		(property "Reference" "Q2"
 			(at 2.25 -6.08 0)
 			(layer "F.SilkS")
@@ -1189,8 +1189,8 @@
 			(layer "F.Fab")
 			(uuid "541357f9-a8cf-4e4e-be2e-566b9819b376")
 		)
-		(fp_text user "FLAT"
-			(at 2.25 -4.57 0)
+		(fp_text user "FLAT\nUP"
+			(at 2.25 -4.2 0)
 			(layer "F.SilkS")
 			(uuid "372d6ec5-9d69-463b-92a0-cf4ba1fb89df")
 			(effects
@@ -2906,7 +2906,7 @@
 		(layer "F.Cu")
 		(uuid "5945880d-5f60-44df-8b25-6c9f5cfdf9aa")
 		(at 114.85 88.4)
-		(descr "2N7000, 5.2 x 5.33 x 4.19 mm")
+		(descr "2N7000 laid on its round back, flat face up, 5.2 x 5.33 x 4.19 mm")
 		(property "Reference" "Q1"
 			(at 2.25 -6.08 0)
 			(layer "F.SilkS")
@@ -3012,8 +3012,8 @@
 			(layer "F.Fab")
 			(uuid "11d4170b-0e08-4850-b9a9-5b88420a1657")
 		)
-		(fp_text user "FLAT"
-			(at 2.25 -4.57 0)
+		(fp_text user "FLAT\nUP"
+			(at 2.25 -4.2 0)
 			(layer "F.SilkS")
 			(uuid "a647a619-c0f3-422f-9c8a-fef009ffef30")
 			(effects

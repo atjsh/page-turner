@@ -4,7 +4,8 @@
 #   sleep_test_rule_on, sleep_test_rule_off          sleep current of a bare XIAO, see page-turner/sleep_test
 #   split_keyboard_left, split_keyboard_right        Split Keyboard, one image per half
 #   split_keyboard_left_reset, split_keyboard_right_reset
-#                                                    forget all pairings of a half, then flash its image again
+#                                                    forget all pairings. Always both halves: flash both of these,
+#                                                    then both images above. After one alone they never connect again
 set -euo pipefail
 
 if [ $# -lt 2 ] || [ -z "$1" ] || [ -z "$2" ]; then

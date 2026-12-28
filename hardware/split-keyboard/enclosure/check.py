@@ -27,6 +27,8 @@ from geometry import (
     S,
     U,
     box,
+    btm,
+    cyl,
     local,
     loft,
     read,
@@ -92,6 +94,21 @@ def clearance(label, q, other, limit=0.0):
     assert v + 1e-5 >= limit, (label, v, limit)
 
 
+def pilots(r, deck, bays):
+    """Every M2 screw needs a free 1.6 mm core in the deck and nylon around its 1.7 mm hole."""
+
+    def at(x, y, z, Z):
+        ring = cyl(x, y, 1.35, z, Z) - cyl(x, y, 0.90, z - 1, Z + 1)
+        return cyl(x, y, 0.80, z, Z), ring
+
+    holes = [at(x, y, -1.55, 1.10) for x, y in case.BOSSES[r]]
+    holes += [[btm(q) for q in at(*b["xy"], 3.25, 7.20)] for b in bays]
+    for i, (core, ring) in enumerate(holes):
+        solid = overlap(ring, deck) / ring.volume()
+        assert overlap(core, deck) < TOUCH and solid > 0.9, ("pilot", i, solid)
+    print(f"{len(holes)} screw pilots open and enclosed")
+
+
 def assembled(r, a, bays):
     # Threads cut their pilots. Holder wires share their own contact pads.
     ignore = [{"screw", "deck"}, {"door bolts", "deck"}, {"wire", "holder"}]
@@ -100,6 +117,7 @@ def assembled(r, a, bays):
             continue
         v = overlap(a[i], a[j])
         assert v < TOUCH, (i, j, v)
+    pilots(r, a["deck"], bays)
     print("Clearances                             nominal   adverse")
     sockets = []
     for row in rows(r):

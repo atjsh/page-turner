@@ -14,6 +14,8 @@ use sim_core::{
 };
 use std::fmt::Write;
 
+/// Charge a cell may take from one event, as for the half in parts.rs.
+const ACCEPTED_UC: f64 = 25.;
 const CELLS: [(f64, f64); 3] = [FRESH, (2.9, 45.), (2.7, 80.)];
 
 /// Boot, then typing. 10.1 uC events spread over 1.5 ms on a 15 ms link.
@@ -103,6 +105,7 @@ pub fn single(
         if right { "right" } else { "left" },
         if hard { "high VF" } else { "typical" }
     );
+    let mut failed = false;
     for (&(v, r), w) in cases.iter().zip(traces) {
         let w = w?;
         let (uc, ua) = charge(&w.t_ms, &w.cell_ma);
@@ -123,8 +126,10 @@ pub fn single(
             if usb { "unplug" } else { "typing" },
             if low < 1.9 { " | below 1.9 V" } else { "" }
         );
+        // The high forward voltage of the diodes is a look at the edge, not a limit.
+        failed |= !hard && low < 1.9 || uc > ACCEPTED_UC;
     }
-    Ok(false)
+    Ok(failed)
 }
 
 pub fn life(product: Product) {
@@ -141,9 +146,15 @@ pub fn life(product: Product) {
             let keys = 10000. * (key + e) / 3.6e6;
             let use_day = |ma, k| days(mah, 2, fixed + h * (0.022 + ma) + k * keys);
             let radio = radio_ma(e, 15., 0);
+            let host = radio_ma(e, 15., 3);
             print!("{mah:.0} mAh {e:.1} uC {h:4.1} h");
             if product != Product::SplitLeft {
-                print!(" | right {:.1}", use_day(2. * radio, 2.));
+                // While typing, the simulated radio uses every fourth interval of the computer's link.
+                print!(
+                    " | right busy {:.1} host latency 3 {:.1}",
+                    use_day(2. * radio, 2.),
+                    use_day(radio + host, 2.)
+                );
             }
             if product != Product::SplitRight {
                 print!(
@@ -281,6 +292,7 @@ fn report(c: Link, w: &Wave) -> Result<()> {
             into(0),
             into(1)
         );
+        ensure!(into(0).max(into(1)) <= ACCEPTED_UC, "charge into a cell");
     }
     Ok(())
 }

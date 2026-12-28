@@ -187,6 +187,39 @@ impl Project {
     }
 }
 
+/// The words on a board are the assembly guide, and KiCad does not compare them with anything.
+fn legends(board: &str, project: Project) -> Result<()> {
+    let expected: &[(&str, usize)] = match project {
+        Project::PageTurner { through_hole: true } => &[
+            ("ON", 1),
+            ("OFF", 1),
+            ("+", 2),
+            ("-", 2),
+            ("S", 1),
+            ("G", 2),
+            ("D", 1),
+        ],
+        Project::PageTurner { .. } => &[("ON", 1), ("OFF", 1), ("+", 2), ("-", 1)],
+        Project::Port => &[
+            ("S G D", 2),
+            (r"FLAT\nUP", 2),
+            ("A5", 2),
+            ("V", 2),
+            ("B5", 2),
+            ("5V", 2),
+        ],
+        Project::Wiring { .. } => &[],
+    };
+    for &(text, count) in expected {
+        let found = ["fp_text user", "gr_text"]
+            .iter()
+            .map(|kind| board.matches(&format!("({kind} \"{text}\"")).count())
+            .sum::<usize>();
+        ensure!(found == count, "legend {text}: {found}, expected {count}");
+    }
+    Ok(())
+}
+
 fn check(hardware: &Path, project: Project) -> Result<()> {
     let (product, name) = project.path();
     let root = hardware.join(product);
@@ -222,6 +255,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         );
         return Ok(());
     }
+    legends(&fs::read_to_string(&pcb)?, project)?;
     check_fills(&pcb, tmp)?;
     // Check the stored board itself. Rebuilding it for DRC can hide stale islands.
     kicad(
@@ -277,5 +311,15 @@ mod tests {
         let mut q = expected(false);
         q.insert("A1.14".into(), "USB5".into());
         assert!(compare("PCB", &q, &expected(false)).is_err());
+    }
+
+    #[test]
+    fn a_reversed_legend_is_rejected() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../split-keyboard/pcb/right-port/right-port.kicad_pcb");
+        let board = fs::read_to_string(path).unwrap();
+        assert!(legends(&board, Project::Port).is_ok());
+        let wrong = board.replacen("\"S G D\"", "\"D G S\"", 1);
+        assert!(legends(&wrong, Project::Port).is_err());
     }
 }
