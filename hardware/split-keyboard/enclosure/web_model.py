@@ -76,10 +76,16 @@ def prepare():
 
     def usb(x, body):
         void = world(axis(x, 8.48, 2.72, -4.0, 1.0, 1.28))
+        back = axis(x, 8.48, 2.72, -4.10, -3.90, 1.28)
+        tongue = axis(x, 6.55, 0.68, -3.90, -0.65, 0.32)
+        # Twelve contacts on each face of the tongue.
+        contacts = union(
+            [axis(x + i / 2 - 2.75, 0.25, 0.74, -3.90, -1.0, 0) for i in range(12)]
+        )
         return {
             "Connector shield": body - void,
-            "Package": world(axis(x, 8.48, 2.72, -4.10, -3.90, 1.28)),
-            "Gold flash": world(axis(x, 6.55, 0.68, -3.90, -0.65, 0.32)),
+            "Package": world(back + tongue),
+            "Gold flash": world(contacts - tongue),
         }
 
     # Switch pins belong to the removable switch. Only the two pads travel with the socket.
@@ -336,8 +342,15 @@ def publish(bundle, dest):
         mesh.polygons.foreach_set("material_index", np.array(indices, dtype="i"))
         mesh.shade_smooth()
         mesh.set_sharp_from_angle(angle=math.radians(40))
-        mesh.update()
-        meshes[key] = mesh
+        # Large faces keep their own normal, or the rounding beside them shades them in streaks.
+        ob = bpy.data.objects.new(key, mesh)
+        scene.collection.objects.link(ob)
+        weigh = ob.modifiers.new("Flat", "WEIGHTED_NORMAL")
+        weigh.keep_sharp = True
+        weigh.weight = 100
+        ready = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        meshes[key] = bpy.data.meshes.new_from_object(ready)
+        bpy.data.objects.remove(ob)
     for part, key, rotation, pos in nodes:
         ob = bpy.data.objects.new(part["id"], meshes[key])
         scene.collection.objects.link(ob)
