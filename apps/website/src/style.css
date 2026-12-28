@@ -115,6 +115,124 @@ a:hover {
   text-decoration: none;
 }
 
+.stay {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+}
+
+/* Where popovers are unknown, the links stand in the bar and there is no button. */
+#toggle {
+  display: none;
+}
+
+#menu ul {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 3rem;
+}
+
+#menu li + li {
+  margin-left: 1rem;
+}
+
+#menu small {
+  display: none;
+}
+
+@supports selector(:popover-open) {
+  #toggle {
+    display: block;
+    float: right;
+    width: 3rem;
+    height: 3rem;
+    margin-right: -15px;
+    padding: 0;
+    background: none;
+    outline-offset: -7px;
+  }
+
+  /* The bar grows by a line, or by three on a phone. */
+  #menu {
+    display: block;
+    inset: 3rem 0 auto;
+    width: auto;
+    margin: 0;
+    padding: 0 var(--edge) 0.75rem;
+    border: none;
+    border-bottom: 1px solid #d2d2d7;
+    color: inherit;
+    background: white;
+    visibility: hidden;
+    clip-path: inset(0 0 100%);
+    transition: clip-path 0.24s cubic-bezier(0.4, 0, 0.6, 1), visibility 0.24s;
+  }
+
+  #menu:popover-open {
+    visibility: visible;
+    clip-path: inset(0);
+  }
+
+  #menu ul {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    line-height: inherit;
+  }
+
+  #menu li, #menu li + li {
+    width: 100%;
+    margin: 0;
+  }
+
+  #menu small {
+    display: inline;
+  }
+}
+
+@media (min-width: 40rem) {
+  #menu li, #menu li + li {
+    width: auto;
+    margin-right: 1.5rem;
+  }
+}
+
+#menu [aria-current] {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Two lines that meet in the middle, then cross, and back the other way round. */
+#toggle path {
+  transform-origin: 9px 9px;
+  translate: 0 -3.5px;
+  transition: rotate 0.12s ease-in, translate 0.12s ease-out 0.12s;
+}
+
+#toggle path + path {
+  translate: 0 3.5px;
+}
+
+.bar:has(#menu:popover-open) path {
+  translate: 0;
+  rotate: 45deg;
+  transition: translate 0.12s ease-in, rotate 0.12s ease-out 0.12s;
+}
+
+.bar:has(#menu:popover-open) path + path {
+  rotate: -45deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu, #toggle path, .bar:has(#menu:popover-open) path {
+    transition: none;
+  }
+}
+
 /* Home: a picture for each product, side by side or one above the other. */
 main.wide {
   padding-top: 0;
@@ -169,7 +287,7 @@ main.wide {
   padding-left: 1.25rem;
 }
 
-.links a {
+.links a, #menu a {
   display: inline-block;
   padding: 0.25rem 0;
   color: #0000ee;
@@ -243,7 +361,7 @@ main.wide {
   outline-offset: -7px;
 }
 
-#film svg {
+#toggle svg, #film svg {
   display: block;
   margin: auto;
   fill: none;

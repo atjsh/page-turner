@@ -21,7 +21,7 @@ const { slug, name: [ko, en], line, picture } = product;
 const { Content, frontmatter } = guide;
 const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
-<Layout title={`${ko} 조립 안내 · ${en}`} name={`${en} Assembly guide`} description={frontmatter.description} picture={still(slug)}>
+<Layout title={`${ko} 조립 안내 · ${en}`} name={`${en} Assembly guide`} description={frontmatter.description} picture={still(slug)} product={product}>
   <article class="manual">
     <h1>{ko} 조립 안내 <small lang="en">{en} Assembly guide</small></h1>
     <p class="line">{line}</p>

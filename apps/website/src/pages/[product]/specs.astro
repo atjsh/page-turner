@@ -12,7 +12,7 @@ const { product } = Astro.props as { product: Product };
 const { slug, name: [ko, en], line, specs, whole } = product;
 const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
 ---
-<Layout title={`${ko} 제품 사양 · ${en}`} name={`${en} Specifications`} description={product.description} picture={still(slug)}>
+<Layout title={`${ko} 제품 사양 · ${en}`} name={`${en} Specifications`} description={product.description} picture={still(slug)} product={product}>
   <article class:list={['specs', { pair: specs.length > 1 }]}>
     <header>
       <h1>{ko} <small lang="en">{en}</small></h1>

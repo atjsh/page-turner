@@ -4,7 +4,7 @@ import { getImage } from 'astro:assets';
 import Explorer from '../Explorer.astro';
 import Layout from '../Layout.astro';
 import { film, still } from '../gallery';
-import { products } from '../products';
+import { pages, products } from '../products';
 import type { Product } from '../sequence';
 
 export const getStaticPaths = () => products.map(product => ({ params: { product: product.slug }, props: { product } }));
@@ -21,8 +21,7 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
   <Explorer product={product} />
 
   <ul class="links">
-    <li><a href={`${base}${slug}/assembly/`}>조립 안내 <small lang="en">Assembly guide</small></a></li>
-    <li><a href={`${base}${slug}/specs/`}>제품 사양 <small lang="en">Specifications</small></a></li>
+    {pages.map(({ path, name }) => <li><a href={`${base}${slug}/${path}`}>{name[0]} <small lang="en">{name[1]}</small></a></li>)}
     {movie && <li><a id="watch" href={movie.src}>영상 보기 <small lang="en">Watch film</small></a></li>}
   </ul>
 
