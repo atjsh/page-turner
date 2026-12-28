@@ -26,11 +26,15 @@
 }
 
 body {
-  margin: 0 auto;
-  max-width: 60rem;
-  padding: 1.25rem 1rem;
+  margin: 0;
   line-height: 1.5;
   word-break: keep-all;
+}
+
+main {
+  margin: 0 auto;
+  max-width: 60rem;
+  padding: 1.25rem 1rem 0;
 }
 
 header {
@@ -38,7 +42,7 @@ header {
   padding-right: 5.5rem;
 }
 
-/* The two links stand alone, so they get room for a finger. */
+/* These links stand alone, so they get room for a finger. */
 header a {
   position: absolute;
   top: -0.25rem;
@@ -103,6 +107,205 @@ a:hover {
   text-decoration: underline;
 }
 
+/* The bar on every page. The menu below it unfolds over the whole screen. */
+.bar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 3rem;
+  padding: 0 0.25rem 0 0;
+  background: white;
+}
+
+.home {
+  position: relative;
+  z-index: 1;
+  float: left;
+  padding: 0 1.375rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 3rem;
+  text-decoration: none;
+  transition: opacity 0.24s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+a.home:hover, #menu a:hover, .tiles a:hover {
+  text-decoration: none;
+}
+
+#toggle {
+  position: relative;
+  z-index: 1;
+  float: right;
+  outline-offset: -7px !important;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  background: none;
+}
+
+#toggle svg {
+  display: block;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+/* Two lines that meet in the middle, then cross. */
+#toggle path {
+  transform-origin: 9px 9px;
+  transform: translateY(-3.5px);
+  animation: uncross-a 0.24s linear;
+}
+
+#toggle path + path {
+  transform: translateY(3.5px);
+  animation-name: uncross-b;
+}
+
+.menu-open #toggle path {
+  transform: rotate(45deg);
+  animation: cross-a 0.24s linear;
+}
+
+.menu-open #toggle path + path {
+  transform: rotate(-45deg);
+  animation-name: cross-b;
+}
+
+@keyframes cross-a {
+  0% { transform: translateY(-3.5px); animation-timing-function: ease-in; }
+  50% { transform: none; animation-timing-function: ease-out; }
+}
+
+@keyframes cross-b {
+  0% { transform: translateY(3.5px); animation-timing-function: ease-in; }
+  50% { transform: none; animation-timing-function: ease-out; }
+}
+
+@keyframes uncross-a {
+  0% { transform: rotate(45deg); animation-timing-function: ease-in; }
+  50% { transform: none; animation-timing-function: ease-out; }
+}
+
+@keyframes uncross-b {
+  0% { transform: rotate(-45deg); animation-timing-function: ease-in; }
+  50% { transform: none; animation-timing-function: ease-out; }
+}
+
+/* Closing: the links go first, then the sheet folds up. */
+#menu {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 4rem 1.375rem 2rem;
+  overflow: hidden;
+  background: #fafafc;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.36s cubic-bezier(0.4, 0, 0.6, 1) 0.1s, visibility 0s 0.46s;
+}
+
+.menu-open #menu {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.4s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s;
+}
+
+#menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#menu a {
+  display: inline-block;
+  padding: 0.375rem 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), transform 0.2s cubic-bezier(0.4, 0, 0.6, 1), color 0.32s;
+}
+
+.menu-open #menu a {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.2s, 0.2s, 0s;
+  transition-duration: 0.32s;
+}
+
+.menu-open #menu li + li a {
+  transition-delay: 0.26s, 0.26s, 0s;
+}
+
+#menu a:hover {
+  color: #000;
+}
+
+#menu [aria-current] {
+  color: #86868b;
+}
+
+.menu-open {
+  overflow: hidden;
+}
+
+.menu-open body {
+  padding-right: var(--scrollbar, 0);
+}
+
+.menu-open .home {
+  opacity: 0;
+}
+
+/* Home: a picture for each product, side by side or one above the other. */
+main.wide {
+  max-width: none;
+  padding: 0 0.75rem;
+}
+
+.tiles a {
+  display: block;
+  position: relative;
+  height: 0;
+  padding-top: 82%;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.tiles img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (min-width: 46rem) {
+  .tiles {
+    display: flex;
+    margin: 0 -0.375rem;
+  }
+
+  .tiles a {
+    flex: 1;
+    margin: 0 0.375rem;
+    padding-top: 41%;
+  }
+}
+
 /* A box of fixed shape, so nothing moves when the film or the picture arrives. */
 #explorer {
   position: relative;
@@ -145,14 +348,18 @@ dd {
 }
 
 footer {
-  margin: 3rem 0 1rem;
+  margin: 3rem 0 2.25rem;
   text-align: center;
   font-size: 0.875rem;
 }
 
 @media (min-width: 40rem) {
-  body {
-    padding: 3rem 2rem;
+  main {
+    padding: 3rem 2rem 0;
+  }
+
+  footer {
+    margin-bottom: 4rem;
   }
 
   h1 {
@@ -224,7 +431,7 @@ button:hover {
   background: #efefef;
 }
 
-button:focus-visible, canvas:focus-visible, input:focus-visible {
+a:focus-visible, button:focus-visible, canvas:focus-visible, input:focus-visible {
   outline: 2px solid #005a9c;
   outline-offset: 2px;
 }
@@ -368,6 +575,11 @@ canvas:active {
   line-height: 1.35;
 }
 
+#parts small {
+  color: #686765;
+  font-variant-numeric: tabular-nums;
+}
+
 #parts button[aria-pressed="true"] {
   background: #e4effa;
   color: #004d85;
@@ -382,6 +594,13 @@ canvas:active {
   .view {
     flex: 1;
     min-width: 0;
+  }
+
+  /* A long list ends where the bar below the model does. */
+  [data-long] #parts button {
+    min-height: 1.875rem;
+    padding: 0.2rem 0.8rem;
+    font-size: 0.8125rem;
   }
 
   .live .browser, .loading .browser {
@@ -414,7 +633,7 @@ canvas:active {
   overflow: hidden;
 }
 
-.viewer-full main > :not(#explorer), .viewer-full footer {
+.viewer-full main > :not(#explorer), .viewer-full footer, .viewer-full .bar {
   visibility: hidden;
 }
 
@@ -424,7 +643,7 @@ canvas:active {
   right: 0;
   bottom: 0;
   left: 0;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   margin: 0;
@@ -443,7 +662,7 @@ canvas:active {
   height: 100%;
 }
 
-/* A low window has no room for all ten parts. */
+/* A low window has no room for all parts. */
 .viewer-full #parts {
   flex: 1;
   min-height: 0;
@@ -467,7 +686,11 @@ canvas:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live #still, .loading #still {
+  .live #still, .loading #still, .home, #menu, .menu-open #menu, #menu a, .menu-open #menu a {
     transition: none;
+  }
+
+  #toggle path, .menu-open #toggle path {
+    animation: none;
   }
 }

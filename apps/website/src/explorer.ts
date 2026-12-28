@@ -1,36 +1,18 @@
-import { Box3, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { fade, nudge, pose, PRESS, steps, view } from './sequence';
-import { angles, createStage, direction, loadModel, picture } from './stage';
+import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { between, pose, smooth, view, type Part, type Product } from './sequence';
+import { angles, createStage, direction, loadModel, photo } from './stage';
 
-type Part = { id: string; name: string; size: [number, number, number] };
-
-// Name on the list, and words that also find it.
-const details: Record<string, [title: string, words: string]> = {
-  'Left keycap': ['왼쪽 키캡 · Left keycap', ''],
-  'Right keycap': ['오른쪽 키캡 · Right keycap', ''],
-  'Left switch': ['왼쪽 스위치 · Left switch', 'Kailh Islet 키 key'],
-  'Right switch': ['오른쪽 스위치 · Right switch', 'Kailh Islet 키 key'],
-  Frame: ['프레임 · Frame', '케이스 case 나일론 nylon'],
-  Slider: ['전원 슬라이더 · Power slider', 'on off 잠금 lock'],
-  Board: ['기판 · Board', 'XIAO nRF52840 PCB USB-C 블루투스 Bluetooth 배터리 홀더 battery holder 전원 스위치 power switch'],
-  CR2032: ['배터리 · Battery', 'CR2032 전지 coin cell'],
-  Base: ['바닥판 · Base', '케이스 case 받침 feet 고무 rubber 너트 nut 걸쇠 hook'],
-  'Rear screw': ['뒤 나사 · Rear screw', 'M1.6'],
-};
-// This piece only moves on its own. On the list it belongs to the board.
-const LEVER = 'Switch lever';
-// How the parts come off, one at each stop. All others follow at the last one.
-const ORDER = ['Slider', 'Rear screw', 'Base', 'CR2032'];
-const LAST = 5;
+// The 3D viewer of a product page: loads the model, plays the opening sequence, finds parts, presses keys.
 
 const element = (id: string) => document.getElementById(id)!;
 
-export async function mount(weak: boolean, lost: (gone: boolean) => void) {
-  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+export async function mount(product: Product, weak: boolean, lost: (gone: boolean) => void) {
+  const { viewer } = product;
+  const file = import.meta.env.BASE_URL.replace(/\/?$/, '/') + product.slug;
   const [model, parts] = await Promise.all([
-    loadModel(base + 'page-turner.glb'),
-    fetch(base + 'parts.json').then((response): Promise<Part[]> => {
-      if (!response.ok) throw new Error('parts.json: ' + response.status);
+    loadModel(file + '.glb'),
+    fetch(file + '.json').then((response): Promise<Part[]> => {
+      if (!response.ok) throw new Error(product.slug + '.json: ' + response.status);
       return response.json();
     }),
   ]);
@@ -38,32 +20,75 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
   const isolate = element('isolate');
-  const pieces = parts.map(({ id, name, size }) => {
-    const object = model.getObjectByName(id);
-    if (!object) throw new Error('Missing model part ' + id);
-    const meshes: Mesh<any, MeshStandardMaterial>[] = [];
+
+  type Surface = Mesh<any, MeshStandardMaterial>;
+  const pieces = parts.map(part => {
+    const object = model.getObjectByName(part.id);
+    if (!object) throw new Error('Missing model part ' + part.id);
+    const meshes: Surface[] = [];
     object.traverse(mesh => { if (mesh instanceof Mesh) meshes.push(mesh); });
-    // Every surface gets a material of its own, so it can fade alone. A veil, drawn before all fading
-    // surfaces, fills in depth only: just the nearest one shows, at any strength.
-    const skins = meshes.map(mesh => {
-      const material = mesh.material = mesh.material.clone();
-      const veil = new Mesh(mesh.geometry, material.clone());
-      Object.assign(veil.material, { colorWrite: false, transparent: true });
-      Object.assign(veil, { renderOrder: 1, visible: false, raycast: () => {} });
-      mesh.add(veil);
-      return { mesh, material, veil, opacity: material.opacity };
-    });
-    return { name, size, object, skins };
+    return {
+      name: part.name, size: part.size, key: viewer.key(part), track: viewer.track(part), object, meshes,
+      rest: {
+        position: object.position.clone(), quaternion: object.quaternion.clone(),
+        middle: new Box3().setFromObject(object).getCenter(new Vector3()),
+      },
+    };
   });
   type Piece = typeof pieces[number];
-  const part = (name: string) => pieces.find(piece => piece.name === name)!;
-  const lever = part(LEVER);
-  const entries = pieces.filter(piece => piece !== lever).map(piece => {
-    const [title, words] = details[piece.name];
+
+  // Parts with the same name fade and hide together. Equal ones among them are drawn in one go: the
+  // model's own meshes then only say where they are and what a tap hits, on a layer the camera does not see.
+  const listed = Object.keys(viewer.details);
+  const names = [...new Set(pieces.map(({ name }) => name))].sort((a, b) => listed.indexOf(a) - listed.indexOf(b));
+  const kinds = names.map(name => {
+    const own = pieces.filter(piece => piece.name === name);
+    const equal = new Map<string, Surface[]>();
+    for (const mesh of own.flatMap(({ meshes }) => meshes)) {
+      const id = mesh.geometry.uuid + mesh.material.uuid;
+      equal.set(id, [...equal.get(id) ?? [], mesh]);
+    }
+    // Every surface gets a material of its own, so it can fade alone. A veil, drawn before all fading
+    // surfaces, fills in depth only: just the nearest one shows, at any strength.
+    const skins = [...equal.values()].map(sources => {
+      const [first] = sources;
+      const material = first.material.clone();
+      const veiled = Object.assign(material.clone(), { colorWrite: false, transparent: true });
+      let mesh: Surface = first;
+      let veil: Surface;
+      if (sources.length > 1) {
+        const all = new InstancedMesh(first.geometry, material, sources.length);
+        const under = new InstancedMesh(first.geometry, veiled, sources.length);
+        under.instanceMatrix = all.instanceMatrix;
+        all.frustumCulled = under.frustumCulled = false;
+        for (const source of sources) source.layers.set(1);
+        model.add(all);
+        [mesh, veil] = [all, under];
+      } else {
+        first.material = material;
+        veil = new Mesh(first.geometry, veiled);
+      }
+      Object.assign(veil, { renderOrder: 1, visible: false, raycast: () => {} });
+      mesh.add(veil);
+      return { mesh, material, veil, sources, opacity: material.opacity };
+    });
+    return { name, pieces: own, skins };
+  });
+  type Kind = typeof kinds[number];
+  const belongs = viewer.belongs ?? {};
+  const entries = kinds.filter(({ name }) => !(name in belongs)).map(kind => {
+    const [title, words] = viewer.details[kind.name];
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = title;
-    return { piece, all: piece.name === 'Board' ? [piece, lever] : [piece], button, title, terms: `${title} ${words}`.toLowerCase() };
+    const { length } = kind.pieces;
+    if (length > 1) button.append(Object.assign(document.createElement('small'), { textContent: ` ${length}` }));
+    const same = kind.pieces.every(({ size }) => String(size) === String(kind.pieces[0].size));
+    const size = [
+      ...same ? [kind.pieces[0].size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm'] : [],
+      ...length > 1 ? [`${length}개 · ${length} pcs`] : [],
+    ].join(', ');
+    return { all: kinds.filter(({ name }) => name === kind.name || belongs[name] === kind.name) as Kind[], button, title, size, terms: `${title} ${words}`.toLowerCase() };
   });
   type Entry = typeof entries[number];
   const stage = createStage(canvas, model, weak, lost);
@@ -74,18 +99,23 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let at = 0; // where the parts are now
   let goal = 0; // the stop they move to
+  const last = viewer.steps.length - 1;
   let selected: Entry | undefined;
   let single = false;
+
+  const { inside } = viewer;
+  const fade = (at: number) => inside ? between(inside.fade, at, smooth)[0] : 0;
 
   /** Every part keeps its own colours. What stands in front of the lock, or of a selected part, turns see-through. */
   function paint() {
     const lock = selected ? 0 : fade(at);
-    for (const piece of pieces) {
-      const active = selected?.all.includes(piece);
-      piece.object.visible = !single || !!active;
-      for (const { mesh, material, veil, opacity } of piece.skins) {
-        const shown = material.name === 'Base hook' || piece === lever || piece.name === 'Slider';
-        const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : piece.name === 'Rear screw' ? lock * 0.6 : lock;
+    for (const kind of kinds) {
+      const active = selected?.all.includes(kind);
+      for (const { object } of kind.pieces) object.visible = !single || !!active;
+      for (const { mesh, material, veil, opacity } of kind.skins) {
+        const shown = !inside || inside.materials.includes(material.name) || inside.parts.includes(kind.name);
+        const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : lock * (inside.half[kind.name] ?? 1);
+        if (mesh instanceof InstancedMesh) mesh.visible = !single || !!active;
         material.opacity = opacity * (1 - 0.84 * ghost);
         const transparent = material.opacity < 1;
         if (material.transparent !== transparent) material.needsUpdate = true;
@@ -117,10 +147,10 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     distance: controls.getDistance(), target: controls.target.clone(),
   });
   function guided(): Camera {
-    const { angle, elevation, radius, target } = view(at);
+    const { angle, elevation, radius, target } = view(viewer.views, at);
     // A narrow view has room to spare above, so keep the parts clear of the buttons below.
     if (stage.camera.aspect < 1) target.y -= radius * 0.19;
-    const guide = { angle, elevation, target, distance: stage.reach(radius) };
+    const guide = { angle, elevation, target, distance: stage.reach(radius, viewer.flat) };
     if (!free) return guide;
     const keep = Math.max(0, 1 - Math.abs(at - free.at) / 0.2);
     return {
@@ -155,32 +185,41 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     };
     frame(start);
   }
-  const smooth = (t: number) => t * t * (3 - 2 * t);
   const motion = (length: number) => still.matches ? 0 : length;
 
-  const pressed: Record<string, number> = { 'Left keycap': 0, 'Right keycap': 0 };
-  const stems = Object.keys(pressed).map(cap => {
-    const { object, skins } = part(cap.replace('keycap', 'switch'));
-    return { cap, scale: object.scale.y, stem: skins.find(skin => skin.material.name === 'Switch stem')!.mesh };
+  // Each key: its cap, the stem of the switch below, and how far it is down, from 0 to 1.
+  const keys = pieces.filter(({ name }) => viewer.caps.includes(name)).map(cap => {
+    const below = pieces.find(({ name, key }) => key === cap.key && viewer.switches.includes(name));
+    return { id: cap.key!, cap, below, stem: below?.meshes.find(({ material }) => material.name === 'Switch stem'), depth: 0 };
   });
-  // Pulling at a part that is still held: the part that holds it, and how hard. The locked base takes the
-  // whole keyboard along, as it has no play of its own.
+  type Button = typeof keys[number];
+  // Pulling at a part that is still held: the parts that hold it, and how hard. Some hold by taking the
+  // whole product along, as they have no play of their own.
   let budge = 0;
-  let holder = '';
+  let holders: string[] = [];
   let tug = 0;
 
   /** Put every part where it belongs now. */
+  const spot = new Matrix4();
   function place() {
-    for (const { object, name } of pieces) {
-      const { position, quaternion } = budge && at === goal && name === holder ? nudge(name, budge) : pose(name, at);
+    for (const { object, name, track, rest } of pieces) {
+      const nudge = budge && at === goal && holders.includes(name) && viewer.nudges[name];
+      const { position, quaternion } = pose(track, rest, nudge ? nudge[0] + (nudge[1] - nudge[0]) * budge : at);
       object.position.copy(position);
       object.position.y -= 0.001 * tug * budge;
       object.quaternion.copy(quaternion);
     }
-    for (const { cap, scale, stem } of stems) {
-      const depth = PRESS * 0.001 * pressed[cap];
-      part(cap).object.position.y -= depth;
-      stem.position.y = -depth / scale;
+    for (const { cap, below, stem, depth } of keys) {
+      const way = 0.001 * viewer.travel * depth;
+      cap.object.position.sub(new Vector3(0, way, 0).applyQuaternion(cap.object.quaternion));
+      if (stem && below) stem.position.y = -way / below.object.scale.y;
+    }
+    model.updateMatrixWorld();
+    const back = spot.copy(model.matrixWorld).invert();
+    for (const { mesh, sources } of kinds.flatMap(({ skins }) => skins)) {
+      if (!(mesh instanceof InstancedMesh)) continue;
+      sources.forEach((source, i) => mesh.setMatrixAt(i, new Matrix4().multiplyMatrices(back, source.matrixWorld)));
+      mesh.instanceMatrix.needsUpdate = true;
     }
     paint();
     measure();
@@ -191,7 +230,7 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     clear();
     goal = stop;
     bar.value = String(stop);
-    bar.setAttribute('aria-valuetext', steps[stop]);
+    bar.setAttribute('aria-valuetext', viewer.steps[stop]);
     const from = at;
     const first = opening ?? present();
     // The still picture fades out first, over a view that stands still.
@@ -217,7 +256,7 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     for (const entry of entries) entry.button.setAttribute('aria-pressed', String(entry === selected));
     element('selection').hidden = !selected;
     isolate.setAttribute('aria-pressed', String(single));
-    const size = selected ? selected.piece.size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm' : '';
+    const size = selected?.size ?? '';
     element('selected').textContent = selected?.title ?? '';
     element('size').textContent = size;
     say(selected ? `${selected.title}, ${size}` : '');
@@ -265,25 +304,29 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
 
   const actions: Record<string, () => void> = {
     ArrowUp: () => controls.rotateUp(0.2), ArrowDown: () => controls.rotateUp(-0.2),
-    'Shift ArrowLeft': () => controls.rotateLeft(0.2), 'Shift ArrowRight': () => controls.rotateLeft(-0.2),
+    ArrowLeft: () => controls.rotateLeft(0.2), ArrowRight: () => controls.rotateLeft(-0.2),
     '+': () => controls.dollyIn(0.8), '=': () => controls.dollyIn(0.8), '-': () => controls.dollyOut(0.8),
     Home: () => { free = undefined; shoot(guided()); },
   };
-  // The arrow keys press the keycaps, as the real thing does the other way round.
-  const arrows: Record<string, string> = { ArrowLeft: 'Left keycap', ArrowRight: 'Right keycap' };
+  // The visitor's own keys press the keycaps, as the real thing does the other way round.
+  const ready = () => goal < viewer.capsOff && !single;
+  const matching = (code: string) => keys.filter(({ id }) => viewer.codes[code]?.includes(id));
   canvas.onkeydown = event => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const cap = !event.shiftKey && arrows[event.key];
-    const action = actions[(event.shiftKey && event.key in arrows ? 'Shift ' : '') + event.key];
-    if (!cap && !action) return;
-    event.preventDefault();
-    if (action) action();
-    else if (cap && !event.repeat && goal < LAST && !single) hold(cap);
+    const { code } = event;
+    const modifier = /^(Control|Meta|Alt)/.test(code);
+    if ((event.ctrlKey || event.metaKey || event.altKey) && !modifier) return;
+    const own = event.shiftKey && code.startsWith('Arrow') ? [] : matching(code);
+    if (!own.length && !actions[event.key]) return;
+    // Tab still leaves the model, Escape the full window.
+    if (code !== 'Tab' && code !== 'Escape') event.preventDefault();
+    if (!own.length) actions[event.key]();
+    else if (!event.repeat && ready()) own.forEach(hold);
   };
   canvas.onkeyup = event => {
-    if (event.key in arrows) release(arrows[event.key]);
+    // While ⌘ is down, a Mac does not say when other keys come up.
+    (event.key === 'Meta' ? keys : matching(event.code)).forEach(release);
   };
-  canvas.onblur = () => Object.keys(pressed).forEach(release);
+  canvas.onblur = () => keys.forEach(release);
   element('in').onclick = actions['+'];
   element('out').onclick = actions['-'];
 
@@ -303,21 +346,21 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   });
 
   // A key goes down while it is held and springs back. A quick tap still takes it all the way down.
-  const held = new Set<string>();
-  function hold(cap: string) {
-    held.add(cap);
-    const from = pressed[cap];
-    tween(cap, motion(80), t => {
-      pressed[cap] = from + (1 - from) * t;
+  const held = new Set<Button>();
+  function hold(button: Button) {
+    held.add(button);
+    const from = button.depth;
+    tween('key ' + button.id, motion(80), t => {
+      button.depth = from + (1 - from) * t;
       place();
-      if (t === 1 && !held.has(cap)) release(cap);
+      if (t === 1 && !held.has(button)) release(button);
     });
   }
-  function release(cap: string) {
-    held.delete(cap);
-    if (pressed[cap] < 1) return;
-    tween(cap, motion(150), t => {
-      pressed[cap] = (1 - t) ** 3;
+  function release(button: Button) {
+    held.delete(button);
+    if (button.depth < 1) return;
+    tween('key ' + button.id, motion(150), t => {
+      button.depth = (1 - t) ** 3;
       place();
     });
   }
@@ -325,9 +368,10 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   /** The part a tap here would reach. Small ones get a finger-sized area. */
   function under(x: number, y: number): Piece | undefined {
     if (single) return;
-    const lock = fade(at) > 0.5;
-    const small = [part('Slider'), part('Rear screw'), ...goal > 2 ? [part('CR2032')] : []];
-    const solid = (lock ? [...small, lever] : pieces).map(piece => piece.object);
+    const lock = inside && fade(at) > 0.5;
+    const names = viewer.small?.(goal) ?? [];
+    const small = pieces.filter(({ name }) => names.includes(name));
+    const solid = pieces.filter(piece => !lock || small.includes(piece) || inside.parts.includes(piece.name)).map(piece => piece.object);
     const find = (dx: number, dy: number) => {
       const object = stage.pick(x + dx, y + dy, solid);
       return pieces.find(piece => piece.object === object);
@@ -341,23 +385,19 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
       }
     }
     // The see-through case in the close-up still counts as the case.
-    return hit ?? (lock && stage.pick(x, y, pieces.map(piece => piece.object)) ? part('Frame') : undefined);
+    return hit ?? (lock && stage.pick(x, y, pieces.map(piece => piece.object)) ? pieces.find(({ name }) => name === inside.body) : undefined);
   }
-  const isKey = (piece?: Piece) => !!piece && piece.name in pressed && goal < LAST;
-  /** The stop at which a part comes off. While the case is shut, its body stands for the base. */
-  function stopOf(piece: Piece) {
-    const stop = ORDER.indexOf(piece === lever && goal < LAST ? 'Slider' : piece.name) + 1 || LAST;
-    return stop === LAST && goal < 3 ? 3 : stop;
-  }
+  const keyOf = (piece?: Piece) => goal < viewer.capsOff ? keys.find(({ cap }) => cap === piece) : undefined;
+  /** The stop at which a part comes off. */
+  const stopOf = ({ name }: Piece) => viewer.stop?.(name, goal) ?? (viewer.order.findIndex(names => names.includes(name)) + 1 || last);
 
   /** Take a part off, put it back with all that came after it, or show what still holds it. */
   function act(piece: Piece) {
     const stop = stopOf(piece);
     if (stop <= goal) return go(stop - 1);
-    // Nothing holds the screw, so the power may go off on the way.
-    if (stop === goal + 1 || stop === 2) return go(stop);
-    holder = ORDER[goal];
-    tug = stop === 3 ? 0.7 : 0;
+    if (stop === goal + 1 || viewer.loose?.includes(stop)) return go(stop);
+    holders = viewer.order[goal];
+    tug = viewer.tug?.[stop] ?? 0;
     tween('budge', still.matches ? 150 : 420, t => {
       budge = t < 1 ? Math.sin(Math.PI * t) * (1 - t) * 1.7 : 0;
       place();
@@ -365,25 +405,27 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
   }
 
   // A finger or the mouse button. A tap acts, a drag turns the model, and a scroll does neither.
-  type Touch = { x: number; y: number; time: number; piece?: Piece; wait: number; holds: boolean; tap: boolean; turns: boolean };
+  type Touch = { x: number; y: number; time: number; piece?: Piece; button?: Button; wait: number; holds: boolean; tap: boolean; turns: boolean };
   const touches = new Map<number, Touch>();
   function drop(touch: Touch) {
     touch.tap = false;
     clearTimeout(touch.wait);
-    if (touch.holds) release(touch.piece!.name);
+    if (touch.holds) release(touch.button!);
   }
   canvas.addEventListener('pointerdown', event => {
     // three.js aims a pinch with page coordinates, which are wrong once the page has scrolled.
     controls.zoomToCursor = event.pointerType !== 'touch';
     if (event.button) return;
     const { clientX: x, clientY: y } = event;
-    const touch: Touch = { x, y, time: event.timeStamp, piece: under(x, y), wait: 0, holds: false, tap: true, turns: false };
+    const piece = under(x, y);
+    const button = keyOf(piece);
+    const touch: Touch = { x, y, time: event.timeStamp, piece, button, wait: 0, holds: false, tap: true, turns: false };
     touches.set(event.pointerId, touch);
-    if (!isKey(touch.piece)) return;
+    if (!button) return;
     // Wait a moment: it may be the start of a drag.
     touch.wait = window.setTimeout(() => {
       touch.holds = true;
-      hold(touch.piece!.name);
+      hold(button);
     }, 90);
   });
   addEventListener('pointermove', event => {
@@ -410,12 +452,12 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     touches.delete(event.pointerId);
     if (!touch?.tap || !touch.piece) return;
     hover();
-    const { name } = touch.piece;
+    const { button } = touch;
     clearTimeout(touch.wait);
-    if (touch.holds) release(name);
-    else if (isKey(touch.piece)) {
-      hold(name);
-      setTimeout(release, 90, name);
+    if (touch.holds) release(button!);
+    else if (button) {
+      hold(button);
+      setTimeout(release, 90, button);
     } else if (event.timeStamp - touch.time < 600) act(touch.piece);
   });
 
@@ -448,5 +490,5 @@ export async function mount(weak: boolean, lost: (gone: boolean) => void) {
     if (!single) shoot(guided());
   }).observe(canvas);
   // Begin exactly on the placeholder picture, then turn to the first view.
-  go(0, picture);
+  go(0, photo(viewer.still));
 }

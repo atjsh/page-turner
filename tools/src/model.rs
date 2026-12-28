@@ -1,3 +1,5 @@
+//! Compares a website model and its parts list with the sizes and positions of the CAD parts.
+
 use anyhow::{Context, Result, ensure};
 use gltf::{Gltf, scene::Transform};
 use serde::Deserialize;
@@ -48,7 +50,16 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
     }
     let n_ids: BTreeSet<_> = nodes.keys().copied().collect();
     let p_ids: BTreeSet<_> = parts.iter().map(|p| p.id.as_str()).collect();
-    let p_names: BTreeSet<_> = parts.iter().map(|p| p.name.as_str()).collect();
+    // The table lists single parts by name. Where several share a name, it lists them by id.
+    let key = |p: &Part| {
+        if exp.contains_key(&p.name) {
+            p.name.clone()
+        } else {
+            p.id.clone()
+        }
+    };
+    let keys: Vec<_> = parts.iter().map(key).collect();
+    let p_names: BTreeSet<_> = keys.iter().map(String::as_str).collect();
     let e_names: BTreeSet<_> = exp.keys().map(String::as_str).collect();
     ensure!(
         !parts.is_empty() && exp.len() == parts.len() && n_ids == p_ids && e_names == p_names,
@@ -56,9 +67,12 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
         n_ids.symmetric_difference(&p_ids).collect::<Vec<_>>(),
         e_names.symmetric_difference(&p_names).collect::<Vec<_>>()
     );
-    for p in parts {
-        let (n, id, d) = (&p.name, &p.id, exp[&p.name]);
-        ensure!(d[..3] == p.size, "{n} ({id}) size mismatch");
+    for (p, key) in parts.iter().zip(&keys) {
+        let (n, id, d) = (&p.name, &p.id, exp[key]);
+        ensure!(
+            p.size.iter().zip(d).all(|(a, b)| (a - b).abs() < 0.001),
+            "{n} ({id}) size mismatch"
+        );
         let b = node_bounds(&nodes[id.as_str()], blob).with_context(|| format!("{n} ({id})"))?;
         for (i, (&e, a)) in d.iter().zip(b.into_iter().flatten()).enumerate() {
             ensure!((e - a).abs() < 0.001, "{n} ({id}) [{i}]: {a:.6} != {e:.6}");
@@ -70,30 +84,46 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
     ))
 }
 
+type Corners = [[f64; 3]; 2];
+
+fn grow(corners: &mut Corners, point: [f64; 3]) {
+    for (i, v) in point.into_iter().enumerate() {
+        corners[0][i] = corners[0][i].min(v);
+        corners[1][i] = corners[1][i].max(v);
+    }
+}
+
+fn extent([lo, hi]: Corners) -> [f64; 3] {
+    [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]
+}
+
+/// Size of a part along its own axes, then its corners as it stands in the model, all in CAD millimetres. glTF is Y-up, CAD is Z-up: (x, -z, y).
 fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
-    let (t, r, s) = node.transform().decomposed();
+    let (_, _, s) = node.transform().decomposed();
     let ok = matches!(node.transform(), Transform::Decomposed { .. })
-        && r == [0.0, 0.0, 0.0, 1.0]
+        && s[0] == s[1]
+        && s[0] == s[2]
         && node.children().next().is_none();
     ensure!(ok, "unsupported transform or children");
-    let (mut lo, mut hi, mut any) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3], false);
+    let m = node.transform().matrix().map(|c| c.map(f64::from));
+    let scale = 1000.0 * f64::from(s[0]);
+    let empty = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
+    let (mut own, mut placed) = (empty, empty);
     for prim in node.mesh().context("missing mesh")?.primitives() {
         let pos = prim
             .reader(|_| Some(blob))
             .read_positions()
             .context("missing POSITION")?;
         for p in pos {
-            let c = |i| 1000.0 * (f64::from(p[i]) * f64::from(s[i]) + f64::from(t[i]));
-            // glTF is Y-up; CAD dimensions use Z-up (x, -z, y).
-            for (i, v) in [c(0), -c(2), c(1)].into_iter().enumerate() {
-                ensure!(v.is_finite(), "non-finite vertex");
-                (lo[i], hi[i]) = (lo[i].min(v), hi[i].max(v));
-            }
-            any = true;
+            let p = p.map(f64::from);
+            ensure!(p.iter().all(|v| v.is_finite()), "non-finite vertex");
+            let c = |i| 1000.0 * (m[0][i] * p[0] + m[1][i] * p[1] + m[2][i] * p[2] + m[3][i]);
+            grow(&mut own, [scale * p[0], -scale * p[2], scale * p[1]]);
+            grow(&mut placed, [c(0), -c(2), c(1)]);
         }
     }
-    ensure!(any, "no vertices");
-    Ok([[hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]], lo, hi])
+    ensure!(own[0][0].is_finite(), "no vertices");
+    Ok([extent(own), placed[0], placed[1]])
 }
 
 #[cfg(test)]
@@ -151,6 +181,14 @@ mod tests {
                 .to_string()
                 .contains("[6]")
         );
+    }
+
+    #[test]
+    fn finds_parts_of_one_name_by_id() {
+        let (gltf, parts, mut dims) = sample_fixture();
+        let row = dims.remove("BoxA").unwrap();
+        dims.insert("part_000".into(), row);
+        assert!(verify(&gltf, &parts, &dims).is_ok());
     }
 
     #[test]

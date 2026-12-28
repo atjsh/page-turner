@@ -1,4 +1,5 @@
-//! Checks the images for the XIAO: address range, UF2 family and that both files hold the same bytes.
+//! Checks the images of both products for the XIAO: address range, UF2 family and that both files hold the same bytes.
+//! Its tests also compare the keys of Split Keyboard with hardware/split-keyboard/enclosure/keys.csv.
 use anyhow::{Context, Result, bail, ensure};
 use ihex::{Reader, Record};
 use std::collections::BTreeMap;
@@ -189,5 +190,116 @@ mod tests {
         uf2.extend_from_slice(&uf2_block(APP.start, &[1, 2, 3, 4], 0, 2, UF2_FAMILY));
         uf2.extend_from_slice(&uf2_block(APP.start + 2, &[3, 4], 1, 2, UF2_FAMILY));
         assert!(load_uf2(&uf2).unwrap_err().to_string().contains("overlap"));
+    }
+
+    // The snapshot is what ZMK typed for the presses in native_sim.keymap: every key alone, then with Fn held.
+    #[test]
+    fn split_keyboard_types_its_key_table() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let read = |file: &str| fs::read_to_string(root.join(file)).unwrap();
+        let mut keys: Vec<(usize, String, String)> =
+            csv::Reader::from_path(root.join("hardware/split-keyboard/enclosure/keys.csv"))
+                .unwrap()
+                .deserialize::<BTreeMap<String, String>>()
+                .map(Result::unwrap)
+                .filter(|k| !k["position"].is_empty())
+                .map(|k| {
+                    let place = format!("{},{}", k["matrix_row"], k["matrix_col"]);
+                    (
+                        k["position"].parse().unwrap(),
+                        place,
+                        k["side"].clone() + &k["key"],
+                    )
+                })
+                .collect();
+        keys.sort();
+        assert!(keys.len() == 63 && keys.iter().enumerate().all(|(i, k)| i == k.0));
+
+        let numbers = |text: &str, from: &str| -> Vec<String> {
+            text.split(from)
+                .filter(|t| t.starts_with(|c: char| c.is_ascii_digit()))
+                .map(|t| t.split(')').next().unwrap().replace(' ', ""))
+                .collect()
+        };
+        let tests = "firmware/split-keyboard/tests/keys/";
+        let pressed = numbers(&read(&format!("{tests}native_sim.keymap")), " TAP(");
+        let table: Vec<_> = keys.iter().map(|k| k.1.clone()).collect();
+        assert_eq!(pressed[..63], table);
+        let layout = "firmware/split-keyboard/boards/split_keyboard/split_keyboard.dtsi";
+        assert_eq!(numbers(&read(layout), " RC(")[..63], table);
+
+        let snapshot = read(&format!("{tests}keycode_events.snapshot"));
+        let typed: Vec<u32> = snapshot
+            .lines()
+            .filter(|l| l.starts_with("pressed: usage_page 0x07"))
+            .map(|l| u32::from_str_radix(&l.split("keycode 0x").nth(1).unwrap()[..2], 16).unwrap())
+            .collect();
+        let base: Vec<u32> = keys.iter().filter_map(|k| usage(&k.2)).collect();
+        assert_eq!(base.len(), 62);
+        assert_eq!(typed[..62], base);
+        // With Fn, a key either keeps its letter or has one of these.
+        let fn_keys: Vec<_> = keys.iter().filter(|k| k.2 != "RFn").collect();
+        assert_eq!(typed.len(), 62 + fn_keys.len());
+        for (key, &code) in fn_keys.iter().zip(&typed[62..]) {
+            let fn_code = match key.2.split_at(1).1 {
+                "Esc" => 0x35,
+                "Minus" => 0x44,
+                "Equal" => 0x45,
+                "0" => 0x43,
+                n if n.parse::<u32>().is_ok() => 0x39 + n.parse::<u32>().unwrap(),
+                "Del" => 0x49,
+                "Tab" => 0x39,
+                "I" => 0x46,
+                "O" => 0x47,
+                "P" => 0x48,
+                "LeftBracket" => 0x52,
+                "Backspace" => 0x4c,
+                "K" => 0x4a,
+                "L" => 0x4b,
+                "Semicolon" => 0x50,
+                "Quote" => 0x4f,
+                "Z" => 0x65,
+                "Comma" => 0x4d,
+                "Period" => 0x4e,
+                "Slash" => 0x51,
+                _ => usage(&key.2).unwrap(),
+            };
+            assert_eq!(code, fn_code, "Fn and {}", key.2);
+        }
+    }
+
+    // HID usage of a key by its side and name in the table. Fn types nothing.
+    fn usage(key: &str) -> Option<u32> {
+        let (side, name) = key.split_at(1);
+        let right = if side == "R" { 4 } else { 0 };
+        Some(match name {
+            "Fn" => return None,
+            "0" => 0x27,
+            "Enter" => 0x28,
+            "Esc" => 0x29,
+            "Backspace" => 0x2a,
+            "Tab" => 0x2b,
+            "Space" => 0x2c,
+            "Minus" => 0x2d,
+            "Equal" => 0x2e,
+            "LeftBracket" => 0x2f,
+            "RightBracket" => 0x30,
+            "Backslash" => 0x31,
+            "Semicolon" => 0x33,
+            "Quote" => 0x34,
+            "Comma" => 0x36,
+            "Period" => 0x37,
+            "Slash" => 0x38,
+            "Del" => 0x4c,
+            "Control" => 0xe0 + right,
+            "Shift" => 0xe1 + right,
+            "Option" => 0xe2 + right,
+            "Command" => 0xe3 + right,
+            _ => match name.as_bytes() {
+                [digit @ b'1'..=b'9'] => 0x1e + u32::from(digit - b'1'),
+                [letter @ b'A'..=b'Z'] => 0x04 + u32::from(letter - b'A'),
+                _ => panic!("unknown key {name}"),
+            },
+        })
     }
 }

@@ -20,8 +20,10 @@ export function angles(from: Vector3) {
   return { angle: 180 - MathUtils.radToDeg(theta), elevation: 90 - MathUtils.radToDeg(phi) };
 }
 
-// The placeholder picture: 94 mm lens on a 36 mm frame, 3:2, 68 mm wide at the model.
-export const picture = { angle: 180, elevation: 14, distance: 0.068 * 94 / 36, target: new Vector3(0, 0.00035, 0) };
+/** The camera of the still pictures: 94 mm lens on a 36 mm frame, 3:2, from the front. */
+export const photo = ({ width, middle, elevation }: { width: number; middle: number; elevation: number }) => ({
+  angle: 180, elevation, distance: 0.001 * width * 94 / 36, target: new Vector3(0, 0.001 * middle, 0),
+});
 
 /** A soft photo studio: a light tent with a large box above, two at the sides and a dark horizon. */
 function studio() {
@@ -121,8 +123,8 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   /** Strength of the shadow, 0 to 1. */
   const shadow = (strength: number) => { light.shadow.intensity = strength; };
 
-  /** Distance at which a ball of this size fills the view. */
-  const reach = (size: number) => size / Math.sin(MathUtils.degToRad(camera.fov / 2)) / Math.min(1, camera.aspect);
+  /** Distance at which a ball of this size fills the view, or a flatter shape of the same width. */
+  const reach = (size: number, flat = 1) => size / Math.sin(MathUtils.degToRad(camera.fov / 2)) * Math.max(flat, 1 / camera.aspect);
 
   function aim(target: Vector3, from: Vector3, distance: number) {
     controls.minDistance = 0.004;
@@ -157,6 +159,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   });
 
   const ray = new Raycaster();
+  ray.layers.enable(1); // also the parts that are drawn together with their equals
   /** Position on the canvas in the camera's own units, from page coordinates. */
   function pointer(x: number, y: number) {
     const rect = canvas.getBoundingClientRect();

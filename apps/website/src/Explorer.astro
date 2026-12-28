@@ -1,18 +1,22 @@
 ---
 import { Picture } from 'astro:assets';
-import white from '../../../media/page-turner/gallery/white.png';
+import { still } from './gallery';
+import type { Product } from './sequence';
+
+const { product } = Astro.props as { product: Product };
+const { steps } = product.viewer;
 ---
 <!-- Without scripts or WebGL 2 this stays a picture. The script below reveals everything marked data-3d. -->
-<section id="explorer" aria-labelledby="explorer-title">
+<section id="explorer" data-product={product.slug} data-long={Object.keys(product.viewer.details).length > 12 || undefined} aria-labelledby="explorer-title">
   <h2 id="explorer-title" class="unseen">3D 모델 <span lang="en">3D model</span></h2>
   <!-- What a screen reader says after a selection or an empty search. -->
   <p id="said" class="unseen" role="status"></p>
   <div class="workspace">
     <div class="view">
       <div class="stage">
-        <Picture id="still" src={white} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} alt="앞에서 본 흰색 페이지 터너와 키 두 개" />
+        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} alt={product.picture} />
         <canvas id="model" tabindex="0" role="application" aria-label="3D 모델 · 3D model" aria-describedby="keys" data-3d hidden></canvas>
-        <p id="keys" class="unseen" data-3d hidden>왼쪽·오른쪽 화살표 키로 키캡을 누릅니다. Shift와 함께 누르면 돌아가고, 위·아래 화살표로 기울이고, +, −로 확대·축소합니다. <span lang="en">Left and right arrows press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.</span></p>
+        <p id="keys" class="unseen" data-3d hidden>{product.usage[0]} <span lang="en">{product.usage[1]}</span></p>
         <p id="loading" role="status" hidden>불러오는 중 <span lang="en">Loading</span></p>
         <div id="selection" hidden>
           <div><strong id="selected"></strong><br /><span id="size"></span></div>
@@ -27,9 +31,9 @@ import white from '../../../media/page-turner/gallery/white.png';
           </button>
         </div>
       </div>
-      <input type="range" id="progress" min="0" max="5" value="0" list="stops" aria-label="여는 순서 · Opening sequence" data-3d hidden />
+      <input type="range" id="progress" min="0" max={steps.length - 1} value="0" list="stops" aria-label="여는 순서 · Opening sequence" data-3d hidden />
       <datalist id="stops">
-        {[0, 1, 2, 3, 4, 5].map(stop => <option value={stop} />)}
+        {steps.map((_, stop) => <option value={stop} />)}
       </datalist>
     </div>
     <div class="browser" data-3d hidden>
@@ -53,6 +57,8 @@ import white from '../../../media/page-turner/gallery/white.png';
   })(document.getElementById('explorer'));
 </script>
 <script>
+  import type { Product } from './sequence';
+
   type Hints = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
 
   /** WebGL 2 support, and whether the device should draw fewer pixels. */
@@ -69,6 +75,7 @@ import white from '../../../media/page-turner/gallery/white.png';
     return slow || deviceMemory <= 2 || connection?.saveData ? 'weak' : 'full';
   }
 
+  const data = import.meta.glob<{ default: Product }>(['./products/*.ts', '!./products/index.ts']);
   const section = document.getElementById('explorer')!;
   const loading = document.getElementById('loading')!;
   const controls = [...section.querySelectorAll<HTMLElement>('[data-3d]')];
@@ -82,8 +89,8 @@ import white from '../../../media/page-turner/gallery/white.png';
 
   async function open(weak: boolean) {
     try {
-      const { mount } = await import('./explorer');
-      await mount(weak, gone => show(gone ? 'loading' : 'live'));
+      const [{ mount }, { default: product }] = await Promise.all([import('./explorer'), data[`./products/${section.dataset.product}.ts`]()]);
+      await mount(product, weak, gone => show(gone ? 'loading' : 'live'));
       show('live');
     } catch (error) {
       console.warn(error);

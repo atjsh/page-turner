@@ -22,7 +22,12 @@ MODEL = here.parents[2] / "hardware/page-turner/enclosure"
 RIGS = here / "rigs"
 WHITE = 5.78
 # Camera height in degrees, width of the picture and what it looks at, in millimetres.
-PHOTOS = {"white": (14, 68, (0, 0, 0.35)), "assembled": (22, 82, (0, 0, -0.56))}
+PHOTOS = {
+    "white": (14, 68, (0, 0, 0.35)),
+    # For the home page: small, and on the ground line of the Split Keyboard beside it.
+    "tile": (14, 130.6, (0, 0, -4.8)),
+    "assembled": (22, 82, (0, 0, -0.56)),
+}
 
 
 def model(s):
@@ -57,8 +62,8 @@ def lights(s):
     strip.rotation_euler = (-strip.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def ground(s):
-    """White paper that shows nothing but the contact shadow around the case."""
+def ground(s, reach):
+    """White paper that shows nothing but the contact shadow, up to a distance from the middle."""
     m = s.objects["Backdrop"].active_material
     m.cycles.emission_sampling = "NONE"
     tree = m.node_tree
@@ -81,7 +86,7 @@ def ground(s):
     ao = add("Math", ao, 0.966, 0.034, operation="MULTIPLY_ADD").outputs[0]
     where = add("NewGeometry").outputs["Position"]
     away = add("VectorMath", where, operation="LENGTH").outputs["Value"]
-    away = add("Math", away, 36, operation="GREATER_THAN").outputs[0]
+    away = add("Math", away, reach, operation="GREATER_THAN").outputs[0]
     clear = add("Math", ao, away, operation="MAXIMUM").outputs[0]
     clear = add("BsdfTransparent", clear).outputs[0]
     camera = add("LightPath").outputs["Is Camera Ray"]
@@ -110,13 +115,17 @@ def camera(s, height, width, target):
     lens.dof.use_dof, lens.clip_start, lens.clip_end = False, 0.04, 4500
 
 
-def shoot(name):
-    bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
-    s = bpy.context.scene
+def page_turner(s):
     model(s)
     lights(s)
-    ground(s)
-    camera(s, *PHOTOS[name])
+
+
+def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023):
+    bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
+    s = bpy.context.scene
+    scene(s)
+    ground(s, reach)
+    camera(s, height, width, target)
     r, c = s.render, s.cycles
     r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1280, 100
     r.image_settings.file_format = "PNG"
@@ -124,14 +133,15 @@ def shoot(name):
     r.dither_intensity = 0
     r.use_stamp_filename = False  # keep local paths out of the PNG
     c.device = metal()
-    c.samples, c.seed, c.use_animated_seed = 56, 422, False
-    c.use_adaptive_sampling, c.adaptive_threshold = True, 0.023
+    c.samples, c.seed, c.use_animated_seed = samples, 422, False
+    c.use_adaptive_sampling, c.adaptive_threshold = True, noise
     c.adaptive_min_samples, c.use_denoising = 12, True
     s.view_settings.exposure = -0.05
-    r.filepath = str(here.parent / f"out/stills/{name}.png")
+    r.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     print("Photo", r.filepath, flush=True)
 
 
-for name in PHOTOS:
-    shoot(name)
+if __name__ == "__main__":
+    for name, view in PHOTOS.items():
+        shoot(here.parent / f"out/stills/{name}.png", page_turner, *view)

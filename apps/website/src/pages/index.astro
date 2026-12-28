@@ -1,56 +1,19 @@
 ---
-import { getImage } from 'astro:assets';
-import film from '../../../../media/page-turner/gallery/film.mp4?url';
-import poster from '../../../../media/page-turner/gallery/film-poster.png';
-import white from '../../../../media/page-turner/gallery/white.png';
-import Explorer from '../Explorer.astro';
-import '../style.css';
+// Home: one large picture for each product.
+import { Picture } from 'astro:assets';
+import Layout from '../Layout.astro';
+import { still, tile } from '../gallery';
+import { products } from '../products';
 
-const repo = 'https://github.com/atjsh/page-turner';
-const filmPoster = await getImage({ src: poster, format: 'jpg', quality: 92 });
-const preview = await getImage({ src: white, format: 'jpg', width: 1200, quality: 90 });
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>페이지 터너 · Page Turner</title>
-    <meta name="description" content="전자책 리더기용 두 키 키보드. 왼쪽과 오른쪽 방향키로 페이지를 넘깁니다. A two-key keyboard for e-readers with Bluetooth LE and optional USB-C." />
-    <meta property="og:title" content="Page Turner" />
-    <meta property="og:image" content={new URL(preview.src, Astro.site)} />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23968c7b'/%3E%3Cg fill='%23ded6c6'%3E%3Crect x='2' y='2' width='13' height='23' rx='4'/%3E%3Crect x='17' y='2' width='13' height='23' rx='4'/%3E%3C/g%3E%3C/svg%3E" />
-  </head>
-  <body>
-    <main>
-      <header>
-        <h1>페이지 터너 <small lang="en">Page Turner</small></h1>
-        <a href={repo} lang="en">GitHub ↗</a>
-      </header>
-      <p>전자책 리더기용 두 키 키보드</p>
-
-      <div class="film">
-        <video src={film} poster={filmPoster.src} width="854" height="480" preload="metadata" controls playsinline webkit-playsinline aria-label="키 동작 영상, 20초 · Key presses, 20 s">
-          <a href={film}>영상 보기 <span lang="en">Watch film</span></a>
-        </video>
-      </div>
-
-      <Explorer />
-
-      <h2>설계 사양 <small lang="en">Design specifications</small></h2>
-      <dl>
-        <dt>크기 <small lang="en">Size</small></dt>
-        <dd>44 × 42.5 × 22.9 mm</dd>
-        <dt>연결 <small lang="en">Connection</small></dt>
-        <dd>Bluetooth LE · USB-C</dd>
-        <dt>배터리 <small lang="en">Battery</small></dt>
-        <dd>CR2032</dd>
-        <dt>케이스 <small lang="en">Case</small></dt>
-        <dd>흰색 나일론 <small lang="en">White nylon</small></dd>
-        <dt>스위치 <small lang="en">Switches</small></dt>
-        <dd>Kailh Islet</dd>
-      </dl>
-    </main>
-    <footer>© {new Date().getFullYear()} <a href="https://atj.sh">atjsh</a></footer>
-  </body>
-</html>
+<Layout title="atjsh" name="atjsh" description="페이지 터너와 스플릿 키보드. Page Turner and Split Keyboard." picture={still(products[0].slug)} wide>
+  <h1 class="unseen">atjsh</h1>
+  <div class="tiles">
+    {products.map(({ slug, name: [ko, en], picture }) => (
+      <a href={`${base}${slug}/`} aria-label={`${ko} · ${en}`}>
+        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt={picture} />
+      </a>
+    ))}
+  </div>
+</Layout>

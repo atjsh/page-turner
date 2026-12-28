@@ -5,7 +5,7 @@ const browsers = ['chrome109', 'edge109', 'firefox113', 'safari15.4'];
 
 export default defineConfig({
   site: 'https://atjsh.github.io',
-  base: '/page-turner',
+  base: '/things',
   vite: {
     build: { target: browsers, cssTarget: browsers },
     server: { fs: { allow: ['../..'] } },

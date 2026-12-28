@@ -1,0 +1,42 @@
+---
+// The page of one product: film if there is one, 3D viewer, specifications.
+import { getImage } from 'astro:assets';
+import Explorer from '../Explorer.astro';
+import Layout from '../Layout.astro';
+import { film, still } from '../gallery';
+import { products } from '../products';
+import type { Product } from '../sequence';
+
+export const getStaticPaths = () => products.map(product => ({ params: { product: product.slug }, props: { product } }));
+const { product } = Astro.props as { product: Product };
+const { slug, name: [ko, en] } = product;
+const movie = film(slug);
+const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quality: 92 });
+---
+<Layout title={`${ko} · ${en}`} name={en} description={product.description} picture={still(slug)}>
+  <header>
+    <h1>{ko} <small lang="en">{en}</small></h1>
+    <a href={`https://github.com/atjsh/things/tree/main/hardware/${slug}`} lang="en">GitHub ↗</a>
+  </header>
+  <p>{product.line}</p>
+
+  {movie && (
+    <div class="film">
+      <video src={movie.src} poster={poster!.src} width="854" height="480" preload="metadata" controls playsinline webkit-playsinline aria-label="키 동작 영상, 20초 · Key presses, 20 s">
+        <a href={movie.src}>영상 보기 <span lang="en">Watch film</span></a>
+      </video>
+    </div>
+  )}
+
+  <Explorer product={product} />
+
+  <h2>설계 사양 <small lang="en">Design specifications</small></h2>
+  <dl>
+    {product.specs.map(([title, english, value, translation]) => (
+      <Fragment>
+        <dt>{title} <small lang="en">{english}</small></dt>
+        <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
+      </Fragment>
+    ))}
+  </dl>
+</Layout>
