@@ -4,9 +4,6 @@
 #include <hal/nrf_radio.h>
 #include "cell.h"
 
-// 51 ms advances the sampling phase at 7.5, 15, 30 and 45 ms intervals.
-enum { WINDOW = 5, SAMPLE_GAP_MS = 51 };
-
 static const struct device *const adc = DEVICE_DT_GET(DT_NODELABEL(adc));
 static bool available, calibrate = true;
 

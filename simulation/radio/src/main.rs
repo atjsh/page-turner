@@ -42,8 +42,10 @@ enum Command {
     },
     /// Judge split-pause or split-order runs, all of one kind: keys, delays and radio events.
     Pause { runs: Vec<PathBuf> },
-    /// Time to reconnect when the left half wakes later than the right one.
+    /// Time to reconnect when the left half wakes later than the right one, in split-late runs.
     Search { runs: Vec<PathBuf> },
+    /// Battery levels that the computer sees in split-level runs.
+    Level { runs: Vec<PathBuf> },
     View {
         run: PathBuf,
         #[arg(long)]
@@ -65,6 +67,7 @@ fn main() -> Result<ExitCode> {
             prefixes,
             split: None,
         } => judge::run_judge(&results, &prefixes),
+        Command::Level { runs } => Ok(sim_core::cli::finish(pause::level(&runs))),
         Command::Search { runs } => Ok(sim_core::cli::finish(pause::search(&runs))),
         Command::Pause { runs } => Ok(sim_core::cli::finish(pause::run(&runs))),
         Command::Air {

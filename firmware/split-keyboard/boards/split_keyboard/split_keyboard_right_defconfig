@@ -14,6 +14,5 @@ CONFIG_ZMK_KSCAN_MATRIX_WAIT_BETWEEN_OUTPUTS=10
 CONFIG_ZMK_USB=y
 CONFIG_USB_SELF_POWERED=n
 CONFIG_USB_MAX_POWER=100
-# Battery level of this half for the computer, see cells.c
-CONFIG_ZMK_BATTERY_REPORTING=y
+# The chip measures its cells, see cells.c
 CONFIG_ADC=y

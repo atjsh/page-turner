@@ -3,7 +3,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { ADC_MAX = 4095, MIN_READINGS = 3 };
+// 51 ms between two readings advances the sampling phase at 7.5, 15, 30 and 45 ms intervals.
+enum { ADC_MAX = 4095, MIN_READINGS = 3, WINDOW = 5, SAMPLE_GAP_MS = 51 };
 
 static inline int rail_mv(int raw) {
     // Single-ended SAADC, 600 mV reference, gain 1/6, 12 bits.

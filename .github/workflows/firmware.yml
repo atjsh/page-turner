@@ -57,8 +57,11 @@ jobs:
           ln -s "$GITHUB_WORKSPACE/simulation/radio" /ble
           git -C zmk apply /ble/central.patch
           cp /ble/host.h zmk/app/tests/ble/central/src/
-          bash /ble/sim.sh build split_host split_{,pause_,order_}{right,left} split_forget
+          bash /ble/sim.sh build split_host split_{,pause_,order_,level_}{right,left} split_forget
           bash /ble/sim.sh split 1
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- judge results --split 1
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause results/split-pause.1
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause results/split-order.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause results/split-refuse.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- search results/split-late.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- level results/split-level.1

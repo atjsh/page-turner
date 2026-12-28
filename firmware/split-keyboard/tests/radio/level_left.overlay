@@ -1,0 +1,16 @@
+// split-level: one key now and then, read 10 s later each time. See test_cells.h.
+#include <dt-bindings/zmk/kscan_mock.h>
+// The key goes down, comes up after hold ms, and the next event follows after next ms.
+#define TAP(row, col, hold, next) ZMK_MOCK_PRESS(row, col, hold) ZMK_MOCK_RELEASE(row, col, next)
+&kscan {
+    rows = <5>;
+    columns = <6>;
+    exit-after;
+    events = <
+        // The press that wakes the half: A
+        TAP(2,1,60,4940)
+        // 5, 25, 45, 65 and 95 s: Q W E R T, then the half switches off.
+        TAP(1,1,40,19960) TAP(1,2,40,19960) TAP(1,3,40,19960) TAP(1,4,40,29960) TAP(1,5,40,2960)
+        ZMK_MOCK_RELEASE(4,0,20)
+    >;
+};

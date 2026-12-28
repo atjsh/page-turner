@@ -118,9 +118,10 @@ pub fn read(dir: &Path) -> Result<Recording> {
         let cleared = ready(&r, r"@(\S+).*zmk_ble_clear_bonds\(\)")?;
         ensure!(cleared < paired[0].0, "new host paired before clearing");
     }
+    // Each half first reads its cells under load for 50 ms, see cells.c.
     for log in [&r, &l] {
         ensure!(
-            ready(log, r"@(\S+).*ev .* state 1")? < 100.,
+            ready(log, r"@(\S+).*ev .* state 1")? < 200.,
             "missing wake press"
         );
     }

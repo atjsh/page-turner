@@ -245,34 +245,36 @@ index ba21ae3..18a1fcd 100644
      const struct zmk_physical_layout *initial;
  
 diff --git a/app/src/split/bluetooth/central.c b/app/src/split/bluetooth/central.c
-index b4b61ce..081085f 100644
+index b4b61ce..aa07af9 100644
 --- a/app/src/split/bluetooth/central.c
 +++ b/app/src/split/bluetooth/central.c
-@@ -138,7 +138,12 @@ static bool is_scanning = false;
+@@ -138,7 +138,13 @@ static bool is_scanning = false;
  
  static const struct bt_uuid_128 split_service_uuid = BT_UUID_INIT_128(ZMK_SPLIT_BT_SERVICE_UUID);
  
 +// Time of a key of the left half on the clock of this one, see rest.c.
 +extern uint32_t rest_left_time(uint32_t stamp);
 +extern void rest_before_left_key(uint32_t at);
++extern void cells_left_level(uint8_t percent);
 +
  struct peripheral_event_wrapper {
 +    uint32_t at;
      uint8_t source;
      struct zmk_split_transport_peripheral_event event;
  };
-@@ -364,7 +369,9 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
+@@ -364,7 +370,10 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
  
      LOG_DBG("[NOTIFICATION] data %p length %u", data, length);
  
 -    for (int i = 0; i < POSITION_STATE_DATA_LEN; i++) {
-+    // The last four bytes are the time of the key.
++    // The last five bytes are the battery level and the time of the key.
++    cells_left_level(((const uint8_t *)data)[11]);
 +    uint32_t at = rest_left_time(sys_get_le32((const uint8_t *)data + 12));
-+    for (int i = 0; i < 12; i++) {
++    for (int i = 0; i < 11; i++) {
          slot->changed_positions[i] = ((uint8_t *)data)[i] ^ slot->position_state[i];
          slot->position_state[i] = ((uint8_t *)data)[i];
      }
-@@ -376,6 +383,7 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
+@@ -376,6 +385,7 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
                  uint32_t position = (i * 8) + j;
                  bool pressed = slot->position_state[i] & BIT(j);
                  struct peripheral_event_wrapper ev = {
@@ -280,7 +282,7 @@ index b4b61ce..081085f 100644
                      .source = peripheral_slot_index_for_conn(conn),
                      .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
                                .data = {.key_position_event = {
-@@ -882,6 +890,16 @@ static void split_central_device_found(const bt_addr_le_t *addr, int8_t rssi, ui
+@@ -882,6 +892,16 @@ static void split_central_device_found(const bt_addr_le_t *addr, int8_t rssi, ui
      }
  }
  
@@ -297,7 +299,7 @@ index b4b61ce..081085f 100644
  static int start_scanning(void) {
      if (!is_enabled) {
          LOG_DBG("Not scanning, we're disabled");
-@@ -909,11 +927,16 @@ static int start_scanning(void) {
+@@ -909,11 +929,16 @@ static int start_scanning(void) {
  
      // Start scanning otherwise.
      is_scanning = true;
@@ -315,25 +317,32 @@ index b4b61ce..081085f 100644
  
      LOG_DBG("Scanning successfully started");
      return 0;
-@@ -1285,6 +1308,7 @@ void peripheral_event_work_callback(struct k_work *work) {
+@@ -1285,6 +1310,9 @@ void peripheral_event_work_callback(struct k_work *work) {
      struct peripheral_event_wrapper ev;
      while (k_msgq_get(&peripheral_event_msgq, &ev, K_NO_WAIT) == 0) {
          LOG_DBG("Trigger key position state change of type %d", ev.event.type);
-+        if (ev.at) rest_before_left_key(ev.at);
++        if (ev.event.type == ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT) {
++            rest_before_left_key(ev.at);
++        }
          zmk_split_transport_central_peripheral_event_handler(&bt_central, ev.source, ev.event);
      }
  }
 diff --git a/app/src/split/bluetooth/service.c b/app/src/split/bluetooth/service.c
-index a51e8c3..a4f540b 100644
+index a51e8c3..77771f0 100644
 --- a/app/src/split/bluetooth/service.c
 +++ b/app/src/split/bluetooth/service.c
-@@ -228,6 +228,9 @@ void send_position_state_callback(struct k_work *work) {
+@@ -227,7 +227,14 @@ void send_position_state_callback(struct k_work *work) {
+ 
  K_WORK_DEFINE(service_position_notify_work, send_position_state_callback);
  
++extern uint8_t cells_own_level(void);
++extern uint32_t rest_clock(void);
++
  int send_position_state() {
-+    // The time of the key takes the last four bytes, which are for keys 96 to 127. See rest.c.
-+    BUILD_ASSERT(ZMK_KEYMAP_LEN <= 96);
-+    sys_put_le32(k_uptime_get_32(), &position_state[12]);
++    // The last five bytes are for keys 88 to 127. They carry the battery level, see cells.c, and the time, see rest.c.
++    BUILD_ASSERT(ZMK_KEYMAP_LEN <= 88);
++    position_state[11] = cells_own_level();
++    sys_put_le32(rest_clock(), &position_state[12]);
      int err = k_msgq_put(&position_state_msgq, position_state, K_MSEC(100));
      if (err) {
          switch (err) {

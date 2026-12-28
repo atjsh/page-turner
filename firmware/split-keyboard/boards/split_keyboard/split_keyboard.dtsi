@@ -1,8 +1,13 @@
-// The 63 keys of both halves in the order of position in hardware/split-keyboard/enclosure/keys.csv.
+// The two cells of a half, see cells.c. The 63 keys of both halves in the order of position in
+// hardware/split-keyboard/enclosure/keys.csv.
 // RC(row, column) are its matrix_row and matrix_col. The right half scans its columns 6 to 11 as 0 to 5.
 #include <dt-bindings/zmk/matrix_transform.h>
 / {
-    chosen { zmk,matrix-transform = &positions; };
+    chosen {
+        zmk,matrix-transform = &positions;
+        zmk,battery = &cells;
+    };
+    cells: cells { compatible = "atjsh,cell-pair"; };
     positions: transform {
         compatible = "zmk,matrix-transform";
         rows = <6>;

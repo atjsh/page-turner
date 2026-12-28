@@ -322,14 +322,12 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
     Ok(sum.wrong.iter().sum::<usize>() - close + sum.dropped > 0)
 }
 
-/// Time until the left half is back when it wakes while the right one searches. Run radio search <results>/search.*
+/// Time until the left half is back when it wakes while the right one searches. Run radio search <results>/split-late.*
 pub fn search(dirs: &[PathBuf]) -> Result<bool> {
     let (mut found, mut ready, mut missing, mut on, mut seconds) = (vec![], vec![], 0, 0., 0.);
     for dir in dirs {
-        let start: f64 = std::fs::read_to_string(dir.join("start"))?
-            .trim()
-            .parse::<f64>()?
-            / 1e3;
+        let seed = dir.extension().and_then(|x| x.to_str()).context("seed")?;
+        let start = 30e3 + 37. * seed.parse::<f64>()?;
         let log = Device::SPLIT[0].log(dir)?;
         let after = |pattern: &str| -> Result<Option<f64>> {
             Ok(scan(&log, pattern)?
@@ -380,4 +378,30 @@ pub fn search(dirs: &[PathBuf]) -> Result<bool> {
         );
     }
     Ok(missing > 0)
+}
+
+/// The battery levels that the computer sees in split-level, see test_cells.h. Run radio level <results>/split-level.*
+pub fn level(dirs: &[PathBuf]) -> Result<bool> {
+    let mut failed = false;
+    for dir in dirs {
+        let right = Device::SPLIT[0].log(dir)?;
+        let want = scan(&right, r"@(\S+).*CELLS expect (.*)")?;
+        let want = want.first().context("no expected levels")?.1.trim();
+        let seen = scan(
+            &Device::SPLIT[2].log(dir)?,
+            r"@(\S+).*PAGE_TEST (?:read|notify) (\d+)",
+        )?;
+        let mut levels: Vec<_> = seen.iter().map(|x| x.1.as_str()).collect();
+        levels.dedup();
+        let ok = levels.join(" ") == want;
+        println!(
+            "{}: the computer saw {levels:?}, expected {want}",
+            dir.display()
+        );
+        for (ms, level) in &seen {
+            println!("  {:6.1} s  {level} %", ms / 1e3);
+        }
+        failed |= !ok;
+    }
+    Ok(failed)
 }

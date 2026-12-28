@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# sim.sh build split_host split_{,pause_,order_}{right,left} split_forget, then sim.sh split 1
+# sim.sh build split_host split_{,pause_,order_,level_}{right,left} split_forget, then sim.sh split 1
 # After firmware/common/prepare.sh apply central.patch to ZMK, copy host.h next to central.h.
 # Mount firmware as /firmware for Split Keyboard builds.
 # Inside a container. /work is the patched workspace copy, /ble is simulation/radio.
@@ -63,7 +63,7 @@ build)
         split_host)
             board=nrf52_bsim; src=tests/ble/central; exe=zephyr.exe
             extra=(-DEXTRA_CONF_FILE="$split/tests/radio/nrf52_bsim.conf") ;;
-        split_left|split_right|split_forget|split_pause_left|split_pause_right|split_order_left|split_order_right)
+        split_left|split_right|split_forget|split_pause_*|split_order_*|split_level_*)
             board=nrf52_bsim//zmk_test_mock; src=.; exe=zmk.exe
             config=$split/tests/radio
             side=${name#split_}
@@ -98,27 +98,24 @@ split)
     logs=(0 1 2)
     for seed in "${@:2}"; do
         flash=$(mktemp -d)
-        for stage in ${STAGES:-pair wake pause order forget}; do
+        for stage in ${STAGES:-pair wake late pause refuse order level forget}; do
             images=(split_right split_left split_host)
-            length=35e6
             seeds=("$seed" "$((seed + 100))" "$((seed + 200))")
+            length=35e6
+            left=
             host=$flash/host
-            if [[ $stage == pause ]]; then
-                images=(split_pause_right split_pause_left split_host)
-                length=405e6
-            fi
-            if [[ $stage == order ]]; then
-                images=(split_order_right split_order_left split_host)
-                length=1185e6
-            fi
-            if [[ $stage == forget ]]; then
-                images[0]=split_forget
-                seeds[2]=$((seed + 1000))
-                host=$flash/new
-            fi
-            args=("-flash=$flash/right" "-flash=$flash/left" "-flash=$host -interval=12 -timeout=500 -accept_max=3200")
-            # Start the new computer after the previous bond has been cleared.
-            if [[ $stage == forget ]]; then args[2]+=" -wait_on_start=15000"; fi
+            case $stage in
+            # The left half wakes 30 s after the right one, at another moment of its search with each seed.
+            late) left="-start_offset=$((30000000 + seed * 37000))" length=60e6 ;;
+            pause) images=(split_pause_{right,left} split_host) length=405e6 ;;
+            # The computer grants no skipped events before the third request.
+            refuse) images=(split_pause_{right,left} split_host) length=405e6 host+=" -refuse=2" ;;
+            order) images=(split_order_{right,left} split_host) length=1185e6 ;;
+            level) images=(split_level_{right,left} split_host) length=260e6 host+=" -page_turner" ;;
+            # The new computer starts after the previous bond has been cleared.
+            forget) images[0]=split_forget seeds[2]=$((seed + 1000)) host="$flash/new -wait_on_start=15000" ;;
+            esac
+            args=("-flash=$flash/right" "-flash=$flash/left $left" "-flash=$host -interval=12 -timeout=500 -accept_max=3200")
             run_devices "split-$stage.$seed" "$seed" "${SIM_US:-$length}" "${PHY:-}"
         done
     done

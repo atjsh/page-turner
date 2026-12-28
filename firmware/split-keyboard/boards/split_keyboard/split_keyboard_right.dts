@@ -8,11 +8,7 @@
 / {
     model = "Split Keyboard, right";
     compatible = "atjsh,split-keyboard", "atjsh,xiao-on-cells";
-    chosen {
-        zmk,kscan = &keys;
-        zmk,battery = &cells;
-    };
-    cells: cells { compatible = "atjsh,cell-pair"; };
+    chosen { zmk,kscan = &keys; };
     keys: kscan {
         compatible = "zmk,kscan-gpio-matrix";
         wakeup-source;

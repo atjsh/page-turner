@@ -1,5 +1,6 @@
 /dts-v1/;
 #include "../../../common/xiao.dtsi"
+#include "../../../common/cell.dtsi"
 #include <common/nordic/nrf52840_uf2_boot_mode.dtsi>
 #include "split_keyboard.dtsi"
 
