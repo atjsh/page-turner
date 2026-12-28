@@ -12,6 +12,26 @@ size = [634, 400]
 show = ["*/Cap/*", "*/Cover/*", "*/Deck", "*/Base"]
 thin = ["*/Cap/*", "*/Cover/*"]
 
+# How to read the drawings, shown before all others.
+[[figure]]
+name = "legend"
+view = [16, 48, 0]
+size = [620, 290]
+show = ["Port/Board", "Port/fine/*", "Port/K1/*"]
+hide = ["Port/fine/Letters back"]
+frame = ["Port/K1/*", "Port/fine/Pad K1 *"]
+crop = 2
+focus = ["Port/K1/*", "Port/fine/Pad K1 *"]
+thin = ["Port/fine/*"]
+fill = { "#1d1d1f" = ["Port/fine/Letters front"], "#000" = ["Port/fine/Pad K1 *"], "#d9d9dc" = ["Port/K1/*"] }
+move = [{ parts = ["Port/K1/*"], by = [0, 0, 15] }]
+arrow = [{ from = [197.5, 87.8, 14.5], to = [197.5, 87.8, 4] }]
+label = [
+  { text = "회색: 지금 다루는 부품", at = [["Port/K1/Body", [1, 0.5, 0.6]]], to = [70, 0] },
+  { text = "굵은 화살표: 움직이는 방향", at = [[197.7, 87.8, 10]], to = [110, 0] },
+  { text = "검은색: 납땜할 곳", at = [["Port/fine/Pad K1 2", [1, 0.5, 1]]], to = [48, 0] },
+]
+
 [[figure]]
 name = "keyboard"
 view = [180, 38, 0]
