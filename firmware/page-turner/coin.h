@@ -7,8 +7,7 @@ enum { CELL_STOP_MV = 2450, CELL_START_MV = 2700, CELL_WARN_MV = 2770,
 // Approximate available charge from recovered VDD on the CR2032.
 static inline uint8_t percentage(int mv) {
     static const struct point curve[] = {
-        {2450, 0}, {2500, 1}, {2600, 4}, {2700, 10}, {2770, 19}, {2800, 23},
-        {2840, 31}, {2860, 35}, {2890, 65}, {2920, 90}, {3000, 100},
+        {2858, 0}, {2880, 5}, {2891, 11}, {2899, 16}, {2914, 32}, {2928, 47}, {2948, 79}, {2958, 100},
     };
     return on_curve(curve, sizeof(curve) / sizeof(curve[0]), mv);
 }

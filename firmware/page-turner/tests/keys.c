@@ -42,12 +42,12 @@ static void test_key_wake(void) {
 
 static void test_discharge(void) {
     struct battery b = {0};
-    assert(!observe(&b, window(2951, 2720, 2945)) && b.level == 94);
-    assert(!observe(&b, window(2600, 2890, 2790)) && b.level == 65);
+    assert(!observe(&b, window(2951, 2720, 2945)) && b.level == 85);
+    assert(!observe(&b, window(2600, 2890, 2790)) && b.level == 10);
     assert(!observe(&b, window(2700, 2771, 2750)) && b.state == PRESENT);
-    assert(!observe(&b, window(2770, 2770, 2701)) && b.state == LOW && b.level == 19);
-    assert(!observe(&b, window(2600, 2430, 2450)) && b.level == 4);
-    assert(!observe(&b, window(2390, 2450, 2449)) && b.level == 4);
+    assert(!observe(&b, window(2770, 2770, 2701)) && b.state == LOW && !b.level);
+    assert(!observe(&b, window(2600, 2430, 2450)) && !b.level);
+    assert(!observe(&b, window(2390, 2450, 2449)) && !b.level);
     assert(!observe(&b, window(2451, 2390, 2400)) && !b.lows);
     assert(!observe(&b, window(2450, 2400, 2390)));
     assert(observe(&b, window(2400, 2450, 2400)) && b.state == DEPLETED && !b.level);
@@ -71,7 +71,7 @@ static void test_pairing(void) {
     assert(gesture(true, false, true, true) == PAIR);
     assert(!observe(&b, window(2951, 2950, 2951)) && !can_pair(&b));
     qualify(&b, 2830);
-    assert(can_pair(&b) && b.quiet_mv == 2951 && b.level == 94);
+    assert(can_pair(&b) && b.quiet_mv == 2951 && b.level == 85);
     assert(!observe(&b, window(2839, 2810, 2800)) && !can_pair(&b));
     qualify(&b, 2600);
     assert(!can_pair(&b));
@@ -92,13 +92,13 @@ static void test_usb(void) {
     on_usb(&b);
     qualify(&b, 3300);
     assert(!b.known && !b.level && !b.stopped && !can_pair(&b));
-    assert(!observe(&b, window(2900, 2880, 2810)) && b.known && b.level == 73);
+    assert(!observe(&b, window(2900, 2880, 2810)) && b.known && b.level == 17);
     qualify(&b, 2600);
     assert(can_pair(&b));
     on_usb(&b);
     on_usb(&b);
-    assert(b.usb && b.state == UNKNOWN && !b.quiet_mv && b.level == 73 && !can_pair(&b));
-    assert(!observe(&b, window(2700, 2680, 2670)) && !b.usb && b.level == 10);
+    assert(b.usb && b.state == UNKNOWN && !b.quiet_mv && b.level == 17 && !can_pair(&b));
+    assert(!observe(&b, window(2700, 2680, 2670)) && !b.usb && !b.level);
     assert(!ready_for_load(&b) && !can_pair(&b));
     on_usb(&b);
     assert(observe(&b, window(2699, 2680, 2650)) && !can_pair(&b));
@@ -110,10 +110,10 @@ static void test_errors(void) {
     assert(observe(&b, partial) && b.stopped && !b.known);
     b = (struct battery){0};
     record_vdd(&partial, 2870);
-    assert(partial.good == 3 && !observe(&b, partial) && b.level == 73);
+    assert(partial.good == 3 && !observe(&b, partial) && b.level == 17);
     qualify(&b, 2600);
     for (int i = 0; i < 2; ++i) {
-        assert(!observe(&b, window(-1, -1, -1)) && !can_pair(&b) && b.level == 73);
+        assert(!observe(&b, window(-1, -1, -1)) && !can_pair(&b) && b.level == 17);
     }
     assert(!observe(&b, window(2920, 2910, 2850)) && !b.errors && can_pair(&b));
     for (int i = 0; i < 2; ++i) assert(!observe(&b, window(2920, -1, -1)));
@@ -124,11 +124,8 @@ static void test_battery(void) {
     assert(rail_mv(-1) == -1 && rail_mv(4096) == -1);
     assert(rail_mv(0) == 0 && rail_mv(2048) == 1800 && rail_mv(4095) == 3599);
     assert(rail_mv(3358) == 2951 && rail_mv(3220) == 2830);
-    assert(percentage(2400) == 0 && percentage(2450) == 0 && percentage(2500) == 1);
-    assert(percentage(2600) == 4 && percentage(2700) == 10 && percentage(2770) == 19);
-    assert(percentage(2800) == 23 && percentage(2840) == 31 && percentage(2860) == 35);
-    assert(percentage(2890) == 65 && percentage(2920) == 90 && percentage(3000) == 100);
-    assert(percentage(3300) == 100 && percentage(2875) == 50 && percentage(2960) == 95);
+    assert(percentage(2450) == 0 && percentage(2858) == 0 && percentage(2880) == 5 && percentage(2899) == 16);
+    assert(percentage(2928) == 47 && percentage(2958) == 100 && percentage(3300) == 100);
     for (int i = 1; i <= ADC_MAX; ++i) {
         int mv = rail_mv(i);
         assert(mv >= rail_mv(i - 1) && percentage(mv) >= percentage(rail_mv(i - 1)));
