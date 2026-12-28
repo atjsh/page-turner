@@ -2,6 +2,7 @@
 //! Days until the cell must be replaced: 2.5 h in use, 400 key presses and 4 wake-ups a day. After each use the slider
 //! goes OFF, or the firmware switches off by itself after a pause.
 
+use crate::cells::{START_MC, WAIT_MC};
 use sim_core::{cli::Product, life::*};
 
 /// The firmware's own setting, in ms.
@@ -74,16 +75,16 @@ pub fn run(product: Option<Product>) {
                         Left::Connected => uc / LINK_MS,
                         Left::Alone => (uc + ADVERTISING.0) / ADVERTISING.1,
                     };
-                    let (pause, on) = match left {
-                        Left::Off => (0., 2.5),
-                        _ => (4. * pause_h, 24.),
+                    let (pause, on, start) = match left {
+                        Left::Off => (0., 2.5, WAIT_MC + START_MC),
+                        _ => (4. * pause_h, 24., START_MC),
                     };
                     2.5 * (radio_ma(uc, 45., 0) + 0.022)
                         + pause * (radio + ASLEEP[k] / 1000.)
                         + (on - 2.5 - pause) * SWITCHED_OFF[k] / 1000.
                         + on * supply / 1000.
                         + 400. * (100. * 0.23 + uc) / 3.6e6
-                        + 4. * 5. / 3600.
+                        + 4. * start / 3600.
                         + 24. * cell / 1000.
                 };
                 let name = board.0.split(':').next().unwrap();

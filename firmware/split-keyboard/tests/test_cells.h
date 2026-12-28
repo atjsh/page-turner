@@ -11,6 +11,8 @@ static bool usb_power(void) {
     return RIGHT ? time >= 200000 && time < 240000 : time >= 60000 && time < 90000;
 }
 
+static void skip_bootloader_wait(void) {}
+
 static int read_vdd(void) { return RIGHT ? 2480 : 2600; }
 
 static bool read_quiet_vdd(int *mv) {

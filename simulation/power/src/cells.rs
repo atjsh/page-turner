@@ -16,8 +16,12 @@ const POINTS: [(f64, f64, f64); 12] = [
     (200., 2.60, 300.),
     (215., 2.00, 500.),
 ];
-/// The bootloader starts at every wake-up without the DC/DC converter, mA.
+/// The processor at a start, without the DC/DC converter, mA.
 pub const BOOT_MA: f64 = 6.3;
+/// The bootloader's wait of 0.5 s, mC. A key that ends the firmware's own switch-off skips it.
+pub const WAIT_MC: f64 = BOOT_MA / 2.;
+/// Search and connect after a start: about a second of radio, mC. Estimate.
+pub const START_MC: f64 = 1.85;
 
 /// Volts under a small load and ohms of a cell after `mah`.
 pub fn at(mah: f64) -> (f64, f64) {

@@ -27,6 +27,11 @@ static inline void feed_regulator(bool usb) {
     }
 }
 
+// Before switching off: the bootloader then starts this program at once at the next key. The one of the plain XIAO
+// otherwise waits 0.5 s for a second press of the reset button. It clears the value, and so does the reset button
+// itself, so two presses still open its USB drive.
+static inline void skip_bootloader_wait(void) { NRF_POWER->GPREGRET = 0x6D; }
+
 // The module's flash is not used. It powers up in standby: send Deep Power-Down (B9h) once per start.
 // The pins stay driven, so its inputs do not float. P0.24 is its output.
 static inline void sleep_flash(void) {

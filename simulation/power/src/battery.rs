@@ -1,6 +1,6 @@
 //! Days of cell life of the Split Keyboard. Run power life split-pair.
 //! A day is a list of key presses. It decides how long each half is on, how fast the link runs and when it rests.
-use crate::cells::{mean_volt, usable};
+use crate::cells::{START_MC, mean_volt, usable};
 use anyhow::{Context, Result, ensure};
 use clap::ValueEnum;
 use day::{Dice, Lived, live};
@@ -159,8 +159,6 @@ type Uses = [[f64; PARTS.len()]; 2];
 const SEARCH: [f64; 2] = [0.48, 11.25 / 640.];
 /// The left half waits to be found with 13.3 uC (DevZone 80728, estimated with DC/DC) about every 125 ms.
 const CALLING_MA: f64 = 13.3 / 125.;
-/// Boot, search and connect: 6.3 mA for half a second and about a second of radio. Estimate.
-const START_MC: f64 = 5.;
 /// Processor for one report of a press or release, estimated 1 ms each.
 const REPORTS_MS: f64 = 2.;
 

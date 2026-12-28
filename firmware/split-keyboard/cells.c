@@ -10,6 +10,7 @@
 #include <hal/nrf_power.h>
 #include <zmk/ble.h>
 #include <zmk/event_manager.h>
+#include <zmk/events/activity_state_changed.h>
 #include <zmk/events/position_state_changed.h>
 #include <zmk/split/bluetooth/peripheral.h>
 #include <zmk/workqueue.h>
@@ -75,6 +76,14 @@ ZMK_SUBSCRIPTION(cells, zmk_position_state_changed);
 
 // The chip keeps this register while it is switched off. New cells and the reset button clear it to zero, hence ~.
 static uint8_t last_level(void) { return ~NRF_POWER->GPREGRET2; }
+
+static int state_changed(const zmk_event_t *event) {
+    const struct zmk_activity_state_changed *change = as_zmk_activity_state_changed(event);
+    if (change && change->state == ZMK_ACTIVITY_SLEEP) skip_bootloader_wait();
+    return ZMK_EV_EVENT_BUBBLE;
+}
+ZMK_LISTENER(quick_wake, state_changed);
+ZMK_SUBSCRIPTION(quick_wake, zmk_activity_state_changed);
 
 uint8_t cells_own_level(void) { return own; }
 

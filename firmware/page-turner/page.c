@@ -39,8 +39,15 @@ static void read_gesture(void) {
     uint32_t reason = NRF_POWER->RESETREAS;
     uint32_t wake = reason & (POWER_RESETREAS_OFF_Msk | POWER_RESETREAS_VBUS_Msk);
     bool resume = !usb && NRF_POWER->GPREGRET2 == BATTERY_STOP && wake == POWER_RESETREAS_OFF_Msk;
-    enum startup action = gesture(reason == 0 || resume, usb, !nrf_gpio_pin_read(LEFT_PIN),
-                                  !nrf_gpio_pin_read(RIGHT_PIN));
+    bool left, right;
+    for (int i = 0;; ++i) {
+        left = !nrf_gpio_pin_read(LEFT_PIN);
+        right = !nrf_gpio_pin_read(RIGHT_PIN);
+        // The first key has just woken the chip. While it is held, the other one may still follow for the gesture.
+        if (!resume || left == right || i == 50) break;
+        k_msleep(10);
+    }
+    enum startup action = gesture(reason == 0 || resume, usb, left, right);
     struct confirmation c = {0};
     NRF_POWER->GPREGRET2 = 0xA0 | NORMAL;
     for (int i = 0; action != NORMAL && i < 300; ++i) {
@@ -92,6 +99,7 @@ static void power_warning(void) {
     // RESETREAS is cumulative. Only a fresh GPIO wake may authorize the gesture.
     NRF_POWER->RESETREAS = POWER_RESETREAS_OFF_Msk | POWER_RESETREAS_VBUS_Msk;
     NRF_POWER->GPREGRET2 = BATTERY_STOP;
+    skip_bootloader_wait();
     if (usb_power()) NVIC_SystemReset();
     sys_poweroff();
 }
