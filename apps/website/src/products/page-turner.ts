@@ -79,14 +79,16 @@ const product: Product = {
     '왼쪽·오른쪽 화살표 키로 키캡을 누릅니다. Shift와 함께 누르면 돌아가고, 위·아래 화살표로 기울이고, +, −로 확대·축소합니다.',
     'Left and right arrows press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.',
   ],
-  specs: [
-    ['크기', 'Size', '44 × 42.5 × 22.9 mm'],
-    ['무게', 'Weight', '약 33 g'],
-    ['연결', 'Connection', 'Bluetooth LE · USB-C'],
-    ['배터리', 'Battery', 'CR2032'],
-    ['케이스', 'Case', '흰색 나일론', 'White nylon'],
-    ['스위치', 'Switches', 'Kailh Islet'],
-  ],
+  specs: [{
+    rows: [
+      ['크기', 'Size', '44 × 42.5 × 22.9 mm'],
+      ['무게', 'Weight', '약 33 g'],
+      ['연결', 'Connection', 'Bluetooth LE · USB-C'],
+      ['배터리', 'Battery', 'CR2032'],
+      ['케이스', 'Case', '흰색 나일론', 'White nylon'],
+      ['스위치', 'Switches', 'Kailh Islet'],
+    ],
+  }],
   viewer: {
     steps: [
       '닫힘 · Closed', '전원 끄기 · Power off', '나사 풀기 · Undo the screw',

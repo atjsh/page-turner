@@ -21,7 +21,8 @@ export type Product = {
   /** What the picture shows, and the round-up of keyboard use for screen readers. */
   picture: string;
   usage: [ko: string, en: string];
-  specs: [ko: string, en: string, value: string, small?: string][];
+  /** One table, or one for each half. */
+  specs: { name?: [ko: string, en: string]; rows: [ko: string, en: string, value: string, small?: string][] }[];
   viewer: Viewer;
 };
 

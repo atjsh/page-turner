@@ -319,6 +319,34 @@ dl, dd {
   margin: 0 auto;
 }
 
+h3 {
+  margin: 0 0 0.875rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.pair div + div {
+  margin-top: 2.5rem;
+}
+
+/* The tables of the two halves stand side by side, like the halves. */
+@media (min-width: 52rem) {
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4rem;
+    max-width: 50rem;
+  }
+
+  .pair h2 {
+    grid-column: 1 / -1;
+  }
+
+  .pair div + div {
+    margin-top: 0;
+  }
+}
+
 dt {
   margin-top: 0.875rem;
 }

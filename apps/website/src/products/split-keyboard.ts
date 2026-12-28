@@ -44,6 +44,20 @@ function cover({ out: [x, y, z] = [0, 0, 0] }: Part): Track {
   return { keys: [[0.4, 0, 0, 0, 0], [0.55, 0, x, y, z], [1, 0, x, y, 42], ...above] };
 }
 
+/** The halves differ in these; the rest is the same. */
+const half = (name: [string, string], keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
+  name,
+  rows: [
+    ['키', 'Keys', keys],
+    ['크기', 'Size', `${width} × 94.7 × 21.4 mm`],
+    ['무게', 'Weight', `약 ${weight} g`],
+    ['연결', 'Connection', `Bluetooth LE · ${ports}`],
+    ['배터리', 'Battery', 'CR2032 × 2'],
+    ['케이스', 'Case', '흰색 나일론', 'White nylon'],
+    ['스위치', 'Switches', 'Kailh Islet'],
+  ],
+});
+
 const product: Product = {
   slug: 'split-keyboard',
   name: ['스플릿 키보드', 'Split Keyboard'],
@@ -55,14 +69,8 @@ const product: Product = {
     'Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model. The buttons below zoom.',
   ],
   specs: [
-    ['키', 'Keys', '63'],
-    ['왼쪽 크기', 'Left half', '137.1 × 94.7 × 21.4 mm'],
-    ['오른쪽 크기', 'Right half', '165.6 × 94.7 × 21.4 mm'],
-    ['무게', 'Weight', '약 320 g'],
-    ['연결', 'Connection', 'Bluetooth LE · USB-C'],
-    ['배터리', 'Battery', 'CR2032 × 4'],
-    ['케이스', 'Case', '흰색 나일론', 'White nylon'],
-    ['스위치', 'Switches', 'Kailh Islet'],
+    half(['왼쪽', 'Left'], '29', '137.1', '145', 'USB-C'),
+    half(['오른쪽', 'Right'], '34', '165.6', '175', 'USB-C × 2'),
   ],
   viewer: {
     steps: [
