@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 import manifold3d as m
 import numpy as np
 
-from common.cad import union
+from common.cad import box, prism, union
 
 M = m.Manifold
 
@@ -63,3 +63,51 @@ def to92(width=4.6, depth=3.6, height=4.6):
     round_ = m.CrossSection.circle(width / 2, 48)
     flat = m.CrossSection.square((width + 1, depth), True).translate((0, width / 2 - depth / 2))
     return M.extrude(round_ ^ flat, height)
+
+
+def cell_holder():
+    """The CR2032 holder MYOUNG BS-08-B2AA016 after its drawing MY-CP-0076. The middle of the cell is at x = y = 0, the
+    solder side on z = 0, and the wide tab, which is +, points to +x. Returns the housing and the contacts."""
+
+    def even(half):
+        """An outline from its lower half, left to right."""
+        return m.CrossSection([[*half, *((x, -y) for x, y in reversed(half))]])
+
+    def bar(x, X, half, z, Z):
+        return box(x, X, -half, half, z, Z)
+
+    def sector(r, R, a, b):
+        t = np.radians(np.linspace(a, b, 12))
+        ring = np.stack([np.cos(t), np.sin(t)], 1)
+        return m.CrossSection([np.vstack([ring * R, ring[::-1] * r])])
+
+    # A floor between a wall round the minus end and a lower one round the plus end.
+    round_ = m.CrossSection.circle(11.15, 128) ^ even([(-12, -7.85), (0.1, -7.85)])
+    plan = round_ + even([(0, -7.85), (7.95, -7.85), (9.06, -6.5), (12.95, -6.5)])
+    plan -= even([(10, -4.95), (12.17, -4.95), (12.17, -4.46), (13, -4.46)])
+    lugs = sector(9.1, 10.3, 142, 161) + sector(9.1, 10.3, 199, 218)
+    walls = prism(plan, 0, 5.3) ^ (box(-12, -6.4, -8, 8, 0, 5.3) + box(6.4, 13, -8, 8, 0, 4.7))
+    body = prism(plan, 0, 1) + walls - M.cylinder(5, 10.15, 10.15, 128).translate((0, 0, 1))
+    body += prism(lugs, 4.4, 5.3)
+    body -= union([
+        prism(lugs, -1, 1.1), bar(-2.1, 5.55, 4, 0.7, 2), bar(-5.4, -2, 3.8, 0.7, 2),
+        bar(-9.5, -6.3, 1.35, -1, 2), bar(-12, -9.4, 0.95, -1, 0.22),
+    ])  # fmt: skip
+    # Minus: a tab, a step up through the floor and a spring like a frame.
+    way = [(-7.45, 0.1), (-6.4, 0.86), (-2.4, 0.86), (-0.5, 0.95), (1, 1.2), (2.4, 1.7), (3.7, 2.4), (4.9, 3.3)]
+    sheet = union([between((x, 0, z), (X, 0, Z), 0.2).scale((1, 40, 1)) for (x, z), (X, Z) in zip(way, way[1:])])
+    outer = even([
+        (-7.5, -0.9), (-6.4, -0.9), (-6.3, -2.2), (-5.3, -2.2), (-5.3, -3.7), (-2.95, -3.7), (-2.95, -2.2), (-1.7, -2.2),
+        (-0.6, -3), (0.2, -3.55), (5, -3.55),
+    ])  # fmt: skip
+    frame = outer - even([(-5.3, -1.38), (-2.4, -1.38), (-1.1, -2.2), (0, -2.76), (4.1, -2.76)])
+    minus = bar(-11.85, -7.4, 0.9, 0, 0.2) - M.cylinder(1, 0.35, 0.35, 24, True).translate((-8.9, 0, 0))
+    minus += sheet ^ prism(frame, 0, 5)
+    # Plus: a tab, a plate that stands in the housing and a leaf with a lip over the edge of the cell.
+    tip = even([(12, -1.4), (13.35, -1.4), (13.9, -1.16), (14.17, -0.8), (14.25, -0.4)])
+    end = bar(10, 13.2, 1.4, 0, 0.2) + prism(tip, 0, 0.2)
+    plus = end - M.cylinder(1, 0.45, 0.45, 24, True).translate((13.16, 0, 0))
+    plus += union([
+        bar(11.95, 12.15, 4.9, 0, 4.6), bar(10, 12.1, 3, 0, 0.2), bar(10, 10.2, 3.9, 0.1, 4.4), bar(8.4, 10.2, 4, 4.25, 4.45),
+    ])  # fmt: skip
+    return body, minus + plus

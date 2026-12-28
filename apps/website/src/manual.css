@@ -118,6 +118,13 @@
   margin: 1.75rem 0;
 }
 
+/* Two steps of one joint stand side by side. */
+.manual p:has(img + img) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2rem;
+}
+
 /* A wide table scrolls on its own. */
 .manual table {
   display: block;

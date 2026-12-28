@@ -21,18 +21,20 @@ const DOOR = 12; // half its depth
 const tilt = (degrees: number) => DOOR * Math.sin(degrees * Math.PI / 180);
 
 const tracks: Record<string, Track> = {
-  Keycap: { keys: [[0.05, 0, 0, 0, 0], [0.8, 0, 0, 0, 42], [1.1, 0, 0, 0, 42], [1.9, 0, 0, 0, 62], [3.05, 0, 0, 0, 62], [3.95, 0, 0, 0, 92], [4.1, 0, 0, 0, 92], [5, 0, 0, 0, 132]] },
-  Switch: { keys: [[1.15, 0, 0, 0, 0], [1.95, 0, 0, 0, 30], [3.05, 0, 0, 0, 30], [3.95, 0, 0, 0, 60], [4.1, 0, 0, 0, 60], [5, 0, 0, 0, 98]] },
-  Deck: { keys: [[3.05, 0, 0, 0, 0], [3.95, 0, 0, 0, 30], [4.1, 0, 0, 0, 30], [5, 0, 0, 0, 66]] },
+  Keycap: { keys: [[0.05, 0, 0, 0, 0], [0.8, 0, 0, 0, 42], [1.1, 0, 0, 0, 42], [1.9, 0, 0, 0, 62], [3.4, 0, 0, 0, 62], [3.95, 0, 0, 0, 92], [4.1, 0, 0, 0, 92], [5, 0, 0, 0, 132]] },
+  Switch: { keys: [[1.15, 0, 0, 0, 0], [1.95, 0, 0, 0, 30], [3.4, 0, 0, 0, 30], [3.95, 0, 0, 0, 60], [4.1, 0, 0, 0, 60], [5, 0, 0, 0, 98]] },
+  Deck: { keys: [[3.4, 0, 0, 0, 0], [3.95, 0, 0, 0, 30], [4.1, 0, 0, 0, 30], [5, 0, 0, 0, 66]] },
   Base: { keys: [[0, 0, 0, 0, 0]] },
   Electronics: { keys: [[4.1, 0, 0, 0, 0], [5, 0, 0, 0, 28]] },
-  // The screws leave first, then the doors tip open at the front and slide off their two toes at the rear.
-  Screw: { keys: [[2.05, 0, 0, 0, 0], [2.4, -1080, 0, 0, -8], [2.75, -1080, 0, 0, -46], [5, -1080, 0, 0, -46]] },
+  // Their screws leave first, then the doors tip open at the front and slide off their two toes at the rear.
+  'Door screw': { keys: [[2.05, 0, 0, 0, 0], [2.4, -1080, 0, 0, -8], [2.75, -1080, 0, 0, -46], [3.1, -1080, 0, 0, -46], [3.6, -1080, 0, 0, -64], [5, -1080, 0, 0, -64]] },
   'Battery door': {
     axis: [1, 0, 0],
-    keys: [[2.4, 0, 0, 0, 0], [2.55, 10, 0, 0, -tilt(10)], [2.62, 10, 0, -2, -tilt(10) - 0.6], [2.9, 0, 0, 0, -32], [5, 0, 0, 0, -32]],
+    keys: [[2.4, 0, 0, 0, 0], [2.55, 10, 0, 0, -tilt(10)], [2.62, 10, 0, -2, -tilt(10) - 0.6], [2.9, 0, 0, 0, -32], [3.1, 0, 0, 0, -32], [3.6, 0, 0, 0, -51], [5, 0, 0, 0, -51]],
   },
-  Battery: { keys: [[2.65, 0, 0, 0, 0], [3, 0, 0, 0, -18], [5, 0, 0, 0, -18]] },
+  Battery: { keys: [[2.65, 0, 0, 0, 0], [3, 0, 0, 0, -18], [3.1, 0, 0, 0, -18], [3.6, 0, 0, 0, -38], [5, 0, 0, 0, -38]] },
+  // Those of the base hold the deck. They stay between the base and the batteries.
+  Screw: { keys: [[3.05, 0, 0, 0, 0], [3.3, -1080, 0, 0, -8], [3.6, -1080, 0, 0, -33], [5, -1080, 0, 0, -33]] },
 };
 tracks.Stabiliser = tracks.Switch;
 tracks.Socket = tracks['Battery holder'] = tracks.Deck;
@@ -114,16 +116,16 @@ const product: Product = {
     stop: (name, goal) => name === 'Base' && goal < 3 ? 3 : undefined,
     // The batteries come out from below, whatever is still on top.
     loose: [3],
-    nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Stabiliser: [1.15, 1.25], Deck: [3.05, 3.15], Socket: [3.05, 3.15], 'Battery holder': [3.05, 3.15] },
-    track: part => part.name === 'Cover' ? cover(part) : tracks[part.name],
+    nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Stabiliser: [1.15, 1.25], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Battery holder': [3.4, 3.5] },
+    track: part => part.name === 'Cover' ? cover(part) : tracks[part.id.startsWith('door-screw') ? 'Door screw' : part.name],
     views: [
       [0, -180, 48, 170, 0, 0, 8],
       [1, -180, 42, 178, 0, 0, 24],
       [2, -168, 32, 178, 0, 0, 30],
       [2.4, -160, -14, 172, 0, 0, 14],
       [3, -160, -18, 172, 0, 0, 14],
-      [3.9, -160, 20, 178, 0, 0, 24],
-      [5, -156, 16, 184, 0, 0, 42],
+      [3.9, -160, 20, 188, 0, 0, 20],
+      [5, -156, 16, 194, 0, 0, 38],
     ],
     flat: 0.71,
     connections: [

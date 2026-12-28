@@ -2,8 +2,8 @@
 
   python hardware/split-keyboard/manual/parts.py
 
-writes var/manual/split-keyboard.glb, which figures.toml draws from. The XIAO, the holder and the cell come from
-the copy that the Blender run of ../../page-turner/manual/parts.py leaves in var/manual, so do that run first.
+writes var/manual/split-keyboard.glb, which figures.toml draws from. The XIAO and the cell come from the copy that the
+Blender run of ../../page-turner/manual/parts.py leaves in var/manual, so do that run first.
 Needs the packages of ../../page-turner/enclosure/requirements.txt and kicad-cli.
 
 Millimetres on the desk, z up. The left half starts at x = 0, the right one at x = RIGHT. Names begin with
@@ -13,7 +13,8 @@ while the deck stands up behind the base. Name/ and Part/ only mark the place fo
 Wires come in two parts, dark and light, so that a figure can fill the dark one and tell them apart by a pattern.
 wires.csv holds the routes and diodes.csv the diodes, both in the frame of the keys (../enclosure/geometry.py).
 Its column `bench` is the first part of a way while the XIAO and the switch lie 25 mm farther back, for the pictures
-of a whole half. It ends in a point of the route, which goes on from there.
+of a whole half. It ends in a point of the route, which goes on from there. Tab/ are the holders on the bench with
+the wires at their tabs, each of which leaves the way it goes on in the case.
 """
 
 import sys
@@ -159,6 +160,22 @@ def tube(points, d=0.55, sides=12):
     return np.vstack(skin), np.vstack(faces)
 
 
+def hidden(name, points, over):
+    """Dashes for the part of a wire that runs behind over, as seen straight from below."""
+    p = desk(rounded(points)) * (1, 1, 0)
+    s = np.append(0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1)))
+    at = lambda v: [float(np.interp(v, s, p[:, i])) for i in range(3)]
+    cut = [leaded.between(at(v), at(v + 1.3), 0.5) for v in np.arange(0.2, s[-1] - 1.3, 2.4)]
+    q = union(cut) ^ over if cut else over - over
+    if not q.is_empty():
+        put(name, q, tilt=False)
+
+
+def near(net):
+    """The pattern of a wire in a picture from near by, where the same bands would be too long to tell apart."""
+    return tuple(v * 0.4 for v in PATTERN.get(net, (1, 0)))
+
+
 def wire(name, points, pattern=(1, 0), d=WIRE, tilt=True):
     """Puts the parts name/dark and name/light. The pattern is stretched, so that both ends are black."""
     p, (black, white) = rounded(points), pattern
@@ -179,6 +196,32 @@ def wire(name, points, pattern=(1, 0), d=WIRE, tilt=True):
             put(f"{name}/{part}", (np.vstack([v for v, _ in skin]), np.vstack([f + k for (_, f), k in zip(skin, first)])), tilt=tilt)
 
 
+def tabs(holder):
+    """The holders from their solder side, each with its wires. A bare end lies on the tab, under a drop of solder."""
+    for n, (name, ways) in enumerate(TABS.items()):
+        at = np.array([0, -60 - 40 * n, 0])
+        turn = 180 if name == "L1" else 0
+        for part, mesh in holder.items():
+            put(f"Tab/{name}/{part}", mesh, at, turn, tilt=False)
+        feet = {}
+        for lift, (key, way) in enumerate(ways.items()):
+            pole, net = key.split(" ", 1)
+            foot = np.array([13.3 if pole == "+" else -10.7, 0, 0.13]) * (-1 if turn else 1, 1, 1)
+            to = np.array([*way, 0]) - foot * (1, 1, 0)
+            to /= np.linalg.norm(to)
+            if pole == "-":  # room for two
+                foot += (0, math.copysign(0.32, to[1]), 0)
+            feet.setdefault(pole, []).append(foot)
+            put(f"Tab/{name}/Core/{key}", tube(np.array([foot - to * 0.5, foot + to * 2.1]) + at, 0.25, 16), tilt=False)
+            high = 0.3 + 0.6 * lift  # one over the other where they cross
+            line = [foot + to * 2, foot + to * 2.6, (*way, high)]
+            wire(f"Tab/{name}/Wire/{key}", [np.array(p) + at for p in line], PATTERN.get(net.split()[0], (1, 0)), tilt=False)
+        for pole, spots in feet.items():
+            x, y, _ = np.mean(spots, axis=0) + at
+            drop = M.sphere(1, 64).scale((1.1, 0.55 + 0.2 * len(spots), 0.45)).translate((x, y, 0))
+            put(f"Tab/{name}/Solder/{pole}", drop ^ box(-1e3, 1e3, -1e3, 1e3, 0, 9), tilt=False)
+
+
 def bought():
     """Parts of the Page Turner model, each in a frame that suits this keyboard."""
     source = glb.read(OUT / "page-turner-blend.glb")
@@ -196,7 +239,7 @@ def bought():
         "USB-C", "USB-C tongue", "USB-C contacts", turn=(-1, 1, -1), by=(10.26, -19.22, -4.95),
     )  # fmt: skip
     # Opening down, plus side to the right. x and y from the middle of the cell, z from the solder side of the tabs.
-    holder = take("Battery holder", "Holder contacts", by=(7, 9.64, 3.61))
+    holder = dict(zip(("Body", "fine/Contacts"), (q.rotate((180, 0, 0)) for q in leaded.cell_holder())))
     cell = take(*(n for n in source if n.startswith("CR2032")), by=(7, 9.64, 3.61))
     return xiao, holder, cell
 
@@ -324,27 +367,32 @@ def half(side, wires, diodes, xiao, holder, cell):
         x, y, turn = float(k["stem_x"]), float(k["stem_y"]), int(k["turn"])
         spot(f"{side}/Name/{SHORT.get(key, key)}", (x, y, -4))
         put(f"{side}/Cap/{key}", caps.cap(k, light=True), (float(k["cap_x"]), float(k["cap_y"]), 0))
+        spot(f"{side}/Cap name/{SHORT.get(key, key)}", (float(k["cap_x"]), float(k["cap_y"]), 9))
         for part, q in SWITCH.items():
             put(f"{side}/Switch/{key}/{part}", q, (x, y, 0), turn)
         d = diodes[k["id"]]
         tab = tuple(float(d[n]) for n in ("tab_x", "tab_y"))
         lift = case.lift(r, key)
-        near, free[key] = socket(f"{side}/Socket/{key}", turn, tab, (x, y), lift)
-        diode(f"{side}/Diode/{key}", [float(d[n]) for n in "xyz"], (int(d["way_x"]), int(d["way_y"])), near)
-        put(f"{side}/Joint/D/{key}", blob(near))
+        end, free[key] = socket(f"{side}/Socket/{key}", turn, tab, (x, y), lift)
+        diode(f"{side}/Diode/{key}", [float(d[n]) for n in "xyz"], (int(d["way_x"]), int(d["way_y"])), end)
+        put(f"{side}/Joint/D/{key}", blob(end))
         if float(k["span_u"]) in (1.75, 2.25):
             down = case.lowseat(r, key) - 2.2
             for part, q in zip(("Frame", "Stems", "Wire"), stab(0, 0, parts=True)):
                 put(f"{side}/Stab/{key}/{part}", q, (x, y, down))
 
     seat = 13.30 + H * S / C
+    shade = []
     for i, (b, x) in enumerate(zip(bays, fittings.cells[r]), 1):
         turn = 180 if x == 17.61 else 0
         for part, mesh in holder.items():
-            put(f"{side}/Holder/{i}/{'Body' if part[0] == 'B' else 'fine/Contacts'}", mesh, (x, seat, 6.86), turn, tilt=False)
+            put(f"{side}/Holder/{i}/{part}", mesh, (x, seat, 6.86), turn, tilt=False)
+        ground = parts[f"{side}/Holder/{i}/Body"][0] * (1, 1, 0) - (RIGHT if r else 0, 0, 0)
+        shade.append(M.hull_points([tuple(q + (0, 0, z)) for q in ground for z in (-1, 1)]))
         put(f"{side}/Blank/{i}", cyl(0, 0, 9, -0.6, -0.5), (x, seat, 6.86), tilt=False)  # closes the opening of the holder
         for part, mesh in cell.items():
-            put(f"{side}/Cell/{i}/{part.removeprefix('CR2032 ')}", mesh, (x, seat, 6.86), turn, tilt=False)
+            # The letters upright for someone who holds the keyboard with its front edge toward them.
+            put(f"{side}/Cell/{i}/{part.removeprefix('CR2032 ')}", mesh, (x, seat, 6.86), 180, tilt=False)
         put(f"{side}/Door/{i}", b["door"])
         put(f"{side}/Door screw/{i}", b["screw"])
     port = width - 10.85 if r else 10.85
@@ -361,9 +409,9 @@ def half(side, wires, diodes, xiao, holder, cell):
         q = [a - (s * long, 0, -2.6), a - (s * 2.6, 0, -2.6), a - (s * 1.2, 0, -1), a] if wall else [a, a + (s * 7, 0, 0)]
         first = next((w["wire"] for w in wires if w["from"] == f"XIAO {n}"), "")
         if r and n in ("5V", "GND"):  # one more for right-port
-            wire(f"{side}/Stub/{n} 2", [p + (0, 0.4, 0) for p in q], tilt=False)
+            wire(f"{side}/Stub/{n} 2", [p + (0, 0.4, 0) for p in q], near(first), tilt=False)
             q = [p - (0, 0.4, 0) for p in q]
-        wire(f"{side}/Stub/{n}", q, PATTERN.get(first, (1, 0)), tilt=False)
+        wire(f"{side}/Stub/{n}", q, near(first), tilt=False)
         put(f"{side}/Stub joint/{n}", blob(a - (0, 0, 0.25), 1.5 if abs(s) == 1 else 0.9), tilt=False)
     # Each wire ends in a joint that has its name. On the bench the XIAO and the switch lie farther back.
     lid = np.array([0, D - 2.05, 0.42])
@@ -380,6 +428,8 @@ def half(side, wires, diodes, xiao, holder, cell):
         if group == side:  # flat, in front of the sockets, and one that crosses others in front of them
             line = flat(line, -6.4 if f"{side}/{name}" in FRONT else -5)
         wire(f"{group}/Wire/{name}/{step}", line, PATTERN.get(name, (1, 0)), BOLD if group == side else WIRE)
+        if group == side:
+            hidden(f"{side}/Under/{name}/{step}", line, union(shade))
         if w["from"].startswith(("XIAO", "switch")):
             # The deck stands up on its rear edge: turned about its seat on the rear wall.
             way = flat(route, -3.4)
@@ -392,6 +442,9 @@ def half(side, wires, diodes, xiao, holder, cell):
             continue
         kind, _, rest = n.partition(" ")
         if n not in free and kind in ("XIAO", "switch", "holder"):
+            if kind == "holder":
+                plus, turned = rest[-1] == "+", f"{side}{rest[0]}" == "L1"
+                spot(f"{side}/Pole {rest[0]}/{'+' if plus else '\u2212'}", np.array(p) + ((-3 if plus else 3) * (-1 if turned else 1), 0, 0))
             put(f"{side}/Joint/{kind}/{rest}", blob(p, 1.1))
         elif kind == "part":
             put(f"{side}/Joint/{kind}/{rest}", blob(p, 1.4))
@@ -425,7 +478,7 @@ def port():
     for i, n in enumerate(("D12", "D4", "D5", "5V", "G"), 1):  # the ends of the wires from the XIAO
         x, y = pads["J1", str(i)]
         way = [(x, y, top), (x, y, top + 2), (x + 1, y + 5, top + 3), (x + 4, y + 14, top + 3)]
-        wire(f"Port/End/{n}", way, tilt=False)
+        wire(f"Port/End/{n}", way, near(n), tilt=False)
 
     def add(ref, body, leads, ring=None):
         put(f"Port/{ref}/Body", body, tilt=False)
@@ -451,7 +504,7 @@ def port():
         edge = X if s > 0 else x
         legs.append(box(*sorted((edge - s * 0.1, a + s * 0.12)), b - 0.55, b + 0.55, top + 1.55, top + 1.8))
         legs.append(box(a - 0.12, a + 0.12, b - 0.55, b + 0.55, top + 0.6, top + 1.8) + box(a - 0.12, a + 0.12, b - 0.25, b + 0.25, top - 3, top + 0.7))
-    dot = cyl(pads["K1", "1"][0] - 1.9, pads["K1", "1"][1] + (0.9 if pads["K1", "1"][1] < (y + Y) / 2 else -0.9), 0.45, Z, Z + 0.03)
+    dot = cyl(X - 1, y + 1 if pads["K1", "1"][1] < (y + Y) / 2 else Y - 1, 0.45, Z, Z + 0.03)
     body = loft([(rr(x, X, y, Y, 0.1), top + 0.3), (rr(x, X, y, Y, 0.1), top + 1.7), (rr(x + 0.3, X - 0.3, y + 0.3, Y - 0.3, 0.1), Z)])
     add("K1", body, union(legs), dot)
     x, y, _, X, Y, Z = bodies["F1"].bounding_box()
@@ -466,11 +519,16 @@ def port():
             put(f"Outlet/{name.capitalize()}", q, tilt=False)
     tongue = axis(outlet.X, 6.55, 0.68, -5.5, -0.65, 0.32)
     put("Outlet/Tongue", tongue)
-    y = F - 17.1
-    for n, x, z in (("A5", 11.46, 3.525), ("V", 13.05, 3.525), ("B5", 11.68, 5.125), ("G", 16.12, 5.125)):
-        flat = box(x - 0.45, x + 0.45, y - 0.05, y + 1.5, -0.02, 0.02)
-        put(f"Outlet/fine/Pad {n}", flat, (0, 0, z), tilt=False)
-        put(f"Outlet/Joint/{n}", M.sphere(0.5, 20).scale((1, 1.3, 0.6)), (x, y + 0.7, z), tilt=False)
+    # The lands of both faces, from the pictures of the maker: name, middle, width.
+    below = "G2 -6.55 1.6, A2 -5 .7, A3 -3.85 .7, V -2.2 1.6, A5 -.61 .7, A6 .8 .85, A7 2.3 .85, A8 3.85 .8, A10 5.35 .8, A11 6.95 .8"
+    above = "B11 -6.95 .85, B10 -5.4 .85, B8 -3.85 .85, B7 -2.3 .85, B6 -.75 .85, B5 .83 .85, B3 2.25 .85, B2 3.7 .85, G 6.1 2.7"
+    edge = F - 17
+    for lands, z in ((below, 3.525), (above, 5.125)):
+        for n, x, wide in (land.split() for land in lands.split(", ")):
+            x, d = outlet.X + float(x), float(wide) / 2
+            put(f"Outlet/fine/Pad {n}", box(x - d, x + d, edge + 0.4, edge + 2.1, z - 0.02, z + 0.02), tilt=False)
+    for n, x, z in (("A5", 10.24, 3.525), ("V", 8.65, 3.525), ("B5", 11.68, 5.125), ("G", 16.12, 5.125)):
+        put(f"Outlet/Joint/{n}", M.sphere(0.5, 20).scale((1, 1.3, 0.6)), (x, edge + 0.8, z), tilt=False)
 
     # Letters of both sides, by way of KiCad.
     kicad = shutil.which("kicad-cli") or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
@@ -504,9 +562,9 @@ def bare(diodes):
         if tab[1] > 2.5:
             tab, at, way = (-9.7 - tab[0], 5 - tab[1]), (-9.7 - at[0], 5 - at[1]), (-way[0], -way[1])
         at = (*at, float(d["z"]) - case.lift(False, k["key"]))
-        near, _ = socket(f"Bare/{shape}", 0, tab, (0, 0))
-        diode(f"Bare/{shape}/Diode", at, way, near, long=5)
-        put(f"Bare/{shape}/Joint", blob(near))
+        end, _ = socket(f"Bare/{shape}", 0, tab, (0, 0))
+        diode(f"Bare/{shape}/Diode", at, way, end, long=5)
+        put(f"Bare/{shape}/Tab joint", blob(end))
 
 
 def loose(xiao):
@@ -542,7 +600,7 @@ def loose(xiao):
         x, y, z = (low.min(0) + high.max(0)) / 2
         a = (x, y - 1.2, z + 0.6)
         name = ("VSW", "CELL+")[i]
-        wire(f"Loose/EG1218 wires/{name}", [a, (x, y - 4, z + 0.6), (x, y - 11, z)], PATTERN.get(name, (1, 0)), tilt=False)
+        wire(f"Loose/EG1218 wires/{name}", [a, (x, y - 4, z + 0.6), (x, y - 11, z)], near(name), tilt=False)
         put(f"Loose/EG1218 wires/Joint {n}", blob(a, 1.5), tilt=False)
 
     def leads(name, body, ends, d=0.5):
@@ -583,7 +641,7 @@ def patterns():
 
 def tools():
     """A wire with its insulation pushed aside at a diode, and tweezers on the two tabs of J of the right half."""
-    for n in [n for n in parts if n.startswith(("Bare/1/Body", "Bare/1/Free", "Bare/1/Diode"))]:
+    for n in [n for n in parts if n.startswith("Bare/1/")]:
         points, faces = parts[n]
         parts[n.replace("Bare/1", "Bare/4")] = points - (90, 0, 0), faces
     end = np.array([1.3, -4.08, -3.0])  # of the cut lead on the side of the ring, for the first shape
@@ -593,7 +651,7 @@ def tools():
     for name, a in (("1", way[:3]), ("2", way[3:])):
         put(f"Bare/4/Insulation/{name}", tube(smooth(a), 0.62))
     put("Bare/4/Copper", leaded.between(way[2], way[3], 0.3))
-    put("Bare/4/Joint", M.sphere(0.5, 24).scale((0.9, 1.1, 1)).translate(tuple(end + (-0.35, 0, -0.25))))
+    put("Bare/4/Joint", M.sphere(0.4, 24).scale((1.2, 0.9, 1)).translate(tuple(end + (-0.25, 0, -0.25))))
     for s_, name in enumerate(("Diode tab", "Free tab")):
         cloud = level(parts[f"R/Socket/J/{name}"][0] - (RIGHT, 0, 0))
         tip = (cloud.min(0) + cloud.max(0)) / 2 - (0, 0, 0.15)
@@ -607,6 +665,13 @@ def tools():
 
 Y0 = 94.525  # rear face of the case in the frame of the keys
 SWITCH = {}
+# The wires at each holder and where they lead, in mm from its middle: + or -, the wire and what tells two of a kind apart.
+TABS = {
+    "R1": {"+ BT1": (-18.5, -5.2), "- GND 2": (15, -10.5), "- GND 3": (-21, 2)},
+    "R2": {"+ BT2": (-20, 8), "- GND 1": (-7, 13), "- GND 2": (-21, -5)},
+    "L1": {"+ BT1": (17.3, -5.2), "- GND 3": (3, -14), "- GND 4": (21, 5)},
+    "L2": {"+ BT2": (11, -14), "- GND 4": (-21, 5), "- GND 5": (3, -13)},
+}
 SHORT = {
     "Backslash": "\\", "LeftBracket": "[", "RightBracket": "]", "Semicolon": ";", "Quote": "'", "Comma": ",",
     "Period": ".", "Slash": "/", "Minus": "-", "Equal": "=", "Command": "Cmd", "Control": "Ctrl", "Option": "Opt",
@@ -630,6 +695,7 @@ def main():
     bare(diodes)
     patterns()
     tools()
+    tabs(holder)
     loose(xiao)
     glb.write(OUT / "split-keyboard.glb", parts)
     print(len(parts), "parts", round(sum(len(t) for _, t in parts.values()) / 1e3), "k triangles")

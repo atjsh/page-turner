@@ -27,6 +27,8 @@ const BLACK: &str = "#000";
 /// Leader lines, and letters on parts that do not matter in the figure.
 const GREY: &str = "#86868b";
 const TEXT: f64 = 13.;
+/// Radius of the circle round a number.
+const MARK: f64 = 8.5;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -121,7 +123,14 @@ struct Label {
 #[serde(deny_unknown_fields)]
 struct Mark {
     text: String,
+    /// On a joint the number is the joint itself, in black like all places to solder. Elsewhere its circle is white.
     at: Place,
+    /// How far the circle lies from the place, in pixels to the right and down. A line joins them.
+    #[serde(default)]
+    to: [f64; 2],
+    /// A word beside the circle, on the side to which the circle moved.
+    #[serde(default)]
+    name: String,
 }
 
 /// Points in mm and triangles.
@@ -567,7 +576,8 @@ fn text_width(text: &str) -> f64 {
     let wide = |c: char| match c {
         '가'..='힣' | '①'..='⑳' => 0.93,
         ' ' | '.' | ',' | 'i' | 'l' | '(' | ')' | '·' => 0.32,
-        'A'..='Z' | 'm' | 'w' | '×' | 'Ω' | 'µ' => 0.72,
+        'm' | 'w' => 0.88,
+        'A'..='Z' | '×' | 'Ω' | 'µ' => 0.72,
         _ => 0.58,
     };
     text.chars().map(wide).sum::<f64>() * TEXT
@@ -696,7 +706,8 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
 
     // Lines by colour.
     let mut lines: BTreeMap<(&str, bool), Vec<[P2; 2]>> = BTreeMap::new();
-    let slack = 0.04 * camera.scale;
+    // At least the depth that a slope of 45 degrees has from one sample to the next, or lines in corners fall apart.
+    let slack = (0.04 * camera.scale).max(1.2 / FINE);
     for ((name, points, faces), round) in shown.iter().zip(rounds) {
         let colour = (f.stroke.iter())
             .find(|(_, list)| listed(list, name))
@@ -799,11 +810,45 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
     }
 
     let mut words = String::new();
+    let marks = (f.mark.iter())
+        .map(|m| Ok(camera.flat(place(&m.at)?)))
+        .collect::<Result<Vec<P2>>>()?;
+    let marks: Vec<_> = (f.mark.iter().zip(marks))
+        .map(|(m, p)| (p, [p[0] + m.to[0], p[1] + m.to[1]]))
+        .collect();
     for (name, at) in names {
         let [x, y] = camera.flat(at);
         if x < 0. || y < 0. || x > w || y > h {
             continue;
         }
+        // The nearest place that is clear of numbers and wires.
+        let half = text_width(name) * 11. / TEXT / 2.;
+        let clear = |&[dx, dy]: &P2| {
+            let (x, y) = (x + dx, y + dy);
+            let free = |&[mx, my]: &P2| {
+                let out = [(x - mx).abs() - half, (y - my).abs() - 6.5];
+                out[0].max(0.).hypot(out[1].max(0.)) > MARK + 1.
+            };
+            let wire = |u: f64, v: f64| {
+                let (i, j) = ((u * FINE) as usize + 1, (v * FINE) as usize + 1);
+                let part = (u > 0. && v > 0. && i < buffer.w && j < buffer.h)
+                    .then(|| shown.get(buffer.part[j * buffer.w + i] as usize));
+                part.flatten()
+                    .is_some_and(|s| s.0.contains("/Wire/") || s.0.contains("/Under/"))
+            };
+            marks.iter().all(|m| free(&m.1))
+                && (-13..=13).all(|v| {
+                    let steps = (half / 0.5) as i32;
+                    let v = y + f64::from(v) * 0.5;
+                    (-steps..=steps).all(|u| !wire(x + f64::from(u) * 0.5, v))
+                })
+        };
+        let mut ways: Vec<P2> = (-15..=15)
+            .flat_map(|i| (-7..=7).map(move |j| [f64::from(i) * 2., f64::from(j) * 2.]))
+            .collect();
+        ways.sort_by(|a, b| a[0].hypot(a[1]).total_cmp(&b[0].hypot(b[1])));
+        let [dx, dy] = ways.into_iter().find(clear).unwrap_or_default();
+        let (x, y) = (x + dx, y + dy);
         write!(
             words,
             r##"<text x="{}" y="{}" text-anchor="middle" font-size="11" fill="#6e6e73" stroke="#fff" stroke-width="3" paint-order="stroke">{}</text>"##,
@@ -818,10 +863,14 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         let first = *flat.first().context("A label needs a place")?;
         let [x, y] = [first[0] + l.to[0], first[1] + l.to[1]];
         // From each place straight up or down to the height of the text, then along to it.
+        // From places above one another first along, then up or down.
+        let stacked = flat.len() > 1 && flat.iter().all(|p| (p[0] - first[0]).abs() < 0.5);
         let mut leaders: Vec<Vec<P2>> = Vec::new();
         for p in &flat {
             leaders.push(if (p[1] - y).abs() < 0.5 || (p[0] - x).abs() < 0.5 {
                 vec![*p, [x, y]]
+            } else if stacked {
+                vec![*p, [x, p[1]], [x, y]]
             } else {
                 vec![*p, [p[0], y], [x, y]]
             });
@@ -829,7 +878,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         let d = path(&leaders, false);
         write!(
             out,
-            r##"<path stroke="#fff" stroke-width="3" d="{d}"/><path stroke="{GREY}" d="{d}"/>"##
+            r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{GREY}" d="{d}"/>"##
         )?;
         let rows: Vec<&str> = l.text.split('\n').collect();
         let wide = rows.iter().map(|r| text_width(r)).fold(0., f64::max);
@@ -860,20 +909,48 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
             )?;
         }
     }
-    for m in &f.mark {
-        let [x, y] = camera.flat(place(&m.at)?);
-        let r = 8.5;
+    for (m, (from, [x, y])) in f.mark.iter().zip(marks) {
+        let r = MARK;
+        let joint = matches!(&m.at, Place::Part(name) if name.contains("Joint"));
+        if m.to != [0., 0.] {
+            let d = path(&[vec![from, [x, y]]], false);
+            write!(
+                out,
+                r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{BLACK}" stroke-width="1.2" d="{d}"/>"##
+            )?;
+        }
+        let (back, ink) = if joint {
+            (BLACK, "#fff")
+        } else {
+            ("#fff", BLACK)
+        };
         whole.add([x - r, y - r]);
         whole.add([x + r, y + r]);
         write!(
             words,
-            r##"<circle cx="{0}" cy="{1}" r="{2}" fill="#fff"/><circle cx="{0}" cy="{1}" r="{r}" fill="#fff" stroke="{BLACK}" stroke-width="1.2"/><text x="{0}" y="{3}" text-anchor="middle" font-size="11" font-weight="700">{4}</text>"##,
+            r##"<circle cx="{0}" cy="{1}" r="{2}" fill="#fff"/><circle cx="{0}" cy="{1}" r="{r}" fill="{back}" stroke="{BLACK}" stroke-width="1.2"/><text x="{0}" y="{3}" text-anchor="middle" font-size="11" font-weight="700" fill="{ink}">{4}</text>"##,
             number(x),
             number(y),
             r + 2.,
             number(y + 3.9),
             plain(&m.text)
         )?;
+        if !m.name.is_empty() {
+            let (side, anchor) = if m.to[0] < 0. {
+                (-1., "end")
+            } else {
+                (1., "start")
+            };
+            let x = x + side * (r + 5.);
+            whole.add([x + side * text_width(&m.name), y]);
+            write!(
+                words,
+                r##"<text x="{}" y="{}" text-anchor="{anchor}" stroke="#fff" stroke-width="4" paint-order="stroke">{}</text>"##,
+                number(x),
+                number(y + 4.6),
+                plain(&m.name)
+            )?;
+        }
     }
     let [x0, y0, x1, y1] = whole.0.unwrap();
     let (x0, y0) = (x0 - 3., y0 - 3.);

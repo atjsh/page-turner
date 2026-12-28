@@ -100,13 +100,14 @@ def breakout():
         + bx(-5.26, -3.50, 8.50, 12.85, 2.95, 5.70)
         + bx(3.50, 5.26, 8.50, 12.85, 2.95, 5.70)
     ) - can1
-    # Leads tack to inner ends of lands. Stay inside x16.62 at G to leave the stop clear.
+    # Leads tack to inner ends of lands: A5 and V below, B5 and G above.
+    # Stay inside x16.62 at G to leave the stop clear.
     wirepads = union(
         [
             bx(a, b, 15.12, 17.0, h, j)
             for a, b, h, j in [
-                (0.22, 1.0, 2.83, 3.525),
-                (1.4, 3.0, 2.83, 3.525),
+                (-1.0, -0.22, 2.83, 3.525),
+                (-3.0, -1.4, 2.83, 3.525),
                 (0.38, 1.28, 5.125, 5.55),
                 (4.77, 5.77, 5.125, 5.55),
             ]
