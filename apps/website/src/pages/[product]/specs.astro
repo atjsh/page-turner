@@ -1,16 +1,16 @@
 ---
-// The specifications of one product, under its name: a picture above each table, and the back below.
+// The specifications of one product, under its name.
 import { Picture } from 'astro:assets';
 import Layout from '../../Layout.astro';
+import Rows from '../../Rows.astro';
 import { photo, still } from '../../gallery';
 import { products } from '../../products';
 import type { Product } from '../../sequence';
 
 export const getStaticPaths = () => products.map(product => ({ params: { product: product.slug }, props: { product } }));
 const { product } = Astro.props as { product: Product };
-const { slug, name: [ko, en], line, specs, back } = product;
+const { slug, name: [ko, en], line, specs, whole } = product;
 const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
-const look = { widths: [800, 1600], formats: ['webp' as const], fallbackFormat: 'jpg' as const, quality: 88 };
 ---
 <Layout title={`${ko} 제품 사양 · ${en}`} name={`${en} Specifications`} description={product.description} picture={still(slug)}>
   <article class:list={['specs', { pair: specs.length > 1 }]}>
@@ -18,23 +18,13 @@ const look = { widths: [800, 1600], formats: ['webp' as const], fallbackFormat: 
       <h1>{ko} <small lang="en">{en}</small></h1>
       <p>{line}</p>
     </header>
+    {whole?.map(row => <Rows rows={[row]} />)}
     {specs.map(({ name, photo: [file, shows], rows }) => (
       <section>
         {name && <h2>{name[0]} <small lang="en">{name[1]}</small></h2>}
-        <Picture src={photo(slug, file)} alt={shows} sizes={sizes} loading="eager" {...look} />
-        <dl>
-          {rows.map(([title, english, value, translation]) => (
-            <Fragment>
-              <dt>{title} <small lang="en">{english}</small></dt>
-              <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
-            </Fragment>
-          ))}
-        </dl>
+        <Picture src={photo(slug, file)} alt={shows} widths={[800, 1600]} sizes={sizes} formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" />
+        <Rows rows={rows} />
       </section>
     ))}
-    <section class="back">
-      <h2>뒷면 <small lang="en">Back</small></h2>
-      <Picture src={photo(slug, back[0])} alt={back[1]} sizes="(min-width: 52rem) 50rem, 100vw" {...look} />
-    </section>
   </article>
 </Layout>

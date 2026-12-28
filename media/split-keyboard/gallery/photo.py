@@ -1,7 +1,7 @@
-"""Render the pictures of the Split Keyboard in the light and with the lens of Page Turner's: all of it as white.png, each
-half, and the back.
+"""Render the pictures of the Split Keyboard, all of it as white.png and each half, in the light and with the lens of Page
+Turner's.
 
-blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard/gallery/photo.py [-- name ...]
+blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard/gallery/photo.py
 """
 
 import sys
@@ -22,19 +22,14 @@ import photo
 
 FRAME = 68  # width of Page Turner's picture in mm; the keyboard shrinks into it, so the light keeps its proportions
 FILL = 0.84  # how much of the width it takes
+HEIGHT = 24  # camera height in degrees, above Page Turner's 14, as this one is so flat
 LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 0.83}
 MIDDLE = 3.2  # what it looks at, in mm above the ground
-# The halves in the picture, what fills the width, degrees turned, and camera height in degrees: above Page Turner's 14 for
-# the keys, as this one is so flat. Both halves alone have the same scale.
-PHOTOS = {
-    "white": ("LR", "LR", 0, 24),
-    "left": ("L", "R", 0, 24),
-    "right": ("R", "R", 0, 24),
-    "back": ("LR", "LR", 180, 14),
-}
+# The halves in the picture, and what fills the width. Both halves alone have the same scale.
+PHOTOS = {"white": ("LR", "LR"), "left": ("L", "R"), "right": ("R", "R")}
 
 
-def model(s, halves, widest, turn):
+def model(s, halves, widest):
     known = set(bpy.data.materials)
     bpy.ops.import_scene.gltf(filepath=str(root / "apps/website/public/split-keyboard.glb"), merge_vertices=True)
     every = [o for o in bpy.context.selected_objects if o.type == "MESH"]
@@ -55,7 +50,7 @@ def model(s, halves, widest, turn):
     for o in every:
         if o not in parts:
             bpy.data.objects.remove(o)
-    place = Matrix.Rotation(radians(turn), 4, "Z") @ Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
+    place = Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
     for o in parts:
         o.matrix_world = place @ o.matrix_world
     nylon = bpy.data.materials[s["finish material"]]
@@ -76,9 +71,9 @@ def model(s, halves, widest, turn):
     s.objects["Backdrop"].location.z = -0.01
 
 
-def scene(s, halves, widest, turn):
+def scene(s, halves, widest):
     """Page Turner's lamps, further away and smaller, so that the small steps of the caps show."""
-    model(s, halves, widest, turn)
+    model(s, halves, widest)
     photo.lights(s)
     bpy.context.view_layer.update()
     for name, power in LAMPS.items():
@@ -91,6 +86,6 @@ def scene(s, halves, widest, turn):
 
 
 # Small keys need a cleaner picture than two large ones.
-for name, (halves, widest, turn, height) in photo.wanted(PHOTOS):
-    set_up = partial(scene, halves=halves, widest=widest, turn=turn)
-    photo.shoot(here / f"{name}.png", set_up, height, FRAME, (0, 0, MIDDLE), reach=42, samples=256, noise=0.01)
+for name, (halves, widest) in PHOTOS.items():
+    view = HEIGHT, FRAME, (0, 0, MIDDLE)
+    photo.shoot(here / f"{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01)

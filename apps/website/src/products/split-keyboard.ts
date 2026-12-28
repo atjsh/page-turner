@@ -60,7 +60,7 @@ const half = (name: [string, string], photo: Photo, keys: string, width: string,
   rows: [
     ['키', 'Keys', keys],
     ['크기', 'Size', `${width} × 94.7 × 21.4 mm`],
-    ['무게', 'Weight', `약 ${weight} g`],
+    ['무게', 'Weight', `${weight} g`],
     ['연결', 'Connection', `Bluetooth LE · ${ports}`],
     ['배터리', 'Battery', 'CR2032 × 2'],
     ['케이스', 'Case', '흰색 나일론', 'White nylon'],
@@ -82,7 +82,10 @@ const product: Product = {
     half(['왼쪽', 'Left'], ['left', '앞에서 본 왼쪽 절반'], '29', '137.1', '145', 'USB-C'),
     half(['오른쪽', 'Right'], ['right', '앞에서 본 오른쪽 절반'], '34', '165.6', '175', 'USB-C\u00a0×\u00a02'),
   ],
-  back: ['back', '뒤에서 본 스플릿 키보드. 양쪽 바깥 끝에 USB-C와 전원 슬라이더가 하나씩, 오른쪽 절반의 안쪽 끝에 USB-C가 하나 더 있음'],
+  whole: [
+    ['전체 크기', 'Overall size', '302.7 × 94.7 × 21.4 mm'],
+    ['전체 무게', 'Overall weight', '320 g'],
+  ],
   viewer: {
     steps: [
       '닫힘 · Closed', '키캡과 덮개 빼기 · Take off the keycaps and covers', '스위치 빼기 · Take out the switches',

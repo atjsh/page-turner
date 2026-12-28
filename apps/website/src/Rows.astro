@@ -1,0 +1,14 @@
+---
+// Lines of the specifications: Korean, English, value.
+import type { Row } from './sequence';
+
+const { rows } = Astro.props as { rows: Row[] };
+---
+<dl>
+  {rows.map(([title, english, value, translation]) => (
+    <Fragment>
+      <dt>{title} <small lang="en">{english}</small></dt>
+      <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
+    </Fragment>
+  ))}
+</dl>

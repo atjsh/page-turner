@@ -83,14 +83,13 @@ const product: Product = {
     photo: ['white', '앞에서 본 흰색 페이지 터너와 키 두 개'],
     rows: [
       ['크기', 'Size', '44 × 42.5 × 22.9 mm'],
-      ['무게', 'Weight', '약 33 g'],
+      ['무게', 'Weight', '33 g'],
       ['연결', 'Connection', 'Bluetooth LE · USB-C'],
       ['배터리', 'Battery', 'CR2032'],
       ['케이스', 'Case', '흰색 나일론', 'White nylon'],
       ['스위치', 'Switches', 'Kailh Islet'],
     ],
   }],
-  back: ['back', '뒤에서 본 페이지 터너. 왼쪽부터 USB-C, 나사, 전원 슬라이더'],
   viewer: {
     steps: [
       '닫힘 · Closed', '전원 끄기 · Power off', '나사 풀기 · Undo the screw',

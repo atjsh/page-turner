@@ -27,11 +27,13 @@ export type Product = {
   picture: string;
   usage: [ko: string, en: string];
   /** One table, or one for each half, below a picture of it from the gallery. */
-  specs: { name?: [ko: string, en: string]; photo: Photo; rows: [ko: string, en: string, value: string, small?: string][] }[];
-  /** The picture from behind. */
-  back: Photo;
+  specs: { name?: [ko: string, en: string]; photo: Photo; rows: Row[] }[];
+  /** For both halves together. */
+  whole?: Row[];
   viewer: Viewer;
 };
+/** One line of the specifications. */
+export type Row = [ko: string, en: string, value: string, small?: string];
 /** A file of the gallery without its ending, and what it shows. */
 export type Photo = [file: string, shows: string];
 

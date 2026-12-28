@@ -1,6 +1,6 @@
 """Render the case pictures for the gallery and the README into media/page-turner/out/stills.
 
-blender -b --factory-startup --python-exit-code 1 -P media/page-turner/film/photo.py [-- name ...]
+blender -b --factory-startup --python-exit-code 1 -P media/page-turner/film/photo.py
 """
 
 import sys
@@ -8,7 +8,6 @@ import sys
 sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
 
 import csv
-from functools import partial
 from math import cos, pi, radians, sin
 from pathlib import Path
 
@@ -22,17 +21,16 @@ from kit import metal
 MODEL = here.parents[2] / "hardware/page-turner/enclosure"
 RIGS = here / "rigs"
 WHITE = 5.78
-# Degrees turned, camera height in degrees, width of the picture and what it looks at, in millimetres.
+# Camera height in degrees, width of the picture and what it looks at, in millimetres.
 PHOTOS = {
-    "white": (0, 14, 68, (0, 0, 0.35)),
-    "back": (180, 14, 68, (0, 0, 0.35)),
+    "white": (14, 68, (0, 0, 0.35)),
     # For the home page: small, and on the ground line of the Split Keyboard beside it.
-    "tile": (0, 14, 130.6, (0, 0, -4.8)),
-    "assembled": (0, 22, 82, (0, 0, -0.56)),
+    "tile": (14, 130.6, (0, 0, -4.8)),
+    "assembled": (22, 82, (0, 0, -0.56)),
 }
 
 
-def model(s, turn):
+def model(s):
     with (MODEL / "dimensions.csv").open() as f:
         bottom = min(float(row["Min Z"]) for row in csv.DictReader(f))
     with bpy.data.libraries.load(str(MODEL / "page-turner.blend")) as (src, dst):
@@ -42,10 +40,6 @@ def model(s, turn):
             role = "slider" if o.name == "Slider" else "finish"
             o.data.materials[0] = bpy.data.materials[s[role + " material"]]
         s.collection.objects.link(o)
-    bpy.context.view_layer.update()
-    for o in dst.objects:
-        if not o.parent:
-            o.matrix_world = Matrix.Rotation(radians(turn), 4, "Z") @ o.matrix_world
     s.objects["Backdrop"].location.z = bottom - 0.01
 
 
@@ -121,8 +115,8 @@ def camera(s, height, width, target):
     lens.dof.use_dof, lens.clip_start, lens.clip_end = False, 0.04, 4500
 
 
-def page_turner(s, turn):
-    model(s, turn)
+def page_turner(s):
+    model(s)
     lights(s)
 
 
@@ -148,12 +142,6 @@ def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023)
     print("Photo", r.filepath, flush=True)
 
 
-def wanted(photos):
-    """The pictures named on the command line, or all."""
-    names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else photos
-    return [(name, photos[name]) for name in names]
-
-
 if __name__ == "__main__":
-    for name, (turn, *view) in wanted(PHOTOS):
-        shoot(here.parent / f"out/stills/{name}.png", partial(page_turner, turn=turn), *view)
+    for name, view in PHOTOS.items():
+        shoot(here.parent / f"out/stills/{name}.png", page_turner, *view)
