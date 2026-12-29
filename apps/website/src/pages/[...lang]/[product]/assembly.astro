@@ -52,7 +52,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
   let playing = false;
   let current: Element | undefined;
   let player: typeof import('@things/assembly-guide') | undefined;
-  const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${guide.dataset.product}.steps.glb.gz`;
+  const model = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${guide.dataset.product}`;
 
   const press = (step: Element, button?: Element) => {
     for (const other of step.querySelectorAll('.row button')) other.setAttribute('aria-pressed', String(other === button));
@@ -82,6 +82,8 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
       const icon = button.querySelector('path')!;
       const triangle = icon.getAttribute('d')!;
       const label = button.getAttribute('aria-label')!;
+      const group = button.dataset.file;
+      const url = model + (group ? '.' + group : '') + '.steps.glb.gz';
       await player.show(host, button.dataset.figure!, url, guide.dataset.progress!, drawing?.alt, running => {
         icon.setAttribute('d', running ? 'M7 5h4v14H7zM14 5h4v14h-4z' : triangle);
         button.setAttribute('aria-label', running ? guide.dataset.pause! : label);

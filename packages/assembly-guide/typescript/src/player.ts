@@ -7,6 +7,7 @@ import { cancel, request } from './frames.ts';
 import { arrowStep, startsTurn } from './input.ts';
 import { load, type Step } from './player-model.ts';
 import { pose } from './motion.ts';
+import { lay } from './wires.ts';
 
 export class WebGLUnavailable extends Error {}
 
@@ -92,6 +93,8 @@ let onPlay: (running: boolean) => void;
 let current = 0, frame = 0;
 const centre = new Vector3();
 let drawing: Step['frame'];
+let moving = false;
+let closeUp = false;
 let turned: number[] | undefined;
 
 function aim([yaw, tilt, roll]: Step['view']) {
@@ -169,23 +172,33 @@ function arrange({ parts }: Model, f: Step) {
       }
     }
   }
+  if (f.lay) {
+    const { meshes, move } = lay(f.lay, pixel, scale);
+    scene.add(...meshes);
+    motions.push(move);
+  }
   // Use the SVG viewBox, including the space allowed for the labels and arrows.
   drawing = f.frame;
+  moving = f.paths.some(p => p.keys.length > 1);
   const [w, h, units, x, y] = drawing;
   centre.set(0, 0, 0);
   aim(f.view);
   centre.set(x + w / 2, -y - h / 2, 0).divideScalar(units * 1000).applyQuaternion(camera.quaternion);
   aim(f.view);
   turned = undefined;
+  // A drawing of a detail cuts off what is around it. Then only the moving parts have to stay in view.
+  closeUp = false;
+  const [width, high] = fit();
+  closeUp = width > 1.02 * w / (units * 1000) || high > 1.02 * h / (units * 1000);
 }
 
 const box = new Box3(), matrix = new Matrix4(), point = new Vector3();
 function fit(sweep = false) {
   box.makeEmpty();
   for (const mesh of scene.children) {
-    if (!(mesh instanceof Mesh) || !mesh.frustumCulled) continue;
+    if (!(mesh instanceof Mesh) || !mesh.frustumCulled || (closeUp && !keyframes.has(mesh))) continue;
     mesh.updateMatrixWorld();
-    const vertices = mesh.geometry.getAttribute('position');
+    const vertices = mesh.geometry.userData.bounds ?? mesh.geometry.getAttribute('position');
     for (const transform of (sweep && keyframes.get(mesh)) || [mesh.matrixWorld]) {
       matrix.multiplyMatrices(camera.matrixWorldInverse, transform);
       for (let i = 0; i < vertices.count; i++) {
@@ -210,7 +223,7 @@ function draw() {
   motions.forEach(move => move(progress));
   const [dw, dh, units] = drawing;
   const initial = Math.max(dh, dw * h / w) / (units * 1000);
-  const [width, high] = turned ?? (progress ? fit() : [0, 0]);
+  const [width, high] = turned ?? (progress && moving ? fit() : [0, 0]);
   const height = Math.max(initial, Math.max(width * h / w, high) * 1.006);
   scale.value = Math.max(1.25, H / (units * 1000 * height));
   camera.top = height / 2;

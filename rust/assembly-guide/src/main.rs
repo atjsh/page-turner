@@ -95,6 +95,9 @@ struct Figure {
     frame: Vec<String>,
     /// The smallest bend in degrees that gets a line, by default 32.
     bend: Option<f64>,
+    /// Left, top, right and bottom edge of the page in units of the drawing. Pictures of one step with the same view, size and
+    /// frame stay in place from one to the next. Without it the page is as large as what is drawn.
+    page: Option<[f64; 4]>,
     /// Space around the frame in mm that is still drawn. Everything beyond is cut off.
     crop: Option<f64>,
     /// The parts that matter, by default all. The others get light lines, and grey areas instead of black ones.
@@ -120,6 +123,12 @@ struct Figure {
     shade: Vec<Shade>,
     /// Playback time including all movements. A straight insertion takes 1.5 seconds.
     seconds: Option<f64>,
+    /// Optional group of steps sharing a smaller download.
+    #[serde(default)]
+    file: String,
+    /// The wires in the order they are laid, each with the names of its legs.
+    #[serde(default)]
+    lay: Vec<Vec<String>>,
     #[serde(default, rename = "move")]
     moves: Vec<Move>,
     #[serde(default)]

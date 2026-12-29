@@ -25,6 +25,13 @@ const headingLinks = {
 // a row of buttons, first the one for the 3D picture, if steps.json beside the drawings has one of them.
 const words = { en: en.guide, ko: ko.guide };
 const element = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
+/** How large a drawing must be on paper, in mm, for lettering of 2 mm. Nothing if it has none. */
+function paper(file) {
+  const drawing = readFileSync(file, 'utf8');
+  if (!drawing.includes('<text')) return [0, 0];
+  const lettering = Math.min(...[...drawing.matchAll(/ font-size="([\d.]+)"/g)].map(([, size]) => size));
+  return drawing.match(/viewBox="([^"]+)"/)[1].split(' ').slice(2).map(side => Math.ceil(2.05 * side / lettering));
+}
 const steps = {
   name: 'steps',
   element: {
@@ -39,20 +46,26 @@ const steps = {
       const { step, play } = words[language];
       const number = context.data.steps = (context.data.steps ?? 0) + 1;
       const images = drawings.map(({ properties: { src, alt } }) => ({ src, alt }));
-      const buttons = images.map((image, i) => element('button', { type: 'button', ariaPressed: String(!i) }, [element('img', image)]));
+      const sizes = images.map(({ src }) => paper(new URL(src, context.fileURL)));
+      // On paper the first drawing is beside the text, in a frame of 72 by 62 mm or as much larger as its lettering needs. One that
+      // would leave too little for the text and the other drawings gets the whole width.
+      const frame = [Math.max(72, sizes[0][0] + 7), Math.max(62, sizes[0][1] + 7)];
+      const wide = frame[0] > 92 || sizes.slice(1).some(([width]) => frame[0] + width > 158);
+      const buttons = images.map((image, i) => element('button', { type: 'button', ariaPressed: String(!i), style: `--width: ${sizes[i][0]}mm; --height: ${sizes[i][1]}mm` }, [element('img', image)]));
       const playable = new URL(`src/manual/${product}/steps.json`, import.meta.url);
       const figures = existsSync(playable) ? JSON.parse(readFileSync(playable, 'utf8')) : [];
-      const name = ({ src }) => src.match(/([^/]+)\.svg$/)[1];
-      const moving = images.find(image => figures.includes(name(image)));
+      const name = ({ src }) => src.match(/([^/]+?)(?:\.(?:en|ko))?\.svg$/)[1];
+      const files = Array.isArray(figures) ? Object.fromEntries(figures.map(id => [id, ''])) : figures;
+      const moving = images.find(image => Object.hasOwn(files, name(image)));
       if (moving) {
         const mark = element('svg', { viewBox: '0 0 24 24', ariaHidden: 'true' }, [element('path', { d: 'M9 7v10l8-5z' })]);
-        buttons.unshift(element('button', { type: 'button', className: ['play'], dataFigure: name(moving), ariaLabel: play, ariaPressed: 'false' },
+        buttons.unshift(element('button', { type: 'button', className: ['play'], dataFigure: name(moving), dataFile: files[name(moving)] || undefined, ariaLabel: play, ariaPressed: 'false' },
           [element('img', { ...moving, alt: '' }), mark]));
       }
       const title = element('h3', heading.properties, [element('span', {}, [{ type: 'text', value: step.replace('{{number}}', String(number)) }]), { type: 'text', value: ' ' }, ...heading.children]);
       const large = element('div', { className: moving ? ['large', 'animated'] : ['large'] }, images.map((image, i) => element('img', { ...image, hidden: i > 0 })));
       const row = element('div', { className: ['row'], role: 'group', ariaLabel: context.textContent(heading) }, buttons);
-      context.replaceNode(heading, element('section', { className: ['step'] },
+      context.replaceNode(heading, element('section', { className: wide ? ['step', 'wide'] : ['step'], style: `--width: ${frame[0]}mm; --height: ${frame[1]}mm` },
         [title, large, ...(buttons.length > 1 ? [row] : []), element('ol', { role: 'list' }, list.children)]));
       context.removeNode(paragraph);
       context.removeNode(list);

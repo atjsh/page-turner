@@ -564,7 +564,7 @@
   /* Its picture on the left, on the right the words and below them the others, smaller. */
   .manual .step {
     display: grid;
-    grid-template: auto 1fr auto / 72mm minmax(0, 1fr);
+    grid-template: auto 1fr auto / var(--width) minmax(0, 1fr);
     column-gap: 8mm;
     margin: 6mm 0;
     break-inside: avoid;
@@ -583,7 +583,7 @@
   .step .large {
     grid-area: 1 / 1 / 4;
     max-width: none;
-    height: 62mm;
+    height: var(--height);
     aspect-ratio: auto;
     border-radius: 3mm;
   }
@@ -607,8 +607,8 @@
   }
 
   .manual .row button {
-    width: 40mm;
-    height: 34mm;
+    width: max(40mm, var(--width) + 3.5mm);
+    height: max(34mm, var(--height) + 3.5mm);
     margin-top: 2mm;
     padding: 1.5mm;
     border: 1px solid #d4d4d4;
@@ -643,6 +643,27 @@
     margin: 0 0 1.5mm;
   }
 
+  /* With small lettering: its picture over the whole width, and the words below. */
+  .manual .step.wide {
+    display: block;
+  }
+
+  .wide .large {
+    height: auto;
+    margin-top: 2mm;
+    padding: 2mm;
+    text-align: center;
+  }
+
+  .manual .wide .large img {
+    position: static;
+    width: auto;
+    height: auto;
+    max-width: 150mm;
+    max-height: max(72mm, var(--height) - 7mm);
+    margin: 0 auto;
+  }
+
   .manual table {
     display: table;
     max-width: none;
@@ -674,7 +695,7 @@
 
   /* What belongs together stays on one page. */
   .manual h2, .manual h3, .manual h4, .manual h2 + p:has(+ .part, + .step),
-  .manual p:not(:has(img)):has(+ p > img, + ol, + ul, + table, + .pair) {
+  .manual p:not(:has(img)):has(+ p > img, + ol, + ul, + table, + .pair), .manual :is(h2, h2 + p) + table:has(+ .step:not(:has(button:nth-child(4)))), .manual .step:not(.wide):has(+ table) {
     break-after: avoid;
   }
 

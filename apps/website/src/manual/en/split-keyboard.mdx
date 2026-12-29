@@ -64,11 +64,7 @@ The S wires and C wires can also be enamelled wire, 0.2–0.3 mm in diameter. I
 
 You also need the firmware files `split_keyboard_left.uf2` and `split_keyboard_right.uf2`.
 
-### Wire patterns
-
-![A black wire, a hollow wire, a wire with short stripes and a wire with long stripes](../split-keyboard/patterns.en.svg)
-
-Only the drawings have these four patterns, so that you can tell neighbouring wires apart.
+### Wire names
 
 - S wires join the diodes of one row.
 - C wires join the free tabs of the sockets.
@@ -77,365 +73,494 @@ Only the drawings have these four patterns, so that you can tell neighbouring wi
 
 ## Fix the nuts
 
-Do this for both halves. The epoxy hardens while you solder.
+Do this for both halves. The epoxy hardens while you solder. The broad flat face of every nut faces up.
 
-1. Turn the bare deck over. Slide two nuts into the slots at the front edge, beside the battery openings, from the rear towards the front. The broad flat face of each nut faces up.
+### Insert the battery door nuts
 
-   ![The right deck upside down, with two nuts behind their slots at the front edge](../split-keyboard/door-nuts.svg)
+![The right deck upside down, with two nuts behind their slots at the front edge](../split-keyboard/door-nuts.svg)
 
-2. Put the case nuts into the bare base beside the posts and slide them into the slots in the posts, three on the left half and two on the right half. The broad flat face of each nut faces up.
+1. Turn the bare deck over.
+2. Slide two nuts into the slots at the front edge, beside the battery openings, from the rear towards the front.
 
-   ![The right base with two nuts above the places beside their posts](../split-keyboard/case-nuts-right.svg)
-   ![The left base with three nuts above the places beside their posts](../split-keyboard/case-nuts-left.svg)
+### Insert the case nuts
 
-3. Put a very thin film of grease on the end of a screw only, and turn it three turns into each nut by hand. In the base the screw goes in from above. The nut must lie flat, and the screw must stand in the middle of the hole.
+![The right base with two nuts above the places beside their posts](../split-keyboard/case-nuts-right.svg) ![The left base with three nuts above the places beside their posts](../split-keyboard/case-nuts-left.svg)
 
-4. The epoxy sets in 5 to 10 minutes, so mix a little for each half. With a toothpick, fill the gaps between the flat sides of the nut and the slot. Keep it off the thread.
+1. Put the nuts into the bare base beside the posts, two on the right half and three on the left half.
+2. Slide them into the slots in the posts.
 
-   ![Seen from the rear, a screw in the nut and a toothpick at the gap beside the nut](../split-keyboard/door-glue.svg)
+### Fix the nuts with epoxy
 
-5. Just before the epoxy hardens, turn the screws a little so that they do not stick. Take them out when the epoxy has fully hardened.
+![Seen from the rear, a screw in the nut and a toothpick at the gap beside the nut](../split-keyboard/door-glue.svg)
+
+1. Put a very thin film of grease on the end of a screw only, and turn it three turns into each nut by hand. In the base the screw goes in from above. The nut must lie flat, and the screw must stand in the middle of the hole.
+2. The epoxy sets in 5 to 10 minutes, so mix a little for each half. With a toothpick, fill the gaps between the flat sides of the nut and the slot. Keep it off the thread.
+3. Just before the epoxy hardens, turn the screws a little so that they do not stick. Take them out when the epoxy has fully hardened.
 
 ## Check the XIAO and install the firmware
 
 The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
 
+### Install the firmware
+
+![The RESET button to the left of the USB port](../split-keyboard/xiao-reset.svg)
+
 1. Connect the XIAO to a computer with the USB cable and press the RESET button twice quickly. A new drive appears on the computer.
-
-   ![The RESET button to the left of the USB port](../split-keyboard/xiao-reset.svg)
-
 2. Copy `split_keyboard_right.uf2` to the drive. For the left XIAO, copy `split_keyboard_left.uf2`. The drive disappears by itself when the copy is complete.
 
-3. Join D0 and D7 on the right XIAO with a piece of wire stripped at both ends. The computer must receive a 7.
+### Check both XIAOs
 
-4. Power the left XIAO by USB too, and join D0 and D6. The computer must receive a 1 through the right XIAO.
+![The pads D0, D6 and D7 of the XIAO](../split-keyboard/xiao-keys.svg)
+
+1. Join D0 and D7 on the right XIAO with a piece of wire stripped at both ends. The computer must receive a 7.
+2. Power the left XIAO by USB too, and join D0 and D6. The computer must receive a 1 through the right XIAO.
 
 ## Make the inner USB-C port
 
 Only the right half has this. The front of the right-port board is the side with the outlines of the parts.
 
-### Solder the parts to the board
+### Insert D21, D22, R1 and R2
 
-1. Bend the leads of D21, D22, R1 and R2 at right angles and insert them from the front. The stripes of D21 and D22 go to the square holes. R1 and R2 have no direction.
+![Inserting D21, D22, R2 and R1 into the front of the board](../split-keyboard/port-low.svg)
 
-   ![Inserting D21, D22, R2 and R1 into the front of the board](../split-keyboard/port-low.svg)
+1. Bend the leads at right angles and insert the parts from the front.
+2. The stripes of D21 and D22 go to the square holes. R1 and R2 have no direction.
 
-2. Insert K1 and F1. Pin 1 of K1, the one with the dot, goes into the square hole. Bend the leads of F1 at right angles so that it lies flat towards the end of the board.
+### Insert K1 and F1
 
-   ![Inserting K1 and F1 into the front of the board](../split-keyboard/port-high.svg)
+![Inserting K1 and F1 into the front of the board](../split-keyboard/port-high.svg)
 
-3. On the back, solder the 14 places marked in black and cut the leads down to less than 0.3 mm. Leave the other holes empty.
+1. Insert K1. Pin 1, the one with the dot, goes into the square hole.
+2. Bend the leads of F1 at right angles and insert it so that it lies flat towards the end of the board.
 
-   ![The fourteen places to solder on the back of the board](../split-keyboard/port-back.svg)
+### Solder the back
 
-### Connect the 4396
+![The fourteen places to solder on the back of the board](../split-keyboard/port-back.svg)
+
+1. Solder the 14 places marked in black. Leave the other holes empty.
+2. Cut the leads down to less than 0.3 mm.
+
+### Solder A5 and V under the 4396
+
+![Wires from A5 and V under the 4396 to the board](../split-keyboard/outlet-under.svg)
 
 1. Cut four wires {outletCut} long, for A5, V, B5 and G. Strip about 1.5 mm at both ends.
+2. Turn the 4396 over and solder wires to A5 and V on its underside. Go by the letters printed on the 4396.
+3. Solder the other ends into the holes A5 and V of the board.
 
-2. Turn the 4396 over and solder wires to A5 (black wire) and V (hollow wire) on its underside. Solder the other ends into the holes A5 and V of the board. Go by the letters printed on the 4396.
+### Solder B5 and G on top
 
-   ![Wires from A5 and V under the 4396 to the board](../split-keyboard/outlet-under.svg)
+![Wires from B5 and G on top of the 4396 to the board](../split-keyboard/outlet-top.svg)
 
-3. Turn it back and join B5 (black wire) and G (hollow wire) on its top to the holes B5 and G of the board.
-
-   ![Wires from B5 and G on top of the 4396 to the board](../split-keyboard/outlet-top.svg)
-
-### Check it
-
-Set the multimeter to continuity mode (beep) and measure between 5V and G, and between V and G on the board. Neither may beep.
+1. Turn the 4396 back and join B5 and G on its top to the holes B5 and G of the board.
+2. In continuity mode (beep), measure between 5V and G, and between V and G on the board. Neither may beep.
 
 ## Solder the diodes to the sockets
 
 Every switch socket gets one diode (1N4148). The right half has 34, the left half 28.
 
-1. Put the socket down on its two round posts, and solder the lead without the stripe to the tab shown in the drawing. The diode can point in three directions.
+### Solder a diode to each socket
 
-   ![Three shapes, with the diode pointing left, right and forward](../split-keyboard/diode-shapes.en.svg)
+![Three shapes, with the diode pointing left, right and forward](../split-keyboard/diode-shapes.en.svg)
 
-   | Shape | Right | Left |
-   |---|---|---|
-   | 1 | The other 29 | The other 24 |
-   | 2 | -, =, Fn, Opt, Space | 1, Tab, Space |
-   | 3 | None | Esc |
+1. Put the socket down on its two round posts, and solder the lead without the stripe to the tab shown in the drawing.
+2. The diode can point in three directions. The table shows which key gets which shape.
 
-2. Cut the lead at the striped end, leaving about 1.5 mm from the body.
+| Shape | Right | Left |
+|---|---|---|
+| 1 | The other 29 | The other 24 |
+| 2 | -, =, Fn, Opt, Space | 1, Tab, Space |
+| 3 | None | Esc |
 
-3. Put a thin layer of solder on the free tab of the socket. A C wire goes there later.
+### Cut the lead and tin the free tab
 
-   ![The lead at the striped end cut to 1.5 mm](../split-keyboard/diode-cut.en.svg)
+![The lead at the striped end cut to 1.5 mm](../split-keyboard/diode-cut.en.svg)
+
+1. Cut the lead at the striped end, leaving about 1.5 mm from the body.
+2. Put a thin layer of solder on the free tab of the socket. A C wire goes there later.
 
 ## Solder the wires to the XIAO
 
-1. Cut the wires as in the table and strip about 1.5 mm at one end. Wrap a piece of tape with the name of the wire around the other end. Strip the five wires for right-port at both ends. Do not strip enamelled wire. Tin its end as described in [Using enamelled wire](#using-enamelled-wire).
+Cut the wires as in the tables and strip about 1.5 mm at one end. Wrap a piece of tape with the name of the wire around the other end. Strip the five wires for right-port at both ends. Do not strip enamelled wire. Tin its end as described in [Using enamelled wire](#using-enamelled-wire).
 
-2. Lay the wires on the front of the XIAO in the directions shown and solder them. Keep solder and wires off the sides and the back, or the XIAO will not fit into the case.
-
-### Right
-
-Solder the four small pads on the edges (D11, D12, D13, D17) first. 5V and GND get two wires each.
+### Right XIAO
 
 ![The pads of the right XIAO and the names of the wires](../split-keyboard/xiao-right.svg)
 
+1. Lay the wires on the front of the XIAO in the directions shown. Keep solder and wires off the sides and the back, or the XIAO will not fit into the case.
+2. Solder the four small pads on the edges (D11, D12, D13, D17) first, then the others. 5V and GND get two wires each.
+
+   **Important:** Solder D3, D4 and D5 at the outer ends of their pads. The track of D13 runs just inside them. Leave D16, the pad on the edge between D5 and D6, empty.
+
+3. In continuity mode, check that no two neighbouring pads beep.
+
 <WireTable language={props.language} kind="pads" half="R" />
 
-**Important:** Solder D3, D4 and D5 at the outer ends of their pads. The track of D13 runs just inside them. Leave D16, the pad on the edge between D5 and D6, empty.
-
-In continuity mode, check that no two neighbouring pads beep.
-
-### Left
+### Left XIAO
 
 ![The pads of the left XIAO and the names of the wires](../split-keyboard/xiao-left.svg)
+
+1. Solder the wires in the same way, and check the neighbouring pads.
 
 <WireTable language={props.language} kind="pads" half="L" />
 
 ## Right: connect right-port
 
+### Solder the five wires
+
+![Wires soldered into the holes D12, D4, D5, 5V and G of the board](../split-keyboard/port-wires.svg)
+
 1. Solder the five wires from the XIAO into the holes with the same names on the board, one by one.
 
-   ![Wires soldered into the holes D12, D4, D5, 5V and G of the board](../split-keyboard/port-wires.svg)
+### Check right-port
 
-2. In continuity mode, measure between 5V and G, 5V and D4, 5V and D5, and 5V and D12 on the board. None may beep.
+![The holes V, G, D12, D4, D5 and 5V on the front of the board](../split-keyboard/port-check.svg)
 
-3. Connect the XIAO to a computer with the USB cable and measure the voltage between V and G on the board. It must be 0 V.
-
-4. Connect the XIAO for the left half to the 4396 with a cable. There must be about 5 V between V and G. It must be the same with the plug turned over.
-
-5. Unplug all cables.
+1. In continuity mode, measure between 5V and G, 5V and D4, 5V and D5, and 5V and D12 on the board. None may beep.
+2. Connect the XIAO to a computer with the USB cable and measure the voltage between V and G on the board. It must be 0 V.
+3. Connect the XIAO for the left half to the 4396 with a cable. There must be about 5 V between V and G. It must be the same with the plug turned over.
+4. Unplug all cables.
 
 ## Solder the wires to the power switch and battery holders
 
-1. Solder CELL+ (short stripes) to the middle pin of the power switch and VSW (black wire) to the pin nearer the outer USB-C port. The drawing shows the right half seen from the key side. The left half is its mirror image.
-
-   ![The wires CELL+ and VSW on the power switch of the right half](../split-keyboard/switch-pins.svg)
-
-2. Solder the wires to the tabs of the battery holders as in the table. The wide tab is +. Seen from the key side, holder 1 is on the left and holder 2 on the right. The numbers of the power joints are in the table under [Solder the power parts](#solder-the-power-parts).
-
-   ![The wide tab and the narrow tab of the battery holder](../split-keyboard/holder-tabs.en.svg)
-
-   Lay the stripped end on the tab and cover it with solder. Where a − tab gets two wires, lay them side by side and solder them together.
-
-   ![Two wires side by side on the narrow tab](../split-keyboard/tab-wires.svg)
-   ![Solder covering both wires at once](../split-keyboard/tab-solder.svg)
+Cut the wires as in the table. The numbers of the power joints are in the table under [Solder the power parts](#solder-the-power-parts).
 
 <WireTable language={props.language} kind="power" />
 
-Let the wires leave the tabs in the directions shown.
+### Power switch
 
-Holder 1 of the right half
+![The wires CELL+ and VSW on the power switch of the right half](../split-keyboard/switch-pins.svg)
 
-![Right holder 1: wires from the + tab to power joint 2, and from the − tab to power joint 6 and holder 2 −](../split-keyboard/holder-right-1.en.svg)
+1. Solder CELL+ to the middle pin.
+2. Solder VSW to the pin nearer the outer USB-C port. The drawing shows the right half seen from the key side. The left half is its mirror image.
 
-Holder 2 of the right half
+### Tabs of the battery holders
 
-![Right holder 2: wires from the + tab to power joint 3, and from the − tab to XIAO GND and holder 1 −](../split-keyboard/holder-right-2.en.svg)
+![The wide tab and the narrow tab of the battery holder](../split-keyboard/holder-tabs.en.svg) ![Two wires side by side on the narrow tab](../split-keyboard/tab-wires.svg) ![Solder covering both wires at once](../split-keyboard/tab-solder.svg)
 
-Holder 1 of the left half
+1. The wide tab is +. Lay the stripped end on the tab and cover it with solder.
+2. Where a − tab gets two wires, lay them side by side and solder them together.
 
-![Left holder 1: wires from the + tab to power joint 2, and from the − tab to power joint 9 and holder 2 −](../split-keyboard/holder-left-1.en.svg)
+### Right battery holders
 
-Holder 2 of the left half
+![Right holder 1: wires from the + tab to power joint 2, and from the − tab to power joint 6 and holder 2 −](../split-keyboard/holder-right-1.en.svg) ![Right holder 2: wires from the + tab to power joint 3, and from the − tab to XIAO GND and holder 1 −](../split-keyboard/holder-right-2.en.svg)
 
-![Left holder 2: wires from the + tab to power joint 3, and from the − tab to power joint 5 and holder 1 −](../split-keyboard/holder-left-2.en.svg)
+1. Solder the wires to holder 1, then to holder 2. Seen from the key side, holder 1 is on the left.
+2. Let the wires leave the tabs in the directions shown.
+
+### Left battery holders
+
+![Left holder 1: wires from the + tab to power joint 2, and from the − tab to power joint 9 and holder 2 −](../split-keyboard/holder-left-1.en.svg) ![Left holder 2: wires from the + tab to power joint 3, and from the − tab to power joint 5 and holder 1 −](../split-keyboard/holder-left-2.en.svg)
+
+1. Solder the wires to holder 1, then to holder 2, in the same way.
 
 ## Put the parts into the base
 
 The drawings show the right half. The left half is its mirror image and has no inner USB-C port.
 
-1. Put the power slider down inside the rear wall of the base and push it to the rear into its opening.
+### Insert the power slider
 
-   ![Putting the power slider down and pushing it to the rear](../split-keyboard/base-slider.svg)
+![Putting the power slider down and pushing it to the rear](../split-keyboard/base-slider.svg)
 
-2. Insert the power switch straight down from above. Its lever must go into the slot in the slider. Move the slider and check that the switch moves with it.
+1. Put the power slider down inside the rear wall of the base.
+2. Push it to the rear into its opening.
 
-   ![Inserting the power switch into the base](../split-keyboard/base-switch.svg)
+### Insert the power switch
 
-3. Put the XIAO down about 3 mm in front of its place and push it to the rear, so that its USB-C port goes into the opening. The side with the wires faces up.
+![Inserting the power switch into the base](../split-keyboard/base-switch.svg)
 
-   ![Putting the XIAO down and pushing it to the rear](../split-keyboard/base-xiao.svg)
+1. Insert the power switch straight down from above. Its lever must go into the slot in the slider.
+2. Move the slider and check that the switch moves with it.
 
-4. On the right half, insert the 4396 in the same way and leave its four wires loose. Raise the front of the right-port board a little, ease its rear edge under the ledges, and lay it flat.
+### Insert the XIAO
 
-   ![Putting the 4396 and the right-port board into the base](../split-keyboard/base-outlet.svg)
+![Putting the XIAO down and pushing it to the rear](../split-keyboard/base-xiao.svg)
+
+1. Put the XIAO down about 3 mm in front of its place. The side with the wires faces up.
+2. Push it to the rear, so that its USB-C port goes into the opening.
+
+### Right: insert the 4396 and right-port
+
+![Putting the 4396 and the right-port board into the base](../split-keyboard/base-outlet.svg)
+
+1. Insert the 4396 in the same way and leave its four wires loose.
+2. Raise the front of the right-port board a little, ease its rear edge under the ledges, and lay it flat.
 
 ## Insert the stabilisers, switches and sockets
 
+### Insert the stabilisers
+
+![Inserting the stabiliser into the deck wire first, with its front tilted up](../split-keyboard/stabiliser.svg)
+
 1. Turn the wire of the stabiliser to the rear, tilt its front up, and insert it from above with the wire first. They go under Space, Shift and Enter on the right, and under Space, Ctrl and Shift on the left.
-
-   ![Inserting the stabiliser into the deck wire first, with its front tilted up](../split-keyboard/stabiliser.svg)
-
 2. Press the front down until it clicks.
 
-3. Press the switches in from above, without keycaps. They face different ways from key to key, and each goes in only where its two pins match the two small holes.
+### Insert the switches
 
-   ![Inserting the switches into the deck](../split-keyboard/switches.svg)
+![Inserting the switches into the deck](../split-keyboard/switches.svg)
 
-4. Turn the deck over. Hold each switch from below and push its socket straight onto the two pins. The switches hold the sockets. Each socket must sit flat.
+1. Press the switches in from above, without keycaps. They face different ways from key to key, and each goes in only where its two pins match the two small holes.
 
-   ![Pushing a socket with its diode onto the pins of a switch](../split-keyboard/fit-sockets.svg)
+### Insert the sockets
 
-   **Important:** On the right half, the free tab of Enter comes very close to the diode tab of Fn. Before you insert Fn, fold a thin strip of polyimide tape over the edge of its diode tab that faces Enter.
+![Pushing the sockets with their diodes onto the pins of the switches](../split-keyboard/fit-sockets.svg) ![Tape folded over the edge of the diode tab of Fn, next to the free tab of Enter](../split-keyboard/fn-tape.svg)
 
-   ![Tape folded over the edge of the diode tab of Fn, next to the free tab of Enter](../split-keyboard/fn-tape.svg)
+1. Turn the deck over.
+2. On the right half, the free tab of Enter comes very close to the diode tab of Fn. Before you insert Fn, fold a thin strip of polyimide tape over the edge of its diode tab that faces Enter.
+3. Hold each switch from below and push its socket straight onto the two pins. Each socket must sit flat.
 
-   **Important:** A socket also fits when it is turned by half a turn. Check that the diodes are on the same side as in the [drawings of the S wires](#solder-the-s-wires).
+   **Important:** A socket also fits when it is turned by half a turn. Check that the diodes are on the same side as in the drawings of the S wires for the [right](#right-solder-the-s-wires) and the [left](#left-solder-the-s-wires).
 
 ## Lay the power wires
 
-The key side of the deck faces down. All wiring drawings show it like this from above, so left and right look swapped.
+The key side of the deck faces down. All wiring drawings show it like this from above, so left and right look swapped. The numbers are those of the power joints the wires go to later. Wrap each wire end in tape with its name. A line becomes thinner where the wire runs below a part, and grey wires are already laid.
+
+### Lay the base behind the deck
+
+![The right deck face down and behind it the open base with the XIAO, the power switch and the right-port board](../split-keyboard/bench.en.svg)
 
 1. Lay the open base behind the deck, rear edge to rear edge, about 2 mm apart. The outer USB-C port points towards the deck.
 
-   ![The right deck face down and behind it the open base with the XIAO, the power switch and the right-port board](../split-keyboard/bench.en.svg)
+### Right: insert the battery holders
 
-2. First lay the power wires that run under the battery holders (dashed in the wiring drawings), then insert the two holders. The wide tab (+) faces the outer USB-C port. Only holder 2 of the left half faces the other way. For the left half, also cut {link('L', 8, 1)} of CELL+ (joint 8 to 1) and {link('L', 11, 4)} of 5V (joint 11 to 4) and lay them too. There, bend holder 1 + and this CELL+ towards the rear around the nut of each battery door. Between the two holders, holder 1 + lies in front of CELL+.
+![Inserting the two battery holders into the deck](../split-keyboard/fit-holder.svg)
 
-   ![The left deck upside down, with both wires bent towards the rear around the two nuts](../split-keyboard/left-leads.en.svg)
+1. Lay the wires of the holders that run under them (thin in the wiring drawings).
+2. Insert both holders. The wide tabs (+) face the outer USB-C port.
 
-   ![Inserting the two battery holders into the deck](../split-keyboard/fit-holder.svg)
+### Right: lay GND, 3V3 and 5V
 
-3. Lay the other power wires as shown in the grooves. The numbers are those of the power joints they go to later. Wrap each wire end in tape with its name.
+![The route of GND on the right](../split-keyboard/right-gnd.en.svg) ![The route of 3V3 on the right](../split-keyboard/right-3v3.en.svg) ![The route of 5V on the right](../split-keyboard/right-5v.en.svg)
 
-### Right
+1. Lay GND, 3V3 and 5V in the grooves, one after the other.
 
-Lay GND (black wire), 3V3 (hollow wire) and 5V (long stripes).
+### Right: lay VSW, CELL+ and the holder wires
 
-![The routes of 3V3, 5V and GND on the right deck](../split-keyboard/right-power-1.en.svg)
+![The route of VSW on the right](../split-keyboard/right-vsw.en.svg) ![The route of CELL+ on the right](../split-keyboard/right-cell.en.svg) ![The route of holder 1 + on the right](../split-keyboard/right-holder-plus-1.en.svg) ![The route of holder 2 + on the right](../split-keyboard/right-holder-plus-2.en.svg)
 
-Lay VSW (black wire), CELL+ (short stripes), holder 1 + (long stripes) and holder 2 + (hollow wire).
+1. Lay VSW, CELL+, holder 1 + and holder 2 +, one after the other.
 
-![The routes of CELL+, VSW, holder 1 + and holder 2 + on the right deck](../split-keyboard/right-power-2.en.svg)
+### Left: lay GND, 3V3 and 5V
 
-### Left
+![The route of GND on the left](../split-keyboard/left-gnd.en.svg) ![The route of 3V3 on the left](../split-keyboard/left-3v3.en.svg) ![The route of 5V on the left](../split-keyboard/left-5v.en.svg) ![The route of 5V from joint 11 to 4 on the left](../split-keyboard/left-5v-link.svg)
 
-Lay GND (black wire), 3V3 (hollow wire) and 5V (long stripes).
+1. Cut {link('L', 11, 4)} of 5V for joints 11 to 4.
+2. Lay GND, 3V3, 5V from the XIAO and 5V from 11 to 4, one after the other. They run under the battery holders, so do not insert the holders yet.
 
-![The routes of 3V3, 5V and GND on the left deck](../split-keyboard/left-power-1.en.svg)
+### Left: lay VSW and CELL+
 
-Lay VSW (black wire), CELL+ (short stripes), holder 1 + (long stripes) and holder 2 + (hollow wire).
+![The route of VSW on the left](../split-keyboard/left-vsw.en.svg) ![The route of CELL+ on the left](../split-keyboard/left-cell.en.svg) ![The route of CELL+ from joint 8 to 1 on the left](../split-keyboard/left-cell-link.svg)
 
-![The routes of CELL+, VSW, holder 1 + and holder 2 + on the left deck](../split-keyboard/left-power-2.en.svg)
+1. Cut {link('L', 8, 1)} of CELL+ for joints 8 to 1.
+2. Lay VSW, CELL+ from the switch and CELL+ from 8 to 1, one after the other. Bend the CELL+ from 8 to 1 towards the rear around the nut of each battery door.
+
+### Left: insert the battery holders
+
+![The left deck upside down, with both battery holders above their places](../split-keyboard/left-holders.svg) ![The left deck upside down, with both wires bent towards the rear around the two nuts](../split-keyboard/left-leads.en.svg) ![Where the − wires of both holders go on the left: joints 5 and 9](../split-keyboard/left-holder-minus.svg) ![Where the + wires of both holders go on the left: joints 2 and 3](../split-keyboard/left-holder-plus.en.svg)
+
+1. Lay the wires of the holders that run under them. Bend holder 1 + around the two nuts too. Between the two holders it lies in front of CELL+.
+2. Insert both holders. The wide tab (+) of holder 1 faces the outer USB-C port, that of holder 2 the other way.
 
 ## Solder the S wires
 
-An S wire joins the leads at the striped ends of the diodes, one after another. Do not cut the wire. Only bare the copper at each joint.
+An S wire joins the leads at the striped ends of the diodes, one after another. The sections in the tables are the lengths between joints. The first one is from the XIAO to the first joint. Leave it as long as the table says, even where the drawing looks shorter. The case needs that slack to close.
+
+### Solder without cutting the wire
+
+![Copper bared by pushing the insulation, soldered to the lead at the striped end of the diode](../split-keyboard/strip.svg)
 
 1. Hold the wire along its route. At the place nearest the XIAO, cut the insulation all the way round. Push the insulation 1.5 mm towards the end of the wire to bare the copper.
-
-   ![Copper bared by pushing the insulation, soldered to the lead at the striped end of the diode](../split-keyboard/strip.svg)
-
 2. Do the same at each of the other places, one at a time.
-
 3. Solder the copper to these leads in the order of the numbers.
 
-   **Important:** The deck melts, so never hold the iron there for more than 2 seconds at a time. If solder or wire stands more than 1 mm above the socket tab, the case will not close.
+   **Important:** The deck melts, so never hold the iron there for more than 2 seconds at a time. If solder or wire stands more than 1 mm above the socket tab, the case will not close.
 
 4. In diode mode, put the red probe on the tab with the diode of each key and the black probe on the pad of that S wire on the XIAO. It must show 0.5–0.7 V.
 
-The sections in the table are the lengths between joints. The first one is from the XIAO to the first joint. Leave it as long as the table says, even where the drawing looks shorter. The case needs that slack to close.
-
 ### Using enamelled wire
 
-For both the S wires and the C wires, do this instead of steps 1 and 2 above.
+For both the S wires and the C wires, do this instead of 1 and 2 above.
 
 1. Hold the wire along its route and mark all joints.
 
-2. Take the wire off the deck, and hold an iron at 380 °C with fresh solder on each mark for about 2 seconds. The coating burns off and the solder covers the copper.
+2. Take the wire off the deck, and hold an iron at 380 °C with fresh solder on each mark for about 2 seconds. The coating burns off and the solder covers the copper.
 
-### Right
-
-S0, S3 and S4 are black wires, S1 and S5 hollow wires, and S2 has short stripes.
-
-![The routes of S0, S1 and S2 on the right](../split-keyboard/right-s0-s1-s2.svg)
-
-![The routes of S3 and S5 on the right](../split-keyboard/right-s3-s5.svg)
-
-![The route of S4 on the right](../split-keyboard/right-s4.svg)
+## Right: solder the S wires
 
 <WireTable language={props.language} kind="S" half="R" />
 
-### Left
+### Right: S0, S1 and S2
 
-S0, S3 and S4 are black wires, S1 is a hollow wire, and S2 has short stripes.
+![The route of S0 on the right](../split-keyboard/right-s0.svg) ![The route of S1 on the right](../split-keyboard/right-s1.svg) ![The route of S2 on the right](../split-keyboard/right-s2.svg)
 
-![The routes of S0, S1 and S2 on the left](../split-keyboard/left-s0-s1-s2.svg)
+1. Solder S0, S1 and S2.
 
-![The route of S3 on the left](../split-keyboard/left-s3.svg)
+### Right: S3 and S5
 
-![The route of S4 on the left](../split-keyboard/left-s4.svg)
+![The route of S3 on the right](../split-keyboard/right-s3.svg) ![The route of S5 on the right](../split-keyboard/right-s5.svg)
+
+1. Solder S3 and S5.
+
+### Right: S4
+
+![The route of S4 on the right](../split-keyboard/right-s4.svg)
+
+1. Solder S4.
+
+## Left: solder the S wires
 
 <WireTable language={props.language} kind="S" half="L" />
 
-## Solder the C wires
+### Left: S0, S1 and S2
+
+![The route of S0 on the left](../split-keyboard/left-s0.svg) ![The route of S1 on the left](../split-keyboard/left-s1.svg) ![The route of S2 on the left](../split-keyboard/left-s2.svg)
+
+1. Solder S0, S1 and S2.
+
+### Left: S3
+
+![The route of S3 on the left](../split-keyboard/left-s3.svg)
+
+1. Solder S3.
+
+### Left: S4
+
+![The route of S4 on the left](../split-keyboard/left-s4.svg)
+
+1. Solder S4.
+
+## Right: solder the C wires
 
 A C wire joins the free tabs of the sockets one after another. Solder them in the same way as the S wires.
 
-### Right
+<WireTable language={props.language} kind="C" half="R" />
 
-Only C5 is a hollow wire. The others are black.
+### Right: C0
 
 ![The route of C0 on the right](../split-keyboard/right-c0.svg)
 
+1. Solder C0.
+
+### Right: C1
+
 ![The route of C1 on the right](../split-keyboard/right-c1.svg)
+
+1. Solder C1.
+
+### Right: C2
 
 ![The route of C2 on the right](../split-keyboard/right-c2.svg)
 
+1. Solder C2.
+
+### Right: C3
+
 ![The route of C3 on the right](../split-keyboard/right-c3.svg)
+
+1. Solder C3.
+
+### Right: C4
 
 ![The route of C4 on the right](../split-keyboard/right-c4.svg)
 
+1. Solder C4.
+
+### Right: C5
+
 ![The route of C5 on the right](../split-keyboard/right-c5.svg)
 
-<WireTable language={props.language} kind="C" half="R" />
+1. Solder C5.
 
-### Left
-
-Only C5 is a hollow wire. The others are black.
-
-![The routes of C0 and C5 on the left](../split-keyboard/left-c0-c5.svg)
-
-![The route of C1 on the left](../split-keyboard/left-c1.svg)
-
-![The route of C2 on the left](../split-keyboard/left-c2.svg)
-
-![The route of C3 on the left](../split-keyboard/left-c3.svg)
-
-![The route of C4 on the left](../split-keyboard/left-c4.svg)
+## Left: solder the C wires
 
 <WireTable language={props.language} kind="C" half="L" />
 
+### Left: C0 and C5
+
+![The routes of C0 and C5 on the left](../split-keyboard/left-c0-c5.svg)
+
+1. Solder C0 and C5.
+
+### Left: C1
+
+![The route of C1 on the left](../split-keyboard/left-c1.svg)
+
+1. Solder C1.
+
+### Left: C2
+
+![The route of C2 on the left](../split-keyboard/left-c2.svg)
+
+1. Solder C2.
+
+### Left: C3
+
+![The route of C3 on the left](../split-keyboard/left-c3.svg)
+
+1. Solder C3.
+
+### Left: C4
+
+![The route of C4 on the left](../split-keyboard/left-c4.svg)
+
+1. Solder C4.
+
 ## Close the case
 
-1. In continuity mode, check that there is no beep between 5V, 3V3 and GND on the XIAO, and that the + contact of each battery holder beeps with the end of its own wire.
+First check in continuity mode that there is no beep between 5V, 3V3 and GND on the XIAO, and that the + contact of each battery holder beeps with the end of its own wire.
 
-2. Put the ends of the power wires into the openings where the power parts go later. On the right, seven ends go into the place `R41`: five through its open rear edge, and the two from holder 1 from the side of that holder, with its + wire in the slot of the floor. On the left, the ends for joints 1 to 5 go into the place `L43` and those for 6 to 12 into `L40`. Check that the ends reach out of the opening on the key side.
+### Right: put the wire ends into the opening
 
-   ![The right deck upside down, with the seven wire ends going into the place R41](../split-keyboard/ends-right.svg)
+![The right deck upside down, with the seven wire ends going into the place R41](../split-keyboard/ends-right.svg)
 
-   ![The left deck upside down, with the wire ends going into the places L40 and L43](../split-keyboard/ends-left.svg)
+1. Put the seven ends into the place `R41`, five through its open rear edge, and the two from holder 1 from the side of that holder. Its + wire lies in the slot of the floor.
+2. Check that the ends reach out of the opening on the key side.
 
-3. Raise the front edge of the deck and turn it over onto the base, like closing a book. Keep the rear edges about 2 mm apart, guide the wires inside, and hold the two battery holders in place.
+### Left: put the wire ends into the openings
 
-   ![The deck turned halfway over the base, and the wires running between deck and base](../split-keyboard/open.svg)
+![The left deck upside down, with the wire ends going into the places L40 and L43](../split-keyboard/ends-left.svg)
 
-4. With the front still raised about 30°, set the rear edge of the deck on the rear lip of the base, so that its three hooks go in. Lay the spare wire in the empty spaces, away from the hooks, the screw posts and the supports of the sockets, and lower the front. If it does not close fully, do not press. Open it again and look for a pinched wire.
+1. Put the ends for joints 1 to 5 into the place `L43` and those for 6 to 12 into `L40`.
+2. Check that the ends reach out of the openings on the key side.
 
-   ![Lowering the deck onto the base, rear edge first](../split-keyboard/close.svg)
+### Turn the deck over
 
-5. Put the case screws in from above and tighten them until the heads touch. On the right they go under Backspace and `R20`, on the left under Tab, `L16` and `L26`.
+![The deck face down behind the open base, and the direction to turn it over](../split-keyboard/turn-over.svg) ![The deck turned halfway over the base, and the wires running between deck and base](../split-keyboard/open.svg)
 
-   ![The right half without keycaps and covers, with two screws above their holes](../split-keyboard/case-screws-right.svg)
-   ![The left half without keycaps and covers, with three screws above their holes](../split-keyboard/case-screws-left.svg)
+1. Raise the front edge of the deck and turn it over onto the base, like closing a book.
+2. Keep the rear edges about 2 mm apart, guide the wires inside, and hold the two battery holders in place.
 
-6. Turn the half over. Hook in both battery doors at the rear first, close the front, and put in one screw each. Turn it only until the head touches. The two doors with a fully round screw collar go to the inner ends of the halves. These screws also hold the front of the case.
+### Lower the deck
 
-   ![Hooking in the two battery doors at the rear and closing the front](../split-keyboard/door.svg)
+![Lowering the deck onto the base, rear edge first](../split-keyboard/close.svg)
+
+1. With the front still raised about 30°, set the rear edge of the deck on the rear lip of the base, so that its three hooks go in.
+2. Lay the spare wire in the empty spaces, away from the hooks, the screw posts and the supports of the sockets, and lower the front.
+3. If it does not close fully, do not press. Open it again and look for a pinched wire.
+
+### Insert the case screws
+
+![The right half without keycaps and covers, with two screws above their holes](../split-keyboard/case-screws-right.svg) ![The left half without keycaps and covers, with three screws above their holes](../split-keyboard/case-screws-left.svg)
+
+1. Put the screws in from above and tighten them until the heads touch. On the right they go under Backspace and `R20`, on the left under Tab, `L16` and `L26`.
+
+### Close the battery doors
+
+![Hooking in the two battery doors at the rear and closing the front](../split-keyboard/door.svg)
+
+1. Turn the half over. The two doors with a fully round screw collar go to the inner ends of the halves.
+2. Hook in both battery doors at the rear first and close the front.
+3. Put in one screw each. Turn it only until the head touches. These screws also hold the front of the case.
 
 *Note:* To open the case later, first take off these keycaps and then the covers. Left: Tab, 6 and B, then `L07`, `L16` and `L26`. Right: Backspace and B, then `R20`. Then take out the batteries, leave the doors off, and undo the case screws.
 
 ## Check the keys
 
-1. Connect the outer USB-C port of the right half to a computer. For the left half, power it by USB, then turn on the finished right half and connect that to the computer. Do not press any key while you plug in the cable.
+### Try the keys
 
+![The cable going into the outer USB-C port of the right half, and pressing the switches](../split-keyboard/keys-press.svg)
+
+1. Connect the outer USB-C port of the right half to a computer. For the left half, power it by USB, then turn on the finished right half and connect that to the computer. Do not press any key while you plug in the cable.
 2. Press every switch and check that it types. If one does not, unplug the cable, undo the screws, open the case and check its socket and joints. If another key types along with it, look for wires that touch.
 
    *Note:* For keys that type no character, use a key test web page. Hold Fn and press 7, and check that F7 appears.
@@ -477,64 +602,67 @@ Lay Q1 down with its flat side up. With the flat side facing you and the leads p
 
 After joint 3, put the black probe on joint 1 in diode mode and the red probe on 2 and 3 in turn. Both must show 0.2–0.4 V.
 
-### Right
+### Right: solder joints 1 to 7
+
+![D1, D2, R1 and C2 above their opening on the right](../split-keyboard/parts-right-low.svg) ![D1, D2, R1 and C2 in the lower layer on the right, with joints 1 to 7](../split-keyboard/power-right-low.svg)
 
 1. Put D1, D2, R1 and C2 into the place of cover `R41` and solder joints 1 to 7.
 
-   ![D1, D2, R1 and C2 in the lower layer on the right, with joints 1 to 7](../split-keyboard/power-right-low.svg)
+### Right: solder joints 8 to 11
 
-2. Hold C1 and Q1 above them with tweezers and solder joints 8 to 11.
+![C1 and Q1 above the lower parts on the right](../split-keyboard/parts-right-high.svg) ![C1 and Q1 above the lower parts, with joints 8 to 12](../split-keyboard/power-right-high.svg)
 
-   ![C1 and Q1 above the lower parts, with joints 8 to 12](../split-keyboard/power-right-high.svg)
+1. Hold C1 and Q1 above them with tweezers and solder joints 8 to 11.
 
-### Left
+### Left: solder joints 1 to 5
+
+![D1, D2 and R1 above their opening on the left](../split-keyboard/parts-left-middle.svg) ![D1, D2 and R1 in the middle on the left, with joints 1 to 5](../split-keyboard/power-left-middle.svg)
 
 1. Put D1, D2 and R1 into the place of cover `L43` and solder joints 1 to 5.
 
-   ![D1, D2 and R1 in the middle on the left, with joints 1 to 5](../split-keyboard/power-left-middle.svg)
+### Left: solder joints 6 to 11
 
-2. In the place of cover `L40`, hold C1, Q1 and C2 above the battery holder with tweezers and solder joints 6 to 11.
+![C1, Q1 and C2 above their opening on the left](../split-keyboard/parts-left-corner.svg) ![C1, Q1 and C2 above the battery holder in the corner on the left, with joints 6 to 12](../split-keyboard/power-left-corner.svg)
 
-   ![C1, Q1 and C2 above the battery holder in the corner on the left, with joints 6 to 12](../split-keyboard/power-left-corner.svg)
+1. In the place of cover `L40`, hold C1, Q1 and C2 above the battery holder with tweezers and solder joints 6 to 11.
 
 ### Check, then solder joint 12
 
+![C1 and Q1 on the right, with joints 9 and 12](../split-keyboard/power-right-high.svg) ![C1, Q1 and C2 on the left, with joints 9 and 12](../split-keyboard/power-left-corner.svg)
+
 1. Check that the flat side of Q1 faces up and that the lead of C1 at the stripe is at joint 9.
-
 2. Insert two new batteries as in [Insert the batteries](#insert-the-batteries), and push the power slider towards the outer USB-C port to turn it on. There must be about 3 V between lead 1 of Q1 and joint 9 (GND). If not, do not solder joint 12, and check joints 1 to 11 again.
-
 3. Turn the power off, take out the batteries and solder joint 12. Cover joints 9 and 12.
-
 4. Put the batteries back and turn the power on. Choose `Split Keyboard` in the Bluetooth settings of the computer, then press the switches and check that they type. For the left half, keep the finished right half turned on.
-
 5. Turn the power off and take out the batteries.
 
 ## Fit the covers and keycaps
 
-### Covers
+Fit the covers before the keycaps. `R20` and `R44` have a dot inside. `L26` and `L40` have none. `L07`, `R00`, `L40` and `R44` have one round corner.
 
-Fit them before the keycaps. Put each one down 3 mm beside its place and slide it in the direction of the arrow. `R20` and `R44` have a dot inside. `L26` and `L40` have none. `L07`, `R00`, `L40` and `R44` have one round corner.
+### Fit the right covers
 
-![The undersides of L26, R20, L40 and R44. R20 and R44 have a dot](../split-keyboard/covers-dots.svg)
+![The directions to slide the five covers on the right](../split-keyboard/covers-right.svg) ![The undersides of L26, R20, L40 and R44. R20 and R44 have a dot](../split-keyboard/covers-dots.svg)
 
-#### Right
+1. Put each cover down 3 mm beside its place and slide it in the direction of the arrow. Fit `R10` first, then `R00`.
 
-Fit `R10` first, then `R00`.
+### Fit the left covers
 
-![The directions to slide the five covers on the right](../split-keyboard/covers-right.svg)
+![The directions to slide the five covers on the left](../split-keyboard/covers-left.svg) ![The undersides of L26, R20, L40 and R44. R20 and R44 have a dot](../split-keyboard/covers-dots.svg)
 
-#### Left
+1. Fit them in the same way, `L16` first, then `L07`.
 
-Fit `L16` first, then `L07`.
+### Press on the right keycaps
 
-![The directions to slide the five covers on the left](../split-keyboard/covers-left.svg)
+![The keycaps above the switches on the right](../split-keyboard/caps-on-right.svg) ![The places and names of the keycaps on the right](../split-keyboard/caps-right.svg)
 
-### Keycaps
+1. Press the keycaps onto their places as in the drawing and the table.
 
-Press the keycaps onto their places as in the drawings and the table.
+### Press on the left keycaps
 
-![The places and names of the keycaps on the right](../split-keyboard/caps-right.svg)
-![The places and names of the keycaps on the left](../split-keyboard/caps-left.svg)
+![The keycaps above the switches on the left](../split-keyboard/caps-on-left.svg) ![The places and names of the keycaps on the left](../split-keyboard/caps-left.svg)
+
+1. Press the keycaps onto their places as in the drawing and the table.
 
 | Width | From above | Underside | How to tell | Left | Right | File | Quantity |
 |---|---|---|---|---|---|---|---|
@@ -556,22 +684,23 @@ Press the keycaps onto their places as in the drawings and the table.
 
 ## Insert the batteries
 
+### Insert the batteries one by one
+
+![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard/cell.svg)
+
 1. Push the power slider away from the outer USB-C port to turn the power off.
-
-2. Turn the keyboard over on the desk and open one battery door. With the + side of the battery showing, insert it at an angle, starting at the + contact of the holder. Then press down the other side.
-
-   ![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard/cell.svg)
-
+2. Turn the keyboard over on the desk and open one battery door. With the + side of the battery showing, slip its edge under the two plastic lips opposite the wide + contact. Then press it down at that contact.
 3. Close the door, turn its screw only until the head touches, then insert the other batteries in the same way.
 
    **Important:** Open only one door at a time. While a door is open, do not lift the keyboard or pull off keycaps.
 
 ## Turn it on and connect
 
+### Turn on both halves
+
+![Seen from the rear, pushing the power slider towards the USB-C port](../split-keyboard/power.svg)
+
 1. Push the power sliders of both halves towards the outer USB-C ports to turn them on. The halves connect to each other by themselves.
-
-   ![Seen from the rear, pushing the power slider towards the USB-C port](../split-keyboard/power.svg)
-
 2. In the Bluetooth settings of the computer, choose `Split Keyboard`.
 
 To use a cable instead of Bluetooth, connect the outer USB-C port of the right half to the computer. If you join the inner USB-C port of the right half and the USB-C port of the left half with a cable, the left half shares this power.
@@ -590,12 +719,17 @@ To connect to another computer, do the following.
 
 ## Change the batteries
 
-1. Push the power slider away from the outer USB-C port to turn the power off.
+### Open a battery door
 
+![Undoing the screw of a battery door and lifting the door out, front first](../split-keyboard/door-open.svg)
+
+1. Push the power slider away from the outer USB-C port to turn the power off.
 2. Turn the keyboard over on the desk, undo the screw of one battery door, and lift the door out, front first.
 
-3. Lift the battery at the side opposite the + contact of the holder, and take it out.
+### Change the battery
 
-4. Insert a new CR2032 battery with its + side showing, close the door, and turn its screw only until the head touches. Only then open the other door, and change that battery too.
+![Lifting the battery out of its holder](../split-keyboard/cell-out.svg) ![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard/cell.svg)
 
-5. Turn the power on. You do not need to connect again.
+1. Lift the battery at the wide + contact and slide it out from under the two plastic lips.
+2. Insert a new CR2032 battery with its + side showing, close the door, and turn its screw only until the head touches. Only then open the other door, and change that battery too.
+3. Turn the power on. You do not need to connect again.

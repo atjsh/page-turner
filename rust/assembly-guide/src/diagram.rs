@@ -121,9 +121,11 @@ impl Svg {
     fn mark(&mut self, m: &Mark, (from, [x, y]): (P2, P2), joint: bool, name: &str) -> Result<()> {
         if m.to != [0., 0.] {
             let d = path(&[vec![from, [x, y]]], false);
+            // At the end of a wire the line must not look like more of the wire.
+            let ink = if name.is_empty() { BLACK } else { GREY };
             write!(
                 self.paths,
-                r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{BLACK}" stroke-width="1.2" d="{d}"/>"##
+                r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{ink}" stroke-width="1.2" d="{d}"/>"##
             )?;
         }
         let (back, ink) = if joint {
@@ -408,11 +410,28 @@ pub(super) fn figure(
                 .is_some_and(|s| listed(list, s.name) && apart.is_none_or(|a| f.aside(s.name) == a))
         })
     };
-    for (fill, stroke, aside) in [(GREY, PALE, true), (BLACK, BLACK, false)] {
-        let rings = area(&f.black, Some(aside));
+    // Those that lie there already are as light as the lines of the surroundings.
+    let laid = buffer.rings(|i| {
+        (shown.get(i as usize)).is_some_and(|s| {
+            f.aside(s.name) && listed(&f.black, s.name) && listed(&book.wire, s.name)
+        })
+    });
+    let grey: Vec<String> = f
+        .black
+        .iter()
+        .filter(|n| !listed(&book.wire, n))
+        .cloned()
+        .collect();
+    for (fill, stroke, list, aside) in [(GREY, PALE, &grey, true), (BLACK, BLACK, &f.black, false)]
+    {
+        let rings = area(list, Some(aside));
         if !rings.is_empty() {
             let d = path(&rings, true);
             write!(svg.paths, r#"<path fill="{fill}" stroke="none" d="{d}"/>"#)?;
+        }
+        if aside && !laid.is_empty() {
+            let d = path(&laid, true);
+            write!(svg.paths, r#"<path fill="{PALE}" stroke="none" d="{d}"/>"#)?;
         }
         for (&(colour, width), pieces) in &mut lines {
             if colour != stroke {
@@ -469,12 +488,12 @@ pub(super) fn figure(
                 continue;
             }
             // The nearest place that is clear of numbers and wires.
-            let half = text_width(name) * 11. / TEXT / 2.;
+            let half = (text_width(name) * 11. / TEXT / 2.).max(4.);
             let clear = |&[dx, dy]: &P2| {
                 let (x, y) = (x + dx, y + dy);
                 let free = |&[mx, my]: &P2| {
                     let out = [(x - mx).abs() - half, (y - my).abs() - 6.5];
-                    out[0].max(0.).hypot(out[1].max(0.)) > MARK + 1.
+                    out[0].max(0.).hypot(out[1].max(0.)) > MARK + 3.
                 };
                 let is_wire = |u: f64, v: f64| {
                     let (i, j) = ((u * FINE) as usize + 1, (v * FINE) as usize + 1);
@@ -483,17 +502,25 @@ pub(super) fn figure(
                     part.flatten().is_some_and(|s| listed(&book.wire, s.name))
                 };
                 marks.iter().all(|m| free(&m.1))
-                    && (-13..=13).all(|v| {
-                        let steps = (half / 0.5) as i32;
+                    && (-18..=18).all(|v| {
+                        let steps = ((half + 3.) / 0.5) as i32;
                         let v = y + f64::from(v) * 0.5;
                         (-steps..=steps).all(|u| !is_wire(x + f64::from(u) * 0.5, v))
                     })
             };
-            let [dx, dy] = ways.iter().copied().find(clear).unwrap_or_default();
+            let [dx, dy] = (ways.iter().copied().find(clear))
+                .with_context(|| format!("{}: no free place for {name}", f.name))?;
             let (x, y) = (x + dx, y + dy);
+            svg.bounds.merge(&AABB::from_corners(
+                [x - half, y - 6.5],
+                [x + half, y + 6.5],
+            ));
             write!(
                 svg.texts,
-                r##"<text x="{}" y="{}" text-anchor="middle" font-size="11" fill="#6f6f6f" stroke="#fff" stroke-width="3" paint-order="stroke">{}</text>"##,
+                r##"<rect x="{}" y="{}" width="{}" height="13" fill="#fff"/><text x="{}" y="{}" text-anchor="middle" font-size="11" fill="#6f6f6f">{}</text>"##,
+                number(x - half - 1.),
+                number(y - 6.5),
+                number(2. * half + 2.),
                 number(x),
                 number(y + 3.9),
                 plain(name)
@@ -510,6 +537,16 @@ pub(super) fn figure(
     for (m, ends) in f.mark.iter().zip(marks) {
         let joint = matches!(&m.at, Place::Part(name) if listed(&book.joint, name));
         svg.mark(m, ends, joint, say(&m.name))?;
+    }
+    if let Some([x0, y0, x1, y1]) = f.page {
+        let page = AABB::from_corners([x0, y0], [x1, y1]);
+        ensure!(
+            page.contains_envelope(&svg.bounds),
+            "{}: the page has to hold {:?}",
+            f.name,
+            svg.bounds
+        );
+        svg.bounds = page;
     }
     Ok(svg.finish(&camera))
 }

@@ -1,11 +1,13 @@
 // Read the mesh file made by the assembly-guide crate. The guide uses millimetres with Z up.
-import { Mesh, BufferAttribute, BufferGeometry, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Vector3 } from 'three';
+import { Box3, Mesh, BufferAttribute, BufferGeometry, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { gunzipSync } from 'three/addons/libs/fflate.module.js';
-import { place, type Point, type Track } from './motion.ts';
+import type { Point, Track } from './motion.ts';
+import type { Leg } from './wires.ts';
 
 export type Step = {
+  lay?: Leg[][];
   seconds: number;
   view: Point;
   frame: [width: number, height: number, scale: number, x: number, y: number];
@@ -71,6 +73,7 @@ let source: string;
 let model: ReturnType<typeof read> | undefined;
 export function load(url: string) {
   if (source !== url) {
+    model?.then(data => data.dispose(), () => {});
     source = url;
     model = undefined;
   }
@@ -89,25 +92,58 @@ async function read(url: string) {
   const { scene } = await loader.parseAsync(bytes.buffer as ArrayBuffer, '');
   scene.updateMatrixWorld();
   const steps: Record<string, Step> = scene.userData.steps;
-  const rounded = new Set(Object.values(steps).flatMap(s => s.round));
-  const parts: {name: string; geometry: () => ReturnType<typeof surface>}[] = [];
+  const views = Object.values(steps);
+  const rounded = new Set(views.flatMap(s => s.round));
+  // Beyond 128 parts, individual draw calls and fitting every vertex miss the frame budget.
+  const batch = views.some(s => Object.keys(s.parts).length > 128);
+  const groups = new Map<string, { name: string; meshes: Mesh[] }>();
   scene.traverse(child => {
     if (!(child instanceof Mesh)) return;
     // gltfpack places the quantised primitive below the original named node.
-    const name = child.userData.name ?? child.parent?.userData.name;
+    const name: string = child.userData.name ?? child.parent?.userData.name;
     if (!name) throw new Error('Unnamed part');
-    let geometry: ReturnType<typeof surface>;
-    parts.push({ name, geometry() {
-      if (!geometry) {
-        const pos = child.geometry.getAttribute('position');
-        const points = Array.from({ length: pos.count }, (_, i) => {
-          const p = new Vector3().fromBufferAttribute(pos, i).applyMatrix4(child.matrixWorld);
-          return place(p.toArray());
-        });
-        geometry = surface(points, child.geometry.index!.array, rounded.has(name));
-      }
-      return geometry;
-    } });
+    // Join only pieces with the same motion and ink in every view. A landing mark needs its own outline.
+    const styles = views.map(s => s.parts[name]);
+    const key = batch && styles.every(s => s?.[5] == null) ? JSON.stringify([rounded.has(name), styles]) : name;
+    if (!groups.has(key)) groups.set(key, { name, meshes: [] });
+    groups.get(key)!.meshes.push(child);
   });
-  return { parts, steps };
+
+  const built: ReturnType<typeof surface>[] = [];
+  const parts = Array.from(groups.values(), ({ name, meshes }) => {
+    let geometry: ReturnType<typeof surface>;
+    return { name, geometry() {
+      if (geometry) return geometry;
+      const corners: Vector3[] = [], points: Vector3[] = [];
+      const indices = new Uint32Array(meshes.reduce((n, m) => n + m.geometry.index!.count, 0));
+      let cursor = 0;
+      for (const child of meshes) {
+        const pos = child.geometry.getAttribute('position');
+        const offset = points.length;
+        const box = new Box3();
+        for (let i = 0; i < pos.count; i++) {
+          const p = new Vector3().fromBufferAttribute(pos, i).applyMatrix4(child.matrixWorld);
+          p.set(p.x, p.z, -p.y).multiplyScalar(.001);
+          points.push(p);
+          if (batch) box.expandByPoint(p);
+        }
+        for (const index of child.geometry.index!.array) indices[cursor++] = index + offset;
+        if (batch) {
+          for (const x of [box.min.x, box.max.x])
+            for (const y of [box.min.y, box.max.y])
+              for (const z of [box.min.z, box.max.z]) corners.push(new Vector3(x, y, z));
+        }
+      }
+      geometry = surface(points, indices, rounded.has(name));
+      if (batch) geometry.body.userData.bounds = new BufferGeometry().setFromPoints(corners).getAttribute('position');
+      built.push(geometry);
+      return geometry;
+    } };
+  });
+  return { parts, steps, dispose() {
+    for (const { body, lines } of built) {
+      body.dispose();
+      lines.dispose();
+    }
+  } };
 }
