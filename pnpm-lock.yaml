@@ -210,8 +210,8 @@ importers:
         version: 0.187.0
     devDependencies:
       '@fontsource/pretendard':
-        specifier: 6.0.2
-        version: 6.0.2
+        specifier: 6.0.0
+        version: 6.0.0
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0
@@ -456,8 +456,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/pretendard@6.0.2':
-    resolution: {integrity: sha512-0XgUTgWz2C0K4bX40AGqBDbDvcJBDj7dTyWbFzyvOJEg+fURKYqm/ZvEwdSCw0oWbhTR/kHB1AUP8BCVrOrgIQ==}
+  '@fontsource/pretendard@6.0.0':
+    resolution: {integrity: sha512-SAgFCYaEo4CqL2VsOvtxYZtFujXUNKQB5DnlbLCqGWem/bm/Ub5OlsXZIQzn3w2Al7jhKwBki+Xw/K286YTOww==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2102,7 +2102,7 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@fontsource/pretendard@6.0.2': {}
+  '@fontsource/pretendard@6.0.0': {}
 
   '@img/colour@1.1.0':
     optional: true
