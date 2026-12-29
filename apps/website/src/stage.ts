@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { count, paint, rapid } from './frames';
+import { paint, rapid } from './frames';
 
 export const loadModel = async (url: string) => (await new GLTFLoader().loadAsync(url)).scene as Group;
 
@@ -93,7 +93,6 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     camera.far = distance + radius * 1.1;
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
-    count?.();
   }
   function draw() {
     if (canvas.clientWidth) paint(render);

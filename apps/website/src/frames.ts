@@ -1,16 +1,23 @@
-// When the 3D viewer computes and draws its next picture: with every frame of the browser.
+// When the 3D viewer computes and draws its next picture: with every frame of the browser, and in Safari twice as often.
 //
-// Trial for Safari, which gives a page 60 frames a second on a screen of 120 Hz. With "?fps=120" in the address the
-// canvas is drawn offscreen, which Safari shows without waiting for its next frame, and there is one more picture
-// halfway between two frames. "?fps" alone counts the pictures of the usual way. See https://rida.dev/blog/bypassing-ios-safari-60-fps-limit
-const trial = new URLSearchParams(location.search).get('fps');
-export const rapid = trial === '120' && 'transferControlToOffscreen' in HTMLCanvasElement.prototype;
+// Safari gives a page 60 frames a second, also on a screen of 120 Hz. It shows an offscreen canvas without waiting for
+// the next of them, so one more picture fits halfway. See https://rida.dev/blog/bypassing-ios-safari-60-fps-limit
+export const rapid = navigator.vendor.startsWith('Apple') && offscreen();
 const HALF = 1000 / 120;
+
+/** Whether WebGL 2 works on an offscreen canvas. The first versions of Safari that have one cannot do it. */
+function offscreen() {
+  const gl = 'OffscreenCanvas' in window && new OffscreenCanvas(1, 1).getContext('webgl2');
+  if (gl) gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return Boolean(gl);
+}
 
 const waiting = new Map<number, FrameRequestCallback>();
 let picture: (() => void) | undefined;
 let last = 0;
 let asked = false;
+let before = 0;
+let pace = 1000 / 60;
 let between = 0;
 
 function run(time: number) {
@@ -27,10 +34,14 @@ function frame(time: number) {
   asked = false;
   // One that comes too late is left out.
   clearTimeout(between);
+  // The usual time between two frames. Single ones come early or late, and after a rest there is none before.
+  if (time - before < 100) pace += (time - before - pace) / 8;
+  before = time;
   run(time);
   if (!waiting.size) return;
   ask();
-  if (rapid) between = window.setTimeout(() => run(time + HALF), Math.max(0, HALF - (performance.now() - time)));
+  // Only between frames of 60 Hz: a phone that saves power has 30, and other settings of Safari give 120.
+  if (rapid && pace > 12 && pace < 24) between = window.setTimeout(() => run(time + HALF), Math.max(0, HALF - (performance.now() - time)));
 }
 
 function ask() {
@@ -51,27 +62,3 @@ export function paint(callback: () => void) {
   picture = callback;
   ask();
 }
-
-/** For the trial: how many pictures a second the last movement had, and the longest time without a new one. */
-export const count = trial === null ? undefined : (() => {
-  const box = document.createElement('p');
-  box.style.cssText = 'position:absolute;top:0;left:1rem;margin:0.75rem 0;color:black;font-variant-numeric:tabular-nums';
-  const text = document.createElement('span');
-  box.append(...['', '120'].map(way => {
-    const link = document.createElement(way === trial ? 'b' : 'a');
-    link.textContent = way || '60';
-    if (link instanceof HTMLAnchorElement) link.href = way ? '?fps=120' : '?fps';
-    link.style.marginRight = '0.75rem';
-    return link;
-  }));
-  box.append(text);
-  document.querySelector('.stage')!.append(box);
-  let times: number[] = [];
-  return () => {
-    const now = performance.now();
-    if (now - (times.at(-1) ?? 0) > 100) times = [];
-    times.push(now);
-    const gaps = times.slice(1).map((time, i) => time - times[i]);
-    if (gaps.length > 5) text.textContent = `${Math.round(1000 * gaps.length / (now - times[0]))} fps, ${Math.round(Math.max(...gaps))} ms`;
-  };
-})();
