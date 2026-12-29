@@ -248,19 +248,16 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     let target = match project {
         Project::PageTurner { through_hole } => expected(through_hole),
         Project::Port => split::port(&doc)?,
-        Project::Wiring { right } => split::wiring(&doc, &root, right)?,
+        Project::Wiring { right } => {
+            let count = split::wiring(&doc, &root, right)?;
+            ensure!(!pcb.exists(), "Hand wiring must not have a PCB");
+            println!(
+                "Split Keyboard {name}: ERC, matrix, GPIOs, power, wires.csv and {count} connections OK"
+            );
+            return Ok(());
+        }
     };
-    let pins = schematic(&doc)?;
-    compare("schematic", &pins, &target)?;
-    if let Project::Wiring { right } = project {
-        wires::check(&doc, &root, right, pins)?;
-        ensure!(!pcb.exists(), "Hand wiring must not have a PCB");
-        println!(
-            "Split Keyboard {name}: ERC, matrix, GPIOs, power, wires.csv and {} connections OK",
-            target.len()
-        );
-        return Ok(());
-    }
+    compare("schematic", &schematic(&doc)?, &target)?;
     legends(&fs::read_to_string(&pcb)?, project)?;
     check_fills(&pcb, tmp)?;
     // Check the stored board itself. Rebuilding it for DRC can hide stale islands.

@@ -2,6 +2,7 @@
 
 use anyhow::{Context, Result, ensure};
 use gltf::{Gltf, scene::Transform};
+use rstar::{AABB, Envelope};
 use serde::Deserialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::{fs, path::Path};
@@ -85,19 +86,6 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
     ))
 }
 
-type Corners = [[f64; 3]; 2];
-
-fn grow(corners: &mut Corners, point: [f64; 3]) {
-    for (i, v) in point.into_iter().enumerate() {
-        corners[0][i] = corners[0][i].min(v);
-        corners[1][i] = corners[1][i].max(v);
-    }
-}
-
-fn extent([lo, hi]: Corners) -> [f64; 3] {
-    [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]
-}
-
 /// Size of a part along its own axes, then its corners as it stands in the model, all in CAD millimetres. glTF is Y-up, CAD is Z-up: (x, -z, y).
 fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
     let (_, _, s) = node.transform().decomposed();
@@ -108,8 +96,7 @@ fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
     ensure!(ok, "unsupported transform or children");
     let m = node.transform().matrix().map(|c| c.map(f64::from));
     let scale = 1000.0 * f64::from(s[0]);
-    let empty = [[f64::INFINITY; 3], [f64::NEG_INFINITY; 3]];
-    let (mut own, mut placed) = (empty, empty);
+    let (mut own, mut placed) = (AABB::new_empty(), AABB::new_empty());
     for prim in node.mesh().context("missing mesh")?.primitives() {
         let pos = prim
             .reader(|_| Some(blob))
@@ -119,12 +106,17 @@ fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
             let p = p.map(f64::from);
             ensure!(p.iter().all(|v| v.is_finite()), "non-finite vertex");
             let c = |i| 1000.0 * (m[0][i] * p[0] + m[1][i] * p[1] + m[2][i] * p[2] + m[3][i]);
-            grow(&mut own, [scale * p[0], -scale * p[2], scale * p[1]]);
-            grow(&mut placed, [c(0), -c(2), c(1)]);
+            own.merge(&AABB::from_point([
+                scale * p[0],
+                -scale * p[2],
+                scale * p[1],
+            ]));
+            placed.merge(&AABB::from_point([c(0), -c(2), c(1)]));
         }
     }
-    ensure!(own[0][0].is_finite(), "no vertices");
-    Ok([extent(own), placed[0], placed[1]])
+    ensure!(own != AABB::new_empty(), "no vertices");
+    let size = [0, 1, 2].map(|i| own.upper()[i] - own.lower()[i]);
+    Ok([size, placed.lower(), placed.upper()])
 }
 
 #[cfg(test)]
@@ -137,7 +129,7 @@ mod tests {
             .flatten()
             .flat_map(f32::to_le_bytes)
             .collect();
-        let mut json = serde_json::to_vec(&serde_json::json!({
+        let json = serde_json::to_vec(&serde_json::json!({
             "asset": { "version": "2.0" },
             "buffers": [{ "byteLength": bin.len() }],
             "bufferViews": [{ "buffer": 0, "byteOffset": 0, "byteLength": bin.len() }],
@@ -147,20 +139,18 @@ mod tests {
             "nodes": [{ "name": "part_000", "mesh": 0 }]
         }))
         .unwrap();
-        while !json.len().is_multiple_of(4) {
-            json.push(b' ');
+        let glb = gltf::binary::Glb {
+            // to_vec computes the padded file length.
+            header: gltf::binary::Header {
+                magic: *b"glTF",
+                version: 2,
+                length: 0,
+            },
+            json: json.into(),
+            bin: Some(bin.into()),
         }
-        let total = (12 + 8 + json.len() + 8 + bin.len()) as u32;
-        let mut glb = Vec::with_capacity(total as usize);
-        glb.extend_from_slice(b"glTF");
-        glb.extend_from_slice(&2u32.to_le_bytes());
-        glb.extend_from_slice(&total.to_le_bytes());
-        glb.extend_from_slice(&(json.len() as u32).to_le_bytes());
-        glb.extend_from_slice(b"JSON");
-        glb.extend_from_slice(&json);
-        glb.extend_from_slice(&(bin.len() as u32).to_le_bytes());
-        glb.extend_from_slice(b"BIN\0");
-        glb.extend_from_slice(&bin);
+        .to_vec()
+        .unwrap();
         let parts =
             serde_json::from_str(r#"[{"id":"part_000","name":"BoxA","size":[10.0,2.0,3.0]}]"#)
                 .unwrap();

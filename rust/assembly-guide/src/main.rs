@@ -234,18 +234,6 @@ fn turned(p: V3, (centre, axis, degrees): (V3, V3, f64)) -> V3 {
     add(centre, add(across, mul(k, dot(k, v) * (1. - c))))
 }
 
-/// Lowest and highest corner of the box round some points.
-fn bounds(points: &[V3]) -> (V3, V3) {
-    points
-        .iter()
-        .fold(([f64::MAX; 3], [f64::MIN; 3]), |(low, high), p| {
-            (
-                [0, 1, 2].map(|i| low[i].min(p[i])),
-                [0, 1, 2].map(|i| high[i].max(p[i])),
-            )
-        })
-}
-
 fn matches(pattern: &str, name: &str) -> bool {
     match pattern.split_once('*') {
         None => pattern == name,

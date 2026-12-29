@@ -1,7 +1,6 @@
 // Check a complete saved-bond run. Run radio judge <results> --split 1.
-use crate::parse::{ADVERTISING, Device, RadioUse, scan};
+use crate::parse::{Device, HOST_HID, RadioUse, heard, hid_bytes, scan};
 use anyhow::{Context, Result, ensure};
-use std::collections::BTreeSet;
 use std::path::Path;
 
 pub struct Recording {
@@ -43,13 +42,10 @@ fn hid(host: &str) -> Result<Vec<(f64, u16)>> {
         !host.contains("HOST unexpected HID"),
         "malformed HID report"
     );
-    scan(host, r"@(\S+).*?HOST HID (.+)")?
+    scan(host, HOST_HID)?
         .into_iter()
         .map(|(ms, payload)| {
-            let bytes = payload
-                .split_whitespace()
-                .map(|x| u8::from_str_radix(x, 16))
-                .collect::<Result<Vec<_>, _>>()?;
+            let bytes = hid_bytes(&payload)?;
             ensure!(
                 bytes.len() == 8 && bytes[1] == 0 && bytes[3..] == [0; 5],
                 "unexpected HID payload {payload}"
@@ -72,13 +68,7 @@ pub fn read(dir: &Path) -> Result<Recording> {
     let l = left.log(dir)?;
     let h = host.log(dir)?;
     let lanes = [right.uses(dir)?, left.uses(dir)?, host.uses(dir)?];
-    let received = lanes.each_ref().map(|v| {
-        v.iter()
-            .filter(|p| p.heard && p.address != ADVERTISING)
-            .map(|p| p.address.as_str())
-            .collect::<BTreeSet<_>>()
-    });
-    let [central, peripheral, computer] = received;
+    let [central, peripheral, computer] = lanes.each_ref().map(|lane| heard(lane));
     ensure!(
         central
             .intersection(&peripheral)
@@ -198,6 +188,8 @@ mod tests {
             hid(&format!("{prefix}02 00 24 00 00 00 00 00")).unwrap()[0].1,
             0x224
         );
+        assert!(hid(&format!("{prefix}02 00")).is_err());
+        assert!(hid(&format!("{prefix}GG")).is_err());
         assert!(hid(&format!("{prefix}02 00 24 04 00 00 00 00")).is_err());
     }
 }

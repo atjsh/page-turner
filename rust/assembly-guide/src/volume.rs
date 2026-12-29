@@ -1,6 +1,7 @@
 //! Intersection volume for contacting solids. Check with cargo test -p assembly-guide.
-use super::check::{Tree, Tri, extent};
+use super::check::{Tree, Tri};
 use super::*;
+use rstar::AABB;
 
 // Project along Z. Along a vertical ray the signed faces above a point sum to the
 // indicator of a closed solid. Multiplying the two indicators pairs their faces.
@@ -12,11 +13,11 @@ pub(super) fn volume(points: &[V3], faces: &[[usize; 3]], other: &Tree) -> f64 {
         if normal(tri)[2].abs() < 1e-12 {
             continue;
         }
-        let mut low = extent(tri).lower();
-        let mut high = extent(tri).upper();
+        let bounds = AABB::from_points(&tri);
+        let (mut low, mut high) = (bounds.lower(), bounds.upper());
         low[2] = f64::NEG_INFINITY;
         high[2] = f64::INFINITY;
-        let column = rstar::AABB::from_corners(low, high);
+        let column = AABB::from_corners(low, high);
         for other in other.locate_in_envelope_intersecting(&column) {
             let b = other.data;
             let n = normal(b);

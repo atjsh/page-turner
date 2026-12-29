@@ -1,10 +1,11 @@
 //! Follow the assembly guide's wires through the KiCad netlist. Run cargo run -p pcb-check.
 use super::Nets;
 use anyhow::{Context, Result, ensure};
+use key_table::Key;
 use roxmltree::Document;
 use std::{collections::BTreeMap, fs, path::Path};
 
-pub fn check(doc: &Document, root: &Path, right: bool, mut pins: Nets) -> Result<()> {
+pub fn check(doc: &Document, root: &Path, side: &str, mut pins: Nets, keys: &[Key]) -> Result<()> {
     // The switch/diode joints and the unused pin were checked in split::wiring.
     pins.retain(|_, net| net != "NC" && !net.starts_with("K_"));
     let mut labels = Nets::new();
@@ -12,28 +13,11 @@ pub fn check(doc: &Document, root: &Path, right: bool, mut pins: Nets) -> Result
         .descendants()
         .filter(|n| n.has_tag_name("node") && n.attribute("ref") == Some("A1"))
     {
-        let pad = node
-            .attribute("pinfunction")
-            .context("Missing XIAO pad")?
-            .split('_')
-            .next()
-            .unwrap();
-        labels.insert(
-            format!("XIAO {pad}"),
-            format!("A1.{}", node.attribute("pin").unwrap()),
-        );
+        let function = node.attribute("pinfunction").context("Missing XIAO pad")?;
+        let pad = function.split('_').next().unwrap();
+        let pin = node.attribute("pin").context("Missing pin")?;
+        labels.insert(format!("XIAO {pad}"), format!("A1.{pin}"));
     }
-    let side = if right { "R" } else { "L" };
-    let csv = fs::read_to_string(root.join("manual/wires.csv"))?;
-    let keys = keys(root, side, &mut labels)?;
-    verify(&csv, side, labels, pins, keys).context("wires.csv")
-}
-
-type Point = [f64; 3];
-type Points = BTreeMap<String, Point>;
-
-// Use the same IDs and positions that split::wiring checked against the switches.
-fn keys(root: &Path, side: &str, labels: &mut Nets) -> Result<Points> {
     type Diode = (String, u8, f64, f64, f64, f64, f64, f64, f64);
     let mut diodes = BTreeMap::new();
     for row in csv::Reader::from_path(root.join("manual/diodes.csv"))?.deserialize::<Diode>() {
@@ -45,23 +29,19 @@ fn keys(root: &Path, side: &str, labels: &mut Nets) -> Result<Points> {
         );
     }
     let mut ends = Points::new();
-    for row in csv::Reader::from_path(root.join("enclosure/keys.csv"))?.deserialize::<Nets>() {
-        let k = row?;
-        if k["side"] != side || k["key"] == "cover" {
-            continue;
-        }
-        let n = k["position"].parse::<usize>()? + 101;
-        let key = &k["key"];
+    for (i, k) in keys.iter().enumerate().filter(|(_, k)| k.side == side) {
+        let n = i + 101;
+        let key = &k.name;
         let (band, tx, ty) = diodes
-            .remove(&k["id"])
+            .remove(&k.id)
             .with_context(|| format!("Missing diode for {key}"))?;
         // The two socket tabs are symmetric about the midpoint of the two switch pins.
         let (mut dx, mut dy) = (-5.9 - 3.8, 5.);
-        for _ in 0..k["turn"].parse::<u16>()? / 90 {
+        for _ in 0..k.turn.context("Missing switch rotation")? / 90 {
             (dx, dy) = (-dy, dx);
         }
-        let x = 2. * k["stem_x"].parse::<f64>()? + dx - tx;
-        let y = 2. * k["stem_y"].parse::<f64>()? + dy - ty;
+        let x = 2. * k.stem_x.context("Missing stem_x")? + dx - tx;
+        let y = 2. * k.stem_y.context("Missing stem_y")? + dy - ty;
         let lift = match (side, key.as_str()) {
             ("R", "7") => 0.25,
             ("L", "Esc") => 0.12,
@@ -73,8 +53,12 @@ fn keys(root: &Path, side: &str, labels: &mut Nets) -> Result<Points> {
         ends.insert(format!("S {key}"), band);
         ends.insert(format!("C {key}"), [x, y, -2.75 + lift]);
     }
-    Ok(ends)
+    let csv = fs::read_to_string(root.join("manual/wires.csv"))?;
+    verify(&csv, side, labels, pins, ends).context("wires.csv")
 }
+
+type Point = [f64; 3];
+type Points = BTreeMap<String, Point>;
 
 fn point(s: &str) -> Result<Point> {
     let xyz = s

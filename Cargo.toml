@@ -1,5 +1,5 @@
 [workspace]
-members = ["rust/assembly-guide", "hardware/check", "simulation/common", "simulation/power", "simulation/radio", "tools"]
+members = ["rust/assembly-guide", "rust/key-table", "hardware/check", "simulation/common", "simulation/power", "simulation/radio", "tools"]
 resolver = "3"
 
 [workspace.package]
@@ -8,6 +8,8 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
+key-table = { path = "rust/key-table" }
+rstar = "0.12"
 sim-core = { path = "simulation/common" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

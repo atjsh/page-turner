@@ -1,5 +1,5 @@
 //! BabbleSim CSV and device logs. Run radio air <run> again 8000.
-use std::{fs, io::Read, path::Path};
+use std::{collections::BTreeSet, fs, io::Read, num::ParseIntError, path::Path};
 
 use anyhow::{Context, Result, ensure};
 use chrono::{NaiveTime, Timelike};
@@ -8,6 +8,7 @@ use regex::Regex;
 use serde::Deserialize;
 
 pub const ADVERTISING: &str = "0x8E89BED6";
+pub const HOST_HID: &str = r"@(\S+).*?HOST HID (.+)";
 pub const KEY_LEFT: u32 = 80;
 pub const KEY_RIGHT: u32 = 79;
 
@@ -88,6 +89,13 @@ fn read_radio<R: Read>(input: R, receive: bool) -> Result<Vec<RadioUse>> {
     Ok(out)
 }
 
+pub fn heard(uses: &[RadioUse]) -> BTreeSet<&str> {
+    uses.iter()
+        .filter(|u| u.heard && u.address != ADVERTISING)
+        .map(|u| u.address.as_str())
+        .collect()
+}
+
 pub fn group_events(uses: &[RadioUse]) -> Vec<RadioEvent> {
     let mut out: Vec<RadioEvent> = Vec::new();
     for u in uses {
@@ -108,6 +116,14 @@ pub fn group_events(uses: &[RadioUse]) -> Vec<RadioEvent> {
         }
     }
     out
+}
+
+// The pause test accepts chords. Leave report validation to each caller.
+pub fn hid_bytes(payload: &str) -> Result<Vec<u8>, ParseIntError> {
+    payload
+        .split_whitespace()
+        .map(|x| u8::from_str_radix(x, 16))
+        .collect()
 }
 
 pub fn scan(log: &str, pat: &str) -> Result<Vec<(f64, String)>> {

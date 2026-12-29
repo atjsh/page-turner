@@ -757,6 +757,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "key-table"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "csv",
+ "serde",
+]
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -894,6 +903,7 @@ dependencies = [
  "anyhow",
  "csv",
  "geo",
+ "key-table",
  "roxmltree",
  "tempfile",
 ]
@@ -1350,6 +1360,8 @@ dependencies = [
  "csv",
  "gltf",
  "ihex",
+ "key-table",
+ "rstar",
  "serde",
  "serde_json",
 ]

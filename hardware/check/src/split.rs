@@ -3,11 +3,7 @@
 use super::{Nets, connect};
 use anyhow::{Context, Result, ensure};
 use roxmltree::{Document, Node};
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    fs,
-    path::Path,
-};
+use std::{collections::BTreeMap, fs, path::Path};
 
 // Check values as well as connectivity. KiCad parity alone allows a changed
 // component to pass when the same change is made on both sides.
@@ -269,7 +265,7 @@ fn key_pins(map: &mut Nets, id: &str, position: usize, r: usize, c: usize) {
     connect(map, &format!("S{r}"), &format!("D{n}.1"));
 }
 
-pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
+pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<usize> {
     let mut parts = Parts::read(doc);
     let (side, half, offset, count, module_value) = if right {
         ("R", "right", 6, 34, "XIAO nRF52840 Plus")
@@ -283,38 +279,18 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
     let outlet = source(&root.join("../../firmware/split-keyboard/port.c"))?;
     module(doc, &text, &outlet, right, &mut map)?;
     let rc = transform(&source(&firmware.join("split_keyboard.dtsi"))?)?;
-    let mut ids = BTreeSet::new();
-    let mut positions = BTreeSet::new();
-    let mut cells = BTreeSet::new();
-    let mut keys = csv::Reader::from_path(root.join("enclosure/keys.csv"))?;
+    let keys = key_table::read(&root.join("enclosure/keys.csv"))?;
+    let mut cells = std::collections::BTreeSet::new();
     let mut used = 0;
-    for result in keys.deserialize::<BTreeMap<String, String>>() {
-        let row = result?;
-        let get = |col: &str| {
-            row.get(col)
-                .map(String::as_str)
-                .with_context(|| format!("Missing {col}"))
-        };
-        let id = get("id")?;
-        ensure!(ids.insert(id.to_owned()), "Duplicate {id}");
-        if get("key")? == "cover" {
-            for col in ["position", "matrix_row", "matrix_col"] {
-                ensure!(get(col)?.is_empty(), "Cover {id} has {col}");
-            }
-            continue;
-        }
-        let position = get("position")?.parse::<usize>()?;
-        let r = get("matrix_row")?.parse::<usize>()?;
-        let c = get("matrix_col")?.parse::<usize>()?;
-        ensure!(
-            positions.insert(position) && cells.insert((r, c)),
-            "Duplicate matrix location for {id}"
-        );
+    for (position, key) in keys.iter().enumerate() {
+        let id = &key.id;
+        let (r, c) = (key.matrix_row.parse()?, key.matrix_col.parse()?);
+        ensure!(cells.insert((r, c)), "Duplicate matrix location for {id}");
         ensure!(
             rc.get(position) == Some(&(r, c)),
             "{id} differs from firmware position {position}"
         );
-        if get("side")? != side {
+        if key.side != side {
             continue;
         }
         ensure!(
@@ -323,7 +299,7 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
         );
         let sw = format!("SW{}", position + 101);
         let diode = format!("D{}", position + 101);
-        let switch = parts.take(&sw, get("key")?)?;
+        let switch = parts.take(&sw, &key.name)?;
         field(switch, "ID", id)?;
         field(switch, "MPN", "CPG1353S01D01-07")?;
         field(switch, "Socket", "KH-PS-1702-35")?;
@@ -331,12 +307,12 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
         key_pins(&mut map, id, position, r, c - offset);
         used += 1;
     }
-    ensure!(
-        used == count && positions.len() == 62 && ids.len() == 72,
-        "Unexpected key or cover count"
-    );
+    ensure!(used == count, "Unexpected key or cover count");
     parts.finish()?;
-    Ok(map)
+    let pins = super::schematic(doc)?;
+    super::compare("schematic", &pins, &map)?;
+    super::wires::check(doc, root, side, pins, &keys)?;
+    Ok(map.len())
 }
 
 #[cfg(test)]

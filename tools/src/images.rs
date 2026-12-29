@@ -197,23 +197,8 @@ mod tests {
     fn split_keyboard_types_its_key_table() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let read = |file: &str| fs::read_to_string(root.join(file)).unwrap();
-        let mut keys: Vec<(usize, String, String)> =
-            csv::Reader::from_path(root.join("hardware/split-keyboard/enclosure/keys.csv"))
-                .unwrap()
-                .deserialize::<BTreeMap<String, String>>()
-                .map(Result::unwrap)
-                .filter(|k| !k["position"].is_empty())
-                .map(|k| {
-                    let place = format!("{},{}", k["matrix_row"], k["matrix_col"]);
-                    (
-                        k["position"].parse().unwrap(),
-                        place,
-                        k["side"].clone() + &k["key"],
-                    )
-                })
-                .collect();
-        keys.sort();
-        assert!(keys.len() == 62 && keys.iter().enumerate().all(|(i, k)| i == k.0));
+        let keys =
+            key_table::read(&root.join("hardware/split-keyboard/enclosure/keys.csv")).unwrap();
 
         let numbers = |text: &str, from: &str| -> Vec<String> {
             text.split(from)
@@ -223,7 +208,10 @@ mod tests {
         };
         let tests = "firmware/split-keyboard/tests/keys/";
         let pressed = numbers(&read(&format!("{tests}native_sim.keymap")), " TAP(");
-        let table: Vec<_> = keys.iter().map(|k| k.1.clone()).collect();
+        let table: Vec<_> = keys
+            .iter()
+            .map(|k| format!("{},{}", k.matrix_row, k.matrix_col))
+            .collect();
         assert_eq!(pressed[..62], table);
         let layout = "firmware/split-keyboard/boards/split_keyboard/split_keyboard.dtsi";
         assert_eq!(numbers(&read(layout), " RC(")[..62], table);
@@ -234,14 +222,14 @@ mod tests {
             .filter(|l| l.starts_with("pressed: usage_page 0x07"))
             .map(|l| u32::from_str_radix(&l.split("keycode 0x").nth(1).unwrap()[..2], 16).unwrap())
             .collect();
-        let base: Vec<u32> = keys.iter().filter_map(|k| usage(&k.2)).collect();
+        let base: Vec<_> = keys.iter().filter_map(usage).collect();
         assert_eq!(base.len(), 61);
         assert_eq!(typed[..61], base);
         // With Fn, a key either keeps its letter or has one of these.
-        let fn_keys: Vec<_> = keys.iter().filter(|k| k.2 != "RFn").collect();
+        let fn_keys: Vec<_> = keys.iter().filter(|k| k.name != "Fn").collect();
         assert_eq!(typed.len(), 61 + fn_keys.len());
         for (key, &code) in fn_keys.iter().zip(&typed[61..]) {
-            let fn_code = match key.2.split_at(1).1 {
+            let fn_code = match key.name.as_str() {
                 "Esc" => 0x35,
                 "Minus" => 0x44,
                 "Equal" => 0x45,
@@ -262,18 +250,18 @@ mod tests {
                 "Comma" => 0x4d,
                 "Period" => 0x4e,
                 "Slash" => 0x51,
-                _ => usage(&key.2).unwrap(),
+                _ => usage(key).unwrap(),
             };
-            assert_eq!(code, fn_code, "Fn and {}", key.2);
+            assert_eq!(code, fn_code, "Fn and {}{}", key.side, key.name);
         }
     }
 
     // HID usage of a key by its side and name in the table. Fn types nothing.
-    fn usage(key: &str) -> Option<u32> {
-        let (side, name) = key.split_at(1);
-        let right = if side == "R" { 4 } else { 0 };
+    fn usage(key: &key_table::Key) -> Option<u32> {
+        let name = key.name.as_str();
+        let right = if key.side == "R" { 4 } else { 0 };
         Some(match name {
-            "Fn" => return None,
+            "Fn" if key.side == "R" => return None,
             "0" => 0x27,
             "Enter" => 0x28,
             "Esc" => 0x29,

@@ -1,5 +1,7 @@
 //! Place a figure, its lines, numbers, labels and arrows. Run with cargo test -p assembly-guide.
 use super::*;
+use rstar::{AABB, Envelope};
+
 #[derive(Default)]
 pub(super) struct Bounds(pub(super) Option<[f64; 4]>);
 impl Bounds {
@@ -54,9 +56,8 @@ pub(super) fn figure(
         };
         let points: Vec<V3> = part.points.iter().map(|&p| moved(p)).collect();
         if let Some(name) = f.names.iter().find(|n| matches(n, &part.name)) {
-            let (low, high) = bounds(&points);
             let head = name.find('*').unwrap_or(0);
-            names.push((&part.name[head..], mul(add(low, high), 0.5)));
+            names.push((&part.name[head..], AABB::from_points(&points).center()));
             continue;
         }
         rounds.push(if listed(round, &part.name) {
@@ -90,11 +91,9 @@ pub(super) fn figure(
         "{}: crop needs a frame",
         f.name
     );
-    let boxes: Vec<(&str, V3, V3)> = (shown.iter())
-        .map(|(name, points, _)| {
-            let (low, high) = bounds(points);
-            (*name, low, high)
-        })
+    let boxes: Vec<_> = shown
+        .iter()
+        .map(|(name, points, _)| (*name, AABB::from_points(points)))
         .collect();
     let place = |p: &Place| -> Result<V3> {
         let (name, share) = match p {
@@ -102,16 +101,13 @@ pub(super) fn figure(
             Place::Part(name) => (name, [0.5; 3]),
             Place::In(name, share) => (name, *share),
         };
-        let (low, high) = (boxes.iter())
-            .filter(|b| matches(name, b.0))
-            .map(|b| (b.1, b.2))
-            .reduce(|a, b| {
-                (
-                    [0, 1, 2].map(|i| a.0[i].min(b.0[i])),
-                    [0, 1, 2].map(|i| a.1[i].max(b.1[i])),
-                )
-            })
+        let bounds = boxes
+            .iter()
+            .filter(|(part, _)| matches(name, part))
+            .map(|(_, b)| *b)
+            .reduce(|a, b| a.merged(&b))
             .with_context(|| format!("{}: {name} is not shown", f.name))?;
+        let (low, high) = (bounds.lower(), bounds.upper());
         Ok([0, 1, 2].map(|i| low[i] + (high[i] - low[i]) * share[i]))
     };
 

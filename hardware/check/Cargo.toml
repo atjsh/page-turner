@@ -7,6 +7,7 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 csv.workspace = true
+key-table.workspace = true
 geo = { version = "0.30", default-features = false }
 roxmltree = "0.20"
 tempfile = "3"

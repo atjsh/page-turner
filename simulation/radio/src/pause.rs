@@ -1,8 +1,9 @@
 //! Typing after pauses on the Split Keyboard. Run radio pause <results>/split-pause.* or split-order.*, all of one kind.
 //! Expected keys come from the key events in the logs of both halves, in the order of their time.
-use crate::parse::{ADVERTISING, Device, RadioEvent, group_events, scan};
+use crate::parse::{
+    ADVERTISING, Device, HOST_HID, RadioEvent, group_events, heard, hid_bytes, scan,
+};
 use anyhow::{Context, Result, bail, ensure};
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 /// A longer time without a key event is a pause. ms.
@@ -51,12 +52,9 @@ fn events(log: &str, left: bool) -> Result<Vec<Event>> {
 
 /// New keys in the reports, and the time of each report without any key.
 fn typed(host: &str) -> Result<(Vec<Key>, Vec<f64>)> {
-    let (mut keys, mut empty, mut before) = (Vec::new(), Vec::new(), Vec::new());
-    for (ms, text) in scan(host, r"@(\S+).*?HOST HID (.+)")? {
-        let b: Vec<u8> = text
-            .split_whitespace()
-            .map(|x| u8::from_str_radix(x, 16))
-            .collect::<Result<_, _>>()?;
+    let (mut keys, mut empty, mut before) = (Vec::new(), Vec::new(), [0; 6]);
+    for (ms, text) in scan(host, HOST_HID)? {
+        let b = hid_bytes(&text)?;
         ensure!(b.len() == 8, "report {text}");
         let shift = b[0] & 0x22 != 0;
         for &usage in b[2..].iter().filter(|u| **u != 0 && !before.contains(*u)) {
@@ -70,7 +68,7 @@ fn typed(host: &str) -> Result<(Vec<Key>, Vec<f64>)> {
         if b.iter().all(|x| *x == 0) {
             empty.push(ms);
         }
-        before = b[2..].to_vec();
+        before.copy_from_slice(&b[2..]);
     }
     Ok((keys, empty))
 }
@@ -132,17 +130,13 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
     let [right, left, host] = Device::SPLIT;
     let logs = [right.log(dir)?, left.log(dir)?, host.log(dir)?];
     let uses = [right.uses(dir)?, left.uses(dir)?, host.uses(dir)?];
-    let heard = uses.each_ref().map(|v| {
-        v.iter()
-            .filter(|u| u.heard && u.address != ADVERTISING)
-            .map(|u| u.address.as_str())
-            .collect::<BTreeSet<_>>()
-    });
+    let addresses = uses.each_ref().map(|lane| heard(lane));
     let link = |a: usize, b: usize| {
         let on: Vec<_> = uses[a]
             .iter()
             .filter(|u| {
-                heard[a].contains(u.address.as_str()) && heard[b].contains(u.address.as_str())
+                let address = u.address.as_str();
+                addresses[a].contains(address) && addresses[b].contains(address)
             })
             .cloned()
             .collect();
@@ -168,17 +162,12 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
     let (got, empty) = typed(&logs[2])?;
 
     // Parts between pauses.
-    let mut parts: Vec<Vec<(Event, bool)>> = Vec::new();
-    for e in all {
-        match parts.last_mut() {
-            Some(p) if e.0.0 - p.last().context("part")?.0.0 < PAUSE => p.push(e),
-            _ => parts.push(vec![e]),
-        }
-    }
+    let mut parts = all.chunk_by(|a, b| b.0.0 - a.0.0 < PAUSE).peekable();
     let mut last: Option<f64> = None;
-    for (i, part) in parts.iter().enumerate() {
+    while let Some(part) = parts.next() {
         let (from, end) = (part[0].0.0, part[part.len() - 1].0.0);
-        let next = parts.get(i + 1).map_or(end + PAUSE, |p| p[0].0.0);
+        let following = parts.peek().map(|p| p[0].0.0);
+        let next = following.unwrap_or(end + PAUSE);
         let mut shift = false;
         let mut want = Vec::new();
         for &((ms, down, usage), left) in part {
@@ -197,9 +186,9 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
         let have: Vec<_> = got
             .iter()
             .filter(|k| (from - 1.0..next - 1.0).contains(&k.ms))
+            .copied()
             .collect();
         let order = |k: &[Key]| k.iter().map(|k| k.usage).collect::<Vec<_>>();
-        let have: Vec<Key> = have.into_iter().copied().collect();
         let (mut a, mut b) = (order(&want), order(&have));
         let same = a == b;
         a.sort_unstable();
@@ -263,7 +252,7 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
         if part.len() > 50 {
             sum.air[0].add(&links, from, end);
         }
-        let until = if i + 1 < parts.len() { next } else { end };
+        let until = following.unwrap_or(end);
         sum.air[1].add(&links, end, until.min(end + 1500.));
         sum.air[2].add(&links, end + 1700., until.min(end + 30000.));
         sum.air[3].add(&links, end + 30500., until);

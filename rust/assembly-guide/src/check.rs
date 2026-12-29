@@ -9,11 +9,6 @@ use rstar::{
 pub(super) type Tri = [V3; 3];
 pub(super) type Tree = RTree<GeomWithData<Rectangle<V3>, Tri>>;
 
-pub(super) fn extent(tri: Tri) -> AABB<V3> {
-    let (low, high) = bounds(&tri);
-    AABB::from_corners(low, high)
-}
-
 // Möller–Trumbore. Tangent faces, shared edges and end contacts are allowed.
 fn cuts([a, b, c]: Tri, [u, v, w]: Tri) -> bool {
     // A triangle that just ends on the other plane touches it. Reject
@@ -59,7 +54,7 @@ pub(super) fn index(p: &Part) -> Tree {
             .iter()
             .map(|f| {
                 let tri = f.map(|i| p.points[i]);
-                GeomWithData::new(Rectangle::from_aabb(extent(tri)), tri)
+                GeomWithData::new(Rectangle::from_aabb(AABB::from_points(&tri)), tri)
             })
             .collect(),
     )
@@ -90,14 +85,16 @@ fn interference(
         .iter()
         .map(|&[a, b, c]| add(origin, add(mul(x, a), add(mul(y, b), mul(z, c)))))
         .collect();
-    let (lo, hi) = bounds(&vertices);
-    let (a, b) = bounds(&other.points);
-    if (0..3).any(|i| hi[i] < a[i] + 1e-6 || lo[i] > b[i] - 1e-6) {
+    let moving = AABB::from_points(&vertices);
+    let fixed = AABB::from_points(&other.points);
+    if (0..3).any(|i| {
+        moving.upper()[i] < fixed.lower()[i] + 1e-6 || moving.lower()[i] > fixed.upper()[i] - 1e-6
+    }) {
         return 0.;
     }
     if p.faces.iter().any(|face| {
         let tri = face.map(|i| vertices[i]);
-        tree.locate_in_envelope_intersecting(&extent(tri))
+        tree.locate_in_envelope_intersecting(&AABB::from_points(&tri))
             .any(|o| cuts(tri, o.data) || cuts(o.data, tri))
     }) {
         super::volume::volume(&vertices, &p.faces, tree)
