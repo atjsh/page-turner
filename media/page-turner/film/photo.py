@@ -1,4 +1,4 @@
-"""Render the case pictures for the gallery and the README into media/page-turner/out/stills.
+"""Render the case pictures for the gallery into media/page-turner/out/stills.
 
 blender -b --factory-startup --python-exit-code 1 -P media/page-turner/film/photo.py
 """
