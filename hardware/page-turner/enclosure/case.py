@@ -9,16 +9,27 @@ import sys
 
 sys.dont_write_bytecode = True
 
+from itertools import pairwise
 from math import cos, pi, sin, sqrt
 from pathlib import Path
 
-import manifold3d as m
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from common.cad import box, prism, rect, solid, union, write
-M, C = m.Manifold, m.CrossSection
+from common.cad import Board, C, M, box, prism, rect, solid, union, write
+
+BOARDS = {name: Board(HERE, name, (120, 90)) for name in ("prod2-sm", "prod2-th")}
+SM, TH = BOARDS.values()
+if SM.thickness != TH.thickness:
+    raise ValueError("prod2-sm and prod2-th need the same board thickness")
+KEYS = ("SW2", "SW3")
+for ref in ("A1", "BT1", "SW1", *KEYS):
+    a, b = SM.parts.get(ref), TH.parts.get(ref)
+    if not a or not b or a[1:5] != b[1:5] or (ref in KEYS and a.pads != b.pads):
+        raise ValueError(f"{ref}: prod2-sm and prod2-th disagree on placement, side or holes")
+    if a.side != ("F.Cu" if ref in KEYS else "B.Cu"):
+        raise ValueError(f"{ref}: wrong side for the case")
 
 # Outside: 44 x 42.5 mm.
 HALF = 21.25  # half the depth
@@ -26,15 +37,20 @@ CORNER, POWER = 7.55, 2.8  # superellipse corners
 WALL = 1.02  # thinnest wall of the frame; the printer asks for 1.0
 
 # Heights. The board lies with its parts toward the floor.
-BOARD, BOARD_TOP = -3.60, -2.0
+BOARD_TOP = -2.0
+BOARD = BOARD_TOP - TH.thickness
 DECK = 1.95  # plate over the board that carries the keys
 FLOOR = -9.91  # inside of the base, and the seam
 UNDER = FLOOR - 1.60
 CAPS = HALF - 18.75  # the caps were drawn for a case 37.5 deep
 
-USB_X = -10.26
+A1, BT1, SW1 = (TH.parts[k] for k in ("A1", "BT1", "SW1"))
+if A1.turn != 180 or SW1.turn != 0:
+    raise ValueError("A1 and SW1 must face the rear openings")
+USB_X = -A1.x
 USB_Z = (-8.845, -4.625)  # opening
-KNOB = -2.02  # shift of the power slider from its first place
+POWER_X = -SW1.x
+KNOB = POWER_X - 11.82  # switch centre in the original slider drawing
 SCREW_X, SCREW_Z = 1.60, -6.75  # rear screw, between USB port and slider
 NUT_FACE = HALF - 2.20 - 1.50
 NUT_SLOT = 3.56
@@ -42,27 +58,28 @@ SLIDE = 1.2  # the base closes with this last movement to the rear
 # Three sliders differ in the toe of the battery lock only; notches in the lower edge tell
 # them apart. Use the first of 1, 2, 3 with which the base comes off at OFF.
 TOES = {"slider-1": 2.30, "slider-2": 2.00, "slider-3": 1.70}
-CELL, CELL_TURN = (-7.0, -9.64), 345  # seen on the finished keyboard
 HOOKS = ((-11.8, 0.0), (-0.75, 0.5))  # y, and how much lower to pass the XIAO
 # Hooks at the slider's side: y, half width, reach. The first stands in the round corner.
 LEFT = ((-15.5, 1.1, 19.95), (0.4, 1.7, 20.35), (10.0, 1.7, 20.35))
 
-# Wider spots inside the frame, open from below: side, y from, y to, reach.
-HOLDER = (1, -12.32115, -4.085997, 20.721086)
-XIAO = (-1, -4.432, HALF - 1.058, 19.65)
-# The boards differ beside the XIAO's outer pads. The order of the recesses changes only
-# how the STL surface is cut into triangles.
-BOARDS = {
-    "prod2-sm": [(-1, 4.682, 15.562, 20.5), HOLDER],
-    "prod2-th": [HOLDER, (-1, 4.682, 15.562, 20.8)],
-}
-# Holes in the deck above the switch pins and pegs: x, y, diameter.
-PINS = [
-    *((9.95, 0, 5.8), (9.95, -5.5, 2.5), (9.95, 5.5, 2.5)),
-    *((4.8, -5, 2.6), (13.75, 5, 2.1), (15.85, 0, 2.1)),
-    *((-9.95, 0, 5.8), (-15.45, 0, 2.5), (-4.45, 0, 2.5)),
-    *((-14.95, 5.15, 2.6), (-4.95, -3.8, 2.1), (-9.95, -5.9, 2.1)),
-]
+# Clearance at the sides and rear, extra room at the front to tip the board in.
+GAP, LEAD, END_GAP = 0.50, 2.70, 0.492
+CENTRE, PEG, OVAL, PIN = 0.70, 0.50, 0.60, 0.80  # extra diameter
+
+
+def recesses(board):
+    # Each tab has two straight shoulders beyond the main vertical edges.
+    edge = board.edge
+    width = min(abs(x) for (x, y), (X, Y) in pairwise(edge) if x == X)
+    tabs = []
+    for side in ((-1, 1) if board is SM else (1, -1)):  # preserve triangle order
+        a, b = sorted(y for (x, y), (X, Y) in pairwise(edge) if y == Y and -side * x > width)
+        reach = max(-side * x for x, y in edge)
+        # Preserve the original holder recess, including its sub-micron offsets.
+        if side == 1:
+            a, b, reach = a - 0.000150, b + 0.000003, reach + 0.000086
+        tabs.append((side, a - LEAD, b + GAP, reach + GAP))
+    return width + GAP, max(y for x, y in edge) + END_GAP, tabs
 
 
 def rod(x, y, d, z, Z):
@@ -97,10 +114,6 @@ def along_x(points, x, X):
 
 def real(q):
     return q.mirror([1, 0, 0])
-
-
-def at_cell(q):
-    return real(q.rotate((0, 0, CELL_TURN)).translate((*CELL, 0)))
 
 
 def holder_plan():
@@ -170,9 +183,11 @@ def frame(board):
     def inside(z):
         return outer.slice(z).offset(-WALL)
 
-    plain = bore = rect(38.60, 2 * (HALF - 1.058), 0, 0, r=4.10)
-    tabs = BOARDS[board]
-    side, y, Y, reach = XIAO
+    width, end, tabs = recesses(board)
+    plain = bore = rect(2 * width, 2 * end, r=4.10)
+    # A1 faces rearwards. Its largest Fab rectangle is the module board.
+    a, _, _, B = board.parts["A1"].fab[0]
+    side, y, Y, reach = -1, A1.y - B - LEAD, end, A1.x - a + GAP
     for r in tabs:
         bore = bore + slot(*r)
     # Beside the XIAO the lower part is 0.3 narrower, which leaves the hooks more hold.
@@ -192,14 +207,14 @@ def frame(board):
 
     # Rear wall, sill below the connector and its opening.
     low, high = USB_Z
-    usb = box(USB_X - 5.6, USB_X + 5.6, HALF - 3, HALF - 1.058, FLOOR - 1, BOARD_TOP)
+    usb = box(USB_X - 5.6, USB_X + 5.6, HALF - 3, end, FLOOR - 1, BOARD_TOP)
     body += box(-15, 16.40, HALF - 1.23, HALF - 0.95, FLOOR, BOARD_TOP) - usb
     sill = box(USB_X - 7.2, USB_X + 7.2, HALF - 2.05, HALF - 1.0, FLOOR, low - 0.02)
     body += sill ^ prism(rect(43, 2 * HALF - 1), FLOOR - 1, BOARD_TOP)
     mid, h = (low + high) / 2, high - low
     body -= port(USB_X, mid, 10.36, h, HALF - 4.1, HALF + 1.5, 1.72)
 
-    body -= port(10.26, -7.04, 7.24, 3.00, HALF - 3.5, HALF + 3.5, 1.00)  # power slider
+    body -= port(POWER_X + 0.46, -7.04, 7.24, 3.00, HALF - 3.5, HALF + 3.5, 1.00)  # power slider
     for y, d in HOOKS:
         pocket = [(-20.95, -7.23 - d), (-20.63, -7.23 - d), (-19, -8.76 - d)]
         pocket = [*pocket, (-19, -4.42), (-20.95, -4.42)]
@@ -215,8 +230,12 @@ def frame(board):
     body -= bar(2.28, HALF - 3, HALF + 1)
     body -= bar(2.28, HALF - 0.72, HALF - 0.36, 3.00)
     body -= bar(3.44, HALF - 0.36, HALF + 1)
-    for x, y, d in PINS:
-        body -= rod(x, y, d, BOARD_TOP - 0.1, 1)
+    for key in KEYS:
+        for p in sorted(board.parts[key].pads, key=lambda p: (-max(p.drill), -p.d, p.number, -p.x, p.y)):
+            extra = PIN if p.number else OVAL if len(p.drill) == 2 else PEG
+            if p.u == p.v == 0:
+                extra = CENTRE
+            body -= rod(-p.x, p.y, max(p.drill) + extra, BOARD_TOP - 0.1, 1)
     return body
 
 
@@ -270,7 +289,7 @@ def base():
     s += (lock + feet).translate((KNOB + 5.8, 0, 0))
 
     for y in (0, SLIDE):
-        s -= at_cell(prism(holder_plan().offset(0.4), -9.23, 0)).translate((0, y, 0))
+        s -= real(BT1.place(prism(holder_plan().offset(0.4), -9.23, 0))).translate((0, y, 0))
     # The third board support passes between the two SW2 joints during the slide.
     for x, y in ((0, 1.0), (-6, -16.75), (13.9, 2.8), (-16, -4.25), (16, 15.75)):
         s += box(x - 0.8, x + 0.8, y - 0.8, y + 0.8, FLOOR - 0.1, BOARD - 0.50)
@@ -298,7 +317,7 @@ def slider(name):
     q = q.translate((KNOB, 0, 0))
 
     def slab(a, z):
-        return port(9.55, -7.04, 4.28 + 2 * a, 2.20 + 2 * a, z, z + 0.012, 0.65 + a)
+        return port(POWER_X - 0.25, -7.04, 4.28 + 2 * a, 2.20 + 2 * a, z, z + 0.012, 0.65 + a)
 
     turn = np.linspace(0, pi / 2, 11)
     knob = [slab(0.25 * (1 - sin(t)), y - 0.006 + 0.25 * (1 - cos(t))) for t in turn]
@@ -308,8 +327,8 @@ def slider(name):
     return q + union([(a + b).hull() for a, b in zip(knob, knob[1:])])
 
 
-def cap(channel=1.12):
-    """Right key cap. Four posts hold the 1.30 mm cross of a Choc V2 switch.
+def cap(key, channel):
+    """Key cap. Four posts hold the 1.30 mm cross of a Choc V2 switch.
 
     `channel` is the slot at their free ends. Nearer the root it is wider, so a slot
     printed too narrow bends the posts gently. The disc over them rests on the ring
@@ -383,25 +402,26 @@ def cap(channel=1.12):
 
     room = seat(1.85, 18.65, 22.0, 6.49) + seat(2.33, 18.10, 19.80, 6.86)
     q -= (room + seat(3.065, 17.50, 17.20, 8.80)).hull()
-    q -= prism(rect(11.15, 12.0, 9.95, 0, 1.9), 8.15, 9.32)
-    q += rod(9.95, 0, 6.20, 8.55, 9.56)
+    cx, cy = (-key.x, key.y) if key.x < 0 else (key.x, -key.y)
+    q -= prism(rect(11.15, 12.0, cx, cy, 1.9), 8.15, 9.32)
+    q += rod(cx, cy, 6.20, 8.55, 9.56)
     h = channel / 2
     for a, z, top in ((h, 6.30, 7.10), (h + 0.17, 7.05, 9.6)):
         for sx in (-1, 1):
             for sy in (-1, 1):
-                at = 9.95 + sx * (1.815 + a) / 2, sy * (1.815 + a) / 2
+                at = cx + sx * (1.815 + a) / 2, cy + sy * (1.815 + a) / 2
                 q += prism(rect(1.815 - a, 1.815 - a, *at, 0.105), z, top)
     return q
 
 
 def parts():
     """Every printed part by its STL name, as on the finished keyboard."""
-    out = {f"{b}-frame": frame(b) for b in BOARDS}
+    out = {f"{name}-frame": frame(board) for name, board in BOARDS.items()}
     out["base"] = base()
     out |= {name: slider(name) for name in TOES}
     for name, channel in (("", 1.12), ("-tight", 1.02), ("-wide", 1.22)):
-        out["cap-left" + name] = cap(channel)
-        out["cap-right" + name] = cap(channel).rotate((0, 0, 180))
+        out["cap-left" + name] = cap(TH.parts["SW2"], channel)
+        out["cap-right" + name] = cap(TH.parts["SW3"], channel).rotate((0, 0, 180))
     return {name: real(q) for name, q in out.items()}
 
 

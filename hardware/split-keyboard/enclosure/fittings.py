@@ -4,6 +4,7 @@ import math
 from itertools import pairwise
 
 import manifold3d as m
+from outlet import BOTTOM, FRONT, REAR, TOP
 from geometry import C, F, S, Y, axis, box, btm, cyl, floor, local, loft, rr, union
 
 cells = ((17.61, 89.3), (77.80, 149.0775))
@@ -451,20 +452,18 @@ def rear(r, W, P, DD):
     return P, DD, parts
 
 
-# Landing pads in desk coordinates. The PCB is level under the sloping deck.
-LANDS = ((29.8, 83.0), (24.8, 91.6), (105.0, 83.0), (78.0, 91.6))
-
-
 def supports(P, d):
-    for x0, y0 in LANDS:
-        x1, y1 = x0 + 2.0, y0 + 1.30
-        rear = y0 > 90.0
+    # The level board sits on four 2 by 1.30 lands. Leave air above and behind.
+    gap, land = 0.35, 1.30
+    for x0, rear in ((29.8, False), (24.8, True), (105.0, False), (78.0, True)):
+        y0 = REAR - land if rear else FRONT
+        x1, y1 = x0 + 2.0, y0 + land
         # Bridge the narrow cleft behind each PCB stop from the fixed side.
-        P += local(box(x0, x1, y0, 93.35 if rear else y1, 0.48, 1.60))
-        d += local(box(x0, x1, y0 if rear else y0 - 0.46, min(y1, 92.61), 2.75, 8.16))
+        P += local(box(x0, x1, y0, REAR + 0.45 if rear else y1, 0.48, BOTTOM))
+        d += local(box(x0, x1, y0 if rear else y0 - 0.46, min(y1, REAR - 0.29), TOP + gap, 8.16))
         if rear:
-            d += local(box(x0, x1, 89.9, 92.61, 6.92, 9.34))
-            P += local(box(x0, x1, 93.25, 94.28, 0.44, 2.80))
+            d += local(box(x0, x1, REAR - 3, REAR - 0.29, 6.92, 9.34))
+            P += local(box(x0, x1, REAR + gap, 94.28, 0.44, 2.80))
         else:
-            d += local(box(x0, x1, y0 - 1.46, y0 - 0.36, 1.53, 8.16))
+            d += local(box(x0, x1, y0 - 1.46, y0 - 0.36, BOTTOM - 0.07, 8.16))
     return P, d

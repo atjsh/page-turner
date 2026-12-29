@@ -1,6 +1,11 @@
 """Solids, binary STL and KiCad input shared by both enclosures. Run via case.py or check.py."""
 
 import re
+import shutil
+import subprocess
+from collections import namedtuple
+from decimal import Decimal
+from math import cos, dist, radians, sin
 
 import manifold3d as m
 import numpy as np
@@ -70,8 +75,105 @@ def find(node, name):
     return [n for n in node if isinstance(n, list) and n and n[0] == name]
 
 
-def numbers(node, name):
-    return [float(v) for v in find(node, name)[0][1:] if re.match(r"-?[\d.]", v)]
+def numbers(node, name, cast=float):
+    return [cast(v) for v in find(node, name)[0][1:] if re.match(r"-?[\d.]", v)]
+
+
+def at(node):
+    x, y, *angle = numbers(node, "at", Decimal)
+    return x, y, float(angle[0]) if angle else 0
+
+
+Pad = namedtuple("Pad", "number kind x y w d turn drill shape u v")
+
+
+class Part(namedtuple("Part", "kind x y turn side pads fab props")):
+    def place(self, q):
+        return q.rotate((0, 0, self.turn)).translate((self.x, self.y, 0))
+
+
+class Board:
+    """Product mm. Pad u,v are footprint local, x,y and turn are absolute."""
+
+    def __init__(self, here, name, origin):
+        self.path = here.parent / "pcb" / name / f"{name}.kicad_pcb"
+        board = tree(self.path.read_text())
+        self.thickness, = numbers(find(board, "general")[0], "thickness")
+        self.origin = origin
+        ox, oy = (Decimal(str(v)) for v in origin)
+
+        # Keep KiCad's exact decimals through the origin shift and quarter turns.
+        # Tiny residuals on an axis change the triangulation of round holes.
+        def point(g, key):
+            x, y = numbers(g, key, Decimal)
+            return float(x - ox), float(oy - y)
+
+        lines = []
+        for kind in ("gr_line", "gr_arc"):
+            for g in find(board, kind):
+                if find(g, "layer")[0][1] == "Edge.Cuts":
+                    keys = ("start", "mid", "end") if kind == "gr_arc" else ("start", "end")
+                    lines.append([point(g, k) for k in keys])
+        # shortcut: chord through each small corner arc midpoint, subdivide for larger arcs.
+        edge = lines.pop()
+        while lines:
+            line = min(lines, key=lambda q: min(dist(edge[-1], q[0]), dist(edge[-1], q[-1])))
+            lines.remove(line)
+            if dist(edge[-1], line[-1]) < dist(edge[-1], line[0]):
+                line.reverse()
+            assert dist(edge[-1], line[0]) < 0.01, f"{name}: disconnected Edge.Cuts"
+            edge.extend(line[1:])
+        assert dist(edge[0], edge[-1]) < 0.01, f"{name}: open Edge.Cuts"
+        self.edge = edge
+        self.parts = {}
+        for f in find(board, "footprint"):
+            props = {p[1]: p[2] for p in find(f, "property")}
+            x, y, turn = at(f)
+            x, y = x - ox, oy - y
+            c, s = cos(radians(turn)), sin(radians(turn))
+            c, s = (Decimal(int(v) if turn % 90 == 0 else v) for v in (c, s))
+            pads, fab = [], []
+            for p in find(f, "pad"):
+                a, b, angle = at(p)
+                drill = numbers(p, "drill") if find(p, "drill") else []
+                pads.append(Pad(p[1], p[2], float(x + a * c + b * s), float(y + a * s - b * c),
+                                *numbers(p, "size"), angle, drill, p[3], float(a), -float(b)))
+            side = find(f, "layer")[0][1]
+            for g in find(f, "fp_rect"):
+                if find(g, "layer")[0][1] == side[0] + ".Fab":
+                    a, b = numbers(g, "start")
+                    A, B = numbers(g, "end")
+                    fab.append((min(a, A), max(a, A), -max(b, B), -min(b, B)))
+            pads.sort(key=lambda p: (p.number, p.x, p.y))
+            fab.sort(key=lambda r: r[0] - r[1])  # widest first
+            self.parts[props["Reference"]] = Part(f[1].split(":")[-1], float(x), float(y), turn, side, pads, fab, props)
+
+    def solid(self, z, quality=72):
+        plan = C([self.edge])  # KiCad may list the outline clockwise
+        if plan.is_empty():
+            plan = C([self.edge[::-1]])
+        for part in self.parts.values():
+            for p in part.pads:
+                if p.drill:
+                    w, d = (p.drill * 2)[:2]
+                    r = min(w, d) / 2
+                    end = C.circle(r, quality).translate((r - w / 2, r - d / 2))
+                    hole = (end + end.rotate(180)).hull() if w != d else end
+                    plan -= hole.rotate(p.turn).translate((p.x, p.y))
+        return prism(plan, z, z + self.thickness)
+
+    def letters(self, file, z):
+        """Front and back silkscreen in the same frame as the solid."""
+        cli = shutil.which("kicad-cli") or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+        command = [cli, "pcb", "export", "stl", "--no-components", "--no-board-body", "--include-silkscreen"]
+        subprocess.run([*command, "-f", "-o", file, self.path], check=True, capture_output=True)
+        points = np.array(re.findall(r"vertex +(\S+) +(\S+) +(\S+)", file.read_text()), float).reshape(-1, 3, 3)
+        file.unlink()
+        front = points[:, 0, 2] > self.thickness / 2
+        x, y = self.origin
+        for pick, h in ((front, z + self.thickness + 0.02), (~front, z - 0.02)):
+            p = (points[pick] * (1, 1, 0) + (-x, y, h)).reshape(-1, 3)
+            yield p, np.arange(len(p)).reshape(-1, 3)
 
 
 TOUCH = 1e-4  # mm³ of overlap that still counts as touching

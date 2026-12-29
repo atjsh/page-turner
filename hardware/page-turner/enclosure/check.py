@@ -11,18 +11,17 @@ sys.dont_write_bytecode = True
 
 import heapq
 from itertools import combinations, pairwise
-from math import cos, dist, radians, sin, tan
+from math import cos, radians, sin, tan
 from multiprocessing import Pool
 
 import numpy as np
 
-from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M, TOES
+from case import A1, BOARD, BOARDS, BOARD_TOP, BT1, FLOOR, HALF, HERE, M, TOES
 from case import NUT_FACE, NUT_SLOT
 from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism
 from case import real, rect, rod, union
-from common.cad import Group, TOUCH, overlap, find, numbers, read, tree
+from common.cad import Group, TOUCH, overlap, read
 
-PCB = HERE.parent / "pcb"
 OFF = 1.7  # slider travel to its stop; the switch moves 1.5
 PLAY = 0.2  # of the switch lever in the slider
 XIAO_BOARDS = (1.25, 1.60)  # Seeed's STEP file and KiCad file differ
@@ -40,75 +39,28 @@ BODIES = {
 LEADED = ("TWL", "FG24_FG26", "TO92")
 
 
-def load(name):
-    """Outline and footprints of a board. The case's origin is at (120, 90) in KiCad."""
-    board = tree((PCB / name / f"{name}.kicad_pcb").read_text())
-
-    def here(x, y):
-        return x - 120, 90 - y
-
-    lines = []
-    for kind in ("gr_line", "gr_arc"):
-        for g in find(board, kind):
-            if find(g, "layer")[0][1] == "Edge.Cuts":
-                names = (
-                    ("start", "mid", "end") if kind == "gr_arc" else ("start", "end")
-                )
-                lines.append([here(*numbers(g, n)) for n in names])
-    outline = lines.pop()
-    while lines:
-        end = outline[-1]
-        line = min(lines, key=lambda q: min(dist(end, q[0]), dist(end, q[-1])))
-        lines.remove(line)
-        outline += (line if dist(end, line[0]) < dist(end, line[-1]) else line[::-1])[
-            1:
-        ]
-    assert dist(outline[0], outline[-1]) < 0.01, "open board outline"
-    plan = C([outline[:-1]])
-    plan = plan if plan.area() > 0 else C([outline[-2::-1]])
-
-    footprints, holes = {}, []
-    for f in find(board, "footprint"):
-        fx, fy, *turn = numbers(f, "at")
-        turn = turn[0] if turn else 0
-        a, pads = radians(turn), []
-        for p in find(f, "pad"):
-            px, py, *angle = numbers(p, "at")
-            x, y = here(fx + px * cos(a) + py * sin(a), fy - px * sin(a) + py * cos(a))
-            angle = angle[0] if angle else 0
-            pads.append((p[1], p[2], x, y, *numbers(p, "size"), angle))
-            if find(p, "drill"):
-                w, d = (numbers(p, "drill") * 2)[:2]
-                r = min(w, d) / 2
-                ends = C.circle(r, 72).translate((r - w / 2, r - d / 2))
-                hole = (ends + ends.rotate(180)).hull()
-                hole = prism(hole, -4, -1).rotate((0, 0, angle))
-                holes.append(hole.translate((x, y, 0)))
-        ref = next(p[2] for p in find(f, "property") if p[1] == "Reference")
-        footprints[ref] = (f[1].split(":")[-1], *here(fx, fy), turn, pads)
-    return prism(plan, BOARD, BOARD_TOP) - union(holes), footprints
-
-
-def xiao(x, y, thick):
+def xiao(part, thick):
     """Seeed XIAO nRF52840 (Sense), parts toward the floor, on 0.10 of solder.
 
     Sizes from Seeed's STEP file of 2023-06-02 and its KiCad board v1.2 of 2026-08-28;
     where they differ, the larger one. Module coordinates: +y to the USB port.
     """
 
+    a, A, b, B = part.fab[0]
+
     def down(q):
-        return q.rotate((0, 180, 0)).translate((x, y, BOARD - 0.10))
+        return q.rotate((0, 180, 0)).translate((part.x, part.y, BOARD - 0.10))
 
     def block(a, A, b, B, h):
         return box(a, A, b, B, thick, thick + h)
 
-    usb = port(0, thick + 1.605, 9.0, 3.21, 4.64, 12.0045, 1.25)
+    usb = port(0, thick + 1.605, 9.0, 3.21, 4.64, -min(r[2] for r in part.fab), 1.25)
     usb -= port(0, thick + 1.605, 8.34, 2.59, 6.70, 13, 1.0)
     small = [block(-6.52, -4.92, 7.0, 10.17, 0.73), block(-6.35, 6.35, 3.6, 5.1, 0.55)]
     small += [block(4.90, 6.40, 7.1, 10.3, 0.55), block(-7.4, -4.4, -9.9, -7.2, 0.55)]
     small += [block(0.2, 7.4, -9.9, -7.2, 0.55), block(2.84, 6.48, -10.68, -7.56, 0.94)]
     return {
-        "XIAO.board": down(prism(rect(17.78, 20.955, r=1.905), 0, thick)),
+        "XIAO.board": down(prism(rect(A - a, B - b, r=1.905), 0, thick)),
         "XIAO.shield": down(block(-6.30, 6.30, -7.06, 3.54, 2.0)),
         "XIAO.antenna": down(block(-3.45, -0.15, -10.21, -8.60, 1.04)),
         "XIAO.usb": down(usb + block(-3.36, 3.36, 6.60, 11.30, 1.95)),
@@ -116,31 +68,32 @@ def xiao(x, y, thick):
     }
 
 
-def switch(x, y, pads):
+def switch(part):
     """Outside of a low-profile Choc V2 switch, on a deck at -0.05."""
 
     def square(w, z, Z):
-        return box(x - w / 2, x + w / 2, y - w / 2, y + w / 2, z, Z)
+        return part.place(box(-w / 2, w / 2, -w / 2, w / 2, z, Z))
 
-    body = rod(x, y, 4.8, -3.35, 0) + square(13.95, -0.05, 2.15)
+    body = rod(part.x, part.y, 4.8, -3.35, 0) + square(13.95, -0.05, 2.15)
     body += square(14.5, 2.14, 2.51) + square(15.0, 2.5, 3.76) + square(8.12, 5.1, 5.65)
     body += (square(15.0, 3.75, 3.76) + square(13.7, 5.15, 5.16)).hull()
     body -= square(7.1, 1.4, 6)  # the stem moves in here
-    pins = [rod(p[2], p[3], 0.9, -3.05, 0.5) for p in pads if p[1] == "thru_hole"]
+    pins = [rod(p.x, p.y, 0.9, -3.05, 0.5) for p in part.pads if p.kind == "thru_hole"]
     assert len(pins) == 2
     return body + union(pins), square(6.5, 4.70, 8.55)
 
 
 def assemble(name, thick):
-    pcb, footprints = load(name)
-    out = {"PCB": pcb}
-    for ref, (kind, x, y, turn, pads) in footprints.items():
+    pcb = BOARDS[name]
+    out = {"PCB": pcb.solid(BOARD)}
+    for ref, part in pcb.parts.items():
+        kind, x, y, turn, side, pads = part[:6]
         if ref == "A1":
-            out |= xiao(x, y, thick)
+            out |= xiao(part, thick)
             fillets = []
             for _, _, px, py, w, *_ in pads:
                 side = 1 if px > x else -1
-                a, b = x + side * 8.89, px + side * w / 2  # module edge, end of the pad
+                a, b = x + side * part.fab[0][1], px + side * w / 2  # module edge, end of the pad
                 fillet = [(a, BOARD), (b, BOARD), (b, BOARD - 0.05), (a, BOARD - 1.2)]
                 fillets.append(along_y(fillet[::-side], py - 0.9, py + 0.9))
             out["XIAO.solder"] = union(fillets)
@@ -150,7 +103,7 @@ def assemble(name, thick):
             q += prism(plan ^ rect(5, 16, -8.95, 0), low, BOARD)
             q += prism(plan ^ rect(7, 16, 9.86, 0), low + 0.6, BOARD)
             q -= rod(0, 0, 20.3, BOARD - 6, BOARD - 0.9)
-            out["Holder"] = q.rotate((0, 0, turn)).translate((x, y, 0))
+            out["Holder"] = part.place(q)
             out["Cell"] = rod(x, y, 20, BOARD - 4.35, BOARD - 1.15)
         elif ref == "SW1":  # Alps SSSS811101, drawn at ON
             y += 0.33
@@ -161,42 +114,41 @@ def assemble(name, thick):
             lever = box(x + 0.10, x + 1.40, y + 1.3, y + 2.8, BOARD - 1.2, BOARD - 0.1)
             out["SW1.lever"] = lever
         elif ref in ("SW2", "SW3"):
-            key = "Left" if x < 0 else "Right"
-            out[key + ".switch"], out[key + ".stem"] = switch(x, y, pads)
+            key = "Left" if ref == "SW2" else "Right"
+            out[key + ".switch"], out[key + ".stem"] = switch(part)
             # The pins end inside the board. Allow 1 mm of solder over each round pad.
-            for number, kind, px, py, w, d, _ in pads:
+            for number, kind, px, py, w, d, *_ in pads:
                 if kind == "thru_hole":
                     assert w == d
                     out[f"{ref}.{number}"] = rod(px, py, w, BOARD - 1.0, BOARD)
         elif not kind.startswith(("TestPoint", "Tooling")):
+            assert side == "B.Cu", ref
             w, d, h = next(v for k, v in BODIES.items() if kind.startswith(k))
-            w, d = (d, w) if turn % 180 else (w, d)
-            body = box(x - w / 2, x + w / 2, y - d / 2, y + d / 2, BOARD - h, BOARD)
-            out[ref + ".body"] = body
+            out[ref + ".body"] = part.place(box(-w / 2, w / 2, -d / 2, d / 2, BOARD - h, BOARD))
             joints = []
-            for _, _, px, py, pw, pd, angle in pads:
+            for p in pads:
+                px, py, pw, pd = p.u, p.v, p.w, p.d
                 if kind.startswith("R_Axial_MFR25"):
                     # Body-side fillet and 0.60 wire, pre-cut 1 mm into the barrel.
                     mid = BOARD - h / 2
                     joints.append(rod(px, py, pw, BOARD - 0.6, BOARD))
                     joints.append(rod(px, py, 0.6, mid - 0.3, BOARD + 1.0))
                     wire = M.sphere(0.3, 24)
-                    a = wire.translate((x, y, mid))
+                    a = wire.translate((0, 0, mid))
                     b = wire.translate((px, py, mid))
                     joints.append((a + b).hull())
                     continue
                 q = box(-pw / 2, pw / 2, -pd / 2, pd / 2, BOARD - 0.6, BOARD)
-                joints.append(q.rotate((0, 0, angle)).translate((px, py, 0)))
+                joints.append(q.rotate((0, 0, p.turn - turn)).translate((px, py, 0)))
                 if kind.startswith(LEADED):  # leaves the body, spreads and bends down
-                    a = np.clip((px - x, py - y), (-w / 2, -d / 2), (w / 2, d / 2))
-                    a += x, y
+                    a = np.clip((px, py), (-w / 2, -d / 2), (w / 2, d / 2))
                     if kind.startswith("TO92"):
-                        a[0] = x + (px - x) / 2
+                        a[0] = px / 2
                     b, mid = a + ((px, py) - a) * 0.6, BOARD - h / 2
                     ends = (*a, mid), (*b, mid), (px, py, BOARD - 0.36)
                     ends = [M.sphere(0.35, 16).translate(e) for e in ends]
                     joints += [(a + b).hull() for a, b in pairwise(ends)]
-            out[ref + ".joints"] = union(joints)
+            out[ref + ".joints"] = part.place(union(joints))
     screw = bar(1.6, HALF - 6.26, HALF - 1.0) + bar(3.0, HALF - 0.36, HALF - 0.26)
     screw += bar(1.6, HALF - 1.06, HALF - 0.36, 3.0)
     out["Screw"] = real(screw)
@@ -329,9 +281,9 @@ def check(job):
         still = Group({k: q for k, q in everything.items() if k not in skip})
         for z in np.linspace(0, 3.2, 17):
             test(f"{cap} down {z:.1f}", case[cap].translate((0, 0, -z)), still)
-    y, z = HALF - 0.50 - 5.30, BOARD - 0.10 - thick - 1.605
-    plug = port(10.26, z, 8.34, 2.56, y, y + 6.51, 1.2)
-    plug += port(10.26, z, 12.85, 7.0, y + 6.51, y + 26, 2.5)
+    y, z = e["XIAO.usb"].bounding_box()[4] - 5.30, BOARD - 0.10 - thick - 1.605
+    plug = port(A1.x, z, 8.34, 2.56, y, y + 6.51, 1.2)
+    plug += port(A1.x, z, 12.85, 7.0, y + 6.51, y + 26, 2.5)
     low = {k: case[k].translate((0, 0, -3.2)) for k in ("cap-left", "cap-right")}
     test(
         "USB plug", plug, Group({"frame": frame, "base": base, "slider": slider, **low})
@@ -349,11 +301,12 @@ def check(job):
         union(list(soldered.values())),
         Group({"frame": frame, "slider": long}),
     )
+    rear, pivot = e["PCB"].bounding_box()[4], BOARD_TOP + 0.40
     for a, b in pairwise(INSERT):
         for t in np.linspace(0, 1, 9):
             tilt, shift, drop = np.array(a) + (np.array(b) - a) * t
-            q = unit.translate((0, 1.55 - HALF, 1.6)).rotate((tilt, 0, 0))
-            q = q.translate((0, HALF - 1.55 - shift, -1.6 - drop))
+            q = unit.translate((0, -rear, -pivot)).rotate((tilt, 0, 0))
+            q = q.translate((0, rear - shift, pivot - drop))
             test(f"board in, {tilt:.0f} degrees, {drop:.1f} down", q, still, 0.01)
     still = Group({"frame": frame, **soldered})
     for z in np.linspace(0, 6, 25):
@@ -386,12 +339,8 @@ def check(job):
     ring = Group({k: q for k, q in fixed.items() if k not in ("Holder", "Cell")})
     cell = rod(10, 0, 20, 0, 3.2)
     for a, up in ((0, 0), (10, 0), (20, 0), (30, 0), (30, 3), (30, 6), (30, 10)):
-        q = (
-            cell.rotate((0, a, 0))
-            .translate((-10, 0, BOARD - 4.35 - up))
-            .rotate((0, 0, 345))
-        )
-        test(f"cell out, {a} degrees", q.translate((*CELL, 0)), ring)
+        q = cell.rotate((0, a, 0)).translate((-10, 0, BOARD - 4.35 - up))
+        test(f"cell out, {a} degrees", BT1.place(q), ring)
 
     # Room for a print that is 0.3 mm off.
     for x, y in ((0.3, 0), (-0.3, 0), (0, 0.3), (0, -0.3)):

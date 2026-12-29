@@ -326,7 +326,7 @@ def lower(r, a, bays):
         slide("4396", a["outlet"], [(0, -3.15, 11), (0, -3.15, STEP), (0, 0, STEP)])
         # Lower the rear of the board first, then swing it under the three hooks.
         board = world(a["pcb"] + a["packages"])
-        pivot = np.array([0, 92.90, 1.60])
+        pivot = np.array([0, outlet.REAR, outlet.BOTTOM])
         approach = [
             (13, 2.80, 10), (13, 2.80, 3.22), (13, 1.65, 2.98),
             (13, 1.12, 2.82), (10, 0.75, 2.80), (6, 0.45, 2.72),

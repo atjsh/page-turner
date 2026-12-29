@@ -11,6 +11,13 @@ import numpy as np
 from common.cad import box, prism, union
 
 M = m.Manifold
+XIAO = ("XIAO board", "XIAO shield", "XIAO pads", "XIAO antenna", "XIAO small parts",
+        "USB-C", "USB-C tongue", "USB-C contacts")
+
+
+def centre(mesh):
+    points, _ = mesh
+    return (points.min(0) + points.max(0)) / 2
 
 
 def between(a, b, d, end=None, segments=20):

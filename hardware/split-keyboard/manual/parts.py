@@ -25,8 +25,6 @@ import csv
 import json
 import math
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -245,7 +243,7 @@ def plan(side, name, step, line, front):
 
 BENCH = -24, -52  # the view of the figures ends-right and ends-left
 LIFT = 30  # as in the figure left-leads
-REACH = 97.2, 134  # where the XIAO lies behind right-port on the bench
+REACH = outlet.PCB.parts["J1"].pads[-1].x, 134  # XIAO behind J1 on the bench
 TAIL = 28  # how much of a wire at a power part turns off into the opening
 
 
@@ -333,21 +331,14 @@ def bought():
     """Parts of the Page Turner model, each in a frame that suits this keyboard."""
     source = glb.read(OUT / "page-turner-blend.glb")
 
-    def take(*names, turn=None, by=(0, 0, 0)):
-        found = {}
-        for name in names:
-            points, faces = source[name]
-            found[name] = points.astype(float) * (turn or (1, 1, 1)) + by, faces
-        return found
-
-    # Shield up, connector to the rear: half a turn about y. x from the middle, y from the rear edge of the board.
-    xiao = take(
-        "XIAO board", "XIAO pads", "XIAO shield", "XIAO antenna", "XIAO small parts",
-        "USB-C", "USB-C tongue", "USB-C contacts", turn=(-1, 1, -1), by=(10.26, -19.22, -4.95),
-    )  # fmt: skip
-    # Opening down, plus side to the right. x and y from the middle of the cell, z from the solder side of the tabs.
+    # Shield up. Keep the drawing's 0.003 mm offset at the rear of the module.
+    module = source["XIAO board"]
+    shift = (leaded.centre(module)[0], 0.003 - module[0][:, 1].max(), module[0][:, 2].min())
+    xiao = {n: (source[n][0] * (-1, 1, -1) + shift, source[n][1]) for n in leaded.XIAO}
+    # Opening down, z from the solder side of the tabs.
+    shift = (*-leaded.centre(source["CR2032 positive case"])[:2], 3.61)
+    cell = {n: (q + shift, f) for n, (q, f) in source.items() if n.startswith("CR2032")}
     holder = dict(zip(("Body", "fine/Contacts"), (q.rotate((180, 0, 0)) for q in leaded.cell_holder())))
-    cell = take(*(n for n in source if n.startswith("CR2032")), by=(7, 9.64, 3.61))
     return xiao, holder, cell
 
 
@@ -459,9 +450,7 @@ def half(side, wires, diodes, xiao, holder, cell):
 
     named = {}  # the ends of the wires by name
     for w in wires:
-        route = [tuple(map(float, p.split())) for p in w["route"].split("; ")]
-        named[w["from"]], named[w["to"]] = route[0], route[-1]
-        w["points"] = route
+        named[w["from"]], named[w["to"]] = w["points"][0], w["points"][-1]
     at = {n.removeprefix("part "): p for n, p in named.items() if n.startswith("part ")}
 
     free = {}
@@ -603,30 +592,26 @@ def behind(side):
         put(f"{side}/Back/{name.removeprefix(side + '/')}", ((points - [0, 189.977, 9.5]) * [1, -1, -1], faces))
 
 
-def port(xiao):
+def port(xiao, wires):
     """right-port from KiCad, its six parts, and the outlet with its four wires. In the frame of the desk."""
     board, bodies, _ = outlet.carrier()
     put("Port/Board", board, tilt=False)
     low, top = outlet.BOTTOM, outlet.TOP
-    text = (HERE.parent / "pcb/right-port/right-port.kicad_pcb").read_text()
-    from common.cad import find, numbers, tree
+    j1 = ("D12", "D4", "D5", "5V", "G")
+    # Routes use hundredths of a mm in the tilted frame and end 0.40 above each hole.
+    for ref, prefix, labels, end in (("J1", "right-port ", j1, -1), ("J2", "outlet ", ("A5", "V", "B5", "G"), 0)):
+        for p, n in zip(outlet.PCB.parts[ref].pads, labels, strict=True):
+            assert math.dist(desk(wires[prefix + n][end]), (p.x, p.y, top + 0.40)) < 0.01, (ref, n)
+    for ref, f in outlet.PCB.parts.items():
+        for p in f.pads:
+            x, y, w, hole = p.x, p.y, p.w, p.drill[0]
+            ring = box(-w / 2, w / 2, -w / 2, w / 2, 0, 0.03) if p.shape == "rect" else cyl(0, 0, w / 2, 0, 0.03)
+            ring = ring.rotate((0, 0, p.turn)) - cyl(0, 0, hole / 2, -1, 1)
+            put(f"Port/fine/Pad {ref} {p.number}", ring.translate((x, y, top)) + ring.translate((x, y, low - 0.03)), tilt=False)
+            put(f"Port/Joint/{ref} {p.number}", M.cylinder(0.3, 0.45, w / 2 - 0.08, 32).translate((x, y, low - 0.33)), tilt=False)
 
-    pads = {}
-    for f in find(tree(text), "footprint"):
-        ref = next(p[2] for p in find(f, "property") if p[1] == "Reference")
-        fx, fy = numbers(f, "at")[:2]
-        for p in find(f, "pad"):
-            x, y = numbers(p, "at")[:2]
-            w, hole = numbers(p, "size")[0], numbers(p, "drill")[0]
-            x, y = fx + x - 39, 172.9 - fy - y
-            pads[ref, p[1]] = x, y
-            ring = box(-w / 2, w / 2, -w / 2, w / 2, 0, 0.03) if p[3] == "rect" else cyl(0, 0, w / 2, 0, 0.03)
-            ring -= cyl(0, 0, hole / 2, -1, 1)
-            put(f"Port/fine/Pad {ref} {p[1]}", ring.translate((x, y, top)) + ring.translate((x, y, low - 0.03)), tilt=False)
-            put(f"Port/Joint/{ref} {p[1]}", M.cylinder(0.3, 0.45, w / 2 - 0.08, 32).translate((x, y, low - 0.33)), tilt=False)
-
-    for i, n in enumerate(("D12", "D4", "D5", "5V", "G"), 1):  # the ends of the wires from the XIAO
-        x, y = pads["J1", str(i)]
+    for p, n in zip(outlet.PCB.parts["J1"].pads, j1):
+        x, y = p.x, p.y
         way = [(x, y, top), (x, y, top + 2), (x + 1, y + 5, top + 3), (x + 4, y + 14, top + 3)]
         wire(f"Port/End/{n}", way, near(n), tilt=False)
         # Reach/: the XIAO behind the board, and the same wires all the way.
@@ -638,35 +623,36 @@ def port(xiao):
     controller("Reach/XIAO", xiao, *REACH, 2.72, plus=True)
 
     def add(ref, body, leads, ring=None):
-        put(f"Port/{ref}/Body", body, tilt=False)
-        put(f"Port/{ref}/Leads", leads, tilt=False)
-        if ring:
-            put(f"Port/{ref}/Ring", ring, tilt=False)
+        for name, solid in (("Body", body), ("Leads", leads), ("Ring", ring)):
+            if solid:
+                put(f"Port/{ref}/{name}", outlet.PCB.parts[ref].place(solid), tilt=False)
 
     for ref in ("D21", "D22", "R1", "R2"):
-        a, b = ((*pads[ref, n], top) for n in "12")
-        size = (3.9, 2.0) if ref[0] == "D" else (3.7, 2.1)
+        f = outlet.PCB.parts[ref]
+        a, b = ((p.u, p.v, top) for p in f.pads)
+        x, X, y, Y = f.fab[0]
+        size = X - x, Y - y
         leads, body, ring = leaded.axial(a, b, *size, lead=0.5, ring=0.5 if ref[0] == "D" else None, deep=3.4)
         if ref[0] == "R":
             z = top + size[1] / 2
-            bands = [(a[0] + 1.96 + v, a[1], z) for v in (0.5, 1.1, 1.7, 2.3, 3.0)]
+            bands = [(x + v, a[1], z) for v in (0.5, 1.1, 1.7, 2.3, 3.0)]
             ring = union([leaded.between(p, (p[0] + 0.3, p[1], z), size[1] + 0.06, segments=32) for p in bands])
         add(ref, body, leads, ring)
-    q = bodies["K1"]
-    x, y, _, X, Y, Z = q.bounding_box()
-    legs = []
-    for n in "1234":
-        a, b = pads["K1", n]
+    relay = outlet.PCB.parts["K1"]
+    x, X, y, Y = relay.fab[0]
+    legs, Z = [], bodies["K1"].bounding_box()[5]
+    for p in relay.pads:
+        a, b = p.u, p.v
         s = 1 if a > (x + X) / 2 else -1
         edge = X if s > 0 else x
         legs.append(box(*sorted((edge - s * 0.1, a + s * 0.12)), b - 0.55, b + 0.55, top + 1.55, top + 1.8))
         legs.append(box(a - 0.12, a + 0.12, b - 0.55, b + 0.55, top + 0.6, top + 1.8) + box(a - 0.12, a + 0.12, b - 0.25, b + 0.25, top - 3, top + 0.7))
-    dot = cyl(X - 1, y + 1 if pads["K1", "1"][1] < (y + Y) / 2 else Y - 1, 0.45, Z, Z + 0.03)
+    dot = cyl(X - 1, y + 1 if relay.pads[0].v < (y + Y) / 2 else Y - 1, 0.45, Z, Z + 0.03)
     body = loft([(rr(x, X, y, Y, 0.1), top + 0.3), (rr(x, X, y, Y, 0.1), top + 1.7), (rr(x + 0.3, X - 0.3, y + 0.3, Y - 0.3, 0.1), Z)])
     add("K1", body, union(legs), dot)
-    x, y, _, X, Y, Z = bodies["F1"].bounding_box()
-    a, b = pads["F1", "1"], pads["F1", "2"]
-    lead = [leaded.wire([(px, py, top - 3), (px, py, top + 1.5), (x + 0.3, py, top + 1.5)], 0.5) for px, py in (a, b)]
+    fuse_part = outlet.PCB.parts["F1"]
+    x, X, y, Y = fuse_part.fab[0]
+    lead = [leaded.wire([(p.u, p.v, top - 3), (p.u, p.v, top + 1.5), (x + 0.3, p.v, top + 1.5)], 0.5) for p in fuse_part.pads]
     add("F1", fuse().rotate((90, 0, 0)).rotate((0, 0, 90)).translate((X - 3.7, (y + Y) / 2, top + 1.5)), union(lead))
 
     for name, q in outlet.breakout().items():
@@ -688,16 +674,8 @@ def port(xiao):
         put(f"Outlet/Joint/{n}", M.sphere(0.5, 20).scale((1, 1.3, 0.6)), (x, edge + 0.8, z), tilt=False)
 
     # Letters of both sides, by way of KiCad.
-    kicad = shutil.which("kicad-cli") or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
-    file = OUT / "right-port.stl"
-    command = [kicad, "pcb", "export", "stl", "--no-components", "--no-board-body", "--include-silkscreen", "-f", "-o", file]
-    subprocess.run([*command, HERE.parent / "pcb/right-port/right-port.kicad_pcb"], check=True, capture_output=True)
-    points = np.array(re.findall(r"vertex +(\S+) +(\S+) +(\S+)", file.read_text()), float).reshape(-1, 3, 3)
-    file.unlink()
-    over = points[:, 0, 2] > 0.4
-    for name, pick, z in (("front", over, top + 0.02), ("back", ~over, low - 0.02)):
-        p = (points[pick] * (1, 1, 0) + (-39, 172.9, z)).reshape(-1, 3)
-        put(f"Port/fine/Letters {name}", (p, np.arange(len(p)).reshape(-1, 3)), tilt=False)
+    for name, mesh in zip(("front", "back"), outlet.PCB.letters(OUT / "right-port.stl", low)):
+        put(f"Port/fine/Letters {name}", mesh, tilt=False)
 
 
 def bare(diodes):
@@ -748,8 +726,7 @@ def loose(xiao):
     copy("Outlet/", "4396/", 66, 0)
     for n in [n for n in parts if n.startswith("Loose/4396/Joint")]:
         del parts[n]
-    for old in ("Port/Board", "Port/fine/"):
-        copy("Port/Board", "right-port/Board", 40, -26) if old[5] == "B" else None
+    copy("Port/Board", "right-port/Board", 40, -26)
     shift = parts["Loose/right-port/Board"][0][0] - parts["Port/Board"][0][0]
     for n in [n for n in parts if n.startswith("Port/fine/")]:
         parts["Loose/right-port" + n.removeprefix("Port")] = parts[n][0] + shift, parts[n][1]
@@ -824,15 +801,16 @@ def main():
     SWITCH["Stem"] = cyl(0, 0, 3.16, 4.6, 6.1) + box(-2, 2, -0.57, 0.57, 6, 8.62) + box(-0.57, 0.57, -2, 2, 6, 8.62)
     SWITCH["Pins"] = union(pins)
     with (HERE / "wires.csv").open() as f:
-        # port() shows the five J1 leads loose on the bench, before closing the case.
-        wires = [row for row in csv.DictReader(f) if not row["to"].startswith("J1 ")]
+        wires = list(csv.DictReader(f))
+    for w in wires:
+        w["points"] = [tuple(map(float, p.split())) for p in w["route"].split("; ")]
     with (HERE / "diodes.csv").open() as f:
         diodes = {d["key"]: d for d in csv.DictReader(f)}
     assert len(diodes) == 62
     xiao, holder, cell = bought()
     for side in "LR":
-        half(side, [w for w in wires if w["half"] == side], diodes, xiao, holder, cell)
-    port(xiao)
+        half(side, [w for w in wires if w["half"] == side and not w["to"].startswith("J1 ")], diodes, xiao, holder, cell)
+    port(xiao, {w["wire"]: w["points"] for w in wires if w["half"] == "R"})
     behind("L")
     behind("R")
     bare(diodes)
