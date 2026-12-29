@@ -443,9 +443,10 @@ Only C5 is a hollow wire. The others are black.
 
 ## Solder the power parts
 
-On the right half, the place `R41` is open at the bottom. Before you turn the deck over, put the wire ends into the opening and close it with tape as shown, so that no part falls out. Leave the rear open for the wires.
+On the right half, the place `R41` is open at the bottom. Before you turn the deck over, put the wire ends into the opening and close it with tape, so that no part falls out. Stick one end of the tape down first, then press down the other end. Keep the screw hole clear, and leave the rear open for the wires.
 
-![Tape closing the opening at R41 from below, with the rear left open](../split-keyboard/tape.svg)
+![Clear tape stuck down at one end, with the other end being pressed down towards the screw hole](../split-keyboard/tape.svg)
+![Tape closing the opening at R41, with the rear left open](../split-keyboard/tape-closed.svg)
 
 Turn the deck over so that the key side faces up, and support both ends. Put the power parts into the empty places that the covers will hide, and solder the wire ends to them by number.
 

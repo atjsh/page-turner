@@ -62,7 +62,7 @@ struct Figure {
     show: Vec<String>,
     #[serde(default)]
     hide: Vec<String>,
-    /// Parts that give the scale. By default all shown ones.
+    /// Parts that give the scale, by default all shown ones. Those of another figure give both the same view.
     #[serde(default)]
     frame: Vec<String>,
     /// Space around the frame in mm that is still drawn. Everything beyond is cut off.
@@ -79,6 +79,9 @@ struct Figure {
     /// The part in hand, with a thick line round it.
     #[serde(default)]
     hand: Vec<String>,
+    /// Parts to look through. What lies behind them gets light lines.
+    #[serde(default)]
+    clear: Vec<String>,
     /// Black areas: what is soldered or touched now, and letters.
     #[serde(default)]
     black: Vec<String>,
@@ -295,6 +298,7 @@ impl Camera {
 }
 
 /// Samples of what is in front, with one row more on every side than the figure shows.
+#[derive(Clone)]
 struct Buffer {
     w: usize,
     h: usize,
@@ -330,6 +334,10 @@ impl Buffer {
                 }
             }
         }
+    }
+    /// The part that is in front at a place of the figure.
+    fn at(&self, x: f64, y: f64) -> u16 {
+        self.part[((y * FINE) as usize + 1) * self.w + (x * FINE) as usize + 1]
     }
     /// Nothing lies in front of the point, or it lies on the rim of what does.
     fn sees(&self, [x, y, z]: V3, slack: f64) -> bool {
@@ -672,11 +680,8 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
             f.name
         );
     }
-    let used = [&f.frame, &f.focus, &f.thin].into_iter();
-    let used = used
-        .chain([&f.hand, &f.black])
-        .chain(f.moves.iter().map(|m| &m.parts))
-        .flatten();
+    let used = [&f.focus, &f.thin, &f.hand, &f.clear, &f.black].into_iter();
+    let used = used.chain(f.moves.iter().map(|m| &m.parts)).flatten();
     for pattern in used {
         ensure!(
             shown.iter().any(|s| matches(pattern, s.0)),
@@ -720,6 +725,12 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         (camera.target, camera.near) = (target, 1. / distance);
     }
     let mut box2 = Bounds::default();
+    for pattern in &f.frame {
+        let hidden = !shown.iter().any(|s| matches(pattern, s.0));
+        for part in parts.iter().filter(|p| hidden && matches(pattern, &p.name)) {
+            (part.points.iter()).for_each(|&p| box2.add(camera.flat(p)));
+        }
+    }
     for (_, points, _) in (shown.iter()).filter(|s| f.frame.is_empty() || listed(&f.frame, s.0)) {
         points.iter().for_each(|&p| box2.add(camera.flat(p)));
     }
@@ -750,11 +761,18 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
     };
     buffer.depth = vec![f32::MIN; buffer.w * buffer.h];
     buffer.part = vec![u16::MAX; buffer.w * buffer.h];
-    for (i, (_, points, faces)) in shown.iter().enumerate() {
-        for t in *faces {
-            buffer.triangle(i as u16, t.map(|c| points[c]));
+    let clear = |name: &str| listed(&f.clear, name);
+    let add_parts = |buffer: &mut Buffer, through: bool| {
+        for (i, (name, points, faces)) in shown.iter().enumerate() {
+            if clear(name) == through {
+                (faces.iter()).for_each(|t| buffer.triangle(i as u16, t.map(|c| points[c])));
+            }
         }
-    }
+    };
+    add_parts(&mut buffer, false);
+    // The same with the clear parts, which hide nothing in the first one.
+    let mut front = buffer.clone();
+    add_parts(&mut front, true);
 
     let aside = |name: &str| !f.focus.is_empty() && !listed(&f.focus, name);
 
@@ -774,26 +792,31 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         let all = (edges(points, faces).into_iter().map(|e| (width, e)))
             .chain(round.into_iter().map(|e| (THIN, e)));
         for (width, [a, b]) in all {
-            let out = lines.entry((colour, width)).or_default();
             let length = (b[0] - a[0]).hypot(b[1] - a[1]);
             let count = (length * FINE).ceil().max(1.) as usize;
             let along = |t: f64| add(a, mul(sub(b, a), t));
+            // The colour of a piece, or none where something hides it.
+            let shade = |i: usize| {
+                let p = along((i as f64 + 0.5) / count as f64);
+                let inside = p[0] >= 0. && p[1] >= 0. && p[0] <= w && p[1] <= h;
+                (inside && buffer.sees(p, slack)).then(|| {
+                    let over = shown.get(front.at(p[0], p[1]) as usize).map(|s| s.0);
+                    let through = over.is_some_and(|o| clear(o) && o != *name);
+                    if through { PALE } else { colour }
+                })
+            };
             let mut start = None;
             for i in 0..=count {
-                let open = i < count && {
-                    let p = along((i as f64 + 0.5) / count as f64);
-                    let inside = p[0] >= 0. && p[1] >= 0. && p[0] <= w && p[1] <= h;
-                    inside && buffer.sees(p, slack)
-                };
-                match (open, start) {
-                    (true, None) => start = Some(i),
-                    (false, Some(s)) => {
-                        let [p, q] = [s, i].map(|k| along(k as f64 / count as f64));
-                        out.push([[p[0], p[1]], [q[0], q[1]]]);
-                        start = None;
-                    }
-                    _ => {}
+                let now = if i < count { shade(i) } else { None };
+                if now == start.map(|(_, colour)| colour) {
+                    continue;
                 }
+                if let Some((s, colour)) = start {
+                    let [p, q] = [s, i].map(|k| along(k as f64 / count as f64));
+                    let out = lines.entry((colour, width)).or_default();
+                    out.push([[p[0], p[1]], [q[0], q[1]]]);
+                }
+                start = now.map(|colour| (i, colour));
             }
         }
     }
@@ -803,14 +826,14 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
     whole.add([0., 0.]);
     whole.add([w, h]);
     // Areas, the grey ones of the surroundings first.
-    let area = |list: &[String], apart: Option<bool>| {
+    let area = |buffer: &Buffer, list: &[String], apart: Option<bool>| {
         buffer.rings(&|i| {
             (shown.get(i as usize))
                 .is_some_and(|s| listed(list, s.0) && apart.is_none_or(|a| aside(s.0) == a))
         })
     };
     for (colour, apart) in [(GREY, true), (BLACK, false)] {
-        let rings = area(&f.black, Some(apart));
+        let rings = area(&buffer, &f.black, Some(apart));
         if !rings.is_empty() {
             let d = path(&rings, true);
             write!(out, r#"<path fill="{colour}" stroke="none" d="{d}"/>"#)?;
@@ -843,7 +866,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         points.iter().for_each(|p| hand.add([p[0], p[1]]));
     }
     if let Some(reach) = hand.0 {
-        let d = path(&outlines(area(&f.hand, None), reach, [w, h]), false);
+        let d = path(&outlines(area(&front, &f.hand, None), reach, [w, h]), false);
         write!(
             out,
             r#"<path stroke="{BLACK}" stroke-width="{THICK}" d="{d}"/>"#

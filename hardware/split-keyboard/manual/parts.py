@@ -330,8 +330,19 @@ def power(side, at):
     sheet = box(45, 57.4, 3.6, 16.4, 1.55, 2.15) if r else box(3.4, 23.8, 3.6, 18.2, 1.95, 2.55)
     put(f"{side}/Sheet", sheet)
     if r:  # closes the hole of cover R41 from below, but for the rear where the wires come up
-        ends = [(x, y, z - t) for x, z in ((39, -1.66), (43.9, -1.66), (62, -2.55), (64, -2.55)) for y in (3.5, 15.5) for t in (0, 0.06)]
-        put("R/Tape", M.hull_points(ends))
+        turn = np.linspace(0, 1.1, 24)
+        bent = [(38.5, -1.66), *zip(46 + 16 * np.sin(turn), -1.66 - 16 * (1 - np.cos(turn)))]
+        for name, way in (("Flat", [(38.5, -1.66), (43.9, -1.66), (62, -2.55), (64, -2.55)]), ("Bent", bent)):
+            points = [(x, y, z) for x, z in way for y in (3.5, 15.5)]
+            faces = [f for i in range(0, len(points) - 2, 2) for f in ((i, i + 1, i + 3), (i, i + 3, i + 2))]
+            put(f"R/Tape/{name}", (np.array(points), np.array(faces)))
+        # The loose wire ends in the hole, tidier than they are: five from the rear and two from the holder.
+        for i in range(5):
+            x = 61 - 1.9 * i
+            way = [(x + 8, 40, -1.95), (x, 23, -1.95), (x, 19.4, -1.95), (x, 16.4, 0.6), (x - 1.5, 8.5 + i % 2, 1.2)]
+            put(f"R/End/{i}", tube(rounded(way, 3)))
+        for i, y in enumerate((13.4, 12.2)):
+            put(f"R/End/{i + 5}", tube(rounded([(69, y, 1.9), (60, y, 1.9), (52.5 - i, y - 3, 1.9)], 3)))
 
 
 def half(side, wires, diodes, xiao, holder, cell):

@@ -966,14 +966,26 @@ hand = ["R/Tweezers/*"]
 
 [[figure]]
 name = "tape"
-view = [-28, -48, 180]
-size = [440, 240]
-show = ["R/Deck", "R/Holder/1/*", "R/Tape"]
-frame = ["R/Tape"]
-crop = 10
-focus = ["R/Tape"]
-thin = ["*/fine/*"]
-hand = ["R/Tape"]
+view = [-26, -46, 180]
+size = [290, 280]
+show = ["R/Deck", "R/Holder/1/*", "R/End/*", "R/Tape/Bent"]
+frame = ["R/Tape/Bent", "R/Tape/Flat"]
+crop = 6
+focus = ["R/End/*", "R/Tape/*"]
+clear = ["R/Tape/*"]
+hand = ["R/Tape/*"]
+arrow = [{ from = [204.98, 10.17, -7.5], around = [[189.11, 9.57, 3.82], [0, 1, 0], -30] }]
+
+[[figure]]
+name = "tape-closed"
+view = [-26, -46, 180]
+size = [290, 280]
+show = ["R/Deck", "R/Holder/1/*", "R/End/*", "R/Tape/Flat"]
+frame = ["R/Tape/Bent", "R/Tape/Flat"]
+crop = 6
+focus = ["R/End/*", "R/Tape/*"]
+clear = ["R/Tape/*"]
+hand = ["R/Tape/*"]
 
 [[figure]]
 name = "power-right-low"
