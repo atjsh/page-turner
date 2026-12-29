@@ -19,9 +19,6 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
             .and_then(|s| s.to_str())
             .context("file name")?;
         let part = part(stem).with_context(|| format!("no part for {stem}"))?;
-        let model = dims
-            .get(&part)
-            .with_context(|| format!("{part} is not in the model"))?;
         let print = size(&fs::read(&path)?).with_context(|| stem.to_string())?;
         // Decks, covers and knobs lie level in the print and tilted in the table, so only their width compares.
         let axes = if ["deck", "cover", "knob"]
@@ -32,12 +29,18 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
         } else {
             3
         };
-        for axis in 0..axes {
-            let (m, p) = (model[axis], print[axis]);
-            ensure!(
-                (m - p).abs() < TOLERANCE,
-                "{part} is {m:.3} mm in the model and {p:.3} mm in {stem}.stl (axis {axis}). Run web_model.py again."
-            );
+        let other = (stem == "left-door-2-x2").then_some("door-R0");
+        for id in std::iter::once(part.as_str()).chain(other) {
+            let model = dims
+                .get(id)
+                .with_context(|| format!("{id} is not in the model"))?;
+            for axis in 0..axes {
+                let (m, p) = (model[axis], print[axis]);
+                ensure!(
+                    (m - p).abs() < TOLERANCE,
+                    "{id} is {m:.3} mm in the model and {p:.3} mm in {stem}.stl (axis {axis}). Run web_model.py again."
+                );
+            }
         }
         count += 1;
     }
@@ -55,6 +58,7 @@ fn part(stem: &str) -> Option<String> {
         "cap" => return Some(format!("keycap-{}", rest.split('-').next()?.to_uppercase())),
         _ => return Some(stem.into()),
     };
+    let rest = rest.strip_suffix("-x2").unwrap_or(rest);
     Some(match rest.split_once('-') {
         Some((name, number)) => {
             format!(
@@ -93,6 +97,7 @@ mod tests {
     fn names_the_part_of_a_file() {
         for (stem, name) in [
             ("left-base", "base-L"),
+            ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
             ("cap-l01-x15", "keycap-L01"),
             ("cover-R41", "cover-R41"),

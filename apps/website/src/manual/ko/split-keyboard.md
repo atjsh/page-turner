@@ -35,7 +35,7 @@ description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립�
 | ![](../split-keyboard/part-deck.svg) | 상판 | `left-deck`, `right-deck` | 각 1 |
 | ![](../split-keyboard/part-base.svg) | 바닥판 | `left-base`, `right-base` | 각 1 |
 | ![](../split-keyboard/part-knob.svg) | 전원 슬라이더 | `left-knob`, `right-knob` | 각 1 |
-| ![](../split-keyboard/part-door.svg) | 배터리 문 | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 각 1 |
+| ![](../split-keyboard/part-door.svg) | 배터리 문 | `left-door-1`, `left-door-2-x2`, `right-door-2` | 4 |
 | ![](../split-keyboard/part-covers.svg) | 덮개 | `cover-L07`부터 `cover-R44`까지 | 10 |
 | ![](../split-keyboard/part-caps.svg) | 키캡 | `cap-l00`부터 `cap-r40`까지 13종 | 62 |
 
@@ -557,7 +557,9 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 ### 덮개
 
-키캡보다 먼저 끼웁니다. 제자리에서 3 mm 비껴 놓고 화살표 방향으로 미세요.
+키캡보다 먼저 끼웁니다. 제자리에서 3 mm 비껴 놓고 화살표 방향으로 미세요. `R20`과 `R44`는 안쪽에 점이 하나 있고, `L26`과 `L40`은 없습니다. `L07`, `R00`, `L40`, `R44`는 모서리 하나가 둥급니다.
+
+![L26, R20, L40, R44를 밑에서 본 그림. R20과 R44에 점이 있음](../split-keyboard/covers-dots.svg)
 
 #### 오른쪽
 
@@ -623,21 +625,21 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
    ![왼쪽 키캡의 자리와 이름](../split-keyboard/caps-left.svg)
 
-| 파일 | 왼쪽 | 오른쪽 |
-|---|---|---|
-| `cap-l00` | Esc | |
-| `cap-l01` | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt | 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt |
-| `cap-l10` | Tab | Backspace |
-| `cap-l20` | Ctrl | |
-| `cap-l24` | F | J |
-| `cap-l30` | Shift | Enter |
-| `cap-l35` | B | Fn |
-| `cap-l42` | Cmd | Cmd |
-| `cap-l44` | Space | |
-| `cap-r08` | | Del |
-| `cap-r30` | | B |
-| `cap-r36` | | Shift |
-| `cap-r40` | | Space |
+| 폭 | 위에서 | 밑에서 | 구분 | 왼쪽 | 오른쪽 | 파일 | 개수 |
+|---|---|---|---|---|---|---|---|
+| 18.0 mm | ![](../split-keyboard/cap-l01-top.svg) | ![](../split-keyboard/cap-l01-under.svg) | 점 없음 | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt | 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt | `cap-l01` | 45 |
+|  | ![](../split-keyboard/cap-l24-top.svg) | ![](../split-keyboard/cap-l24-under.svg) | 윗면에 막대 | F | J | `cap-l24` | 2 |
+|  | ![](../split-keyboard/cap-l00-top.svg) | ![](../split-keyboard/cap-l00-under.svg) | ● | Esc |  | `cap-l00` | 1 |
+|  | ![](../split-keyboard/cap-r08-top.svg) | ![](../split-keyboard/cap-r08-under.svg) | ●● |  | Del | `cap-r08` | 1 |
+|  | ![](../split-keyboard/cap-l35-top.svg) | ![](../split-keyboard/cap-l35-under.svg) | ●●● | B | Fn | `cap-l35` | 2 |
+|  | ![](../split-keyboard/cap-r30-top.svg) | ![](../split-keyboard/cap-r30-under.svg) | ●●●● |  | B | `cap-r30` | 1 |
+| 27.5 mm | ![](../split-keyboard/cap-l10-top.svg) | ![](../split-keyboard/cap-l10-under.svg) | 점 없음 | Tab | Backspace | `cap-l10` | 2 |
+|  | ![](../split-keyboard/cap-l42-top.svg) | ![](../split-keyboard/cap-l42-under.svg) | ● | Cmd | Cmd | `cap-l42` | 2 |
+| 32.3 mm | ![](../split-keyboard/cap-l44-top.svg) | ![](../split-keyboard/cap-l44-under.svg) | 윗면이 평평함 | Space |  | `cap-l44` | 1 |
+|  | ![](../split-keyboard/cap-l20-top.svg) | ![](../split-keyboard/cap-l20-under.svg) | ● | Ctrl |  | `cap-l20` | 1 |
+|  | ![](../split-keyboard/cap-r36-top.svg) | ![](../split-keyboard/cap-r36-under.svg) | ●● |  | Shift | `cap-r36` | 1 |
+| 41.8 mm | ![](../split-keyboard/cap-l30-top.svg) | ![](../split-keyboard/cap-l30-under.svg) | 점 없음 | Shift | Enter | `cap-l30` | 2 |
+|  | ![](../split-keyboard/cap-r40-top.svg) | ![](../split-keyboard/cap-r40-under.svg) | 윗면이 평평함 |  | Space | `cap-r40` | 1 |
 
 *참고:* 이 키캡들은 한쪽 면이 더 아래까지 내려옵니다. 그 면이 `cap-l01`은 숫자 줄에서 뒤쪽, 나머지 줄에서 앞쪽, `cap-l10`과 `cap-l30`은 바깥쪽, `cap-r36`은 앞쪽을 향하게 끼우세요.
 
@@ -649,7 +651,7 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
    ![배터리를 +가 보이게 홀더에 비스듬히 넣는 그림](../split-keyboard/cell.svg)
 
-3. 배터리 문을 뒤쪽 돌기부터 끼우고 앞쪽을 덮은 다음, 나사 하나로 고정하세요.
+3. 배터리 문을 뒤쪽 돌기부터 끼우고 앞쪽을 덮은 다음, 나사 하나로 고정하세요. 나사 자리의 테두리가 완전히 둥근 문 두 개는 양쪽의 안쪽 끝에 끼웁니다.
 
    ![배터리 문을 뒤쪽부터 끼우고 앞쪽을 덮는 그림](../split-keyboard/door.svg)
 

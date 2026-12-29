@@ -117,6 +117,11 @@ def stepcut(x, y, h):
     void += box(x - 9.15, x + 9.15, y + 3.50, y + 5.70, -1.6, h - 1.10)
     # Merge narrow returns into the adjacent through-openings. Keep the central switch clip shelves.
     void += box(x - 7.13, x + 7.13, y + 3.5, y + 7.50, -4.0, 0.01)
+    # Reinforce the centre bore. Bevel only the underside at Shift for its lead.
+    if x > 125:
+        void -= m.Manifold.cylinder(1.6, 3.50, 4.10, 32).translate((x, y, -1.6))
+    else:
+        void -= cyl(x, y, 3.73, -2, 0)
     for s in [-1, 1]:
         a, b = sorted((x + s * 6.85, x + s * 9.13))
         void += box(a, b, y + 3.5, y + 6.95, -4.0, 4.0)
@@ -127,6 +132,8 @@ def stepcut(x, y, h):
         void += box(x - 15.25, x - 8.75, 4.10, 4.45, -4.0, -0.70) + box(
             x + 8.75, x + 15.25, 4.10, 4.45, -4.0, -0.70
         )
+        for u in (x - 12, x + 12):
+            void += box(u - 3.125, u + 3.125, 4.45, 5.18, -4, h - 1.10)
         void += box(134.3, 137.0, 1.8, 22.00, -3.0, 0.42)
         void += box(134.3, 135.0625, y - 7.55, y + 8.84, h, 4.0)
         void += (
@@ -222,8 +229,11 @@ def deck(r, W):
         for p in [(-5.9, 0), (-3.8, 5)]:
             a, b = rot(p, d)
             holes.append(cyl(mx + a, my + b, 1.70, -2, 0))
+        if k == "Esc":
+            # Open the rear pin bore to the tray edge instead of a 0.33 mm fin.
+            holes.append(box(mx - 1.70, mx + 1.70, my + 5.9, D, -2, 0))
         if z < 0:
-            deck += box(mx - 8.30, mx + 7.30, my - 6.6, my + 7.65, -1.6 + z, -1.59)
+            deck += box(mx - 8.62, mx + 7.30, my - 6.6, my + 7.65, -1.6 + z, -1.59)
         if z > 0:
             holes.append(box(mx - 9.2, mx + 9.2, my - 9.2, my + 9.2, -2, -1.6 + z))
         # Solder pads already hang .60 off the tray. No shallow closed lead wells.
@@ -239,7 +249,10 @@ def deck(r, W):
                     box(mx - 9.15, mx + 9.15, my + 3.50, my + 5.70, 0.0, 1.10),
                 ]
             )
-
+            if k == "Shift":
+                # Match the 6.25 opening all the way to the battery recess.
+                for u in (mx - 12, mx + 12):
+                    holes.append(box(u - 3.125, u + 3.125, 22.88, 23.55, -2, 1.10))
             sb.append(stab(mx, my))
         sw.append(socket(mx, my, d, z))
         trim.append(post(mx, my))
@@ -270,6 +283,12 @@ def deck(r, W):
             q -= box(1.0, 37.0, y - 2, y + 2, -3, 2)
         if r and y == 38.1:
             q -= box(113.0, 149.0, y - 2, y + 2, -3, 2)
+        # Leave stock around the pilots and Option pin next to the wire channels.
+        for x, yy in BOSSES[r]:
+            if abs(y - yy) < 3:
+                q -= cyl(x, yy, 1.87, -2, 1)
+        if r and y == 19.05:
+            q -= cyl(124.7875, 15.715, 2.73, -2, 1)
         holes.append(q)
     # Keep a continuous 1 mm seat on the low cover edges.
     for x in cells[r]:
@@ -354,6 +373,11 @@ def meet(r, W, P, d):
     lip = ring(W, 1.41, -0.66, 0.42, 1.51) - ring(W, 2.52, -1.0, 1.0, 0.40)
     # local back of the neck relieved below the seat
     rel = ring(W, 1.1, -4, 0.42, 1.7) - ring(W, 2.92, -5.0, 0.75, 0.42)
+    if not r:
+        # Keep a 1 mm collar at the pilot nearest the left wall.
+        x, y = BOSSES[0][0]
+        rel -= cyl(x, y, 1.87, -2, 1)
+        lip -= cyl(x, y, 2.19, -1, 1)
     d -= rel
     # Local rear butt seat 0.18 wide along the two 270 degree socket ends, hidden from view.
     if not r:
@@ -372,8 +396,12 @@ def meet(r, W, P, d):
     bolts = []
     drills = []
     for x, y in BOSSES[r]:
-        z0 = floor(y) + (0.84 if x == 4.25 else 0.30)
+        z0 = floor(y) + (0.74 if x == 4.25 else 0.30)
         tower = cyl(x, y, 3.36, z0, -2.97) + cyl(x, y, 2.26, -4.10, -1.60)
+        if x == 4.25:
+            tower += box(1.6, 2.80, y - 1.4, y + 1.4, -3, -1.60)
+        if x == 5.50:
+            tower += box(1.6, 2.99, y - 1.70, y + 1.70, -6.35, -2.97)
         P += tower
         drills += [cyl(x, y, 2.30, -16.0, -4.03), cyl(x, y, 1.22, -12.0, -0.5)]
         d -= cyl(x, y, 0.85, -2.0, 1.19)
@@ -395,11 +423,11 @@ def wall(W):
 
 # Thin strips between a skirt groove and the opening beside it, removed together with the groove.
 STRIPS = (
-    [(28.5, 34.0, 56.3, 57.5), (33.3, 33.8, 39.9, 40.3)],
+    [(28.5, 34.0, 56.3, 57.5), (33.3325, 33.8, 39.9, 40.3)],
     [
         (115.0, 124.0, 37.9, 38.4),
         (130.1, 136.5, 57.19, 57.4),
-        (32.44, 34.42, 18.99, 19.3),
+        (32.43125, 34.43125, 18.99, 19.3),
     ],
 )
 
@@ -473,8 +501,10 @@ def printed(r, assembly, bays):
         side + "-base": assembly["base"],
         side + "-knob": assembly["button"],
     }
-    for i, cell in enumerate(bays):
-        out[f"{side}-door-{i + 1}"] = cell["door"]
+    # The outer doors are handed. Both inner doors use the same print.
+    out[f"{side}-door-{1 + r}"] = bays[int(r)]["door"]
+    if not r:
+        out["left-door-2-x2"] = bays[1]["door"]
     for rec in covers.blanks(r):
         out["cover-" + rec["id"]] = covers.lid(rec)
     return out

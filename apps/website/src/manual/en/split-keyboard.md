@@ -35,7 +35,7 @@ Finish the right half first, then make the left half. The keys of the left half 
 | ![](../split-keyboard/part-deck.svg) | Deck | `left-deck`, `right-deck` | 1 each |
 | ![](../split-keyboard/part-base.svg) | Base | `left-base`, `right-base` | 1 each |
 | ![](../split-keyboard/part-knob.svg) | Power slider | `left-knob`, `right-knob` | 1 each |
-| ![](../split-keyboard/part-door.svg) | Battery door | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 1 each |
+| ![](../split-keyboard/part-door.svg) | Battery door | `left-door-1`, `left-door-2-x2`, `right-door-2` | 4 |
 | ![](../split-keyboard/part-covers.svg) | Cover | `cover-L07` to `cover-R44` | 10 |
 | ![](../split-keyboard/part-caps.svg) | Keycap | 13 kinds, `cap-l00` to `cap-r40` | 62 |
 
@@ -557,7 +557,9 @@ They go under Space, Shift and Enter on the right, and under Space, Ctrl and Shi
 
 ### Covers
 
-Fit them before the keycaps. Put each one down 3 mm beside its place and slide it in the direction of the arrow.
+Fit them before the keycaps. Put each one down 3 mm beside its place and slide it in the direction of the arrow. `R20` and `R44` have a dot inside. `L26` and `L40` have none. `L07`, `R00`, `L40` and `R44` have one round corner.
+
+![The undersides of L26, R20, L40 and R44. R20 and R44 have a dot](../split-keyboard/covers-dots.svg)
 
 #### Right
 
@@ -623,21 +625,21 @@ The drawings show the right half. The left half is its mirror image and has no i
 
    ![The places and names of the keycaps on the left](../split-keyboard/caps-left.svg)
 
-| File | Left | Right |
-|---|---|---|
-| `cap-l00` | Esc | |
-| `cap-l01` | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt | 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt |
-| `cap-l10` | Tab | Backspace |
-| `cap-l20` | Ctrl | |
-| `cap-l24` | F | J |
-| `cap-l30` | Shift | Enter |
-| `cap-l35` | B | Fn |
-| `cap-l42` | Cmd | Cmd |
-| `cap-l44` | Space | |
-| `cap-r08` | | Del |
-| `cap-r30` | | B |
-| `cap-r36` | | Shift |
-| `cap-r40` | | Space |
+| Width | From above | Underside | How to tell | Left | Right | File | Quantity |
+|---|---|---|---|---|---|---|---|
+| 18.0 mm | ![](../split-keyboard/cap-l01-top.svg) | ![](../split-keyboard/cap-l01-under.svg) | No dot | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt | 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt | `cap-l01` | 45 |
+|  | ![](../split-keyboard/cap-l24-top.svg) | ![](../split-keyboard/cap-l24-under.svg) | Bar on top | F | J | `cap-l24` | 2 |
+|  | ![](../split-keyboard/cap-l00-top.svg) | ![](../split-keyboard/cap-l00-under.svg) | ● | Esc |  | `cap-l00` | 1 |
+|  | ![](../split-keyboard/cap-r08-top.svg) | ![](../split-keyboard/cap-r08-under.svg) | ●● |  | Del | `cap-r08` | 1 |
+|  | ![](../split-keyboard/cap-l35-top.svg) | ![](../split-keyboard/cap-l35-under.svg) | ●●● | B | Fn | `cap-l35` | 2 |
+|  | ![](../split-keyboard/cap-r30-top.svg) | ![](../split-keyboard/cap-r30-under.svg) | ●●●● |  | B | `cap-r30` | 1 |
+| 27.5 mm | ![](../split-keyboard/cap-l10-top.svg) | ![](../split-keyboard/cap-l10-under.svg) | No dot | Tab | Backspace | `cap-l10` | 2 |
+|  | ![](../split-keyboard/cap-l42-top.svg) | ![](../split-keyboard/cap-l42-under.svg) | ● | Cmd | Cmd | `cap-l42` | 2 |
+| 32.3 mm | ![](../split-keyboard/cap-l44-top.svg) | ![](../split-keyboard/cap-l44-under.svg) | Flat top | Space |  | `cap-l44` | 1 |
+|  | ![](../split-keyboard/cap-l20-top.svg) | ![](../split-keyboard/cap-l20-under.svg) | ● | Ctrl |  | `cap-l20` | 1 |
+|  | ![](../split-keyboard/cap-r36-top.svg) | ![](../split-keyboard/cap-r36-under.svg) | ●● |  | Shift | `cap-r36` | 1 |
+| 41.8 mm | ![](../split-keyboard/cap-l30-top.svg) | ![](../split-keyboard/cap-l30-under.svg) | No dot | Shift | Enter | `cap-l30` | 2 |
+|  | ![](../split-keyboard/cap-r40-top.svg) | ![](../split-keyboard/cap-r40-under.svg) | Flat top |  | Space | `cap-r40` | 1 |
 
 *Note:* One side of these keycaps reaches farther down. On `cap-l01` it faces the rear in the number row and the front in all other rows. On `cap-l10` and `cap-l30` it faces outwards, and on `cap-r36` it faces the front.
 
@@ -649,7 +651,7 @@ The drawings show the right half. The left half is its mirror image and has no i
 
    ![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard/cell.svg)
 
-3. Hook in the battery door at the rear first, close the front, and fix it with one screw.
+3. Hook in the battery door at the rear first, close the front, and fix it with one screw. The two doors with a fully round screw collar go to the inner ends of the halves.
 
    ![Hooking in the battery door at the rear and closing the front](../split-keyboard/door.svg)
 

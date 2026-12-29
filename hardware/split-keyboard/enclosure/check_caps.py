@@ -1,4 +1,4 @@
-"""Check the Split Keyboard print files. Run python case.py, python caps.py, then python check_caps.py.
+"""Check Split Keyboard print files with python check_caps.py after case.py and caps.py.
 
 Distances are in mm. A positive margin means clearance. The switch can stop
 a tilted press after actuation. A straight nominal press must reach full travel.
@@ -28,6 +28,9 @@ NORMAL = 2.80
 STROKE = 3.05  # Islet 2.80 ± 0.25
 GROOVE = 3.88
 BUDGET = 3.60  # includes travel, tilt and print error
+SAMPLE = 0.27  # longest edge of any surface sample
+DETAIL = 0.80  # dot height, tip diameter and gaps for powder removal
+DOT_AIR = 0.60  # nominal straight press at maximum stroke
 WALL = 1.00  # straight skirt runs and roof
 LEDGE = 0.80
 CHANNEL = 1.12  # stem and stabiliser post gaps at the grip
@@ -115,22 +118,28 @@ def post_gaps(q, k, label):
                     )
 
 
+def subdivide(t):
+    """Bisect each triangle along its longest edge until every edge fits."""
+    while len(t):
+        edges = t - np.roll(t, -1, axis=1)
+        lengths = np.sum(edges**2, axis=2)
+        split = lengths.max(axis=1) > SAMPLE**2
+        yield t[~split]
+        v = t[split]
+        i = lengths[split].argmax(axis=1)
+        order = (i[:, None] + np.arange(3)) % 3
+        a, b, c = v[np.arange(len(v))[:, None], order].transpose(1, 0, 2)
+        mid = (a + b) / 2
+        t = np.concatenate((np.stack((a, mid, c), 1), np.stack((mid, b, c), 1)))
+
+
 def thickness(q, k):
-    """Inward normal rays on both faces. Include every triangle and sample by area."""
-    t = triangles(q)
+    """Cast an inward ray from the centre of every surface sample."""
+    t = np.concatenate(list(subdivide(triangles(q))))
     a, b, c = t.transpose(1, 0, 2)
     n = np.cross(c - a, b - a)
-    area2 = np.linalg.norm(n, axis=1)
-    n /= area2[:, None]
-    rng = np.random.default_rng(411)
-    ids = np.repeat(
-        np.arange(len(t)), np.floor(6 * area2 + rng.random(len(t))).astype(int)
-    )
-    u, v = rng.random((2, len(ids), 1))
-    r = np.sqrt(u)
-    p = (1 - r) * a[ids] + r * ((1 - v) * b[ids] + v * c[ids])
-    p = np.concatenate([p, t.mean(axis=1)])
-    direction = np.concatenate([n[ids], n])
+    direction = n / np.linalg.norm(n, axis=1)[:, None]
+    p = t.mean(axis=1)
     # Step just inside the surface, then stop at the first exit. Longer rays
     # inform the roof minimum but cannot affect a 1 mm thickness test.
     length = 3.0
@@ -151,6 +160,26 @@ def thickness(q, k):
     ys = (abs(y - 9) < MESH_TOL) & (abs(ny) > 0.9999) & (x < k.half - 0.61)
     rails = (xs | ys) & (z < 8.098 - MESH_TOL)
     return (d.min(), d[ledge].min(), d[roof].min(), d[rails].min(initial=length))
+
+
+def check_dots(q, k, label):
+    marks = caps.dots(k)
+    if marks.is_empty():
+        return
+    require((marks - q).volume() < VOLUME_TOL, f"{label} detached mark")
+    ceiling = 9.80
+    walls = (q - marks) ^ box(-30, 30, -10, 10, 0, ceiling - MESH_TOL)
+    dots = marks.decompose()
+    require(len(dots) == caps.MARKS[caps.GROUPS[k][0]][1], f"{label} dot count")
+    for dot in dots:
+        z = dot.bounding_box()[2]
+        x, y, X, Y = dot.slice(z + MESH_TOL).bounds()
+        require(
+            min(ceiling - z, X - x, Y - y) >= DETAIL - MESH_TOL,
+            f"{label} dot size",
+        )
+    for a, b in [*combinations(dots, 2), (marks, walls)]:
+        require(a.min_gap(b, 1) >= DETAIL, f"{label} powder gap")
 
 
 def tilt(row):
@@ -245,9 +274,7 @@ def check():
         labels == set(print_shapes),
         f"Missing or extra print files: {labels ^ set(print_shapes)}",
     )
-    require(
-        len(KEYS) == 72 and len(caps.CAPS) == 62, "Expected 62 caps and ten covers"
-    )
+    require(len(KEYS) == 72 and len(caps.CAPS) == 62, "Expected 62 caps and ten covers")
     require(
         {int(r["position"]) for r in caps.CAPS} == set(range(62)),
         "Incomplete key positions",
@@ -268,6 +295,7 @@ def check():
         if stem not in blanks:
             q = read_cap(stem, print_shapes[stem], web[stem])
             blanks[stem] = q
+            check_dots(print_shapes[stem], caps.blank(row), stem)
             for (what, limit), d in zip(
                 [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)],
                 thickness(q, caps.blank(row)),
@@ -279,7 +307,8 @@ def check():
             post_gaps(meshes[key], caps.shape(row), key)
             closed(caps.cap(row, light=True), key)
     print(
-        f"{len(caps.CAPS)} keys, {len(print_shapes)} closed solids, {len(web)} web shapes, {len(meshes)} orientations"
+        f"{len(caps.CAPS)} keys, {len(print_shapes)} closed solids, "
+        f"{len(web)} web shapes, {len(meshes)} orientations"
     )
     for gap, pair in neighbours(meshes):
         record("neighbour", pair, gap, ERROR)
@@ -300,6 +329,12 @@ def check():
         q = meshes[caps.name(row)]
         housing = obstacles(k, int(row["turn"]))
         deck = deck_patch(decks[row["side"]], row)
+        marks = caps.dots(caps.blank(row))
+        if not marks.is_empty():
+            marks = marks.rotate((0, 0, caps.rotation(row)))
+            pressed = marks.translate((0, 0, -STROKE))
+            gap = min(pressed.min_gap(o, 3) for o in (housing, deck))
+            record("dot at full stroke", key, gap, DOT_AIR)
         if k.edges:
             at_rest = q.bounding_box()[2] - floor
             require(
@@ -351,7 +386,8 @@ def check():
         d = minima[what][0]
         print(f"{what:23} {d - ERROR:8.4f} to {d + ERROR:.4f} mm with print error")
     print(
-        "A short skirt can expose the top of the neck. A long skirt can limit the end of a tilted press."
+        "A short skirt can expose the top of the neck. "
+        "A long skirt can limit the end of a tilted press."
     )
 
 

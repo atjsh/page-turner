@@ -87,11 +87,12 @@ def bay(x, W):
     d = pad(x, 23.20, 2.22, 24.60, 0, 1.0, 1.3) + cyl(sx, sy, 3.32, 0.0, 2.82)
     d -= cyl(sx, sy, 2.30, -0.1, 1.80) + cyl(sx, sy, 1.20, -0.1, 3.0)
     if end:
-        # Full lower annulus. Upper seat shoulder is relieved only inside the housing.
+        # Full lower ring and screw seat. Open the two knife edges where the
+        # holder flat grazes the counterbore between the ring and the seat.
         a = math.degrees(math.atan2(13.3 - sy, x - sx))
-        d -= (
-            box(2.22, 6.0, -4.0, 4.0, 1.0, 3.0).rotate((0, 0, a)).translate((sx, sy, 0))
-        )
+        flat = box(2.22, 6.0, -4.0, 4.0, 1.0, 3.0)
+        flat += box(0, 3.32, -2, 2, 1.0, 1.80)
+        d -= flat.rotate((0, 0, a)).translate((sx, sy, 0))
     d += union(
         [
             box(x + a - 1.8, x + a + 1.8, 23.55, 26.50, 1.36, 2.36)
@@ -131,7 +132,7 @@ def bay(x, W):
 
     stops = union(
         [
-            side(12.03, 13.26, y, y + 2, 0.40, 1.36)
+            side(12.03, 13.46, y, y + 2, 0.40, 1.36)
             + side(13.36, 14.39, y, y + 2, 0.40, 2.80)
             for y in (7.1, 17.5)
         ]
@@ -202,13 +203,15 @@ def rear(r, W, P, DD):
         ]
     )
     saddle = union(
-        [box(x, x + 1.15, Y - 11.3, Y - 2.5, -8.54, -3.85) for x in (X - 7.3, X + 6.15)]
+        [box(x, x + 1.15, Y - 11.3, Y - 2.5, -9.10, -3.85) for x in (X - 7.3, X + 6.15)]
     )
 
-    for a in (-4.8, 4.8):
-        saddle += box(X + a - 0.7, X + a + 0.7, Y - 11.95, Y - 10.85, -8.50, -3.85)
-        saddle += box(X + a - 0.7, X + a + 0.7, Y - 4.75, Y - 1.0, -9.04, -3.85)
-        saddle += box(X + a - 0.7, X + a + 0.7, Y - 11.0, Y - 3.9, -9.04, z - 2.0)
+    # Join the end stops and feet to each side wall of the cradle.
+    for s in (-1, 1):
+        a, b = sorted((X + s * 4.10, X + s * 6.25))
+        saddle += box(a, b, Y - 11.95, Y - 10.85, -8.50, -3.85)
+        saddle += box(a, b, Y - 4.75, Y - 1.0, -9.04, -3.85)
+        saddle += box(a, b, Y - 11.0, Y - 3.9, -9.04, z - 2.0)
     # Downstand over the switch middle. Narrow enough to miss the crossing sockets.
     press = box(X - 1.30, X + 1.30, Y - 8.9, Y - 5.2, -3.51, 0.52)
     P += M(saddle)
@@ -219,9 +222,17 @@ def rear(r, W, P, DD):
         axisZ = floor(Y) + 4.325 / C
         stem = box(x - 1, x + 1, Y - 5.2, Y - 3.10, z - 1, z + 1)
         grip = axis(x, 4.78, 2.15, 0.24, 1.3, 0.67)
-        shoe = box(x - 2.35, x + 2.35, Y - 4.76, Y - 1.65, z - 2.36, z + 2.00) - box(
-            x - 1.33, x + 1.33, Y - 5.4, Y - 2.77, z - 1.33, z + 2.11
+        # Flare the fork above the stops to make a 5 mm print in all axes.
+        shoe = box(x - 2.35, x + 2.35, Y - 4.76, Y - 1.65, z - 2.36, z + 2.00)
+        shoe += m.Manifold.hull_points(
+            [
+                (x + s * w, Y - d, z + h)
+                for h, w, reach in ((2.00, 2.35, 4.76), (3.10, 2.58, 3.75))
+                for s in (-1, 1)
+                for d in (1.65, reach)
+            ]
         )
+        shoe -= box(x - 1.33, x + 1.33, Y - 5.4, Y - 2.77, z - 1.33, z + 3.20)
         shoe += box(x - 2.2, x + 2.2, Y - 2.78, Y + 0.60, axisZ - 0.68, axisZ + 0.68)
         return M(stem), M(shoe + grip)
 
@@ -249,14 +260,16 @@ def rear(r, W, P, DD):
                     return sorted((u * s, v * s))
 
                 feet += [
-                    bx(*ab(5.70, 7.48), -13.1, -3.0, 0.42, 3.525),
+                    bx(*ab(5.70, 8.25), -13.1, -3.0, 0.42, 3.525),
                     bx(*ab(8.15, 9.16), -11.0, -4.0, 0.42, 4.8),
                     bx(*ab(5.55, 7.60), -1.65, -0.70, 0.50, 4.86),
                 ]
-                stop += [
-                    down(*ab(5.70, 7.32), -4.10, -2.65, 5.47),
-                    down(*ab(6.15, 7.55), -18.51, -17.35, 3.68),
-                ]
+                stop += [down(*ab(5.32, 7.32), -4.65, -2.65, 5.47)]
+            # Keep the ground wire clear on the inboard side.
+            stop += [
+                down(-7.55, -5.55, -19.35, -17.35, 3.68),
+                down(6.15, 7.55, -18.51, -17.35, 3.68),
+            ]
         else:
             for s in (-1, 1):
 
@@ -268,7 +281,9 @@ def rear(r, W, P, DD):
                     bx(*ab(4.6, 6.0), -21.58, -17.58, 0.45, 1.12),
                 ]
                 stop += [
-                    down(*ab(5.10, 6.50), -24.05, -22.82, 1.42),
+                    down(-7.30, -4.30, -25.82, -22.82, 1.42)
+                    if not r and s < 0
+                    else down(*ab(5.10, 6.50), -24.05, -22.82, 1.42),
                     down(*ab(5.12, 6.38), -7.93, -6.86, 3.06)
                     if r or s < 0
                     else down(6.96, 8.19, -3.80, -2.50, 3.06),
@@ -287,9 +302,11 @@ LANDS = ((29.8, 83.0), (24.8, 91.6), (105.0, 83.0), (78.0, 91.6))
 def supports(P, d):
     for x0, y0 in LANDS:
         x1, y1 = x0 + 2.0, y0 + 1.30
-        P += local(box(x0, x1, y0, y1, 0.48, 1.60))
-        d += local(box(x0, x1, y0, min(y1, 92.61), 2.75, 8.16))
-        if y0 > 90.0:
+        rear = y0 > 90.0
+        # Bridge the narrow cleft behind each PCB stop from the fixed side.
+        P += local(box(x0, x1, y0, 93.35 if rear else y1, 0.48, 1.60))
+        d += local(box(x0, x1, y0 if rear else y0 - 0.46, min(y1, 92.61), 2.75, 8.16))
+        if rear:
             d += local(box(x0, x1, 89.9, 92.61, 6.92, 9.34))
             P += local(box(x0, x1, 93.25, 94.28, 0.44, 2.80))
         else:

@@ -111,6 +111,15 @@ def hook(r, preload=0.0):
     return tr(r, q.translate((0, 0, 0.25)))
 
 
+def dots(r):
+    """Raised marks on the inside ceiling at z8.00, in the key frame."""
+    centre = {"R20": (5.62, 52.30), "R44": (152.40, 9.525)}.get(r["id"])
+    if centre is None:
+        return m.Manifold()
+    # 1.10 exposed, 0.15 embedded in the roof.
+    return m.Manifold.cylinder(1.25, 1.10, quality=64).translate((*centre, 6.90))
+
+
 def lid(r):
     e = r["edge"]
     w = float(r["span_u"])
@@ -118,7 +127,10 @@ def lid(r):
     q = shell(w, e).translate((float(r["x_start"]), float(r["cap_y"]) - U / 2, 0))
     # Keep the visible profile. The .25u slot is open on the hidden, key-facing side.
     if w == 0.25:
-        q -= tr(r, box(1.635, 17.415, 1.635, 4.5, 4.20, 8.0))
+        # Follow the rounded outside corner so the slot does not thin the skirt.
+        radius = 1.19 if e == "br" else 0.05
+        slot = rr(1.635, 17.415, 1.635, 4.5, (0.05, 0.05, radius, 0.05))
+        q -= tr(r, loft([(slot, 4.20), (slot, 8.0)]))
     # Foot sits directly on the neck. V centres and preloads the spring.
     shoe = prism(
         [
@@ -133,10 +145,11 @@ def lid(r):
         1.25,
         3.33,
     )
-    shoe += box(x - 1.45, x + 1.45, 1.70, 3.33, 4.25, 4.50)
+    # Run the heel and bearing into the skirt to avoid blind powder slots.
+    shoe += box(x - 1.45, x + 1.45, 1.58, 3.33, 4.25, 4.50)
     if j:
         shoe += box(j - 1.45, j + 1.45, 1.25, 3.33, 4.30, 5.40) + box(
-            j - 1.45, j + 1.45, 1.70, 3.33, 4.25, 4.50
+            j - 1.45, j + 1.45, 1.58, 3.33, 4.25, 4.50
         )
     if g and r["side"] == "L" and e == "f":
         # Inside edge facing the left Space. Clear the full run across the resistor pack.
@@ -152,15 +165,17 @@ def lid(r):
         )
     if not g:
         # Hidden bearing beyond the spring and along its far side.
-        shoe += box(17.49, 18.50, 1.85, 3.33, 4.25, 6.10)
+        shoe += box(17.49, 18.50, 1.58, 3.33, 4.25, 6.10)
         if w > 0.25:
             shoe += box(7.95, 11.0, 3.99, 5.10, 3.00, 8.15) + box(
                 7.95, 11.0, 3.68, 5.10, 3.0, 4.30
             )
         else:
-            shoe += box(17.49, 18.50, 3.20, 4.22, 3.0, 5.33)
+            shoe += box(17.49, 18.50, 3.20, 4.22, 3.0, 5.65)
     # Rear of the left corner accommodates the ceramic. Top of C1 bears on z8.20.
     if e == "fl":
-        q -= tr(r, box(13.85, 27.01, 16.75, 19.0, 5.55, 8.0))
+        q -= tr(r, box(13.85, 26.92, 16.75, 19.0, 5.55, 8.0))
         q -= tr(r, box(3.35, 23.75, 3.35, 10.65, 7.8, 8.20))
-    return q + tr(r, shoe.translate((0, 0, 0.25)))
+    q += tr(r, shoe.translate((0, 0, 0.25)))
+    mark = dots(r)
+    return q if mark.is_empty() else q + mark

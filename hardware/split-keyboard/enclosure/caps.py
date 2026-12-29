@@ -196,27 +196,11 @@ def _stem():
     return union(pieces)
 
 
-@cache
-def _lip(half):
-    """Keep a return at least 0.801 deep where a lower rail opens."""
-    profile = [
-        (-40, 3),
-        (half + 0.1, 3),
-        (half + 0.1, 8.098),
-        (half - 0.801, 8.098),
-        (half - 0.901, 8.398),
-        (half - 0.901, 13),
-        (-40, 13),
-    ]
-    return (
-        m.CrossSection([profile]).extrude(80).rotate((90, 0, 0)).translate((0, 40, 0))
-    )
-
-
 def _guard(q, half):
-    for h, turn in ((half, 0), (half, 180), (9, 90), (9, 270)):
-        q ^= _lip(h).rotate((0, 0, turn))
-    return q
+    """Keep a 1.01 mm return over each open side of the skirt."""
+    low = box(-40, 40, -40, 40, 3, 8.098)
+    inner = box(-half + 1.01, half - 1.01, -7.99, 7.99, 3, 13)
+    return q ^ (low + inner)
 
 
 def _rails(k):
@@ -292,6 +276,8 @@ def _wide_guides(q, k):
     pads = []
     for x in (-HALF, HALF):
         pads.append(cyl(x, 0, 2.75, 9.85, 10.7))
+        # Join the seat to the sides across the shallow powder recess.
+        pads.append(box(x - 3.45, x + 3.45, -1.0, 1.0, 9.85, 10.1))
         pads.extend(_guide_posts(x, 0, 7.0, 10.1, k.half))
 
         def ring(limit, z, x=x):
@@ -326,7 +312,9 @@ def _low_guides(q, k):
                 left = -half - 0.1
             else:
                 right = half + 0.1
-        cuts.append(box(left, right, y - 4.86, y + 5.09, 3, 8.294))
+        high = plane > 0.6  # right Shift clears the cell door
+        stop = 8.19 if high else 8.294
+        cuts.append(box(left, right, y - 4.86, y + 5.09, 3, stop))
         if opened:
             cuts.append(
                 M.hull_points(
@@ -334,13 +322,23 @@ def _low_guides(q, k):
                         (s * (half - a), b, t)
                         for a in (-0.03, 0.28)
                         for b in (y - 4.86, y + 5.09)
-                        for t in (6, 8.372 - 0.29 * a)
+                        for t in (6, stop + 0.078 - 0.29 * a)
                     ]
                 )
             )
         z = 8.294 if abs(x) > 12.5 else min(8.66, plane + 8.08)
-        if plane > 0.6:
-            # The right Shift sits higher to clear the cell door.
+        if high:
+            # Keep full travel over the frame and clear the slider cross.
+            cuts.append(
+                M.hull_points(
+                    [
+                        (s * a, b, t)
+                        for a, v in [(8.48, 8.294), (15.22, 8.294), (15.55, 8.19)]
+                        for b in (y - 4.86, y + 5.09)
+                        for t in (7.85, v)
+                    ]
+                )
+            )
             cuts.append(
                 box(
                     left if s > 0 else -half + 1.09,
@@ -356,18 +354,51 @@ def _low_guides(q, k):
                     [
                         (s * a, b, t)
                         for a, v in [(9.35, z), (13.82, z), (14.33, 8.396)]
-                        for b in (y - 2.3, y + 2.3)
+                        for b in (y - 0.73, y + 0.73)
                         for t in (7.85, v)
                     ]
                 )
             )
+            cuts.append(box(x - 0.73, x + 0.73, y - 2.3, y + 2.3, 7.85, z))
+            pads.append(box(x - 1, x + 1, y - 2.7, y + 2.7, z, 10.0))
         else:
+            # Close the slit between the inner pad and the wall of the dish.
+            if abs(x) < 12.5:
+                a, b = sorted((x, x + 3 * s))
+                pads.append(box(a, b, y - 2.27, y + 2.27, z, 10.0))
+                a, b = sorted((x + 2 * s, x + 3 * s))
+                pads.append(box(a, b, y - 2.27, y + 2.27, 8.294, 10.0))
             cuts.append(box(x - 2.34, x + 2.34, y - 2.27, y + 2.27, 6, z))
         pads.append(
             cyl(x, y, 2.66, z, 10.25) ^ box(-half + 0.20, half - 0.20, -6, 6, 4, 11)
         )
         pads.extend(_guide_posts(x, y, plane + 4.8, z + 0.15, half, recessed=True))
     return (q - union(cuts)) + (union(pads) ^ _outside(half, k.edges, k.top == "flat"))
+
+
+# First key in each print group, then x from the cap centre and dot count.
+MARKS = {
+    "L00": (-3.88, 1),
+    "R08": (3.88, 2),
+    "L35": (3.88, 3),
+    "R30": (-3.88, 4),
+    "L42": (-8.50, 1),
+    "L20": (-5.70, 1),
+    "R36": (7.70, 2),
+}
+
+
+def dots(k):
+    """Low relief on the 9.80 ceiling. The tapered tip clears the switch collar."""
+    mark = MARKS.get(GROUPS[k][0])
+    if mark is None:
+        return M()
+    x, count = mark
+    dot = M.cylinder(0.60, 0.50, 0.80, 64)
+    dot += M.cylinder(0.40, 0.80, 0.80, 64).translate((0, 0, 0.60))
+    return union(
+        [dot.translate((x, (i - (count - 1) / 2) * 2.50, 9.00)) for i in range(count)]
+    )
 
 
 @cache
@@ -391,6 +422,8 @@ def _build(k):
     q = q.simplify(0.00001)
     if k.step is not None:
         q = _low_guides(q, k).simplify(0.00001)
+    if GROUPS[k][0] in MARKS:
+        q += dots(k)
     return q
 
 
@@ -400,7 +433,7 @@ def _light(k):
 
 
 def cap(row, light=False):
-    """Return one local solid for a moving keys.csv row, optionally simplified for the web."""
+    """Return a moving cap at the origin, optionally simplified for the web."""
     build = _light if light else _build
     return build(blank(row)).rotate((0, 0, rotation(row)))
 

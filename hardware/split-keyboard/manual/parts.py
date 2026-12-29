@@ -83,6 +83,15 @@ def put(name, q, at=(0, 0, 0), turn=0, tilt=True):
     parts[name] = points + [x, 0, 0], faces
 
 
+def marked(name, q, dots, roof, coarse, at=(0, 0, 0)):
+    """A keycap or cover, and the dots under its roof as a part of their own, so that a figure can fill them."""
+    if not dots.is_empty():
+        dots = dots.trim_by_plane((0, 0, -1), -roof)
+        q -= dots
+        put(re.sub("/(Cap|Cover)/", r"/\1 dots/", name), dots, at)
+    put(name, q.simplify(coarse) if coarse else q, at)
+
+
 def spot(name, at):
     """Only a place for a name."""
     put(name, box(-0.01, 0.01, -0.01, 0.01, 0, 0.02), at)
@@ -354,12 +363,14 @@ def half(side, wires, diodes, xiao, holder, cell):
     for k in rows(r):
         key = k["key"]
         if key == "cover":
-            put(f"{side}/Cover/{k['id']}", covers.lid(k).simplify(0.02))
+            marked(f"{side}/Cover/{k['id']}", covers.lid(k), covers.dots(k), 8.0, 0.02)
             continue
         x, y, turn = float(k["stem_x"]), float(k["stem_y"]), int(k["turn"])
         spot(f"{side}/Name/{SHORT.get(key, key)}", (x, y, -4))
-        put(f"{side}/Cap/{key}", caps.cap(k, light=True), (float(k["cap_x"]), float(k["cap_y"]), 0))
-        spot(f"{side}/Cap name/{SHORT.get(key, key)}", (float(k["cap_x"]), float(k["cap_y"]), 9))
+        dots = caps.dots(caps.blank(k)).rotate((0, 0, caps.rotation(k)))
+        plain, x_cap, y_cap = dots.is_empty(), float(k["cap_x"]), float(k["cap_y"])
+        marked(f"{side}/Cap/{key}", caps.cap(k, light=plain), dots, 9.8, 0 if plain else 0.1, (x_cap, y_cap, 0))
+        spot(f"{side}/Cap name/{SHORT.get(key, key)}", (x_cap, y_cap, 9))
         for part, q in SWITCH.items():
             put(f"{side}/Switch/{key}/{part}", q, (x, y, 0), turn)
         d = diodes[k["id"]]
@@ -603,6 +614,12 @@ def loose(xiao):
             wide = np.ptp(parts[n][0][:, 0])
             copy(n, "Covers/" + n.split("/")[-1], x + wide / 2, 60 + 24 * i)
             x += wide + 6
+    for i, n in enumerate(("L26", "R20", "L40", "R44")):  # upside down, side by side
+        copy(f"{n[0]}/Cover/{n}", f"Pair/{n}", (0, 20, 56, 96)[i], 200, over)
+        if f"{n[0]}/Cover dots/{n}" in parts:
+            shift = np.array(over) @ parts[f"{n[0]}/Cover/{n}"][0][0]
+            points, faces = parts[f"{n[0]}/Cover dots/{n}"]
+            parts[f"Loose/Pair dots/{n}"] = points @ np.array(over).T - shift + parts[f"Loose/Pair/{n}"][0][0], faces
     copy("R/Cap/K", "Caps/K", 0, 150)
     copy("R/Cap/Enter", "Caps/Enter", 34, 150)
 

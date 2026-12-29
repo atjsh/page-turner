@@ -50,11 +50,20 @@ def solids(r, wall_test):
     """Read each released STL and check the relaxed spring and the deflected spring separately."""
     a, bays = case.assemble(r, False)
     files = []
-    for name, q in case.printed(r, a, bays).items():
+    prints = case.printed(r, a, bays)
+    if r:
+        # Check the shared print against the right inner door, including the screw seat.
+        shift = case.cells[0][1] - case.cells[1][0]
+        prints["left-door-2-x2"] = bays[0]["door"].translate((shift, 0, 0))
+    for name, q in prints.items():
         path = STL / (name + ".stl")
         part = read(path)
         ref = world(q)
         assert part.status().name == "NoError" and len(part.decompose()) == 1, name
+        # Individual 3201PA-F prints must fit one of the two minimum sizes.
+        low, high = np.reshape(part.bounding_box(), (2, 3))
+        w, d, h = sorted(high - low)
+        assert w >= 5 or (w >= 2 and h >= 10), (name, w, d, h)
         bounds = np.subtract(ref.bounding_box(), part.bounding_box())
         assert max(abs(bounds)) < 2e-5, name
         delta = abs((ref - part).volume()) + abs((part - ref).volume())
