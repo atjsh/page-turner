@@ -1014,15 +1014,28 @@ label = [
 ]
 
 [[figure]]
+name = "power-right-tape"
+view = [0, 90, 0]
+size = [420, 380]
+show = ["R/Deck", "R/C2/*", "R/D1/*", "R/D2/*", "R/R1/*", "R/Tape/Top", "R/Up/*"]
+frame = ["R/C2/*", "R/D1/*", "R/D2/*", "R/R1/*"]
+crop = 3
+focus = ["R/Tape/Top", "R/Up/*"]
+clear = ["R/Tape/Top"]
+thin = ["R/Deck"]
+hand = ["R/Tape/Top"]
+
+[[figure]]
 name = "power-right-high"
 view = [0, 90, 0]
 size = [420, 380]
-show = ["R/Deck", "R/C1/*", "R/Q1/*", "R/Sheet", "R/Joint/part/8", "R/Joint/part/9", "R/Joint/part/10", "R/Joint/part/11", "R/Joint/part/12", "R/Part/C1", "R/Part/Q1"]
+show = ["R/Deck", "R/C2/*", "R/D1/*", "R/D2/*", "R/R1/*", "R/C1/*", "R/Q1/*", "R/Tape/Top", "R/Joint/part/8", "R/Joint/part/9", "R/Joint/part/10", "R/Joint/part/11", "R/Joint/part/12", "R/Part/C1", "R/Part/Q1"]
 names = ["R/Part/*"]
-frame = ["R/C1/*", "R/Q1/*", "R/Sheet"]
+frame = ["R/C1/*", "R/Q1/*", "R/Tape/Top"]
 crop = 3
-focus = ["R/C1/*", "R/Q1/*", "R/Sheet", "R/Joint/*"]
+focus = ["R/C1/*", "R/Q1/*", "R/Tape/Top", "R/Joint/*"]
 thin = ["R/Deck"]
+clear = ["R/Tape/Top"]
 hand = ["R/C1/Body", "R/C1/Stripe", "R/Q1/Body"]
 mark = [
   { text = "8", at = "R/Joint/part/8" },
@@ -1036,12 +1049,13 @@ mark = [
 name = "power-left-corner"
 view = [0, 90, 0]
 size = [420, 380]
-show = ["L/Deck", "L/C2/*", "L/C1/*", "L/Q1/*", "L/Sheet", "L/Joint/part/*", "L/Part/C1", "L/Part/C2", "L/Part/Q1"]
+show = ["L/Deck", "L/Holder/1/*", "L/C2/*", "L/C1/*", "L/Q1/*", "L/Tape/Top", "L/Joint/part/*", "L/Part/C1", "L/Part/C2", "L/Part/Q1"]
 names = ["L/Part/*"]
 frame = ["L/C2/*", "L/C1/*", "L/Q1/*"]
 crop = 3
-focus = ["L/C2/*", "L/C1/*", "L/Q1/*", "L/Sheet", "L/Joint/*"]
-thin = ["L/Deck"]
+focus = ["L/C2/*", "L/C1/*", "L/Q1/*", "L/Tape/Top", "L/Joint/*"]
+thin = ["L/Deck", "L/Holder/1/*"]
+clear = ["L/Tape/Top"]
 hand = ["L/C1/Body", "L/C1/Stripe", "L/Q1/Body", "L/C2/Body"]
 mark = [
   { text = "6", at = "L/Joint/part/6" },

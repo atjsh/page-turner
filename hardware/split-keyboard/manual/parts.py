@@ -327,8 +327,8 @@ def power(side, at):
         band = leaded.between(c + ring * 1.0, c + ring * 1.5, 2.06, segments=32)
         far = at["2" if ref == "D1" else "3"]
         add(ref, {"Body": body, "Ring": band}, [[c - ring * 2, far], [c + ring * 2, c + ring * (4.8 if ref[1] == "1" else 4.4), at["1"]]])
-    sheet = box(45, 57.4, 3.6, 16.4, 1.55, 2.15) if r else box(3.4, 23.8, 3.6, 18.2, 1.95, 2.55)
-    put(f"{side}/Sheet", sheet)
+    # Tape under the upper layer.
+    put(f"{side}/Tape/Top", box(44.4, 57.4, 3.6, 16.6, 1.5, 1.55) if r else box(3.2, 24.2, 3.6, 18.4, 2.6, 2.65))
     if r:  # closes the hole of cover R41 from below, but for the rear where the wires come up
         turn = np.linspace(0, 1.1, 24)
         bent = [(38.5, -1.66), *zip(46 + 16 * np.sin(turn), -1.66 - 16 * (1 - np.cos(turn)))]
@@ -343,6 +343,12 @@ def power(side, at):
             put(f"R/End/{i}", tube(rounded(way, 3)))
         for i, y in enumerate((13.4, 12.2)):
             put(f"R/End/{i + 5}", tube(rounded([(69, y, 1.9), (60, y, 1.9), (52.5 - i, y - 3, 1.9)], 3)))
+        # The wires to the upper layer, on their way out beside the tape on top: five from the joints below, three from the rear.
+        for i, way in enumerate(([(56.5, 4.8)], [(45.7, 4.8), (46.7, 6.35), (55, 6.35)], [(55.6, 7.9)], [(53.4, 10.6)], [(53.4, 15.6)])):
+            way = [*way, (57.6, 5 + 1.7 * i)]
+            put(f"R/Up/{i}", tube(rounded([*((x, y, 1.0) for x, y in way), (62.4, 5 + 1.7 * i, 4.5)], 1.5)))
+        for i in range(3):
+            put(f"R/Up/{i + 5}", tube(rounded([(58.6 + 1.6 * i, 18.6, -1), (58.6 + 1.6 * i, 15 + 0.6 * i, 1.5), (62.4 + 0.3 * i, 13.6 + 0.9 * i, 4.5)], 1.5)))
 
 
 def half(side, wires, diodes, xiao, holder, cell):

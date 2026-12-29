@@ -335,10 +335,6 @@ impl Buffer {
             }
         }
     }
-    /// The part that is in front at a place of the figure.
-    fn at(&self, x: f64, y: f64) -> u16 {
-        self.part[((y * FINE) as usize + 1) * self.w + (x * FINE) as usize + 1]
-    }
     /// Nothing lies in front of the point, or it lies on the rim of what does.
     fn sees(&self, [x, y, z]: V3, slack: f64) -> bool {
         let (x, y) = ((x * FINE) as usize, (y * FINE) as usize);
@@ -799,11 +795,8 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
             let shade = |i: usize| {
                 let p = along((i as f64 + 0.5) / count as f64);
                 let inside = p[0] >= 0. && p[1] >= 0. && p[0] <= w && p[1] <= h;
-                (inside && buffer.sees(p, slack)).then(|| {
-                    let over = shown.get(front.at(p[0], p[1]) as usize).map(|s| s.0);
-                    let through = over.is_some_and(|o| clear(o) && o != *name);
-                    if through { PALE } else { colour }
-                })
+                let through = || !clear(name) && !front.sees(p, slack);
+                (inside && buffer.sees(p, slack)).then(|| if through() { PALE } else { colour })
             };
             let mut start = None;
             for i in 0..=count {

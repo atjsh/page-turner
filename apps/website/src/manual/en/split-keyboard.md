@@ -71,7 +71,7 @@ Finish the right half first, then make the left half. The keys of the left half 
 | K1 | AQY211EH | | 1 |
 | F1 | PTR060V0010-BK | | 1 |
 
-You also need 12 m of AWG30 insulated wire and two pieces of plastic sheet 0.6 mm thick (12.4 × 12.8 mm for the right half, 20.4 × 14.6 mm for the left half).
+You also need 12 m of AWG30 insulated wire.
 
 The S wires and C wires can also be enamelled wire, 0.2–0.3 mm in diameter. In that case, get 7 m of enamelled wire and 5 m of insulated wire. The enamelled wire must be UEW (polyurethane), which can be soldered without stripping its coating.
 
@@ -470,12 +470,12 @@ Cut the wires between the parts to these lengths.
 | Wire | Right | Left |
 |---|---|---|
 | 1–8 (CELL+) | 15 mm | Already laid |
-| 4–11 (5V) | 20 mm | Already laid |
+| 4–11 (5V) | 25 mm | Already laid |
 | 7–12 (3V3) | 20 mm | 15 mm |
 | 6–9 (GND) | 20 mm | 20 mm |
 | 5–9 (GND) | 30 mm | |
 
-**Important:** Cover each joint with insulating tubing or tape as soon as you have soldered it. Do not solder joint 12 until you have finished the [check](#check-then-solder-joint-12).
+**Important:** Cover each joint and its bare leads with insulating tubing or tape as soon as you have soldered it. Do not solder joint 12 until you have finished the [check](#check-then-solder-joint-12).
 
 Lay Q1 down with its flat side up. With the flat side facing you and the leads pointing down, the leads are 1, 2 and 3 from the left.
 
@@ -487,9 +487,13 @@ After joint 3, put the black probe on joint 1 in diode mode and the red probe on
 
    ![D1, D2, R1 and C2 in the lower layer on the right, with joints 1 to 7](../split-keyboard/power-right-low.svg)
 
-2. Lay the plastic sheet on top, put C1 and Q1 on it, and solder joints 8 to 11.
+2. Bring the wires for joints 8 to 12 out to the right, and cover the soldered parts with polyimide tape as shown.
 
-   ![C1 and Q1 on the plastic sheet, with joints 8 to 12](../split-keyboard/power-right-high.svg)
+   ![Tape over the lower layer, with the wires brought out to its right](../split-keyboard/power-right-tape.svg)
+
+3. Put C1 and Q1 on the tape and solder joints 8 to 11.
+
+   ![C1 and Q1 on the tape, with joints 8 to 12](../split-keyboard/power-right-high.svg)
 
 ### Left
 
@@ -497,9 +501,9 @@ After joint 3, put the black probe on joint 1 in diode mode and the red probe on
 
    ![D1, D2 and R1 in the middle on the left, with joints 1 to 5](../split-keyboard/power-left-middle.svg)
 
-2. Lay the plastic sheet on the battery holder in the place of cover `L40`, put C1, Q1 and C2 on it, and solder joints 6 to 11.
+2. In the place of cover `L40`, bring the wires for joints 6 to 12 out to the side and cover the battery holder with polyimide tape. Put C1, Q1 and C2 on it and solder joints 6 to 11.
 
-   ![C1, Q1 and C2 on the plastic sheet in the corner on the left, with joints 6 to 12](../split-keyboard/power-left-corner.svg)
+   ![C1, Q1 and C2 on the tape over the battery holder in the corner on the left, with joints 6 to 12](../split-keyboard/power-left-corner.svg)
 
 ### Check, then solder joint 12
 
