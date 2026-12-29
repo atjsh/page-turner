@@ -46,7 +46,6 @@ impl Camera {
 }
 
 /// Samples of what is in front, with one row more on every side than the figure shows.
-#[derive(Clone)]
 pub(super) struct Buffer {
     pub(super) w: usize,
     pub(super) h: usize,
@@ -96,20 +95,23 @@ impl Buffer {
         }
         open >= 2
     }
-    pub(super) fn new(w: f64, h: f64) -> Self {
-        let (w, h) = (
-            (w * FINE).ceil() as usize + 3,
-            (h * FINE).ceil() as usize + 3,
-        );
+    fn blank(w: usize, h: usize, part: u16) -> Self {
         Self {
             w,
             h,
             depth: vec![f32::MIN; w * h],
-            part: vec![u16::MAX; w * h],
+            part: vec![part; w * h],
         }
     }
+    pub(super) fn new(w: f64, h: f64) -> Self {
+        Self::blank(
+            (w * FINE).ceil() as usize + 3,
+            (h * FINE).ceil() as usize + 3,
+            u16::MAX,
+        )
+    }
     /// Outlines of the area where a part is in front, as closed rings.
-    pub(super) fn rings(&self, wanted: &dyn Fn(u16) -> bool) -> Vec<Vec<P2>> {
+    pub(super) fn rings(&self, wanted: impl Fn(u16) -> bool) -> Vec<Vec<P2>> {
         let inside = |x: i64, y: i64| {
             x > 0
                 && y > 0
@@ -166,7 +168,7 @@ impl Buffer {
 /// Closes the holes in an area.
 fn fill(mask: &mut [bool], w: usize) {
     let mut out = vec![false; mask.len()];
-    let rim = |i: usize| i < w || i + w >= out.len() || i % w < 1 || i % w == w - 1;
+    let rim = |i: usize| i < w || i + w >= out.len() || i.is_multiple_of(w) || i % w == w - 1;
     let mut next: Vec<usize> = (0..mask.len()).filter(|&i| rim(i)).collect();
     while let Some(i) = next.pop() {
         if !mask[i] && !std::mem::replace(&mut out[i], true) {
@@ -181,16 +183,14 @@ fn fill(mask: &mut [bool], w: usize) {
 pub(super) fn shadow(s: &Shade, shown: &[Shown], camera: &Camera, front: &Buffer) -> Vec<Vec<P2>> {
     let up = camera.axes[2][2].signum();
     let plane = |p: V3| s.at + p[1] * s.slope.to_radians().tan();
-    let mut area = front.clone();
-    area.depth.fill(f32::MIN);
-    area.part.fill(0);
-    for (_, points, faces) in shown.iter().filter(|p| listed(&s.parts, p.0)) {
+    let mut area = Buffer::blank(front.w, front.h, 0);
+    for part in shown.iter().filter(|p| listed(&s.parts, p.name)) {
         let down = |&p: &V3| {
             let p = camera.back(p);
             camera.see([p[0], p[1], plane(p)])
         };
-        let points: Vec<V3> = points.iter().map(down).collect();
-        (faces.iter()).for_each(|t| area.triangle(1, t.map(|c| points[c])));
+        let points: Vec<V3> = part.points.iter().map(down).collect();
+        (part.faces.iter()).for_each(|t| area.triangle(1, t.map(|c| points[c])));
     }
     let mut dark: Vec<bool> = area.part.iter().map(|&p| p == 1).collect();
     fill(&mut dark, front.w);
@@ -200,13 +200,8 @@ pub(super) fn shadow(s: &Shade, shown: &[Shown], camera: &Camera, front: &Buffer
         let over = front.part[i] != u16::MAX && (p[2] - plane(p)) * up > 0.3;
         *part = (dark[i] && !over).into();
     }
-    let mut rings = area.rings(&|part| part == 1);
+    let mut rings = area.rings(|part| part == 1);
     // Without specks, and without streaks where a wall just reaches the plane.
-    rings.retain(|r| {
-        let twice = |p: &[P2]| p[0][0] * p[1][1] - p[1][0] * p[0][1];
-        let step = |p: &[P2]| (p[1][0] - p[0][0]).hypot(p[1][1] - p[0][1]);
-        let round: f64 = r.windows(2).map(step).sum();
-        r.windows(2).map(twice).sum::<f64>().abs() / 2. > (1.5 * round).max(25.)
-    });
+    rings.retain(|r| twice_area(r).abs() / 2. > (1.5 * polyline_length(r)).max(25.));
     rings.iter().map(|r| simple(r, 0.35)).collect()
 }

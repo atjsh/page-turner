@@ -23,10 +23,9 @@ fn main() -> Result<()> {
         .context("root")?;
     match Cli::parse() {
         Cli::Images { folder } => images::check_folder(&folder),
-        Cli::Model => ["page-turner", "split-keyboard"]
-            .iter()
-            .try_for_each(|slug| {
-                let public = root.join("apps/website/public");
+        Cli::Model => {
+            let public = root.join("apps/website/public");
+            for slug in ["page-turner", "split-keyboard"] {
                 let enclosure = root.join(format!("hardware/{slug}/enclosure"));
                 let dims = model::check_files(
                     &public.join(format!("{slug}.glb")),
@@ -34,10 +33,11 @@ fn main() -> Result<()> {
                     &enclosure.join("dimensions.csv"),
                 )?;
                 // Page Turner's web_model.py compares its prints itself.
-                if *slug == "split-keyboard" {
+                if slug == "split-keyboard" {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
                 }
-                Ok(())
-            }),
+            }
+            Ok(())
+        }
     }
 }

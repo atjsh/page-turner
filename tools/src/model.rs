@@ -53,15 +53,17 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
     let n_ids: BTreeSet<_> = nodes.keys().copied().collect();
     let p_ids: BTreeSet<_> = parts.iter().map(|p| p.id.as_str()).collect();
     // The table lists single parts by name. Where several share a name, it lists them by id.
-    let key = |p: &Part| {
-        if exp.contains_key(&p.name) {
-            p.name.clone()
-        } else {
-            p.id.clone()
-        }
-    };
-    let keys: Vec<_> = parts.iter().map(key).collect();
-    let p_names: BTreeSet<_> = keys.iter().map(String::as_str).collect();
+    let keys: Vec<&str> = parts
+        .iter()
+        .map(|p| {
+            if exp.contains_key(&p.name) {
+                p.name.as_str()
+            } else {
+                p.id.as_str()
+            }
+        })
+        .collect();
+    let p_names: BTreeSet<_> = keys.iter().copied().collect();
     let e_names: BTreeSet<_> = exp.keys().map(String::as_str).collect();
     ensure!(
         !parts.is_empty() && exp.len() == parts.len() && n_ids == p_ids && e_names == p_names,
@@ -69,7 +71,7 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
         n_ids.symmetric_difference(&p_ids).collect::<Vec<_>>(),
         e_names.symmetric_difference(&p_names).collect::<Vec<_>>()
     );
-    for (p, key) in parts.iter().zip(&keys) {
+    for (p, key) in parts.iter().zip(keys) {
         let (n, id, d) = (&p.name, &p.id, exp[key]);
         ensure!(
             p.size.iter().zip(d).all(|(a, b)| (a - b).abs() < 0.001),

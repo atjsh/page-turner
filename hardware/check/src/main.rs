@@ -105,7 +105,7 @@ fn through_hole_supply(map: &mut Nets, usb: &str) {
     connect(map, "NC", "SW1.1");
 }
 
-fn expected(th: bool) -> Nets {
+fn expected(mount: Mount) -> Nets {
     let mut map = Nets::new();
     connect(&mut map, "CELL+", "BT1.1 TP1.1");
     connect(&mut map, "VSW", "TP2.1");
@@ -114,7 +114,7 @@ fn expected(th: bool) -> Nets {
     connect(&mut map, "LEFT", "A1.2 SW2.1");
     connect(&mut map, "RIGHT", "A1.4 SW3.1");
     connect(&mut map, "NC", "A1.9");
-    if th {
+    if mount == Mount::ThroughHole {
         through_hole_supply(&mut map, "USB5");
     } else {
         connect(&mut map, "CELL+", "C1.1 C2.1 SW1.2");
@@ -167,31 +167,58 @@ fn compare(source: &str, pins: &Nets, target: &Nets) -> Result<()> {
     Ok(())
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mount {
+    Surface,
+    ThroughHole,
+}
+
+#[derive(Clone, Copy)]
+enum Board {
+    PageTurner(Mount),
+    Port,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Side {
+    Left,
+    Right,
+}
+
+impl Side {
+    fn code(self) -> &'static str {
+        if self == Self::Right { "R" } else { "L" }
+    }
+    fn name(self) -> &'static str {
+        if self == Self::Right { "right" } else { "left" }
+    }
+    fn rows(self) -> usize {
+        if self == Self::Right { 6 } else { 5 }
+    }
+}
+
 // Only board projects have a layout. Do not infer this from a possibly missing PCB file.
 #[derive(Clone, Copy)]
 enum Project {
-    PageTurner { through_hole: bool },
-    Port,
-    Wiring { right: bool },
+    Layout(Board),
+    Wiring(Side),
 }
 
 impl Project {
     fn path(self) -> (&'static str, &'static str) {
         match self {
-            Self::PageTurner { through_hole } => (
-                "page-turner",
-                if through_hole { "prod2-th" } else { "prod2-sm" },
-            ),
-            Self::Port => ("split-keyboard", "right-port"),
-            Self::Wiring { right } => ("split-keyboard", if right { "right" } else { "left" }),
+            Self::Layout(Board::PageTurner(Mount::Surface)) => ("page-turner", "prod2-sm"),
+            Self::Layout(Board::PageTurner(Mount::ThroughHole)) => ("page-turner", "prod2-th"),
+            Self::Layout(Board::Port) => ("split-keyboard", "right-port"),
+            Self::Wiring(side) => ("split-keyboard", side.name()),
         }
     }
 }
 
 /// The words on a board are the assembly guide, and KiCad does not compare them with anything.
-fn legends(board: &str, project: Project) -> Result<()> {
-    let expected: &[(&str, usize)] = match project {
-        Project::PageTurner { through_hole: true } => &[
+fn legends(board: &str, kind: Board) -> Result<()> {
+    let expected: &[(&str, usize)] = match kind {
+        Board::PageTurner(Mount::ThroughHole) => &[
             ("ON", 1),
             ("OFF", 1),
             ("+", 2),
@@ -200,8 +227,8 @@ fn legends(board: &str, project: Project) -> Result<()> {
             ("G", 2),
             ("D", 1),
         ],
-        Project::PageTurner { .. } => &[("ON", 1), ("OFF", 1), ("+", 2), ("-", 1)],
-        Project::Port => &[
+        Board::PageTurner(Mount::Surface) => &[("ON", 1), ("OFF", 1), ("+", 2), ("-", 1)],
+        Board::Port => &[
             ("D12", 2),
             ("5V", 2),
             ("G", 4),
@@ -212,7 +239,6 @@ fn legends(board: &str, project: Project) -> Result<()> {
             ("B5", 2),
             ("1", 2),
         ],
-        Project::Wiring { .. } => &[],
     };
     for &(text, count) in expected {
         let found = ["fp_text user", "gr_text"]
@@ -245,20 +271,23 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     )?;
     let data = fs::read_to_string(xml)?;
     let doc = Document::parse(&data)?;
-    let target = match project {
-        Project::PageTurner { through_hole } => expected(through_hole),
-        Project::Port => split::port(&doc)?,
-        Project::Wiring { right } => {
-            let count = split::wiring(&doc, &root, right)?;
+    let board_kind = match project {
+        Project::Wiring(side) => {
+            let count = split::wiring(&doc, &root, side)?;
             ensure!(!pcb.exists(), "Hand wiring must not have a PCB");
             println!(
                 "Split Keyboard {name}: ERC, matrix, GPIOs, power, wires.csv and {count} connections OK"
             );
             return Ok(());
         }
+        Project::Layout(board) => board,
+    };
+    let target = match board_kind {
+        Board::PageTurner(mount) => expected(mount),
+        Board::Port => split::port(&doc)?,
     };
     compare("schematic", &schematic(&doc)?, &target)?;
-    legends(&fs::read_to_string(&pcb)?, project)?;
+    legends(&fs::read_to_string(&pcb)?, board_kind)?;
     check_fills(&pcb, tmp)?;
     // Check the stored board itself. Rebuilding it for DRC can hide stale islands.
     kicad(
@@ -275,9 +304,9 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     let ipc = tmp.join("board.xml");
     kicad(&["pcb", "export", "ipc2581", "--units", "mm"], &pcb, &ipc)?;
     let board = fs::read_to_string(ipc)?;
-    let copper = geometry::Copper::read(&Document::parse(&board)?, project)?;
+    let copper = geometry::Copper::read(&Document::parse(&board)?, board_kind)?;
     compare("PCB", &copper.pins, &target)?;
-    copper.check(project)?;
+    copper.check(board_kind)?;
     println!(
         "{name}: ERC, stored fills, DRC, parity and {} connections OK",
         target.len()
@@ -288,13 +317,11 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
 fn main() -> Result<()> {
     let hardware = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for project in [
-        Project::PageTurner {
-            through_hole: false,
-        },
-        Project::PageTurner { through_hole: true },
-        Project::Port,
-        Project::Wiring { right: false },
-        Project::Wiring { right: true },
+        Project::Layout(Board::PageTurner(Mount::Surface)),
+        Project::Layout(Board::PageTurner(Mount::ThroughHole)),
+        Project::Layout(Board::Port),
+        Project::Wiring(Side::Left),
+        Project::Wiring(Side::Right),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }
@@ -307,13 +334,13 @@ mod tests {
 
     #[test]
     fn reversed_mosfet_and_usb_on_the_wrong_board_are_rejected() {
-        let mut th = expected(true);
+        let mut th = expected(Mount::ThroughHole);
         th.insert("Q1.1".into(), "VSW".into());
         th.insert("Q1.3".into(), "3V3".into());
-        assert!(compare("PCB", &th, &expected(true)).is_err());
-        let mut q = expected(false);
+        assert!(compare("PCB", &th, &expected(Mount::ThroughHole)).is_err());
+        let mut q = expected(Mount::Surface);
         q.insert("A1.14".into(), "USB5".into());
-        assert!(compare("PCB", &q, &expected(false)).is_err());
+        assert!(compare("PCB", &q, &expected(Mount::Surface)).is_err());
     }
 
     #[test]
@@ -321,8 +348,8 @@ mod tests {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../split-keyboard/pcb/right-port/right-port.kicad_pcb");
         let board = fs::read_to_string(path).unwrap();
-        assert!(legends(&board, Project::Port).is_ok());
+        assert!(legends(&board, Board::Port).is_ok());
         let wrong = board.replacen("\"D12\"", "\"D11\"", 1);
-        assert!(legends(&wrong, Project::Port).is_err());
+        assert!(legends(&wrong, Board::Port).is_err());
     }
 }

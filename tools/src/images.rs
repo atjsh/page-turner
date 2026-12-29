@@ -234,7 +234,6 @@ mod tests {
                 "Minus" => 0x44,
                 "Equal" => 0x45,
                 "0" => 0x43,
-                n if n.parse::<u32>().is_ok() => 0x39 + n.parse::<u32>().unwrap(),
                 "Del" => 0x49,
                 "Tab" => 0x39,
                 "I" => 0x46,
@@ -250,7 +249,9 @@ mod tests {
                 "Comma" => 0x4d,
                 "Period" => 0x4e,
                 "Slash" => 0x51,
-                _ => usage(key).unwrap(),
+                name => name
+                    .parse::<u32>()
+                    .map_or_else(|_| usage(key).unwrap(), |n| 0x39 + n),
             };
             assert_eq!(code, fn_code, "Fn and {}{}", key.side, key.name);
         }

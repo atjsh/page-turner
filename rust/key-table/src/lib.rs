@@ -1,4 +1,4 @@
-//! Physical keys in firmware order. Run cargo test -p tools split_keyboard.
+//! Split Keyboard keys in firmware order and assembly wiring tables. Run cargo test -p tools split_keyboard.
 use anyhow::{Result, ensure};
 use serde::Deserialize;
 use std::{
@@ -20,6 +20,30 @@ pub struct Key {
     // Keep the spelling for the literal TAP and RC checks in the firmware test.
     pub matrix_row: String,
     pub matrix_col: String,
+}
+
+#[derive(Deserialize)]
+pub struct Diode {
+    pub key: String,
+    pub shape: u8,
+    pub x: f64,
+    pub y: f64,
+    pub z: f64,
+    pub way_x: f64,
+    pub way_y: f64,
+    pub tab_x: f64,
+    pub tab_y: f64,
+}
+
+#[derive(Deserialize)]
+pub struct WireRow {
+    pub half: String,
+    pub wire: String,
+    pub step: String,
+    pub from: String,
+    pub to: String,
+    pub route: String,
+    pub bench: String,
 }
 
 /// Each index is a switch position. Covers occupy space but have no pins.

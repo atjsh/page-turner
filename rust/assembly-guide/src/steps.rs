@@ -55,12 +55,12 @@ pub(super) fn build(
         let mut shown = BTreeMap::new();
         for p in parts {
             let name = &p.name;
-            if !listed(&f.show, name) || listed(&f.hide, name) {
+            if !f.shows(name) {
                 continue;
             }
             let key = f.fit.get(name).unwrap_or(name);
             let movement = f.moves.iter().position(|m| listed(&m.parts, name));
-            let grey = !f.focus.is_empty() && !listed(&f.focus, name);
+            let grey = f.aside(name);
             let width = if listed(&f.thin, name) {
                 0.5
             } else if grey {

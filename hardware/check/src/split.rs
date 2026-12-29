@@ -1,6 +1,6 @@
 //! Check Split Keyboard parts and connections against the key table and ZMK.
 //! Run with `cargo run -p pcb-check`.
-use super::{Nets, connect};
+use super::{Nets, Side, connect};
 use anyhow::{Context, Result, ensure};
 use roxmltree::{Document, Node};
 use std::{collections::BTreeMap, fs, path::Path};
@@ -83,7 +83,7 @@ pub fn port(doc: &Document) -> Result<Nets> {
     Ok(map)
 }
 
-fn power(parts: &mut Parts, right: bool) -> Result<Nets> {
+fn power(parts: &mut Parts, side: Side) -> Result<Nets> {
     let mut map = Nets::new();
     for (ref_id, value) in [
         ("BT1", "CR2032"),
@@ -107,7 +107,7 @@ fn power(parts: &mut Parts, right: bool) -> Result<Nets> {
         connect(&mut map, net, pins);
     }
     super::through_hole_supply(&mut map, "VBUS");
-    if right {
+    if side == Side::Right {
         parts.take("A2", "right-port")?;
         parts.take("A3", "Adafruit 4396")?;
         connect(&mut map, "PORT_ON", "A2.J1.1");
@@ -163,13 +163,12 @@ fn transform(text: &str) -> Result<Vec<(usize, usize)>> {
     Ok(rc)
 }
 
-fn module(doc: &Document, text: &str, outlet: &str, right: bool, map: &mut Nets) -> Result<()> {
-    let n = if right { 6 } else { 5 };
+fn module(doc: &Document, text: &str, outlet: &str, side: Side, map: &mut Nets) -> Result<()> {
     ensure!(
         property(text, "diode-direction")? == "\"col2row\"",
         "Diode direction must be col2row"
     );
-    if right {
+    if side == Side::Right {
         ensure!(
             property(text, "col-offset")? == "<6>",
             "Right column offset must be 6"
@@ -180,7 +179,7 @@ fn module(doc: &Document, text: &str, outlet: &str, right: bool, map: &mut Nets)
             "Left columns must start at zero"
         );
     }
-    let module = if right {
+    let module = if side == Side::Right {
         "XIAO_nRF52840_Plus_Wired"
     } else {
         "XIAO_nRF52840_Standard_Wired"
@@ -199,7 +198,7 @@ fn module(doc: &Document, text: &str, outlet: &str, right: bool, map: &mut Nets)
             .and_then(|p| p.attribute("num"))
             .with_context(|| format!("No module pad for P{port}.{bit:02}"))
     };
-    for (prop, prefix, len) in [("row-gpios", "S", n), ("col-gpios", "C", 6)] {
+    for (prop, prefix, len) in [("row-gpios", "S", side.rows()), ("col-gpios", "C", 6)] {
         let gpio = property(text, prop)?;
         let list: Vec<_> = gpio.split(',').map(str::trim).collect();
         ensure!(list.len() == len, "Wrong {prop} count");
@@ -220,7 +219,7 @@ fn module(doc: &Document, text: &str, outlet: &str, right: bool, map: &mut Nets)
             connect(map, &format!("{prefix}{i}"), &format!("A1.{id}"));
         }
     }
-    if right {
+    if side == Side::Right {
         // Its pins on port 0 for the outlet, and the ADC inputs that belong to them.
         for (net, name) in [
             ("PORT_ON", "PORT_ON_PIN = "),
@@ -265,19 +264,18 @@ fn key_pins(map: &mut Nets, id: &str, position: usize, r: usize, c: usize) {
     connect(map, &format!("S{r}"), &format!("D{n}.1"));
 }
 
-pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<usize> {
+pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
     let mut parts = Parts::read(doc);
-    let (side, half, offset, count, module_value) = if right {
-        ("R", "right", 6, 34, "XIAO nRF52840 Plus")
-    } else {
-        ("L", "left", 0, 28, "XIAO nRF52840")
+    let (offset, count, module_value) = match side {
+        Side::Right => (6, 34, "XIAO nRF52840 Plus"),
+        Side::Left => (0, 28, "XIAO nRF52840"),
     };
     parts.take("A1", module_value)?;
-    let mut map = power(&mut parts, right)?;
+    let mut map = power(&mut parts, side)?;
     let firmware = root.join("../../firmware/split-keyboard/boards/split_keyboard");
-    let text = source(&firmware.join(format!("split_keyboard_{half}.dts")))?;
+    let text = source(&firmware.join(format!("split_keyboard_{}.dts", side.name())))?;
     let outlet = source(&root.join("../../firmware/split-keyboard/port.c"))?;
-    module(doc, &text, &outlet, right, &mut map)?;
+    module(doc, &text, &outlet, side, &mut map)?;
     let rc = transform(&source(&firmware.join("split_keyboard.dtsi"))?)?;
     let keys = key_table::read(&root.join("enclosure/keys.csv"))?;
     let mut cells = std::collections::BTreeSet::new();
@@ -290,11 +288,11 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<usize> {
             rc.get(position) == Some(&(r, c)),
             "{id} differs from firmware position {position}"
         );
-        if key.side != side {
+        if key.side != side.code() {
             continue;
         }
         ensure!(
-            r < 5 + usize::from(right) && (offset..offset + 6).contains(&c),
+            r < side.rows() && (offset..offset + 6).contains(&c),
             "Invalid matrix cell for {id}"
         );
         let sw = format!("SW{}", position + 101);
@@ -365,7 +363,7 @@ mod tests {
         let outlet = source(&firmware.join("port.c")).unwrap();
         let scan = |text: &str, outlet: &str| {
             let mut map = Nets::new();
-            module(&doc, text, outlet, true, &mut map).map(|()| map)
+            module(&doc, text, outlet, Side::Right, &mut map).map(|()| map)
         };
         let good = scan(&dts, &outlet).unwrap();
         assert_eq!(

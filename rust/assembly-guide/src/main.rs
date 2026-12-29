@@ -204,8 +204,13 @@ struct Part {
     faces: Vec<[usize; 3]>,
 }
 
-/// Name, points in their place, and triangles.
-type Shown<'a> = (&'a str, Vec<V3>, &'a [[usize; 3]]);
+/// A part after the movements for this figure, with its rounded edges.
+struct Shown<'a> {
+    name: &'a str,
+    points: Vec<V3>,
+    faces: &'a [[usize; 3]],
+    rounds: Vec<[V3; 2]>,
+}
 
 fn add(a: V3, b: V3) -> V3 {
     [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
@@ -225,6 +230,9 @@ fn cross(a: V3, b: V3) -> V3 {
         a[2] * b[0] - a[0] * b[2],
         a[0] * b[1] - a[1] * b[0],
     ]
+}
+fn normal([a, b, c]: [V3; 3]) -> V3 {
+    cross(sub(b, a), sub(c, a))
 }
 fn unit(a: V3) -> V3 {
     mul(a, 1. / dot(a, a).sqrt().max(1e-12))
@@ -362,16 +370,19 @@ fn main() -> Result<()> {
     let file = site.join("public").join(format!("{product}.steps.glb.gz"));
     let mut views = BTreeMap::new();
     let english = Words::new();
-    let jobs: Vec<_> = (list.figure.iter())
+    let jobs: Vec<_> = list
+        .figure
+        .iter()
         .filter(|f| only.is_empty() || f.name == only)
         .flat_map(|f| {
-            let both = f.texts().any(|t| list.korean.contains_key(t));
-            let one = [("", &english)];
-            let two = [(".en", &english), (".ko", &list.korean)];
-            let languages = if both { &two[..] } else { &one[..] };
-            (languages.iter())
-                .map(|&(end, words)| (format!("{}{end}.svg", f.name), f, words))
-                .collect::<Vec<_>>()
+            if f.texts().any(|t| list.korean.contains_key(t)) {
+                vec![
+                    (format!("{}.en.svg", f.name), f, &english),
+                    (format!("{}.ko.svg", f.name), f, &list.korean),
+                ]
+            } else {
+                vec![(format!("{}.svg", f.name), f, &english)]
+            }
         })
         .collect();
     // A few at a time, for each takes up to 100 MB.

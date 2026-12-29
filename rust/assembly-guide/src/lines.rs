@@ -1,19 +1,33 @@
 //! Select, join and simplify projected edges for SVG. Run with cargo test -p assembly-guide.
 use super::*;
 use geo::{LineString, Simplify};
+use rstar::AABB;
+
+pub(super) fn polyline_length(line: &[P2]) -> f64 {
+    line.windows(2)
+        .map(|p| (p[1][0] - p[0][0]).hypot(p[1][1] - p[0][1]))
+        .sum()
+}
+
+pub(super) fn twice_area(ring: &[P2]) -> f64 {
+    ring.windows(2)
+        .map(|p| p[0][0] * p[1][1] - p[1][0] * p[0][1])
+        .sum()
+}
+
 /// The lines round areas, without those round holes. They stay open where the frame cuts through parts that reach further.
-pub(super) fn outlines(rings: Vec<Vec<P2>>, reach: [f64; 4], [w, h]: P2) -> Vec<Vec<P2>> {
+pub(super) fn outlines(rings: Vec<Vec<P2>>, reach: AABB<P2>, [w, h]: P2) -> Vec<Vec<P2>> {
+    let ([x0, y0], [x1, y1]) = (reach.lower(), reach.upper());
     let cut = |a: P2, b: P2| {
         let on = |i: usize, at: f64| (a[i] - at).abs() < 0.5 && (b[i] - at).abs() < 0.5;
-        (reach[0] < -0.5 && on(0, 0.))
-            || (reach[1] < -0.5 && on(1, 0.))
-            || (reach[2] > w + 0.5 && on(0, w))
-            || (reach[3] > h + 0.5 && on(1, h))
+        (x0 < -0.5 && on(0, 0.))
+            || (y0 < -0.5 && on(1, 0.))
+            || (x1 > w + 0.5 && on(0, w))
+            || (y1 > h + 0.5 && on(1, h))
     };
     let mut lines = Vec::new();
     for ring in rings {
-        let area = |p: &[P2]| p[0][0] * p[1][1] - p[1][0] * p[0][1];
-        if ring.windows(2).map(area).sum::<f64>() < 0. {
+        if twice_area(&ring) < 0. {
             continue;
         }
         let mut line = vec![ring[0]];
@@ -39,19 +53,13 @@ pub(super) fn simple(line: &[P2], slack: f64) -> Vec<P2> {
 pub(super) fn edges(points: &[V3], faces: &[[usize; 3]], bend: f64) -> Vec<[V3; 2]> {
     let mut sides: HashMap<(usize, usize), Vec<V3>> = HashMap::new();
     for f in faces {
-        let normal = cross(
-            sub(points[f[1]], points[f[0]]),
-            sub(points[f[2]], points[f[0]]),
-        );
-        if dot(normal, normal) < 1e-16 {
+        let n = normal(f.map(|i| points[i]));
+        if dot(n, n) < 1e-16 {
             continue;
         }
         for i in 0..3 {
             let (a, b) = (f[i], f[(i + 1) % 3]);
-            sides
-                .entry((a.min(b), a.max(b)))
-                .or_default()
-                .push(unit(normal));
+            sides.entry((a.min(b), a.max(b))).or_default().push(unit(n));
         }
     }
     let sharp = bend.to_radians().cos();
@@ -71,14 +79,7 @@ pub(super) fn edges(points: &[V3], faces: &[[usize; 3]], bend: f64) -> Vec<[V3; 
 
 /// The middle of every rounded edge between a face that looks up and an upright one: where the smooth surface leans by half.
 pub(super) fn round_edges(points: &[V3], faces: &[[usize; 3]]) -> Vec<[V3; 2]> {
-    let flat: Vec<V3> = (faces.iter())
-        .map(|f| {
-            cross(
-                sub(points[f[1]], points[f[0]]),
-                sub(points[f[2]], points[f[0]]),
-            )
-        })
-        .collect();
+    let flat: Vec<V3> = faces.iter().map(|f| normal(f.map(|i| points[i]))).collect();
     let mut at: Vec<Vec<usize>> = vec![Vec::new(); points.len()];
     for (i, f) in faces.iter().enumerate() {
         f.iter().for_each(|&c| at[c].push(i));
@@ -167,11 +168,8 @@ pub(super) fn number(v: f64) -> String {
     let text = text.trim_end_matches('0').trim_end_matches('.');
     match text {
         "-0" | "" => "0".into(),
-        _ => text.replacen(
-            "0.",
-            ".",
-            usize::from(text.starts_with("0.") || text.starts_with("-0.")),
-        ),
+        _ if text.starts_with("0.") || text.starts_with("-0.") => text.replacen("0.", ".", 1),
+        _ => text.into(),
     }
 }
 /// Path data with short relative steps.

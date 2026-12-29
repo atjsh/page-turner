@@ -1,7 +1,7 @@
 //! Read the two copper layers from KiCad 10's IPC-2581 export.
 //! Run `cargo run -p pcb-check`. Both products use mm with +Y toward USB.
 mod port;
-use super::{Nets, Project, net_name};
+use super::{Board, Mount, Nets, net_name};
 use anyhow::{Context, Result, bail, ensure};
 use geo::{
     Distance, Euclidean, Geometry, Line, LineString, MultiLineString, Point, Polygon, Rect, Rotate,
@@ -111,6 +111,13 @@ impl Shape {
     }
 }
 
+fn min_gap<'a>(shapes: impl IntoIterator<Item = &'a Shape>, target: &Shape) -> f64 {
+    shapes
+        .into_iter()
+        .map(|s| s.gap(target))
+        .fold(f64::INFINITY, f64::min)
+}
+
 pub struct Copper {
     pub pins: Nets,
     tracks_and_fills: Vec<Shape>,
@@ -121,11 +128,11 @@ pub struct Copper {
 }
 
 impl Copper {
-    pub fn read(doc: &Document, project: Project) -> Result<Self> {
-        let port = matches!(project, Project::Port);
+    pub fn read(doc: &Document, board: Board) -> Result<Self> {
+        let is_port = matches!(board, Board::Port);
         // Page Turner coordinates are centred between the keys. The port
         // uses the enclosure's desk datum at the front left of the right half.
-        let frame = if port {
+        let frame = if is_port {
             Frame(39., 172.9)
         } else {
             Frame(120., 90.)
@@ -134,7 +141,7 @@ impl Copper {
         let defs = nodes("EntryStandard")
             .filter_map(|n| Some((n.attribute("id")?, n.first_element_child()?)))
             .collect();
-        if !port {
+        if !is_port {
             let a1 = nodes("Component")
                 .find(|n| n.attribute("refDes") == Some("A1"))
                 .context("Missing A1")?;
@@ -151,7 +158,7 @@ impl Copper {
                 .with_context(|| format!("Missing {name}"))
         };
         let outline = outline(layer("Edge.Cuts")?, frame)?;
-        if port {
+        if is_port {
             port::outline_and_stackup(doc, &outline)?;
         }
         let mut c = Self {
@@ -175,38 +182,7 @@ impl Copper {
             let mut filled = false;
             for item in layer(side)?.descendants().filter(Node::is_element) {
                 match item.tag_name().name() {
-                    "Pad" => {
-                        let shape = Shape::pad(item, &defs, frame)?;
-                        if let Some(pin) = item.children().find(|n| n.has_tag_name("PinRef")) {
-                            let number = pin.attribute("pin").context("Unnamed pin")?;
-                            if side == "B.Cu" && !number.starts_with("PAD") {
-                                let key = format!(
-                                    "{}.{number}",
-                                    pin.attribute("componentRef").context("Missing reference")?
-                                );
-                                if port {
-                                    let at = frame.xy(child(item, "Location")?)?;
-                                    let (pos, dia) = port::drill(&key)?;
-                                    ensure!(
-                                        Euclidean.distance(at, pos) < 1e-5,
-                                        "Pad {key} moved to {at:?}"
-                                    );
-                                    c.check_hole(pos, dia)?;
-                                }
-                                let net = item
-                                    .parent()
-                                    .and_then(|n| n.attribute("net"))
-                                    .context("No pad net")?;
-                                ensure!(
-                                    c.pins.insert(key.clone(), net_name(net).into()).is_none(),
-                                    "Duplicate {key}"
-                                );
-                            }
-                            c.pads.push(shape);
-                        } else {
-                            c.tracks_and_fills.push(shape);
-                        }
-                    }
+                    "Pad" => c.read_pad(item, &defs, frame, side, board)?,
                     "Line" => {
                         let line = Line::new(
                             frame.point(item, "startX", "startY")?,
@@ -234,23 +210,66 @@ impl Copper {
                     _ => (),
                 }
             }
-            ensure!(!port || filled, "No ground fill on {side}");
+            ensure!(!is_port || filled, "No ground fill on {side}");
         }
         Ok(c)
+    }
+
+    fn read_pad(
+        &mut self,
+        item: Node,
+        defs: &HashMap<&str, Node>,
+        frame: Frame,
+        side: &str,
+        board: Board,
+    ) -> Result<()> {
+        let shape = Shape::pad(item, defs, frame)?;
+        let Some(pin) = item.children().find(|n| n.has_tag_name("PinRef")) else {
+            self.tracks_and_fills.push(shape);
+            return Ok(());
+        };
+        let number = pin.attribute("pin").context("Unnamed pin")?;
+        if side == "B.Cu" && !number.starts_with("PAD") {
+            let key = format!(
+                "{}.{number}",
+                pin.attribute("componentRef").context("Missing reference")?
+            );
+            if matches!(board, Board::Port) {
+                let at = frame.xy(child(item, "Location")?)?;
+                let (pos, dia) = port::drill(&key)?;
+                ensure!(
+                    Euclidean.distance(at, pos) < 1e-5,
+                    "Pad {key} moved to {at:?}"
+                );
+                self.check_hole(pos, dia)?;
+            }
+            let net = item
+                .parent()
+                .and_then(|n| n.attribute("net"))
+                .context("No pad net")?;
+            ensure!(
+                self.pins
+                    .insert(key.clone(), net_name(net).into())
+                    .is_none(),
+                "Duplicate {key}"
+            );
+        }
+        self.pads.push(shape);
+        Ok(())
     }
 
     fn copper(&self) -> impl Iterator<Item = &Shape> {
         self.pads.iter().chain(&self.tracks_and_fills)
     }
 
-    fn page_turner_holes(&self, th: bool) -> Result<()> {
+    fn page_turner_holes(&self, mount: Mount) -> Result<()> {
         let mut drills = vec![
             ((-13.75, 5.), 1.30),
             ((-15.85, 0.), 1.30),
             ((4.95, -3.8), 1.30),
             ((9.95, -5.9), 1.30),
         ];
-        if th {
+        if mount == Mount::ThroughHole {
             drills.extend([((8.10, -8.35), 0.90), ((17.60, -8.35), 0.90)]); // R1
         }
         ensure!(
@@ -273,42 +292,37 @@ impl Copper {
         Ok(())
     }
 
-    pub fn check(&self, project: Project) -> Result<()> {
-        let th = matches!(project, Project::PageTurner { through_hole: true });
-        let port = matches!(project, Project::Port);
-        if !port {
-            self.page_turner_holes(th)?;
-        }
+    pub fn check(&self, board: Board) -> Result<()> {
         ensure!(!self.vias.is_empty(), "Missing vias");
         let via_gap = self
             .vias
             .iter()
-            .flat_map(|v| self.pads.iter().map(move |p| p.gap(v)))
+            .map(|v| min_gap(&self.pads, v))
             .fold(f64::INFINITY, f64::min);
         ensure!(via_gap > 0., "Via drill on a pad");
-        let edge = Shape(self.outline.clone().into(), 0.);
-        let edge_gap = self
-            .copper()
-            .map(|p| p.gap(&edge))
-            .fold(f64::INFINITY, f64::min);
+        let edge_gap = min_gap(self.copper(), &Shape(self.outline.clone().into(), 0.));
+        let min_edge = match board {
+            Board::Port => 0.20,
+            Board::PageTurner(_) => 0.25,
+        };
         ensure!(
-            edge_gap >= (if port { 0.20 } else { 0.25 }) - 1e-5,
+            edge_gap >= min_edge - 1e-5,
             "Copper only {edge_gap:.4} mm from profile"
         );
-        if port {
-            return port::check(self, via_gap, edge_gap);
+        match board {
+            Board::Port => port::check(self, via_gap, edge_gap),
+            Board::PageTurner(mount) => self.check_page_turner(mount, via_gap, edge_gap),
         }
+    }
+
+    fn check_page_turner(&self, mount: Mount, via_gap: f64, edge_gap: f64) -> Result<()> {
+        self.page_turner_holes(mount)?;
         // Seeed XIAO nRF52840 PCB v1.2, ANT1, BAT0/GND0, TP1/2/3/5, NFC and U4.
         // The antenna body needs 3 mm on both layers. The TH board also clears its pads.
-        let gap = |p: Polygon| {
-            let region = Shape(p.into(), 0.);
-            self.copper()
-                .map(|s| s.gap(&region))
-                .fold(f64::INFINITY, f64::min)
-        };
+        let gap = |p: Polygon| min_gap(self.copper(), &Shape(p.into(), 0.));
         let ant = gap(rect(10.458325, -1.460121, 13.658325, 0.139879));
         ensure!(ant >= 3., "Antenna clearance {ant:.4} mm");
-        if th {
+        if mount == Mount::ThroughHole {
             ensure!(
                 gap(rect(10.108325, -1.460121, 14.008325, 0.139879)) >= 3.,
                 "Antenna pad clearance"
@@ -323,6 +337,7 @@ impl Copper {
         }
         // On Q the shell and unused GPIO may lie over masked traces. No pad or
         // via may touch them. USB shell bounds cover both v1.2 and v1.3.
+        let th = mount == Mount::ThroughHole;
         let clear = |p: Polygon, all: bool| {
             let area = Shape(p.into(), 0.);
             self.pads

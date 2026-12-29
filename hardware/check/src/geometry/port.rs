@@ -1,6 +1,6 @@
 //! Match the right-port outline, drills and retaining lands to the enclosure.
 //! Run `cargo run -p pcb-check`. All coordinates here are desk mm.
-use super::{Copper, Shape, attr, rect};
+use super::{Copper, Shape, attr, min_gap, rect};
 use anyhow::{Context, Result, bail, ensure};
 use geo::{BoundingRect, Euclidean, Length, MultiLineString, Point, Rect};
 use roxmltree::Document;
@@ -75,9 +75,7 @@ pub(super) fn check(c: &Copper, via_gap: f64, edge_gap: f64) -> Result<()> {
     let mut land_gap = f64::INFINITY;
     for (x, y) in [(29.8, 83.0), (24.8, 91.6), (105.0, 83.0), (78.0, 91.6)] {
         let land = Shape(rect(x, y, x + 2., y + 1.3).into(), 0.);
-        for pad in c.pads.iter().chain(&c.vias) {
-            land_gap = land_gap.min(pad.gap(&land));
-        }
+        land_gap = land_gap.min(min_gap(c.pads.iter().chain(&c.vias), &land));
     }
     ensure!(
         land_gap >= 0.30,

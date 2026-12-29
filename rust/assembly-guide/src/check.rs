@@ -6,17 +6,17 @@ use rstar::{
     AABB, RTree,
     primitives::{GeomWithData, Rectangle},
 };
-pub(super) type Tri = [V3; 3];
+type Tri = [V3; 3];
 pub(super) type Tree = RTree<GeomWithData<Rectangle<V3>, Tri>>;
 
 // Möller–Trumbore. Tangent faces, shared edges and end contacts are allowed.
 fn cuts([a, b, c]: Tri, [u, v, w]: Tri) -> bool {
     // A triangle that just ends on the other plane touches it. Reject
     // only a crossing, using a micron to absorb GLB float rounding.
-    for ([x, y, z], tri) in [([u, v, w], [a, b, c]), ([a, b, c], [u, v, w])] {
-        let n = cross(sub(y, x), sub(z, x));
+    for (plane, tri) in [([u, v, w], [a, b, c]), ([a, b, c], [u, v, w])] {
+        let n = normal(plane);
         let tolerance = 0.001 * dot(n, n).sqrt();
-        let d = tri.map(|q| dot(n, sub(q, x)));
+        let d = tri.map(|q| dot(n, sub(q, plane[0])));
         if d.iter().all(|&v| v >= -tolerance) || d.iter().all(|&v| v <= tolerance) {
             return false;
         }
@@ -71,22 +71,21 @@ fn relative(p: V3, moving: Option<&Track>, still: Option<&Track>, t: f64) -> V3 
 
 fn interference(
     p: &Part,
-    other: &Part,
+    fixed: &AABB<V3>,
     path: Option<&Track>,
-    fixed: Option<&Track>,
+    still: Option<&Track>,
     tree: &Tree,
     t: f64,
 ) -> f64 {
-    let origin = relative([0.; 3], path, fixed, t);
+    let origin = relative([0.; 3], path, still, t);
     let [x, y, z] = [[1., 0., 0.], [0., 1., 0.], [0., 0., 1.]]
-        .map(|v| sub(relative(v, path, fixed, t), origin));
+        .map(|v| sub(relative(v, path, still, t), origin));
     let vertices: Vec<_> = p
         .points
         .iter()
         .map(|&[a, b, c]| add(origin, add(mul(x, a), add(mul(y, b), mul(z, c)))))
         .collect();
     let moving = AABB::from_points(&vertices);
-    let fixed = AABB::from_points(&other.points);
     if (0..3).any(|i| {
         moving.upper()[i] < fixed.lower()[i] + 1e-6 || moving.lower()[i] > fixed.upper()[i] - 1e-6
     }) {
@@ -108,9 +107,7 @@ pub fn validate(f: &Figure, actors: &[(&Part, Option<&Track>)]) -> Result<()> {
     let mut issues = vec![];
     for (i, &(p, a)) in actors.iter().enumerate() {
         for &(q, b) in &actors[..i] {
-            if a.map(|m| m.keys.len()).unwrap_or(1) == 1
-                && b.map(|m| m.keys.len()).unwrap_or(1) == 1
-            {
+            if a.is_none_or(|m| m.keys.len() == 1) && b.is_none_or(|m| m.keys.len() == 1) {
                 continue;
             }
             if matches!((a,b),(Some(x),Some(y)) if std::ptr::eq(x,y)) {
@@ -127,7 +124,9 @@ pub fn validate(f: &Figure, actors: &[(&Part, Option<&Track>)]) -> Result<()> {
             } else {
                 (q, p, b, a)
             };
-            let tree = indices.entry(&large.name).or_insert_with(|| index(large));
+            let (tree, fixed) = indices
+                .entry(&large.name)
+                .or_insert_with(|| (index(large), AABB::from_points(&large.points)));
             let limit = f
                 .contact
                 .iter()
@@ -163,7 +162,7 @@ pub fn validate(f: &Figure, actors: &[(&Part, Option<&Track>)]) -> Result<()> {
                 }
                 for j in 0..=n {
                     let t = seg[0] + (seg[1] - seg[0]) * j as f64 / n as f64;
-                    let v = interference(small, large, s, l, tree, t);
+                    let v = interference(small, fixed, s, l, tree, t);
                     if v > worst {
                         worst = v;
                         where_ = t;

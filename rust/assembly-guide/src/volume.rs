@@ -1,5 +1,5 @@
 //! Intersection volume for contacting solids. Check with cargo test -p assembly-guide.
-use super::check::{Tree, Tri};
+use super::check::Tree;
 use super::*;
 use rstar::AABB;
 
@@ -44,13 +44,9 @@ pub(super) fn volume(points: &[V3], faces: &[[usize; 3]], other: &Tree) -> f64 {
     total.abs()
 }
 
-fn normal([a, b, c]: Tri) -> V3 {
-    cross(sub(b, a), sub(c, a))
-}
-
 fn clip(poly: &[V3], value: impl Fn(V3) -> f64) -> Vec<V3> {
     let mut out = Vec::with_capacity(poly.len() + 1);
-    let mut p = poly[poly.len() - 1];
+    let mut p = *poly.last().unwrap();
     let mut a = value(p);
     for &q in poly {
         let b = value(q);
