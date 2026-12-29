@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { dirname, extname } from 'node:path';
 import puppeteer from 'puppeteer-core';
 
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 /** Pretendard with everything inside, so that the files look the same wherever they are made. */
 async function lettering() {
@@ -77,15 +77,15 @@ async function print(addresses, folder) {
       // As large as a page without its margins.
       await page.setViewport({ width: Math.round(170 / 25.4 * 96), height: Math.round(262 / 25.4 * 96) });
       await page.emulateMediaType('print');
-      if (folder) {
-        await page.setRequestInterception(true);
-        page.on('request', async request => {
-          const path = decodeURIComponent(new URL(request.url()).pathname).replace(folder.base, '').replace(/\/$/, '/index.html');
-          const body = await readFile(new URL(`.${path}`, folder.dir)).catch(() => undefined);
-          if (request.url().startsWith('blob:')) request.continue();
-          else request.respond(body ? { body, contentType: types[extname(path)] ?? 'application/octet-stream' } : { status: 404 });
-        });
-      }
+      await page.setRequestInterception(true);
+      page.on('request', async request => {
+        // The guide needs no scripts, and those of the development server would load it again after a change.
+        if (request.resourceType() === 'script') return request.abort();
+        if (!folder || request.url().startsWith('blob:')) return request.continue();
+        const path = decodeURIComponent(new URL(request.url()).pathname).replace(folder.base, '').replace(/\/$/, '/index.html');
+        const body = await readFile(new URL(`.${path}`, folder.dir)).catch(() => undefined);
+        return request.respond(body ? { body, contentType: types[extname(path)] ?? 'application/octet-stream' } : { status: 404 });
+      });
       await page.goto(address);
       await page.evaluate(prepare, fonts);
       const save = () => page.pdf({ preferCSSPageSize: true, printBackground: true, outline: true });

@@ -20,7 +20,7 @@ description: How to solder and assemble a wireless keyboard in two halves by han
 >
 > Every wire must be insulated wire. Only the S wires and C wires may be enamelled wire instead. If 5 V touches a signal pad such as D4, D5 or D12, it can destroy the XIAO.
 
-## Left and right halves
+## Part names and assembly order
 
 ![The keyboard from the rear. Each half has a USB-C port and a power slider at its outer end, and the right half has one more USB-C port at its inner end](../split-keyboard/keyboard.en.svg)
 
