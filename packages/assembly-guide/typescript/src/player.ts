@@ -4,16 +4,19 @@ import {
   Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { cancel, request } from './frames.ts';
+import { arrowStep, startsTurn } from './input.ts';
 import { load, type Step } from './player-model.ts';
-import { pose, smooth } from './motion.ts';
+import { pose } from './motion.ts';
+
+export class WebGLUnavailable extends Error {}
 
 const canvas = document.createElement('canvas');
+canvas.setAttribute('role', 'img');
 const slider = document.createElement('input');
 slider.type = 'range';
 slider.min = '0';
-slider.max = '1000';
 slider.value = '0';
-canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab';
+canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pinch-zoom;cursor:grab';
 slider.style.cssText = 'position:absolute;left:0;top:calc(100% + .75rem);display:block;box-sizing:border-box;width:100%;margin:0;height:36px;accent-color:black';
 const scene = new Scene();
 const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 2);
@@ -82,17 +85,16 @@ const page = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
 page.frustumCulled = false;
 
 type Model = Awaited<ReturnType<typeof load>>;
-let source = '';
-let model: Promise<Model> | undefined;
 let renderer: WebGLRenderer | undefined;
 let motions: ((t: number) => void)[] = [];
-let yaw = 0, tilt = 0, roll = 0;
+const keyframes = new Map<Mesh, Matrix4[]>();
+let onPlay: (running: boolean) => void;
 let current = 0, frame = 0;
 const centre = new Vector3();
 let drawing: Step['frame'];
-let turned = false;
+let turned: number[] | undefined;
 
-function aim() {
+function aim([yaw, tilt, roll]: Step['view']) {
   camera.position.copy(centre).add(new Vector3().setFromSphericalCoords(1, (90 - tilt) * Math.PI / 180, yaw * Math.PI / 180));
   camera.lookAt(centre);
   camera.rotateZ(-roll * Math.PI / 180);
@@ -128,7 +130,7 @@ function footprint(body: BufferGeometry) {
 }
 
 function arrange({ parts }: Model, f: Step) {
-  [yaw, tilt, roll] = f.view;
+  slider.max = String(Math.round((f.seconds ?? 1.5) * 1000));
   for (const part of parts) {
     if (!Object.hasOwn(f.parts, part.name)) continue;
     const [index, pale, width, hand, black, shade] = f.parts[part.name];
@@ -139,13 +141,20 @@ function arrange({ parts }: Model, f: Step) {
     line.frustumCulled = false;
     line.renderOrder = grey ? 2 : 3;
     scene.add(mesh, line);
-    if (index !== null) motions.push(t => {
-      const { position, quaternion } = pose(f.paths[index], rest, t);
-      mesh.position.copy(position);
-      mesh.quaternion.copy(quaternion);
-      line.position.copy(mesh.position);
-      line.quaternion.copy(mesh.quaternion);
-    });
+    if (index !== null) {
+      const path = f.paths[index];
+      keyframes.set(mesh, path.keys.map(([t]) => {
+        const { position, quaternion } = pose(path, rest, t);
+        return new Matrix4().makeRotationFromQuaternion(quaternion).setPosition(position);
+      }));
+      motions.push(t => {
+        const { position, quaternion } = pose(path, rest, t);
+        mesh.position.copy(position);
+        mesh.quaternion.copy(quaternion);
+        line.position.copy(position);
+        line.quaternion.copy(quaternion);
+      });
+    }
     if (shade !== null) {
       const shadow = new Mesh(footprint(geo.body), paper(228 / 255));
       // Tint visible faces before drawing the lines, preserving depth inside the holes.
@@ -164,21 +173,24 @@ function arrange({ parts }: Model, f: Step) {
   drawing = f.frame;
   const [w, h, units, x, y] = drawing;
   centre.set(0, 0, 0);
-  aim();
+  aim(f.view);
   centre.set(x + w / 2, -y - h / 2, 0).divideScalar(units * 1000).applyQuaternion(camera.quaternion);
-  turned = false;
+  aim(f.view);
+  turned = undefined;
 }
 
 const box = new Box3(), matrix = new Matrix4(), point = new Vector3();
-function fit() {
+function fit(sweep = false) {
   box.makeEmpty();
   for (const mesh of scene.children) {
     if (!(mesh instanceof Mesh) || !mesh.frustumCulled) continue;
     mesh.updateMatrixWorld();
-    matrix.multiplyMatrices(camera.matrixWorldInverse, mesh.matrixWorld);
     const vertices = mesh.geometry.getAttribute('position');
-    for (let i = 0; i < vertices.count; i++) {
-      box.expandByPoint(point.fromBufferAttribute(vertices, i).applyMatrix4(matrix));
+    for (const transform of (sweep && keyframes.get(mesh)) || [mesh.matrixWorld]) {
+      matrix.multiplyMatrices(camera.matrixWorldInverse, transform);
+      for (let i = 0; i < vertices.count; i++) {
+        box.expandByPoint(point.fromBufferAttribute(vertices, i).applyMatrix4(matrix));
+      }
     }
   }
   return [Math.max(-box.min.x, box.max.x) * 2, Math.max(-box.min.y, box.max.y) * 2];
@@ -194,12 +206,11 @@ function draw() {
     buffer.setSize(W, H);
     pixel.value.set(1 / W, 1 / H);
   }
-  const progress = smooth(slider.valueAsNumber / 1000);
+  const progress = slider.valueAsNumber / Number(slider.max);
   motions.forEach(move => move(progress));
-  aim();
   const [dw, dh, units] = drawing;
   const initial = Math.max(dh, dw * h / w) / (units * 1000);
-  const [width, high] = progress || turned ? fit() : [0, 0];
+  const [width, high] = turned ?? (progress ? fit() : [0, 0]);
   const height = Math.max(initial, Math.max(width * h / w, high) * 1.006);
   scale.value = Math.max(1.25, H / (units * 1000 * height));
   camera.top = height / 2;
@@ -214,35 +225,69 @@ function draw() {
   renderer.render(page, camera);
 }
 
-function pause() { cancel(frame); }
+function pause() {
+  if (!frame) return;
+  cancel(frame);
+  frame = 0;
+  onPlay(false);
+}
+
+export function toggle() {
+  if (frame) return pause();
+  const end = Number(slider.max);
+  if (slider.valueAsNumber === end) slider.valueAsNumber = 0;
+  const start = performance.now() - slider.valueAsNumber;
+  function play(time: number) {
+    slider.valueAsNumber = time - start;
+    draw();
+    if (slider.valueAsNumber < end) frame = request(play);
+    else pause();
+  }
+  frame = request(play);
+  onPlay(true);
+}
+
 const resize = new ResizeObserver(draw);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 reduced.onchange = () => {
   if (reduced.matches && canvas.isConnected) {
     pause();
-    slider.valueAsNumber = 1000;
+    slider.value = slider.max;
     draw();
   }
 };
-let drag: { x: number; y: number; id: number } | undefined;
+let drag: { x: number; y: number; id: number; turning: boolean } | undefined;
 canvas.onpointerdown = e => {
-  pause();
+  if (!e.isPrimary || e.button !== 0) { drag = undefined; return; }
   canvas.setPointerCapture(e.pointerId);
-  drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  drag = { x: e.clientX, y: e.clientY, id: e.pointerId, turning: false };
 };
 canvas.onpointermove = e => {
   if (drag?.id !== e.pointerId) return;
-  if (drag.x === e.clientX && drag.y === e.clientY) return;
-  turned = true;
-  const sign = roll ? -1 : 1;
-  yaw -= sign * (e.clientX - drag.x) * .5;
-  tilt = Math.min(89, Math.max(-89, tilt + sign * (e.clientY - drag.y) * .5));
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.turning && !startsTurn(dx, dy)) return;
+  drag.turning = true;
   drag.x = e.clientX;
   drag.y = e.clientY;
-  draw();
+  camera.rotateY(-dx * Math.PI / 360).rotateX(-dy * Math.PI / 360);
+  camera.position.set(0, 0, 1).applyQuaternion(camera.quaternion).add(centre);
+  camera.updateMatrixWorld();
+  // Frame the entire movement once per angle, so playing cannot change the zoom.
+  turned = fit(true);
+  if (!frame) draw();
 };
-canvas.onlostpointercapture = () => { drag = undefined; };
-slider.onpointerdown = slider.onkeydown = pause;
+canvas.onpointerup = e => {
+  if (drag?.id === e.pointerId && !drag.turning) toggle();
+};
+canvas.onlostpointercapture = e => { if (e.pointerId === drag?.id) drag = undefined; };
+slider.onpointerdown = pause;
+slider.onkeydown = e => {
+  const step = arrowStep(e.key);
+  if (!step) return;
+  e.preventDefault();
+  slider.stepUp(step);
+  slider.dispatchEvent(new Event('input'));
+};
 slider.oninput = () => { pause(); draw(); };
 
 export function stop() {
@@ -254,37 +299,30 @@ export function stop() {
   drag = undefined;
   for (const item of scene.children) if (item instanceof Mesh) item.material.dispose();
   scene.clear();
+  keyframes.clear();
   motions = [];
 }
 
-export async function show(host: HTMLElement, step: string, url: string, label = step) {
+export async function show(host: HTMLElement, step: string, url: string, label = step, description = step, changed = (_running: boolean) => {}) {
   stop();
   const token = current;
   if (!renderer) {
     const context = canvas.getContext('webgl2');
-    if (!context) throw new Error('WebGL is unavailable');
+    if (!context) throw new WebGLUnavailable('WebGL is unavailable');
     renderer = new WebGLRenderer({ canvas, context });
+    // Three restores its resources first. A paused frame has no scheduled redraw.
+    canvas.addEventListener('webglcontextrestored', draw);
   }
-  if (source !== url) {
-    model = undefined;
-    source = url;
-  }
-  model ??= load(url).catch(err => { if (source === url) model = undefined; throw err; });
-  const data = await model;
+  const data = await load(url);
   if (token !== current) return;
   if (!Object.hasOwn(data.steps, step)) throw new Error('Unknown assembly step');
+  onPlay = changed;
   arrange(data, data.steps[step]);
+  canvas.setAttribute('aria-label', description);
   slider.setAttribute('aria-label', label);
   host.append(canvas, slider);
-  slider.valueAsNumber = reduced.matches ? 1000 : 0;
+  slider.value = reduced.matches ? slider.max : '0';
   resize.observe(canvas);
   draw();
-  if (reduced.matches) return;
-  const start = performance.now();
-  function play(time: number) {
-    slider.valueAsNumber = Math.min(1000, (time - start) / 4);
-    draw();
-    if (slider.valueAsNumber < 1000) frame = request(play);
-  }
-  frame = request(play);
+  if (!reduced.matches) toggle();
 }

@@ -118,6 +118,8 @@ struct Figure {
     /// The shadow of the part in hand on the place where it lands, or the opening that takes it.
     #[serde(default)]
     shade: Vec<Shade>,
+    /// Playback time including all movements. A straight insertion takes 1.5 seconds.
+    seconds: Option<f64>,
     #[serde(default, rename = "move")]
     moves: Vec<Move>,
     #[serde(default)]

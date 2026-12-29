@@ -106,7 +106,9 @@ pub(super) fn build(
             super::check::validate(f, &actors)?;
         }
         let round: Vec<_> = shown.keys().filter(|n| listed(&book.round, n)).collect();
-        let figure = json!({"frame":views.get(f.name.as_str()),"view":f.view,"parts":shown,"paths":paths,"round":round});
+        let seconds = f.seconds.unwrap_or(1.5);
+        ensure!(seconds > 0. && seconds <= 4., "invalid duration");
+        let figure = json!({"seconds":seconds,"frame":views.get(f.name.as_str()),"view":f.view,"parts":shown,"paths":paths,"round":round});
         ensure!(steps.insert(&f.name, figure).is_none(), "duplicate step");
     }
 

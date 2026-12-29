@@ -31,7 +31,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
 <Layout language={language} path={`/${slug}/assembly/`} title={title} description={frontmatter.description} picture={still(slug)} product={product}>
   <style is:inline set:html={`@page { @bottom-left { content: "${title}"; } } @page :first { @bottom-left { content: none; } }`}></style>
-  <article class="manual" data-product={slug} data-progress={t('guide.progress')}>
+  <article class="manual" data-product={slug} data-progress={t('guide.progress')} data-pause={language.code === 'ko' ? '일시 정지' : 'Pause'}>
     <a class="save" href={address(language, `/${slug}/assembly.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
     <h1>{title}</h1>
     <p class="line">{t(`${slug}.line`)}</p>
@@ -51,7 +51,8 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
   host.className = 'live';
   let playing = false;
   let current: Element | undefined;
-  let stop = () => {};
+  let player: typeof import('@things/assembly-guide') | undefined;
+  const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${guide.dataset.product}.steps.glb.gz`;
 
   const press = (step: Element, button?: Element) => {
     for (const other of step.querySelectorAll('.row button')) other.setAttribute('aria-pressed', String(other === button));
@@ -63,31 +64,38 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
     const at = [...step.querySelectorAll('.large img')].findIndex(image => !(image as HTMLElement).hidden);
     press(step, step.querySelectorAll('.row button:not(.play)')[at]);
   };
-  const player = async () => {
-    const { show, stop: end } = await import('@things/assembly-guide');
-    stop = end;
-    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${guide.dataset.product}.steps.glb.gz`;
-    return (figure: string) => show(host, figure, url, guide.dataset.progress!);
-  };
 
   async function play(step: Element) {
     if (step !== current) rest(current);
-    stop();
+    player?.stop();
     current = step;
     const button = step.querySelector<HTMLElement>('.play');
     if (!button) return;
     press(step, button);
     try {
-      const show = await player();
+      player ??= await import('@things/assembly-guide');
       if (!playing || current !== step) return;
-      step.querySelector('.large')!.append(host);
-      await show(button.dataset.figure!);
+      const large = step.querySelector('.large')!;
+      const src = button.querySelector('img')!.src;
+      const drawing = [...large.querySelectorAll('img')].find(img => img.src === src);
+      large.append(host);
+      const icon = button.querySelector('path')!;
+      const triangle = icon.getAttribute('d')!;
+      const label = button.getAttribute('aria-label')!;
+      await player.show(host, button.dataset.figure!, url, guide.dataset.progress!, drawing?.alt, running => {
+        icon.setAttribute('d', running ? 'M7 5h4v14H7zM14 5h4v14h-4z' : triangle);
+        button.setAttribute('aria-label', running ? guide.dataset.pause! : label);
+      });
       if (playing && current === step) step.classList.add('playing');
-    } catch {
+    } catch (error) {
+      if (!playing || current !== step) return;
       playing = false;
+      player?.stop();
       host.remove();
-      for (const other of guide.querySelectorAll('.play')) other.remove();
-      rest(current);
+      rest(step);
+      if (player && error instanceof player.WebGLUnavailable) {
+        for (const other of guide.querySelectorAll('.play')) other.remove();
+      }
     }
   }
 
@@ -98,15 +106,23 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
       const button = (target as Element).closest('button');
       if (!button) return;
       playing = button.matches('.play');
+      if (playing && step.classList.contains('playing')) return player?.toggle();
       if (playing) return play(step);
       step.querySelectorAll<HTMLElement>('.large img').forEach((image, i) => { image.hidden = drawings[i] !== button; });
-      stop();
+      player?.stop();
       host.remove();
       rest(current);
       current = undefined;
       rest(step);
     });
   }
+
+  // Reflow after a phone turn can put a neighbouring step under the observer.
+  let width = innerWidth;
+  addEventListener('resize', () => {
+    if (playing && width !== innerWidth) current?.querySelector('.large')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    width = innerWidth;
+  });
 
   const middle = new IntersectionObserver(entries => {
     const step = entries.find(({ isIntersecting }) => isIntersecting)?.target;

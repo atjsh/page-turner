@@ -6,6 +6,7 @@ import { gunzipSync } from 'three/addons/libs/fflate.module.js';
 import { place, type Point, type Track } from './motion.ts';
 
 export type Step = {
+  seconds: number;
   view: Point;
   frame: [width: number, height: number, scale: number, x: number, y: number];
   round: string[];
@@ -66,7 +67,20 @@ function surface(points: Vector3[], indices: Uint16Array | Uint32Array | Uint8Ar
   return { body, lines };
 }
 
-export async function load(url: string) {
+let source: string;
+let model: ReturnType<typeof read> | undefined;
+export function load(url: string) {
+  if (source !== url) {
+    source = url;
+    model = undefined;
+  }
+  return model ??= read(url).catch(err => {
+    if (source === url) model = undefined;
+    throw err;
+  });
+}
+
+async function read(url: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Assembly model unavailable');
   let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer());
