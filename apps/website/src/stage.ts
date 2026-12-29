@@ -51,7 +51,7 @@ function studio() {
 
 export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boolean, lost: (gone: boolean) => void) {
   const renderer = new WebGLRenderer({ canvas, antialias: !weak, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, weak ? 1.25 : 2));
+  const sharp = Math.min(window.devicePixelRatio, weak ? 1.25 : 2);
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -79,8 +79,13 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   let radius = 0.03;
   let frame = 0;
   let turned = 0;
+  let settling = 0;
+  let steps = 0;
   function render() {
     frame = 0;
+    // Half the resolution in motion, so that more frames are ready in time. What stands still is sharp, and so is a single jump.
+    const ratio = settling && steps++ ? Math.max(1, sharp / 2) : sharp;
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     // Small turns do not show, and the shadow is the costly part.
     if (Math.abs(controls.getAzimuthalAngle() - turned) > 0.03) shade();
     const distance = camera.position.distanceTo(bounds.getCenter(new Vector3()));
@@ -92,7 +97,16 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   function draw() {
     if (!frame && canvas.clientWidth) frame = requestAnimationFrame(render);
   }
-  controls.addEventListener('change', draw);
+  /** Say this at every step of a movement. */
+  function move() {
+    clearTimeout(settling);
+    settling = window.setTimeout(() => {
+      settling = steps = 0;
+      draw();
+    }, 150);
+    draw();
+  }
+  controls.addEventListener('change', move);
 
   function shade() {
     // The studio turns with the visitor, as if the model stood on a turntable. The shadow camera
@@ -184,5 +198,5 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     area.expandByVector(new Vector2(2 * pixels / canvas.clientWidth, 2 * pixels / canvas.clientHeight));
     return area.containsPoint(pointer(x, y));
   }
-  return { camera, controls, measure, shadow, reach, aim, pick, near, draw, render, resize };
+  return { camera, controls, move, measure, shadow, reach, aim, pick, near, draw, render, resize };
 }

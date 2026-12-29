@@ -248,6 +248,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     tween('opening', motion(length), t => {
       at = from + (stop - from) * smooth(t);
       place();
+      stage.move();
       shoot(free ? guided() : mix(first, guided(), smooth(Math.min(1, Math.max(0, t * length - wait) / 700))));
     });
   }
