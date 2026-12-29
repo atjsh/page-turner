@@ -144,6 +144,10 @@
   vertical-align: top;
 }
 
+.manual td:first-child code {
+  white-space: nowrap;
+}
+
 /* The pictures in the lists of parts. */
 .manual td img {
   max-width: none;

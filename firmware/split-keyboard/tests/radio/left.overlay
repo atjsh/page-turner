@@ -8,8 +8,8 @@
     events = <
         // The press that wakes the half: A
         TAP(2,1,60,11880)
-        // 12 s: Q W E R T Y Space
-        TAP(1,1,40,160) TAP(1,2,40,160) TAP(1,3,40,160) TAP(1,4,40,160) TAP(1,5,40,160) TAP(4,4,40,160) TAP(4,3,40,2760)
+        // 12 s: Q W E R T Space
+        TAP(1,1,40,160) TAP(1,2,40,160) TAP(1,3,40,160) TAP(1,4,40,160) TAP(1,5,40,360) TAP(4,3,40,2760)
         // 16 s: Shift, while the right half types 7
         TAP(3,0,500,700)
         // 17.2 s: 1, while the right half holds Fn

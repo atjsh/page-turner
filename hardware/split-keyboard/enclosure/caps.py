@@ -2,7 +2,7 @@
 
 Centred at the cap in the switch plane, millimetres. Translate to cap_x, cap_y
 before applying the enclosure's desk transform. Only switches rotate with turn.
-Fit both Option caps with the standard rear blank turned through 180 degrees.
+Fit the caps whose cap_turn is 180 back to front.
 """
 
 import sys
@@ -54,13 +54,13 @@ def shape(row):
 
 def rotation(row):
     """In-plane rotation of the printed blank into its installed orientation."""
-    return 180 if row["key"] == "Option" else 0
+    return int(row["cap_turn"])
 
 
 def blank(row):
     k = shape(row)
     if rotation(row):
-        # The single-unit dish and switch seat both have half-turn symmetry.
+        # Dish and switch seat look the same after half a turn.
         return k._replace(
             edges=k.edges.translate(str.maketrans("fblr", "bfrl")), dx=-k.dx, dy=-k.dy
         )

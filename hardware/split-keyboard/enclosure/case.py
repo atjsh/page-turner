@@ -127,7 +127,7 @@ def stepcut(x, y, h):
         void += box(x - 15.25, x - 8.75, 4.10, 4.45, -4.0, -0.70) + box(
             x + 8.75, x + 15.25, 4.10, 4.45, -4.0, -0.70
         )
-        void += box(134.3, 137.0, 1.8, 21.55, -3.0, 0.42)
+        void += box(134.3, 137.0, 1.8, 22.00, -3.0, 0.42)
         void += box(134.3, 135.0625, y - 7.55, y + 8.84, h, 4.0)
         void += (
             box(102.2, 104.5, 3.05, y + 9.22, -3.0, 4.0)
@@ -194,6 +194,7 @@ def deck(r, W):
             continue
         mx, my, d = float(row["stem_x"]), float(row["stem_y"]), int(row["turn"])
         z = lift(r, k)
+        back = 7.41 if k == "Space" and not r else 7.5  # 1 mm to the groove of V
         holes.extend(
             [
                 box(
@@ -205,7 +206,7 @@ def deck(r, W):
                     5,
                 ),
                 box(mx - 7.5, mx + 7.5, my - 3.5, my + 3.5, 0, 1.1),
-                box(mx - 3.5, mx + 3.5, my - 7.5, my + 7.5, 0, 1.1),
+                box(mx - 3.5, mx + 3.5, my - 7.5, my + back, 0, 1.1),
                 cyl(mx, my, 2.70, -2, 0),
             ]
         )
@@ -216,7 +217,7 @@ def deck(r, W):
             holes.append(box(W - 3.80, W - 1, my - 7.135, my + 7.135, 0.0, 0.42))
         if "b" in e:
             holes.append(box(mx - 7.135, mx + 7.135, D - 3.80, D - 1.0, 0.0, 0.42))
-        if "f" in e:
+        if "f" in e and my < 15:
             holes.append(box(mx - 7.135, mx + 7.135, 1.0, 3.80, 0.0, 0.42))
         for p in [(-5.9, 0), (-3.8, 5)]:
             a, b = rot(p, d)
@@ -255,6 +256,8 @@ def deck(r, W):
     # Trunk grooves in the underside. Leave the wire-arm lids solid at each stabiliser.
     for y in [19.05, 38.1, 57.15, 76.2]:
         q = box(4.6, W - 4.6, y - 1.05, y + 1.05, -2, 0.0)
+        if y < 70:
+            q -= box(0, W, y + 0.05, y + 2, -0.12, 1)  # below the skirt grooves
         if y == 19.05 and r:
             q -= box(0, 38, y - 2, y + 2, -3, 2)
         if y == 38.1 and not r:
@@ -278,6 +281,7 @@ def deck(r, W):
         if x == 149.0775:
             lo = W - 31.0
             holes.append(box(W - 6.0, W - 2.92, 20.0, 23.6, -3.0, 0.0))
+        end = 22.80 if x in (89.3, 77.80) else 22.12
         holes.extend(
             [
                 box(lo, hi, 3.05, 20.38, -5, 3.0),
@@ -289,8 +293,8 @@ def deck(r, W):
                     -4.0,
                     0.0,
                 ),
-                box(lo, hi, 19.8, 22.12, -4, 1.185),
-                box(lo, hi, 1.50, 22.12, -3.0, 0.42),
+                box(lo, hi, 19.8, end, -4, 1.185),
+                box(lo, hi, 1.50, end, -3.0, 0.42),
             ]
         )
     if r:
@@ -325,13 +329,13 @@ BOSSES = (
         (4.25, 61.25),
         (41.25, 31.0),
         (131.0, 40.25),
-        (25.25, 70.20),
+        (26.10, 70.60),
         (76.25, 86.75),
         (114.25, 86.75),
     ],
     [
         (5.5, 40.25),
-        (85.75, 49.25),
+        (85.75, 50.45),
         (125.25, 44.0),
         (28.5, 55.0),
         (66.75, 55.0),
@@ -389,6 +393,42 @@ def wall(W):
     )
 
 
+# Thin strips between a skirt groove and the opening beside it, removed together with the groove.
+STRIPS = (
+    [(28.5, 34.0, 56.3, 57.5), (33.3, 33.8, 39.9, 40.3)],
+    [
+        (115.0, 124.0, 37.9, 38.4),
+        (130.1, 136.5, 57.19, 57.4),
+        (32.44, 34.42, 18.99, 19.3),
+    ],
+)
+
+
+def grooves(r):
+    """Room in the plate for the long skirts of the keys away from the case edge."""
+    air, z = 0.35, 0.90
+    q = [box(*b, z, 5) for b in STRIPS[r]]
+    for k in rows(r):
+        if k["key"] == "cover" or float(k["span_u"]) not in (1, 1.5):
+            continue
+        x, y = float(k["cap_x"]), float(k["cap_y"])
+        h = float(k["span_u"]) * U / 2 - 0.525
+        side = (x - h - 0.53, x + h + 0.53)
+        for e in k["edge"]:
+            s = 1 if e in "rb" else -1
+            if e in "lr":
+                a, b = sorted((x + s * (h - 1.01 - air), x + s * (h + air)))
+                q.append(box(a, b, y - 9 - air, y + 9 + air, z, 5))
+            else:
+                out = 0.305 if k["id"] == "L34" else air  # 1 mm to the left Space
+                a, b = sorted((y + s * (7.99 - air), y + s * (9 + out)))
+                q.append(box(*side, a, b, z, 5))
+        if k["edge"] == "f":
+            # A press at the back edge swings the skirt inwards.
+            q.append(box(*side, y - 8.5, y - 7.35, z if y < 30 else 1.5, 5))
+    return union(q)
+
+
 def assemble(r, seated=True):
     """True for latched covers. Print the deck with unloaded spring catches."""
     W = (8.75 if r else 7.25) * U
@@ -403,7 +443,12 @@ def assemble(r, seated=True):
     base, plate, bolts = meet(r, W, base, plate)
     if r:
         base, plate = supports(base, plate)
-    bare = plate + wall(W)
+    bare = plate - grooves(r) + wall(W)
+    for k in rows(r):
+        if k["key"] == "Option":
+            # The battery clips would reach into this switch.
+            x, y = float(k["stem_x"]), float(k["stem_y"])
+            bare -= box(x - 7.125, x + 7.125, y - 7.125, y + 7.125, 0, 5)
     hooks = union(
         [covers.hook(rec, 0.2 if seated else 0.0) for rec in covers.blanks(r)]
     )

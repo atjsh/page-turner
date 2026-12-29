@@ -13,6 +13,7 @@ from itertools import combinations, pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import caps
 import case
 import covers
 import numpy as np
@@ -117,6 +118,14 @@ def assembled(r, a, bays):
             continue
         v = overlap(a[i], a[j])
         assert v < TOUCH, (i, j, v)
+    for k in rows(r):
+        if k["key"] == "cover":
+            continue
+        at = (float(k["stem_x"]), float(k["stem_y"]), 0)
+        body = caps.islet(int(k["turn"])).translate(at)
+        for name in a.keys() - {"bare"}:
+            v = overlap(body, a[name])
+            assert v < TOUCH, ("switch " + k["id"], name, v)
     pilots(r, a["deck"], bays)
     print("Clearances                             nominal   adverse")
     sockets = []
@@ -126,7 +135,7 @@ def assembled(r, a, bays):
             continue
         x, y, turn = float(row["stem_x"]), float(row["stem_y"]), int(row["turn"])
         sockets.append(socket(x, y, turn, case.lift(r, k)))
-    assert len(sockets) == (34 if r else 29)
+    assert len(sockets) == (34 if r else 28)
     closest = min(x.min_gap(y, 1.0) for x, y in combinations(sockets, 2))
     print(
         f"Socket pair minimum                  {closest:8.5f} {closest - ERROR:+8.5f} mm"
@@ -352,13 +361,13 @@ def latches(r, a):
     for rec in blanks:
         x, y = covers.axes(rec)[1]
         zone = covers.tr(rec, box(-4, covers.axes(rec)[-1] + 1, 0, 19.1, 2.65, 9.4))
-        # Install the 0.25u blank before the 0.75u corner.
+        # Install R10 before R00 and L16 before L07.
         fixed = [a["bare"], a["stab"], a["power"]]
         fixed += [covers.hook(k, 0.20) for k in blanks if k != rec]
         fixed += [
             covers.lid(k)
             for k in blanks
-            if k != rec and (rec["id"], k["id"]) != ("R10", "R00")
+            if k != rec and (rec["id"], k["id"]) not in (("R10", "R00"), ("L16", "L07"))
         ]
         still = union(fixed) ^ zone
         lid = covers.lid(rec)

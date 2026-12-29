@@ -27,7 +27,7 @@ fn expected(forget: bool) -> Vec<u16> {
         taps(
             &mut hid,
             &[
-                0x14, 0x1a, 8, 0x15, 0x17, 0x1c, 0x2c, 0x18, 0x0c, 0x12, 0x13, 0x2f,
+                0x14, 0x1a, 8, 0x15, 0x17, 0x2c, 0x18, 0x0c, 0x12, 0x13, 0x2f,
             ],
         );
         // Left Shift + right 7. Right Fn + left 1 sends F1.
@@ -191,7 +191,7 @@ mod tests {
     use super::*;
     #[test]
     fn chords_and_releases() {
-        assert_eq!(expected(false).len(), 56);
+        assert_eq!(expected(false).len(), 54);
         assert_eq!(expected(true).len(), 26);
         let prefix = "@00:00:00.123456 host: HOST HID ";
         assert_eq!(

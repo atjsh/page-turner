@@ -246,10 +246,10 @@ def check():
         f"Missing or extra print files: {labels ^ set(print_shapes)}",
     )
     require(
-        len(KEYS) == 72 and len(caps.CAPS) == 63, "Expected 63 caps and nine covers"
+        len(KEYS) == 72 and len(caps.CAPS) == 62, "Expected 62 caps and ten covers"
     )
     require(
-        {int(r["position"]) for r in caps.CAPS} == set(range(63)),
+        {int(r["position"]) for r in caps.CAPS} == set(range(62)),
         "Incomplete key positions",
     )
     minima = {}

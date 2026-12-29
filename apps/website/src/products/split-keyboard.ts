@@ -72,7 +72,7 @@ const half = (photo: string, keys: string, width: string, weight: string, ports:
 const product: Product = {
   slug: 'split-keyboard',
   specs: [
-    half('left', '29', '137.1', '145', 'USB-C'),
+    half('left', '28', '137.1', '145', 'USB-C'),
     half('right', '34', '165.6', '175', 'USB-C\u00a0×\u00a02'),
   ],
   whole: [

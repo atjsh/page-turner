@@ -52,8 +52,8 @@
   },
   "split-keyboard": {
     "name": "Split Keyboard",
-    "line": "A 63-key wireless keyboard in two halves",
-    "description": "A 63-key wireless keyboard in two halves, joined to each other by Bluetooth.",
+    "line": "A 62-key wireless keyboard in two halves",
+    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth.",
     "photos": {
       "white": { "shows": "The left and right halves of the white Split Keyboard, from the front" },
       "left": { "name": "Left", "shows": "The left half from the front" },

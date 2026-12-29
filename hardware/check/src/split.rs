@@ -163,7 +163,7 @@ fn transform(text: &str) -> Result<Vec<(usize, usize)>> {
         rc.push((r.parse()?, c.parse()?));
         s = rest;
     }
-    ensure!(rc.len() == 63, "Expected 63 firmware positions");
+    ensure!(rc.len() == 62, "Expected 62 firmware positions");
     Ok(rc)
 }
 
@@ -274,7 +274,7 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
     let (side, half, offset, count, module_value) = if right {
         ("R", "right", 6, 34, "XIAO nRF52840 Plus")
     } else {
-        ("L", "left", 0, 29, "XIAO nRF52840")
+        ("L", "left", 0, 28, "XIAO nRF52840")
     };
     parts.take("A1", module_value)?;
     let mut map = power(&mut parts, right)?;
@@ -332,7 +332,7 @@ pub fn wiring(doc: &Document, root: &Path, right: bool) -> Result<Nets> {
         used += 1;
     }
     ensure!(
-        used == count && positions.len() == 63 && ids.len() == 72,
+        used == count && positions.len() == 62 && ids.len() == 72,
         "Unexpected key or cover count"
     );
     parts.finish()?;

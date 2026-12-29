@@ -145,9 +145,11 @@ def bay(x, W):
         ]
     )
     if x == 89.3:
-        clips += side(13.45, 14.85, 2.21, 8.50, 7.19, 8.22) + side(
-            10.6, 11.85, 17.50, 22.8, 7.19, 8.22
-        )
+        clips += side(13.45, 14.85, 2.21, 8.50, 7.19, 8.22)
+        # Round the groove of the key above.
+        clips += side(13.35, 14.65, 17.50, 22.2, 5.65, 6.72)
+        clips += side(9.6, 14.65, 20.9, 22.2, 5.65, 6.72)
+        clips += side(9.6, 12.6, 20.9, 23.8, 5.65, 6.72)
     # Opposite flank and fore/aft stops on the deck. Terminal is clear.
     clips += side(-14.45, -11.35, 15.80, 17.25, 3.70, 6.83)
     if x == 77.80:
@@ -155,7 +157,9 @@ def bay(x, W):
     clips += side(6.53, 7.87, 4.00, 5.10, 3.55, 6.66) + side(
         6.53, 7.87, 2.15, 5.10, 5.95, 7.03
     )
-    clips += side(6.53, 7.87, 21.50, 22.60, 3.05, 7.61)
+    # Beside the switch above, not in it.
+    a = {17.61: 6.53, 89.3: -7.70, 77.80: -2.60, 149.0775: -2.47}[x]
+    clips += side(a, a + 1.34, 21.50, 22.60, 3.05 if x in (17.61, 89.3) else 5.95, 7.61)
     return {
         "door": btm(d),
         "opening": btm(hole),

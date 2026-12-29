@@ -213,7 +213,7 @@ mod tests {
                 })
                 .collect();
         keys.sort();
-        assert!(keys.len() == 63 && keys.iter().enumerate().all(|(i, k)| i == k.0));
+        assert!(keys.len() == 62 && keys.iter().enumerate().all(|(i, k)| i == k.0));
 
         let numbers = |text: &str, from: &str| -> Vec<String> {
             text.split(from)
@@ -224,9 +224,9 @@ mod tests {
         let tests = "firmware/split-keyboard/tests/keys/";
         let pressed = numbers(&read(&format!("{tests}native_sim.keymap")), " TAP(");
         let table: Vec<_> = keys.iter().map(|k| k.1.clone()).collect();
-        assert_eq!(pressed[..63], table);
+        assert_eq!(pressed[..62], table);
         let layout = "firmware/split-keyboard/boards/split_keyboard/split_keyboard.dtsi";
-        assert_eq!(numbers(&read(layout), " RC(")[..63], table);
+        assert_eq!(numbers(&read(layout), " RC(")[..62], table);
 
         let snapshot = read(&format!("{tests}keycode_events.snapshot"));
         let typed: Vec<u32> = snapshot
@@ -235,12 +235,12 @@ mod tests {
             .map(|l| u32::from_str_radix(&l.split("keycode 0x").nth(1).unwrap()[..2], 16).unwrap())
             .collect();
         let base: Vec<u32> = keys.iter().filter_map(|k| usage(&k.2)).collect();
-        assert_eq!(base.len(), 62);
-        assert_eq!(typed[..62], base);
+        assert_eq!(base.len(), 61);
+        assert_eq!(typed[..61], base);
         // With Fn, a key either keeps its letter or has one of these.
         let fn_keys: Vec<_> = keys.iter().filter(|k| k.2 != "RFn").collect();
-        assert_eq!(typed.len(), 62 + fn_keys.len());
-        for (key, &code) in fn_keys.iter().zip(&typed[62..]) {
+        assert_eq!(typed.len(), 61 + fn_keys.len());
+        for (key, &code) in fn_keys.iter().zip(&typed[61..]) {
             let fn_code = match key.2.split_at(1).1 {
                 "Esc" => 0x35,
                 "Minus" => 0x44,

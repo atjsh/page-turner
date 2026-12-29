@@ -36,8 +36,8 @@ Finish the right half first, then make the left half. The keys of the left half 
 | ![](../split-keyboard/part-base.svg) | Base | `left-base`, `right-base` | 1 each |
 | ![](../split-keyboard/part-knob.svg) | Power slider | `left-knob`, `right-knob` | 1 each |
 | ![](../split-keyboard/part-door.svg) | Battery door | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 1 each |
-| ![](../split-keyboard/part-covers.svg) | Cover | `cover-L07` to `cover-R44` | 9 |
-| ![](../split-keyboard/part-caps.svg) | Keycap | 22 kinds, `cap-l00` to `cap-r40` | 63 |
+| ![](../split-keyboard/part-covers.svg) | Cover | `cover-L07` to `cover-R44` | 10 |
+| ![](../split-keyboard/part-caps.svg) | Keycap | 13 kinds, `cap-l00` to `cap-r40` | 62 |
 
 | Picture | Part | Type | Left | Right |
 |---|---|---|---|---|
@@ -47,15 +47,15 @@ Finish the right half first, then make the left half. The keys of the left half 
 | ![](../split-keyboard/part-right-port.svg) | right-port board | 95 × 9.9 mm |  | 1 |
 | ![](../split-keyboard/part-power-switch.svg) | Power switch | EG1218 | 1 | 1 |
 | ![](../split-keyboard/part-holder.svg) | Battery holder | BS-08-B2AA016 | 2 | 2 |
-| ![](../split-keyboard/part-socket.svg) | Switch socket | KH-PS-1702-35 | 29 | 34 |
-| ![](../split-keyboard/part-switch.svg) | Switch | Kailh Islet CPG1353S01D01-07 | 29 | 34 |
+| ![](../split-keyboard/part-socket.svg) | Switch socket | KH-PS-1702-35 | 28 | 34 |
+| ![](../split-keyboard/part-switch.svg) | Switch | Kailh Islet CPG1353S01D01-07 | 28 | 34 |
 | ![](../split-keyboard/part-stabiliser.svg) | Stabiliser | Gateron KS-57B210T, 2u | 3 | 3 |
 | ![](../split-keyboard/part-screw.svg) | Screw | M2 × 5 mm | 8 | 8 |
 | ![](../split-keyboard/part-cell.svg) | Battery | CR2032 | 2 | 2 |
 
 | Picture | Part | Type | Left | Right |
 |---|---|---|---|---|
-| ![](../common/diode-1n4148.svg) | Key diode | 1N4148 | 29 | 34 |
+| ![](../common/diode-1n4148.svg) | Key diode | 1N4148 | 28 | 34 |
 | ![](../common/diode-bat85s.svg) | D1, D2 | BAT85S | 2 | 2 |
 | ![](../common/diode-bat85s.svg) | D21, D22 | BAT85S |  | 2 |
 | ![](../common/resistor.svg) | R1 | 330 Ω | 1 | 1 |
@@ -134,7 +134,7 @@ Only the right half has this. The front of the right-port board is the side with
 
 ### Connect the 4396
 
-1. Cut the wires: 30 mm for A5, 35 mm for V, 40 mm for B5 and 35 mm for G. Strip about 1.5 mm at both ends.
+1. Cut four wires 35 mm long, for A5, V, B5 and G. Strip about 1.5 mm at both ends.
 
 2. Turn the 4396 over and solder wires to A5 (black wire) and V (hollow wire) on its underside. Solder the other ends into the holes A5 and V of the board. Go by the letters printed on the 4396.
 
@@ -150,7 +150,7 @@ Set the multimeter to continuity mode (beep) and measure between 5V and G, and b
 
 ## Solder the diodes to the sockets
 
-Every switch socket gets one diode (1N4148). The right half has 34, the left half 29.
+Every switch socket gets one diode (1N4148). The right half has 34, the left half 28.
 
 1. Put the socket down on its two round posts, and solder the lead without the stripe to the tab shown in the drawing. The diode can point in three directions.
 
@@ -158,7 +158,7 @@ Every switch socket gets one diode (1N4148). The right half has 34, the left hal
 
    | Shape | Right | Left |
    |---|---|---|
-   | 1 | The other 29 | The other 25 |
+   | 1 | The other 29 | The other 24 |
    | 2 | -, =, Fn, Opt, Space | 1, Tab, Space |
    | 3 | None | Esc |
 
@@ -186,7 +186,7 @@ Solder the four small pads on the edges (D11, D12, D13, D17) first. 5V and GND g
 |---|---|---|
 | D11, between D0 and D1 | C5 | 200 mm |
 | D12, between D1 and D2 | right-port D12 | 110 mm |
-| D13, between D2 and D3 | S4 | 150 mm |
+| D13, between D2 and D3 | S4 | 160 mm |
 | D17, between D7 and D8 | S5 | 280 mm |
 | D0 | S0 | 180 mm |
 | D1 | S1 | 200 mm |
@@ -202,7 +202,7 @@ Solder the four small pads on the edges (D11, D12, D13, D17) first. 5V and GND g
 | 3V3 | 3V3 | 215 mm |
 | GND | GND, to battery holder 2 | 150 mm |
 | GND | right-port G | 115 mm |
-| 5V | 5V | 215 mm |
+| 5V | 5V | 210 mm |
 | 5V | right-port 5V | 120 mm |
 
 **Important:** Solder D3, D4 and D5 at the outer ends of their pads. The track of D13 runs just inside them. Leave D16, the pad on the edge between D5 and D6, empty.
@@ -216,7 +216,7 @@ In continuity mode, check that no two neighbouring pads beep.
 | Pad | Wire | Length |
 |---|---|---|
 | D0 | S0 | 190 mm |
-| D1 | S1 | 200 mm |
+| D1 | S1 | 210 mm |
 | D2 | S2 | 210 mm |
 | D3 | S3 | 240 mm |
 | D4 | S4 | 330 mm |
@@ -224,11 +224,11 @@ In continuity mode, check that no two neighbouring pads beep.
 | D6 | C1 | 170 mm |
 | D7 | C2 | 170 mm |
 | D8 | C3 | 210 mm |
-| D9 | C4 | 220 mm |
+| D9 | C4 | 190 mm |
 | D10 | C5 | 220 mm |
 | 3V3 | 3V3 | 145 mm |
-| GND | GND | 140 mm |
-| 5V | 5V | 150 mm |
+| GND | GND | 145 mm |
+| 5V | 5V | 160 mm |
 
 ## Solder the wires to the power switch and battery holders
 
@@ -247,14 +247,14 @@ In continuity mode, check that no two neighbouring pads beep.
 
 | From | To | Right | Left |
 |---|---|---|---|
-| Middle pin of the power switch (CELL+) | Power joint 8 | 165 mm | 135 mm |
+| Middle pin of the power switch (CELL+) | Power joint 8 | 170 mm | 135 mm |
 | Outer pin of the power switch (VSW) | Power joint 10 | 165 mm | 135 mm |
 | Holder 1 + | Power joint 2 | 80 mm | 120 mm |
-| Holder 2 + | Power joint 3 | 150 mm | 35 mm |
+| Holder 2 + | Power joint 3 | 155 mm | 35 mm |
 | Holder 1 − | Holder 2 − | 115 mm | 90 mm |
 | Holder 1 − | Power joint 6 (right), 9 (left) | 40 mm | 40 mm |
 | Holder 2 − | XIAO GND | The wire already on the XIAO | |
-| Holder 2 − | Power joint 5 | | 45 mm |
+| Holder 2 − | Power joint 5 | | 40 mm |
 
 Let the wires leave the tabs in the directions shown.
 
@@ -358,9 +358,9 @@ S0, S3 and S4 are black wires, S1 and S5 hollow wires, and S2 has short stripes.
 |---|---|---|
 | S0 | - → 0 → 9 → 8 → 7 | 86, 7, 20, 20, 20 |
 | S1 | [ → P → O → I → U → Y | 74, 20, 20, 20, 20, 20 |
-| S2 | ' → ; → L → K → J → H | 80, 20, 23, 20, 20, 20 |
-| S3 | / → . → , → M → N → B | 121, 20, 21, 20, 20, 19 |
-| S4 | \ → Del → Backspace → Enter → ] → = | 32, 19, 21, 23, 21, 12 |
+| S2 | ' → ; → L → K → J → H | 79, 20, 23, 20, 20, 20 |
+| S3 | / → . → , → M → N → B | 120, 20, 21, 20, 20, 19 |
+| S4 | \ → Del → Backspace → Enter → ] → = | 32, 19, 22, 24, 23, 12 |
 | S5 | Fn → Shift → Opt → Cmd → Space | 69, 33, 15, 35, 90 |
 
 ### Left
@@ -375,11 +375,11 @@ S0, S3 and S4 are black wires, S1 is a hollow wire, and S2 has short stripes.
 
 | Wire | Order | Sections (mm) |
 |---|---|---|
-| S0 | Esc → 1 → 2 → 3 → 4 → 5 | 56, 19, 26, 20, 20, 20 |
-| S1 | Tab → Q → W → E → R → T | 62, 35, 20, 20, 20, 20 |
-| S2 | Ctrl → A → S → D → F → G | 71, 25, 29, 20, 20, 20 |
-| S3 | Shift → Z → X → C → V → B | 98, 28, 20, 20, 19, 26 |
-| S4 | Opt → Cmd → Space → Y → 6 | 114, 25, 74, 56, 20 |
+| S0 | Esc → 1 → 2 → 3 → 4 → 5 | 56, 19, 26, 20, 21, 20 |
+| S1 | Tab → Q → W → E → R → T | 63, 36, 20, 20, 20, 20 |
+| S2 | Ctrl → A → S → D → F → G | 71, 24, 29, 20, 20, 20 |
+| S3 | Shift → Z → X → C → V → B | 98, 28, 20, 20, 20, 25 |
+| S4 | Opt → Cmd → Space → 6 | 115, 25, 74, 75 |
 
 ## Solder the C wires and check the keys
 
@@ -403,12 +403,12 @@ Only C5 is a hollow wire. The others are black.
 
 | Wire | Order | Sections (mm) |
 |---|---|---|
-| C0 | Enter → B → Space → H → Y | 64, 134, 29, 40, 20 |
-| C1 | ] → N → J → U → 7 | 75, 96, 14, 21, 22 |
-| C2 | Backspace → Cmd → M → K → I → 8 | 53, 58, 65, 15, 20, 21 |
-| C3 | = → 9 → O → L → , → Opt | 86, 61, 22, 21, 15, 59 |
-| C4 | \ → 0 → P → ; → . → Shift | 70, 63, 21, 23, 15, 44 |
-| C5 | Del → - → [ → ' → / → Fn | 35, 48, 16, 21, 15, 39 |
+| C0 | Enter → B → Space → H → Y | 65, 132, 29, 41, 20 |
+| C1 | ] → N → J → U → 7 | 75, 97, 15, 21, 21 |
+| C2 | Backspace → Cmd → M → K → I → 8 | 53, 58, 66, 15, 20, 20 |
+| C3 | = → 9 → O → L → , → Opt | 86, 61, 21, 21, 16, 60 |
+| C4 | \ → 0 → P → ; → . → Shift | 70, 63, 21, 24, 15, 44 |
+| C5 | Del → - → [ → ' → / → Fn | 35, 48, 15, 21, 15, 39 |
 
 **Important:** The free tab of Enter and the diode tab of Fn are very close. Put tape between them so that they do not touch.
 
@@ -430,12 +430,12 @@ Only C5 is a hollow wire. The others are black.
 
 | Wire | Order | Sections (mm) |
 |---|---|---|
-| C0 | Esc → Tab → Shift → Ctrl | 41, 25, 35, 5 |
-| C1 | 1 → Q → A → Z → Opt | 46, 22, 31, 22, 24 |
-| C2 | 2 → W → S → X → Cmd | 49, 20, 22, 33, 21 |
-| C3 | 3 → E → D → C → Space | 72, 20, 21, 32, 37 |
-| C4 | 4 → R → F → V → Y | 90, 20, 22, 31, 32 |
-| C5 | 5 → 6 → T → G → B | 110, 21, 23, 22, 17 |
+| C0 | Esc → Tab → Ctrl → Shift | 41, 26, 37, 5 |
+| C1 | 1 → Q → A → Z → Opt | 45, 23, 29, 22, 25 |
+| C2 | 2 → W → S → X → Cmd | 51, 21, 20, 33, 22 |
+| C3 | 3 → E → D → C → Space | 69, 20, 20, 32, 38 |
+| C4 | 4 → R → F → V | 91, 20, 20, 32 |
+| C5 | 5 → 6 → T → G → B | 110, 21, 20, 21, 17 |
 
 **Important:** Leave the first sections of C0 and C1 longer than in the drawing, as long as the table says. The case needs that slack to open and close.
 
@@ -482,8 +482,8 @@ Cut the wires between the parts to these lengths.
 | Wire | Right | Left |
 |---|---|---|
 | 1–8 (CELL+) | 15 mm | Already laid |
-| 4–11 (5V) | 25 mm | Already laid |
-| 7–12 (3V3) | 20 mm | 15 mm |
+| 4–11 (5V) | 20 mm | Already laid |
+| 7–12 (3V3) | 15 mm | 15 mm |
 | 6–9 (GND) | 20 mm | 20 mm |
 | 5–9 (GND) | 30 mm | |
 
@@ -567,7 +567,9 @@ Fit `R10` first, then `R00`.
 
 #### Left
 
-![The directions to slide the four covers on the left](../split-keyboard/covers-left.svg)
+Fit `L16` first, then `L07`.
+
+![The directions to slide the five covers on the left](../split-keyboard/covers-left.svg)
 
 ## Close the case
 
@@ -624,29 +626,20 @@ The drawings show the right half. The left half is its mirror image and has no i
 | File | Left | Right |
 |---|---|---|
 | `cap-l00` | Esc | |
-| `cap-l01` | 1 2 3 4 5 6, Opt | 7 8 9 0 - = \\, Opt |
-| `cap-l10` | Tab | |
-| `cap-l11` | Q W E R T | |
-| `cap-l16` | Y | |
+| `cap-l01` | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt | 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt |
+| `cap-l10` | Tab | Backspace |
 | `cap-l20` | Ctrl | |
-| `cap-l21` | A S D G Z X | Y U I O P [ ] H K L ; ' M / |
 | `cap-l24` | F | J |
-| `cap-l30` | Shift | |
-| `cap-l33` | C | , . |
-| `cap-l34` | V | |
-| `cap-l35` | B | |
+| `cap-l30` | Shift | Enter |
+| `cap-l35` | B | Fn |
 | `cap-l42` | Cmd | Cmd |
 | `cap-l44` | Space | |
 | `cap-r08` | | Del |
-| `cap-r18` | | Backspace |
-| `cap-r27` | | Enter |
 | `cap-r30` | | B |
-| `cap-r31` | | N |
 | `cap-r36` | | Shift |
-| `cap-r37` | | Fn |
 | `cap-r40` | | Space |
 
-*Note:* The two Opt keys use `cap-l01` turned back to front.
+*Note:* One side of these keycaps reaches farther down. On `cap-l01` it faces the rear in the number row and the front in all other rows. On `cap-l10` and `cap-l30` it faces outwards, and on `cap-r36` it faces the front.
 
 ## Insert the batteries
 

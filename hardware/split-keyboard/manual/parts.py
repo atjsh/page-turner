@@ -662,7 +662,7 @@ def main():
         wires = list(csv.DictReader(f))
     with (HERE / "diodes.csv").open() as f:
         diodes = {d["key"]: d for d in csv.DictReader(f)}
-    assert len(diodes) == 63
+    assert len(diodes) == 62
     xiao, holder, cell = bought()
     for side in "LR":
         half(side, [w for w in wires if w["half"] == side], diodes, xiao, holder, cell)

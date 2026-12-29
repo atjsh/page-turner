@@ -289,7 +289,7 @@ def prepare():
         }
     )
     add("USB-C outlet", "outlet-R", "outlet", sub, tilt=False)
-    assert len(nodes) == sum([63, 9, 63, 6, 2, 63, 4, 4, 4, 16, 2, 1, 1, 2, 2, 2])
+    assert len(nodes) == sum([62, 10, 62, 6, 2, 62, 4, 4, 4, 16, 2, 1, 1, 2, 2, 2])
     np.savez_compressed(
         sys.stdout.buffer, data=json.dumps([nodes, layout, dimensions]), **geometry
     )
