@@ -15,7 +15,9 @@ import math
 import covers
 import manifold3d as m
 import numpy as np
-from fittings import bay, cells, power, rear, screw, supports
+from fittings import (
+    TURNS, bay, bolt, cells, head, hook, power, rear, saddle, supports, tray,
+)
 from geometry import (
     HERE,
     C,
@@ -283,10 +285,7 @@ def deck(r, W):
             q -= box(1.0, 37.0, y - 2, y + 2, -3, 2)
         if r and y == 38.1:
             q -= box(113.0, 149.0, y - 2, y + 2, -3, 2)
-        # Leave stock around the pilots and Option pin next to the wire channels.
-        for x, yy in BOSSES[r]:
-            if abs(y - yy) < 3:
-                q -= cyl(x, yy, 1.87, -2, 1)
+        # Keep the Option pin beside the wire channel.
         if r and y == 19.05:
             q -= cyl(124.7875, 15.715, 2.73, -2, 1)
         holes.append(q)
@@ -332,6 +331,8 @@ def deck(r, W):
     holes.append(box(1.0, 3.8, D - 3.8, D - 1.0, 0.0, 0.42))
     if r:
         holes.append(box(W - 3.8, W - 1.0, D - 3.8, D - 1.0, 0.0, 0.42))
+        # Heat clearance at the free solder tab of 7.
+        holes.append(box(13.40, 14.70, 78.90, 82.55, -2, -1.35))
     plate = (deck - union(holes)) + union(blanks)
     ring = rr(2.05, W - 2.05, 2.05, D - 2.05, 0.95)
     plate ^= loft([(ring, -2.0), (ring, 6.0)])
@@ -343,24 +344,12 @@ def deck(r, W):
     return plate, union(sw), union(trim), union(sb), union(ribs)
 
 
+# Each half starts under a key and ends under a cover with a sliding shoe.
 BOSSES = (
-    [
-        (4.25, 61.25),
-        (41.25, 31.0),
-        (131.0, 40.25),
-        (26.10, 70.60),
-        (76.25, 86.75),
-        (114.25, 86.75),
-    ],
-    [
-        (5.5, 40.25),
-        (85.75, 50.45),
-        (125.25, 44.0),
-        (28.5, 55.0),
-        (66.75, 55.0),
-        (139.25, 67.75),
-    ],
+    [(24.95, 70.82), (128, 69.78), (131.3625, 42.50)],
+    [(141.90, 69.84), (6.75, 42.50)],
 )
+HOOKS = ([57.15, 95.25, 114.30], [30, 65, 85.725])
 
 
 def ring(W, inset, z, Z, r):
@@ -368,16 +357,14 @@ def ring(W, inset, z, Z, r):
     return loft([(q, z), (q, Z)])
 
 
-def meet(r, W, P, d):
+def meet(r, W, P, d, bays):
     # Butt seat is .47 wide. Positive location from short lands under the seat.
     lip = ring(W, 1.41, -0.66, 0.42, 1.51) - ring(W, 2.52, -1.0, 1.0, 0.40)
     # local back of the neck relieved below the seat
     rel = ring(W, 1.1, -4, 0.42, 1.7) - ring(W, 2.92, -5.0, 0.75, 0.42)
-    if not r:
-        # Keep a 1 mm collar at the pilot nearest the left wall.
-        x, y = BOSSES[0][0]
-        rel -= cyl(x, y, 1.87, -2, 1)
-        lip -= cyl(x, y, 2.19, -1, 1)
+    # Keep both sides of the nut arch tied to the front wall.
+    for b in bays:
+        rel -= b["post"]
     d -= rel
     # Local rear butt seat 0.18 wide along the two 270 degree socket ends, hidden from view.
     if not r:
@@ -393,20 +380,33 @@ def meet(r, W, P, d):
     for xx in (61.0, 98.0) if r else (52.0, 105.0):
         for a in (1.50, D - 2.52):
             P += box(xx - 2.0, xx + 2.0, a, a + 1.02, -2.9, 0.42)
-    bolts = []
-    drills = []
-    for x, y in BOSSES[r]:
-        z0 = floor(y) + (0.74 if x == 4.25 else 0.30)
-        tower = cyl(x, y, 3.36, z0, -2.97) + cyl(x, y, 2.26, -4.10, -1.60)
-        if x == 4.25:
-            tower += box(1.6, 2.80, y - 1.4, y + 1.4, -3, -1.60)
-        if x == 5.50:
-            tower += box(1.6, 2.99, y - 1.70, y + 1.70, -6.35, -2.97)
-        P += tower
-        drills += [cyl(x, y, 2.30, -16.0, -4.03), cyl(x, y, 1.22, -12.0, -0.5)]
-        d -= cyl(x, y, 0.85, -2.0, 1.19)
-        bolts.append(screw(x, y, -4.03))
-    return P - union(drills), d, union(bolts)
+    for b in bays:
+        P -= b["notch"]
+    bolts, nuts = [], []
+    for position, turn in zip(BOSSES[r], TURNS[r], strict=True):
+        x, y = position
+        z = head(y)
+        post, nut = saddle(x, y, turn)
+        P += post
+        # A guard around the head blocks oblique views through the key gaps.
+        height = 2.75 if position == BOSSES[r][0] else 4.70
+        guard = cyl(0, 0, 2.835, 1.50, height)
+        if position == BOSSES[r][-1]:
+            # Leave the quadrant swept by the cover shoe clear above the rim.
+            near = box(0, 4, 0, 4, 2.90, 5)
+            guard -= near.mirror((1, 0, 0)) if r else near
+        d += guard.translate((x, y, 0))
+        if z - 1.30 < -1.60:
+            d += cyl(x, y, 2.25, z - 1.30, -1.45)
+        d -= cyl(x, y, 1.815, z, 6) + cyl(x, y, 1.04, z - 1.40, z + 0.10)
+        d -= cyl(x, y, 3.44, -3.80, z - 1.30)
+        bolts.append(bolt(x, y))
+        nuts.append(nut)
+    for x in HOOKS[r]:
+        toe, ledge = hook(x)
+        P += ledge
+        d += toe
+    return P, d, union(bolts), union(nuts)
 
 
 SET = 2.05
@@ -466,11 +466,11 @@ def assemble(r, seated=True):
     bays = [bay(x, W) for x in cells[r]]
     for ba in bays:
         a = (a - ba["opening"]) + ba["stand"]
-        deck0 = (deck0 - ba["socketcut"] + ba["post"] + ba["clip"]) - ba["pilot"]
+        deck0 = (deck0 - ba["socketcut"] + ba["post"] + ba["clip"]) - ba["nut_pocket"]
     base, plate, modules = rear(r, W, a + ribs, deck0)
-    base, plate, bolts = meet(r, W, base, plate)
+    base, plate, bolts, nuts = meet(r, W, base, plate, bays)
     if r:
-        base, plate = supports(base, plate)
+        base, plate = supports(base, plate + tray())
     bare = plate - grooves(r) + wall(W)
     for k in rows(r):
         if k["key"] == "Option":
@@ -485,6 +485,7 @@ def assemble(r, seated=True):
         deck=bare + hooks,
         bare=bare,
         screw=bolts,
+        nut=nuts,
         socket=sk,
         peg=pt,
         stab=stabs,

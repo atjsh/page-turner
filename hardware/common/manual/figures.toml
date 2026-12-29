@@ -15,11 +15,11 @@ tape = { show = ["Tape/*"] }
 tubing = { show = ["Tubing/*"] }
 cable = { show = ["Cable A-C/*"] }
 cable-c = { show = ["Cable C-C/*"] }
-glue = { show = ["Glue/*"] }
+epoxy = { show = ["Epoxy/*"] }
+nut = { show = ["Nut"] }
 toothpick = { show = ["Toothpick/*"] }
 pencil = { show = ["Pencil/*"], black = ["Pencil/Lead"] }
 pen = { show = ["Pen/*"] }
-card = { show = ["Card"] }
 grease = { show = ["Grease/*"] }
 diode-1n4148 = { show = ["1N4148/*"] }
 diode-bat85s = { show = ["BAT85S/*"] }

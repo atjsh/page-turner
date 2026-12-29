@@ -102,8 +102,8 @@ fn extent([lo, hi]: Corners) -> [f64; 3] {
 fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
     let (_, _, s) = node.transform().decomposed();
     let ok = matches!(node.transform(), Transform::Decomposed { .. })
-        && s[0] == s[1]
-        && s[0] == s[2]
+        // A turned part comes out of Blender with rounding in its scale.
+        && s[1..].iter().all(|v| (v / s[0] - 1.0).abs() < 1e-6)
         && node.children().next().is_none();
     ensure!(ok, "unsupported transform or children");
     let m = node.transform().matrix().map(|c| c.map(f64::from));

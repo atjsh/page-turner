@@ -15,7 +15,7 @@ for (const row of rows) {
   (codes[code] ??= []).push(id);
 }
 
-// From the top: caps and covers, switches, deck, electronics, cells, base, doors, screws. Each stop lifts
+// From the top: caps and covers, switches, case screws, deck, electronics, cells, base, doors, door screws. Each stop lifts
 // what is on top, or lets down what is below, and the last one spreads all layers evenly.
 const DOOR = 12; // half its depth
 const tilt = (degrees: number) => DOOR * Math.sin(degrees * Math.PI / 180);
@@ -33,11 +33,12 @@ const tracks: Record<string, Track> = {
     keys: [[2.4, 0, 0, 0, 0], [2.55, 10, 0, 0, -tilt(10)], [2.62, 10, 0, -2, -tilt(10) - 0.6], [2.9, 0, 0, 0, -32], [3.1, 0, 0, 0, -32], [3.6, 0, 0, 0, -51], [5, 0, 0, 0, -51]],
   },
   Battery: { keys: [[2.65, 0, 0, 0, 0], [3, 0, 0, 0, -18], [3.1, 0, 0, 0, -18], [3.6, 0, 0, 0, -38], [5, 0, 0, 0, -38]] },
-  // Those of the base hold the deck. They stay between the base and the batteries.
-  Screw: { keys: [[3.05, 0, 0, 0, 0], [3.3, -1080, 0, 0, -8], [3.6, -1080, 0, 0, -33], [5, -1080, 0, 0, -33]] },
+  // Those of the case sit under caps and covers. They leave upwards, before the deck.
+  Screw: { keys: [[3.05, 0, 0, 0, 0], [3.35, 1080, 0, 0, 14], [3.4, 1080, 0, 0, 14], [3.95, 1080, 0, 0, 44], [4.1, 1080, 0, 0, 44], [5, 1080, 0, 0, 81]] },
 };
 tracks.Stabiliser = tracks.Switch;
-tracks.Socket = tracks['Battery holder'] = tracks.Deck;
+tracks.Socket = tracks['Door nut'] = tracks['Battery holder'] = tracks.Deck;
+tracks.Nut = tracks.Base;
 for (const name of ['Controller', 'Power board', 'USB-C outlet', 'Power switch', 'Power knob']) tracks[name] = tracks.Electronics;
 
 /** A cover slides out of its catches once the caps are off, then follows them. */
@@ -80,13 +81,13 @@ const product: Product = {
     ['overallWeight', '320 g'],
   ],
   viewer: {
-    order: [['Keycap', 'Cover'], ['Switch', 'Stabiliser'], ['Battery door', 'Screw', 'Battery'], ['Deck', 'Socket', 'Battery holder']],
+    order: [['Keycap', 'Cover'], ['Switch', 'Stabiliser'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Socket', 'Door nut', 'Battery holder']],
     // From below, the closed base stands for the doors.
     stop: (name, goal) => name === 'Base' && goal < 3 ? 3 : undefined,
     // The batteries come out from below, whatever is still on top.
     loose: [3],
-    nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Stabiliser: [1.15, 1.25], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Battery holder': [3.4, 3.5] },
-    track: part => part.name === 'Cover' ? cover(part) : tracks[part.id.startsWith('door-screw') ? 'Door screw' : part.name],
+    nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Stabiliser: [1.15, 1.25], Screw: [3.4, 3.5], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Door nut': [3.4, 3.5], 'Battery holder': [3.4, 3.5] },
+    track: part => part.name === 'Cover' ? cover(part) : tracks[part.name],
     views: [
       [0, -180, 48, 170, 0, 0, 8],
       [1, -180, 42, 178, 0, 0, 24],

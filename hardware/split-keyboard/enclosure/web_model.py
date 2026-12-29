@@ -122,7 +122,10 @@ def prepare():
         "Polycarbonate": stems,
         STEEL: wire.simplify(0.04),
     }
+    # The case screws go in from above, the door screws from below.
     screw = {STEEL: fittings.screw(0, 0, 0).simplify(0.055)}
+    bolt = {STEEL: screw[STEEL].rotate((180, 0, 0))}
+    nut = {STEEL: fittings.nut().simplify(0.02)}
     # The positive shoulder and contacts of the holder face +x. The holder opens down.
     height = 6.86
     centre_y = 13.30 + H * S / C
@@ -188,7 +191,10 @@ def prepare():
                     (x, y, case.lowseat(r, k["key"]) - 2.2),
                 )
         for i, (x, y) in enumerate(case.BOSSES[r]):
-            add("Screw", f"screw-{side}{i}", "screw", screw, (x, y, -4.03))
+            z = fittings.head(y)
+            turn = fittings.TURNS[r][i]
+            add("Screw", f"screw-{side}{i}", "bolt", bolt, (x, y, z))
+            add("Nut", f"nut-{side}{i}", "nut", nut, (x, y, z - 3.80), turn)
         for i, b in enumerate(bays):
             x = fittings.cells[r][i]
             tag = f"{side}{i}"
@@ -219,13 +225,23 @@ def prepare():
                 tilt=False,
             )
             sx, sy = b["xy"]
+            sy += H * S / C
             add(
-                "Screw",
+                "Door screw",
                 "door-screw-" + tag,
                 "screw",
                 screw,
-                (sx, sy + H * S / C, 1.8),
+                (sx, sy, fittings.DOOR_HEAD),
                 tilt=False,
+            )
+            add(
+                "Door nut",
+                "door-nut-" + tag,
+                "nut",
+                nut,
+                (sx, sy, fittings.DOOR_NUT),
+                30,
+                False,
             )
         port = 8.75 * U - 10.85 if r else 10.85
         board = world(a["inboard"])
@@ -289,7 +305,7 @@ def prepare():
         }
     )
     add("USB-C outlet", "outlet-R", "outlet", sub, tilt=False)
-    assert len(nodes) == sum([62, 10, 62, 6, 2, 62, 4, 4, 4, 16, 2, 1, 1, 2, 2, 2])
+    assert len(nodes) == sum([62, 10, 62, 6, 2, 62, 4, 4, 4, 9, 9, 2, 1, 1, 2, 2, 2])
     np.savez_compressed(
         sys.stdout.buffer, data=json.dumps([nodes, layout, dimensions]), **geometry
     )

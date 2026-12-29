@@ -52,7 +52,7 @@ def copy():
 
 def build():
     import check
-    from case import BOARD, BOARD_TOP, C, box, prism, rod, union
+    from case import BOARD, BOARD_TOP, C, NUT_FACE, NUT_SLOT, SCREW_X, box, prism, rod, union
     from common import components as leaded
     from common.cad import rect
 
@@ -184,6 +184,17 @@ def build():
     for name, q in solids.items():
         mesh = q.to_mesh()
         parts[name] = np.array(mesh.vert_properties[:, :3]), np.array(mesh.tri_verts)
+
+    # The nut and the screw where the case has them.
+    fitted = check.assemble("prod2-th", 1.25)
+    for name in ("Nut", "Screw"):
+        points, faces = parts[name]
+        shift = fitted[name].bounding_box()[4] - points[:, 1].max()
+        parts[name] = points + (0, shift, 0), faces
+
+    # The opening of the slot for the nut, which the drawing fills with grey.
+    x, X, y, Y = -SCREW_X - NUT_SLOT / 2, -SCREW_X + NUT_SLOT / 2, NUT_FACE - 1.90, NUT_FACE
+    parts["Slot"] = np.array([(x, y, -5.72), (X, y, -5.72), (X, Y, -5.72), (x, Y, -5.72)]), np.array([(0, 1, 2), (0, 2, 3)])
 
     # The letters on the underside, from KiCad.
     kicad = shutil.which("kicad-cli") or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"

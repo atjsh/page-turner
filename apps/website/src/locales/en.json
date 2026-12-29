@@ -84,7 +84,10 @@
       "Battery holder": ["Battery holders", "CR2032"],
       "Battery": ["Batteries", "CR2032 coin cell"],
       "Battery door": ["Battery doors", "lid nylon"],
-      "Screw": ["Screws", "M2"]
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"],
+      "Door screw": ["Battery door screws", "M1.6"],
+      "Door nut": ["Battery door nuts", "M1.6"]
     },
     "connections": [
       { "name": "Fully wireless", "text": "Both halves run on batteries and connect to the computer by Bluetooth." },

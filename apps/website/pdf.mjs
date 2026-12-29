@@ -27,8 +27,8 @@ async function prepare(fonts) {
     element.append(...content);
     return element;
   };
-  // Every drawing in a box with its table. Then the parts of the chapters in boxes, and the chapters.
-  for (const table of guide.querySelectorAll(':scope > p:has(> img) + table')) box('pair', [table.previousElementSibling, table]);
+  // Every drawing in a box with its table, if that has no drawings itself. Then the parts of the chapters in boxes, and the chapters.
+  for (const table of guide.querySelectorAll(':scope > p:has(> img) + table:not(:has(img))')) box('pair', [table.previousElementSibling, table]);
   const parts = ['h3', 'h2'].flatMap(level => [...guide.querySelectorAll(level)].map(heading => {
     const content = [heading];
     for (let next = heading.nextElementSibling; next && !next.matches(level === 'h2' ? 'h2' : 'h2, h3'); next = next.nextElementSibling) content.push(next);

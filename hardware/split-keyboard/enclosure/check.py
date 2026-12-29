@@ -16,6 +16,8 @@ from tempfile import TemporaryDirectory
 import caps
 import case
 import covers
+import fittings as f
+import manifold3d as m
 import numpy as np
 import outlet
 from common.cad import TOUCH, Group, overlap
@@ -46,6 +48,19 @@ STEP = 0.002  # stop just short of bearing surfaces during insertion
 STL = HERE / "stl"
 
 
+def post_walls(deck, bay):
+    # In the desk frame each post is prismatic between successive horizontal
+    # faces. Clip away the tilted deck steps before testing each distinct slice.
+    post = deck ^ world(bay["post"])
+    levels = np.unique(post.to_mesh().vert_properties[:, 2].round(4))
+    for low, high in pairwise(levels):
+        face = post.slice(float(low + high) / 2).simplify(0.0001)
+        # Open by 1.00 mm. A miter limit above 2 preserves the 60° nut corners.
+        core = face.offset(-0.50, m.JoinType.Miter, 3)
+        loss = (face - core.offset(0.50, m.JoinType.Miter, 3)).area()
+        assert loss < TOUCH, ("thin door post", bay["xy"], low, high, loss)
+
+
 def solids(r, wall_test):
     """Read each released STL and check the relaxed spring and the deflected spring separately."""
     a, bays = case.assemble(r, False)
@@ -68,6 +83,10 @@ def solids(r, wall_test):
         assert max(abs(bounds)) < 2e-5, name
         delta = abs((ref - part).volume()) + abs((part - ref).volume())
         assert delta < 0.02, (name, delta)
+        if name.endswith("-deck"):
+            for bay in bays:
+                post_walls(part, bay)
+            print("Both door posts pass the 1.00 mm horizontal section check.")
         files.append(path)
     subprocess.run([wall_test, *files], check=True)
     width = (8.75 if r else 7.25) * U
@@ -86,6 +105,7 @@ def solids(r, wall_test):
     print("1 mm continuous neck at z0.42–4.50. Wall and mesh checks passed.")
     for name in ("holder", "wire", "door", "coin", "screw"):
         a["door bolts" if name == "screw" else name] = union([b[name] for b in bays])
+    a["door nuts"] = union([b["nut"] for b in bays])
     a["lids"] = union([covers.lid(k) for k in covers.blanks(r)])
     a["controller"] = a.pop("inboard") + a.pop("inshell") + a.pop("inshield")
     a["switch"] = a.pop("eg") + a.pop("lever")
@@ -104,24 +124,61 @@ def clearance(label, q, other, limit=0.0):
     assert v + 1e-5 >= limit, (label, v, limit)
 
 
-def pilots(r, deck, bays):
-    """Every M2 screw needs a free 1.6 mm core in the deck and nylon around its 1.7 mm hole."""
+def fasteners(r, a, bays):
+    """A large nut and a narrow pocket can coexist. Wide pockets need epoxy keys."""
+    assert f.ACROSS - ERROR >= 3.2 and f.ACROSS + ERROR > 3.41
+    gap = (f.ACROSS + ERROR - 3.02) / 2
+    print(f"Fill both flats with epoxy, centred gap up to {gap:.2f} mm a side")
+    gauge = f.nut(3.2 + ERROR, 1.30 + ERROR).hull()
+    low, high = 4.76 - ERROR, 5.24 + ERROR
+    for (x, y), angle in zip(case.BOSSES[r], f.TURNS[r]):
+        z = f.head(y)
+        outer = gauge.translate((4.35, 0, z - 4.13))
+        way = (outer + outer.translate((0, 0, 8))).hull()
+        way += (outer + outer.translate((-4.35, 0, 0))).hull()
+        path = way.rotate((0, 0, angle)).translate((x, y, 0))
+        assert overlap(path, a["base"]) < TOUCH, ("tower inlet", x)
+        ledge = cyl(x, y, 1.55, z - 2.50, z - 1.30) - cyl(x, y, 1.01, z - 3, z)
+        assert (ledge - a["base"]).volume() < TOUCH, ("tower ledge", x)
+        assert overlap(cyl(x, y, 0.80, z - high, z), a["base"]) < TOUCH
+        assert overlap(cyl(x, y, 1.60 + ERROR / 2, z, 10), a["deck"]) < TOUCH
+        assert low - 3.80 > 0.35
+        print(f"Top screw at x{x:g}: {low - 3.80:.2f} mm beyond nut at minimum reach")
+    for b in bays:
+        x, y = b["xy"]
+        z = f.DOOR_NUT
+        front = gauge.rotate((0, 0, 30)).translate((x, y, z + 0.02))
+        back = front.translate((0, 4.5, 0))
+        way = btm((front + back).hull() + (back + back.translate((0, 0, -6))).hull())
+        assert overlap(way, a["deck"]) < TOUCH, ("door nut entry", x)
+        assert overlap(way, b["rear"]) > 1, "base must block removal"
+        seat = cyl(x, y, 1.55, z - 1.49, z) - cyl(x, y, 1.01, z - 2, z + 1)
+        assert (btm(seat) - a["deck"]).volume() < TOUCH, ("door shelf", x)
+        assert overlap(btm(cyl(x, y, 0.8, f.DOOR_HEAD, f.DOOR_HEAD + high)),
+                       a["deck"]) < TOUCH
+        beyond = f.DOOR_HEAD + low - z - 1.30
+        assert beyond > 0.35
+        clearance("Door to nut post", b["door"], a["deck"], ERROR)
+        # Both the front ledge and the rear stop have to carry the door rim.
+        face = world(b["door"]).slice(2.599)
+        areas = []
+        for k in ("ledge", "rear"):
+            assert (b[k] - a["base"]).volume() < TOUCH
+            areas.append((face ^ world(b[k]).slice(2.601)).area())
+        assert areas[0] > 4.70 and areas[1] > 1.80
+        print(f"Door screw at x{x:g}: {beyond:.2f} mm beyond nut, "
+              f"{sum(areas):.3f} mm² bearing")
 
-    def at(x, y, z, Z):
-        ring = cyl(x, y, 1.35, z, Z) - cyl(x, y, 0.90, z - 1, Z + 1)
-        return cyl(x, y, 0.80, z, Z), ring
-
-    holes = [at(x, y, -1.55, 1.10) for x, y in case.BOSSES[r]]
-    holes += [[btm(q) for q in at(*b["xy"], 3.25, 7.20)] for b in bays]
-    for i, (core, ring) in enumerate(holes):
-        solid = overlap(ring, deck) / ring.volume()
-        assert overlap(core, deck) < TOUCH and solid > 0.9, ("pilot", i, solid)
-    print(f"{len(holes)} screw pilots open and enclosed")
+    if r:
+        tray = f.tray()
+        assert (tray - a["deck"]).volume() < TOUCH
+        clearance("R41 shelf to pack envelope", tray, a["power"], ERROR)
+        for k in ("base", "door", "holder", "socket"):
+            clearance("R41 shelf to " + k, tray, a[k], ERROR)
 
 
 def assembled(r, a, bays):
-    # Threads cut their pilots. Holder wires share their own contact pads.
-    ignore = [{"screw", "deck"}, {"door bolts", "deck"}, {"wire", "holder"}]
+    ignore = [{"wire", "holder"}]
     for i, j in combinations(a.keys() - {"bare"}, 2):
         if {i, j} in ignore:
             continue
@@ -135,7 +192,7 @@ def assembled(r, a, bays):
         for name in a.keys() - {"bare"}:
             v = overlap(body, a[name])
             assert v < TOUCH, ("switch " + k["id"], name, v)
-    pilots(r, a["deck"], bays)
+    fasteners(r, a, bays)
     print("Clearances                             nominal   adverse")
     sockets = []
     for row in rows(r):
@@ -172,7 +229,7 @@ def assembled(r, a, bays):
         ("power", "lids", 0),
         ("stab", "socket", 0.30),
         ("stab", "door", 0.34),
-        ("screw", "socket", 1.9),
+        ("screw", "socket", 1.40),
         ("door bolts", "coin", 1.8),
     ]:
         clearance(f"{first} to {second}", a[first], a[second], limit)
@@ -267,18 +324,21 @@ def lower(r, a, bays):
     stock = ["base", "controller", "switch", "button"]
     if r:
         slide("4396", a["outlet"], [(0, -3.15, 11), (0, -3.15, STEP), (0, 0, STEP)])
-        slide(
+        # Lower the rear of the board first, then swing it under the three hooks.
+        board = world(a["pcb"] + a["packages"])
+        pivot = np.array([0, 92.90, 1.60])
+        approach = [
+            (13, 2.80, 10), (13, 2.80, 3.22), (13, 1.65, 2.98),
+            (13, 1.12, 2.82), (10, 0.75, 2.80), (6, 0.45, 2.72),
+            (0, 0.32, 1.90), (0, 0.32, 0.80), (0, 0, STEP),
+        ]
+        path(
             "right-port",
-            a["pcb"] + a["packages"],
-            [
-                (0, -0.75, 10),
-                (0, -0.75, 4.5),
-                (0, -0.32, 4.05),
-                (0, -0.32, 0.8),
-                (0, 0, STEP),
-            ],
-            {"4396": world(a["outlet"])},
+            (board.translate(-pivot).rotate((-t, 0, 0)).translate(pivot + [0, -dy, h])
+             for t, dy, h in between(approach, 10)),
+            {"pan": pan, "4396": world(a["outlet"]), "nuts": world(a["nut"])},
         )
+
         stock += ["outlet", "pcb", "packages"]
     holders = union([b["high"] for b in bays])
     path(
@@ -286,17 +346,29 @@ def lower(r, a, bays):
         (world(holders).translate((0, 0, z)) for z in np.linspace(-10, 0, 15)),
         {"deck": world(a["deck"])},
     )
-    loaded = union(
-        [holders, *[a[k] for k in ("deck", "power", "socket", "peg", "stab", "wire")]]
-    )
+    # Seat the rear edge first. The carrier, controllers and case nuts stay below.
+    moving = ("deck", "power", "socket", "peg", "stab", "wire", "door nuts")
+    loaded = union([holders, *[a[k] for k in moving]])
+    stock.append("nut")
+    pivot = np.array([0, D - 2.05, 0.42])
+
+    def fold(q, t, h=0):
+        return q.translate(-pivot).rotate((-t, 0, 0)).translate(pivot + [0, 0, h])
+
+    angles = np.linspace(32, 0, 129)
+    approach = [(32, h) for h in np.linspace(12, 0, 10, endpoint=False)]
+    approach.extend((t, 0) for t in angles)
     path(
         "loaded deck",
-        (
-            loaded.translate((0, 0, h))
-            for h in (12, 8, 6, 4, 3, 2, 1, 0.6, 0.3, 0.1, STEP)
-        ),
+        (fold(loaded, t, h) for t, h in approach),
         {k: a[k] for k in stock},
     )
+    toes = union([f.hook(x)[0] for x in case.HOOKS[r]])
+    below = union([a[k] for k in stock])
+    smallest = min(fold(toes, t).min_gap(below, 1) for t in angles)
+    assert smallest > ERROR
+    print(f"Rear hook swing {smallest:.3f}, {smallest - ERROR:.3f} mm after error")
+
     # Distinguish play from intended bearing contact when a part starts off centre.
     shifts = np.vstack((np.eye(3), -np.eye(3))) * ERROR
     print("Contacts on a single 0.30 mm shift at the seat (+x +y +z -x -y -z)")
@@ -330,7 +402,7 @@ def access(r, a, bays):
         )
         pivot = np.array([0, 25.35 + H * S / C, 1.36])
         door = world(b["door"]).translate(-pivot)
-        # After removing the M2 screw, lower the door slightly before tipping the front.
+        # After removing the door screw, lower the door slightly before tipping the front.
         seq = [
             (0, 0, 0),
             (0, 0, 0.14),

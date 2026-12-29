@@ -53,6 +53,7 @@ label = [
 ]
 
 [[figure]]
+bend = 15
 name = "case-parts"
 view = [28, 20, 0]
 size = [290, 700]
@@ -231,27 +232,30 @@ label = [{ text = "RESET", at = [[15.95, 17.3, -5.7]], to = [-70, 0] }]
 [[figure]]
 name = "nut"
 view = [-28, 34, 0]
-size = [330, 260]
-show = ["Base", "Nut", "Screw"]
+size = [400, 300]
+show = ["Base", "Nut", "Screw", "Slot"]
 focus = ["Nut", "Screw"]
 frame = ["Nut", "Screw"]
-crop = 7
+crop = 16
 hand = ["Nut"]
 thin = ["Screw"]
 move = [
-  { parts = ["Nut"], by = [0, 0, 7] },
-  { parts = ["Screw"], by = [0, 8, 0] },
+  { parts = ["Nut"], by = [0, 0, 10] },
+  { parts = ["Screw"], by = [0, 9, 0] },
 ]
-arrow = [{ from = [-1.6, 16.55, 0], to = [-1.6, 16.55, -4.5] }]
+clear = ["Slot"]
+shade = [{ parts = ["Slot"], at = -5.72 }]
+arrow = [{ from = [-1.6, 16.9, -0.2], to = [-1.6, 16.9, -4.2] }]
 mark = [
-  { text = "1", at = [2.4, 16.55, 0.3] },
-  { text = "2", at = [-1.6, 31.5, -6.75] },
+  { text = "1", at = [3.4, 16.9, 3.3] },
+  { text = "2", at = [-1.6, 34, -6.75] },
 ]
 
 [[figure]]
 name = "feet"
 view = [-24, -46, 180]
 size = [340, 340]
+shade = [{ parts = ["* foot"], at = -11.5 }]
 show = ["Base", "* foot"]
 focus = ["* foot"]
 hand = ["* foot"]
@@ -296,6 +300,7 @@ move = [
 name = "keys-in"
 view = [24, 32, 0]
 size = [320, 400]
+shade = [{ parts = ["* switch *"], at = 0 }]
 show = ["Frame", "Slider 1", "Left switch *", "Right switch *", "Board/PCB"]
 focus = ["* switch *"]
 thin = ["* switch *"]
@@ -481,7 +486,7 @@ arrow = [{ from = [-24.1, -6, -16.3], around = [[20.6, -6, -6.65], [0, 1, 0], -2
 part-frame = { show = ["Frame"] }
 part-base = { show = ["Base"] }
 part-caps = { show = ["* keycap"] }
-part-slider = { show = ["Slider 1"] }
+part-slider = { show = ["Slider 1"], bend = 15 }
 part-board = { show = ["Board/PCB", "Board/fine/Pad*", "Board/fine/Letters"], black = ["Board/fine/Letters"], view = [-25, -40, 180] }
 part-xiao = { show = ["Board/XIAO*", "Board/fine/XIAO*"], view = [-25, -40, 180] }
 part-sw1 = { show = ["Board/fine/SW1", "Board/fine/SW1 lever"], view = [-25, -40, 180] }
@@ -489,5 +494,4 @@ part-holder = { show = ["Board/Holder", "Board/fine/Holder contacts"], view = [-
 part-switch = { show = ["Left switch*"] }
 part-cell = { show = ["CR2032*"], view = [25, -35, 0] }
 part-screw = { show = ["Screw"] }
-part-nut = { show = ["Nut"] }
 part-foot = { show = ["Left foot"] }

@@ -17,6 +17,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from case import BOARD, BOARDS, BOARD_TOP, C, CELL, FLOOR, HALF, HERE, M, TOES
+from case import NUT_FACE, NUT_SLOT
 from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism
 from case import real, rect, rod, union
 from common.cad import Group, TOUCH, overlap, find, numbers, read, tree
@@ -191,15 +192,45 @@ def assemble(name, thick):
                     ends = [M.sphere(0.35, 16).translate(e) for e in ends]
                     joints += [(a + b).hull() for a, b in pairwise(ends)]
             out[ref + ".joints"] = union(joints)
-    screw = bar(1.6, HALF - 6.10, HALF - 1.0) + bar(3.0, HALF - 0.36, HALF - 0.10)
+    screw = bar(1.6, HALF - 6.26, HALF - 1.0) + bar(3.0, HALF - 0.36, HALF - 0.26)
     screw += bar(1.6, HALF - 1.06, HALF - 0.36, 3.0)
     out["Screw"] = real(screw)
-    out["Nut"] = real(nut(HALF - 5.35, HALF - 4.05, 3.20) - bar(1.63, 15, HALF))
+    out["Nut"] = real(nut(NUT_FACE - 1.30, NUT_FACE, 3.20) - bar(1.63, 15, HALF))
     return out
 
 
 def stl(name):
     return read(HERE / "stl" / f"{name}.stl")
+
+
+def fastener():
+    # M1.6 × 6, 3 × 0.8 head at 90 degrees. Length includes the head.
+    inset = 0.36 - (0.80 - (3.00 - 1.60) / 2)
+    grip = HALF - NUT_FACE
+    beyond = 6 - 0.24 + inset - 0.30 - (grip + 0.30) - 1.30
+    assert beyond >= 0.35 and NUT_SLOT - 0.30 > 3.20
+    # A 3.41 corner span can spin. Epoxy must fill the flats, even at nominal.
+    assert NUT_SLOT > 3.41 and 1.90 - 0.30 > 1.30
+    fill = (NUT_SLOT + 0.30 - 3.02) / 2
+    assert fill < 0.50
+    post = stl("base")
+    gauge = real(nut(NUT_FACE - 1.60, NUT_FACE, 3.50))
+    for z in np.linspace(0, 5, 21):
+        assert overlap(post, gauge.translate((0, 0, z))) < TOUCH
+    # Furthest possible tip, including long screw, deep head and short grip.
+    tip = real(bar(1.60, HALF - 6.24 - inset - 0.60, NUT_FACE))
+    gaps = []
+    for board in BOARDS:
+        for thickness in XIAO_BOARDS:
+            for name, part in assemble(board, thickness).items():
+                if name not in ("Screw", "Nut"):
+                    gaps.append(part.min_gap(tip, 5))
+    for key in TOES:
+        for shift in (-0.14, OFF):
+            gaps.append(stl(key).translate((-shift, 0, 0)).min_gap(tip, 5))
+    assert min(gaps) >= 0.30
+    print(f"Nut needs epoxy on both flats, centred gap up to {fill:.2f} mm per side")
+    print(f"Rear screw: {beyond:.2f} mm beyond nut, {min(gaps):.2f} mm to parts")
 
 
 def swing(q, angle, x=0, y=0, down=0):
@@ -397,6 +428,7 @@ def run(job):
 
 
 if __name__ == "__main__":
+    fastener()
     faults = []
     for name, new in parts().items():
         q = stl(name)

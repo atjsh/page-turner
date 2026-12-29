@@ -30,6 +30,8 @@ const PALE: &str = "#b5b5b5";
 const BLACK: &str = "#000";
 /// Leader lines, and letters on parts that do not matter in the figure.
 const GREY: &str = "#878787";
+/// Shadows, light enough for pale lines to be read on them.
+const SHADE: &str = "#e4e4e4";
 const TEXT: f64 = 13.;
 /// Radius of the circle round a number.
 const MARK: f64 = 8.5;
@@ -71,6 +73,8 @@ struct Figure {
     /// Parts that give the scale, by default all shown ones. Those of another figure give both the same view.
     #[serde(default)]
     frame: Vec<String>,
+    /// The smallest bend in degrees that gets a line, by default 32.
+    bend: Option<f64>,
     /// Space around the frame in mm that is still drawn. Everything beyond is cut off.
     crop: Option<f64>,
     /// The parts that matter, by default all. The others get light lines, and grey areas instead of black ones.
@@ -91,6 +95,9 @@ struct Figure {
     /// Black areas: what is soldered or touched now, and letters.
     #[serde(default)]
     black: Vec<String>,
+    /// The shadow of the part in hand on the place where it lands, or the opening that takes it.
+    #[serde(default)]
+    shade: Vec<Shade>,
     #[serde(default, rename = "move")]
     moves: Vec<Move>,
     #[serde(default)]
@@ -119,6 +126,17 @@ struct Arrow {
     to: Option<V3>,
     /// Centre, axis and degrees of a round one.
     around: Option<(V3, V3, f64)>,
+}
+
+/// The outline of some parts, straight down on a plane, without holes.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Shade {
+    parts: Vec<String>,
+    /// Height of the plane at y = 0, and by how many degrees it rises toward the rear.
+    at: f64,
+    #[serde(default)]
+    slope: f64,
 }
 
 /// A place: a point, or the middle of a part, or a corner of its box as shares from 0 to 1.
@@ -297,6 +315,12 @@ impl Camera {
         let [x, y, z] = place.map(|v| v * self.scale * larger);
         [x - self.origin[0], y - self.origin[1], z]
     }
+    /// Back from the drawing to mm.
+    fn back(&self, [x, y, z]: V3) -> V3 {
+        let larger = self.scale + z * self.near;
+        let place = [x + self.origin[0], y + self.origin[1], z].map(|v| v / larger);
+        (self.axes.iter().zip(place)).fold(self.target, |p, (a, v)| add(p, mul(*a, v)))
+    }
     fn flat(&self, p: V3) -> P2 {
         let [x, y, _] = self.see(p);
         [x, y]
@@ -354,6 +378,18 @@ impl Buffer {
         }
         open >= 2
     }
+    fn new(w: f64, h: f64) -> Self {
+        let (w, h) = (
+            (w * FINE).ceil() as usize + 3,
+            (h * FINE).ceil() as usize + 3,
+        );
+        Self {
+            w,
+            h,
+            depth: vec![f32::MIN; w * h],
+            part: vec![u16::MAX; w * h],
+        }
+    }
     /// Outlines of the area where a part is in front, as closed rings.
     fn rings(&self, wanted: &dyn Fn(u16) -> bool) -> Vec<Vec<P2>> {
         let inside = |x: i64, y: i64| {
@@ -409,6 +445,54 @@ impl Buffer {
     }
 }
 
+/// Closes the holes in an area.
+fn fill(mask: &mut [bool], w: usize) {
+    let mut out = vec![false; mask.len()];
+    let rim = |i: usize| i < w || i + w >= out.len() || i % w < 1 || i % w == w - 1;
+    let mut next: Vec<usize> = (0..mask.len()).filter(|&i| rim(i)).collect();
+    while let Some(i) = next.pop() {
+        if !mask[i] && !std::mem::replace(&mut out[i], true) {
+            let near = [i.wrapping_sub(1), i + 1, i.wrapping_sub(w), i + w];
+            next.extend(near.into_iter().filter(|&n| n < out.len()));
+        }
+    }
+    (mask.iter_mut().zip(out)).for_each(|(m, out)| *m = !out);
+}
+
+/// The area of a shadow. What rises over its plane hides it.
+fn shadow(s: &Shade, shown: &[Shown], camera: &Camera, front: &Buffer) -> Vec<Vec<P2>> {
+    let up = camera.axes[2][2].signum();
+    let plane = |p: V3| s.at + p[1] * s.slope.to_radians().tan();
+    let mut area = front.clone();
+    area.depth.fill(f32::MIN);
+    area.part.fill(0);
+    for (_, points, faces) in shown.iter().filter(|p| listed(&s.parts, p.0)) {
+        let down = |&p: &V3| {
+            let p = camera.back(p);
+            camera.see([p[0], p[1], plane(p)])
+        };
+        let points: Vec<V3> = points.iter().map(down).collect();
+        (faces.iter()).for_each(|t| area.triangle(1, t.map(|c| points[c])));
+    }
+    let mut dark: Vec<bool> = area.part.iter().map(|&p| p == 1).collect();
+    fill(&mut dark, front.w);
+    for (i, part) in area.part.iter_mut().enumerate() {
+        let [x, y] = [i % front.w, i / front.w].map(|v| (v as f64 - 0.5) / FINE);
+        let p = camera.back([x, y, front.depth[i].into()]);
+        let over = front.part[i] != u16::MAX && (p[2] - plane(p)) * up > 0.3;
+        *part = (dark[i] && !over).into();
+    }
+    let mut rings = area.rings(&|part| part == 1);
+    // Without specks, and without streaks where a wall just reaches the plane.
+    rings.retain(|r| {
+        let twice = |p: &[P2]| p[0][0] * p[1][1] - p[1][0] * p[0][1];
+        let step = |p: &[P2]| (p[1][0] - p[0][0]).hypot(p[1][1] - p[0][1]);
+        let round: f64 = r.windows(2).map(step).sum();
+        r.windows(2).map(twice).sum::<f64>().abs() / 2. > (1.5 * round).max(25.)
+    });
+    rings.iter().map(|r| simple(r, 0.35)).collect()
+}
+
 fn is_wire(name: &str) -> bool {
     ["/Wire/", "/Under/", "/Stub/", "/End/", "Pattern/"]
         .iter()
@@ -450,7 +534,7 @@ fn simple(line: &[P2], slack: f64) -> Vec<P2> {
 }
 
 /// Edges worth a line: sharp ones, open ones, and those between a face that is seen and one that is not.
-fn edges(points: &[V3], faces: &[[usize; 3]]) -> Vec<[V3; 2]> {
+fn edges(points: &[V3], faces: &[[usize; 3]], bend: f64) -> Vec<[V3; 2]> {
     let mut sides: HashMap<(usize, usize), Vec<V3>> = HashMap::new();
     for f in faces {
         let normal = cross(
@@ -468,7 +552,7 @@ fn edges(points: &[V3], faces: &[[usize; 3]]) -> Vec<[V3; 2]> {
                 .push(unit(normal));
         }
     }
-    let sharp = 32f64.to_radians().cos();
+    let sharp = bend.to_radians().cos();
     let mut list: Vec<_> = sides
         .into_iter()
         .filter(|(_, n)| match n[..] {
@@ -683,7 +767,8 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         );
     }
     let used = [&f.focus, &f.thin, &f.hand, &f.clear, &f.black].into_iter();
-    let used = used.chain(f.moves.iter().map(|m| &m.parts)).flatten();
+    let used = used.chain(f.moves.iter().map(|m| &m.parts));
+    let used = used.chain(f.shade.iter().map(|s| &s.parts)).flatten();
     for pattern in used {
         ensure!(
             shown.iter().any(|s| matches(pattern, s.0)),
@@ -755,14 +840,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         *line = line.map(|p| camera.see(p));
     }
 
-    let mut buffer = Buffer {
-        w: (w * FINE).ceil() as usize + 3,
-        h: (h * FINE).ceil() as usize + 3,
-        depth: Vec::new(),
-        part: Vec::new(),
-    };
-    buffer.depth = vec![f32::MIN; buffer.w * buffer.h];
-    buffer.part = vec![u16::MAX; buffer.w * buffer.h];
+    let mut buffer = Buffer::new(w, h);
     let clear = |name: &str| listed(&f.clear, name);
     let add_parts = |buffer: &mut Buffer, through: bool| {
         for (i, (name, points, faces)) in shown.iter().enumerate() {
@@ -791,8 +869,10 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         } else {
             LINE
         };
-        let all = (edges(points, faces).into_iter().map(|e| (width, e)))
-            .chain(round.into_iter().map(|e| (THIN, e)));
+        let all = (edges(points, faces, f.bend.unwrap_or(32.))
+            .into_iter()
+            .map(|e| (width, e)))
+        .chain(round.into_iter().map(|e| (THIN, e)));
         for (width, [a, b]) in all {
             let length = (b[0] - a[0]).hypot(b[1] - a[1]);
             let count = (length * FINE).ceil().max(1.) as usize;
@@ -800,7 +880,8 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
             // The colour of a piece, or none where something hides it.
             let shade = |i: usize| {
                 let p = along((i as f64 + 0.5) / count as f64);
-                let inside = p[0] >= 0. && p[1] >= 0. && p[0] <= w && p[1] <= h;
+                let inside =
+                    (-1e-6..=w + 1e-6).contains(&p[0]) && (-1e-6..=h + 1e-6).contains(&p[1]);
                 let through = || !clear(name) && !front.sees(p, slack);
                 (inside && buffer.sees(p, slack)).then(|| if through() { PALE } else { colour })
             };
@@ -822,8 +903,18 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
 
     let mut out = String::new();
     let mut whole = Bounds::default();
-    whole.add([0., 0.]);
-    whole.add([w, h]);
+    // Where a crop shows nothing, no space stays empty.
+    (lines.values().flatten().flatten()).for_each(|p| whole.add(*p));
+    if f.crop.is_none() || whole.0.is_none() {
+        whole.add([0., 0.]);
+        whole.add([w, h]);
+    }
+    for s in &f.shade {
+        let rings = shadow(s, &shown, &camera, &front);
+        ensure!(!rings.is_empty(), "{}: a shadow is not seen", f.name);
+        let d = path(&rings, true);
+        write!(out, r#"<path fill="{SHADE}" stroke="none" d="{d}"/>"#)?;
+    }
     // Areas, the grey ones of the surroundings first.
     let area = |buffer: &Buffer, list: &[String], apart: Option<bool>| {
         buffer.rings(&|i| {
@@ -831,17 +922,23 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
                 .is_some_and(|s| listed(list, s.0) && apart.is_none_or(|a| aside(s.0) == a))
         })
     };
-    for (colour, apart) in [(GREY, true), (BLACK, false)] {
+    let filled = |colour: &str, apart: bool| {
         let rings = area(&buffer, &f.black, Some(apart));
-        if !rings.is_empty() {
-            let d = path(&rings, true);
-            write!(out, r#"<path fill="{colour}" stroke="none" d="{d}"/>"#)?;
+        if rings.is_empty() {
+            return String::new();
         }
-    }
-    // Pale lines first, so that dark ones lie on top.
+        let d = path(&rings, true);
+        format!(r#"<path fill="{colour}" stroke="none" d="{d}"/>"#)
+    };
+    out += &filled(GREY, true);
+    // Pale lines first, so that black areas and dark lines lie on top.
     let mut order: Vec<_> = lines.into_iter().collect();
     order.sort_by_key(|((colour, _), _)| *colour != PALE);
-    for ((colour, width), pieces) in order {
+    let pale = order.partition_point(|((colour, _), _)| *colour == PALE);
+    for (i, ((colour, width), pieces)) in order.into_iter().enumerate() {
+        if i == pale {
+            out += &filled(BLACK, false);
+        }
         let long: Vec<_> = chains(pieces)
             .into_iter()
             .filter(|l| {
@@ -929,7 +1026,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
                 })
         };
         let mut ways: Vec<P2> = (-15..=15)
-            .flat_map(|i| (-7..=7).map(move |j| [f64::from(i) * 2., f64::from(j) * 2.]))
+            .flat_map(|i| (-12..=12).map(move |j| [f64::from(i) * 2., f64::from(j) * 2.]))
             .collect();
         ways.sort_by(|a, b| a[0].hypot(a[1]).total_cmp(&b[0].hypot(b[1])));
         let [dx, dy] = ways.into_iter().find(clear).unwrap_or_default();
@@ -1091,30 +1188,34 @@ pub fn draw(model: &Path, book: &Path, folder: &Path, only: &str) -> Result<()> 
     }
     std::fs::create_dir_all(folder)?;
     let english = Words::new();
-    std::thread::scope(|scope| {
-        let jobs: Vec<_> = (list.figure.iter())
-            .filter(|f| f.name.starts_with(only))
-            .flat_map(|f| {
-                let both = f.texts().any(|t| list.korean.contains_key(t));
-                let one = [("", &english)];
-                let two = [(".en", &english), (".ko", &list.korean)];
-                let languages = if both { &two[..] } else { &one[..] };
-                (languages.iter())
-                    .map(|&(end, words)| (format!("{}{end}.svg", f.name), f, words))
-                    .collect::<Vec<_>>()
-            })
-            .map(|(file, f, words)| {
-                let (parts, round) = (&parts, &list.round);
-                (file, scope.spawn(move || figure(parts, f, round, words)))
-            })
-            .collect();
-        for (file, job) in jobs {
-            let svg = job.join().expect("drawing")?;
-            println!("{file:36} {:4} kB", svg.len() / 1000);
-            std::fs::write(folder.join(file), svg)?;
-        }
-        Ok(())
-    })
+    let jobs: Vec<_> = (list.figure.iter())
+        .filter(|f| f.name.starts_with(only))
+        .flat_map(|f| {
+            let both = f.texts().any(|t| list.korean.contains_key(t));
+            let one = [("", &english)];
+            let two = [(".en", &english), (".ko", &list.korean)];
+            let languages = if both { &two[..] } else { &one[..] };
+            (languages.iter())
+                .map(|&(end, words)| (format!("{}{end}.svg", f.name), f, words))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    // A few at a time, for each takes up to 100 MB.
+    for some in jobs.chunks(12) {
+        std::thread::scope(|scope| -> Result<()> {
+            let (parts, round) = (&parts, &list.round);
+            let running: Vec<_> = (some.iter())
+                .map(|(file, f, words)| (file, scope.spawn(move || figure(parts, f, round, words))))
+                .collect();
+            for (file, job) in running {
+                let svg = job.join().expect("drawing")?;
+                println!("{file:36} {:4} kB", svg.len() / 1000);
+                std::fs::write(folder.join(file), svg)?;
+            }
+            Ok(())
+        })?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -1148,7 +1249,7 @@ mod tests {
         };
         let points: Vec<_> = cube(0.).points.iter().map(|&p| camera.see(p)).collect();
         // Seen from a corner all twelve edges are sharp, and three of them lie behind.
-        assert_eq!(edges(&points, faces).len(), 12);
+        assert_eq!(edges(&points, faces, 32.).len(), 12);
         let draw = |parts: &[Part]| {
             let book: Book = toml::from_str(
                 "[[figure]]\nname='a'\nview=[30,30,0]\nsize=[100,100]\nshow=['*']\nframe=['cube 0']\ncrop=9",
@@ -1180,5 +1281,42 @@ mod tests {
         (behind.points.iter_mut())
             .for_each(|p| *p = [p[0] * 0.5 + 0.2, p[1] + 3., p[2] * 0.6 + 0.2]);
         assert!(!cut(&[cube(0.), behind]).contains("<path"));
+    }
+
+    /// The part in hand darkens the plane straight below, also over a gap, in one shape without holes.
+    #[test]
+    fn a_shade_lies_under_the_part() {
+        let block = |[x, y, z]: V3, [u, v, w]: V3| -> Vec<V3> {
+            (0..8)
+                .map(|i| [[x, u][i & 1], [y, v][i >> 1 & 1], [z, w][i >> 2]])
+                .collect()
+        };
+        let faces: Vec<[usize; 3]> = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3]]
+            .iter()
+            .flat_map(|&[a, b, c, d]| [[a, b, c], [a, c, d]])
+            .collect();
+        let mut camera = Camera::new([0., 45., 0.]);
+        (camera.scale, camera.origin) = (5., [-100., -100.]);
+        let see = |points: Vec<V3>| points.into_iter().map(|p| camera.see(p)).collect();
+        // Two plates with a gap between them, and a box over it.
+        let shown: Vec<Shown> = vec![
+            ("left", see(block([-9., -9., -1.], [-1., 9., 0.])), &faces),
+            ("right", see(block([1., -9., -1.], [9., 9., 0.])), &faces),
+            ("box", see(block([-3., -3., 12.], [3., 3., 16.])), &faces),
+        ];
+        let mut front = Buffer::new(200., 200.);
+        for (i, (_, points, faces)) in shown.iter().enumerate() {
+            (faces.iter()).for_each(|t| front.triangle(i as u16, t.map(|c| points[c])));
+        }
+        let s: Shade = toml::from_str("parts = ['box']\nat = 0").unwrap();
+        let rings = shadow(&s, &shown, &camera, &front);
+        assert_eq!(rings.len(), 1);
+        let mut reach = Bounds::default();
+        rings[0].iter().for_each(|&p| reach.add(p));
+        let [x0, y0, x1, y1] = reach.0.unwrap();
+        let half = 15. * 0.5f64.sqrt();
+        for (a, b) in [(x0, 85.), (x1, 115.), (y0, 100. - half), (y1, 100. + half)] {
+            assert!((a - b).abs() < 0.5, "{a} {b}");
+        }
     }
 }

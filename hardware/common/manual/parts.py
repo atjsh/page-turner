@@ -179,11 +179,17 @@ def cables():
         plug(f"{name}/Other", kind, (30, 40, 0), 0)
 
 
-def glue():
+def epoxy():
     flat = box(-1, 0, -13, 13, -0.6, 0.6).translate((-40, 0, 0))
-    put("Glue/Tube", M.hull(flat + lathe((14, 9.5), (15, 9.5))) + lathe((15, 9.5), (18, 5), (22, 5)))
-    put("Glue/Fold", box(-46, -40, -13, 13, -1.4, 1.4))
-    put("Glue/Nozzle", lathe((22, 6), (26, 6), (48, 1.4)))
+    tube = M.hull(flat + lathe((14, 9.5), (15, 9.5))) + lathe((15, 9.5), (18, 5), (22, 5))
+    for i, y in enumerate((-15, 15)):
+        for name, q in (("Tube", tube), ("Fold", box(-46, -40, -13, 13, -1.4, 1.4)), ("Cap", lathe((22, 6), (34, 5)))):
+            put(f"Epoxy/{name} {i}", q.translate((0, y, 0)))
+
+
+def nut():
+    chamfer = lathe((-6.5, 14.4), (-4.7, 18.5), (4.7, 18.5), (6.5, 14.4), sides=96).rotate((0, 90, 0))
+    put("Nut", (M.cylinder(13, 18.5, 18.5, 6, True) ^ chamfer) - M.cylinder(20, 7.4, 7.4, 64, True))
 
 
 def sticks():
@@ -204,10 +210,6 @@ def pen():
     put("Pen/Barrel", lathe((-58, 4), (-56, 5), (14, 5), (18, 3.6), (22, 3.6)))
     put("Pen/Tip", lathe((22, 1.6), (28, 1.2)))
     put("Pen/Cap", lathe((36, 5.6), (62, 5.6), (64, 4.8)) + box(36, 58, -1.2, 1.2, 5, 7))
-
-
-def card():
-    put("Card", box(0, 84, 0, 58, 0, 1.2))
 
 
 def grease():
@@ -248,7 +250,7 @@ def radial():
 
 
 if __name__ == "__main__":
-    for tool in (iron, reel, coil, cutters, knife, tweezers, ruler, meter, driver, tape, tubing, cables, glue, sticks, pencil, pen, card, grease, axial, radial):
+    for tool in (iron, reel, coil, cutters, knife, tweezers, ruler, meter, driver, tape, tubing, cables, epoxy, nut, sticks, pencil, pen, grease, axial, radial):
         tool()
     glb.write(ROOT / "var/manual/common.glb", parts)
     print(len(parts), "parts")

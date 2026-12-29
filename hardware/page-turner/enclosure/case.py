@@ -36,6 +36,8 @@ USB_X = -10.26
 USB_Z = (-8.845, -4.625)  # opening
 KNOB = -2.02  # shift of the power slider from its first place
 SCREW_X, SCREW_Z = 1.60, -6.75  # rear screw, between USB port and slider
+NUT_FACE = HALF - 2.20 - 1.50
+NUT_SLOT = 3.56
 SLIDE = 1.2  # the base closes with this last movement to the rear
 # Three sliders differ in the toe of the battery lock only; notches in the lower edge tell
 # them apart. Use the first of 1, 2, 3 with which the base comes off at OFF.
@@ -241,11 +243,15 @@ def base():
     # Post between slider and XIAO. The nut drops in from above, the screw pulls the
     # post against the boss in the rear wall. Its higher part also holds up the board.
     Y = HALF - 2.2
-    a, b, seat = SCREW_X - 2.55, SCREW_X + 2.55, Y - 1.85
-    post = box(a, b, Y - 3.55, Y, FLOOR - 0.1, -5.40)
-    post += box(SCREW_X - 1.15, SCREW_X + 1.90, seat, Y, -5.50, BOARD - 0.50)
-    post -= box(SCREW_X - 1.70, SCREW_X + 1.70, 15, seat, SCREW_Z, -5)
-    s += post - bar(2.12, 15, HALF) - nut(15, seat, 3.40)
+    # Leave 1.04 mm cheeks and step down below the XIAO board.
+    half, a = NUT_SLOT / 2, SCREW_X - 2.82
+    # The far wall catches a loose nut. The board closes the top on assembly.
+    end = NUT_FACE - 1.90
+    post = box(a, SCREW_X + 2.82, end - 1.10, NUT_FACE, FLOOR - 0.1, -5.72)
+    post += box(a, SCREW_X + 2.54, NUT_FACE, Y, FLOOR - 0.1, -5.72)
+    post += box(SCREW_X - 1.15, SCREW_X + 1.90, NUT_FACE, Y, -5.82, BOARD - 0.50)
+    post -= box(SCREW_X - half, SCREW_X + half, end, NUT_FACE, SCREW_Z, -5)
+    s += post - bar(2.12, 14, HALF) - nut(end, NUT_FACE, NUT_SLOT)
 
     for x in (-16.13, 16.13):  # grooves for the feet
         s += prism(rect(3.20, 27.40, x, 0, 0.6), FLOOR - 0.16, -8.87)

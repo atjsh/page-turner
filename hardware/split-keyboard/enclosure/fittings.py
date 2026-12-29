@@ -1,9 +1,10 @@
 """Battery bays, rear modules and their fastenings. Run via case.py or check.py."""
 
 import math
+from itertools import pairwise
 
 import manifold3d as m
-from geometry import C, F, Y, axis, box, btm, cyl, floor, local, loft, rr, union
+from geometry import C, F, S, Y, axis, box, btm, cyl, floor, local, loft, rr, union
 
 cells = ((17.61, 89.3), (77.80, 149.0775))
 # Inverted BS-08-B2AA016. Include both contact tails and maximum stock height.
@@ -28,7 +29,7 @@ def rawholder(xc, h=5.30):
 
 
 def power(r):
-    return union(
+    pack = union(
         [
             box(*v)
             for v in (
@@ -36,7 +37,6 @@ def power(r):
                     (45.6, 61.6, 3.5, 9.5, 2.25, 7.85),
                     (45.6, 55.1, 10.1, 15.5, 3.65, 7.85),
                     (45.6, 54.5, 10.1, 16.1, -2.6, 1.4),
-                    (45.6, 56.6, 3.50, 6.10, -2.60, -0.10),
                     (59.0, 61.2, 5.60, 15.60, -2.6, -0.9),
                 ]
                 if r
@@ -49,14 +49,112 @@ def power(r):
             )
         ]
     )
+    if r:
+        # R1 sits beside the triangular front stiffener. Include its colour bands.
+        resistor = cyl(0, 0, 1.20, 45.6, 56.6).rotate((0, 90, 0))
+        pack += resistor.translate((0, 4.80, -1.40))
+    return pack
 
 
-def screw(x, y, h=1.80):
-    return cyl(x, y, 1.0, h - 0.10, h + 5.0) + (
-        cyl(x, y, 2.0, h - 1.60, h)
-        - box(x - 1.4, x + 1.4, y - 0.26, y + 0.26, h - 1.70, h - 1.02)
-        - box(x - 0.26, x + 0.26, y - 1.4, y + 1.4, h - 1.70, h - 1.02)
+DOOR_HEAD = 1.60
+DOOR_NUT = 4.39
+DOOR_AXIS = 5.28
+ACROSS = 3.56
+TURNS = ((225, 0, 90), (315, 18))
+
+
+def screw(x, y, h=DOOR_HEAD):
+    """M1.6 × 5 pan head. h is the bearing surface."""
+    return cyl(x, y, 0.8, h - 0.10, h + 5.0) + (
+        cyl(x, y, 1.6, h - 1.30, h)
+        - box(x - 1.1, x + 1.1, y - 0.20, y + 0.20, h - 1.40, h - 0.82)
+        - box(x - 0.20, x + 0.20, y - 1.1, y + 1.1, h - 1.40, h - 0.82)
     )
+
+
+def nut(width=3.2, height=1.30):
+    return m.Manifold.cylinder(height, width / math.sqrt(3), quality=6) - cyl(
+        0, 0, 0.82, -0.1, height + 0.1
+    )
+
+
+def head(y):
+    """Height of the bearing face. Follow the floor to hide each head."""
+    return round(1.94 - y * S / C, 3)
+
+
+def bolt(x, y):
+    return screw(0, 0, 0).rotate((180, 0, 0)).translate((x, y, head(y)))
+
+
+def saddle(x, y, turn):
+    """Return the case post and its nut. The slot opens toward local +x."""
+    z = head(y)
+    low, top = floor(y) + 0.55, z - 1.30
+    post = cyl(0, 0, 3.12, low, top) ^ box(-3.1, 2.3, -2.8, 2.8, low, top)
+    step = ACROSS / (2 * math.sqrt(3))
+    slot = box(-step, 4, -ACROSS / 2, ACROSS / 2, z - 4.15, z - 2.50)
+    slot += nut(ACROSS, 1.65).hull().translate((0, 0, z - 4.15))
+    post -= slot + cyl(0, 0, 1, low - 1, top + 1)
+    thread = nut().translate((0, 0, z - 3.80))
+    return [q.rotate((0, 0, turn)).translate((x, y, 0)) for q in (post, thread)]
+
+
+def hook(x):
+    """Toe on the deck and matching rear ledge in the base, key frame."""
+    def rib(points):
+        return m.Manifold.hull_points(
+            [(u, y, z) for u in (x - 2.5, x + 2.5) for y, z in points]
+        )
+
+    toe = box(x - 2.5, x + 2.5, 89.05, 90.51, -5.58, -1.16)
+    toe += box(x - 2.5, x + 2.5, 89.05, 92.94, -5.58, -4.30)
+    toe += rib([(90.33, -3.48), (90.33, -4.44), (91.31, -4.44)])
+    ledge = rib([
+        (90.92, -1.96), (90.92, -3.04), (91.95, -3.775),
+        (93.69, -3.775), (93.69, -1.96),
+    ])
+    return toe, ledge
+
+
+def tray():
+    """R41 shelf parallel to the desk with a slot for the positive holder lead."""
+    def slab(X, wall):
+        points = []
+        for x in (42.6, X):
+            for y in (4.50 if wall else 2.95, 15.85):
+                top = -2.668 - y * S / C
+                points.append((x, y, top - 1.01 / C))
+                points.append((x, y, -1.28 if wall else top))
+        return m.Manifold.hull_points(points)
+
+    lead = [(46.65, 8.95), (50.2, 12.50), (52.55, 12.50)]
+    holes = [cyl(x, y, 0.90, -6, 0) for x, y in lead]
+    back = box(42.6, 55.25, 15.50, 18.50, -4.20, -3.08)
+    back += box(42.6, 55.25, 17.20, 18.50, -4.20, 1.30)
+    back += box(54.90, 61.10, 15.40, 18.50, -4.30, -3.20)
+    back += box(59.32, 60.56, 17.16, 18.50, -4.30, 1.30)
+    front = box(58.10, 61.10, 2.96, 4.56, -3.82, 1.60)
+    floor = slab(61.10, False) + slab(43.90, True) + back + front
+    # Spread bending loads out from the three uprights and along the front.
+    hull = m.Manifold.hull_points
+    floor += hull(
+        [(x, y, -2.668 - y * S / C + h) for y in (4.50, 15.85)
+         for x, h in ((43.75, -0.16), (44.57, -0.16), (43.75, 0.82), (44.57, 0))]
+    )
+    floor += hull(
+        [(x, y, z) for x in (59.32, 60.56)
+         for y, z in ((16.48, -3.4), (17.33, -3.4), (17.33, -2.35), (16.48, -3.2))]
+    )
+    floor += hull(
+        [(x, y, -2.668 - y * S / C + h) for x in (42.60, 58.25)
+         for y, h in ((2.95, -0.10), (4.08, -0.10), (4.08, 0), (2.95, 0.93))]
+    )
+    floor += hull(
+        [(x, y, z) for y in (2.96, 4.56)
+         for x, z in ((57.26, -2.92), (58.23, -2.92), (58.23, -1.84), (57.26, -2.80))]
+    )
+    return floor - union([m.Manifold.batch_hull(pair) for pair in pairwise(holes)])
 
 
 def pad(x, w, y, Y, z, Z, r):
@@ -83,15 +181,15 @@ def bay(x, W):
     )
     coin = inv(cyl(x, 13.3, 10.0, 1.15, 4.35))
     holder = hmax - inv(cyl(x, 13.3, 10.15, 1.15, 7.0))
-    # 1 mm plate, 1.02 mm screw seat, two fixed toes
-    d = pad(x, 23.20, 2.22, 24.60, 0, 1.0, 1.3) + cyl(sx, sy, 3.32, 0.0, 2.82)
-    d -= cyl(sx, sy, 2.30, -0.1, 1.80) + cyl(sx, sy, 1.20, -0.1, 3.0)
+    # The smaller screw sits 0.32 forward in the original head recess.
+    d = pad(x, 23.20, 2.22, 24.60, 0, 1.0, 1.3) + cyl(sx, sy, 3.32, 0.0, 2.60)
+    d -= cyl(sx, sy, 2.30, -0.1, DOOR_HEAD) + cyl(sx, DOOR_AXIS, 1.04, -0.1, 3.0)
     if end:
         # Full lower ring and screw seat. Open the two knife edges where the
         # holder flat grazes the counterbore between the ring and the seat.
         a = math.degrees(math.atan2(13.3 - sy, x - sx))
         flat = box(2.22, 6.0, -4.0, 4.0, 1.0, 3.0)
-        flat += box(0, 3.32, -2, 2, 1.0, 1.80)
+        flat += box(0, 3.32, -2, 2, 1.0, DOOR_HEAD)
         d -= flat.rotate((0, 0, a)).translate((sx, sy, 0))
     d += union(
         [
@@ -101,10 +199,48 @@ def bay(x, W):
         ]
     )
     hole = pad(x, 23.90, 1.87, 24.95, -2.0, 1.3, 1.65) + cyl(sx, sy, 3.67, -1.0, 3.20)
-    anchor = cyl(sx, sy, 1.90 if end else 2.20, 2.82, 7.29)
-    # Front tie to perimeter neck, behind the butt seat.
-    tie = box(sx - 1.88, sx + 1.88, 2.18, sy, 5.80, 7.25)
+
+    def at(q):
+        if pos > 0:
+            q = q.mirror((1, 0, 0))
+        return q.translate((sx, DOOR_AXIS, 0))
+
+    # Slide the nut in from the rear before fitting the holder and wires.
+    foot = cyl(0, 0, 2.31, 2.90, DOOR_NUT)
+    cheek = box(-2.80, 2.80, -3.20, 1.10, 3.94, 7.04)
+    if end:
+        # Clear Option at the outside doors and follow the holder arc.
+        cheek -= box(1.78, 4, -2.19, 3, 4.95, 8)
+        # Square off the thin end of the chamfer beside the nut.
+        cheek -= box(-3, -1.78, 0.43, 2, 3.94, 6.04)
+        cheek -= m.Manifold.hull_points([
+            (u, v, h) for h in (3.94, 7.2)
+            for u, v in ((-2.88, 0.35), (-1.75, 1.48), (-2.88, 1.48))
+        ])
+    anchor = foot + cheek
+
+    # The door rim bears against the base on both sides of the screw axis.
+    # The post stays 0.30 clear. The rear bearing also traps the nut.
+    ledge = box(-3.73, 3.73, -3.70, 0.79, 2.60, 3.62) - cyl(0, 0, 2.64, 2, 4)
+    ledge -= m.Manifold.hull_points([
+        (u, v, h) for h in (2, 4)
+        for u, v in ((-4, -0.80), (-1.8, 1.40), (-4, 1.40))
+    ])
+    if x == 77.80:
+        # Keep a 1.02 wide wing beside the power tray.
+        ledge -= box(3.52, 5, -5, 2, 2, 5)
+        ledge += box(2.5, 3.52, -1.12, 0.79, 2.60, 3.62)
+        anchor -= box(2.17, 3, -1.5, 1, 2.6, 3.94)
+    rear = box(0.52, 1.62, 4.15, 5.90, 0.52, 2.60)
+    rear += box(-0.10, 1.62, 4.12, 5.90, 1.36, 4.00)
+    rear += box(0.50, 1.62, 4.15, 5.35, 2.60, 5.72)
+    rear += box(0.30, 1.62, 2.72, 5.32, 2.60, 5.72)
+    rear += box(-0.52 if end else -1.31, 1.62, 2.65, 3.76, 2.60, 5.72)
+    notch = at(box(-3.14, 3.14, -3.54, -1.20, 3.65, 6.50))
     holeD = cyl(sx, sy, 3.67, 0, 3.16)
+    holeD += at(box(-4.07, 4.07, -4.1, 1.13, 2.40, 3.95))
+    holeD += at(box(-1.65, 1.97, 2.30, 6.54, 2.30, 6.12))
+
     relief = box(
         x - 12.3 if pos > 0 else x - 14.56,
         x + 14.56 if pos > 0 else x + 12.3,
@@ -123,8 +259,17 @@ def bay(x, W):
             -1.0,
             8.5,
         )
-    pilot = cyl(sx, sy, 0.85, 2.7, 8.5)
-    screwD = screw(sx, sy)
+    nut_pocket = cyl(sx, DOOR_AXIS, 1, 2.40, 8.5)
+    # Open the roof behind the bore. At the ends take out the narrow
+    # tongue beside Option as well, back to the start of the nut flat.
+    if end:
+        nut_pocket += at(box(-1, 1.78, -1.03, 1.10, 6.04, 7.04))
+    else:
+        nut_pocket += at(box(-1, 1, 0, 1.10, 6.04, 8.50))
+    nut_pocket += at(box(-1.78, 1.78, -1.03, 6.55, DOOR_NUT, 6.04))
+    nut_pocket += at(box(-1.78, 1.78, 1.10, 6.55, 2.4, DOOR_NUT) - foot)
+    nut_pocket += at(nut(ACROSS, 1.65).rotate((0, 0, 30)).translate((0, 0, DOOR_NUT)))
+    screwD = screw(sx, DOOR_AXIS)
 
     # two stops by the positive shelf, lower capture on the uncut floor.
     def side(a, b, y, Y, h, H):
@@ -164,9 +309,12 @@ def bay(x, W):
     return {
         "door": btm(d),
         "opening": btm(hole),
-        "stand": btm(stops),
-        "post": btm(anchor + tie),
-        "pilot": btm(pilot),
+        "ledge": btm(at(ledge)),
+        "notch": btm(notch),
+        "rear": btm(at(rear)),
+        "stand": btm(stops + at(ledge + rear)),
+        "post": btm(at(anchor)),
+        "nut_pocket": btm(nut_pocket),
         "socketcut": btm(holeD + relief),
         "screw": btm(screwD),
         "clip": btm(clips),
@@ -174,7 +322,8 @@ def bay(x, W):
         "high": hmax,
         "wire": leads,
         "coin": coin,
-        "xy": (sx, sy),
+        "nut": btm(at(nut().rotate((0, 0, 30)).translate((0, 0, DOOR_NUT)))),
+        "xy": (sx, DOOR_AXIS),
     }
 
 
@@ -284,10 +433,17 @@ def rear(r, W, P, DD):
                     down(-7.30, -4.30, -25.82, -22.82, 1.42)
                     if not r and s < 0
                     else down(*ab(5.10, 6.50), -24.05, -22.82, 1.42),
-                    down(*ab(5.12, 6.38), -7.93, -6.86, 3.06)
-                    if r or s < 0
-                    else down(6.96, 8.19, -3.80, -2.50, 3.06),
                 ]
+                if r or s < 0:
+                    a, b = ab(5.12, 6.38)
+                    # Step the foot behind the shield during rotation about the rear.
+                    stop += [
+                        down(a, b, -7.93, -6.86, 4.90),
+                        bx(a, b, -7.93, -4.95, 4.90, 5.91),
+                        bx(a, b, -6.02, -4.95, 3.06, 4.96),
+                    ]
+                else:
+                    stop += [down(6.96, 8.19, -3.80, -2.50, 3.06)]
             sg = -1 if r else 1
             feet.append(bx(*sorted((sg * 9.24, sg * 10.36)), -17, -7, 0.4, 2.6))
         P += union(feet)

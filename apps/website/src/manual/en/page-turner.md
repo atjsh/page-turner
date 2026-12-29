@@ -43,8 +43,8 @@ description: How to solder and assemble Page Turner by hand. Drawings show the p
 | ![](../page-turner/part-holder.svg) | Battery holder | BS-08-B2AA016 | 1 |
 | ![](../page-turner/part-switch.svg) | Key switch | Kailh CPG1353S01D01-07 | 2 |
 | ![](../page-turner/part-cell.svg) | Battery | CR2032 | 1 |
-| ![](../page-turner/part-screw.svg) | Screw | M1.6 × 6 mm, countersunk | 1 |
-| ![](../page-turner/part-nut.svg) | Nut | M1.6 | 1 |
+| ![](../page-turner/part-screw.svg) | Screw | M1.6 × 6 mm, countersunk, head 3 mm | 1 |
+| ![](../common/nut.svg) | Nut | M1.6 | 1 |
 | ![](../page-turner/part-foot.svg) | Rubber foot | Self-adhesive, 25 × 1.9 × 1.5 mm | 2 |
 
 | Picture | Tool or material | Use |
@@ -55,9 +55,8 @@ description: How to solder and assemble Page Turner by hand. Drawings show the p
 | ![](../common/tweezers.svg) | Tweezers | Holding small parts |
 | ![](../common/multimeter.svg) | Multimeter | Measuring voltage and resistance |
 | ![](../common/screwdriver.svg) | Phillips screwdriver | Tightening the screw |
-| ![](../common/tape.svg) | Tape | Holding the XIAO and the slider |
-| ![](../common/glue.svg) | Gel superglue | Fixing the nut |
-| ![](../common/toothpick.svg) | Toothpick | Applying the glue |
+| ![](../common/epoxy.svg) | Two-part epoxy that sets in 5–10 minutes and fills gaps | Fixing the nut |
+| ![](../common/toothpick.svg) | Toothpick | Applying the epoxy |
 | ![](../common/grease.svg) | Grease | For the end of the screw |
 | ![](../common/pencil.svg) | Pencil | Marking the place of the slider |
 | ![](../common/cable.svg) | USB-C cable | Connecting to a computer |
@@ -104,11 +103,11 @@ The parts go on the side with most of the lettering. Lay the board down with tha
 
 ### XIAO
 
-1. Place the XIAO with its parts facing up and its USB-C port over the edge of the board.
+1. Put a little solder on pad 1 of the board. Place the XIAO with its parts facing up and its USB-C port over the edge of the board.
 
-2. Line up the top and bottom edges of the XIAO inside the three short white lines on the board, and hold it with tape.
+2. Line up the top and bottom edges of the XIAO inside the three short white lines on the board.
 
-3. Solder 1 first. If the XIAO lies flat and matches the white lines, solder 2 to 6. The solder must cover both the pad on the board and the notch in the edge of the XIAO.
+3. Press the edge of the XIAO opposite 1 down with tweezers and melt the solder on 1. If the XIAO lies flat and matches the white lines, solder 2 to 6. The solder must cover both the pad on the board and the notch in the edge of the XIAO.
 
    ![Soldering six places along the edges of the XIAO in the order of the numbers](../page-turner/xiao.svg)
 
@@ -160,15 +159,15 @@ Check the board with a multimeter before you insert a battery. Touch the probes 
 
 ## Prepare the base
 
-1. Drop the nut from above into the slot in the post at the rear of the base. Two of its flat sides touch the walls left and right.
+1. Drop the nut from above into the slot in the post at the rear of the base, with its broad flat face towards the rear. Two of its flat sides touch the walls left and right.
 
-2. Put a very thin film of grease on the end of the screw, and turn it into the nut from the rear of the post. Tighten it only enough to seat the nut straight.
+2. Put a very thin film of grease on the end of the screw only, and turn it three turns into the nut from the rear of the post by hand. The nut must lie flat, and the screw must stand in the middle of the hole.
 
    ![Putting the nut into the slot of the post and the screw in from the rear](../page-turner/nut.svg)
 
-3. With a toothpick, put a little gel superglue between the outer corners of the nut and the walls of the slot. Keep it out of the hole for the screw.
+3. Mix a little epoxy and, with a toothpick, fill the gaps between the flat sides of the nut and the walls of the slot. Keep it off the thread.
 
-4. After 1 or 2 minutes, turn the screw a little so that it does not stick. Take it out when the glue has set.
+4. Just before the epoxy hardens, turn the screw a little so that it does not stick. Take it out when the epoxy has fully hardened.
 
 5. Turn the base over and stick the two rubber feet into their grooves.
 
@@ -228,19 +227,19 @@ Do this now, because you cannot change the slider once the key switches are sold
 
 ## Solder the key switches
 
-1. Take off the base, push the slider all the way to off and fix it with tape.
+1. Take off the base, push the slider all the way to off.
 
 2. Insert the two key switches from above. They face different ways, and each goes in only where its pins and posts match the holes.
 
    ![Inserting the two key switches into the frame from above](../page-turner/keys-in.svg)
 
-3. Hold the switches down and turn the frame over. The switches must sit tight against the frame.
+3. Hold the switches down and the slider at off, and turn the frame over. The switches must sit tight against the frame, and the slider must still be at off.
 
 4. Solder only 1 and 2 for now. The pins end inside the holes, so fill the holes with solder until it reaches the pins.
 
    ![Soldering four pins of the key switches in the order of the numbers, with the frame upside down](../page-turner/keys-solder.svg)
 
-5. Take off the tape. Check again that the base opens when the slider is at off, and stays shut when it is at on. If not, melt joints 1 and 2 and adjust the board.
+5. Check again that the base opens when the slider is at off, and stays shut when it is at on. If not, melt joints 1 and 2 and adjust the board.
 
 6. Solder 3 and 4 too.
 
