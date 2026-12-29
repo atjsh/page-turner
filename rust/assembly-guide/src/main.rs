@@ -112,9 +112,6 @@ struct Figure {
     /// The part in hand, with a thick line round it.
     #[serde(default)]
     hand: Vec<String>,
-    /// Draw only lines on these parts, keeping the surface below visible.
-    #[serde(default)]
-    clear: Vec<String>,
     /// Black areas: what is soldered or touched now, and letters.
     #[serde(default)]
     black: Vec<String>,

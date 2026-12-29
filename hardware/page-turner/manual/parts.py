@@ -49,7 +49,7 @@ def copy():
 
 def build():
     import check
-    from case import BOARD, BOARD_TOP, TH, NUT_FACE, NUT_SLOT, SCREW_X, box, prism, union
+    from case import BOARD, BOARD_TOP, TH, box, prism, union
     from common import components as leaded
     from common.cad import rect
 
@@ -168,6 +168,10 @@ def build():
                 parts[names.get(n, n)] = q + (f.x, f.y - (0.12 if ref == "SW1" else 0), 0), faces
     for name, stl in {"Frame": "prod2-th-frame", "Base": "base", "Slider 1": "slider-1", "Slider 2": "slider-2", "Slider 3": "slider-3"}.items():
         solids[name] = check.stl(stl)
+    # A toothpick at the gap between the nut and the wall of its slot.
+    tip, way = np.array((0.1, 16.9, -5.2)), np.array((0.5, -0.35, 0.79))
+    stick = leaded.between(tip, tip + way * 5, 0.3, 1.8, 24) + leaded.between(tip + way * 5, tip + way * 55, 1.8)
+    solids["Toothpick"] = stick
     for name, q in solids.items():
         mesh = q.to_mesh()
         parts[name] = np.array(mesh.vert_properties[:, :3]), np.array(mesh.tri_verts)
@@ -178,10 +182,6 @@ def build():
         points, faces = parts[name]
         shift = fitted[name].bounding_box()[4] - points[:, 1].max()
         parts[name] = points + (0, shift, 0), faces
-
-    # The opening of the slot for the nut, which the drawing fills with grey.
-    x, X, y, Y = -SCREW_X - NUT_SLOT / 2, -SCREW_X + NUT_SLOT / 2, NUT_FACE - 1.90, NUT_FACE
-    parts["Slot"] = np.array([(x, y, -5.72), (X, y, -5.72), (X, Y, -5.72), (x, Y, -5.72)]), np.array([(0, 1, 2), (0, 2, 3)])
 
     # The letters on the underside, from KiCad.
     _, parts["Board/fine/Letters"] = TH.letters(OUT / "text.stl", BOARD)

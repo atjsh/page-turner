@@ -332,7 +332,7 @@ pub(super) fn figure(
             f.name
         );
     }
-    let used = [&f.focus, &f.thin, &f.hand, &f.clear, &f.black]
+    let used = [&f.focus, &f.thin, &f.hand, &f.black]
         .into_iter()
         .chain(f.moves.iter().map(|m| &m.parts))
         .chain(f.shade.iter().map(|s| &s.parts))
@@ -379,10 +379,8 @@ pub(super) fn figure(
 
     let mut buffer = Buffer::new(w, h);
     for (i, s) in shown.iter().enumerate() {
-        if !listed(&f.clear, s.name) {
-            for face in s.faces {
-                buffer.triangle(i as u16, face.map(|c| s.points[c]));
-            }
+        for face in s.faces {
+            buffer.triangle(i as u16, face.map(|c| s.points[c]));
         }
     }
     let mut lines = visible_lines(&shown, f, &book.wire, &buffer, camera.scale, [w, h]);

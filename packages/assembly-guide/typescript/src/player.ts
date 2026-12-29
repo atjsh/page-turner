@@ -139,7 +139,8 @@ function arrange({ parts }: Model, f: Step) {
     const [index, pale, width, hand, black, shade] = f.parts[part.name];
     const grey = pale ? 181 / 255 : 0;
     const geo = part.geometry();
-    const mesh = new Mesh(geo.body, paper(black ? 0 : 1, hand));
+    // Letters on parts that do not matter are grey, as in the drawing.
+    const mesh = new Mesh(geo.body, paper(black ? pale ? 135 / 255 : 0 : 1, hand));
     const line = new Mesh(geo.lines, ink(width, grey, hand));
     line.frustumCulled = false;
     line.renderOrder = grey ? 2 : 3;
