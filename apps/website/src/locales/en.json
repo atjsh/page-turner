@@ -9,11 +9,7 @@
   "viewer": {
     "title": "3D model",
     "isolate": "Isolate",
-    "out": "Zoom out",
-    "in": "Zoom in",
-    "reset": "Back to the start",
-    "full": "Full window",
-    "sequence": "Opening sequence",
+    "inside": "Inside",
     "connection": "Connection",
     "find": "Find a part",
     "parts": "Parts",
@@ -62,7 +58,7 @@
       "left": { "name": "Left", "shows": "The left half from the front" },
       "right": { "name": "Right", "shows": "The right half from the front" }
     },
-    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model. The buttons below zoom.",
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
     "steps": [
       "Closed",
       "Take off the keycaps and covers",

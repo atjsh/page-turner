@@ -137,12 +137,13 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     draw();
   }
 
-  function resize() {
+  /** The picture is this high. The canvas goes on below it, behind the bar. */
+  function resize(picture: number) {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    // Show at least the whole 3:2 picture in any shape of canvas.
+    camera.setViewOffset(width, picture, 0, 0, width, height);
+    // Show at least the whole 3:2 picture in any shape.
     const tangent = 18 / 94 * Math.max(2 / 3, 1 / camera.aspect);
     camera.fov = MathUtils.radToDeg(2 * Math.atan(tangent));
     camera.updateProjectionMatrix();

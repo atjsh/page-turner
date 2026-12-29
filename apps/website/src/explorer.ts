@@ -157,8 +157,6 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     const cabled = plugged(Math.max(0, ...cables.map(({ amount }) => amount)));
     const radius = shot.radius * (1 + (times - 1) * cabled);
     target.addScaledVector(toModel(shift), cabled);
-    // A narrow view has room to spare above, so keep the parts clear of the buttons below.
-    if (stage.camera.aspect < 1) target.y -= radius * 0.19;
     const guide = { angle, elevation, target, distance: stage.reach(radius, viewer.flat) };
     if (!free) return guide;
     const keep = Math.max(0, 1 - Math.abs(at - free.at) / 0.2);
@@ -323,11 +321,6 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   }
   search.oninput = filter;
   for (const entry of entries) entry.button.onclick = () => select(entry);
-  element('reset').onclick = () => {
-    search.value = '';
-    filter();
-    go(0);
-  };
 
   const actions: Record<string, () => void> = {
     ArrowUp: () => controls.rotateUp(0.2), ArrowDown: () => controls.rotateUp(-0.2),
@@ -344,8 +337,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     if ((event.ctrlKey || event.metaKey || event.altKey) && !modifier) return;
     const own = event.shiftKey && code.startsWith('Arrow') ? [] : matching(code);
     if (!own.length && !actions[event.key]) return;
-    // Tab still leaves the model, Escape the full window.
-    if (code !== 'Tab' && code !== 'Escape') event.preventDefault();
+    // Tab still leaves the model.
+    if (code !== 'Tab') event.preventDefault();
     if (!own.length) actions[event.key]();
     else if (!event.repeat && ready()) own.forEach(hold);
   };
@@ -354,23 +347,6 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     (event.key === 'Meta' ? keys : matching(event.code)).forEach(release);
   };
   canvas.onblur = () => keys.forEach(release);
-  element('in').onclick = actions['+'];
-  element('out').onclick = actions['-'];
-
-  // Full window is a plain layout change, so it also works on phones without a full-screen API.
-  const full = element('full');
-  const isFull = () => full.getAttribute('aria-pressed') === 'true';
-  function setFull(on: boolean) {
-    document.documentElement.classList.toggle('viewer-full', on);
-    full.setAttribute('aria-pressed', String(on));
-    canvas.style.touchAction = on ? 'none' : 'pan-y';
-  }
-  setFull(false);
-  full.onclick = () => setFull(!isFull());
-  // On the whole page, as Safari does not give a clicked button the focus.
-  addEventListener('keydown', event => {
-    if (event.key === 'Escape' && isFull()) setFull(false);
-  });
 
   // A key goes down while it is held and springs back. A quick tap still takes it all the way down.
   const held = new Set<Button>();
@@ -465,7 +441,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       hover();
     }
     // On the page, one finger up or down scrolls it. Only sideways turns the model.
-    const scrolls = event.pointerType === 'touch' && touches.size === 1 && !isFull();
+    const scrolls = event.pointerType === 'touch' && touches.size === 1;
     if (scrolls ? across > 6 : far) touch.turns = true;
     if (![...touches.values()].some(({ turns }) => turns)) event.stopPropagation();
   }, { capture: true });
@@ -501,19 +477,21 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   });
   canvas.addEventListener('pointerleave', () => hover());
 
-  // The page keeps scrolling over the viewer: a plain wheel never reaches the model.
+  // The page keeps scrolling over the viewer: a plain wheel never reaches the model, and one finger up or down is the browser's.
+  canvas.style.touchAction = 'pan-y';
   canvas.parentElement!.addEventListener('wheel', event => {
-    if (event.target === canvas && !event.ctrlKey && !event.metaKey && !isFull()) event.stopPropagation();
+    if (event.target === canvas && !event.ctrlKey && !event.metaKey) event.stopPropagation();
   }, { capture: true, passive: true });
   canvas.addEventListener('touchmove', event => {
     if (event.touches.length > 1 && event.cancelable) event.preventDefault();
   }, { passive: false });
 
+  const resize = () => stage.resize(element('still').clientHeight);
   describe();
   place();
-  stage.resize();
+  resize();
   new ResizeObserver(() => {
-    stage.resize();
+    resize();
     if (!single) shoot(guided());
   }).observe(canvas);
   // Begin exactly on the placeholder picture, then turn to the first view.
