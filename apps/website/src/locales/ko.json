@@ -1,0 +1,92 @@
+{
+  "home": "페이지 터너와 스플릿 키보드.",
+  "language": "언어 선택하기",
+  "pages": { "overview": "개요", "assembly": "조립 안내", "specs": "제품 사양" },
+  "titles": { "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양" },
+  "related": "관련 페이지",
+  "contents": "차례",
+  "film": { "watch": "영상 보기", "title": "{{name}} 영상", "shows": "키 동작 영상, 20초", "close": "닫기" },
+  "viewer": {
+    "title": "3D 모델",
+    "isolate": "단독",
+    "out": "축소",
+    "in": "확대",
+    "reset": "처음으로",
+    "full": "크게 보기",
+    "sequence": "여는 순서",
+    "connection": "연결 방식",
+    "find": "부품 검색",
+    "parts": "부품",
+    "empty": "결과 없음",
+    "pieces": "{{number}}개"
+  },
+  "specs": {
+    "overallSize": "전체 크기",
+    "overallWeight": "전체 무게",
+    "keys": "키",
+    "size": "크기",
+    "weight": "무게",
+    "connection": "연결",
+    "battery": "배터리",
+    "case": "케이스",
+    "switches": "스위치",
+    "nylon": "흰색 나일론"
+  },
+  "page-turner": {
+    "name": "페이지 터너",
+    "line": "전자책 리더기용 두 키 키보드",
+    "description": "전자책 리더기용 두 키 키보드. 왼쪽과 오른쪽 방향키로 페이지를 넘깁니다. 블루투스 LE나 USB-C로 연결합니다.",
+    "photos": { "white": { "shows": "앞에서 본 흰색 페이지 터너와 키 두 개" } },
+    "usage": "왼쪽·오른쪽 화살표 키로 키캡을 누릅니다. Shift와 함께 누르면 돌아가고, 위·아래 화살표로 기울이고, +, −로 확대·축소합니다.",
+    "steps": ["닫힘", "전원 끄기", "나사 풀기", "바닥판 열기", "배터리 꺼내기", "모두 펼치기"],
+    "parts": {
+      "Left keycap": ["왼쪽 키캡", ""],
+      "Right keycap": ["오른쪽 키캡", ""],
+      "Left switch": ["왼쪽 스위치", "Kailh Islet 키"],
+      "Right switch": ["오른쪽 스위치", "Kailh Islet 키"],
+      "Frame": ["프레임", "케이스 나일론"],
+      "Slider": ["전원 슬라이더", "on off 잠금"],
+      "Board": ["기판", "XIAO nRF52840 PCB USB-C 블루투스 배터리 홀더 전원 스위치"],
+      "CR2032": ["배터리", "CR2032 전지"],
+      "Base": ["바닥판", "케이스 받침 고무 너트 걸쇠"],
+      "Rear screw": ["뒤 나사", "M1.6"]
+    },
+    "connections": []
+  },
+  "split-keyboard": {
+    "name": "스플릿 키보드",
+    "line": "좌우로 나뉜 63키 무선 키보드",
+    "description": "좌우로 나뉜 63키 무선 키보드. 두 쪽은 서로 블루투스로 이어집니다.",
+    "photos": {
+      "white": { "shows": "앞에서 본 흰색 스플릿 키보드의 왼쪽과 오른쪽" },
+      "left": { "name": "왼쪽", "shows": "앞에서 본 왼쪽 절반" },
+      "right": { "name": "오른쪽", "shows": "앞에서 본 오른쪽 절반" }
+    },
+    "usage": "키보드의 키를 누르면 같은 키캡이 눌립니다. 화살표 키로 돌리고 기울입니다. 확대와 축소는 아래 버튼으로 합니다.",
+    "steps": ["닫힘", "키캡과 덮개 빼기", "스위치 빼기", "배터리 꺼내기", "상판 들기", "모두 펼치기"],
+    "parts": {
+      "Keycap": ["키캡", "키 나일론"],
+      "Cover": ["덮개", "빈자리 나일론"],
+      "Switch": ["스위치", "Kailh Islet 키"],
+      "Stabiliser": ["스태빌라이저", "스페이스 shift 철심"],
+      "Socket": ["스위치 소켓", "Kailh 핫스왑"],
+      "Deck": ["상판", "케이스 나일론 프레임"],
+      "Base": ["바닥판", "케이스 나일론 하판"],
+      "Controller": ["XIAO", "nRF52840 컨트롤러 기판 USB-C 블루투스"],
+      "Power board": ["right-port 기판", "PCB 5 V 전원"],
+      "USB-C outlet": ["안쪽 USB-C", "5 V 전원 왼쪽"],
+      "Power switch": ["전원 스위치", "EG1218 on off"],
+      "Power knob": ["전원 슬라이더", "on off 손잡이"],
+      "Battery holder": ["배터리 홀더", "CR2032 전지"],
+      "Battery": ["배터리", "CR2032 전지"],
+      "Battery door": ["배터리 문", "뚜껑 나일론"],
+      "Screw": ["나사", "M2"]
+    },
+    "connections": [
+      { "name": "완전 무선", "text": "양쪽 모두 배터리로 작동하고, 컴퓨터와는 블루투스로 연결합니다." },
+      { "name": "오른쪽만 USB", "text": "오른쪽은 컴퓨터에 USB로 연결합니다. 왼쪽은 배터리로 작동합니다." },
+      { "name": "전원 공유", "text": "오른쪽이 받은 USB 전원을 왼쪽에 나눠 줍니다. 좌우는 그대로 무선으로 통신합니다." },
+      { "name": "양쪽 따로 USB", "text": "양쪽이 USB 전원을 따로 받습니다. 좌우는 그대로 무선으로 통신합니다." }
+    ]
+  }
+}

@@ -10,7 +10,7 @@ const headingLinks = {
   element: {
     filter: ['h2', 'h3', 'h4'],
     visit(node, context) {
-      const properties = { className: ['anchor'], href: `#${node.properties.id}`, ariaLabel: `${context.textContent(node)} 링크` };
+      const properties = { className: ['anchor'], href: `#${node.properties.id}`, ariaLabel: context.textContent(node) };
       context.appendChild(node, { type: 'element', tagName: 'a', properties, children: [] });
     },
   },

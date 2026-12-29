@@ -44,11 +44,7 @@
   color: inherit;
 }
 
-/* Title, line and picture, as on the page of the product. The longer title has a line for each language. */
-.manual h1 small {
-  display: block;
-}
-
+/* Line and picture, as on the page of the product. */
 .manual .line {
   color: var(--grey);
 }

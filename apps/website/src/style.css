@@ -4,7 +4,7 @@
   font-family: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI",
     "Helvetica Neue", Helvetica, Cantarell, Ubuntu, Roboto, Noto, Arial, sans-serif;
   color: black;
-  /* All text sizes there are: page title, headings and the 16 px of the browser. English beside or below Korean is "small". */
+  /* All text sizes there are: page title, headings, the 16 px of the browser and small print. */
   --title: 2rem;
   --heading: 1.5rem;
   --small: 0.8em;
@@ -55,7 +55,6 @@ h1 {
   font-weight: 700;
 }
 
-/* Both names stay in one line on a phone. */
 @media (max-width: 39.99rem) {
   h1 {
     font-size: var(--heading);
@@ -66,12 +65,6 @@ h2 {
   margin: 3rem 0 1rem;
   font-size: var(--heading);
   font-weight: 500;
-}
-
-/* A translation moves to the next line as a whole. */
-small {
-  display: inline-block;
-  font-size: var(--small);
 }
 
 p {
@@ -90,6 +83,11 @@ footer a {
   display: inline-block;
   margin: -0.75rem -0.5rem;
   padding: 0.75rem 0.5rem;
+}
+
+footer svg {
+  margin-right: 0.25rem;
+  vertical-align: -0.2em;
 }
 
 a:hover {
@@ -248,10 +246,6 @@ main.wide {
   color: #0000ee;
 }
 
-.name small {
-  display: inline;
-}
-
 .tiles a:hover .name {
   text-decoration: underline;
 }
@@ -279,11 +273,6 @@ main.wide {
   display: inline-block;
   padding: 0.25rem 0;
   color: #0000ee;
-}
-
-/* One line under both languages. */
-.links small {
-  display: inline;
 }
 
 /* A box of fixed shape, so nothing moves when the picture arrives. */
@@ -352,6 +341,9 @@ main.wide {
 #toggle svg, #film svg {
   display: block;
   margin: auto;
+}
+
+#toggle svg, #film svg, footer svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.2;
@@ -363,8 +355,19 @@ html:has(#film[open]) {
 }
 
 footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   margin: 3rem 0 2.25rem;
   text-align: center;
+}
+
+footer > span {
+  margin: 0 1rem;
+}
+
+footer > a {
+  margin: -0.75rem 0.5rem;
 }
 
 @media (min-width: 40rem) {

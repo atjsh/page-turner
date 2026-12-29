@@ -1,5 +1,5 @@
 import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
-import { between, place as toModel, pose, smooth, view, type Part, type Product } from './sequence';
+import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
@@ -7,13 +7,7 @@ import { angles, createStage, direction, loadModel, photo } from './stage';
 
 const element = (id: string) => document.getElementById(id)!;
 
-/** "Korean · English" as the page shows it: the English smaller, after a space. */
-function label(title: string, count = '') {
-  const [ko, en] = title.split(' · ');
-  return [`${ko} `, Object.assign(document.createElement('small'), { lang: 'en', textContent: en + count })];
-}
-
-export async function mount(product: Product, weak: boolean, lost: (gone: boolean) => void) {
+export async function mount(product: Product, words: Words, weak: boolean, lost: (gone: boolean) => void) {
   const { viewer } = product;
   const file = import.meta.env.BASE_URL.replace(/\/?$/, '/') + product.slug;
   const [model, parts] = await Promise.all([
@@ -46,7 +40,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
 
   // Parts with the same name fade and hide together. Equal ones among them are drawn in one go: the
   // model's own meshes then only say where they are and what a tap hits, on a layer the camera does not see.
-  const listed = Object.keys(viewer.details);
+  const listed = Object.keys(words.parts);
   const names = [...new Set(pieces.map(({ name }) => name))].sort((a, b) => listed.indexOf(a) - listed.indexOf(b));
   const kinds = names.map(name => {
     const own = pieces.filter(piece => piece.name === name);
@@ -84,17 +78,17 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
   type Kind = typeof kinds[number];
   const belongs = viewer.belongs ?? {};
   const entries = kinds.filter(({ name }) => !(name in belongs)).map(kind => {
-    const [title, words] = viewer.details[kind.name];
+    const [title, others] = words.parts[kind.name];
     const button = document.createElement('button');
     button.type = 'button';
     const { length } = kind.pieces;
-    button.append(...label(title, length > 1 ? ` ${length}` : ''));
+    button.textContent = title + (length > 1 ? ` ${length}` : '');
     const same = kind.pieces.every(({ size }) => String(size) === String(kind.pieces[0].size));
     const size = [
       ...same ? [kind.pieces[0].size.map(n => Math.round(n * 10) / 10).join(' × ') + ' mm'] : [],
-      ...length > 1 ? [`${length}개 · ${length} pcs`] : [],
+      ...length > 1 ? [words.pieces.replace('#', String(length))] : [],
     ].join(', ');
-    return { all: kinds.filter(({ name }) => name === kind.name || belongs[name] === kind.name) as Kind[], button, title, size, terms: `${title.replace(' · ', ' ')} ${words}`.toLowerCase() };
+    return { all: kinds.filter(({ name }) => name === kind.name || belongs[name] === kind.name) as Kind[], button, title, size, terms: `${title} ${others}`.toLowerCase() };
   });
   type Entry = typeof entries[number];
   const stage = createStage(canvas, model, weak, lost);
@@ -105,7 +99,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let at = 0; // where the parts are now
   let goal = 0; // the stop they move to
-  const last = viewer.steps.length - 1;
+  const last = words.steps.length - 1;
   let selected: Entry | undefined;
   let single = false;
 
@@ -246,7 +240,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     clear();
     goal = stop;
     bar.value = String(stop);
-    bar.setAttribute('aria-valuetext', viewer.steps[stop]);
+    bar.setAttribute('aria-valuetext', words.steps[stop]);
     const from = at;
     const first = opening ?? present();
     // The still picture fades out first, over a view that stands still.
@@ -264,9 +258,9 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
   /** Plug in the cables of one way to connect it, and pull out the others. */
   const ways = [...document.querySelectorAll('#connections button')];
   function connect(chosen: number) {
-    const { text: [ko, en], cables: used } = viewer.connections![chosen];
+    const used = viewer.connections![chosen];
     ways.forEach((button, i) => button.setAttribute('aria-pressed', String(i === chosen)));
-    element('connection').replaceChildren(...label(`${ko} · ${en}`));
+    element('connection').textContent = words.connections[chosen].text;
     const from = cables.map(({ amount }) => amount);
     if (goal || single) go(0);
     tween('cables', motion(900), t => {
@@ -290,7 +284,7 @@ export async function mount(product: Product, weak: boolean, lost: (gone: boolea
     element('selection').hidden = !selected;
     isolate.setAttribute('aria-pressed', String(single));
     const size = selected?.size ?? '';
-    element('selected').replaceChildren(...selected ? label(selected.title) : []);
+    element('selected').textContent = selected?.title ?? '';
     element('size').textContent = size;
     say(selected ? `${selected.title}, ${size}` : '');
   }

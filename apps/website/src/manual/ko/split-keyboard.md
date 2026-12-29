@@ -2,13 +2,13 @@
 description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립하는 방법. 부품, 전선 길, 확인 방법, 연결, 배터리 교체까지 그림으로 설명합니다.
 ---
 
-![뒤에서 본 키보드. 양쪽 바깥 끝에 USB-C와 전원 슬라이더가 하나씩, 오른쪽 절반의 안쪽 끝에 USB-C가 하나 더 있음](./split-keyboard/keyboard.svg)
+![뒤에서 본 키보드. 양쪽 바깥 끝에 USB-C와 전원 슬라이더가 하나씩, 오른쪽 절반의 안쪽 끝에 USB-C가 하나 더 있음](../split-keyboard/keyboard.ko.svg)
 
 오른쪽 절반을 끝까지 만든 다음 왼쪽 절반을 만드세요. 왼쪽 키는 완성된 오른쪽과 연결해야 확인할 수 있습니다.
 
 ## 범례
 
-![K1을 right-port 기판에 끼우는 그림. 회색은 지금 다루는 부품, 검은색은 납땜할 곳, 굵은 화살표는 끼우거나 미는 방향](./split-keyboard/legend.svg)
+![K1을 right-port 기판에 끼우는 그림. 회색은 지금 다루는 부품, 검은색은 납땜할 곳, 굵은 화살표는 끼우거나 미는 방향](../split-keyboard/legend.ko.svg)
 
 ## 경고
 
@@ -26,7 +26,7 @@ description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립�
 
 ## 부품과 도구
 
-![오른쪽 절반의 출력물을 위에서부터 키캡과 덮개, 상판, 전원 슬라이더, 바닥판, 배터리 문, 나사 순서로 펼친 그림](./split-keyboard/case-parts.svg)
+![오른쪽 절반의 출력물을 위에서부터 키캡과 덮개, 상판, 전원 슬라이더, 바닥판, 배터리 문, 나사 순서로 펼친 그림](../split-keyboard/case-parts.ko.svg)
 
 | 출력물 | 파일 | 개수 |
 |---|---|---|
@@ -37,7 +37,7 @@ description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립�
 | 덮개 | `cover-L07`부터 `cover-R44`까지 | 9 |
 | 키캡 | `cap-l00`부터 `cap-r40`까지 22종 | 63 |
 
-![XIAO 두 가지, 4396, 전원 스위치, right-port 기판, 스위치, 스위치 소켓, 스태빌라이저, 배터리 홀더](./split-keyboard/parts-boards.svg)
+![XIAO 두 가지, 4396, 전원 스위치, right-port 기판, 스위치, 스위치 소켓, 스태빌라이저, 배터리 홀더](../split-keyboard/parts-boards.ko.svg)
 
 | 부품 | 규격 | 왼쪽 | 오른쪽 |
 |---|---|---|---|
@@ -53,7 +53,7 @@ description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립�
 | 나사 | M2 × 5 mm | 8 | 8 |
 | 배터리 | CR2032 | 2 | 2 |
 
-![1N4148, BAT85S, 330 Ω, 10 kΩ, 100 µF, 22 µF, LP0701N3-G, AQY211EH, PTR060V, 나사](./split-keyboard/parts-leads.svg)
+![1N4148, BAT85S, 330 Ω, 10 kΩ, 100 µF, 22 µF, LP0701N3-G, AQY211EH, PTR060V, 나사](../split-keyboard/parts-leads.ko.svg)
 
 | 부품 | 규격 | 왼쪽 | 오른쪽 |
 |---|---|---|---|
@@ -77,7 +77,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 ### 전선 표시
 
-![검은 선, 속이 빈 선, 짧은 줄무늬 선, 긴 줄무늬 선](./split-keyboard/patterns.svg)
+![검은 선, 속이 빈 선, 짧은 줄무늬 선, 긴 줄무늬 선](../split-keyboard/patterns.ko.svg)
 
 나란히 지나는 전선을 구별하려고 그림에서만 네 가지 무늬를 씁니다.
 
@@ -92,7 +92,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 1. XIAO를 USB 케이블로 컴퓨터에 연결하고 RESET 버튼을 빠르게 두 번 누르세요. 컴퓨터에 새 드라이브가 나타납니다.
 
-   ![USB 단자 왼쪽에 있는 RESET 버튼](./split-keyboard/xiao-reset.svg)
+   ![USB 단자 왼쪽에 있는 RESET 버튼](../split-keyboard/xiao-reset.svg)
 
 2. 드라이브에 `split_keyboard_right.uf2`를 복사하세요. 왼쪽 XIAO에는 `split_keyboard_left.uf2`를 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다.
 
@@ -108,15 +108,15 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 1. D21, D22, R1, R2의 다리를 직각으로 구부려 앞면에서 끼우세요. D21과 D22는 띠가 네모난 구멍 쪽입니다. R1과 R2는 방향이 없습니다.
 
-   ![D21, D22, R2, R1을 기판 앞면에 끼우는 그림](./split-keyboard/port-low.svg)
+   ![D21, D22, R2, R1을 기판 앞면에 끼우는 그림](../split-keyboard/port-low.svg)
 
 2. K1과 F1을 끼우세요. K1은 점이 있는 1번 다리가 네모난 구멍입니다. F1은 기판 끝 쪽으로 눕히세요.
 
-   ![K1과 F1을 기판 앞면에 끼우는 그림](./split-keyboard/port-high.svg)
+   ![K1과 F1을 기판 앞면에 끼우는 그림](../split-keyboard/port-high.svg)
 
 3. 뒷면에서 검은색으로 표시한 14곳을 납땜하고 다리를 0.3 mm 아래로 바짝 자르세요. 나머지 구멍은 비워 두세요.
 
-   ![기판 뒷면에서 납땜할 열네 곳](./split-keyboard/port-back.svg)
+   ![기판 뒷면에서 납땜할 열네 곳](../split-keyboard/port-back.svg)
 
 ### 4396 붙이기
 
@@ -124,11 +124,11 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 2. 4396을 뒤집어 밑면의 A5(검은 선)와 V(속이 빈 선)에 전선을 붙이고, 반대쪽 끝을 기판의 A5와 V 구멍에 붙이세요. 자리는 4396에 적힌 글자로 확인하세요.
 
-   ![4396 밑면의 A5와 V에서 기판으로 가는 전선](./split-keyboard/outlet-under.svg)
+   ![4396 밑면의 A5와 V에서 기판으로 가는 전선](../split-keyboard/outlet-under.svg)
 
 3. 다시 뒤집어 윗면의 B5(검은 선)와 G(속이 빈 선)를 기판의 B5와 G 구멍에 이으세요.
 
-   ![4396 윗면의 B5와 G에서 기판으로 가는 전선](./split-keyboard/outlet-top.svg)
+   ![4396 윗면의 B5와 G에서 기판으로 가는 전선](../split-keyboard/outlet-top.svg)
 
 ### 확인하기
 
@@ -140,7 +140,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 1. 소켓을 둥근 돌기 두 개가 바닥에 닿게 놓고, 다이오드의 띠가 없는 쪽 다리를 그림의 탭에 붙이세요. 다이오드가 향하는 방향은 세 가지입니다.
 
-   ![다이오드가 왼쪽, 오른쪽, 앞쪽을 향한 세 가지 모양](./split-keyboard/diode-shapes.svg)
+   ![다이오드가 왼쪽, 오른쪽, 앞쪽을 향한 세 가지 모양](../split-keyboard/diode-shapes.ko.svg)
 
    | 모양 | 오른쪽 | 왼쪽 |
    |---|---|---|
@@ -152,7 +152,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 3. 소켓의 남은 탭에 납을 얇게 묻히세요. 나중에 C선을 붙일 자리입니다.
 
-   ![띠 쪽 다리를 1.5 mm 남기고 자른 모습](./split-keyboard/diode-cut.svg)
+   ![띠 쪽 다리를 1.5 mm 남기고 자른 모습](../split-keyboard/diode-cut.ko.svg)
 
 ## XIAO에 전선 붙이기
 
@@ -166,7 +166,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 옆면의 작은 패드 네 곳(D11, D12, D13, D17)을 먼저 붙이세요. 5V와 GND에는 두 가닥씩 붙입니다.
 
-![오른쪽 XIAO의 패드와 전선 이름](./split-keyboard/xiao-right.svg)
+![오른쪽 XIAO의 패드와 전선 이름](../split-keyboard/xiao-right.svg)
 
 | 패드 | 전선 | 길이 |
 |---|---|---|
@@ -197,7 +197,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 ### 왼쪽
 
-![왼쪽 XIAO의 패드와 전선 이름](./split-keyboard/xiao-left.svg)
+![왼쪽 XIAO의 패드와 전선 이름](../split-keyboard/xiao-left.svg)
 
 | 패드 | 전선 | 길이 |
 |---|---|---|
@@ -220,16 +220,16 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 1. 전원 스위치의 가운데 핀에 CELL+(짧은 줄무늬 선), 바깥쪽 USB-C에 가까운 핀에 VSW(검은 선)를 붙이세요. 그림은 오른쪽 절반을 키 쪽에서 본 모습이고, 왼쪽 절반은 좌우가 반대입니다.
 
-   ![오른쪽 절반의 전원 스위치에 붙인 CELL+와 VSW 전선](./split-keyboard/switch-pins.svg)
+   ![오른쪽 절반의 전원 스위치에 붙인 CELL+와 VSW 전선](../split-keyboard/switch-pins.svg)
 
 2. 배터리 홀더의 탭에 표대로 전선을 붙이세요. 넓은 탭이 +입니다. 키 쪽에서 볼 때 왼쪽이 1번, 오른쪽이 2번 홀더입니다. 전원 부품의 번호는 [전원 부품 붙이기](#전원-부품-붙이기)의 표에 있습니다.
 
-   ![배터리 홀더의 넓은 탭과 좁은 탭](./split-keyboard/holder-tabs.svg)
+   ![배터리 홀더의 넓은 탭과 좁은 탭](../split-keyboard/holder-tabs.ko.svg)
 
    피복을 벗긴 끝을 탭 위에 눕히고 납으로 덮으세요. 전선이 두 가닥인 − 탭에는 나란히 눕혀 함께 붙입니다.
 
-   ![좁은 탭 위에 나란히 눕힌 전선 두 가닥](./split-keyboard/tab-wires.svg)
-   ![전선 두 가닥을 한 번에 덮은 납](./split-keyboard/tab-solder.svg)
+   ![좁은 탭 위에 나란히 눕힌 전선 두 가닥](../split-keyboard/tab-wires.svg)
+   ![전선 두 가닥을 한 번에 덮은 납](../split-keyboard/tab-solder.svg)
 
 | 붙이는 곳 | 전선이 가는 곳 | 오른쪽 | 왼쪽 |
 |---|---|---|---|
@@ -246,19 +246,19 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 오른쪽 절반의 홀더 1
 
-![오른쪽 홀더 1: + 탭에서 전원 부품 2번으로, − 탭에서 전원 부품 6번과 홀더 2의 −로 가는 전선](./split-keyboard/holder-right-1.svg)
+![오른쪽 홀더 1: + 탭에서 전원 부품 2번으로, − 탭에서 전원 부품 6번과 홀더 2의 −로 가는 전선](../split-keyboard/holder-right-1.ko.svg)
 
 오른쪽 절반의 홀더 2
 
-![오른쪽 홀더 2: + 탭에서 전원 부품 3번으로, − 탭에서 XIAO의 GND와 홀더 1의 −로 가는 전선](./split-keyboard/holder-right-2.svg)
+![오른쪽 홀더 2: + 탭에서 전원 부품 3번으로, − 탭에서 XIAO의 GND와 홀더 1의 −로 가는 전선](../split-keyboard/holder-right-2.ko.svg)
 
 왼쪽 절반의 홀더 1
 
-![왼쪽 홀더 1: + 탭에서 전원 부품 2번으로, − 탭에서 전원 부품 9번과 홀더 2의 −로 가는 전선](./split-keyboard/holder-left-1.svg)
+![왼쪽 홀더 1: + 탭에서 전원 부품 2번으로, − 탭에서 전원 부품 9번과 홀더 2의 −로 가는 전선](../split-keyboard/holder-left-1.ko.svg)
 
 왼쪽 절반의 홀더 2
 
-![왼쪽 홀더 2: + 탭에서 전원 부품 3번으로, − 탭에서 전원 부품 5번과 홀더 1의 −로 가는 전선](./split-keyboard/holder-left-2.svg)
+![왼쪽 홀더 2: + 탭에서 전원 부품 3번으로, − 탭에서 전원 부품 5번과 홀더 1의 −로 가는 전선](../split-keyboard/holder-left-2.ko.svg)
 
 ## 상판에 끼우고 전원선 깔기
 
@@ -266,11 +266,11 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 1. 왼쪽 절반이면 Space의 스태빌라이저를 키 쪽에서 먼저 끼우고, 그다음 소켓을 끼우세요. 끼우는 방법은 [스태빌라이저와 덮개](#스태빌라이저와-덮개)에 있습니다.
 
-   ![왼쪽 Space의 스태빌라이저를 끼운 뒤 소켓을 끼우는 그림](./split-keyboard/space-first.svg)
+   ![왼쪽 Space의 스태빌라이저를 끼운 뒤 소켓을 끼우는 그림](../split-keyboard/space-first.svg)
 
 2. 상판이 열에 녹지 않도록 탭이 놓일 자리에 폴리이미드 테이프를 깔고 소켓을 끼우세요. 스위치 핀이 지나는 구멍은 막지 마세요. 소켓 몸통도 테이프로 고정하세요.
 
-   ![다이오드를 붙인 소켓을 상판에 끼우는 그림](./split-keyboard/fit-sockets.svg)
+   ![다이오드를 붙인 소켓을 상판에 끼우는 그림](../split-keyboard/fit-sockets.svg)
 
    **중요:** 소켓은 반 바퀴 돌려도 끼워집니다. 다이오드가 [S선 그림](#s선-붙이기)과 같은 쪽에 있는지 확인하세요.
 
@@ -278,7 +278,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 4. 배터리 홀더 밑을 지나는 전원선(배선 그림의 점선)을 먼저 놓고 홀더 두 개를 끼우세요. 넓은 탭(+)은 바깥쪽 USB-C가 있는 쪽을 향합니다. 왼쪽 절반의 2번 홀더만 반대쪽을 향합니다. 왼쪽 절반은 CELL+(8번에서 1번)와 5V(11번에서 4번)도 100 mm씩 잘라 함께 놓으세요.
 
-   ![배터리 홀더 두 개를 상판에 끼우는 그림](./split-keyboard/fit-holder.svg)
+   ![배터리 홀더 두 개를 상판에 끼우는 그림](../split-keyboard/fit-holder.svg)
 
 5. 나머지 전원선도 그림대로 깔고 군데군데 테이프로 고정하세요. 번호는 나중에 이을 전원 부품의 번호입니다. 전선 끝은 하나씩 이름을 적은 테이프로 감아 두세요.
 
@@ -286,23 +286,23 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 GND(검은 선), 3V3(속이 빈 선), 5V(긴 줄무늬 선)를 까세요.
 
-![오른쪽 상판의 3V3, 5V, GND 전선 길](./split-keyboard/right-power-1.svg)
+![오른쪽 상판의 3V3, 5V, GND 전선 길](../split-keyboard/right-power-1.ko.svg)
 
 VSW(검은 선), CELL+(짧은 줄무늬 선), 홀더 1의 +(긴 줄무늬 선), 홀더 2의 +(속이 빈 선)를 까세요.
 
-![오른쪽 상판의 CELL+, VSW, 홀더 1과 2의 + 전선 길](./split-keyboard/right-power-2.svg)
+![오른쪽 상판의 CELL+, VSW, 홀더 1과 2의 + 전선 길](../split-keyboard/right-power-2.ko.svg)
 
-right-port로 갈 전선 다섯 개(D12, D4, D5, 5V, GND)는 끝을 하나씩 테이프로 감아 XIAO 옆에 모아 두세요.
+right-port로 갈 전선 다섯 개(D12, D4, D5, 5V, G)는 끝을 하나씩 테이프로 감아 XIAO 옆에 모아 두세요.
 
 ### 왼쪽
 
 GND(검은 선), 3V3(속이 빈 선), 5V(긴 줄무늬 선)를 까세요.
 
-![왼쪽 상판의 3V3, 5V, GND 전선 길](./split-keyboard/left-power-1.svg)
+![왼쪽 상판의 3V3, 5V, GND 전선 길](../split-keyboard/left-power-1.ko.svg)
 
 VSW(검은 선), CELL+(짧은 줄무늬 선), 홀더 1의 +(긴 줄무늬 선), 홀더 2의 +(속이 빈 선)를 까세요.
 
-![왼쪽 상판의 CELL+, VSW, 홀더 1과 2의 + 전선 길](./split-keyboard/left-power-2.svg)
+![왼쪽 상판의 CELL+, VSW, 홀더 1과 2의 + 전선 길](../split-keyboard/left-power-2.ko.svg)
 
 ## S선 붙이기
 
@@ -310,7 +310,7 @@ S선은 다이오드의 띠 쪽 다리를 차례로 잇습니다. 전선을 끊�
 
 1. 전선을 그림대로 대어 보고, XIAO에서 가장 가까운 자리의 피복에 둥글게 칼집을 내세요. 피복을 전선 끝 쪽으로 1.5 mm 밀어 구리를 드러내세요.
 
-   ![피복을 밀어 드러낸 구리를 다이오드의 띠 쪽 다리에 붙인 모습](./split-keyboard/strip.svg)
+   ![피복을 밀어 드러낸 구리를 다이오드의 띠 쪽 다리에 붙인 모습](../split-keyboard/strip.svg)
 
 2. 다음 자리도 하나씩 대어 보고 같은 방법으로 드러내세요.
 
@@ -334,11 +334,11 @@ S선과 C선 모두 위의 1번과 2번 대신 다음과 같이 하세요.
 
 S0, S3, S4는 검은 선, S1과 S5는 속이 빈 선, S2는 짧은 줄무늬 선입니다.
 
-![오른쪽 S0, S1, S2 전선 길](./split-keyboard/right-s0-s1-s2.svg)
+![오른쪽 S0, S1, S2 전선 길](../split-keyboard/right-s0-s1-s2.svg)
 
-![오른쪽 S3, S5 전선 길](./split-keyboard/right-s3-s5.svg)
+![오른쪽 S3, S5 전선 길](../split-keyboard/right-s3-s5.svg)
 
-![오른쪽 S4 전선 길](./split-keyboard/right-s4.svg)
+![오른쪽 S4 전선 길](../split-keyboard/right-s4.svg)
 
 | 전선 | 순서 | 구간 (mm) |
 |---|---|---|
@@ -353,11 +353,11 @@ S0, S3, S4는 검은 선, S1과 S5는 속이 빈 선, S2는 짧은 줄무늬 선
 
 S0, S3, S4는 검은 선, S1은 속이 빈 선, S2는 짧은 줄무늬 선입니다.
 
-![왼쪽 S0, S1, S2 전선 길](./split-keyboard/left-s0-s1-s2.svg)
+![왼쪽 S0, S1, S2 전선 길](../split-keyboard/left-s0-s1-s2.svg)
 
-![왼쪽 S3 전선 길](./split-keyboard/left-s3.svg)
+![왼쪽 S3 전선 길](../split-keyboard/left-s3.svg)
 
-![왼쪽 S4 전선 길](./split-keyboard/left-s4.svg)
+![왼쪽 S4 전선 길](../split-keyboard/left-s4.svg)
 
 | 전선 | 순서 | 구간 (mm) |
 |---|---|---|
@@ -375,17 +375,17 @@ C선은 소켓의 남은 탭을 차례로 잇습니다. S선과 같은 방법으
 
 C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
-![오른쪽 C0 전선 길](./split-keyboard/right-c0.svg)
+![오른쪽 C0 전선 길](../split-keyboard/right-c0.svg)
 
-![오른쪽 C1 전선 길](./split-keyboard/right-c1.svg)
+![오른쪽 C1 전선 길](../split-keyboard/right-c1.svg)
 
-![오른쪽 C2 전선 길](./split-keyboard/right-c2.svg)
+![오른쪽 C2 전선 길](../split-keyboard/right-c2.svg)
 
-![오른쪽 C3 전선 길](./split-keyboard/right-c3.svg)
+![오른쪽 C3 전선 길](../split-keyboard/right-c3.svg)
 
-![오른쪽 C4 전선 길](./split-keyboard/right-c4.svg)
+![오른쪽 C4 전선 길](../split-keyboard/right-c4.svg)
 
-![오른쪽 C5 전선 길](./split-keyboard/right-c5.svg)
+![오른쪽 C5 전선 길](../split-keyboard/right-c5.svg)
 
 | 전선 | 순서 | 구간 (mm) |
 |---|---|---|
@@ -398,21 +398,21 @@ C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
 **중요:** Enter의 남은 탭과 Fn의 다이오드 탭은 아주 가깝습니다. 서로 닿지 않게 사이에 테이프를 붙이세요.
 
-![Enter의 남은 탭과 Fn의 다이오드 탭이 가까이 있는 곳](./split-keyboard/enter-fn.svg)
+![Enter의 남은 탭과 Fn의 다이오드 탭이 가까이 있는 곳](../split-keyboard/enter-fn.svg)
 
 ### 왼쪽
 
 C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
-![왼쪽 C0, C5 전선 길](./split-keyboard/left-c0-c5.svg)
+![왼쪽 C0, C5 전선 길](../split-keyboard/left-c0-c5.svg)
 
-![왼쪽 C1 전선 길](./split-keyboard/left-c1.svg)
+![왼쪽 C1 전선 길](../split-keyboard/left-c1.svg)
 
-![왼쪽 C2 전선 길](./split-keyboard/left-c2.svg)
+![왼쪽 C2 전선 길](../split-keyboard/left-c2.svg)
 
-![왼쪽 C3 전선 길](./split-keyboard/left-c3.svg)
+![왼쪽 C3 전선 길](../split-keyboard/left-c3.svg)
 
-![왼쪽 C4 전선 길](./split-keyboard/left-c4.svg)
+![왼쪽 C4 전선 길](../split-keyboard/left-c4.svg)
 
 | 전선 | 순서 | 구간 (mm) |
 |---|---|---|
@@ -433,7 +433,7 @@ C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
 3. 소켓의 두 탭을 핀셋으로 이어 모든 키가 입력되는지 확인하세요. 다른 키가 함께 입력되면 서로 닿은 전선을 찾으세요.
 
-   ![소켓의 두 탭을 핀셋으로 잇는 그림](./split-keyboard/tweezers.svg)
+   ![소켓의 두 탭을 핀셋으로 잇는 그림](../split-keyboard/tweezers.svg)
 
    *참고:* 글자가 나오지 않는 키는 키 확인용 웹페이지에서 보세요. Fn은 7과 함께 이어 F7이 나오는지 보세요.
 
@@ -443,7 +443,7 @@ C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
 오른쪽 절반은 `R41` 자리가 밑으로 뚫려 있습니다. 상판을 뒤집기 전에 전선 끝을 구멍 안으로 넣고, 부품이 떨어지지 않게 그림처럼 테이프로 막으세요. 뒤쪽은 전선이 지나도록 열어 두세요.
 
-![R41 자리의 구멍을 밑에서 막은 테이프와 열어 둔 뒤쪽](./split-keyboard/tape.svg)
+![R41 자리의 구멍을 밑에서 막은 테이프와 열어 둔 뒤쪽](../split-keyboard/tape.svg)
 
 상판을 키 쪽이 위로 오게 뒤집고 양쪽 끝을 받치세요. 전원 부품을 덮개가 덮일 빈자리에 넣고, 깔아 둔 전선의 끝을 번호대로 붙입니다.
 
@@ -482,21 +482,21 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 1. 덮개 `R41` 자리에 D1, D2, R1, C2를 넣고 1번부터 7번까지 붙이세요.
 
-   ![오른쪽 아래층의 D1, D2, R1, C2와 1번부터 7번까지의 자리](./split-keyboard/power-right-low.svg)
+   ![오른쪽 아래층의 D1, D2, R1, C2와 1번부터 7번까지의 자리](../split-keyboard/power-right-low.svg)
 
 2. 그 위에 플라스틱판을 놓고 C1과 Q1을 올린 다음, 8번부터 11번까지 붙이세요.
 
-   ![플라스틱판 위에 놓은 C1, Q1과 8번부터 12번까지의 자리](./split-keyboard/power-right-high.svg)
+   ![플라스틱판 위에 놓은 C1, Q1과 8번부터 12번까지의 자리](../split-keyboard/power-right-high.svg)
 
 ### 왼쪽
 
 1. 덮개 `L43` 자리에 D1, D2, R1을 넣고 1번부터 5번까지 붙이세요.
 
-   ![왼쪽 가운데의 D1, D2, R1과 1번부터 5번까지의 자리](./split-keyboard/power-left-middle.svg)
+   ![왼쪽 가운데의 D1, D2, R1과 1번부터 5번까지의 자리](../split-keyboard/power-left-middle.svg)
 
 2. 덮개 `L40` 자리의 배터리 홀더 위에 플라스틱판을 놓고 C1, Q1, C2를 올린 다음, 6번부터 11번까지 붙이세요.
 
-   ![왼쪽 구석의 플라스틱판 위에 놓은 C1, Q1, C2와 6번부터 12번까지의 자리](./split-keyboard/power-left-corner.svg)
+   ![왼쪽 구석의 플라스틱판 위에 놓은 C1, Q1, C2와 6번부터 12번까지의 자리](../split-keyboard/power-left-corner.svg)
 
 ### 확인하고 12번 붙이기
 
@@ -512,9 +512,9 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 ### 오른쪽: right-port 잇기
 
-1. XIAO에서 온 전선 다섯 개를 기판의 같은 이름 구멍에 하나씩 붙이세요. GND는 G에 붙입니다.
+1. XIAO에서 온 전선 다섯 개를 기판의 같은 이름 구멍에 하나씩 붙이세요.
 
-   ![기판의 D12, D4, D5, 5V, G 구멍에 전선을 붙인 모습](./split-keyboard/port-wires.svg)
+   ![기판의 D12, D4, D5, 5V, G 구멍에 전선을 붙인 모습](../split-keyboard/port-wires.svg)
 
 2. 도통 모드에서 기판의 5V와 G, 5V와 D4, 5V와 D5, 5V와 D12를 재세요. 모두 소리가 나지 않아야 합니다.
 
@@ -532,7 +532,7 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 1. 스태빌라이저의 철사가 뒤쪽을 향하게 하고, 앞쪽을 들어 철사 쪽부터 위에서 넣으세요.
 
-   ![앞쪽을 든 스태빌라이저를 철사 쪽부터 상판에 넣는 그림](./split-keyboard/stabiliser.svg)
+   ![앞쪽을 든 스태빌라이저를 철사 쪽부터 상판에 넣는 그림](../split-keyboard/stabiliser.svg)
 
 2. 앞쪽을 눌러 딸깍 소리가 나게 끼우세요. 밑에 눌리는 전선이 없어야 합니다.
 
@@ -544,11 +544,11 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 `R10`을 끼운 다음 `R00`을 끼우세요.
 
-![오른쪽 덮개 다섯 개를 미는 방향](./split-keyboard/covers-right.svg)
+![오른쪽 덮개 다섯 개를 미는 방향](../split-keyboard/covers-right.svg)
 
 #### 왼쪽
 
-![왼쪽 덮개 네 개를 미는 방향](./split-keyboard/covers-left.svg)
+![왼쪽 덮개 네 개를 미는 방향](../split-keyboard/covers-left.svg)
 
 ## 케이스 닫기
 
@@ -556,56 +556,56 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 1. 전원 슬라이더를 바닥판의 뒤쪽 벽 안쪽에 내려놓고, 뒤로 밀어 구멍에 끼우세요.
 
-   ![전원 슬라이더를 내려놓고 뒤로 미는 그림](./split-keyboard/base-slider.svg)
+   ![전원 슬라이더를 내려놓고 뒤로 미는 그림](../split-keyboard/base-slider.svg)
 
 2. XIAO와 전원 스위치를 종이에서 떼세요. 상판의 뒤쪽 모서리를 바닥판의 뒤쪽 벽에 걸치고, 앞쪽을 45도쯤 들어 받치세요.
 
-   ![뒤쪽 벽에 걸치고 앞쪽을 든 상판과 바닥판 사이를 지나는 전선](./split-keyboard/open.svg)
+   ![뒤쪽 벽에 걸치고 앞쪽을 든 상판과 바닥판 사이를 지나는 전선](../split-keyboard/open.svg)
 
 3. 전원 스위치를 위에서 똑바로 끼우세요. 스위치의 손잡이가 슬라이더의 홈에 들어가야 합니다. 슬라이더를 움직여 스위치가 함께 움직이는지 확인하세요.
 
-   ![전원 스위치를 바닥판에 끼우는 그림](./split-keyboard/base-switch.svg)
+   ![전원 스위치를 바닥판에 끼우는 그림](../split-keyboard/base-switch.svg)
 
 4. XIAO를 앞쪽으로 3 mm쯤 비껴 내려놓고, 뒤로 밀어 USB-C 단자를 구멍에 끼우세요. 전선이 붙은 면이 위입니다. XIAO가 헐거우면 밑에 테이프를 붙이세요.
 
-   ![XIAO를 내려놓고 뒤로 미는 그림](./split-keyboard/base-xiao.svg)
+   ![XIAO를 내려놓고 뒤로 미는 그림](../split-keyboard/base-xiao.svg)
 
 5. 오른쪽이면 4396도 같은 방법으로 끼우고 right-port 기판을 내려놓으세요.
 
-   ![4396과 right-port 기판을 바닥판에 내려놓는 그림](./split-keyboard/base-outlet.svg)
+   ![4396과 right-port 기판을 바닥판에 내려놓는 그림](../split-keyboard/base-outlet.svg)
 
 6. 남는 전선을 나사 기둥과 소켓 받침을 피해 빈 곳에 눕히고, 상판을 수평으로 내려 닫으세요. 끝까지 닫히지 않으면 누르지 말고 다시 열어 끼인 전선이 있는지 보세요.
 
-   ![상판을 수평으로 바닥판에 내리는 그림](./split-keyboard/close.svg)
+   ![상판을 수평으로 바닥판에 내리는 그림](../split-keyboard/close.svg)
 
 7. 상판과 바닥판을 함께 쥐고 뒤집어 나사 여섯 개를 조이세요. 머리가 닿으면 멈추세요.
 
    오른쪽 나사 자리:
 
-   ![오른쪽 바닥판의 나사 여섯 곳](./split-keyboard/screws-right.svg)
+   ![오른쪽 바닥판의 나사 여섯 곳](../split-keyboard/screws-right.svg)
 
    왼쪽 나사 자리:
 
-   ![왼쪽 바닥판의 나사 여섯 곳](./split-keyboard/screws-left.svg)
+   ![왼쪽 바닥판의 나사 여섯 곳](../split-keyboard/screws-left.svg)
 
 ## 스위치와 키캡 끼우기
 
 1. 스위치의 핀을 소켓 구멍에 맞추고 똑바로 눌러 끼우세요. 키마다 스위치의 방향이 다를 수 있습니다.
 
-   ![스위치를 상판에 끼우는 그림](./split-keyboard/switches.svg)
+   ![스위치를 상판에 끼우는 그림](../split-keyboard/switches.svg)
 
-2. USB 케이블을 연결하고 모든 키를 다시 확인하세요. 눌리지 않는 키는 스위치를 빼고 핀이 구부러졌는지 보세요.
+2. USB 케이블을 연결하고 모든 키를 다시 확인하세요. 왼쪽은 완성된 오른쪽을 켜 두고 확인하세요. 눌리지 않는 키는 스위치를 빼고 핀이 구부러졌는지 보세요. 끝나면 케이블을 뽑으세요.
 
 3. 그림과 표를 보고 키캡을 제자리에 눌러 끼우세요.
 
-   ![오른쪽 키캡의 자리와 이름](./split-keyboard/caps-right.svg)
+   ![오른쪽 키캡의 자리와 이름](../split-keyboard/caps-right.svg)
 
-   ![왼쪽 키캡의 자리와 이름](./split-keyboard/caps-left.svg)
+   ![왼쪽 키캡의 자리와 이름](../split-keyboard/caps-left.svg)
 
 | 파일 | 왼쪽 | 오른쪽 |
 |---|---|---|
 | `cap-l00` | Esc | |
-| `cap-l01` | 1 2 3 4 5 6, Opt | 7 8 9 0 - = \, Opt |
+| `cap-l01` | 1 2 3 4 5 6, Opt | 7 8 9 0 - = \\, Opt |
 | `cap-l10` | Tab | |
 | `cap-l11` | Q W E R T | |
 | `cap-l16` | Y | |
@@ -635,11 +635,11 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 2. 키보드를 뒤집고, 배터리를 +가 바깥을 향해 보이게 하여 홀더의 + 접점 쪽부터 비스듬히 넣으세요. 그다음 반대쪽을 눌러 끼우세요.
 
-   ![배터리를 +가 보이게 홀더에 비스듬히 넣는 그림](./split-keyboard/cell.svg)
+   ![배터리를 +가 보이게 홀더에 비스듬히 넣는 그림](../split-keyboard/cell.svg)
 
 3. 배터리 문을 뒤쪽 돌기부터 끼우고 앞쪽을 덮은 다음, 나사 하나로 고정하세요.
 
-   ![배터리 문을 뒤쪽부터 끼우고 앞쪽을 덮는 그림](./split-keyboard/door.svg)
+   ![배터리 문을 뒤쪽부터 끼우고 앞쪽을 덮는 그림](../split-keyboard/door.svg)
 
 4. 나머지 배터리도 같은 방법으로 넣으세요.
 
@@ -647,7 +647,7 @@ Q1은 평평한 면이 위로 오게 눕힙니다. 평평한 면을 앞에, 다�
 
 1. 양쪽의 전원 슬라이더를 바깥쪽 USB-C 쪽으로 밀어 켜세요. 두 쪽은 저절로 서로 연결됩니다.
 
-   ![뒤에서 본 전원 슬라이더를 USB-C 쪽으로 미는 그림](./split-keyboard/power.svg)
+   ![뒤에서 본 전원 슬라이더를 USB-C 쪽으로 미는 그림](../split-keyboard/power.svg)
 
 2. 컴퓨터의 블루투스 설정에서 `Split Keyboard`를 고르세요.
 

@@ -1,56 +1,60 @@
 ---
 import { Picture } from 'astro:assets';
 import { still } from './gallery';
+import { speak, type Language } from './i18n';
 import './viewer.css';
-import type { Product } from './sequence';
+import type { Product, Words } from './sequence';
 
-const { product } = Astro.props as { product: Product };
-const { steps, connections } = product.viewer;
+const { language, product } = Astro.props as { language: Language; product: Product };
+const t = speak(language, 'viewer');
+const about = speak(language, product.slug as 'page-turner');
+const words: Words = {
+  steps: about('steps'), parts: about('parts'), connections: about('connections'), pieces: t('pieces', { number: '#' }),
+};
+const { steps, connections } = words;
 ---
 <!-- Without scripts or WebGL 2 this stays a picture. The script below reveals everything marked data-3d. -->
-<section id="explorer" data-product={product.slug} data-long={Object.keys(product.viewer.details).length > 12 || undefined} aria-labelledby="explorer-title">
-  <h2 id="explorer-title" class="unseen">3D 모델 <span lang="en">3D model</span></h2>
+<section id="explorer" data-product={product.slug} data-words={JSON.stringify(words)} data-long={Object.keys(words.parts).length > 12 || undefined} aria-labelledby="explorer-title">
+  <h2 id="explorer-title" class="unseen">{t('title')}</h2>
   <!-- What a screen reader says after a selection or an empty search. -->
   <p id="said" class="unseen" role="status"></p>
   <div class="workspace">
     <div class="view">
       <div class="stage">
-        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" fetchpriority="high" alt={product.picture} />
-        <canvas id="model" tabindex="0" role="application" aria-label="3D 모델 · 3D model" aria-describedby="keys" data-3d hidden></canvas>
-        <p id="keys" class="unseen" data-3d hidden>{product.usage[0]} <span lang="en">{product.usage[1]}</span></p>
+        <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" fetchpriority="high" alt={about('photos.white.shows')} />
+        <canvas id="model" tabindex="0" role="application" aria-label={t('title')} aria-describedby="keys" data-3d hidden></canvas>
+        <p id="keys" class="unseen" data-3d hidden>{about('usage')}</p>
         <div id="selection" hidden>
           <div><span id="selected"></span><br /><span id="size"></span></div>
-          <button type="button" id="isolate" aria-pressed="false">단독 <small lang="en">Isolate</small></button>
+          <button type="button" id="isolate" aria-pressed="false">{t('isolate')}</button>
         </div>
         <div class="tools" data-3d hidden>
-          <button type="button" id="out" aria-label="축소 · Zoom out"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10" /></svg></button>
-          <button type="button" id="in" aria-label="확대 · Zoom in"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M9 4v10" /></svg></button>
-          <button type="button" id="reset" aria-label="처음으로 · Back to the start"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3v3.5h3.5M3.36 11.05A6 6 0 1 0 3.55 6.5" /></svg></button>
-          <button type="button" id="full" aria-label="크게 보기 · Full window" aria-pressed="false">
+          <button type="button" id="out" aria-label={t('out')}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10" /></svg></button>
+          <button type="button" id="in" aria-label={t('in')}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9h10M9 4v10" /></svg></button>
+          <button type="button" id="reset" aria-label={t('reset')}><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3v3.5h3.5M3.36 11.05A6 6 0 1 0 3.55 6.5" /></svg></button>
+          <button type="button" id="full" aria-label={t('full')} aria-pressed="false">
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" /></svg>
           </button>
         </div>
       </div>
-      <input type="range" id="progress" min="0" max={steps.length - 1} value="0" list="stops" aria-label="여는 순서 · Opening sequence" data-3d hidden />
+      <input type="range" id="progress" min="0" max={steps.length - 1} value="0" list="stops" aria-label={t('sequence')} data-3d hidden />
       <datalist id="stops">
         {steps.map((_, stop) => <option value={stop} />)}
       </datalist>
-      {connections && (
+      {connections.length > 0 && (
         <div class="connect" data-3d hidden>
-          <div id="connections" role="group" aria-label="연결 방식 · Connection">
-            {connections.map(({ name: [ko, en] }, i) => (
-              <button type="button" aria-pressed={String(!i)}>{ko} <small lang="en">{en}</small></button>
-            ))}
+          <div id="connections" role="group" aria-label={t('connection')}>
+            {connections.map(({ name }, i) => <button type="button" aria-pressed={String(!i)}>{name}</button>)}
           </div>
-          <p id="connection" role="status">{connections[0].text[0]} <small lang="en">{connections[0].text[1]}</small></p>
+          <p id="connection" role="status">{connections[0].text}</p>
         </div>
       )}
     </div>
     {/* Out of sight for now: the list and its search. "data-3d hidden" instead brings the list back, and then the search needs no "hidden". */}
     <div class="browser" hidden>
-      <input type="search" id="find" placeholder="부품 검색 Find a part" aria-label="부품 검색 · Find a part" hidden />
-      <div id="parts" role="group" aria-label="부품 · Parts"></div>
-      <span id="empty" hidden>결과 없음 <small lang="en">No matches</small></span>
+      <input type="search" id="find" placeholder={t('find')} aria-label={t('find')} hidden />
+      <div id="parts" role="group" aria-label={t('parts')}></div>
+      <span id="empty" hidden>{t('empty')}</span>
     </div>
   </div>
 </section>
@@ -99,7 +103,7 @@ const { steps, connections } = product.viewer;
   async function open(weak: boolean) {
     try {
       const [{ mount }, { default: product }] = await Promise.all([import('./explorer'), data[`./products/${section.dataset.product}.ts`]()]);
-      await mount(product, weak, gone => show(gone ? 'loading' : 'live'));
+      await mount(product, JSON.parse(section.dataset.words!), weak, gone => show(gone ? 'loading' : 'live'));
       show('live');
     } catch (error) {
       console.warn(error);

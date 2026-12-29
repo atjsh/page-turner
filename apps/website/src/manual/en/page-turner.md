@@ -1,0 +1,284 @@
+---
+description: How to solder and assemble Page Turner by hand. Drawings show the parts, the order of soldering, the checks and how to change the battery.
+---
+
+## Key to the drawings
+
+![Placing the power switch on the board. Grey is the part in hand, black is where to solder or probe, a thick arrow is the way to insert or slide it](../page-turner/legend.en.svg)
+
+## Warnings
+
+> **Coin cell**
+>
+> A swallowed coin cell can cause serious injury within a short time. Keep coin cells away from children and pets. If one is swallowed, go to a hospital emergency department at once.
+
+> **Soldering**
+>
+> Solder only with the USB cable unplugged and the battery taken out.
+
+> **USB and battery wiring**
+>
+> If a value in [Check the board](#check-the-board) is different, do not plug in a USB cable or insert a battery until you have fixed it. The 5 V of USB could be shorted, or power from USB could flow into the battery.
+
+## Parts and tools
+
+![The parts spread out from top to bottom: keycaps, key switches, frame, power slider, board, battery, nut, screw, base, rubber feet](../page-turner/case-parts.en.svg)
+
+| Part | Type | Quantity |
+|---|---|---|
+| Board | For hand soldering | 1 |
+| XIAO | Seeed XIAO nRF52840 | 1 |
+| Q1 | LP0701N3-G | 1 |
+| R1 | 270 Ω, MFR-25FBF52-270R | 1 |
+| C1 | 100 µF, 6.3TWL100MEFC5X11 | 1 |
+| C2 | 4.7 µF, FG24X7R1E475KRT06 | 1 |
+| SW1 | Alps SSSS811101 | 1 |
+| Battery holder | BS-08-B2AA016 | 1 |
+| Key switch | Kailh CPG1353S01D01-07 | 2 |
+| Battery | CR2032 | 1 |
+| Printed parts | Frame, base, left keycap, right keycap | 1 each |
+| Printed parts | Power sliders 1, 2 and 3 | 1 each |
+| Screw and nut | M1.6 × 6 mm countersunk, M1.6 nut | 1 each |
+| Rubber foot | Self-adhesive, 25 × 1.9 × 1.5 mm | 2 |
+
+Tools: a soldering iron, solder, side cutters, tweezers, a multimeter, a Phillips screwdriver, tape, gel superglue, a toothpick, a pencil and grease. You also need a USB-C cable and the firmware file `page_turner.uf2`.
+
+## Solder the parts to the board
+
+The parts go on the side with most of the lettering. Lay the board down with that side up and the place for SW1 at the top.
+
+![Seven parts above their places on the board](../page-turner/board-parts.en.svg)
+
+### Resistor R1 and transistor Q1
+
+1. Bend the leads of R1 at right angles to match the holes, and cut them so that only 1 mm goes into the holes.
+
+2. Lay R1 on the board and solder both ends from the side with the parts. It has no direction. If solder or a lead sticks out on the other side, the board will not sit properly in the frame.
+
+   ![Soldering both ends of R1 lying on the board](../page-turner/resistor.svg)
+
+3. Lay Q1 down with its flat side up, spread and bend its leads to touch the pads S, G and D, then solder them.
+
+   **Important:** If Q1 is upside down, power from USB flows into the battery.
+
+   ![Soldering the three leads of Q1, lying with its flat side up](../page-turner/transistor.en.svg)
+
+### Power switch SW1
+
+1. Put the two pegs under SW1 into the holes in the board. The lever points outwards, over the edge of the board.
+
+2. Solder one corner first. If the switch sits flat on the board, solder the other three corners and the three leads.
+
+   ![Soldering the four corners and three leads of SW1](../page-turner/switch.svg)
+
+### Capacitors C1 and C2
+
+1. Lay C1 down and spread its leads towards the pads. The long lead is +. The side with the stripe is −.
+
+2. Lay C2 down with its leads on the two pads. C2 has no direction.
+
+3. Cut the leads to the ends of the pads and solder all four.
+
+   ![Soldering the four leads of C1 and C2 lying on the board](../page-turner/capacitors.en.svg)
+
+### XIAO
+
+1. Place the XIAO with its parts facing up and its USB-C port over the edge of the board.
+
+2. Line up the top and bottom edges of the XIAO inside the three short white lines on the board, and hold it with tape.
+
+3. Solder 1 first. If the XIAO lies flat and matches the white lines, solder 2 to 6. The solder must cover both the pad on the board and the notch in the edge of the XIAO.
+
+   ![Soldering six places along the edges of the XIAO in the order of the numbers](../page-turner/xiao.svg)
+
+   *Note:* 1 is 5V, 2 only holds the XIAO, 3 is the left key, 4 is the right key, 5 is GND and 6 is 3V3.
+
+### Battery holder
+
+1. Match the wide tab (+) of the holder to the + on the board, on the side near Q1.
+
+2. Solder both tabs.
+
+   ![Soldering both tabs of the battery holder](../page-turner/holder.svg)
+
+## Check the board
+
+Check the board with a multimeter before you insert a battery. Touch the probes to the four square pads beside SW1.
+
+![The test pads G, 3V, IN and B+ beside SW1](../page-turner/check.svg)
+
+1. Set SW1 to ON. In continuity mode (beep), measure between G and 3V, and between G and B+. If the beep does not stop, find the short and fix it. A short beep at the start is normal.
+
+2. Measure between B+ and IN. It must beep when SW1 is ON and stay silent when it is OFF.
+
+3. Measure between the hole marked L and place 3 on the XIAO, and between the hole marked R and place 4. Both must beep. There must be no beep between L and G, or between R and G.
+
+   ![The key holes L and R, and places 1, 3, 4 and 5 on the XIAO](../page-turner/check-keys.svg)
+
+4. In resistance mode, measure between places 1 and 5 on the XIAO. It should be about 270 Ω. Near 0 means that solder joins the two places. A much higher value means that R1 has a bad joint. Do not plug in a USB cable until you have fixed it.
+
+5. Join G and B+ with tweezers for about 2 seconds to discharge C1.
+
+6. Set SW1 to ON and plug the USB cable into a computer. In voltage mode, check that there are about 3.3 V between G and 3V.
+
+7. Leave SW1 at ON and the cable plugged in, and measure between G and B+. It must be below 0.1 V.
+
+   About 3 V means that power from USB is flowing towards the battery. Do not insert a battery. Check the direction of Q1 and the joints of its middle lead (G) and of place 1 on the XIAO. If it is only a little above 0.1 V, unplug the cable and repeat from step 5.
+
+## Install the firmware
+
+1. With the USB cable plugged in, press the RESET button on the XIAO twice quickly. A new drive appears on the computer.
+
+   ![The RESET button to the left of the USB port](../page-turner/reset.svg)
+
+2. Copy `page_turner.uf2` to the drive. The drive disappears by itself when the copy is complete.
+
+3. Unplug the USB cable.
+
+*Note:* To change the firmware after assembly, turn the power off and hold the right key while you plug in the USB cable. After 1 second let go, then straight away press the key again for about 1 second. Do all this within 3 seconds. The drive then appears.
+
+## Prepare the base
+
+1. Drop the nut from above into the slot in the post at the rear of the base. Two of its flat sides touch the walls left and right.
+
+2. Put a very thin film of grease on the end of the screw, and turn it into the nut from the rear of the post. Tighten it only enough to seat the nut straight.
+
+   ![Putting the nut into the slot of the post and the screw in from the rear](../page-turner/nut.svg)
+
+3. With a toothpick, put a little gel superglue between the outer corners of the nut and the walls of the slot. Keep it out of the hole for the screw.
+
+4. After 1 or 2 minutes, turn the screw a little so that it does not stick. Take it out when the glue has set.
+
+5. Turn the base over and stick the two rubber feet into their grooves.
+
+   ![Sticking the rubber feet into the two grooves under the base](../page-turner/feet.svg)
+
+## Put the board into the frame
+
+1. Lay the frame upside down and put slider 1, the one with a single notch, inside the rear wall. Its grip sticks out through the opening.
+
+   ![Putting the power slider into the rear wall of the upturned frame](../page-turner/slider-in.svg)
+
+2. Set both the slider and SW1 to on, the side near the screw hole.
+
+3. Tilt the board, put the USB port into its opening first, then lower the other end. The lever of SW1 must go between the two prongs of the slider.
+
+   ![Tilting the board and putting its USB port into the frame first](../page-turner/board-in.svg)
+
+4. Move the slider and check that SW1 moves with it.
+
+## Choose the slider
+
+The base must open only when the power is off. Printed parts vary a little in size, so there are three sliders with inner tabs of different lengths. Choose the one that fits. The number of notches in the edge is the number of the slider.
+
+![Three power sliders with one, two and three notches](../page-turner/sliders.svg)
+
+1. With no battery in the holder, push the slider all the way to off.
+
+2. Hold the base about 1 mm further to the front than its final place. Hook in the two hooks on side 1 of the drawing first, then lower side 2.
+
+   ![Hooking in two hooks of the base and lowering the other side](../page-turner/base-on.svg)
+
+3. Slide the base to the rear as far as it goes.
+
+   ![Sliding the base to the rear, where the USB port is](../page-turner/base-slide.svg)
+
+4. Now slide it forward and lift it out, side 2 first. If it closes and opens without force, use this slider.
+
+5. If it is stiff or does not close, take out the board and the slider, and try slider 2, then slider 3.
+
+   *Note:* It is normal for the base to move 1.2 mm to the front and rear. The screw stops that.
+
+## Check that the power goes off first
+
+Do this now, because you cannot change the slider once the key switches are soldered.
+
+1. Take off the base, insert a battery with its + side up, and move the slider to on. Check that there are about 3 V between places 5 (GND) and 6 (3V3) on the XIAO.
+
+2. Keep measuring there while you push the slider towards off, a little at a time. Wait about 3 seconds after each push. With a pencil, mark on the frame the position of the slider where the voltage begins to drop.
+
+3. Push the slider all the way to off, take out the battery and close the base. Move the slider back to on.
+
+4. Push the slider towards off, a little at a time. After each push, hold the base pushed to the front and gently pull up the side where the power slider is. Mark the position of the slider where the base begins to come off.
+
+5. On the way from on to off, the mark for the voltage must come first.
+
+   **Important:** If the base comes off first, stop the assembly.
+
+## Solder the key switches
+
+1. Take off the base, push the slider all the way to off and fix it with tape.
+
+2. Insert the two key switches from above. They face different ways, and each goes in only where its pins and posts match the holes.
+
+   ![Inserting the two key switches into the frame from above](../page-turner/keys-in.svg)
+
+3. Hold the switches down and turn the frame over. The switches must sit tight against the frame.
+
+4. Solder only 1 and 2 for now. The pins end inside the holes, so fill the holes with solder until it reaches the pins.
+
+   ![Soldering four pins of the key switches in the order of the numbers, with the frame upside down](../page-turner/keys-solder.svg)
+
+5. Take off the tape. Check again that the base opens when the slider is at off, and stays shut when it is at on. If not, melt joints 1 and 2 and adjust the board.
+
+6. Solder 3 and 4 too.
+
+7. Plug the USB cable into a computer and press both keys. If they type the left and right arrows, unplug the cable.
+
+## Close the case
+
+1. Hold the keycaps straight above the switches and press them on. The corners with the larger curve face outwards.
+
+   ![Pressing two keycaps onto the key switches](../page-turner/caps.svg)
+
+   *Note:* If a keycap is loose, print the file that ends in `-tight`. If it does not go on, print the one that ends in `-wide`.
+
+2. Set the slider to off and put the battery into the holder with its + side showing.
+
+   ![Putting the battery into the holder with its + side showing](../page-turner/cell.svg)
+
+3. Hook in the base, close it, and slide it to the rear as far as it goes.
+
+4. Put the screw into the hole at the rear and tighten it gently.
+
+   ![Putting the screw into the hole at the rear](../page-turner/screw-in.svg)
+
+## Connect it
+
+1. Push the slider towards the screw to turn the power on.
+
+   ![The power slider seen from the rear, pushed towards the screw](../page-turner/power.svg)
+
+2. In the Bluetooth settings of your e-reader or computer, choose `Page Turner`.
+
+To connect to another device, do the following. Page Turner then forgets the previous one.
+
+1. Unplug the USB cable and turn the power off.
+
+2. Hold both keys while you turn the power on. After 1 second let go, then straight away press both again for about 1 second. Do all this within 3 seconds.
+
+   ![Pressing both keycaps together](../page-turner/pair.svg)
+
+3. In the Bluetooth settings of the new device, choose `Page Turner`.
+
+*Note:* It turns itself off after 10 minutes without a key press. Any key turns it on again. That first press does not turn a page.
+
+## Change the battery
+
+1. Push the slider away from the screw to turn the power off, and take out the screw.
+
+   ![Seen from the rear, turning the power slider off and taking out the screw](../page-turner/open-rear.svg)
+
+2. Turn it upside down and slide the base 1.2 mm to the front.
+
+   ![Sliding the base to the front](../page-turner/open-base.svg)
+
+3. Lift off the base, starting at the side with the power slider.
+
+   ![Opening the base from the side with the power slider](../page-turner/open-cell.svg)
+
+   **Important:** If it does not open, do not force it. Check that the slider is all the way at off.
+
+4. Take out the battery and insert a new CR2032 with its + side showing.
+
+5. Close the base, put the screw back and turn the power on. You do not need to connect again.

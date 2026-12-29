@@ -3,6 +3,51 @@
 
 round = ["*/Cap/*"]
 
+# What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
+[korean]
+"Grey: the part in hand" = "회색: 지금 다루는 부품"
+"Thick arrow: the way to insert or slide it" = "굵은 화살표: 끼우거나 미는 방향"
+"Black: solder here" = "검은색: 납땜할 곳"
+"Right half" = "오른쪽 절반"
+"Left half" = "왼쪽 절반"
+"Outer USB-C" = "바깥쪽 USB-C"
+"Inner USB-C" = "안쪽 USB-C"
+"Power slider" = "전원 슬라이더"
+"Keycap" = "키캡"
+"Cover" = "덮개"
+"Deck" = "상판"
+"Base" = "바닥판"
+"Battery door" = "배터리 문"
+"Power switch" = "전원 스위치"
+"right-port board" = "right-port 기판"
+"Switch" = "스위치"
+"Switch socket" = "스위치 소켓"
+"Stabiliser" = "스태빌라이저"
+"Battery holder" = "배터리 홀더"
+"Screw" = "나사"
+"Black" = "검은 선"
+"Hollow" = "속이 빈 선"
+"Short stripes" = "짧은 줄무늬 선"
+"Long stripes" = "긴 줄무늬 선"
+"Shape 1" = "모양 1"
+"Shape 2" = "모양 2"
+"Shape 3" = "모양 3"
+"Free tab" = "남은 탭"
+"Wide tab (+)" = "넓은 탭 (+)"
+"Narrow tab (−)" = "좁은 탭 (−)"
+"Power joint 2" = "전원 부품 2번"
+"Holder 2 −" = "홀더 2의 −"
+"Power joint 6" = "전원 부품 6번"
+"Power joint 3" = "전원 부품 3번"
+"XIAO GND" = "XIAO의 GND"
+"Holder 1 −" = "홀더 1의 −"
+"Power joint 9" = "전원 부품 9번"
+"Power joint 5" = "전원 부품 5번"
+"Battery holder 1" = "배터리 홀더 1"
+"Battery holder 2" = "배터리 홀더 2"
+"Holder 2 +" = "홀더 2 +"
+"Holder 1 +" = "홀더 1 +"
+
 # The product picture, white.png, as a drawing: the same place of the camera.
 [[figure]]
 name = "hero"
@@ -27,9 +72,9 @@ fill = { "#1d1d1f" = ["Port/fine/Letters front"], "#000" = ["Port/fine/Pad K1 *"
 move = [{ parts = ["Port/K1/*"], by = [0, 0, 15] }]
 arrow = [{ from = [197.5, 87.8, 14.5], to = [197.5, 87.8, 4] }]
 label = [
-  { text = "회색: 지금 다루는 부품", at = [["Port/K1/Body", [1, 0.5, 0.6]]], to = [70, 0] },
-  { text = "굵은 화살표: 끼우거나 미는 방향", at = [[197.7, 87.8, 10]], to = [110, 0] },
-  { text = "검은색: 납땜할 곳", at = [["Port/fine/Pad K1 2", [1, 0.5, 1]]], to = [48, 0] },
+  { text = "Grey: the part in hand", at = [["Port/K1/Body", [1, 0.5, 0.6]]], to = [70, 0] },
+  { text = "Thick arrow: the way to insert or slide it", at = [[197.7, 87.8, 10]], to = [110, 0] },
+  { text = "Black: solder here", at = [["Port/fine/Pad K1 2", [1, 0.5, 1]]], to = [48, 0] },
 ]
 
 [[figure]]
@@ -38,11 +83,11 @@ view = [180, 38, 0]
 size = [570, 340]
 show = ["*/Cap/*", "*/Cover/*", "*/Deck", "*/Base", "*/Knob", "L/XIAO/USB-C", "R/XIAO/USB-C", "Outlet/Shell"]
 label = [
-  { text = "오른쪽 절반", at = [["R/Deck", [0.5, 0, 1]]], to = [0, -34] },
-  { text = "왼쪽 절반", at = [["L/Deck", [0.5, 0, 1]]], to = [0, -34] },
-  { text = "바깥쪽 USB-C", at = [["R/XIAO/USB-C", [0.5, 1, 0]]], to = [0, 24] },
-  { text = "안쪽 USB-C", at = [["Outlet/Shell", [0.5, 1, 0]]], to = [0, 24] },
-  { text = "전원 슬라이더", at = [["R/Knob", [0.5, 1, 0.5]]], to = [0, 48] },
+  { text = "Right half", at = [["R/Deck", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Left half", at = [["L/Deck", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Outer USB-C", at = [["R/XIAO/USB-C", [0.5, 1, 0]]], to = [0, 24] },
+  { text = "Inner USB-C", at = [["Outlet/Shell", [0.5, 1, 0]]], to = [0, 24] },
+  { text = "Power slider", at = [["R/Knob", [0.5, 1, 0.5]]], to = [0, 48] },
 ]
 
 [[figure]]
@@ -59,12 +104,12 @@ move = [
   { parts = ["R/Door screw/*"], by = [0, 0, -127] },
 ]
 label = [
-  { text = "키캡", at = [["R/Cap/Backspace", [1, 0.5, 0.5]]], to = [40, 0] },
-  { text = "덮개", at = [["R/Cover/R20", [0, 0.5, 0.5]]], to = [-30, 0] },
-  { text = "상판", at = [["R/Deck", [1, 0.5, 0.6]]], to = [40, 0] },
-  { text = "전원 슬라이더", at = [["R/Knob", [1, 0.5, 0.5]]], to = [24, 0] },
-  { text = "바닥판", at = [["R/Base", [1, 0.5, 0.3]]], to = [40, 0] },
-  { text = "배터리 문", at = [["R/Door/2", [1, 0.5, 0.3]]], to = [40, 0] },
+  { text = "Keycap", at = [["R/Cap/Backspace", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Cover", at = [["R/Cover/R20", [0, 0.5, 0.5]]], to = [-30, 0] },
+  { text = "Deck", at = [["R/Deck", [1, 0.5, 0.6]]], to = [40, 0] },
+  { text = "Power slider", at = [["R/Knob", [1, 0.5, 0.5]]], to = [24, 0] },
+  { text = "Base", at = [["R/Base", [1, 0.5, 0.3]]], to = [40, 0] },
+  { text = "Battery door", at = [["R/Door/2", [1, 0.5, 0.3]]], to = [40, 0] },
 ]
 
 [[figure]]
@@ -78,12 +123,12 @@ label = [
   { text = "XIAO nRF52840", at = [["Loose/XIAO/Board", [0.5, 0, 0]]], to = [0, 10] },
   { text = "XIAO nRF52840 Plus", at = [["Loose/XIAO Plus/Board", [0.5, 0, 0]]], to = [0, 10] },
   { text = "4396", at = [["Loose/4396/Wings", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "전원 스위치", at = [["Loose/EG1218/Pin 2", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "right-port 기판", at = [["Loose/right-port/Board", [1, 0.5, 0.5]]], to = [14, 0] },
-  { text = "스위치", at = [["Loose/Switch/Housing", [0.5, 0, 0]]], to = [0, 14] },
-  { text = "스위치 소켓", at = [["Loose/Socket/Body", [0.6, 0, 0]]], to = [0, 10] },
-  { text = "스태빌라이저", at = [["Loose/Stabiliser/Wire", [0.5, 0, 0]]], to = [0, 20] },
-  { text = "배터리 홀더", at = [["Loose/Holder/Body", [0.5, 0, 0]]], to = [0, 14] },
+  { text = "Power switch", at = [["Loose/EG1218/Pin 2", [0.5, 0, 0]]], to = [0, 10] },
+  { text = "right-port board", at = [["Loose/right-port/Board", [1, 0.5, 0.5]]], to = [14, 0] },
+  { text = "Switch", at = [["Loose/Switch/Housing", [0.5, 0, 0]]], to = [0, 14] },
+  { text = "Switch socket", at = [["Loose/Socket/Body", [0.6, 0, 0]]], to = [0, 10] },
+  { text = "Stabiliser", at = [["Loose/Stabiliser/Wire", [0.5, 0, 0]]], to = [0, 20] },
+  { text = "Battery holder", at = [["Loose/Holder/Body", [0.5, 0, 0]]], to = [0, 14] },
 ]
 
 [[figure]]
@@ -101,7 +146,7 @@ label = [
   { text = "LP0701N3-G", at = [["Loose/Q1/Body", [0.5, 0, 0]]], to = [0, 14] },
   { text = "AQY211EH", at = [["Loose/K1/Body", [0.5, 0, 0]]], to = [0, 14] },
   { text = "PTR060V", at = [["Loose/F1/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "나사", at = [["Loose/Screw", [0.5, 0, 0]]], to = [0, 10] },
+  { text = "Screw", at = [["Loose/Screw", [0.5, 0, 0]]], to = [0, 10] },
 ]
 
 [[figure]]
@@ -111,10 +156,10 @@ size = [500, 40]
 show = ["Pattern/*"]
 fill = { "#000" = ["Pattern/*/dark"] }
 label = [
-  { text = "검은 선", at = [[-226.5, -1.6, 0]], to = [0, 9] },
-  { text = "속이 빈 선", at = [[-190.5, -1.6, 0]], to = [0, 9] },
-  { text = "짧은 줄무늬 선", at = [[-154.5, -1.6, 0]], to = [0, 9] },
-  { text = "긴 줄무늬 선", at = [[-118.5, -1.6, 0]], to = [0, 9] },
+  { text = "Black", at = [[-226.5, -1.6, 0]], to = [0, 9] },
+  { text = "Hollow", at = [[-190.5, -1.6, 0]], to = [0, 9] },
+  { text = "Short stripes", at = [[-154.5, -1.6, 0]], to = [0, 9] },
+  { text = "Long stripes", at = [[-118.5, -1.6, 0]], to = [0, 9] },
 ]
 
 [[figure]]
@@ -211,9 +256,9 @@ size = [560, 260]
 show = ["Bare/1/*", "Bare/2/*", "Bare/3/*"]
 fill = { "#d9d9dc" = ["Bare/*/Diode/Body"], "#1d1d1f" = ["Bare/*/Diode/Ring"], "#000" = ["Bare/*/Tab joint"] }
 label = [
-  { text = "모양 1", at = [["Bare/1/Free tab", [0.5, 1, 0]]], to = [0, -14] },
-  { text = "모양 2", at = [["Bare/2/Free tab", [0.5, 1, 0]]], to = [0, -14] },
-  { text = "모양 3", at = [["Bare/3/Free tab", [0.5, 1, 0]]], to = [0, -14] },
+  { text = "Shape 1", at = [["Bare/1/Free tab", [0.5, 1, 0]]], to = [0, -14] },
+  { text = "Shape 2", at = [["Bare/2/Free tab", [0.5, 1, 0]]], to = [0, -14] },
+  { text = "Shape 3", at = [["Bare/3/Free tab", [0.5, 1, 0]]], to = [0, -14] },
 ]
 
 [[figure]]
@@ -226,7 +271,7 @@ crop = 1
 hide = ["Bare/4/Insulation/*", "Bare/4/Copper", "Bare/4/Joint"]
 fill = { "#000" = ["Bare/4/Tab joint", "Bare/4/Free tab"], "#d9d9dc" = ["Bare/4/Diode/Body"], "#1d1d1f" = ["Bare/4/Diode/Ring"] }
 label = [
-  { text = "남은 탭", at = [["Bare/4/Free tab", [0, 0.6, 0]]], to = [24, 0] },
+  { text = "Free tab", at = [["Bare/4/Free tab", [0, 0.6, 0]]], to = [24, 0] },
 ]
 
 [[figure]]
@@ -315,8 +360,8 @@ focus = ["Tab/R2/fine/*", "Tab/R2/Solder/*"]
 thin = ["*/fine/*"]
 fill = { "#000" = ["Tab/R2/Solder/*"] }
 label = [
-  { text = "넓은 탭 (+)", at = ["Tab/R2/Solder/+"], to = [30, 0] },
-  { text = "좁은 탭 (−)", at = ["Tab/R2/Solder/-"], to = [-30, 0] },
+  { text = "Wide tab (+)", at = ["Tab/R2/Solder/+"], to = [30, 0] },
+  { text = "Narrow tab (−)", at = ["Tab/R2/Solder/-"], to = [-30, 0] },
 ]
 
 [[figure]]
@@ -348,9 +393,9 @@ focus = ["Tab/R1/fine/*", "Tab/R1/Core/*", "Tab/R1/Wire/*", "Tab/R1/Solder/*"]
 thin = ["*/fine/*"]
 fill = { "#000" = ["Tab/R1/Solder/*", "Tab/R1/Wire/*/dark"] }
 label = [
-  { text = "전원 부품 2번", at = [[-18.5, -65.2, 0.3]], to = [-14, 0] },
-  { text = "홀더 2의 −", at = [[15, -70.5, 0.9]], to = [14, 0] },
-  { text = "전원 부품 6번", at = [[-21, -58, 1.5]], to = [-14, 0] },
+  { text = "Power joint 2", at = [[-18.5, -65.2, 0.3]], to = [-14, 0] },
+  { text = "Holder 2 −", at = [[15, -70.5, 0.9]], to = [14, 0] },
+  { text = "Power joint 6", at = [[-21, -58, 1.5]], to = [-14, 0] },
   { text = "+", at = ["Tab/R1/Solder/+"], to = [22, 0] },
   { text = "−", at = ["Tab/R1/Solder/-"], to = [-28, 0] },
 ]
@@ -364,9 +409,9 @@ focus = ["Tab/R2/fine/*", "Tab/R2/Core/*", "Tab/R2/Wire/*", "Tab/R2/Solder/*"]
 thin = ["*/fine/*"]
 fill = { "#000" = ["Tab/R2/Solder/*", "Tab/R2/Wire/*/dark"] }
 label = [
-  { text = "전원 부품 3번", at = [[-20, -92, 0.3]], to = [-14, 0] },
-  { text = "XIAO의 GND", at = [[-7, -87, 0.9]], to = [14, 0] },
-  { text = "홀더 1의 −", at = [[-21, -105, 1.5]], to = [-14, 0] },
+  { text = "Power joint 3", at = [[-20, -92, 0.3]], to = [-14, 0] },
+  { text = "XIAO GND", at = [[-7, -87, 0.9]], to = [14, 0] },
+  { text = "Holder 1 −", at = [[-21, -105, 1.5]], to = [-14, 0] },
   { text = "+", at = ["Tab/R2/Solder/+"], to = [22, 0] },
   { text = "−", at = ["Tab/R2/Solder/-"], to = [-28, 0] },
 ]
@@ -380,9 +425,9 @@ focus = ["Tab/L1/fine/*", "Tab/L1/Core/*", "Tab/L1/Wire/*", "Tab/L1/Solder/*"]
 thin = ["*/fine/*"]
 fill = { "#000" = ["Tab/L1/Solder/*", "Tab/L1/Wire/*/dark"] }
 label = [
-  { text = "전원 부품 2번", at = [[17.3, -145.2, 0.3]], to = [14, 0] },
-  { text = "전원 부품 9번", at = [[3, -154, 0.9]], to = [-14, 0] },
-  { text = "홀더 2의 −", at = [[21, -135, 1.5]], to = [14, 0] },
+  { text = "Power joint 2", at = [[17.3, -145.2, 0.3]], to = [14, 0] },
+  { text = "Power joint 9", at = [[3, -154, 0.9]], to = [-14, 0] },
+  { text = "Holder 2 −", at = [[21, -135, 1.5]], to = [14, 0] },
   { text = "+", at = ["Tab/L1/Solder/+"], to = [-22, 0] },
   { text = "−", at = ["Tab/L1/Solder/-"], to = [28, 0] },
 ]
@@ -396,9 +441,9 @@ focus = ["Tab/L2/fine/*", "Tab/L2/Core/*", "Tab/L2/Wire/*", "Tab/L2/Solder/*"]
 thin = ["*/fine/*"]
 fill = { "#000" = ["Tab/L2/Solder/*", "Tab/L2/Wire/*/dark"] }
 label = [
-  { text = "전원 부품 3번", at = [[11, -194, 0.3]], to = [14, 0] },
-  { text = "홀더 1의 −", at = [[-21, -175, 0.9]], to = [-14, 0] },
-  { text = "전원 부품 5번", at = [[3, -193, 1.5]], to = [-14, 0] },
+  { text = "Power joint 3", at = [[11, -194, 0.3]], to = [14, 0] },
+  { text = "Holder 1 −", at = [[-21, -175, 0.9]], to = [-14, 0] },
+  { text = "Power joint 5", at = [[3, -193, 1.5]], to = [-14, 0] },
   { text = "+", at = ["Tab/L2/Solder/+"], to = [22, 0] },
   { text = "−", at = ["Tab/L2/Solder/-"], to = [-28, 0] },
 ]
@@ -466,8 +511,8 @@ mark = [
   { text = "7", at = [196.51, 10.62, -2], to = [24, 20], name = "3V3" },
 ]
 label = [
-  { text = "배터리 홀더 1", at = [["R/Holder/1/Body", [0.5, 0, 0]]], to = [0, 24] },
-  { text = "배터리 홀더 2", at = [["R/Holder/2/Body", [0.5, 0, 0]]], to = [0, 24] },
+  { text = "Battery holder 1", at = [["R/Holder/1/Body", [0.5, 0, 0]]], to = [0, 24] },
+  { text = "Battery holder 2", at = [["R/Holder/2/Body", [0.5, 0, 0]]], to = [0, 24] },
 ]
 
 [[figure]]
@@ -484,9 +529,9 @@ thin = ["R/Deck", "R/Socket/*", "R/Holder/*", "R/Blank/*", "R/Diode/*", "*/fine/
 fill = { "#000" = ["R/Wire/*/dark", "R/Under/*"] }
 move = [{ parts = ["R/XIAO/*", "R/Switch box/*"], by = [0, 25, 1.3] }]
 mark = [
-  { text = "3", at = [203.21, 15.57, -2], to = [30, -30], name = "홀더 2 +" },
+  { text = "3", at = [203.21, 15.57, -2], to = [30, -30], name = "Holder 2 +" },
   { text = "10", at = [196.31, 14.98, -2], to = [26, -6], name = "VSW" },
-  { text = "2", at = [188.71, 7.98, -2], to = [16, 16], name = "홀더 1 +" },
+  { text = "2", at = [188.71, 7.98, -2], to = [16, 16], name = "Holder 1 +" },
   { text = "8", at = [202.61, 5.23, -2], to = [0, 24], name = "CELL+" },
 ]
 
@@ -512,8 +557,8 @@ mark = [
   { text = "9", at = [18, 7.71, -2], to = [-20, 28], name = "GND" },
 ]
 label = [
-  { text = "배터리 홀더 1", at = [["L/Holder/1/Body", [0.5, 0, 0]]], to = [0, 24] },
-  { text = "배터리 홀더 2", at = [["L/Holder/2/Body", [0.5, 0, 0]]], to = [0, 24] },
+  { text = "Battery holder 1", at = [["L/Holder/1/Body", [0.5, 0, 0]]], to = [0, 24] },
+  { text = "Battery holder 2", at = [["L/Holder/2/Body", [0.5, 0, 0]]], to = [0, 24] },
 ]
 
 [[figure]]
@@ -532,9 +577,9 @@ move = [{ parts = ["L/XIAO/*", "L/Switch box/*"], by = [0, 25, 1.3] }]
 mark = [
   { text = "8", at = [18, 5.71, -2], to = [0, 28], name = "CELL+" },
   { text = "10", at = [11.5, 16.47, -2], to = [0, -30], name = "VSW" },
-  { text = "2", at = [79.2, 4.73, -2], to = [0, 20], name = "홀더 1 +" },
+  { text = "2", at = [79.2, 4.73, -2], to = [0, 20], name = "Holder 1 +" },
   { text = "1", at = [88.8, 4.73, -2], to = [4, -30], name = "CELL+" },
-  { text = "3", at = [100.8, 4.73, -2], to = [0, 20], name = "홀더 2 +" },
+  { text = "3", at = [100.8, 4.73, -2], to = [-6, 20], name = "Holder 2 +" },
 ]
 
 [[figure]]

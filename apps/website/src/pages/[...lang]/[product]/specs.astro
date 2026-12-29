@@ -1,0 +1,35 @@
+---
+// The specifications of one product, under its name.
+import { Picture } from 'astro:assets';
+import Layout from '../../../Layout.astro';
+import Rows from '../../../Rows.astro';
+import { photo, still } from '../../../gallery';
+import { languages, speak, type Language } from '../../../i18n';
+import { products } from '../../../products';
+import type { Product } from '../../../sequence';
+
+export const getStaticPaths = () => languages.flatMap(language => products.map(product => (
+  { params: { lang: language.folder, product: product.slug }, props: { language, product } }
+)));
+const { language, product } = Astro.props as { language: Language; product: Product };
+const { slug, specs, whole } = product;
+const t = speak(language);
+const name = t(`${slug}.name`);
+const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
+---
+<Layout language={language} path={`/${slug}/specs/`} title={t('titles.specs', { name })} description={t(`${slug}.description`)} picture={still(slug)} product={product}>
+  <article class:list={['specs', { pair: specs.length > 1 }]}>
+    <header>
+      <h1>{name}</h1>
+      <p>{t(`${slug}.line`)}</p>
+    </header>
+    {whole?.map(row => <Rows language={language} rows={[row]} />)}
+    {specs.map(({ photo: file, rows }) => (
+      <section>
+        {specs.length > 1 && <h2>{t(`${slug}.photos.${file}.name`)}</h2>}
+        <Picture src={photo(slug, file)} alt={t(`${slug}.photos.${file}.shows`)} widths={[800, 1600]} sizes={sizes} formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" />
+        <Rows language={language} rows={rows} />
+      </section>
+    ))}
+  </article>
+</Layout>

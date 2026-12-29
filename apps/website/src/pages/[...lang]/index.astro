@@ -1,0 +1,23 @@
+---
+// Home: one large picture for each product.
+import { Picture } from 'astro:assets';
+import Layout from '../../Layout.astro';
+import { still, tile } from '../../gallery';
+import { address, languages, speak, type Language } from '../../i18n';
+import { products } from '../../products';
+
+export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
+const { language } = Astro.props as { language: Language };
+const t = speak(language);
+---
+<Layout language={language} path="/" title="atjsh" description={t('home')} picture={still(products[0].slug)} wide>
+  <h1 class="unseen">atjsh</h1>
+  <div class="tiles">
+    {products.map(({ slug }) => (
+      <a href={address(language, `/${slug}/`)}>
+        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 30rem, (min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
+        <span class="name">{t(`${slug}.name`)} <span aria-hidden="true">→</span></span>
+      </a>
+    ))}
+  </div>
+</Layout>

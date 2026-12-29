@@ -1,0 +1,27 @@
+---
+// The languages of the site. The footer of each page leads here and says where to go on: "?next=/page-turner/".
+import Layout from '../../Layout.astro';
+import { still } from '../../gallery';
+import { address, languages, speak, type Language } from '../../i18n';
+import { pages, products } from '../../products';
+
+export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
+const { language } = Astro.props as { language: Language };
+const t = speak(language);
+const paths = products.flatMap(({ slug }) => pages.map(({ path }) => `/${slug}/${path}`));
+---
+<Layout language={language} path="/language/" title={t('language')} description={t('home')} picture={still(products[0].slug)}>
+  <h1>{t('language')}</h1>
+  <ul class="links" id="languages" data-paths={JSON.stringify(paths)}>
+    {languages.map(other => <li><a href={address(other, '/')} hreflang={other.code} lang={other.code}>{other.name}</a></li>)}
+  </ul>
+</Layout>
+
+<script>
+  // Only to a page of this site, whatever the address says.
+  const list = document.getElementById('languages')!;
+  const next = new URLSearchParams(location.search).get('next');
+  if (next && (JSON.parse(list.dataset.paths!) as string[]).includes(next)) {
+    for (const link of list.querySelectorAll('a')) link.pathname = link.pathname.replace(/\/$/, next);
+  }
+</script>

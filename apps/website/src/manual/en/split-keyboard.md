@@ -1,0 +1,678 @@
+---
+description: How to solder and assemble a wireless keyboard in two halves by hand. Drawings show the parts, the wire routes, the checks, the connection and how to change the batteries.
+---
+
+![The keyboard from the rear. Each half has a USB-C port and a power slider at its outer end, and the right half has one more USB-C port at its inner end](../split-keyboard/keyboard.en.svg)
+
+Finish the right half first, then make the left half. The keys of the left half can only be checked with a finished right half.
+
+## Key to the drawings
+
+![Inserting K1 into the right-port board. Grey is the part in hand, black is where to solder, a thick arrow is the way to insert or slide it](../split-keyboard/legend.en.svg)
+
+## Warnings
+
+> **Coin cells**
+>
+> A swallowed coin cell can cause serious injury within a short time. Keep coin cells away from children and pets. If one is swallowed, go to a hospital emergency department at once.
+
+> **Soldering**
+>
+> Solder only with the USB cable unplugged and the batteries taken out. The coating of enamelled wire gives off irritating smoke when it burns, so keep the room ventilated.
+
+> **Wires**
+>
+> Every wire must be insulated wire. Only the S wires and C wires may be enamelled wire instead. If 5 V touches a signal pad such as D4, D5 or D12, it can destroy the XIAO.
+
+## Parts and tools
+
+![The printed parts of the right half spread out from top to bottom: keycaps and covers, deck, power slider, base, battery doors, screws](../split-keyboard/case-parts.en.svg)
+
+| Printed part | File | Quantity |
+|---|---|---|
+| Deck | `left-deck`, `right-deck` | 1 each |
+| Base | `left-base`, `right-base` | 1 each |
+| Power slider | `left-knob`, `right-knob` | 1 each |
+| Battery door | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 1 each |
+| Cover | `cover-L07` to `cover-R44` | 9 |
+| Keycap | 22 kinds, `cap-l00` to `cap-r40` | 63 |
+
+![The two kinds of XIAO, 4396, power switch, right-port board, switch, switch socket, stabiliser and battery holder](../split-keyboard/parts-boards.en.svg)
+
+| Part | Type | Left | Right |
+|---|---|---|---|
+| XIAO | Seeed XIAO nRF52840 | 1 | |
+| XIAO Plus | Seeed XIAO nRF52840 Plus | | 1 |
+| 4396 | Adafruit 4396 USB-C port | | 1 |
+| right-port board | 95 × 9.9 mm | | 1 |
+| Power switch | EG1218 | 1 | 1 |
+| Battery holder | BS-08-B2AA016 | 2 | 2 |
+| Switch socket | KH-PS-1702-35 | 29 | 34 |
+| Switch | Kailh Islet CPG1353S01D01-07 | 29 | 34 |
+| Stabiliser | Gateron KS-57B210T, 2u | 3 | 3 |
+| Screw | M2 × 5 mm | 8 | 8 |
+| Battery | CR2032 | 2 | 2 |
+
+![1N4148, BAT85S, 330 Ω, 10 kΩ, 100 µF, 22 µF, LP0701N3-G, AQY211EH, PTR060V and a screw](../split-keyboard/parts-leads.en.svg)
+
+| Part | Type | Left | Right |
+|---|---|---|---|
+| Key diode | 1N4148 | 29 | 34 |
+| D1, D2 | BAT85S | 2 | 2 |
+| D21, D22 | BAT85S | | 2 |
+| R1 | 330 Ω | 1 | 1 |
+| R1 of right-port | 330 Ω | | 1 |
+| R2 of right-port | 10 kΩ | | 1 |
+| C1 | 100 µF, 6.3 V | 1 | 1 |
+| C2 | 22 µF, not polarised | 1 | 1 |
+| Q1 | LP0701N3-G | 1 | 1 |
+| K1 | AQY211EH | | 1 |
+| F1 | PTR060V0010-BK | | 1 |
+
+You also need 12 m of AWG30 insulated wire and two pieces of plastic sheet 0.6 mm thick (12.4 × 12.8 mm for the right half, 20.4 × 14.6 mm for the left half).
+
+The S wires and C wires can also be enamelled wire, 0.2–0.3 mm in diameter. In that case, get 7 m of enamelled wire and 5 m of insulated wire. The enamelled wire must be UEW (polyurethane), which can be soldered without stripping its coating.
+
+Tools: a soldering iron with a fine tip, solder, side cutters, a knife, tweezers, a ruler, a multimeter, a Phillips screwdriver, polyimide tape and insulating tubing. You also need a USB cable for the computer, a cable with USB-C at both ends, and the firmware files `split_keyboard_left.uf2` and `split_keyboard_right.uf2`.
+
+### Wire patterns
+
+![A black wire, a hollow wire, a wire with short stripes and a wire with long stripes](../split-keyboard/patterns.en.svg)
+
+Only the drawings have these four patterns, so that you can tell neighbouring wires apart.
+
+- S wires join the diodes of one row.
+- C wires join the free tabs of the sockets.
+- CELL+ is the wire where the + of both batteries meet.
+- VSW is CELL+ after the power switch.
+
+## Check the XIAO and install the firmware
+
+The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
+
+1. Connect the XIAO to a computer with the USB cable and press the RESET button twice quickly. A new drive appears on the computer.
+
+   ![The RESET button to the left of the USB port](../split-keyboard/xiao-reset.svg)
+
+2. Copy `split_keyboard_right.uf2` to the drive. For the left XIAO, copy `split_keyboard_left.uf2`. The drive disappears by itself when the copy is complete.
+
+3. Join D0 and D7 on the right XIAO with a piece of wire stripped at both ends. The computer must receive a 7.
+
+4. Power the left XIAO by USB too, and join D0 and D6. The computer must receive a 1 through the right XIAO.
+
+## Make the inner USB-C port
+
+Only the right half has this. The front of the right-port board is the side with the outlines of the parts.
+
+### Solder the parts to the board
+
+1. Bend the leads of D21, D22, R1 and R2 at right angles and insert them from the front. The stripes of D21 and D22 go to the square holes. R1 and R2 have no direction.
+
+   ![Inserting D21, D22, R2 and R1 into the front of the board](../split-keyboard/port-low.svg)
+
+2. Insert K1 and F1. Pin 1 of K1, the one with the dot, goes into the square hole. Lay F1 down towards the end of the board.
+
+   ![Inserting K1 and F1 into the front of the board](../split-keyboard/port-high.svg)
+
+3. On the back, solder the 14 places marked in black and cut the leads down to less than 0.3 mm. Leave the other holes empty.
+
+   ![The fourteen places to solder on the back of the board](../split-keyboard/port-back.svg)
+
+### Connect the 4396
+
+1. Cut the wires: 30 mm for A5, 35 mm for V, 40 mm for B5 and 35 mm for G. Strip about 1.5 mm at both ends.
+
+2. Turn the 4396 over and solder wires to A5 (black wire) and V (hollow wire) on its underside. Solder the other ends into the holes A5 and V of the board. Go by the letters printed on the 4396.
+
+   ![Wires from A5 and V under the 4396 to the board](../split-keyboard/outlet-under.svg)
+
+3. Turn it back and join B5 (black wire) and G (hollow wire) on its top to the holes B5 and G of the board.
+
+   ![Wires from B5 and G on top of the 4396 to the board](../split-keyboard/outlet-top.svg)
+
+### Check it
+
+Set the multimeter to continuity mode (beep) and measure between 5V and G, and between V and G on the board. Neither may beep.
+
+## Solder the diodes to the sockets
+
+Every switch socket gets one diode (1N4148). The right half has 34, the left half 29.
+
+1. Put the socket down on its two round posts, and solder the lead without the stripe to the tab shown in the drawing. The diode can point in three directions.
+
+   ![Three shapes, with the diode pointing left, right and forward](../split-keyboard/diode-shapes.en.svg)
+
+   | Shape | Right | Left |
+   |---|---|---|
+   | 1 | The other 29 | The other 25 |
+   | 2 | -, =, Fn, Opt, Space | 1, Tab, Space |
+   | 3 | None | Esc |
+
+2. Cut the lead at the striped end, leaving about 1.5 mm from the body.
+
+3. Put a thin layer of solder on the free tab of the socket. A C wire goes there later.
+
+   ![The lead at the striped end cut to 1.5 mm](../split-keyboard/diode-cut.en.svg)
+
+## Solder the wires to the XIAO
+
+1. Cover the back of the XIAO with polyimide tape.
+
+2. Cut the wires as in the table and strip about 1.5 mm at one end. Wrap a piece of tape with the name of the wire around the other end. Do not strip enamelled wire. Tin its end as described in [Using enamelled wire](#using-enamelled-wire).
+
+3. Lay the wires on the front of the XIAO in the directions shown and solder them. If solder sticks out at the side or back of the board, the XIAO will not fit into the case.
+
+### Right
+
+Solder the four small pads on the edges (D11, D12, D13, D17) first. 5V and GND get two wires each.
+
+![The pads of the right XIAO and the names of the wires](../split-keyboard/xiao-right.svg)
+
+| Pad | Wire | Length |
+|---|---|---|
+| D11, between D0 and D1 | C5 | 200 mm |
+| D12, between D1 and D2 | right-port D12 | 110 mm |
+| D13, between D2 and D3 | S4 | 150 mm |
+| D17, between D7 and D8 | S5 | 280 mm |
+| D0 | S0 | 180 mm |
+| D1 | S1 | 200 mm |
+| D2 | S2 | 210 mm |
+| D3 | S3 | 250 mm |
+| D4 | right-port D4 | 115 mm |
+| D5 | right-port D5 | 115 mm |
+| D6 | C0 | 330 mm |
+| D7 | C1 | 260 mm |
+| D8 | C2 | 270 mm |
+| D9 | C3 | 300 mm |
+| D10 | C4 | 270 mm |
+| 3V3 | 3V3 | 215 mm |
+| GND | GND, to battery holder 2 | 150 mm |
+| GND | right-port G | 115 mm |
+| 5V | 5V | 215 mm |
+| 5V | right-port 5V | 120 mm |
+
+**Important:** Solder D3, D4 and D5 at the outer ends of their pads. The track of D13 runs just inside them. Leave D16, the pad on the edge between D5 and D6, empty.
+
+In continuity mode, check that no two neighbouring pads beep.
+
+### Left
+
+![The pads of the left XIAO and the names of the wires](../split-keyboard/xiao-left.svg)
+
+| Pad | Wire | Length |
+|---|---|---|
+| D0 | S0 | 190 mm |
+| D1 | S1 | 200 mm |
+| D2 | S2 | 210 mm |
+| D3 | S3 | 240 mm |
+| D4 | S4 | 330 mm |
+| D5 | C0 | 130 mm |
+| D6 | C1 | 170 mm |
+| D7 | C2 | 170 mm |
+| D8 | C3 | 210 mm |
+| D9 | C4 | 220 mm |
+| D10 | C5 | 220 mm |
+| 3V3 | 3V3 | 145 mm |
+| GND | GND | 140 mm |
+| 5V | 5V | 150 mm |
+
+## Solder the wires to the power switch and battery holders
+
+1. Solder CELL+ (short stripes) to the middle pin of the power switch and VSW (black wire) to the pin nearer the outer USB-C port. The drawing shows the right half seen from the key side. The left half is its mirror image.
+
+   ![The wires CELL+ and VSW on the power switch of the right half](../split-keyboard/switch-pins.svg)
+
+2. Solder the wires to the tabs of the battery holders as in the table. The wide tab is +. Seen from the key side, holder 1 is on the left and holder 2 on the right. The numbers of the power joints are in the table under [Solder the power parts](#solder-the-power-parts).
+
+   ![The wide tab and the narrow tab of the battery holder](../split-keyboard/holder-tabs.en.svg)
+
+   Lay the stripped end on the tab and cover it with solder. Where a − tab gets two wires, lay them side by side and solder them together.
+
+   ![Two wires side by side on the narrow tab](../split-keyboard/tab-wires.svg)
+   ![Solder covering both wires at once](../split-keyboard/tab-solder.svg)
+
+| From | To | Right | Left |
+|---|---|---|---|
+| Middle pin of the power switch (CELL+) | Power joint 8 | 165 mm | 135 mm |
+| Outer pin of the power switch (VSW) | Power joint 10 | 165 mm | 135 mm |
+| Holder 1 + | Power joint 2 | 80 mm | 120 mm |
+| Holder 2 + | Power joint 3 | 150 mm | 35 mm |
+| Holder 1 − | Holder 2 − | 115 mm | 90 mm |
+| Holder 1 − | Power joint 6 (right), 9 (left) | 40 mm | 40 mm |
+| Holder 2 − | XIAO GND | The wire already on the XIAO | |
+| Holder 2 − | Power joint 5 | | 45 mm |
+
+Let the wires leave the tabs in the directions shown.
+
+Holder 1 of the right half
+
+![Right holder 1: wires from the + tab to power joint 2, and from the − tab to power joint 6 and holder 2 −](../split-keyboard/holder-right-1.en.svg)
+
+Holder 2 of the right half
+
+![Right holder 2: wires from the + tab to power joint 3, and from the − tab to XIAO GND and holder 1 −](../split-keyboard/holder-right-2.en.svg)
+
+Holder 1 of the left half
+
+![Left holder 1: wires from the + tab to power joint 2, and from the − tab to power joint 9 and holder 2 −](../split-keyboard/holder-left-1.en.svg)
+
+Holder 2 of the left half
+
+![Left holder 2: wires from the + tab to power joint 3, and from the − tab to power joint 5 and holder 1 −](../split-keyboard/holder-left-2.en.svg)
+
+## Fill the deck and lay the power wires
+
+Turn the deck over so that the key side faces down. All wiring drawings show it like this from above, so left and right look swapped.
+
+1. On the left half, first insert the stabiliser of Space from the key side, then its socket. [Stabilisers and covers](#stabilisers-and-covers) shows how.
+
+   ![Inserting the socket of the left Space after its stabiliser](../split-keyboard/space-first.svg)
+
+2. Put polyimide tape where the tabs will lie, so that the deck does not melt, and insert the sockets. Keep the holes for the switch pins clear. Fix the bodies of the sockets with tape too.
+
+   ![Inserting the sockets with their diodes into the deck](../split-keyboard/fit-sockets.svg)
+
+   **Important:** A socket also fits when it is turned by half a turn. Check that the diodes are on the same side as in the [drawings of the S wires](#solder-the-s-wires).
+
+3. Put the XIAO and the power switch where the wiring drawings below show them. The back of the XIAO faces up, and there are 4 mm between it and the deck. Tape both to a piece of card and fix the card to the deck.
+
+4. First lay the power wires that run under the battery holders (dashed in the wiring drawings), then insert the two holders. The wide tab (+) faces the outer USB-C port. Only holder 2 of the left half faces the other way. For the left half, also cut 100 mm each of CELL+ (joint 8 to 1) and 5V (joint 11 to 4) and lay them too.
+
+   ![Inserting the two battery holders into the deck](../split-keyboard/fit-holder.svg)
+
+5. Lay the other power wires as shown and fix them with tape here and there. The numbers are those of the power joints they go to later. Wrap each wire end in tape with its name.
+
+### Right
+
+Lay GND (black wire), 3V3 (hollow wire) and 5V (long stripes).
+
+![The routes of 3V3, 5V and GND on the right deck](../split-keyboard/right-power-1.en.svg)
+
+Lay VSW (black wire), CELL+ (short stripes), holder 1 + (long stripes) and holder 2 + (hollow wire).
+
+![The routes of CELL+, VSW, holder 1 + and holder 2 + on the right deck](../split-keyboard/right-power-2.en.svg)
+
+Wrap the ends of the five wires for right-port (D12, D4, D5, 5V, G) in tape one by one and gather them beside the XIAO.
+
+### Left
+
+Lay GND (black wire), 3V3 (hollow wire) and 5V (long stripes).
+
+![The routes of 3V3, 5V and GND on the left deck](../split-keyboard/left-power-1.en.svg)
+
+Lay VSW (black wire), CELL+ (short stripes), holder 1 + (long stripes) and holder 2 + (hollow wire).
+
+![The routes of CELL+, VSW, holder 1 + and holder 2 + on the left deck](../split-keyboard/left-power-2.en.svg)
+
+## Solder the S wires
+
+An S wire joins the leads at the striped ends of the diodes, one after another. Do not cut the wire. Only bare the copper at each joint.
+
+1. Hold the wire along its route. At the place nearest the XIAO, cut the insulation all the way round. Push the insulation 1.5 mm towards the end of the wire to bare the copper.
+
+   ![Copper bared by pushing the insulation, soldered to the lead at the striped end of the diode](../split-keyboard/strip.svg)
+
+2. Do the same at each of the other places, one at a time.
+
+3. Solder the copper to these leads in the order of the numbers.
+
+   **Important:** The deck melts, so never hold the iron there for more than 2 seconds at a time. If solder or wire stands more than 1 mm above the socket tab, the case will not close.
+
+4. In diode mode, put the red probe on the tab with the diode of each key and the black probe on the pad of that S wire on the XIAO. It must show 0.5–0.7 V.
+
+The sections in the table are the lengths between joints. The first one is from the XIAO to the first joint.
+
+### Using enamelled wire
+
+For both the S wires and the C wires, do this instead of steps 1 and 2 above.
+
+1. Hold the wire along its route and mark all joints.
+
+2. Take the wire off the deck, and hold an iron at 380 °C with fresh solder on each mark for about 2 seconds. The coating burns off and the solder covers the copper.
+
+### Right
+
+S0, S3 and S4 are black wires, S1 and S5 hollow wires, and S2 has short stripes.
+
+![The routes of S0, S1 and S2 on the right](../split-keyboard/right-s0-s1-s2.svg)
+
+![The routes of S3 and S5 on the right](../split-keyboard/right-s3-s5.svg)
+
+![The route of S4 on the right](../split-keyboard/right-s4.svg)
+
+| Wire | Order | Sections (mm) |
+|---|---|---|
+| S0 | - → 0 → 9 → 8 → 7 | 86, 7, 20, 20, 20 |
+| S1 | [ → P → O → I → U → Y | 74, 20, 20, 20, 20, 20 |
+| S2 | ' → ; → L → K → J → H | 80, 20, 23, 20, 20, 20 |
+| S3 | / → . → , → M → N → B | 121, 20, 21, 20, 20, 19 |
+| S4 | \ → Del → Backspace → Enter → ] → = | 32, 19, 21, 23, 21, 12 |
+| S5 | Fn → Shift → Opt → Cmd → Space | 69, 33, 15, 35, 90 |
+
+### Left
+
+S0, S3 and S4 are black wires, S1 is a hollow wire, and S2 has short stripes.
+
+![The routes of S0, S1 and S2 on the left](../split-keyboard/left-s0-s1-s2.svg)
+
+![The route of S3 on the left](../split-keyboard/left-s3.svg)
+
+![The route of S4 on the left](../split-keyboard/left-s4.svg)
+
+| Wire | Order | Sections (mm) |
+|---|---|---|
+| S0 | Esc → 1 → 2 → 3 → 4 → 5 | 56, 19, 26, 20, 20, 20 |
+| S1 | Tab → Q → W → E → R → T | 62, 35, 20, 20, 20, 20 |
+| S2 | Ctrl → A → S → D → F → G | 71, 25, 29, 20, 20, 20 |
+| S3 | Shift → Z → X → C → V → B | 98, 28, 20, 20, 19, 26 |
+| S4 | Opt → Cmd → Space → Y → 6 | 114, 25, 74, 56, 20 |
+
+## Solder the C wires and check the keys
+
+A C wire joins the free tabs of the sockets one after another. Solder them in the same way as the S wires.
+
+### Right
+
+Only C5 is a hollow wire. The others are black.
+
+![The route of C0 on the right](../split-keyboard/right-c0.svg)
+
+![The route of C1 on the right](../split-keyboard/right-c1.svg)
+
+![The route of C2 on the right](../split-keyboard/right-c2.svg)
+
+![The route of C3 on the right](../split-keyboard/right-c3.svg)
+
+![The route of C4 on the right](../split-keyboard/right-c4.svg)
+
+![The route of C5 on the right](../split-keyboard/right-c5.svg)
+
+| Wire | Order | Sections (mm) |
+|---|---|---|
+| C0 | Enter → B → Space → H → Y | 64, 134, 29, 40, 20 |
+| C1 | ] → N → J → U → 7 | 75, 96, 14, 21, 22 |
+| C2 | Backspace → Cmd → M → K → I → 8 | 53, 58, 65, 15, 20, 21 |
+| C3 | = → 9 → O → L → , → Opt | 86, 61, 22, 21, 15, 59 |
+| C4 | \ → 0 → P → ; → . → Shift | 70, 63, 21, 23, 15, 44 |
+| C5 | Del → - → [ → ' → / → Fn | 35, 48, 16, 21, 15, 39 |
+
+**Important:** The free tab of Enter and the diode tab of Fn are very close. Put tape between them so that they do not touch.
+
+![Where the free tab of Enter and the diode tab of Fn come close](../split-keyboard/enter-fn.svg)
+
+### Left
+
+Only C5 is a hollow wire. The others are black.
+
+![The routes of C0 and C5 on the left](../split-keyboard/left-c0-c5.svg)
+
+![The route of C1 on the left](../split-keyboard/left-c1.svg)
+
+![The route of C2 on the left](../split-keyboard/left-c2.svg)
+
+![The route of C3 on the left](../split-keyboard/left-c3.svg)
+
+![The route of C4 on the left](../split-keyboard/left-c4.svg)
+
+| Wire | Order | Sections (mm) |
+|---|---|---|
+| C0 | Esc → Tab → Shift → Ctrl | 41, 25, 35, 5 |
+| C1 | 1 → Q → A → Z → Opt | 46, 22, 31, 22, 24 |
+| C2 | 2 → W → S → X → Cmd | 49, 20, 22, 33, 21 |
+| C3 | 3 → E → D → C → Space | 72, 20, 21, 32, 37 |
+| C4 | 4 → R → F → V → Y | 90, 20, 22, 31, 32 |
+| C5 | 5 → 6 → T → G → B | 110, 21, 23, 22, 17 |
+
+**Important:** Leave the first sections of C0 and C1 longer than in the drawing, as long as the table says. The case needs that slack to open and close.
+
+### Check the keys
+
+1. In continuity mode, check that there is no beep between 5V, 3V3 and GND on the XIAO.
+
+2. For the right half, connect its XIAO to a computer with the USB cable. For the left half, power its XIAO by USB, then turn on the finished right half and connect that to the computer.
+
+3. Join the two tabs of each socket with tweezers and check that every key types. If another key types along with it, look for wires that touch.
+
+   ![Joining the two tabs of a socket with tweezers](../split-keyboard/tweezers.svg)
+
+   *Note:* For keys that type no character, use a key test web page. Join Fn together with 7 and check that F7 appears.
+
+4. Unplug the USB cable.
+
+## Solder the power parts
+
+On the right half, the place `R41` is open at the bottom. Before you turn the deck over, put the wire ends into the opening and close it with tape as shown, so that no part falls out. Leave the rear open for the wires.
+
+![Tape closing the opening at R41 from below, with the rear left open](../split-keyboard/tape.svg)
+
+Turn the deck over so that the key side faces up, and support both ends. Put the power parts into the empty places that the covers will hide, and solder the wire ends to them by number.
+
+| Joint | Leads | Wires soldered with them |
+|---|---|---|
+| 1 | Striped end of D1, striped end of D2 | CELL+ from 8 |
+| 2 | Other end of D1 | Holder 1 + |
+| 3 | Other end of D2 | Holder 2 + |
+| 4 | One end of R1 | 5V from 11 |
+| 5 | Other end of R1 | GND, from 9 on the right, from holder 2 − on the left |
+| 6 | One end of C2 | GND, from holder 1 − on the right, from the XIAO on the left. GND to 9 |
+| 7 | Other end of C2 | 3V3 from the XIAO. 3V3 to 12 |
+| 8 | Long lead of C1 (+) | CELL+ from the switch. CELL+ to 1 |
+| 9 | Short lead of C1 (−), at the stripe | GND from 6. GND to 5 on the right, to holder 1 − on the left |
+| 10 | Lead 3 of Q1 | VSW |
+| 11 | Lead 2 of Q1 (middle) | 5V from the XIAO. 5V to 4 |
+| 12 | Lead 1 of Q1 | 3V3 from 7 |
+
+Cut the wires between the parts to these lengths.
+
+| Wire | Right | Left |
+|---|---|---|
+| 1–8 (CELL+) | 15 mm | Already laid |
+| 4–11 (5V) | 20 mm | Already laid |
+| 7–12 (3V3) | 20 mm | 15 mm |
+| 6–9 (GND) | 20 mm | 20 mm |
+| 5–9 (GND) | 30 mm | |
+
+**Important:** Cover each joint with insulating tubing or tape as soon as you have soldered it. Do not solder joint 12 until you have finished the [check](#check-then-solder-joint-12).
+
+Lay Q1 down with its flat side up. With the flat side facing you and the leads pointing down, the leads are 1, 2 and 3 from the left.
+
+After joint 3, put the black probe on joint 1 in diode mode and the red probe on the + tab of each holder in turn. Both must show 0.2–0.4 V.
+
+### Right
+
+1. Put D1, D2, R1 and C2 into the place of cover `R41` and solder joints 1 to 7.
+
+   ![D1, D2, R1 and C2 in the lower layer on the right, with joints 1 to 7](../split-keyboard/power-right-low.svg)
+
+2. Lay the plastic sheet on top, put C1 and Q1 on it, and solder joints 8 to 11.
+
+   ![C1 and Q1 on the plastic sheet, with joints 8 to 12](../split-keyboard/power-right-high.svg)
+
+### Left
+
+1. Put D1, D2 and R1 into the place of cover `L43` and solder joints 1 to 5.
+
+   ![D1, D2 and R1 in the middle on the left, with joints 1 to 5](../split-keyboard/power-left-middle.svg)
+
+2. Lay the plastic sheet on the battery holder in the place of cover `L40`, put C1, Q1 and C2 on it, and solder joints 6 to 11.
+
+   ![C1, Q1 and C2 on the plastic sheet in the corner on the left, with joints 6 to 12](../split-keyboard/power-left-corner.svg)
+
+### Check, then solder joint 12
+
+1. Check that the flat side of Q1 faces up and that the lead of C1 at the stripe is at joint 9.
+
+2. Insert two new batteries with their + sides facing down (outwards), and push the lever of the power switch towards the outer USB-C port to turn it on. There must be about 3 V between lead 1 of Q1 and GND. If not, do not solder joint 12, and check joints 1 to 11 again.
+
+3. Turn the switch off, take out the batteries and solder joint 12.
+
+4. Put the batteries back and turn the switch on. Choose `Split Keyboard` in the Bluetooth settings of the computer, then join the two tabs of the sockets from below with tweezers and check that the keys type. For the left half, keep the finished right half turned on.
+
+5. Turn the switch off and take out the batteries.
+
+### Right: connect right-port
+
+1. Solder the five wires from the XIAO into the holes with the same names on the board, one by one.
+
+   ![Wires soldered into the holes D12, D4, D5, 5V and G of the board](../split-keyboard/port-wires.svg)
+
+2. In continuity mode, measure between 5V and G, 5V and D4, 5V and D5, and 5V and D12 on the board. None may beep.
+
+3. With the batteries out, connect the XIAO to a computer with the USB cable and measure the voltage between V and G on the board. It must be 0 V.
+
+4. Connect the XIAO for the left half to the 4396 with a cable. There must be about 5 V between V and G. It must be the same with the plug turned over.
+
+5. Unplug all cables.
+
+## Stabilisers and covers
+
+### Stabilisers
+
+They go under Space, Shift and Enter on the right, and under Space, Ctrl and Shift on the left.
+
+1. Turn the wire of the stabiliser to the rear, tilt its front up, and insert it from above with the wire first.
+
+   ![Inserting the stabiliser into the deck wire first, with its front tilted up](../split-keyboard/stabiliser.svg)
+
+2. Press the front down until it clicks. No wire may be pinched under it.
+
+### Covers
+
+Fit them before the keycaps. Put each one down 3 mm beside its place and slide it in the direction of the arrow.
+
+#### Right
+
+Fit `R10` first, then `R00`.
+
+![The directions to slide the five covers on the right](../split-keyboard/covers-right.svg)
+
+#### Left
+
+![The directions to slide the four covers on the left](../split-keyboard/covers-left.svg)
+
+## Close the case
+
+The drawings show the right half. The left half is its mirror image and has no inner USB-C port.
+
+1. Put the power slider down inside the rear wall of the base and push it to the rear into its opening.
+
+   ![Putting the power slider down and pushing it to the rear](../split-keyboard/base-slider.svg)
+
+2. Take the XIAO and the power switch off the card. Rest the rear edge of the deck on the rear wall of the base, and prop up the front at about 45 degrees.
+
+   ![The deck resting on the rear wall with its front propped up, and the wires running between deck and base](../split-keyboard/open.svg)
+
+3. Insert the power switch straight down from above. Its lever must go into the slot in the slider. Move the slider and check that the switch moves with it.
+
+   ![Inserting the power switch into the base](../split-keyboard/base-switch.svg)
+
+4. Put the XIAO down about 3 mm in front of its place and push it to the rear, so that its USB-C port goes into the opening. The side with the wires faces up. If the XIAO is loose, put tape under it.
+
+   ![Putting the XIAO down and pushing it to the rear](../split-keyboard/base-xiao.svg)
+
+5. On the right half, insert the 4396 in the same way and put the right-port board down.
+
+   ![Putting the 4396 and the right-port board into the base](../split-keyboard/base-outlet.svg)
+
+6. Lay the spare wire in the empty spaces, away from the screw posts and the supports of the sockets, then keep the deck level, lower it and close it. If it does not close fully, do not press. Open it again and look for a pinched wire.
+
+   ![Lowering the deck onto the base, keeping it level](../split-keyboard/close.svg)
+
+7. Hold deck and base together, turn them over and tighten the six screws. Stop when the heads touch.
+
+   Screws on the right:
+
+   ![The six places for screws in the right base](../split-keyboard/screws-right.svg)
+
+   Screws on the left:
+
+   ![The six places for screws in the left base](../split-keyboard/screws-left.svg)
+
+## Insert the switches and keycaps
+
+1. Line up the pins of each switch with the holes of its socket and press it straight in. Switches can face different ways from key to key.
+
+   ![Inserting the switches into the deck](../split-keyboard/switches.svg)
+
+2. Connect the USB cable and check all keys again. For the left half, keep the finished right half turned on. If a key does not type, take out its switch and see if a pin is bent. Unplug the cable when you have finished.
+
+3. Press the keycaps onto their places as in the drawings and the table.
+
+   ![The places and names of the keycaps on the right](../split-keyboard/caps-right.svg)
+
+   ![The places and names of the keycaps on the left](../split-keyboard/caps-left.svg)
+
+| File | Left | Right |
+|---|---|---|
+| `cap-l00` | Esc | |
+| `cap-l01` | 1 2 3 4 5 6, Opt | 7 8 9 0 - = \\, Opt |
+| `cap-l10` | Tab | |
+| `cap-l11` | Q W E R T | |
+| `cap-l16` | Y | |
+| `cap-l20` | Ctrl | |
+| `cap-l21` | A S D G Z X | Y U I O P [ ] H K L ; ' M / |
+| `cap-l24` | F | J |
+| `cap-l30` | Shift | |
+| `cap-l33` | C | , . |
+| `cap-l34` | V | |
+| `cap-l35` | B | |
+| `cap-l42` | Cmd | Cmd |
+| `cap-l44` | Space | |
+| `cap-r08` | | Del |
+| `cap-r18` | | Backspace |
+| `cap-r27` | | Enter |
+| `cap-r30` | | B |
+| `cap-r31` | | N |
+| `cap-r36` | | Shift |
+| `cap-r37` | | Fn |
+| `cap-r40` | | Space |
+
+*Note:* The two Opt keys use `cap-l01` turned back to front.
+
+## Insert the batteries
+
+1. Push the power slider away from the outer USB-C port to turn the power off.
+
+2. Turn the keyboard over. With the + side of the battery showing, insert it at an angle, starting at the + contact of the holder. Then press down the other side.
+
+   ![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard/cell.svg)
+
+3. Hook in the battery door at the rear first, close the front, and fix it with one screw.
+
+   ![Hooking in the battery door at the rear and closing the front](../split-keyboard/door.svg)
+
+4. Insert the other batteries in the same way.
+
+## Turn it on and connect
+
+1. Push the power sliders of both halves towards the outer USB-C ports to turn them on. The halves connect to each other by themselves.
+
+   ![Seen from the rear, pushing the power slider towards the USB-C port](../split-keyboard/power.svg)
+
+2. In the Bluetooth settings of the computer, choose `Split Keyboard`.
+
+To use a cable instead of Bluetooth, connect the outer USB-C port of the right half to the computer. If you join the inner USB-C port of the right half and the USB-C port of the left half with a cable, the left half shares this power.
+
+To connect to another computer, do the following.
+
+1. Hold Fn and press N for 3 seconds. The keyboard forgets the previous computer.
+
+2. Delete `Split Keyboard` from the Bluetooth list of the previous computer.
+
+3. In the Bluetooth settings of the new computer, choose `Split Keyboard`.
+
+*Note:* A half turns itself off after 15 minutes without a key press. Any key on that half turns it on again. A half on USB power stays on.
+
+*Note:* To change the firmware, connect the half to a computer with the USB cable, hold Fn and press the B of that half for 3 seconds. A new drive appears. The right half must be on even when you change the left one.
+
+## Change the batteries
+
+1. Push the power slider away from the outer USB-C port to turn the power off.
+
+2. Turn the keyboard over, undo the screw of the battery door, and lift the door out, front first.
+
+3. Lift the battery at the side opposite the + contact of the holder, and take it out.
+
+4. Insert new CR2032 batteries with their + sides showing and close the doors. Change both batteries together.
+
+5. Turn the power on. You do not need to connect again.

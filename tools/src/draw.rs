@@ -36,8 +36,13 @@ struct Book {
     /// Parts whose rounded edges get a thin line, in all figures.
     #[serde(default)]
     round: Vec<String>,
+    /// The words on the drawings in Korean. A figure with any of them is drawn once for each language.
+    #[serde(default)]
+    korean: Words,
     figure: Vec<Figure>,
 }
+
+type Words = BTreeMap<String, String>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -583,7 +588,15 @@ fn text_width(text: &str) -> f64 {
     text.chars().map(wide).sum::<f64>() * TEXT
 }
 
-fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
+impl Figure {
+    /// What is written on it, apart from numbers.
+    fn texts(&self) -> impl Iterator<Item = &String> {
+        (self.label.iter().map(|l| &l.text)).chain(self.mark.iter().map(|m| &m.name))
+    }
+}
+
+fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result<String> {
+    let say = |text| words.get(text).unwrap_or(text);
     let mut shown: Vec<Shown> = Vec::new();
     let mut rounds: Vec<Vec<[V3; 2]>> = Vec::new();
     let mut names: Vec<(&str, V3)> = Vec::new();
@@ -809,7 +822,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         )?;
     }
 
-    let mut words = String::new();
+    let mut texts = String::new();
     let marks = (f.mark.iter())
         .map(|m| Ok(camera.flat(place(&m.at)?)))
         .collect::<Result<Vec<P2>>>()?;
@@ -850,7 +863,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         let [dx, dy] = ways.into_iter().find(clear).unwrap_or_default();
         let (x, y) = (x + dx, y + dy);
         write!(
-            words,
+            texts,
             r##"<text x="{}" y="{}" text-anchor="middle" font-size="11" fill="#6e6e73" stroke="#fff" stroke-width="3" paint-order="stroke">{}</text>"##,
             number(x),
             number(y + 3.9),
@@ -880,7 +893,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
             out,
             r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{GREY}" d="{d}"/>"##
         )?;
-        let rows: Vec<&str> = l.text.split('\n').collect();
+        let rows: Vec<&str> = say(&l.text).split('\n').collect();
         let wide = rows.iter().map(|r| text_width(r)).fold(0., f64::max);
         let (anchor, tx, left) = if l.to[0].abs() < 0.5 {
             ("middle", x, x - wide / 2.)
@@ -902,7 +915,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
             let ty = top + high * (i as f64 + 0.78);
             let row = plain(row);
             write!(
-                words,
+                texts,
                 r#"<text x="{}" y="{}" text-anchor="{anchor}">{row}</text>"#,
                 number(tx),
                 number(ty)
@@ -927,7 +940,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         whole.add([x - r, y - r]);
         whole.add([x + r, y + r]);
         write!(
-            words,
+            texts,
             r##"<circle cx="{0}" cy="{1}" r="{2}" fill="#fff"/><circle cx="{0}" cy="{1}" r="{r}" fill="{back}" stroke="{BLACK}" stroke-width="1.2"/><text x="{0}" y="{3}" text-anchor="middle" font-size="11" font-weight="700" fill="{ink}">{4}</text>"##,
             number(x),
             number(y),
@@ -935,20 +948,21 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
             number(y + 3.9),
             plain(&m.text)
         )?;
-        if !m.name.is_empty() {
+        let name = say(&m.name);
+        if !name.is_empty() {
             let (side, anchor) = if m.to[0] < 0. {
                 (-1., "end")
             } else {
                 (1., "start")
             };
             let x = x + side * (r + 5.);
-            whole.add([x + side * text_width(&m.name), y]);
+            whole.add([x + side * text_width(name), y]);
             write!(
-                words,
+                texts,
                 r##"<text x="{}" y="{}" text-anchor="{anchor}" stroke="#fff" stroke-width="4" paint-order="stroke">{}</text>"##,
                 number(x),
                 number(y + 4.6),
-                plain(&m.name)
+                plain(name)
             )?;
         }
     }
@@ -972,7 +986,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String]) -> Result<String> {
         LINE,
         out,
         TEXT,
-        words
+        texts
     ))
 }
 
@@ -991,16 +1005,35 @@ pub fn draw(model: &Path, book: &Path, folder: &Path, only: &str) -> Result<()> 
         list.figure.iter().any(|f| f.name.starts_with(only)),
         "no figure begins with {only}"
     );
+    for word in list.korean.keys() {
+        ensure!(
+            list.figure.iter().any(|f| f.texts().any(|t| t == word)),
+            "korean: no drawing says {word}"
+        );
+    }
     std::fs::create_dir_all(folder)?;
+    let english = Words::new();
     std::thread::scope(|scope| {
         let jobs: Vec<_> = (list.figure.iter())
             .filter(|f| f.name.starts_with(only))
-            .map(|f| (f, scope.spawn(|| figure(&parts, f, &list.round))))
+            .flat_map(|f| {
+                let both = f.texts().any(|t| list.korean.contains_key(t));
+                let one = [("", &english)];
+                let two = [(".en", &english), (".ko", &list.korean)];
+                let languages = if both { &two[..] } else { &one[..] };
+                (languages.iter())
+                    .map(|&(end, words)| (format!("{}{end}.svg", f.name), f, words))
+                    .collect::<Vec<_>>()
+            })
+            .map(|(file, f, words)| {
+                let (parts, round) = (&parts, &list.round);
+                (file, scope.spawn(move || figure(parts, f, round, words)))
+            })
             .collect();
-        for (f, job) in jobs {
+        for (file, job) in jobs {
             let svg = job.join().expect("drawing")?;
-            println!("{:32} {:4} kB", f.name, svg.len() / 1000);
-            std::fs::write(folder.join(format!("{}.svg", f.name)), svg)?;
+            println!("{file:36} {:4} kB", svg.len() / 1000);
+            std::fs::write(folder.join(file), svg)?;
         }
         Ok(())
     })
@@ -1043,7 +1076,7 @@ mod tests {
                 "[[figure]]\nname='a'\nview=[30,30,0]\nsize=[100,100]\nshow=['*']\nframe=['cube 0']\ncrop=9",
             )
             .unwrap();
-            figure(parts, &book.figure[0], &[]).unwrap()
+            figure(parts, &book.figure[0], &[], &Words::new()).unwrap()
         };
         // A cube right behind the first one adds nothing: the viewer stands in the front, 30 degrees to the right.
         let near = camera.axes[2];
@@ -1062,7 +1095,7 @@ mod tests {
                 "[[figure]]\nname='a'\nview=[0,0,0]\nsize=[100,100]\nshow=['*']\nframe=['cube 0']\ncrop=-0.2",
             )
             .unwrap();
-            figure(parts, &book.figure[0], &[]).unwrap()
+            figure(parts, &book.figure[0], &[], &Words::new()).unwrap()
         };
         let mut behind = cube(0.);
         behind.name = "behind".into();

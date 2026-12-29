@@ -1,14 +1,16 @@
 ---
-// Lines of the specifications: Korean, English, value.
+// Lines of the specifications.
+import { speak, type Language } from './i18n';
 import type { Row } from './sequence';
 
-const { rows } = Astro.props as { rows: Row[] };
+const { language, rows } = Astro.props as { language: Language; rows: Row[] };
+const t = speak(language, 'specs');
 ---
 <dl>
-  {rows.map(([title, english, value, translation]) => (
+  {rows.map(([name, value]) => (
     <Fragment>
-      <dt>{title} <small lang="en">{english}</small></dt>
-      <dd>{value}{translation && <> <small lang="en">{translation}</small></>}</dd>
+      <dt>{t(name)}</dt>
+      <dd>{typeof value === 'string' ? value : t(value.word)}</dd>
     </Fragment>
   ))}
 </dl>

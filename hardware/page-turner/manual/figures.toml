@@ -4,6 +4,26 @@
 
 round = ["* keycap"]
 
+# What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
+[korean]
+"Grey: the part in hand" = "회색: 지금 다루는 부품"
+"Thick arrow: the way to insert or slide it" = "굵은 화살표: 끼우거나 미는 방향"
+"Black: solder or probe here" = "검은색: 납땜하거나 멀티미터를 댈 곳"
+"Keycap" = "키캡"
+"Key switch" = "키 스위치"
+"Frame" = "프레임"
+"Power slider" = "전원 슬라이더"
+"Board" = "기판"
+"Battery" = "배터리"
+"Nut" = "너트"
+"Base" = "바닥판"
+"Screw" = "나사"
+"Rubber foot" = "고무발"
+"Battery holder" = "배터리 홀더"
+"Flat side up" = "평평한 면이 위로"
+"Long lead (+)" = "긴 다리 (+)"
+"Lead at the stripe (−)" = "띠 쪽 다리 (−)"
+
 # The product picture, white.png, as a drawing: the same place of the camera.
 [[figure]]
 name = "hero"
@@ -26,9 +46,9 @@ fill = { "#000" = ["Board/fine/Letters", "Board/Joint SW1*"], "#d9d9dc" = ["Boar
 move = [{ parts = ["Board/fine/SW1*"], by = [0, 0, -12] }]
 arrow = [{ from = [-9.75, 15.5, -14.5], to = [-9.75, 15.5, -6.5] }]
 label = [
-  { text = "회색: 지금 다루는 부품", at = [[-13, 15.7, -16.3]], to = [72.5, 0] },
-  { text = "굵은 화살표: 끼우거나 미는 방향", at = [[-10, 15.5, -10.5]], to = [120, 0] },
-  { text = "검은색: 납땜하거나 멀티미터를 댈 곳", at = ["Board/Joint SW1 tab -13 15"], to = [67, 0] },
+  { text = "Grey: the part in hand", at = [[-13, 15.7, -16.3]], to = [72.5, 0] },
+  { text = "Thick arrow: the way to insert or slide it", at = [[-10, 15.5, -10.5]], to = [120, 0] },
+  { text = "Black: solder or probe here", at = ["Board/Joint SW1 tab -13 15"], to = [67, 0] },
 ]
 
 [[figure]]
@@ -50,16 +70,16 @@ move = [
   { parts = ["Screw"], by = [0, 12, -58] },
 ]
 label = [
-  { text = "키캡", at = [["Right keycap", [1, 0.5, 0.5]]], to = [40, 0] },
-  { text = "키 스위치", at = [["Right switch cover", [1, 0.5, 0.5]]], to = [58, 0] },
-  { text = "프레임", at = [["Frame", [1, 0.5, 0.5]]], to = [40, 0] },
-  { text = "전원 슬라이더", at = [["Slider 1", [0.4, 0, 0]]], to = [0, 14] },
-  { text = "기판", at = [["Board/PCB", [1, 0.5, 0.5]]], to = [48, 0] },
-  { text = "배터리", at = [["CR2032 positive case", [0, 0.5, 0.5]]], to = [-24, 0] },
-  { text = "너트", at = ["Nut"], to = [100, 0] },
-  { text = "바닥판", at = [["Base", [1, 0.5, 0.2]]], to = [40, 0] },
-  { text = "나사", at = ["Screw"], to = [80, 0] },
-  { text = "고무발", at = [["Right foot", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Keycap", at = [["Right keycap", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Key switch", at = [["Right switch cover", [1, 0.5, 0.5]]], to = [58, 0] },
+  { text = "Frame", at = [["Frame", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Power slider", at = [["Slider 1", [0.4, 0, 0]]], to = [0, 14] },
+  { text = "Board", at = [["Board/PCB", [1, 0.5, 0.5]]], to = [48, 0] },
+  { text = "Battery", at = [["CR2032 positive case", [0, 0.5, 0.5]]], to = [-24, 0] },
+  { text = "Nut", at = ["Nut"], to = [100, 0] },
+  { text = "Base", at = [["Base", [1, 0.5, 0.2]]], to = [40, 0] },
+  { text = "Screw", at = ["Screw"], to = [80, 0] },
+  { text = "Rubber foot", at = [["Right foot", [1, 0.5, 0.5]]], to = [40, 0] },
 ]
 
 [[figure]]
@@ -81,7 +101,7 @@ label = [
   { text = "SW1", at = [["Board/fine/SW1", [0, 0.5, 0]]], to = [50, 0] },
   { text = "C1", at = [["Board/C1 body", [0, 0.5, 0]]], to = [60, 0] },
   { text = "C2", at = ["Board/C2 body"], to = [70, 0] },
-  { text = "배터리 홀더", at = [["Board/Holder", [0, 0.5, 0]]], to = [50, 0] },
+  { text = "Battery holder", at = [["Board/Holder", [0, 0.5, 0]]], to = [50, 0] },
 ]
 
 [[figure]]
@@ -104,7 +124,7 @@ crop = 6
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint Q1*"], "#d9d9dc" = ["Board/Q1 body"] }
 label = [
-  { text = "평평한 면이 위로", at = ["Board/Q1 body"], to = [90, -90] },
+  { text = "Flat side up", at = ["Board/Q1 body"], to = [90, -90] },
 ]
 
 [[figure]]
@@ -116,8 +136,8 @@ focus = ["Board/C1 *", "Board/C2 *", "Board/Joint C1 *", "Board/Joint C2 *"]
 thin = ["Board/fine/*"]
 fill = { "#000" = ["Board/fine/Letters", "Board/Joint C*"], "#d9d9dc" = ["Board/C1 body", "Board/C2 body"] }
 label = [
-  { text = "긴 다리 (+)", at = ["Board/Joint C1 1"], to = [40, -30] },
-  { text = "띠 쪽 다리 (−)", at = ["Board/Joint C1 2"], to = [40, 24] },
+  { text = "Long lead (+)", at = ["Board/Joint C1 1"], to = [40, -30] },
+  { text = "Lead at the stripe (−)", at = ["Board/Joint C1 2"], to = [40, 24] },
 ]
 
 [[figure]]

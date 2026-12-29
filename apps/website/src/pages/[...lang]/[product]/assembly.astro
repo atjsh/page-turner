@@ -1,0 +1,55 @@
+---
+// How to build one product. The text is in manual/<language>/<product>.md, its drawings come from hardware/<product>/manual.
+import type { ImageMetadata, MarkdownInstance } from 'astro';
+import { Image } from 'astro:assets';
+import Layout from '../../../Layout.astro';
+import { still } from '../../../gallery';
+import { languages, speak, type Language } from '../../../i18n';
+import { products } from '../../../products';
+import type { Product } from '../../../sequence';
+import '../../../manual.css';
+
+export const getStaticPaths = () => {
+  const guides = import.meta.glob<MarkdownInstance<{ description: string }>>('../../../manual/*/*.md', { eager: true });
+  const heroes = import.meta.glob<ImageMetadata>('../../../manual/*/hero.svg', { eager: true, import: 'default' });
+  return languages.flatMap(language => products.map(product => ({
+    params: { lang: language.folder, product: product.slug },
+    props: {
+      language, product,
+      guide: guides[`../../../manual/${language.code}/${product.slug}.md`], hero: heroes[`../../../manual/${product.slug}/hero.svg`],
+    },
+  })));
+};
+type Props = { language: Language; product: Product; guide: MarkdownInstance<{ description: string }>; hero: ImageMetadata };
+const { language, product: { slug }, product, guide, hero } = Astro.props as Props;
+const t = speak(language);
+const title = t('titles.assembly', { name: t(`${slug}.name`) });
+const { Content, frontmatter } = guide;
+const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
+---
+<Layout language={language} path={`/${slug}/assembly/`} title={title} description={frontmatter.description} picture={still(slug)} product={product}>
+  <article class="manual">
+    <h1>{title}</h1>
+    <p class="line">{t(`${slug}.line`)}</p>
+    <Image class="hero" src={hero} alt={t(`${slug}.photos.white.shows`)} loading="eager" />
+    <nav aria-label={t('contents')}>
+      <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ol>
+    </nav>
+    <Content />
+  </article>
+</Layout>
+
+<script>
+  // Drawings load as they come into view. Get the rest after that, so that a print has them all.
+  addEventListener('load', () => {
+    for (const image of document.querySelectorAll<HTMLImageElement>('.manual img')) image.loading = 'eager';
+  });
+
+  // On a reload Safari finds the reader's place, then leaves it for the heading in the address. Hide that until it is done.
+  const { hash } = location;
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (hash && visit?.type === 'reload') {
+    history.replaceState(history.state, '', location.pathname);
+    addEventListener('load', () => setTimeout(() => history.replaceState(history.state, '', hash)));
+  }
+</script>

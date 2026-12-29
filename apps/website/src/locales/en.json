@@ -1,0 +1,99 @@
+{
+  "home": "Page Turner and Split Keyboard.",
+  "language": "Choose your language",
+  "pages": { "overview": "Overview", "assembly": "Assembly guide", "specs": "Specifications" },
+  "titles": { "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
+  "related": "Related pages",
+  "contents": "Contents",
+  "film": { "watch": "Watch the film", "title": "{{name}} film", "shows": "Key presses, 20 seconds", "close": "Close" },
+  "viewer": {
+    "title": "3D model",
+    "isolate": "Isolate",
+    "out": "Zoom out",
+    "in": "Zoom in",
+    "reset": "Back to the start",
+    "full": "Full window",
+    "sequence": "Opening sequence",
+    "connection": "Connection",
+    "find": "Find a part",
+    "parts": "Parts",
+    "empty": "No matches",
+    "pieces": "{{number}} pcs"
+  },
+  "specs": {
+    "overallSize": "Overall size",
+    "overallWeight": "Overall weight",
+    "keys": "Keys",
+    "size": "Size",
+    "weight": "Weight",
+    "connection": "Connection",
+    "battery": "Battery",
+    "case": "Case",
+    "switches": "Switches",
+    "nylon": "White nylon"
+  },
+  "page-turner": {
+    "name": "Page Turner",
+    "line": "A two-key keyboard for e-readers",
+    "description": "A two-key keyboard for e-readers. The left and right arrow keys turn the pages. Connects by Bluetooth LE or USB-C.",
+    "photos": { "white": { "shows": "The white Page Turner with its two keys, from the front" } },
+    "usage": "The left and right arrow keys press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.",
+    "steps": ["Closed", "Power off", "Undo the screw", "Open the base", "Take out the battery", "Spread apart"],
+    "parts": {
+      "Left keycap": ["Left keycap", ""],
+      "Right keycap": ["Right keycap", ""],
+      "Left switch": ["Left switch", "Kailh Islet key"],
+      "Right switch": ["Right switch", "Kailh Islet key"],
+      "Frame": ["Frame", "case nylon"],
+      "Slider": ["Power slider", "on off lock"],
+      "Board": ["Board", "XIAO nRF52840 PCB USB-C Bluetooth battery holder power switch"],
+      "CR2032": ["Battery", "CR2032 coin cell"],
+      "Base": ["Base", "case feet rubber nut hook"],
+      "Rear screw": ["Rear screw", "M1.6"]
+    },
+    "connections": []
+  },
+  "split-keyboard": {
+    "name": "Split Keyboard",
+    "line": "A 63-key wireless keyboard in two halves",
+    "description": "A 63-key wireless keyboard in two halves, joined to each other by Bluetooth.",
+    "photos": {
+      "white": { "shows": "The left and right halves of the white Split Keyboard, from the front" },
+      "left": { "name": "Left", "shows": "The left half from the front" },
+      "right": { "name": "Right", "shows": "The right half from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model. The buttons below zoom.",
+    "steps": [
+      "Closed",
+      "Take off the keycaps and covers",
+      "Take out the switches",
+      "Take out the batteries",
+      "Lift the deck",
+      "Spread apart"
+    ],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Cover": ["Covers", "blank nylon"],
+      "Switch": ["Switches", "Kailh Islet key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
+      "Power board": ["right-port board", "PCB 5 V power"],
+      "USB-C outlet": ["Inner USB-C port", "5 V power left"],
+      "Power switch": ["Power switches", "EG1218 on off"],
+      "Power knob": ["Power sliders", "on off knob"],
+      "Battery holder": ["Battery holders", "CR2032"],
+      "Battery": ["Batteries", "CR2032 coin cell"],
+      "Battery door": ["Battery doors", "lid nylon"],
+      "Screw": ["Screws", "M2"]
+    },
+    "connections": [
+      { "name": "Fully wireless", "text": "Both halves run on batteries and connect to the computer by Bluetooth." },
+      { "name": "USB on the right", "text": "The right half connects to the computer by USB. The left half runs on batteries." },
+      { "name": "Shared power", "text": "The right half shares its USB power with the left. They still talk wirelessly." },
+      { "name": "USB on both", "text": "Each half has its own USB power. They still talk wirelessly." }
+    ]
+  }
+}

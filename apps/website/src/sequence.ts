@@ -2,6 +2,7 @@ import { MathUtils, Quaternion, Vector3 } from 'three';
 
 // What a product file in products/ says about its page and its viewer, and the arithmetic of the opening
 // sequence. The sequence runs from 0 (closed) to the last stop; each whole number ends one step.
+// All words are in locales/, under the slug of the product.
 // Millimetres and degrees as in the STL files: +x right, +y to the rear, +z to the keys.
 export type Point = [number, number, number];
 /** Place on the sequence, turn around the axis through the pivot, then a shift. */
@@ -15,33 +16,30 @@ export type Part = { id: string; name: string; size: Point; key?: string; out?: 
 
 /** The openings of the ports it is plugged into, one or two, and the corners on its way between them, or its far end. */
 export type Cable = { ports: Point[]; by: Point[] };
-/** A way to connect the product, to choose below the viewer. */
-export type Connection = { name: [ko: string, en: string]; text: [ko: string, en: string]; cables: string[] };
-
 export type Product = {
   slug: string;
-  name: [ko: string, en: string];
-  line: string;
-  description: string;
-  /** What the picture shows, and the round-up of keyboard use for screen readers. */
-  picture: string;
-  usage: [ko: string, en: string];
   /** One table, or one for each half, below a picture of it from the gallery. */
-  specs: { name?: [ko: string, en: string]; photo: Photo; rows: Row[] }[];
+  specs: { photo: string; rows: Row[] }[];
   /** For both halves together. */
   whole?: Row[];
   viewer: Viewer;
 };
-/** One line of the specifications. */
-export type Row = [ko: string, en: string, value: string, small?: string];
-/** A file of the gallery without its ending, and what it shows. */
-export type Photo = [file: string, shows: string];
+/** One line of the specifications: its name, and a value that is the same in all languages, or a word. */
+export type Row = [name: string, value: string | { word: string }];
 
-export type Viewer = {
+/** What the viewer says, in the language of the page. */
+export type Words = {
   /** Names of the stops, for screen readers. */
   steps: string[];
-  /** Name on the list, and words that also find it. */
-  details: Record<string, [title: string, words: string]>;
+  /** In the order of the list: name, and words that also find it. */
+  parts: Record<string, [title: string, words: string]>;
+  /** The ways to connect the product, to choose below the viewer. */
+  connections: { name: string; text: string }[];
+  /** How many there are of a part, with "#" for the number. */
+  pieces: string;
+};
+
+export type Viewer = {
   /** Parts that only move on their own. On the list they belong to another one. */
   belongs?: Record<string, string>;
   /** What comes off at each stop. All others follow at the last one. */
@@ -60,8 +58,8 @@ export type Viewer = {
   views: View[];
   /** Height to width of the parts on the screen. A flat product comes closer in a wide window. */
   flat?: number;
-  /** Ways to connect it, the first without a cable, and the cables they use. Only the closed product shows them. */
-  connections?: Connection[];
+  /** The cables of each way to connect it, the first without any. Only the closed product shows them. */
+  connections?: string[][];
   cables?: Record<string, Cable>;
   /** How far the camera steps back for a cable, and the shift of what it looks at, in mm. */
   room?: [times: number, ...shift: Point];

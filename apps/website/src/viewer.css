@@ -134,7 +134,7 @@ canvas:active {
 #connections {
   display: flex;
   flex-wrap: wrap;
-  margin: 0.5rem -1.5rem 0 0;
+  margin: 0.5rem -1rem 0 0;
 }
 
 #connections button {
@@ -147,23 +147,19 @@ canvas:active {
   text-decoration: underline;
 }
 
-#connections small {
-  display: inline;
-}
-
 #connections button[aria-pressed="true"] {
   color: inherit;
   text-decoration: none;
 }
 
 #connection {
-  min-height: 4.5em;
+  min-height: 2.5em;
   margin: 0.5rem 0 0;
 }
 
 @media (min-width: 48rem) {
   #connection {
-    min-height: 2.6em;
+    min-height: 1.25em;
   }
 }
 
