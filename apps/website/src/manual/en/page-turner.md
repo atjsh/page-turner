@@ -24,24 +24,45 @@ description: How to solder and assemble Page Turner by hand. Drawings show the p
 
 ![The parts spread out from top to bottom: keycaps, key switches, frame, power slider, board, battery, nut, screw, base, rubber feet](../page-turner/case-parts.en.svg)
 
-| Part | Type | Quantity |
+| Picture | Printed part | Quantity |
 |---|---|---|
-| Board | For hand soldering | 1 |
-| XIAO | Seeed XIAO nRF52840 | 1 |
-| Q1 | LP0701N3-G | 1 |
-| R1 | 270 Ω, MFR-25FBF52-270R | 1 |
-| C1 | 100 µF, 6.3TWL100MEFC5X11 | 1 |
-| C2 | 4.7 µF, FG24X7R1E475KRT06 | 1 |
-| SW1 | Alps SSSS811101 | 1 |
-| Battery holder | BS-08-B2AA016 | 1 |
-| Key switch | Kailh CPG1353S01D01-07 | 2 |
-| Battery | CR2032 | 1 |
-| Printed parts | Frame, base, left keycap, right keycap | 1 each |
-| Printed parts | Power sliders 1, 2 and 3 | 1 each |
-| Screw and nut | M1.6 × 6 mm countersunk, M1.6 nut | 1 each |
-| Rubber foot | Self-adhesive, 25 × 1.9 × 1.5 mm | 2 |
+| ![](../page-turner/part-frame.svg) | Frame | 1 |
+| ![](../page-turner/part-base.svg) | Base | 1 |
+| ![](../page-turner/part-caps.svg) | Left and right keycap | 1 each |
+| ![](../page-turner/part-slider.svg) | Power sliders 1, 2 and 3 | 1 each |
 
-Tools: a soldering iron, solder, side cutters, tweezers, a multimeter, a Phillips screwdriver, tape, gel superglue, a toothpick, a pencil and grease. You also need a USB-C cable and the firmware file `page_turner.uf2`.
+| Picture | Part | Type | Quantity |
+|---|---|---|---|
+| ![](../page-turner/part-board.svg) | Board | For hand soldering | 1 |
+| ![](../page-turner/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |
+| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 |
+| ![](../common/resistor.svg) | R1 | 270 Ω, MFR-25FBF52-270R | 1 |
+| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3TWL100MEFC5X11 | 1 |
+| ![](../common/capacitor-lens.svg) | C2 | 4.7 µF, FG24X7R1E475KRT06 | 1 |
+| ![](../page-turner/part-sw1.svg) | SW1 | Alps SSSS811101 | 1 |
+| ![](../page-turner/part-holder.svg) | Battery holder | BS-08-B2AA016 | 1 |
+| ![](../page-turner/part-switch.svg) | Key switch | Kailh CPG1353S01D01-07 | 2 |
+| ![](../page-turner/part-cell.svg) | Battery | CR2032 | 1 |
+| ![](../page-turner/part-screw.svg) | Screw | M1.6 × 6 mm, countersunk | 1 |
+| ![](../page-turner/part-nut.svg) | Nut | M1.6 | 1 |
+| ![](../page-turner/part-foot.svg) | Rubber foot | Self-adhesive, 25 × 1.9 × 1.5 mm | 2 |
+
+| Picture | Tool or material | Use |
+|---|---|---|
+| ![](../common/iron.svg) | Soldering iron | Soldering |
+| ![](../common/solder.svg) | Thin solder | Soldering |
+| ![](../common/cutters.svg) | Side cutters | Cutting leads |
+| ![](../common/tweezers.svg) | Tweezers | Holding small parts |
+| ![](../common/multimeter.svg) | Multimeter | Measuring voltage and resistance |
+| ![](../common/screwdriver.svg) | Phillips screwdriver | Tightening the screw |
+| ![](../common/tape.svg) | Tape | Holding the XIAO and the slider |
+| ![](../common/glue.svg) | Gel superglue | Fixing the nut |
+| ![](../common/toothpick.svg) | Toothpick | Applying the glue |
+| ![](../common/grease.svg) | Grease | For the end of the screw |
+| ![](../common/pencil.svg) | Pencil | Marking the place of the slider |
+| ![](../common/cable.svg) | USB-C cable | Connecting to a computer |
+
+You also need the firmware file `page_turner.uf2`.
 
 ## Solder the parts to the board
 

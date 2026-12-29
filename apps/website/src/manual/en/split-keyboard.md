@@ -30,52 +30,64 @@ Finish the right half first, then make the left half. The keys of the left half 
 
 ![The printed parts of the right half spread out from top to bottom: keycaps and covers, deck, power slider, base, battery doors, screws](../split-keyboard/case-parts.en.svg)
 
-| Printed part | File | Quantity |
+| Picture | Printed part | File | Quantity |
+|---|---|---|---|
+| ![](../split-keyboard/part-deck.svg) | Deck | `left-deck`, `right-deck` | 1 each |
+| ![](../split-keyboard/part-base.svg) | Base | `left-base`, `right-base` | 1 each |
+| ![](../split-keyboard/part-knob.svg) | Power slider | `left-knob`, `right-knob` | 1 each |
+| ![](../split-keyboard/part-door.svg) | Battery door | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 1 each |
+| ![](../split-keyboard/part-covers.svg) | Cover | `cover-L07` to `cover-R44` | 9 |
+| ![](../split-keyboard/part-caps.svg) | Keycap | 22 kinds, `cap-l00` to `cap-r40` | 63 |
+
+| Picture | Part | Type | Left | Right |
+|---|---|---|---|---|
+| ![](../split-keyboard/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |  |
+| ![](../split-keyboard/part-xiao-plus.svg) | XIAO Plus | Seeed XIAO nRF52840 Plus |  | 1 |
+| ![](../split-keyboard/part-4396.svg) | 4396 | Adafruit 4396 USB-C port |  | 1 |
+| ![](../split-keyboard/part-right-port.svg) | right-port board | 95 × 9.9 mm |  | 1 |
+| ![](../split-keyboard/part-power-switch.svg) | Power switch | EG1218 | 1 | 1 |
+| ![](../split-keyboard/part-holder.svg) | Battery holder | BS-08-B2AA016 | 2 | 2 |
+| ![](../split-keyboard/part-socket.svg) | Switch socket | KH-PS-1702-35 | 29 | 34 |
+| ![](../split-keyboard/part-switch.svg) | Switch | Kailh Islet CPG1353S01D01-07 | 29 | 34 |
+| ![](../split-keyboard/part-stabiliser.svg) | Stabiliser | Gateron KS-57B210T, 2u | 3 | 3 |
+| ![](../split-keyboard/part-screw.svg) | Screw | M2 × 5 mm | 8 | 8 |
+| ![](../split-keyboard/part-cell.svg) | Battery | CR2032 | 2 | 2 |
+
+| Picture | Part | Type | Left | Right |
+|---|---|---|---|---|
+| ![](../common/diode-1n4148.svg) | Key diode | 1N4148 | 29 | 34 |
+| ![](../common/diode-bat85s.svg) | D1, D2 | BAT85S | 2 | 2 |
+| ![](../common/diode-bat85s.svg) | D21, D22 | BAT85S |  | 2 |
+| ![](../common/resistor.svg) | R1 | 330 Ω | 1 | 1 |
+| ![](../common/resistor.svg) | R1 of right-port | 330 Ω |  | 1 |
+| ![](../common/resistor-10k.svg) | R2 of right-port | 10 kΩ |  | 1 |
+| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3 V | 1 | 1 |
+| ![](../common/capacitor-pillow.svg) | C2 | 22 µF, not polarised | 1 | 1 |
+| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 | 1 |
+| ![](../split-keyboard/part-k1.svg) | K1 | AQY211EH |  | 1 |
+| ![](../split-keyboard/part-f1.svg) | F1 | PTR060V0010-BK |  | 1 |
+
+| Picture | Tool or material | Use |
 |---|---|---|
-| Deck | `left-deck`, `right-deck` | 1 each |
-| Base | `left-base`, `right-base` | 1 each |
-| Power slider | `left-knob`, `right-knob` | 1 each |
-| Battery door | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 1 each |
-| Cover | `cover-L07` to `cover-R44` | 9 |
-| Keycap | 22 kinds, `cap-l00` to `cap-r40` | 63 |
-
-![The two kinds of XIAO, 4396, power switch, right-port board, switch, switch socket, stabiliser and battery holder](../split-keyboard/parts-boards.en.svg)
-
-| Part | Type | Left | Right |
-|---|---|---|---|
-| XIAO | Seeed XIAO nRF52840 | 1 | |
-| XIAO Plus | Seeed XIAO nRF52840 Plus | | 1 |
-| 4396 | Adafruit 4396 USB-C port | | 1 |
-| right-port board | 95 × 9.9 mm | | 1 |
-| Power switch | EG1218 | 1 | 1 |
-| Battery holder | BS-08-B2AA016 | 2 | 2 |
-| Switch socket | KH-PS-1702-35 | 29 | 34 |
-| Switch | Kailh Islet CPG1353S01D01-07 | 29 | 34 |
-| Stabiliser | Gateron KS-57B210T, 2u | 3 | 3 |
-| Screw | M2 × 5 mm | 8 | 8 |
-| Battery | CR2032 | 2 | 2 |
-
-![1N4148, BAT85S, 330 Ω, 10 kΩ, 100 µF, 22 µF, LP0701N3-G, AQY211EH, PTR060V and a screw](../split-keyboard/parts-leads.en.svg)
-
-| Part | Type | Left | Right |
-|---|---|---|---|
-| Key diode | 1N4148 | 29 | 34 |
-| D1, D2 | BAT85S | 2 | 2 |
-| D21, D22 | BAT85S | | 2 |
-| R1 | 330 Ω | 1 | 1 |
-| R1 of right-port | 330 Ω | | 1 |
-| R2 of right-port | 10 kΩ | | 1 |
-| C1 | 100 µF, 6.3 V | 1 | 1 |
-| C2 | 22 µF, not polarised | 1 | 1 |
-| Q1 | LP0701N3-G | 1 | 1 |
-| K1 | AQY211EH | | 1 |
-| F1 | PTR060V0010-BK | | 1 |
-
-You also need 12 m of AWG30 insulated wire.
+| ![](../common/iron.svg) | Soldering iron with a fine tip | Soldering |
+| ![](../common/solder.svg) | Solder | Soldering |
+| ![](../common/cutters.svg) | Side cutters | Cutting wires and leads |
+| ![](../common/knife.svg) | Knife | Stripping wires |
+| ![](../common/tweezers.svg) | Tweezers | Holding small parts, checking keys |
+| ![](../common/ruler.svg) | Ruler | Measuring wires |
+| ![](../common/multimeter.svg) | Multimeter | Measuring continuity and voltage |
+| ![](../common/screwdriver.svg) | Phillips screwdriver | Tightening screws |
+| ![](../common/wire.svg) | AWG30 insulated wire, 12 m | Wiring |
+| ![](../common/tape.svg) | Polyimide tape | Insulating and holding |
+| ![](../common/tubing.svg) | Insulating tubing | Insulating joints |
+| ![](../common/card.svg) | Card | Holding the XIAO and the power switch |
+| ![](../common/pen.svg) | Pen | Writing the names of the wires |
+| ![](../common/cable.svg) | USB cable | Connecting to a computer |
+| ![](../common/cable-c.svg) | Cable with USB-C at both ends | Checking the 4396 |
 
 The S wires and C wires can also be enamelled wire, 0.2–0.3 mm in diameter. In that case, get 7 m of enamelled wire and 5 m of insulated wire. The enamelled wire must be UEW (polyurethane), which can be soldered without stripping its coating.
 
-Tools: a soldering iron with a fine tip, solder, side cutters, a knife, tweezers, a ruler, a multimeter, a Phillips screwdriver, polyimide tape and insulating tubing. You also need a USB cable for the computer, a cable with USB-C at both ends, and the firmware files `split_keyboard_left.uf2` and `split_keyboard_right.uf2`.
+You also need the firmware files `split_keyboard_left.uf2` and `split_keyboard_right.uf2`.
 
 ### Wire patterns
 

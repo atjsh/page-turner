@@ -33,6 +33,8 @@ const GREY: &str = "#878787";
 const TEXT: f64 = 13.;
 /// Radius of the circle round a number.
 const MARK: f64 = 8.5;
+/// What the pictures for the lists of parts have in common.
+const TABLE: &str = "view = [25, 35, 0]\nsize = [88, 56]\nthin = ['*']";
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -43,7 +45,11 @@ struct Book {
     /// The words on the drawings in Korean. A figure with any of them is drawn once for each language.
     #[serde(default)]
     korean: Words,
+    #[serde(default)]
     figure: Vec<Figure>,
+    /// Small pictures for the lists of parts: a name and what differs from the usual figure of this kind.
+    #[serde(default)]
+    table: BTreeMap<String, toml::Table>,
 }
 
 type Words = BTreeMap<String, String>;
@@ -1060,7 +1066,13 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
 pub fn draw(model: &Path, book: &Path, folder: &Path, only: &str) -> Result<()> {
     let parts = load(model)?;
     let text = std::fs::read_to_string(book).with_context(|| book.display().to_string())?;
-    let list: Book = toml::from_str(&text).with_context(|| book.display().to_string())?;
+    let mut list: Book = toml::from_str(&text).with_context(|| book.display().to_string())?;
+    for (name, own) in std::mem::take(&mut list.table) {
+        let mut all: toml::Table = toml::from_str(TABLE)?;
+        all.extend(own);
+        all.insert("name".into(), name.as_str().into());
+        list.figure.push(all.try_into().context(name)?);
+    }
     for pattern in &list.round {
         ensure!(
             parts.iter().any(|p| matches(pattern, &p.name)),

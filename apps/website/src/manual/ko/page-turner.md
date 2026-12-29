@@ -24,24 +24,45 @@ description: 페이지 터너를 손으로 납땜하고 조립하는 방법. 부
 
 ![부품을 위에서부터 키캡, 키 스위치, 프레임, 전원 슬라이더, 기판, 배터리, 너트, 나사, 바닥판, 고무발 순서로 펼친 그림](../page-turner/case-parts.ko.svg)
 
-| 부품 | 규격 | 개수 |
+| 그림 | 출력물 | 개수 |
 |---|---|---|
-| 기판 | 손납땜용 | 1 |
-| XIAO | Seeed XIAO nRF52840 | 1 |
-| Q1 | LP0701N3-G | 1 |
-| R1 | 270 Ω, MFR-25FBF52-270R | 1 |
-| C1 | 100 µF, 6.3TWL100MEFC5X11 | 1 |
-| C2 | 4.7 µF, FG24X7R1E475KRT06 | 1 |
-| SW1 | Alps SSSS811101 | 1 |
-| 배터리 홀더 | BS-08-B2AA016 | 1 |
-| 키 스위치 | Kailh CPG1353S01D01-07 | 2 |
-| 배터리 | CR2032 | 1 |
-| 출력물 | 프레임, 바닥판, 키캡 왼쪽과 오른쪽 | 각 1 |
-| 출력물 | 전원 슬라이더 1번, 2번, 3번 | 각 1 |
-| 나사와 너트 | M1.6 × 6 mm 접시머리, M1.6 너트 | 각 1 |
-| 고무발 | 접착식, 25 × 1.9 × 1.5 mm | 2 |
+| ![](../page-turner/part-frame.svg) | 프레임 | 1 |
+| ![](../page-turner/part-base.svg) | 바닥판 | 1 |
+| ![](../page-turner/part-caps.svg) | 키캡 왼쪽, 오른쪽 | 각 1 |
+| ![](../page-turner/part-slider.svg) | 전원 슬라이더 1번, 2번, 3번 | 각 1 |
 
-도구는 인두와 가는 실납, 니퍼, 핀셋, 멀티미터, 십자드라이버, 테이프, 젤 타입 순간접착제, 이쑤시개, 연필, 그리스를 준비하세요. USB-C 케이블과 펌웨어 파일 `page_turner.uf2`도 필요합니다.
+| 그림 | 부품 | 규격 | 개수 |
+|---|---|---|---|
+| ![](../page-turner/part-board.svg) | 기판 | 손납땜용 | 1 |
+| ![](../page-turner/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |
+| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 |
+| ![](../common/resistor.svg) | R1 | 270 Ω, MFR-25FBF52-270R | 1 |
+| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3TWL100MEFC5X11 | 1 |
+| ![](../common/capacitor-lens.svg) | C2 | 4.7 µF, FG24X7R1E475KRT06 | 1 |
+| ![](../page-turner/part-sw1.svg) | SW1 | Alps SSSS811101 | 1 |
+| ![](../page-turner/part-holder.svg) | 배터리 홀더 | BS-08-B2AA016 | 1 |
+| ![](../page-turner/part-switch.svg) | 키 스위치 | Kailh CPG1353S01D01-07 | 2 |
+| ![](../page-turner/part-cell.svg) | 배터리 | CR2032 | 1 |
+| ![](../page-turner/part-screw.svg) | 나사 | M1.6 × 6 mm 접시머리 | 1 |
+| ![](../page-turner/part-nut.svg) | 너트 | M1.6 | 1 |
+| ![](../page-turner/part-foot.svg) | 고무발 | 접착식, 25 × 1.9 × 1.5 mm | 2 |
+
+| 그림 | 도구와 재료 | 용도 |
+|---|---|---|
+| ![](../common/iron.svg) | 인두기 | 납땜 |
+| ![](../common/solder.svg) | 가는 실납 | 납땜 |
+| ![](../common/cutters.svg) | 니퍼 | 부품 다리 자르기 |
+| ![](../common/tweezers.svg) | 핀셋 | 작은 부품 잡기 |
+| ![](../common/multimeter.svg) | 멀티미터 | 전압과 저항 재기 |
+| ![](../common/screwdriver.svg) | 십자드라이버 | 나사 조이기 |
+| ![](../common/tape.svg) | 테이프 | XIAO와 슬라이더 고정 |
+| ![](../common/glue.svg) | 젤 타입 순간접착제 | 너트 고정 |
+| ![](../common/toothpick.svg) | 이쑤시개 | 접착제 바르기 |
+| ![](../common/grease.svg) | 그리스 | 나사 끝에 바르기 |
+| ![](../common/pencil.svg) | 연필 | 슬라이더 자리 표시 |
+| ![](../common/cable.svg) | USB-C 케이블 | 컴퓨터 연결 |
+
+펌웨어 파일 `page_turner.uf2`도 필요합니다.
 
 ## 기판에 부품 붙이기
 

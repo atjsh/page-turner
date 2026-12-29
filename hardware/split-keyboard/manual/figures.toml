@@ -18,13 +18,6 @@ round = ["*/Cap/*"]
 "Deck" = "상판"
 "Base" = "바닥판"
 "Battery door" = "배터리 문"
-"Power switch" = "전원 스위치"
-"right-port board" = "right-port 기판"
-"Switch" = "스위치"
-"Switch socket" = "스위치 소켓"
-"Stabiliser" = "스태빌라이저"
-"Battery holder" = "배터리 홀더"
-"Screw" = "나사"
 "Black" = "검은 선"
 "Hollow" = "속이 빈 선"
 "Short stripes" = "짧은 줄무늬 선"
@@ -111,43 +104,6 @@ label = [
   { text = "Power slider", at = [["R/Knob", [1, 0.5, 0.5]]], to = [24, 0] },
   { text = "Base", at = [["R/Base", [1, 0.5, 0.3]]], to = [40, 0] },
   { text = "Battery door", at = [["R/Door/2", [1, 0.5, 0.3]]], to = [40, 0] },
-]
-
-[[figure]]
-name = "parts-boards"
-view = [0, 50, 0]
-size = [560, 400]
-show = ["Loose/XIAO/*", "Loose/XIAO Plus/*", "Loose/4396/*", "Loose/right-port/*", "Loose/Switch/*", "Loose/Socket/*", "Loose/Stabiliser/*", "Loose/Holder/*", "Loose/EG1218/*"]
-thin = ["*/fine/*"]
-black = ["Loose/right-port/fine/Letters front"]
-label = [
-  { text = "XIAO nRF52840", at = [["Loose/XIAO/Board", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "XIAO nRF52840 Plus", at = [["Loose/XIAO Plus/Board", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "4396", at = [["Loose/4396/Wings", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "Power switch", at = [["Loose/EG1218/Pin 2", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "right-port board", at = [["Loose/right-port/Board", [1, 0.5, 0.5]]], to = [14, 0] },
-  { text = "Switch", at = [["Loose/Switch/Housing", [0.5, 0, 0]]], to = [0, 14] },
-  { text = "Switch socket", at = [["Loose/Socket/Body", [0.6, 0, 0]]], to = [0, 10] },
-  { text = "Stabiliser", at = [["Loose/Stabiliser/Wire", [0.5, 0, 0]]], to = [0, 20] },
-  { text = "Battery holder", at = [["Loose/Holder/Body", [0.5, 0, 0]]], to = [0, 14] },
-]
-
-[[figure]]
-name = "parts-leads"
-view = [0, 50, 0]
-size = [560, 400]
-show = ["Loose/1N4148/*", "Loose/BAT85S/*", "Loose/330/*", "Loose/10k/*", "Loose/C1/*", "Loose/C2/*", "Loose/Q1/*", "Loose/K1/*", "Loose/F1/*", "Loose/Screw"]
-label = [
-  { text = "1N4148", at = [["Loose/1N4148/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "BAT85S", at = [["Loose/BAT85S/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "330 Ω", at = [["Loose/330/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "10 kΩ", at = [["Loose/10k/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "100 µF", at = [["Loose/C1/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "22 µF", at = [["Loose/C2/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "LP0701N3-G", at = [["Loose/Q1/Body", [0.5, 0, 0]]], to = [0, 14] },
-  { text = "AQY211EH", at = [["Loose/K1/Body", [0.5, 0, 0]]], to = [0, 14] },
-  { text = "PTR060V", at = [["Loose/F1/Body", [0.5, 0, 0]]], to = [0, 10] },
-  { text = "Screw", at = [["Loose/Screw", [0.5, 0, 0]]], to = [0, 10] },
 ]
 
 [[figure]]
@@ -1360,3 +1316,25 @@ arrow = [{ from = [270, 95.4, 9.2], to = [280, 95.4, 9.2] }]
 thin = ["*/fine/*"]
 move = [{ parts = ["R/Knob"], by = [-2.5, 0, 0] }]
 hand = ["R/Knob"]
+
+# The pictures in the lists of parts. Tools and parts with leads are in ../../common/manual.
+[table]
+part-deck = { show = ["R/Deck"], size = [120, 90] }
+part-base = { show = ["R/Base"], size = [120, 90] }
+part-knob = { show = ["R/Knob"] }
+part-door = { show = ["R/Door/1"] }
+part-covers = { show = ["Loose/Covers/*"] }
+part-caps = { show = ["Loose/Caps/*"] }
+part-xiao = { show = ["Loose/XIAO/*"] }
+part-xiao-plus = { show = ["Loose/XIAO Plus/*"] }
+part-4396 = { show = ["Loose/4396/*"] }
+part-right-port = { show = ["Loose/right-port/*"], hide = ["Loose/right-port/fine/Letters back"], black = ["Loose/right-port/fine/Letters front"] }
+part-power-switch = { show = ["Loose/EG1218/*"] }
+part-holder = { show = ["Loose/Holder/*"] }
+part-socket = { show = ["Loose/Socket/*"] }
+part-switch = { show = ["Loose/Switch/*"] }
+part-stabiliser = { show = ["Loose/Stabiliser/*"] }
+part-screw = { show = ["R/Screw/1"], view = [25, -30, 0] }
+part-cell = { show = ["R/Cell/1/*"], view = [205, -35, 0] }
+part-k1 = { show = ["Port/K1/*"] }
+part-f1 = { show = ["Port/F1/*"] }

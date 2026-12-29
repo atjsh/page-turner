@@ -1,5 +1,6 @@
 """Leaded parts and wires for the drawings of the assembly guides. Millimetres; bodies lie on z = 0."""
 
+import math
 import sys
 
 sys.dont_write_bytecode = True
@@ -63,6 +64,36 @@ def to92(width=4.6, depth=3.6, height=4.6):
     round_ = m.CrossSection.circle(width / 2, 48)
     flat = m.CrossSection.square((width + 1, depth), True).translate((0, width / 2 - depth / 2))
     return M.extrude(round_ ^ flat, height)
+
+
+def tube(points, d=0.55, sides=12):
+    """A wire as one skin, so that its bends draw no lines."""
+    p = np.array(points, float)
+    way = np.gradient(p, axis=0)
+    way /= np.linalg.norm(way, axis=1, keepdims=True)
+    side = np.cross(way[0], (0, 0, 1) if abs(way[0][2]) < 0.9 else (1, 0, 0))
+    turns = np.linspace(0, 2 * math.pi, sides, endpoint=False)
+    skin = []
+    for at, w in zip(p, way):
+        side = side - w * side.dot(w)
+        side /= np.linalg.norm(side)
+        up = np.cross(w, side)
+        skin.append(at + (np.outer(np.cos(turns), side) + np.outer(np.sin(turns), up)) * d / 2)
+    n, i = len(p), np.arange(sides)
+    j = (i + 1) % sides
+    faces = [np.stack([[k * sides + i, k * sides + j, k * sides + sides + j], [k * sides + i, k * sides + sides + j, k * sides + sides + i]]).transpose(0, 2, 1).reshape(-1, 3) for k in range(n - 1)]
+    faces += [np.stack([0 * i[1:-1], j[1:-1], i[1:-1]], 1), np.stack([0 * i[1:-1], i[1:-1], j[1:-1]], 1) + (n - 1) * sides]
+    return np.vstack(skin), np.vstack(faces)
+
+
+def pillow():
+    """The dipped body of a small capacitor, lying."""
+    turns = [(k, math.radians(90 * k + 90 * i / 8)) for k in range(4) for i in range(9)]
+    rings = [
+        [((w - 1.2) * (1, -1, -1, 1)[k] + 1.2 * math.cos(t), (w - 1.2) * (1, 1, -1, -1)[k] + 1.2 * math.sin(t), z) for k, t in turns]
+        for w, z in ((2.3, -1.6), (2.75, -1.2), (2.75, 1.2), (2.3, 1.6))
+    ]
+    return union([M.hull_points(a + b) for a, b in zip(rings, rings[1:])])
 
 
 def cell_holder():

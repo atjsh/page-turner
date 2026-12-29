@@ -8,7 +8,7 @@ Needs the packages of ../../page-turner/enclosure/requirements.txt and kicad-cli
 
 Millimetres on the desk, z up. The left half starts at x = 0, the right one at x = RIGHT. Names begin with
 L/, R/, Port/ (right-port) or Outlet/ (Adafruit 4396). The other groups lie elsewhere for themselves:
-Bare/ one socket for each diode shape, Loose/ the bought parts side by side. In both halves, Open/ are the wires
+Bare/ one socket for each diode shape, Loose/ parts for the lists at the start. In both halves, Open/ are the wires
 while the deck stands up behind the base. Name/ and Part/ only mark the place for the name of a key or a part.
 Wires come in two parts, dark and light, so that a figure can fill the dark one and tell them apart by a pattern.
 wires.csv holds the routes and diodes.csv the diodes, both in the frame of the keys (../enclosure/geometry.py).
@@ -41,6 +41,7 @@ import manifold3d as m
 import outlet
 from common import components as leaded
 from common import glb
+from common.components import tube
 from geometry import (
     C, D, F, H, S, U, axis, box, cyl, loft, post, rects, rows, rr, stab, union, world,
 )  # fmt: skip
@@ -138,26 +139,6 @@ def flat(points, z):
     p = np.array(points, float)
     p[:, 2] = np.where(p[:, 2] < 0.4, np.interp(p[:, 2], (-0.4, 0.4), (z, 0.4)), p[:, 2])
     return p[np.append(True, np.linalg.norm(np.diff(p, axis=0), axis=1) > 1e-6)]
-
-
-def tube(points, d=0.55, sides=12):
-    """A wire as one skin, so that its bends draw no lines."""
-    p = np.array(points, float)
-    way = np.gradient(p, axis=0)
-    way /= np.linalg.norm(way, axis=1, keepdims=True)
-    side = np.cross(way[0], (0, 0, 1) if abs(way[0][2]) < 0.9 else (1, 0, 0))
-    turns = np.linspace(0, 2 * math.pi, sides, endpoint=False)
-    skin = []
-    for at, w in zip(p, way):
-        side = side - w * side.dot(w)
-        side /= np.linalg.norm(side)
-        up = np.cross(w, side)
-        skin.append(at + (np.outer(np.cos(turns), side) + np.outer(np.sin(turns), up)) * d / 2)
-    n, i = len(p), np.arange(sides)
-    j = (i + 1) % sides
-    faces = [np.stack([[k * sides + i, k * sides + j, k * sides + sides + j], [k * sides + i, k * sides + sides + j, k * sides + sides + i]]).transpose(0, 2, 1).reshape(-1, 3) for k in range(n - 1)]
-    faces += [np.stack([0 * i[1:-1], j[1:-1], i[1:-1]], 1), np.stack([0 * i[1:-1], i[1:-1], j[1:-1]], 1) + (n - 1) * sides]
-    return np.vstack(skin), np.vstack(faces)
 
 
 def hidden(name, points, over):
@@ -280,12 +261,6 @@ def diode(name, at, way, tab, long=0.0):
     put(f"{name}/Ring lead", leaded.between(at - way * 1.9, at - way * (3.4 + long), 0.5))
 
 
-def pillow():
-    """The dipped body of the small capacitor."""
-    ring = [(w, z) for w, z in ((2.3, -1.6), (2.75, -1.2), (2.75, 1.2), (2.3, 1.6))]
-    return loft([(rr(-w, w, -w, w, 1.2), z) for w, z in ring])
-
-
 def power(side, at):
     """The parts of ../pcb/*/ at the ends of the leads, as routed. Bodies fill the room that fittings.power keeps."""
     r = side == "R"
@@ -311,7 +286,7 @@ def power(side, at):
     add("Q1", {"Body": body}, legs)
     # Small capacitor, lying.
     x, y, z = (48.6, 13.1, -0.6) if r else (20.4, 14.6, 5.9)
-    lens = pillow().translate((x, y, z))
+    lens = leaded.pillow().translate((x, y, z))
     s = 1 if r else -1
     add("C2", {"Body": lens}, [[(x + s * 1.5, at[n][1], z), at[n]] for n in ("6", "7")])
     x, y, z = (51.1, 4.8, -1.4) if r else (87.5, 10.3, 6.6)
@@ -585,7 +560,7 @@ def bare(diodes):
 
 
 def loose(xiao):
-    """The bought parts, for the picture at the start. Places are middles on the desk."""
+    """The parts for the lists at the start. Places are middles on the desk."""
 
     def copy(old, new, x, y, way=None):
         found = {n: p for n, p in parts.items() if n.startswith(old)}
@@ -620,33 +595,16 @@ def loose(xiao):
         wire(f"Loose/EG1218 wires/{name}", [a, (x, y - 4, z + 0.6), (x, y - 11, z)], near(name), tilt=False)
         put(f"Loose/EG1218 wires/Joint {n}", blob(a, 1.5), tilt=False)
 
-    def leads(name, body, ends, d=0.5):
-        for part, q in body.items():
-            put(f"Loose/{name}/{part}", q, tilt=False)
-        put(f"Loose/{name}/Leads", union([leaded.between(a, b, d) for a, b in ends]), tilt=False)
-
-    # A second picture at a larger scale.
-    y = 60
-    for name, x, size, d, bands in (
-        ("1N4148", -1, 3.9, 1.95, [0.35]), ("BAT85S", 25, 4.1, 2.0, [0.5]),
-        ("330", 51, 6.3, 2.3, [0.6, 1.5, 2.4, 3.3, 4.9]), ("10k", 77, 3.7, 2.1, [0.4, 0.95, 1.5, 2.05, 2.7]),
-    ):  # fmt: skip
-        z = d / 2
-        body = leaded.between((x - size / 2, y, z), (x + size / 2, y, z), d, segments=32)
-        ring = [leaded.between((x - size / 2 + v, y, z), (x - size / 2 + v + 0.45, y, z), d + 0.06, segments=32) for v in bands]
-        leads(name, {"Body": body, "Ring": union(ring)}, [((x + s * size / 2, y, z), (x + s * 9, y, z)) for s in (-1, 1)])
-    y = 38
-    can = leaded.can((0, y, 0), (-1, 0, 0), 5.2, 11.2)
-    skin = leaded.can((0, y, 0), (-1, 0, 0), 5.26, 11.2) - can
-    stripe = skin ^ box(-10.6, -2, y + 0.9, y + 4, 2.6, 6)
-    leads("C1", {"Body": can, "Stripe": stripe}, [((-0.3, y - 1, 2.6), (9, y - 1, 2.6)), ((-0.3, y + 1, 2.6), (7, y + 1, 2.6))])
-    lens = pillow().translate((21, y, 1.6))
-    leads("C2", {"Body": lens}, [((22, y + s * 2.5, 1.6), (31, y + s * 2.5, 1.6)) for s in (-1, 1)])
-    body = leaded.to92().transform(((0, 0, -1, 44), (1, 0, 0, y), (0, -1, 0, 1.8)))
-    leads("Q1", {"Body": body}, [((43.5, y + v, 1.8), (53, y + v, 1.8)) for v in (-1.27, 0, 1.27)], 0.45)
-    copy("Port/K1/", "K1/", 66, y)
-    copy("Port/F1/", "F1/", 81, y)
-    copy("R/Screw/1", "Screw", 96, y, ((0, 0, 1), (0, 1, 0), (-1, 0, 0)))
+    # All covers, and a small and a large keycap.
+    lids = sorted((n for n in parts if "/Cover/" in n), key=lambda n: -np.ptp(parts[n][0][:, 0]))
+    for i, row in enumerate((lids[:2], lids[2:5], lids[5:])):
+        x = 0
+        for n in row:
+            wide = np.ptp(parts[n][0][:, 0])
+            copy(n, "Covers/" + n.split("/")[-1], x + wide / 2, 60 + 24 * i)
+            x += wide + 6
+    copy("R/Cap/K", "Caps/K", 0, 150)
+    copy("R/Cap/Enter", "Caps/Enter", 34, 150)
 
 
 def patterns():

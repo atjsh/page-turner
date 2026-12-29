@@ -144,10 +144,35 @@
   vertical-align: top;
 }
 
+/* The pictures in the lists of parts. */
+.manual td img {
+  max-width: none;
+  margin: 0;
+}
+
+.manual tr:has(img) td {
+  vertical-align: middle;
+}
+
 .manual th {
   border-top: 1px solid #d4d4d4;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* On a phone these lists shrink, so that the quantities stay in sight. */
+@media screen and (max-width: 39.99rem) {
+  .manual table:has(img) {
+    font-size: 0.875rem;
+  }
+
+  .manual table:has(img) :is(th, td) {
+    padding-right: 0.5rem;
+  }
+
+  .manual td img {
+    zoom: 0.66;
+  }
 }
 
 /* On paper, and in the PDF that pdf.mjs makes of it: a manual on A4 with a cover, the contents and numbered pages. */

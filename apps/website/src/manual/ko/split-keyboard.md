@@ -30,52 +30,64 @@ description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립�
 
 ![오른쪽 절반의 출력물을 위에서부터 키캡과 덮개, 상판, 전원 슬라이더, 바닥판, 배터리 문, 나사 순서로 펼친 그림](../split-keyboard/case-parts.ko.svg)
 
-| 출력물 | 파일 | 개수 |
+| 그림 | 출력물 | 파일 | 개수 |
+|---|---|---|---|
+| ![](../split-keyboard/part-deck.svg) | 상판 | `left-deck`, `right-deck` | 각 1 |
+| ![](../split-keyboard/part-base.svg) | 바닥판 | `left-base`, `right-base` | 각 1 |
+| ![](../split-keyboard/part-knob.svg) | 전원 슬라이더 | `left-knob`, `right-knob` | 각 1 |
+| ![](../split-keyboard/part-door.svg) | 배터리 문 | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 각 1 |
+| ![](../split-keyboard/part-covers.svg) | 덮개 | `cover-L07`부터 `cover-R44`까지 | 9 |
+| ![](../split-keyboard/part-caps.svg) | 키캡 | `cap-l00`부터 `cap-r40`까지 22종 | 63 |
+
+| 그림 | 부품 | 규격 | 왼쪽 | 오른쪽 |
+|---|---|---|---|---|
+| ![](../split-keyboard/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |  |
+| ![](../split-keyboard/part-xiao-plus.svg) | XIAO Plus | Seeed XIAO nRF52840 Plus |  | 1 |
+| ![](../split-keyboard/part-4396.svg) | 4396 | Adafruit 4396 USB-C 단자 |  | 1 |
+| ![](../split-keyboard/part-right-port.svg) | right-port 기판 | 95 × 9.9 mm |  | 1 |
+| ![](../split-keyboard/part-power-switch.svg) | 전원 스위치 | EG1218 | 1 | 1 |
+| ![](../split-keyboard/part-holder.svg) | 배터리 홀더 | BS-08-B2AA016 | 2 | 2 |
+| ![](../split-keyboard/part-socket.svg) | 스위치 소켓 | KH-PS-1702-35 | 29 | 34 |
+| ![](../split-keyboard/part-switch.svg) | 스위치 | Kailh Islet CPG1353S01D01-07 | 29 | 34 |
+| ![](../split-keyboard/part-stabiliser.svg) | 스태빌라이저 | Gateron KS-57B210T, 2u | 3 | 3 |
+| ![](../split-keyboard/part-screw.svg) | 나사 | M2 × 5 mm | 8 | 8 |
+| ![](../split-keyboard/part-cell.svg) | 배터리 | CR2032 | 2 | 2 |
+
+| 그림 | 부품 | 규격 | 왼쪽 | 오른쪽 |
+|---|---|---|---|---|
+| ![](../common/diode-1n4148.svg) | 키 다이오드 | 1N4148 | 29 | 34 |
+| ![](../common/diode-bat85s.svg) | D1, D2 | BAT85S | 2 | 2 |
+| ![](../common/diode-bat85s.svg) | D21, D22 | BAT85S |  | 2 |
+| ![](../common/resistor.svg) | R1 | 330 Ω | 1 | 1 |
+| ![](../common/resistor.svg) | right-port의 R1 | 330 Ω |  | 1 |
+| ![](../common/resistor-10k.svg) | right-port의 R2 | 10 kΩ |  | 1 |
+| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3 V | 1 | 1 |
+| ![](../common/capacitor-pillow.svg) | C2 | 22 µF, 극성 없음 | 1 | 1 |
+| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 | 1 |
+| ![](../split-keyboard/part-k1.svg) | K1 | AQY211EH |  | 1 |
+| ![](../split-keyboard/part-f1.svg) | F1 | PTR060V0010-BK |  | 1 |
+
+| 그림 | 도구와 재료 | 용도 |
 |---|---|---|
-| 상판 | `left-deck`, `right-deck` | 각 1 |
-| 바닥판 | `left-base`, `right-base` | 각 1 |
-| 전원 슬라이더 | `left-knob`, `right-knob` | 각 1 |
-| 배터리 문 | `left-door-1`, `left-door-2`, `right-door-1`, `right-door-2` | 각 1 |
-| 덮개 | `cover-L07`부터 `cover-R44`까지 | 9 |
-| 키캡 | `cap-l00`부터 `cap-r40`까지 22종 | 63 |
-
-![XIAO 두 가지, 4396, 전원 스위치, right-port 기판, 스위치, 스위치 소켓, 스태빌라이저, 배터리 홀더](../split-keyboard/parts-boards.ko.svg)
-
-| 부품 | 규격 | 왼쪽 | 오른쪽 |
-|---|---|---|---|
-| XIAO | Seeed XIAO nRF52840 | 1 | |
-| XIAO Plus | Seeed XIAO nRF52840 Plus | | 1 |
-| 4396 | Adafruit 4396 USB-C 단자 | | 1 |
-| right-port 기판 | 95 × 9.9 mm | | 1 |
-| 전원 스위치 | EG1218 | 1 | 1 |
-| 배터리 홀더 | BS-08-B2AA016 | 2 | 2 |
-| 스위치 소켓 | KH-PS-1702-35 | 29 | 34 |
-| 스위치 | Kailh Islet CPG1353S01D01-07 | 29 | 34 |
-| 스태빌라이저 | Gateron KS-57B210T, 2u | 3 | 3 |
-| 나사 | M2 × 5 mm | 8 | 8 |
-| 배터리 | CR2032 | 2 | 2 |
-
-![1N4148, BAT85S, 330 Ω, 10 kΩ, 100 µF, 22 µF, LP0701N3-G, AQY211EH, PTR060V, 나사](../split-keyboard/parts-leads.ko.svg)
-
-| 부품 | 규격 | 왼쪽 | 오른쪽 |
-|---|---|---|---|
-| 키 다이오드 | 1N4148 | 29 | 34 |
-| D1, D2 | BAT85S | 2 | 2 |
-| D21, D22 | BAT85S | | 2 |
-| R1 | 330 Ω | 1 | 1 |
-| right-port의 R1 | 330 Ω | | 1 |
-| right-port의 R2 | 10 kΩ | | 1 |
-| C1 | 100 µF, 6.3 V | 1 | 1 |
-| C2 | 22 µF, 극성 없음 | 1 | 1 |
-| Q1 | LP0701N3-G | 1 | 1 |
-| K1 | AQY211EH | | 1 |
-| F1 | PTR060V0010-BK | | 1 |
-
-그 밖에 AWG30 절연 전선 12 m가 필요합니다.
+| ![](../common/iron.svg) | 끝이 가는 인두기 | 납땜 |
+| ![](../common/solder.svg) | 실납 | 납땜 |
+| ![](../common/cutters.svg) | 니퍼 | 전선과 부품 다리 자르기 |
+| ![](../common/knife.svg) | 칼 | 전선 피복 벗기기 |
+| ![](../common/tweezers.svg) | 핀셋 | 작은 부품 잡기, 키 확인 |
+| ![](../common/ruler.svg) | 자 | 전선 길이 재기 |
+| ![](../common/multimeter.svg) | 멀티미터 | 도통과 전압 재기 |
+| ![](../common/screwdriver.svg) | 십자드라이버 | 나사 조이기 |
+| ![](../common/wire.svg) | AWG30 절연 전선, 12 m | 배선 |
+| ![](../common/tape.svg) | 폴리이미드 테이프 | 절연과 고정 |
+| ![](../common/tubing.svg) | 절연 튜브 | 납땜한 곳 절연 |
+| ![](../common/card.svg) | 두꺼운 종이 | XIAO와 전원 스위치 고정 |
+| ![](../common/pen.svg) | 펜 | 전선 이름 적기 |
+| ![](../common/cable.svg) | USB 케이블 | 컴퓨터 연결 |
+| ![](../common/cable-c.svg) | 양 끝이 USB-C인 케이블 | 4396 확인 |
 
 S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다. 이때는 에나멜선 7 m와 절연 전선 5 m를 준비하세요. 코팅을 벗기지 않고 납땜할 수 있는 UEW(폴리우레탄) 에나멜선이어야 합니다.
 
-도구는 끝이 가는 인두와 실납, 니퍼, 칼, 핀셋, 자, 멀티미터, 십자드라이버, 폴리이미드 테이프, 절연 튜브를 준비하세요. 컴퓨터에 연결할 USB 케이블, 양 끝이 USB-C인 케이블, 펌웨어 파일 `split_keyboard_left.uf2`와 `split_keyboard_right.uf2`도 필요합니다.
+펌웨어 파일 `split_keyboard_left.uf2`와 `split_keyboard_right.uf2`도 필요합니다.
 
 ### 전선 표시
 

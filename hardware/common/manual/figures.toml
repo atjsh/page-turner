@@ -1,0 +1,31 @@
+# Pictures of the tools for the lists in both assembly guides. The parts come from parts.py.
+# cargo run -p tools -- draw var/manual/common.glb hardware/common/manual/figures.toml apps/website/src/manual/common
+
+[table]
+iron = { show = ["Iron/*"] }
+solder = { show = ["Solder/*"] }
+wire = { show = ["Wire/*"] }
+cutters = { show = ["Cutters/*"], view = [30, 60, 0] }
+knife = { show = ["Knife/*"] }
+tweezers = { show = ["Tweezers/*"], view = [30, 65, 0] }
+ruler = { show = ["Ruler/*"] }
+multimeter = { show = ["Meter/*"] }
+screwdriver = { show = ["Driver/*"] }
+tape = { show = ["Tape/*"] }
+tubing = { show = ["Tubing/*"] }
+cable = { show = ["Cable A-C/*"] }
+cable-c = { show = ["Cable C-C/*"] }
+glue = { show = ["Glue/*"] }
+toothpick = { show = ["Toothpick/*"] }
+pencil = { show = ["Pencil/*"], black = ["Pencil/Lead"] }
+pen = { show = ["Pen/*"] }
+card = { show = ["Card"] }
+grease = { show = ["Grease/*"] }
+diode-1n4148 = { show = ["1N4148/*"] }
+diode-bat85s = { show = ["BAT85S/*"] }
+resistor = { show = ["330/*"] }
+resistor-10k = { show = ["10k/*"] }
+capacitor-can = { show = ["Can/*"] }
+capacitor-pillow = { show = ["Pillow/*"] }
+capacitor-lens = { show = ["Lens/*"] }
+transistor = { show = ["TO-92/*"] }

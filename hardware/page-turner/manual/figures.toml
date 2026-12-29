@@ -474,3 +474,20 @@ move = [
   { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]
 arrow = [{ from = [-24.1, -6, -16.3], around = [[20.6, -6, -6.65], [0, 1, 0], -23] }]
+
+# The pictures in the lists of parts. The board and what is on it are seen from the side with the parts.
+# Tools and parts with leads are in ../../common/manual.
+[table]
+part-frame = { show = ["Frame"] }
+part-base = { show = ["Base"] }
+part-caps = { show = ["* keycap"] }
+part-slider = { show = ["Slider 1"] }
+part-board = { show = ["Board/PCB", "Board/fine/Pad*", "Board/fine/Letters"], black = ["Board/fine/Letters"], view = [-25, -40, 180] }
+part-xiao = { show = ["Board/XIAO*", "Board/fine/XIAO*"], view = [-25, -40, 180] }
+part-sw1 = { show = ["Board/fine/SW1", "Board/fine/SW1 lever"], view = [-25, -40, 180] }
+part-holder = { show = ["Board/Holder", "Board/fine/Holder contacts"], view = [-25, -40, 180] }
+part-switch = { show = ["Left switch*"] }
+part-cell = { show = ["CR2032*"], view = [25, -35, 0] }
+part-screw = { show = ["Screw"] }
+part-nut = { show = ["Nut"] }
+part-foot = { show = ["Left foot"] }
