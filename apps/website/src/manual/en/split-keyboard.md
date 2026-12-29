@@ -2,11 +2,7 @@
 description: How to solder and assemble a wireless keyboard in two halves by hand. Drawings show the parts, the wire routes, the checks, the connection and how to change the batteries.
 ---
 
-![The keyboard from the rear. Each half has a USB-C port and a power slider at its outer end, and the right half has one more USB-C port at its inner end](../split-keyboard/keyboard.en.svg)
-
-Finish the right half first, then make the left half. The keys of the left half can only be checked with a finished right half.
-
-## Key to the drawings
+## Legend
 
 ![Inserting K1 into the right-port board. Grey is the part in hand, black is where to solder, a thick arrow is the way to insert or slide it](../split-keyboard/legend.en.svg)
 
@@ -23,6 +19,12 @@ Finish the right half first, then make the left half. The keys of the left half 
 > **Wires**
 >
 > Every wire must be insulated wire. Only the S wires and C wires may be enamelled wire instead. If 5 V touches a signal pad such as D4, D5 or D12, it can destroy the XIAO.
+
+## Left and right halves
+
+![The keyboard from the rear. Each half has a USB-C port and a power slider at its outer end, and the right half has one more USB-C port at its inner end](../split-keyboard/keyboard.en.svg)
+
+Finish the right half first, then make the left half. The keys of the left half can only be checked with a finished right half.
 
 ## Parts and tools
 
