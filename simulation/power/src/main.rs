@@ -18,8 +18,8 @@ mod view;
 use anyhow::Result;
 use circuit::{CELLS, Case, HARD, Use, visit};
 use clap::Parser;
-use judge::{PART, POF, into_cell, phases};
-use parts::{Board, SM, TH_HIGH, TH_HOT, TH_LOW, TH_TYPICAL};
+use judge::{PART, POF, phases};
+use parts::{Board, PAGE_TURNER, SM, TH_HIGH, TH_HOT, TH_LOW, TH_TYPICAL};
 use rayon::prelude::*;
 use sim_core::{
     cli::{Part, Product, Product::*},
@@ -108,14 +108,14 @@ fn boards(product: Option<Product>) -> Vec<Board> {
         Some(Product::Prod2Sm) => vec![SM],
         Some(Product::Prod2Th) => vec![TH_HIGH, TH_TYPICAL, TH_LOW],
         Some(_) => vec![parts::half(false, 3e6, 0.1)],
-        None => vec![SM, TH_HIGH, TH_TYPICAL, TH_LOW],
+        None => PAGE_TURNER.to_vec(),
     }
 }
 
 /// True if 3V3 falls below the firmware's stop on an ordinary cell, or a run fails.
 fn visits(boards: &[Board], hard: bool, air: Option<&str>, part: Part) -> Result<bool> {
-    let mut doing = visit().doing;
-    if let (Some(name), Use::Visit { first, again }) = (air, &mut doing) {
+    let mut base = visit();
+    if let (Some(name), Use::Visit { first, again }) = (air, &mut base.doing) {
         *again = format!("again_stock-{name}");
         let recorded = format!("first_stock-{name}");
         if std::fs::exists(format!("{}{recorded}.txt", circuit::AIR))? {
@@ -123,21 +123,17 @@ fn visits(boards: &[Board], hard: bool, air: Option<&str>, part: Part) -> Result
         }
     }
     let cells = if hard { &HARD[..] } else { &CELLS };
-    let cases: Vec<_> = boards
-        .iter()
-        .flat_map(|&board| {
-            cells.iter().map(move |&(volt, ohm)| Case {
+    let mut cases = Vec::new();
+    for &board in boards {
+        for &(volt, ohm) in cells {
+            cases.push(Case {
                 board,
                 volt,
                 ohm,
-                ..visit()
-            })
-        })
-        .map(|c| Case {
-            doing: doing.clone(),
-            ..c
-        })
-        .collect();
+                ..base.clone()
+            });
+        }
+    }
     let cases = part.slice(&cases)?;
     let rows: Vec<_> = cases
         .par_iter()
@@ -157,7 +153,7 @@ fn visits(boards: &[Board], hard: bool, air: Option<&str>, part: Part) -> Result
                     .filter(|(p, _)| **p != "pairing" || c.pairs())
                     .map(|(p, v)| format!("{p} {v:.2}"))
                     .collect();
-                let uc = into_cell(&t).0;
+                let uc = t.charge_into_cell().0;
                 println!("{head} | {} | into the cell {uc:.1} uC", low.join("  "));
             }
             Err(e) => {
@@ -243,7 +239,8 @@ fn run(cli: Cli) -> Result<bool> {
                 })
             });
             match product {
-                Prod2Sm | Prod2Th => view::run(boards(Some(product))[0], fault, &dir, part)?,
+                Prod2Sm => view::run(SM, fault, &dir, part)?,
+                Prod2Th => view::run(TH_HIGH, fault, &dir, part)?,
                 _ => {
                     anyhow::ensure!(fault.is_none(), "fault requires a Page Turner scene");
                     view::split::render(&dir, product)?;

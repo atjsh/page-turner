@@ -71,6 +71,8 @@ pub const TH_LOW: Board = Board {
     ..TH_HIGH
 };
 
+pub const PAGE_TURNER: [Board; 4] = [SM, TH_HIGH, TH_TYPICAL, TH_LOW];
+
 /// At 60 C. The leakage is our estimate between the limits at 25 C (0.1 uA) and 125 C (1 mA).
 pub const TH_HOT: Board = Board {
     name: "prod2-th, low threshold, 60 C",

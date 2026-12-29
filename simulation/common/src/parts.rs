@@ -118,15 +118,6 @@ C{name} q{name} 0 {uf}u ic={low:.6}
     )
 }
 
-/// Everything on the XIAO between 5V, BAT and 3V3, the same in Seeed's board files v1.1, v1.2 and v1.3.
-/// Q1: LP0404N3T5G Rev. G p. 2, threshold 0.92 V typical. Gate leakage only given as 10 uA at most: see `--leak`.
-/// D1: SDM20U40, DS30393 Rev. 12 p. 2 and fig. 2. Backwards 0.08 uA typical at 3 V.
-/// Charger BQ25101, SLUSBV8C p. 5: 75 nA at most into BAT without USB, 1 mA at most from USB.
-/// Capacitors: C4 on VIN, C30 on BAT, C9 and C25 on 5V, five on 3V3. `rail_v` is what is left on 3V3.
-pub fn xiao(u6: &U6, rail_v: f64) -> String {
-    xiao_supply(u6, rail_v, Charger::IdealSource)
-}
-
 #[derive(Clone, Copy)]
 pub enum Charger {
     /// Stiff upstream supply. Keep the USB current outside the cable drop calculation.
@@ -134,13 +125,19 @@ pub enum Charger {
     /// Current limited upstream source. The ready pin approximates the BQ25101 startup delay.
     FromPad,
 }
+
+/// Everything on the XIAO between 5V, BAT and 3V3, the same in Seeed's board files v1.1, v1.2 and v1.3.
+/// Q1: LP0404N3T5G Rev. G p. 2, threshold 0.92 V typical. Gate leakage only given as 10 uA at most: see `--leak`.
+/// D1: SDM20U40, DS30393 Rev. 12 p. 2 and fig. 2. Backwards 0.08 uA typical at 3 V.
+/// Charger BQ25101, SLUSBV8C p. 5: 75 nA at most into BAT without USB, 1 mA at most from USB.
+/// Capacitors: C4 on VIN, C30 on BAT, C9 and C25 on 5V, five on 3V3. `rail_v` is what is left on 3V3.
 pub fn xiao_supply(u6: &U6, rail_v: f64, charger: Charger) -> String {
     // U6's input is never lower than this, and Q1 keeps BAT at the same voltage.
     let in_v = f64::max(0., rail_v - u6.body_v);
     format!(
         "{}{}{}{}{}{}Rown own 0 .02\n",
         u6.netlist("vin"),
-        tree(charger),
+        power_tree(charger),
         ceramic("4", "vin", "0", 2.2, in_v),
         ceramic("30", "vbat", "0", 2.2, in_v),
         ceramic("9", "vbus", "0", 4.4, 0.),
@@ -149,11 +146,7 @@ pub fn xiao_supply(u6: &U6, rail_v: f64, charger: Charger) -> String {
 }
 
 /// The 20 pF of the two diodes are assumed. They matter only to the solver.
-pub fn power_tree() -> String {
-    tree(Charger::IdealSource)
-}
-
-fn tree(charger: Charger) -> String {
+pub fn power_tree(charger: Charger) -> String {
     // The BQ25101 short stage, input regulation curve and 0.55 ohm slope are estimates.
     let usb = step("v(vbus)-3.4", 5.);
     let (charge,temp)=match charger {

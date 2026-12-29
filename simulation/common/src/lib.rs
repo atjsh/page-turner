@@ -2,13 +2,14 @@
 pub mod cli;
 pub mod draw;
 pub mod event;
-pub mod life;
 pub mod parts;
 pub mod solve;
 pub mod supply;
 
-pub fn into_cell(t: &solve::Trace) -> (f64, f64) {
-    charge(&t.t_ms, &t.cell_ma)
+pub fn sample(t: &[f64], y: &[f64], q: f64) -> f64 {
+    let i = t.partition_point(|&v| v < q).clamp(1, t.len() - 1);
+    let f = ((q - t[i - 1]) / (t[i] - t[i - 1]).max(1e-12)).clamp(0., 1.);
+    y[i - 1] + f * (y[i] - y[i - 1])
 }
 
 /// Charge into the cell in uC and its peak in uA.

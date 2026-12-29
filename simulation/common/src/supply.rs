@@ -1,5 +1,5 @@
 //! Cell pack, contacts, USB and radio loads. Run power visit prod2-sm.
-use crate::parts::{Board, U6, xiao};
+use crate::parts::{Board, Charger, U6, xiao_supply};
 use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::fmt::Write;
@@ -64,7 +64,7 @@ Bcable host vbus I=max(0,v(host,vbus))/.5
                 },
                 s.rail_v,
             )
-            + &xiao(&s.u6, s.rail_v)
+            + &xiao_supply(&s.u6, s.rail_v, Charger::IdealSource)
     }
 }
 
@@ -124,10 +124,8 @@ pub fn sources(volt: f64, ohm: f64, pair: Option<Pair>, contact: &[(f64, f64)]) 
     if !contact.is_empty() {
         writeln!(s, "Vct ct 0 {}", pwl(contact)).unwrap();
     }
-    for id in ["", "2"]
-        .into_iter()
-        .take(if pair.is_some() { 2 } else { 1 })
-    {
+    let ids: &[&str] = if pair.is_some() { &["", "2"] } else { &[""] };
+    for id in ids {
         let out = if pair.is_some() {
             format!("anode{id}")
         } else {

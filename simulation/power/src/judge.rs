@@ -18,8 +18,6 @@ pub fn phases(t: &Trace) -> [f64; 6] {
     low
 }
 
-pub use sim_core::into_cell;
-
 /// Lowest supply voltage from `from` to `to`, as (ms, V).
 pub fn min_supply(t: &Trace, from: f64, to: f64) -> (f64, f64) {
     let mut best = (from, f64::INFINITY);

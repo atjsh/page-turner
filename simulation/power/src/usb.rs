@@ -1,10 +1,9 @@
 //! Run power usb prod2-th --part 1/12.
 //! What USB does to the cell and to 3V3: plugged in, pulled, slow, sagging or stuck low.
 use crate::circuit::{Case, Use, plug, visit};
-use crate::judge::into_cell;
 use crate::parts::{Blocker, Board, U6};
 use crate::solve::{Trace, solve};
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 
 pub const AT: f64 = 200.;
@@ -62,7 +61,7 @@ fn plugged(board: &Board) -> Result<Vec<(String, f64)>> {
         let worst = worst(&plug_cases(&board))?;
         out.push((
             format!("plugged in under load{name}"),
-            into_cell(&worst.1).0,
+            worst.1.charge_into_cell().0,
         ));
     }
     Ok(out)
@@ -87,7 +86,11 @@ pub fn worst(cases: &[Case]) -> Result<(Case, Trace)> {
         .iter()
         .cloned()
         .zip(done?)
-        .max_by(|a, b| into_cell(&a.1).0.total_cmp(&into_cell(&b.1).0))
+        .max_by(|a, b| {
+            a.1.charge_into_cell()
+                .0
+                .total_cmp(&b.1.charge_into_cell().0)
+        })
         .context("no cases")
 }
 
@@ -119,26 +122,30 @@ pub fn plug_cases(board: &Board) -> Vec<Case> {
     cases
 }
 
+// A row per cell, one result per regulator voltage within the row.
+fn asleep_cases(board: &Board, usb: &[(f64, f64)]) -> [[Case; OUT.len()]; CELLS.len()] {
+    CELLS.map(|(volt, ohm)| {
+        OUT.map(|out_v| Case {
+            board: *board,
+            volt,
+            ohm,
+            usb: usb.to_vec(),
+            u6: U6 {
+                out_v,
+                ..visit().u6
+            },
+            doing: Use::Asleep,
+            end: 1500.,
+        })
+    })
+}
+
 /// USB pulled while the keyboard sleeps.
 pub fn pull_cases(board: &Board) -> Vec<Case> {
-    let mut cases = Vec::new();
-    for (volt, ohm) in CELLS {
-        for out_v in OUT {
-            cases.push(Case {
-                board: *board,
-                volt,
-                ohm,
-                usb: plug(50., AT),
-                u6: U6 {
-                    out_v,
-                    ..visit().u6
-                },
-                doing: Use::Asleep,
-                end: 1500.,
-            });
-        }
-    }
-    cases
+    asleep_cases(board, &plug(50., AT))
+        .into_iter()
+        .flatten()
+        .collect()
 }
 
 /// True if more goes into the cell than accepted, or a run fails.
@@ -164,37 +171,20 @@ pub fn run(boards: &[Board], part: sim_core::cli::Part) -> Result<bool> {
                 println!("  {name:40} {uc:6.2} uC");
             }
         }
-        let mut cases = Vec::new();
-        for (k, (_, usb)) in shapes.iter().enumerate() {
-            for (volt, ohm) in CELLS {
-                for out_v in OUT {
-                    cases.push((
-                        k,
-                        Case {
-                            board: *board,
-                            volt,
-                            ohm,
-                            usb: usb.clone(),
-                            u6: U6 {
-                                out_v,
-                                ..visit().u6
-                            },
-                            doing: Use::Asleep,
-                            end: 1500.,
-                        },
-                    ));
-                }
-            }
-        }
-        let done: Result<Vec<_>> = cases
+        let cases: Vec<_> = shapes
+            .iter()
+            .flat_map(|(_, usb)| asleep_cases(board, usb))
+            .flatten()
+            .collect();
+        let done = cases
             .par_iter()
-            .map(|(_, c)| {
+            .map(|c| {
                 let t = solve(&c.netlist()?, c.end, 0.1)?;
                 let low_v = t.vdd_v[t.at(AT)..].iter().fold(9f64, |a, &b| a.min(b));
                 let stay_ua = t.cell_ma[t.at(c.end - 50.)..]
                     .iter()
                     .fold(0f64, |a, &b| a.max(-1000. * b));
-                let (uc, ua) = into_cell(&t);
+                let (uc, ua) = t.charge_into_cell();
                 Ok(Event {
                     uc,
                     ua,
@@ -202,29 +192,29 @@ pub fn run(boards: &[Board], part: sim_core::cli::Part) -> Result<bool> {
                     low_v,
                 })
             })
-            .collect();
-        let done = done?;
+            .collect::<Result<Vec<_>>>()?;
         println!(
             "  {:26}   into the cell, worst      stays    lowest 3V3 at a cell of {} V",
             "USB asleep",
             CELLS.map(|c| c.0.to_string()).join(", ")
         );
-        for (k, (name, _)) in shapes.iter().enumerate() {
-            let of: Vec<_> = cases.iter().zip(&done).filter(|(c, _)| c.0 == k).collect();
-            let worst = |f: &dyn Fn(&Event) -> f64| of.iter().map(|(_, d)| f(d)).fold(0., f64::max);
-            let low = CELLS.map(|(v, _)| {
-                let v = of
-                    .iter()
-                    .filter(|(c, _)| c.1.volt == v)
-                    .map(|(_, d)| d.low_v);
-                format!("{:.2}", v.fold(9., f64::min))
-            });
-            let uc = worst(&|d| d.uc);
+        let per_shape = CELLS.len() * OUT.len();
+        ensure!(
+            done.len() == shapes.len() * per_shape,
+            "incomplete USB sweep"
+        );
+        for ((name, _), of) in shapes.iter().zip(done.chunks(per_shape)) {
+            let worst = |f: fn(&Event) -> f64| of.iter().map(f).fold(0., f64::max);
+            let low: Vec<_> = of
+                .chunks(OUT.len())
+                .map(|cell| format!("{:.2}", cell.iter().map(|d| d.low_v).fold(9., f64::min)))
+                .collect();
+            let uc = worst(|d| d.uc);
             over |= uc > board.accepted_uc;
             println!(
                 "  {name:26} {uc:6.2} uC {:7.1} uA {:6.2} uA   {}",
-                worst(&|d| d.ua),
-                worst(&|d| d.stay_ua),
+                worst(|d| d.ua),
+                worst(|d| d.stay_ua),
                 low.join("  ")
             );
         }

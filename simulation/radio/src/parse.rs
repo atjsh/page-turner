@@ -96,26 +96,22 @@ pub fn heard(uses: &[RadioUse]) -> BTreeSet<&str> {
         .collect()
 }
 
+pub fn event_chunks(uses: &[RadioUse]) -> impl Iterator<Item = &[RadioUse]> {
+    uses.chunk_by(|a, b| b.start - a.end < 1000.0 && a.address == b.address)
+}
+
 pub fn group_events(uses: &[RadioUse]) -> Vec<RadioEvent> {
-    let mut out: Vec<RadioEvent> = Vec::new();
-    for u in uses {
-        match out.last_mut() {
-            Some(e) if u.start - e.end < 1000.0 && e.address == u.address => {
-                (e.end, e.on, e.heard) = (u.end, e.on + u.end - u.start, e.heard | u.heard);
-            }
-            _ => {
-                let (start, end, on, heard) = (u.start, u.end, u.end - u.start, u.heard);
-                out.push(RadioEvent {
-                    start,
-                    end,
-                    on,
-                    heard,
-                    address: u.address.clone(),
-                });
-            }
-        }
-    }
-    out
+    event_chunks(uses)
+        .map(|c| RadioEvent {
+            start: c[0].start,
+            end: c.last().unwrap().end,
+            on: c[1..]
+                .iter()
+                .fold(c[0].end - c[0].start, |on, u| on + u.end - u.start),
+            heard: c.iter().any(|u| u.heard),
+            address: c[0].address.clone(),
+        })
+        .collect()
 }
 
 // The pause test accepts chords. Leave report validation to each caller.
@@ -126,6 +122,7 @@ pub fn hid_bytes(payload: &str) -> Result<Vec<u8>, ParseIntError> {
         .collect()
 }
 
+// The first capture is the timestamp, the optional second the payload.
 pub fn scan(log: &str, pat: &str) -> Result<Vec<(f64, String)>> {
     let re = Regex::new(pat)?;
     let mut out = Vec::new();
@@ -257,25 +254,6 @@ pub fn match_taps(
     }
     extra.sort_unstable();
     (matched, extra)
-}
-
-pub fn apply_fault(run: &mut RunData, fault: FaultKind) -> Result<()> {
-    let (matched, _) = match_taps(&run.presses, &run.reports);
-    let pairs: Vec<_> = matched
-        .iter()
-        .enumerate()
-        .filter_map(|(p, &r)| Some((p, r?)))
-        .collect();
-    ensure!(!pairs.is_empty(), "no matched reports");
-    if fault == FaultKind::Lost {
-        run.reports.remove(pairs[pairs.len() / 2].1);
-    } else {
-        let d = |&(p, r): &(usize, usize)| run.reports[r].0 - run.presses[p].0;
-        let ri = pairs.iter().max_by(|a, b| d(a).total_cmp(&d(b))).unwrap().1;
-        run.reports[ri].0 += 60.0;
-        run.reports.sort_by(|a, b| a.0.total_cmp(&b.0));
-    }
-    Ok(())
 }
 
 pub fn interval_changes(updates: &[(f64, String)]) -> Vec<(f64, u32, u32)> {

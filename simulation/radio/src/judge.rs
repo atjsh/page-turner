@@ -4,7 +4,7 @@ use std::{collections::HashMap, fs, path::Path, process::ExitCode};
 use anyhow::{Context, Result};
 use clap::ValueEnum;
 
-use crate::parse::{ADVERTISING, RadioEvent, RadioUse, group_events, load_run};
+use crate::parse::{ADVERTISING, Device, RadioEvent, RadioUse, event_chunks, load_run};
 use sim_core::event::{self, Event};
 
 const SPACING: f64 = 60.0; // ms
@@ -17,27 +17,61 @@ pub enum AirPart {
     Again,
 }
 
-fn gaps(events: &[&RadioEvent]) -> (usize, f64, usize, usize, usize) {
-    let (mut least, mut short, mut heard, mut row, mut longest) = (f64::MAX, 0, 0, 0, 0);
-    for w in events.windows(2) {
-        let gap = (w[1].start - w[0].start) / 1e3;
-        least = least.min(gap);
-        if gap < SPACING - JITTER {
-            short += 1;
-            row += 1;
-            longest = longest.max(row);
-            heard += usize::from(w[0].heard);
-        } else {
-            row = 0;
+struct Phase {
+    events: usize,
+    least: f64,
+    short: usize,
+    heard: usize,
+    longest: usize,
+    max_event: f64,
+    max_window: f64,
+}
+
+impl Phase {
+    fn of(events: &[&RadioEvent]) -> Self {
+        let (mut least, mut short, mut heard, mut row, mut longest) = (f64::MAX, 0, 0, 0, 0);
+        for w in events.windows(2) {
+            let gap = (w[1].start - w[0].start) / 1e3;
+            least = least.min(gap);
+            if gap < SPACING - JITTER {
+                short += 1;
+                row += 1;
+                longest = longest.max(row);
+                heard += usize::from(w[0].heard);
+            } else {
+                row = 0;
+            }
+        }
+        let max_window = (0..events.len())
+            .map(|i| {
+                events[i..]
+                    .iter()
+                    .take_while(|e| e.start < events[i].start + (SPACING - 1.0) * 1e3)
+                    .map(|e| e.on)
+                    .sum()
+            })
+            .fold(0.0, f64::max);
+        Self {
+            events: events.len(),
+            least: if least == f64::MAX { 0.0 } else { least },
+            short,
+            heard,
+            longest,
+            max_event: events.iter().map(|e| e.on).fold(0.0, f64::max),
+            max_window,
         }
     }
-    (
-        events.len(),
-        if least == f64::MAX { 0.0 } else { least },
-        short,
-        heard,
-        longest,
-    )
+
+    fn gaps(&self) -> String {
+        format!(
+            "{:.1}\t{}/{}\t{}\t{}",
+            self.least, self.short, self.events, self.heard, self.longest
+        )
+    }
+
+    fn busy(&self) -> String {
+        format!("{:.0}/{:.0}", self.max_event, self.max_window)
+    }
 }
 
 fn judge_one(dir: &Path, name: &str) -> Result<bool> {
@@ -75,34 +109,11 @@ fn judge_one(dir: &Path, name: &str) -> Result<bool> {
     let stable = ends == ["0x13"] && lost.iter().filter(|r| **r != "0x3e").count() == 1;
 
     let ready = run.subscribed_ms.unwrap_or(f64::MAX) * 1e3;
-    let setup: Vec<_> = links
-        .iter()
-        .flatten()
-        .filter(|e| e.start < ready)
-        .copied()
-        .collect();
-    let use_: Vec<_> = links
-        .iter()
-        .flatten()
-        .filter(|e| e.start >= ready)
-        .copied()
-        .collect();
-    let (s, u) = (gaps(&setup), gaps(&use_));
-    let missed = use_.iter().filter(|e| !e.heard).count();
+    let (setup, active): (Vec<_>, Vec<_>) =
+        links.into_iter().flatten().partition(|e| e.start < ready);
+    let missed = active.iter().filter(|e| !e.heard).count();
+    let (setup, active) = (Phase::of(&setup), Phase::of(&active));
 
-    let busiest = |list: &[&RadioEvent]| {
-        let win = (0..list.len())
-            .map(|i| {
-                list[i..]
-                    .iter()
-                    .take_while(|e| e.start < list[i].start + (SPACING - 1.0) * 1e3)
-                    .map(|e| e.on)
-                    .sum()
-            })
-            .fold(0.0, f64::max);
-        (list.iter().map(|e| e.on).fold(0.0, f64::max), win)
-    };
-    let ((es, ws), (eu, wu)) = (busiest(&setup), busiest(&use_));
     let pass = stable && keys;
     let res = if pass { "ok" } else { "FAIL" };
     let lost_s = lost.iter().take(12).copied().collect::<Vec<_>>().join(" ");
@@ -112,18 +123,12 @@ fn judge_one(dir: &Path, name: &str) -> Result<bool> {
     let par = run.param_updates.last().map_or("-", |p| p.1.as_str());
 
     println!(
-        "{name}\t{res}\t{}/{TAPS}\t{lost_s}\t{med:.0}\t{worst:.0}\t{:.1}\t{}/{}\t{}\t{}\t{:.1}\t{}/{}\t{}\t{}\t{missed}\t{es:.0}/{ws:.0}\t{eu:.0}/{wu:.0}\t{}\t{req}\t{par}",
+        "{name}\t{res}\t{}/{TAPS}\t{lost_s}\t{med:.0}\t{worst:.0}\t{}\t{}\t{missed}\t{}\t{}\t{}\t{req}\t{par}",
         run.reports.len() / 2,
-        s.1,
-        s.2,
-        s.0,
-        s.3,
-        s.4,
-        u.1,
-        u.2,
-        u.0,
-        u.3,
-        u.4,
+        setup.gaps(),
+        active.gaps(),
+        setup.busy(),
+        active.busy(),
         run.host_changes,
     );
     Ok(pass)
@@ -167,26 +172,29 @@ pub enum Role {
 
 /// Start in ms and charge in uC of each event of a split run, at the 2.7 V of supply::load.
 fn charges(uses: &[RadioUse]) -> Vec<(f64, f64)> {
-    let charge = |e: RadioEvent| {
-        let from = uses.partition_point(|u| u.start < e.start);
-        let mut sum = Event {
-            send: 0.,
-            receive: 0.,
-            starts: [0.; 2],
-            span: e.end - e.start + 40.,
-        };
-        for u in uses[from..].iter().take_while(|u| u.start < e.end) {
-            let time = if u.receive {
-                &mut sum.receive
-            } else {
-                &mut sum.send
+    event_chunks(uses)
+        .map(|c| {
+            let (start, end) = (c[0].start, c.last().unwrap().end);
+            let mut sum = Event {
+                send: 0.,
+                receive: 0.,
+                starts: [0.; 2],
+                span: end - start + 40.,
             };
-            *time += u.end - u.start;
-            sum.starts[usize::from(u.receive)] += 1.;
-        }
-        (e.start / 1e3, sum.charge() * event::at(2.7))
-    };
-    group_events(uses).into_iter().map(charge).collect()
+            // Count starts in [start, end). An operation aborted at the endpoint never starts.
+            let from = uses.partition_point(|u| u.start < start);
+            for u in uses[from..].iter().take_while(|u| u.start < end) {
+                let time = if u.receive {
+                    &mut sum.receive
+                } else {
+                    &mut sum.send
+                };
+                *time += u.end - u.start;
+                sum.starts[usize::from(u.receive)] += 1.;
+            }
+            (start / 1e3, sum.charge() * event::at(2.7))
+        })
+        .collect()
 }
 
 /// Radio events with charge for the supply model. Page Turner: 7.2 uC base + 5.5 mA * on-time.
@@ -202,12 +210,13 @@ pub fn run_air(
         "invalid radio window"
     );
     if dir.join("log1").exists() || device.is_some() {
-        let id = match device.unwrap_or(Role::Right) {
-            Role::Right => 0,
-            Role::Left => 1,
-            Role::Host => 2,
+        let [right, left, host] = Device::SPLIT;
+        let device = match device.unwrap_or(Role::Right) {
+            Role::Right => right,
+            Role::Left => left,
+            Role::Host => host,
         };
-        let uses = crate::parse::Device::SPLIT[id].uses(dir)?;
+        let uses = device.uses(dir)?;
         // Pair and wake are separate simulations with their own zero of time.
         for (ms, uc) in charges(&uses) {
             if ms >= offset && ms < offset + length {
@@ -229,23 +238,39 @@ pub fn run_air(
     } else {
         split.min(length)
     };
-    emit_air(&run.events, from, until);
-    Ok(())
-}
-
-fn emit_air(events: &[RadioEvent], from: f64, until: f64) {
-    for e in events {
-        if e.start < from * 1e3 || e.start >= until * 1e3 {
-            continue;
+    for e in &run.events {
+        if e.start >= from * 1e3 && e.start < until * 1e3 {
+            println!("{:.3} {:.2}", e.start / 1e3 - from, 7.2 + 5.5e-3 * e.on);
         }
-        println!("{:.3} {:.2}", e.start / 1e3 - from, 7.2 + 5.5e-3 * e.on);
     }
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use sim_core::event::UNANSWERED;
+    #[test]
+    fn transmission_aborted_at_its_start_only_costs_overhead() {
+        let aborted = RadioUse {
+            start: 2000.,
+            end: 2000.,
+            address: "0x1".into(),
+            receive: false,
+            heard: false,
+        };
+        let overhead = Event {
+            send: 0.,
+            receive: 0.,
+            starts: [0.; 2],
+            span: 40.,
+        };
+        assert_eq!(
+            charges(&[aborted]),
+            [(2., overhead.charge() * event::at(2.7))]
+        );
+    }
+
     /// Two events of the right half as recorded in split-wake: it sends, listens and hears nothing.
     #[test]
     fn a_recorded_event_costs_what_the_battery_model_takes() {

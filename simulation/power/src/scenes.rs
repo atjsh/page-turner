@@ -70,7 +70,7 @@ fn scene(file: &'static str, title: &str, case: &Case, trace: Trace, window: (f6
     }
 }
 
-fn visits(board: Board) -> Result<Vec<Scene>> {
+fn visits(board: Board) -> Result<[Scene; 4]> {
     let show = |volt, ohm| -> Result<(Case, Trace)> {
         let c = Case {
             board,
@@ -104,14 +104,14 @@ fn visits(board: Board) -> Result<Vec<Scene>> {
     let mut out = scene("usb-out.mp4", title, &empty, c, (PULL - 5., PULL + SETTLE));
     out.now = vec![(0., "USB in"), (PULL, "USB out")];
     out.steady = Some(PULL - 1.);
-    Ok(vec![on, pair, into, out])
+    Ok([on, pair, into, out])
 }
 
 /// How long after USB is pulled the supply needs to settle, ms: the firmware reads the cell 250 ms after the pull.
 pub const SETTLE: f64 = 600.;
 
 /// The most charge into the cell when USB comes and when it goes.
-fn charge(board: Board) -> Result<Vec<Scene>> {
+fn charge(board: Board) -> Result<[Scene; 2]> {
     let (part, title) = match board.blocker {
         Blocker::Lp0701 { .. } => (TH_LOW, "USB plugged in just after a load, worst cell"),
         _ => (
@@ -134,7 +134,7 @@ fn charge(board: Board) -> Result<Vec<Scene>> {
     );
     out.now = vec![(0., "USB in"), (AT, "USB out")];
     out.steady = Some(AT - 1.);
-    Ok(vec![into, out])
+    Ok([into, out])
 }
 
 /// A cold start, asleep on the cell, OFF for a second, ON again.
@@ -158,7 +158,7 @@ fn restart(board: Board, rule: bool) -> Result<Scene> {
         usb: &[(0., 0.)],
         rail_v: 0.,
     };
-    let mut o = supply.netlist() + &chip(0.004, 0);
+    let mut o = supply.netlist() + &chip(0.004);
     if rule {
         // P0.31 feeds U6's input through R16, 1 Mohm, while the firmware runs.
         let high = pwl(&[
@@ -233,7 +233,7 @@ fn insert(board: Board) -> Result<Scene> {
         usb: &[(0., 0.)],
         rail_v: 0.,
     };
-    let trace = solve(&(supply.netlist() + &chip(0.7, 0)), 40., 0.1)?;
+    let trace = solve(&(supply.netlist() + &chip(0.7)), 40., 0.1)?;
     Ok(Scene {
         file: "cell-in.mp4",
         title: "Cell pushed in with the slider ON".into(),

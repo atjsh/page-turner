@@ -4,15 +4,14 @@ mod split;
 use focus::{focus, render_mp4, slower};
 use std::{fs, ops::Range, path::Path};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use plotters::coord::types::RangedCoordf64;
 use plotters::prelude::*;
 use plotters::style::text_anchor::{HPos, VPos};
-use sim_core::draw::{Area, HD, st, video};
+use sim_core::draw::{Area, HD, put, st, video};
 
 use crate::parse::{
-    ADVERTISING, FaultKind, KEY_LEFT, KEY_RIGHT, RunData, apply_fault, interval_changes, load_run,
-    match_taps,
+    ADVERTISING, FaultKind, KEY_LEFT, KEY_RIGHT, RunData, interval_changes, load_run, match_taps,
 };
 
 const LEFT: RGBColor = RGBColor(29, 111, 216);
@@ -46,12 +45,31 @@ fn kcol(k: u32) -> RGBColor {
     if k == KEY_LEFT { LEFT } else { RIGHT }
 }
 
-fn put(c: &mut Chart<'_, '_>, s: &str, p: (f64, f64), sz: i32, col: RGBColor) -> Result<()> {
+fn chart_text(c: &mut Chart<'_, '_>, s: &str, p: (f64, f64), sz: i32, col: RGBColor) -> Result<()> {
     c.draw_series([Text::new(
         s.to_owned(),
         p,
         st(sz, col, HPos::Center, VPos::Bottom),
     )])?;
+    Ok(())
+}
+
+fn apply_fault(run: &mut RunData, fault: FaultKind) -> Result<()> {
+    let (matched, _) = match_taps(&run.presses, &run.reports);
+    let pairs: Vec<_> = matched
+        .iter()
+        .enumerate()
+        .filter_map(|(p, &r)| Some((p, r?)))
+        .collect();
+    ensure!(!pairs.is_empty(), "no matched reports");
+    if fault == FaultKind::Lost {
+        run.reports.remove(pairs[pairs.len() / 2].1);
+    } else {
+        let d = |&(p, r): &(usize, usize)| run.reports[r].0 - run.presses[p].0;
+        let ri = pairs.iter().max_by(|a, b| d(a).total_cmp(&d(b))).unwrap().1;
+        run.reports[ri].0 += 60.0;
+        run.reports.sort_by(|a, b| a.0.total_cmp(&b.0));
+    }
     Ok(())
 }
 
@@ -247,7 +265,7 @@ fn draw_taps(
         } else {
             format!("{ims:.1}ms")
         };
-        put(&mut lane, &lbl, (lx, 5.08), 17, INTV)?;
+        chart_text(&mut lane, &lbl, (lx, 5.08), 17, INTV)?;
         last_x = lx;
     }
 
@@ -362,7 +380,7 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
         (&foot, &*f.numbers[2], (1896, 34), 36, dark, HPos::Right),
     ];
     for (area, text, at, size, col, side) in texts {
-        area.draw(&Text::new(text, at, st(size, col, side, VPos::Center)))?;
+        put(area, text, at, size, col, side)?;
     }
 
     let (lim, yr) = (
@@ -383,7 +401,7 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
     for &(t, k) in run.presses.iter().filter(|&&(t, _)| t >= start && t <= lim) {
         let (col, nm) = (kcol(k), if k == KEY_LEFT { "LEFT" } else { "RIGHT" });
         c.draw_series([rect(t - 0.4 * u, t + 0.4 * u, 4.24, 4.70, col)])?;
-        put(
+        chart_text(
             &mut c,
             nm,
             (t.clamp(start + 8.0 * u, end - 8.0 * u), 4.74),
@@ -410,7 +428,7 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
                 } else {
                     format!("{:.2} ms", e - s)
                 };
-                put(
+                chart_text(
                     &mut c,
                     &lbl,
                     (s.clamp(start + 9.0 * u, end - 9.0 * u), y + 0.20),
@@ -451,7 +469,7 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
     if let Some(t) = cursor {
         for &(at, ms) in f.delays.iter().filter(|d| d.0 <= t) {
             let x = at.clamp(start + 9.0 * u, end - 9.0 * u);
-            put(&mut c, &format!("+{ms:.1} ms"), (x, 1.02), 36, BLACK)?;
+            chart_text(&mut c, &format!("+{ms:.1} ms"), (x, 1.02), 36, BLACK)?;
         }
     } else {
         let mut prev: Option<f64> = None;
@@ -467,7 +485,7 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
                     vec![(p, 5.12), (t, 5.12)],
                     BLACK.stroke_width(3),
                 )])?;
-                put(
+                chart_text(
                     &mut c,
                     &format!("{:.1} ms", t - p),
                     (0.5 * (p + t), 5.18),
@@ -483,7 +501,7 @@ fn draw_window(root: &Area<'_>, run: &RunData, f: &Focus, cursor: Option<f64>) -
                 kc.stroke_width(3),
             )])?;
             let lbl = format!("delay {:.1} ms", d_t - press);
-            put(&mut c, &lbl, (0.5 * (press + d_t), -0.34), 36, kc)?;
+            chart_text(&mut c, &lbl, (0.5 * (press + d_t), -0.34), 36, kc)?;
         }
     }
     Ok(())

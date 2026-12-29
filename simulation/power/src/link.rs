@@ -3,7 +3,7 @@ use crate::parts::{Charger, U6, half, xiao_supply};
 use crate::port::Rule;
 use anyhow::{Context, Result, ensure};
 use sim_core::{
-    draw::sample,
+    sample,
     solve::raw,
     supply::{load, pwl, sources},
 };
@@ -128,14 +128,14 @@ impl Wave {
     }
     /// The look at the outlet that changes its contact, from the first one after `from`.
     fn look(&self, rule: &Rule, on: bool, from: f64) -> Option<f64> {
-        let times: Vec<f64> = (0..)
+        let end = *self.ms.last()?;
+        let looks = (0..)
             .map(|i| from + f64::from(i) * rule.look_ms)
-            .take_while(|t| t < self.ms.last().unwrap())
-            .collect();
-        let share = |t: &f64| {
-            [0, 1].map(|i| sample(&self.ms, &self.pins[i], *t) / sample(&self.ms, &self.qr, *t))
-        };
-        Some(times[rule.change(on, times.iter().map(share))?])
+            .take_while(|&t| t < end)
+            .map(|t| {
+                [0, 1].map(|k| sample(&self.ms, &self.pins[k], t) / sample(&self.ms, &self.qr, t))
+            });
+        Some(from + rule.change(on, looks)? as f64 * rule.look_ms)
     }
     pub fn below_us(&self, threshold: f64) -> f64 {
         self.range(self.start - 0.02, self.start + 3.)
@@ -194,6 +194,44 @@ impl Link {
             (FIRST, LAST, END)
         }
     }
+    fn window(&self, (on0, on1): (f64, f64), (off0, off1): (f64, f64)) -> String {
+        if self.settled {
+            pwl(&[(0., 1.), (off0, 1.), (off1, 0.)])
+        } else {
+            pwl(&[(0., 0.), (on0, 0.), (on1, 1.), (off0, 1.), (off1, 0.)])
+        }
+    }
+    fn draw_pwl(&self, a: f64, b: f64) -> String {
+        let ma = if self.fast { 0.016 } else { 0.00773 };
+        if self.settled {
+            return pwl(&[(0., ma), (b + 5.998, ma), (b + 6., 0.)]);
+        }
+        let mut p = vec![(0., 0.), (a, 0.), (a + 0.35, ma), (b, ma)];
+        let radio = 9.7e-6 / 0.0015;
+        if self.pulse == Pulse::Late {
+            p.extend([
+                (b + 0.003, ma),
+                (b + 4.5, ma),
+                (b + 4.503, ma + radio),
+                (b + 6., ma + radio),
+                (b + 6.01, 0.),
+            ]);
+        } else {
+            let (tail, burst) = if self.pulse == Pulse::Cold {
+                (0.016, radio)
+            } else {
+                (0.00773, 0.)
+            };
+            p.extend([
+                (b + 0.003, tail + burst),
+                (b + 1.5, tail + burst),
+                (b + 1.503, tail),
+                (b + 5.998, tail),
+                (b + 6., 0.),
+            ]);
+        }
+        pwl(&p)
+    }
     /// K1 lit from `led` to `off`, both in ms. Without them the outlet stays off.
     fn deck(&self, light: Option<(f64, f64)>) -> String {
         let (h, l) = self.plugged();
@@ -204,84 +242,24 @@ impl Link {
         } else {
             (last, first)
         };
-        let gate = |a, b| {
-            if self.settled {
-                pwl(&[(0., 1.), (b, 1.), (b + 0.002, 0.)])
-            } else {
-                pwl(&[(0., 0.), (a, 0.), (a + 0.002, 1.), (b, 1.), (b + 0.002, 0.)])
-            }
-        };
-        let start = self.start(led);
-        let release = off + 0.1;
-        let ctrl = if light.is_none() {
-            "0".into()
+        let gate = |a, b| self.window((a, a + 0.002), (b, b + 0.002));
+        let (start, release) = (self.start(led), off + 0.1);
+        let rise = if self.fast { 0.001 } else { 0.100 };
+        // The left half works on 5 V once K1 has closed.
+        let (ctrl, drive, left_draw, left_ready) = if light.is_none() {
+            ("0".into(), "0".into(), "0".into(), "0".into())
         } else {
-            let mut p = if self.settled {
-                vec![(0., 1.)]
-            } else {
-                vec![
-                    (0., 0.),
-                    (start, 0.),
-                    (start + if self.fast { 0.001 } else { 0.100 }, 1.),
-                ]
-            };
-            p.extend([(release - 0.018, 1.), (release + 0.002, 0.)]);
-            pwl(&p)
-        };
-        let drive = if light.is_none() {
-            "0".into()
-        } else if self.settled {
-            pwl(&[(0., 1.), (off, 1.), (off + 0.001, 0.)])
-        } else {
-            pwl(&[
-                (0., 0.),
-                (led, 0.),
-                (led + 0.001, 1.),
-                (off, 1.),
-                (off + 0.001, 0.),
-            ])
+            (
+                self.window((start, start + rise), (release - 0.018, release + 0.002)),
+                self.window((led, led + 0.001), (off, off + 0.001)),
+                self.draw_pwl(start, first),
+                gate(start + 29.5, first),
+            )
         };
         let src = if self.settled || self.live {
             self.input.to_string()
         } else {
             pwl(&[(0., 0.), (h, 0.), (h + 0.5, self.input)])
-        };
-        let draw = |a: f64, b: f64| {
-            let ma = if self.fast { 0.016 } else { 0.00773 };
-            if self.settled {
-                return pwl(&[(0., ma), (b + 5.998, ma), (b + 6., 0.)]);
-            }
-            let mut p = vec![(0., 0.), (a, 0.), (a + 0.35, ma), (b, ma)];
-            let radio = 9.7e-6 / 0.0015;
-            if self.pulse == Pulse::Late {
-                p.extend([
-                    (b + 0.003, ma),
-                    (b + 4.5, ma),
-                    (b + 4.503, ma + radio),
-                    (b + 6., ma + radio),
-                    (b + 6.01, 0.),
-                ]);
-            } else {
-                let (tail, burst) = if self.pulse == Pulse::Cold {
-                    (0.016, radio)
-                } else {
-                    (0.00773, 0.)
-                };
-                p.extend([
-                    (b + 0.003, tail + burst),
-                    (b + 1.5, tail + burst),
-                    (b + 1.503, tail),
-                    (b + 5.998, tail),
-                    (b + 6., 0.),
-                ]);
-            }
-            pwl(&p)
-        };
-        // The left half works on 5 V once K1 has closed.
-        let left = if light.is_none() {
-            ("0".into(), "0".into())
-        } else {
-            (draw(start, first), gate(start + 29.5, first))
         };
         let v = self.cells.0;
         let (limits, init, uic) = if self.settled {
@@ -311,14 +289,29 @@ impl Link {
             (sink, 0., 0., chip)
         };
         let bulk = if self.live { self.input } else { 0. };
-        format!("Split Keyboard
-.temp {}
+        let (temp, rsrc, esr, rcable, lcable) = (
+            self.temp,
+            self.source,
+            self.esr,
+            self.cable,
+            self.inductance,
+        );
+        let (plug_h, plug_l, right_draw, right_ready) = (
+            gate(h, hu),
+            gate(l, lu),
+            self.draw_pwl(h, hu),
+            gate(h + 29.5, hu),
+        );
+        let (halfr, halfl) = (self.half("r"), self.half("l"));
+        format!(
+            "Split Keyboard
+.temp {temp}
 .options method=gear maxord=2 reltol=0.00015 {limits} itl4=300 gmin=1e-13 tnom=25
 .param bulk={bulk} ga={ga} gb={gb} ca={ca} cb={cb}
-.param ilim=.50 rsrc={} cport=120u esr={} rcable={} lcable={}u fuse={fuse} copper={copper}
+.param ilim=.50 rsrc={rsrc} cport=120u esr={esr} rcable={rcable} lcable={lcable}u fuse={fuse} copper={copper}
 Vset set 0 {src}
-Vplug plug 0 {}
-Vccplug conn 0 {}
+Vplug plug 0 {plug_h}
+Vccplug conn 0 {plug_l}
 Vctl ctl 0 {ctrl}
 Vdrive drive 0 {drive}
 Vlogic logic qr 0
@@ -332,27 +325,23 @@ Ccord cord 0 1n
 Rlead cord cable {{rcable-0.02}}
 Lhost cable right {{lcable}}
 
-Vlr lr 0 {}
-Vll ll 0 {}
-Vcr cr 0 {}
-Vcl cl 0 {}
+Vlr lr 0 {right_draw}
+Vll ll 0 {left_draw}
+Vcr cr 0 {right_ready}
+Vcl cl 0 {left_ready}
 Xr right qr br lr cr halfr
 Xl left ql bl ll cl halfl
-{}{}
+{halfr}{halfl}
 {init}
 .save v(right) v(left) v(qr) v(ql) i(vboundary) i(llink) i(vsense) v(pina) v(pinb) i(v.xr.vbat) i(v.xl.vbat) i(v.xr.vbat2) i(v.xl.vbat2)
 .tran {dt}u {end}m 0 {dt}u {uic}
-.end",self.temp,self.source,self.esr,self.cable,self.inductance,gate(h,hu),gate(l,lu),
-draw(h,hu),left.0,gate(h+29.5,hu),left.1,
-self.half("r"),self.half("l"))
+.end"
+        )
     }
 
     fn run(&self, light: Option<(f64, f64)>) -> Result<Wave> {
-        let read = raw(&self.deck(light))?;
-        let scale = |name: &str, k: f64| -> Result<Vec<_>> {
-            Ok(read(name)?.into_iter().map(|x| x * k).collect())
-        };
-        let ms = scale("time", 1000.)?;
+        let plot = raw(&self.deck(light))?;
+        let ms = plot.scaled("time", 1000.)?;
         let (first, _, end) = self.pulled();
         let (led, off) = light.unwrap_or((end, end));
         let end = if light.is_none() { first - 5. } else { end };
@@ -361,8 +350,8 @@ self.half("r"),self.half("l"))
             "incomplete outlet trace"
         );
         let cells = |side: &str| -> Result<Vec<f64>> {
-            let a = scale(&format!("v.x{side}.vbat"), -1000.)?;
-            let b = scale(&format!("v.x{side}.vbat2"), -1000.)?;
+            let a = plot.scaled(&format!("v.x{side}.vbat"), -1000.)?;
+            let b = plot.scaled(&format!("v.x{side}.vbat2"), -1000.)?;
             ensure!(
                 a.iter().zip(b).all(|(p, q)| (p - q).abs() < 1e-6),
                 "unequal currents"
@@ -371,14 +360,14 @@ self.half("r"),self.half("l"))
         };
         Ok(Wave {
             ms,
-            right: read("right")?,
-            left: read("left")?,
-            qr: read("qr")?,
-            ql: read("ql")?,
-            host: scale("vboundary", 1000.)?,
-            branch: scale("llink", 1000.)?,
-            led: scale("vsense", 1000.)?,
-            pins: [read("pina")?, read("pinb")?],
+            right: plot.vec("right")?,
+            left: plot.vec("left")?,
+            qr: plot.vec("qr")?,
+            ql: plot.vec("ql")?,
+            host: plot.scaled("vboundary", 1000.)?,
+            branch: plot.scaled("llink", 1000.)?,
+            led: plot.scaled("vsense", 1000.)?,
+            pins: [plot.vec("pina")?, plot.vec("pinb")?],
             cells: [cells("r")?, cells("l")?],
             start: self.start(led),
             release: off,

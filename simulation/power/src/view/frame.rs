@@ -7,9 +7,9 @@ fn numbers(s: &Scene) -> [String; 3] {
     let t = &s.trace;
     let b = t.t_ms.partition_point(|&ms| ms <= s.window.1) - 1;
     let a = t.at(s.from).min(b);
-    let least = |v: &[f64]| (a..=b).fold(a, |m, k| pick(v[k] < v[m], k, m));
+    let least = |v: &[f64]| (a..=b).fold(a, |m, k| if v[k] < v[m] { k } else { m });
     let (low, into) = (least(&t.vdd_v), least(&t.cell_ma));
-    let out = (a..=b).fold(a, |m, k| pick(t.cell_ma[k] > t.cell_ma[m], k, m));
+    let out = (a..=b).fold(a, |m, k| if t.cell_ma[k] > t.cell_ma[m] { k } else { m });
     // Leakage is far below a microampere, a pulse far above.
     let uc: f64 = (a + 1..=b)
         .filter(|&k| t.cell_ma[k] < -0.001)
@@ -48,7 +48,7 @@ fn numbers(s: &Scene) -> [String; 3] {
 
 fn current(ma: f64) -> String {
     if ma.abs() < 0.1 {
-        let ua = pick(ma.abs() < 5e-5, 0., ma * 1000.);
+        let ua = if ma.abs() < 5e-5 { 0. } else { ma * 1000. };
         format!("{ua:+.1} uA")
     } else {
         format!("{ma:+.2} mA")
@@ -67,12 +67,10 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let slow = seconds_per_ms(w) * 1000.;
     let speed = if slow < 1.05 {
         "real time".into()
+    } else if slow >= 10. {
+        format!("{slow:.0}x slower")
     } else {
-        pick(
-            slow >= 10.,
-            format!("{slow:.0}x slower"),
-            format!("{slow:.1}x slower"),
-        )
+        format!("{slow:.1}x slower")
     };
     let note = s
         .now
@@ -113,7 +111,16 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     }
 
     let (left, right) = root.margin(180, 72, 12, 16).split_horizontally(1210);
-    draw_panels(&left, &[(tr, "", BLUE)], "", w, Some(t_now), 3, s.input)?;
+    draw_panels(
+        &left,
+        &[(tr, "", BLUE)],
+        "",
+        w,
+        PanelMode::Video {
+            cursor: t_now,
+            reg_input: s.input,
+        },
+    )?;
 
     let (lx, rx, mx) = (170, 495, 332);
     let slide = now(&tr.slide_ma);
@@ -121,45 +128,46 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     let (pass, body) = (now(&tr.pass_ma), now(&tr.body_ma));
     let through = pass + body - now(&tr.back_ma);
     let feed = now(&tr.feed_v);
-    let sign = |ma: f64| {
-        [MUTED, BLUE, RED][if ma < -0.001 {
-            2
+    let flow_color = |ma: f64, forward: RGBColor| {
+        if ma < -0.001 {
+            RED
+        } else if ma > 0.001 {
+            forward
         } else {
-            usize::from(ma > 0.001)
-        }]
+            MUTED
+        }
     };
-    let wide = |on: bool| pick(on, 9, 4);
-    let (c_col, s_col, t_col) = (sign(ic), sign(slide), sign(through));
+    let (c_col, s_col, t_col) = (
+        flow_color(ic, BLUE),
+        flow_color(slide, BLUE),
+        flow_color(through, BLUE),
+    );
     // After the plug is out the regulator lives on the capacitor at its input for a while.
     let fed = ir > 0.001 && vb > vin;
-    let f_col = pick(fed, GREEN, MUTED);
-    let supply = |ma: f64| pick(ma < -0.001, RED, pick(ma > 0.001, GREEN, MUTED));
+    let f_col = if fed { GREEN } else { MUTED };
     let (u_in, u_out) = (ir - back, ir - back - drain);
-    let (i_col, u_col) = (supply(u_in), supply(u_out));
+    let (i_col, u_col) = (flow_color(u_in, GREEN), flow_color(u_out, GREEN));
 
     let (bg, bd) = (PBG.to_rgba(), GRID.stroke_width(3));
     bx(&right, (16, 8), (668, 816), bg, bd)?;
     put(&right, "Current path", (mx, 40), 40, DARK, Center)?;
     // The last piece belongs to the larger of the two.
-    let last = pick(through.abs() >= u_out.abs(), t_col, u_col);
-    let wires: [Wire<'_>; 7] = [
-        (&[(lx, 172), (lx, 212)], c_col, wide(c_col != MUTED)),
-        (&[(lx, 268), (lx, 308)], s_col, wide(s_col != MUTED)),
-        (
-            &[(lx, 418), (lx, 580), (mx, 580)],
-            t_col,
-            wide(t_col != MUTED),
-        ),
-        (&[(rx, 172), (rx, 212)], f_col, wide(fed)),
-        (&[(rx, 268), (rx, 308)], i_col, wide(i_col != MUTED)),
-        (
-            &[(rx, 418), (rx, 580), (mx, 580)],
-            u_col,
-            wide(u_col != MUTED),
-        ),
-        (&[(mx, 576), (mx, 640)], last, wide(last != MUTED)),
+    let last = if through.abs() >= u_out.abs() {
+        t_col
+    } else {
+        u_col
+    };
+    let wires: [(&[(i32, i32)], RGBColor); 7] = [
+        (&[(lx, 172), (lx, 212)], c_col),
+        (&[(lx, 268), (lx, 308)], s_col),
+        (&[(lx, 418), (lx, 580), (mx, 580)], t_col),
+        (&[(rx, 172), (rx, 212)], f_col),
+        (&[(rx, 268), (rx, 308)], i_col),
+        (&[(rx, 418), (rx, 580), (mx, 580)], u_col),
+        (&[(mx, 576), (mx, 640)], last),
     ];
-    for (pts, col, sw) in wires {
+    for (pts, col) in wires {
+        let sw = if col == MUTED { 4 } else { 9 };
         right.draw(&PathElement::new(pts.to_vec(), col.stroke_width(sw)))?;
     }
     let arrows = [
@@ -171,7 +179,7 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         (rx, [456, 430], u_col),
     ];
     for (x, [down, up], col) in arrows.into_iter().filter(|a| a.2 != MUTED) {
-        let (y, d) = pick(col == RED, (up, -1), (down, 1));
+        let (y, d) = if col == RED { (up, -1) } else { (down, 1) };
         let tri = vec![(x, y), (x - 13, y - d * 20), (x + 13, y - d * 20)];
         right.draw(&Polygon::new(tri, col.filled()))?;
     }
@@ -188,12 +196,15 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         "BODY DIODE"
     } else if on {
         "ON"
+    } else if vdd > feed + 0.01 {
+        "BLOCKS"
     } else {
-        pick(vdd > feed + 0.01, "BLOCKS", "OFF")
+        "OFF"
     };
     // The word goes with the arrow below the box.
     let reg = match u_col {
-        RED => pick(back > drain, "BACKWARDS", "DRAINS"),
+        RED if back > drain => "BACKWARDS",
+        RED => "DRAINS",
         GREEN => "SUPPLY",
         _ => "OFF",
     };
@@ -211,11 +222,29 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
         format!("Its input {vin:.2} V"),
     ];
     let cell = format!("Cell {:.2} V", s.volt);
-    let ch_c = pick(vdd < POF, RED, DARK);
+    let ch_c = if vdd < POF { RED } else { DARK };
     let boxes = [
-        (lx, 68, 290, 104, &*cell, &*texts[0], c_col, c_col != MUTED),
+        (
+            lx,
+            68,
+            290,
+            104,
+            &*cell,
+            &*texts[0],
+            c_col,
+            ic.abs() > 0.001,
+        ),
         (lx, 212, 290, 56, "", &*store, DARK, false),
-        (lx, 308, 290, 110, circuit, state, t_col, t_col != MUTED),
+        (
+            lx,
+            308,
+            290,
+            110,
+            circuit,
+            state,
+            t_col,
+            through.abs() > 0.001,
+        ),
         (lx, 464, 290, 58, "", &*texts[3], t_col, false),
         (rx, 68, 310, 104, "5V pad", &*texts[1], f_col, fed),
         (rx, 212, 310, 56, "", &*texts[5], DARK, false),
@@ -227,7 +256,7 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
             "XIAO regulator",
             reg,
             u_col,
-            u_col != MUTED,
+            u_out.abs() > 0.001,
         ),
         (rx, 464, 310, 58, "", &*texts[4], u_col, false),
         (
@@ -244,9 +273,15 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
     for (cx, y0, bw, bh, name, sub, col, act) in boxes {
         let (p, q) = ((cx - bw / 2, y0), (cx + bw / 2, y0 + bh));
         let fill = if act { col.mix(0.12) } else { WHITE.to_rgba() };
-        bx(&right, p, q, fill, col.stroke_width(pick(act, 5, 2)))?;
+        bx(
+            &right,
+            p,
+            q,
+            fill,
+            col.stroke_width(if act { 5 } else { 2 }),
+        )?;
         if name.is_empty() {
-            let size = pick(col == DARK, 30, 40);
+            let size = if col == DARK { 30 } else { 40 };
             put(&right, sub, (cx, y0 + bh / 2), size, col, Center)?;
         } else {
             put(&right, name, (cx, y0 + bh / 2 - 24), 36, DARK, Center)?;

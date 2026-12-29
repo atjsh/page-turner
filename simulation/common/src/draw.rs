@@ -65,12 +65,6 @@ pub fn decimate(
     out
 }
 
-pub fn sample(t: &[f64], y: &[f64], q: f64) -> f64 {
-    let i = t.partition_point(|&v| v < q).clamp(1, t.len() - 1);
-    let f = ((q - t[i - 1]) / (t[i] - t[i - 1]).max(1e-12)).clamp(0., 1.);
-    y[i - 1] + f * (y[i] - y[i - 1])
-}
-
 /// Stream RGB frames in order. Drain diagnostics concurrently and always reap the encoder.
 pub fn video(
     out: &Path,

@@ -38,15 +38,13 @@ pub(super) fn focus(
     let mut units = units.map_or("", |u| &u.1).split_whitespace();
     let interval = units.next().and_then(|v| v.parse().ok()).unwrap_or(0.0) * 1.25;
     let skips = units.nth(1).unwrap_or("0");
-    let heard: Vec<bool> = run
-        .events
-        .iter()
-        .filter(|e| e.address != ADVERTISING)
-        .map(|e| e.heard)
-        .collect();
+    let (mut events, mut unheard) = (0, 0);
+    for e in run.events.iter().filter(|e| e.address != ADVERTISING) {
+        events += 1;
+        unheard += usize::from(!e.heard);
+    }
     let slowest = (0..matched.len()).filter_map(|i| arrival(i).map(|t| t - run.presses[i].0));
     let lost = matched.iter().filter(|m| m.is_none()).count();
-    let unheard = heard.iter().filter(|h| !**h).count();
     Focus {
         title,
         which: if more > 0 { "median press " } else { "" },
@@ -68,9 +66,8 @@ pub(super) fn focus(
                 matched.len()
             ),
             format!(
-                "Keyboard heard nothing in {unheard} of {} events, {:.0} %",
-                heard.len(),
-                100.0 * unheard as f64 / heard.len().max(1) as f64
+                "Keyboard heard nothing in {unheard} of {events} events, {:.0} %",
+                100.0 * unheard as f64 / events.max(1) as f64
             ),
         ],
     }

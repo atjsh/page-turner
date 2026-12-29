@@ -5,7 +5,7 @@ use frame::render_video;
 
 use crate::circuit::{AGAIN, CELLS, Case, END, FAST, PAIR, PLUG, PULL, visit};
 use crate::judge::{PART, PHASE_FROM, POF, min_supply, phases};
-use crate::parts::{Blocker, Board, SM, TH_HIGH, TH_LOW, TH_TYPICAL};
+use crate::parts::{Blocker, Board, PAGE_TURNER};
 use crate::scenes::{SETTLE, Scene, movies};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result};
@@ -13,7 +13,10 @@ use clap::ValueEnum;
 use plotters::prelude::*;
 use plotters::style::text_anchor::HPos::*;
 use rayon::prelude::*;
-use sim_core::draw::{Area, bx, decimate, put, sample, tf};
+use sim_core::{
+    draw::{Area, bx, decimate, put, tf},
+    sample,
+};
 use std::path::Path;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -22,7 +25,6 @@ pub enum Fault {
     Dip,
 }
 
-const BOARDS: [Board; 4] = [SM, TH_HIGH, TH_TYPICAL, TH_LOW];
 const ORANGE: RGBColor = RGBColor(217, 79, 26);
 const DARK: RGBColor = RGBColor(28, 34, 42);
 const MUTED: RGBColor = RGBColor(108, 118, 132);
@@ -30,14 +32,20 @@ const GRID: RGBColor = RGBColor(226, 232, 240);
 const PBG: RGBColor = RGBColor(248, 250, 252);
 
 type Tr<'a> = (&'a Trace, &'a str, RGBColor);
-type Wire<'a> = (&'a [(i32, i32)], RGBColor, u32);
 
-fn pick<T>(cond: bool, yes: T, no: T) -> T {
-    if cond { yes } else { no }
+#[derive(Clone, Copy)]
+enum PanelMode {
+    Visit,
+    Detail { first: bool },
+    Video { cursor: f64, reg_input: bool },
 }
 
 fn apply_fault(tr: &mut Trace, fault: Fault, dip_t0: f64) {
-    let t0 = pick(fault == Fault::Dip, dip_t0, PULL + 4.5);
+    let t0 = if fault == Fault::Dip {
+        dip_t0
+    } else {
+        PULL + 4.5
+    };
     for (i, &t) in tr.t_ms.iter().enumerate() {
         if (t0..=t0 + 1.).contains(&t) {
             match fault {
@@ -48,34 +56,35 @@ fn apply_fault(tr: &mut Trace, fault: Fault, dip_t0: f64) {
     }
 }
 
-/// Draw three aligned panels (VDD, cell current, USB).
-/// `mode`: 0 = visit, 1 = detail col 0, 2 = detail col 1..3, 3 = video.
+/// Draw three aligned panels (VDD, cell current, USB or regulator input).
 fn draw_panels(
     area: &Area<'_>,
     trs: &[Tr<'_>],
     title: &str,
     (t0, t1): (f64, f64),
-    cur: Option<f64>,
-    mode: usize,
-    input: bool,
+    mode: PanelMode,
 ) -> Result<()> {
-    let (ph, vid, lg_on) = (mode == 0, mode == 3, mode <= 1);
-    let (sc, f, yl) = [(0.001, 20, 95), (1., 18, 88), (1., 18, 54), (1., 36, 155)][mode];
-    let (xl, rp) = pick(vid, (88, 52), (62, 16));
-    let sw = if ph {
-        1
-    } else if vid {
-        4
-    } else {
-        2
+    use SeriesLabelPosition::{LowerMiddle, LowerRight};
+    let visit = matches!(mode, PanelMode::Visit);
+    let (cur, input) = match mode {
+        PanelMode::Video { cursor, reg_input } => (Some(cursor), reg_input),
+        _ => (None, false),
     };
+    let video = cur.is_some();
+    let (sc, f, yl, sw, legend) = match mode {
+        PanelMode::Visit => (0.001, 20, 95, 1, Some(LowerMiddle)),
+        PanelMode::Detail { first: true } => (1., 18, 88, 2, Some(LowerRight)),
+        PanelMode::Detail { first: false } => (1., 18, 54, 2, None),
+        PanelMode::Video { .. } => (1., 36, 155, 4, None),
+    };
+    let (xl, rp) = if video { (88, 52) } else { (62, 16) };
     let bins = (area.dim_in_pixel().0 as usize)
         .saturating_sub((yl + rp) as usize)
         .max(200);
     let parts = area.split_evenly((3, 1));
     let (x0, x1, te) = (t0 * sc, t1 * sc, cur.unwrap_or(t1));
 
-    let (mut ilo, mut ihi) = pick(vid, (-0.1f64, 0.4f64), (-2.5, 4.));
+    let (mut ilo, mut ihi) = if video { (-0.1f64, 0.4f64) } else { (-2.5, 4.) };
     let mut vlo = f64::INFINITY;
     for &(tr, _, _) in trs {
         let a = tr.t_ms.partition_point(|&v| v < t0);
@@ -87,22 +96,30 @@ fn draw_panels(
     }
     let pad = 0.12 * (ihi - ilo);
     let bounds = [0., PAIR, AGAIN, FAST, PLUG, PULL, END];
-    let v_yr = pick(vlo < 1.4, 0., 1.3)..pick(ph, 3.75, 3.55);
-    let yr_all = [v_yr, (ilo - pad)..(ihi + pad), -0.3..pick(input, 3.7, 5.6)];
+    let v_yr = (if vlo < 1.4 { 0. } else { 1.3 })..(if visit { 3.75 } else { 3.55 });
+    let yr_all = [
+        v_yr,
+        (ilo - pad)..(ihi + pad),
+        -0.3..(if input { 3.7 } else { 5.6 }),
+    ];
     let ydescs = [
         "3V3 (V)",
         "Cell (mA)",
-        pick(input, "Reg. input (V)", "5V pad (V)"),
+        if input {
+            "Reg. input (V)"
+        } else {
+            "5V pad (V)"
+        },
     ];
 
     for k in 0..3 {
         let (ylo, yhi) = (yr_all[k].start, yr_all[k].end);
         let mut cb = ChartBuilder::on(&parts[k]);
-        cb.margin_right(rp).margin_top(if vid { 16 } else { 4 });
+        cb.margin_right(rp).margin_top(if video { 16 } else { 4 });
         cb.set_label_area_size(LabelAreaPosition::Left, yl);
         let bl = if k == 2 {
             xl
-        } else if vid {
+        } else if video {
             14
         } else {
             6
@@ -113,22 +130,26 @@ fn draw_panels(
         }
         let mut ch = cb.build_cartesian_2d(x0..x1, yr_all[k].clone())?;
         let mut m = ch.configure_mesh();
-        let yn = pick(vid, [4, 4, 3][k], 6);
+        let yn = if video { [4, 4, 3][k] } else { 6 };
         let lf = ("sans-serif", f).into_font().color(&DARK);
         m.max_light_lines(0).y_labels(yn).bold_line_style(GRID);
         m.axis_desc_style(tf(f, DARK, Center)).label_style(lf);
-        if mode != 2 {
+        if !matches!(mode, PanelMode::Detail { first: false }) {
             m.y_desc(ydescs[k]);
         }
         if k == 2 {
-            let xd = pick(ph, "Simulated time (s)", "Time (ms)");
-            m.x_desc(xd).x_labels(pick(ph, 16, 5));
+            let xd = if visit {
+                "Simulated time (s)"
+            } else {
+                "Time (ms)"
+            };
+            m.x_desc(xd).x_labels(if visit { 16 } else { 5 });
         } else {
             m.disable_x_axis();
         }
         m.draw()?;
 
-        if ph {
+        if visit {
             let ps = MUTED.mix(0.6).stroke_width(2);
             for (i, bw) in bounds.windows(2).enumerate() {
                 if i > 0 {
@@ -136,14 +157,17 @@ fn draw_panels(
                     ch.draw_series(DashedLineSeries::new(pts, 6, 6, ps))?;
                 }
                 if k == 0 {
-                    let hp = pick(i == 0, Left, Center);
-                    let tx = pick(i == 0, x0 + 0.05, 0.5 * (bw[0] + bw[1]) * sc);
+                    let (hp, tx) = if i == 0 {
+                        (Left, x0 + 0.05)
+                    } else {
+                        (Center, 0.5 * (bw[0] + bw[1]) * sc)
+                    };
                     ch.draw_series([Text::new(PART[i], (tx, 3.52), tf(f, MUTED, hp))])?;
                 }
             }
         }
         if k == 0 {
-            let rs = RED.stroke_width(pick(vid, 3, 2));
+            let rs = RED.stroke_width(if video { 3 } else { 2 });
             let pof = DashedLineSeries::new([(x0, POF), (x1, POF)], 10, 6, rs);
             let lg = |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], RED.stroke_width(3));
             ch.draw_series(pof)?.label("1.9 V POF").legend(lg);
@@ -152,9 +176,10 @@ fn draw_panels(
             ch.draw_series(LineSeries::new([(x0, 0.), (x1, 0.)], zs))?;
         }
         for &(tr, lbl, bc) in trs {
-            let yv = [&tr.vdd_v, &tr.cell_ma, pick(input, &tr.vin_v, &tr.vbus_v)][k];
+            let third = if input { &tr.vin_v } else { &tr.vbus_v };
+            let yv = [&tr.vdd_v, &tr.cell_ma, third][k];
             let mut pts = decimate(&tr.t_ms, yv, (t0, te), sc, bins);
-            let col = pick(vid, [BLUE, ORANGE, GREEN][k], bc);
+            let col = if video { [BLUE, ORANGE, GREEN][k] } else { bc };
             if let Some(tc) = cur {
                 let (cx, cy) = (tc * sc, sample(&tr.t_ms, yv, tc));
                 pts.push((cx, cy));
@@ -166,31 +191,38 @@ fn draw_panels(
             let style = col.stroke_width(sw);
             let ann =
                 ch.draw_series(pts.windows(2).map(|p| PathElement::new(p.to_vec(), style)))?;
-            if k == 0 && lg_on {
+            if k == 0 && legend.is_some() {
                 let lg =
                     move |(x, y)| PathElement::new(vec![(x, y), (x + 20, y)], col.stroke_width(4));
                 ann.label(lbl).legend(lg);
             }
         }
-        if k == 0 && (ph || title.starts_with("Deepest")) {
-            let (s0, u, pr) = pick(ph, (PHASE_FROM[0], "s", 3), (PAIR, "ms", 2));
+        if k == 0 && (visit || title.starts_with("Deepest")) {
+            let (s0, u, pr, dy) = if visit {
+                (PHASE_FROM[0], "s", 3, 24)
+            } else {
+                (PAIR, "ms", 2, -42)
+            };
             for (i, &(tr, _, col)) in trs.iter().enumerate() {
                 let (mt, mv) = min_supply(tr, s0, END);
-                if !ph && i == 0 && min_supply(trs[1].0, s0, END).1 < mv {
+                if !visit && i == 0 && min_supply(trs[1].0, s0, END).1 < mv {
                     continue;
                 }
                 let mx = mt * sc;
-                let hp = pick(ph, pick(mx > 8., Right, Left), Center);
-                let dy = pick(ph, 24, -42);
+                let hp = if !visit {
+                    Center
+                } else if mx > 8. {
+                    Right
+                } else {
+                    Left
+                };
                 let s = format!("{mv:.3} V @ {mx:.pr$} {u}");
                 let dot = Circle::new((0, 0), 6, col.filled());
                 let el = EmptyElement::at((mx, mv)) + dot + Text::new(s, (0, dy), tf(f, col, hp));
                 ch.draw_series([el])?;
             }
         }
-        if k == 0 && lg_on {
-            use SeriesLabelPosition::{LowerMiddle, LowerRight};
-            let pos = if ph { LowerMiddle } else { LowerRight };
+        if let (0, Some(pos)) = (k, legend.clone()) {
             let lf = ("sans-serif", f).into_font().color(&DARK);
             let mut lg = ch.configure_series_labels();
             lg.position(pos).background_style(WHITE.mix(0.92));
@@ -207,21 +239,21 @@ fn render_details(path: &Path, pair: &[Tr<'_>]) -> Result<()> {
         min_supply(pair[0].0, PAIR, END),
         min_supply(pair[1].0, PAIR, END),
     );
-    let dt = pick(b.1 < a.1, b.0, a.0);
+    let dt = if b.1 < a.1 { b.0 } else { a.0 };
     let (d0, d1, p0, p1) = (dt - 5., dt + 5., PLUG - 2., PLUG + 8.);
     let (u0, u1) = (PULL - 1., PULL + SETTLE);
     let t1 = format!("Deepest After Boot ({d0:.1} - {d1:.1} ms)");
     let t2 = format!("USB Plugged In ({p0:.0} - {p1:.0} ms)");
     let t3 = format!("USB Pulled Out ({u0:.0} - {u1:.0} ms)");
-    let w = [
-        ("Boot (0 - 125 ms)", (0., 125.), 1),
-        (&t1, (d0, d1), 2),
-        (&t2, (p0, p1), 2),
-        (&t3, (u0, u1), 2),
+    let windows = [
+        ("Boot (0 - 125 ms)", (0., 125.)),
+        (&t1, (d0, d1)),
+        (&t2, (p0, p1)),
+        (&t3, (u0, u1)),
     ];
     let cols = root.margin(18, 16, 16, 20).split_evenly((1, 4));
-    for (col, (t, r, m)) in cols.iter().zip(&w) {
-        draw_panels(col, pair, t, *r, None, *m, false)?;
+    for (i, (col, (t, r))) in cols.iter().zip(&windows).enumerate() {
+        draw_panels(col, pair, t, *r, PanelMode::Detail { first: i == 0 })?;
     }
     Ok(root.present()?)
 }
@@ -232,7 +264,7 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
     let ttl = "Lowest 3V3 of a visit (red border below 1.90 V)";
     put(&root, ttl, (40, 42), 30, DARK, Left)?;
     let (gx0, gy0, cw, ch, nc) = (260, 125, 225, 118, CELLS.len());
-    for (ci, board) in BOARDS.iter().enumerate() {
+    for (ci, board) in PAGE_TURNER.iter().enumerate() {
         let p = (gx0 + ci as i32 * cw + cw / 2, gy0 - 24);
         let name = board.name.trim_end_matches(" threshold");
         put(&root, name, p, 22, DARK, Center)?;
@@ -248,8 +280,16 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
             let fr = ((mv - 1.) / 2.15).clamp(0., 1.);
             let l = 0.45 + 0.12 * (1. - (2. * fr - 1.).abs());
             let bg = HSLColor(0.36 * fr, 0.55, l).to_rgba();
-            let fg = pick((0.35..=0.85).contains(&fr), DARK, WHITE);
-            let bd = pick(mv < POF, RED.stroke_width(5), WHITE.stroke_width(3));
+            let fg = if (0.35..=0.85).contains(&fr) {
+                DARK
+            } else {
+                WHITE
+            };
+            let bd = if mv < POF {
+                RED.stroke_width(5)
+            } else {
+                WHITE.stroke_width(3)
+            };
             bx(&root, (x0 + 2, y0 + 2), (x1 - 2, y1 - 2), bg, bd)?;
             put(&root, &format!("{mv:.2} V"), (cx, cy - 12), 28, fg, Center)?;
             put(&root, ph, (cx, cy + 20), 19, fg, Center)?;
@@ -267,7 +307,7 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
 
 fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
     let nc = CELLS.len();
-    let cases: Vec<Case> = BOARDS
+    let cases: Vec<Case> = PAGE_TURNER
         .iter()
         .flat_map(|&board| {
             CELLS.map(|(volt, ohm)| Case {
@@ -278,7 +318,7 @@ fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
             })
         })
         .collect();
-    let first = BOARDS
+    let first = PAGE_TURNER
         .iter()
         .position(|b| b.name == board.name)
         .context("board")?
@@ -314,7 +354,7 @@ fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
     let (normal, empty) = (get(normal_i)?, get(empty_i)?);
     let label = |i: usize| {
         let c = &cases[i];
-        let note = pick(c.pairs(), "", " (pairing skipped)");
+        let note = if c.pairs() { "" } else { " (pairing skipped)" };
         format!("{:.1} V, {} ohm{note}", c.volt, c.ohm)
     };
     let labels = [label(normal_i), label(empty_i)];
@@ -334,9 +374,7 @@ fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
         &pair,
         &vt,
         (0., END),
-        None,
-        0,
-        false,
+        PanelMode::Visit,
     )?;
     root.present()?;
     render_details(&dir.join("details.png"), &pair)?;

@@ -1,6 +1,6 @@
 //! Run power check.
 //! Puts each modelled part through its own datasheet test circuit.
-use crate::parts::{Blocker, Discharge, SM, TH_HIGH, TH_TYPICAL, U6, power_tree};
+use crate::parts::{Blocker, Charger, Discharge, SM, TH_HIGH, TH_TYPICAL, U6, power_tree};
 use crate::solve::raw;
 use anyhow::Result;
 
@@ -10,7 +10,7 @@ fn settle(body: &str, what: &str) -> Result<f64> {
         "* check\n{body}\n.save all @brev[i] @breg[i] @bdis[i] @bpass[i] @bback[i]
 .options method=gear reltol=1e-4 abstol=1p vntol=1u itl4=200\n.tran 10u 60m 0 20u uic\n.end"
     );
-    Ok(*raw(&deck)?(what)?.last().unwrap())
+    Ok(*raw(&deck)?.values(what)?.last().unwrap())
 }
 
 /// True if a part lies outside its datasheet.
@@ -42,12 +42,15 @@ pub fn run() -> Result<bool> {
     let q1 = |gs: f64, ma: f64| -> Result<f64> {
         let body = format!(
             "Vb vbus 0 0\nVs vin 0 {gs}\nIl vbat 0 {ma}m\n{}",
-            power_tree()
+            power_tree(Charger::IdealSource)
         );
         Ok((gs - settle(&body, "vbat")?) / ma * 1e3)
     };
     let d1 = |ma: f64| {
-        let body = format!("Id 0 vbus {ma}m\nVs vin 0 0\nVb vbat 0 0\n{}", power_tree());
+        let body = format!(
+            "Id 0 vbus {ma}m\nVs vin 0 0\nVb vbat 0 0\n{}",
+            power_tree(Charger::IdealSource)
+        );
         settle(&body, "vbus")
     };
     let (xc, typical, high) = (SM.blocker, TH_TYPICAL.blocker, TH_HIGH.blocker);

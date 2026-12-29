@@ -8,8 +8,8 @@ use crate::{
 use anyhow::Result;
 use rayon::prelude::*;
 use sim_core::{
-    draw::sample,
     event::{self, COMPUTER_KEY, Event, HALF_KEY, UNANSWERED, answer},
+    sample,
     supply::{Supply, replay},
 };
 
@@ -27,15 +27,6 @@ const LAST: f64 = 1_600.;
 const REST: f64 = LAST + 1_500.;
 const READ: [f64; 4] = [LAST + 2_000., LAST + 3_000., LAST + 5_000., LAST + 10_000.];
 
-#[derive(Clone, Copy)]
-struct Case {
-    volt: f64,
-    ohm: f64,
-    /// Diodes with a high forward voltage.
-    weak: bool,
-    /// Charge per radio event over the datasheet's sum.
-    event: f64,
-}
 fn cell(percent: f64) -> (f64, f64) {
     let (volt, ohm) = cells::at(cells::usable(1.9) * (1. - percent / 100.));
     // The datasheet's voltage is under 0.29 mA.
@@ -77,24 +68,42 @@ struct Reading {
     typing: f64,
     rest: [f64; 4],
 }
-fn reading(right: bool, c: Case) -> Result<Reading> {
+
+#[derive(Clone, Copy, PartialEq)]
+enum Load {
+    Left,
+    Right,
+    /// High forward drop on both battery diodes. Keep the MOSFET and capacitors typical.
+    RightHighVf,
+    /// Charge per radio event at 1.5 times the datasheet sum.
+    RightExtraCharge,
+}
+
+fn reading(load: Load, percent: f64) -> Result<Reading> {
+    let right = load != Load::Left;
+    let (volt, ohm) = cell(percent);
     let mut board = half(false, 3e6, 0.1);
-    board.pair.as_mut().unwrap().weak = c.weak;
+    board.pair.as_mut().unwrap().weak = load == Load::RightHighVf;
     let supply = Supply {
         board: &board,
         u6: U6::default(),
-        volt: c.volt,
-        ohm: c.ohm,
+        volt,
+        ohm,
         slider: &[(0., 1.)],
         contact: &[],
         usb: &[(0., 0.)],
-        rail_v: c.volt - 0.22,
+        rail_v: volt - 0.22,
     };
     let mut deck = supply.netlist();
     if right {
         deck += &crate::link::idle_outlet();
     }
-    let events = radio(right, c.event);
+    let factor = if load == Load::RightExtraCharge {
+        1.5
+    } else {
+        1.
+    };
+    let events = radio(right, factor);
     let radio = replay(&mut deck, &events)?;
     // Scanning takes 0.365 mA while a key is held, 116 ms of every 400.
     let cycles = ((LAST - TYPING) / 400.).round();
@@ -142,25 +151,14 @@ fn shown(curve: &[(f64, f64)], mv: f64) -> f64 {
 }
 
 pub fn run() -> Result<bool> {
-    let solve = |right, weak, event| -> Result<Vec<Reading>> {
+    let solve = |load| -> Result<Vec<Reading>> {
         POINTS
             .par_iter()
-            .map(|&percent| {
-                let (volt, ohm) = cell(percent);
-                reading(
-                    right,
-                    Case {
-                        volt,
-                        ohm,
-                        weak,
-                        event,
-                    },
-                )
-            })
+            .map(|&percent| reading(load, percent))
             .collect()
     };
-    let (right, left) = (solve(true, false, 1.)?, solve(false, false, 1.)?);
-    let (weak, more) = (solve(true, true, 1.)?, solve(true, false, 1.5)?);
+    let (right, left) = (solve(Load::Right)?, solve(Load::Left)?);
+    let (weak, more) = (solve(Load::RightHighVf)?, solve(Load::RightExtraCharge)?);
     println!("3V3 in mV by charge left until a start fails");
     println!(
         "       cell at rest        start  +10 ms | right typing, 2, 3, 5 and 10 s after a key | left"
@@ -229,17 +227,9 @@ mod tests {
     /// to the first one after a start with good cells.
     #[test]
     fn both_halves_read_what_pair_h_expects() {
-        let read = |right, percent| {
-            let (volt, ohm) = cell(percent);
-            let case = Case {
-                volt,
-                ohm,
-                weak: false,
-                event: 1.,
-            };
-            reading(right, case).unwrap()
-        };
-        let (right, left, good) = (read(true, 10.), read(false, 10.), read(true, 50.));
+        let right = reading(Load::Right, 10.).unwrap();
+        let left = reading(Load::Left, 10.).unwrap();
+        let good = reading(Load::Right, 50.).unwrap();
         assert!((right.rest[3] - 2775.).abs() < 3., "{}", right.rest[3]);
         assert!((left.rest[3] - 25. - 2775.).abs() < 3., "{}", left.rest[3]);
         assert!((good.first - NO_RADIO_MV - good.rest[3]).abs() < 10.);

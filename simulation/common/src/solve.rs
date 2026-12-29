@@ -1,5 +1,5 @@
 //! Batch ngspice driver and raw data extraction. Run power check.
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use dune_raw::Rawfile;
 use std::process::{Command, Stdio};
 
@@ -39,9 +39,52 @@ impl Trace {
             .partition_point(|&t| t < ms)
             .min(self.t_ms.len() - 1)
     }
+
+    /// Charge into the cell in uC and peak reverse current in uA.
+    pub fn charge_into_cell(&self) -> (f64, f64) {
+        crate::charge(&self.t_ms, &self.cell_ma)
+    }
+
+    pub fn vdd_min(&self, from: f64, to: f64) -> f64 {
+        self.vdd_v[self.at(from)..self.at(to)]
+            .iter()
+            .copied()
+            .fold(f64::INFINITY, f64::min)
+    }
 }
 
-pub fn raw(deck: &str) -> Result<impl Fn(&str) -> Result<Vec<f64>> + use<>> {
+pub struct RawPlot(dune_raw::Plot);
+
+impl RawPlot {
+    pub fn values(&self, name: &str) -> Result<&[f64]> {
+        let plot = &self.0;
+        let col = plot
+            .real_values(name)
+            .or_else(|| {
+                [
+                    format!("v({name})"),
+                    format!("i({name})"),
+                    format!("{name}#branch"),
+                    format!("i({name}[i])"),
+                ]
+                .iter()
+                .find_map(|n| plot.real_values(n))
+            })
+            .with_context(|| format!("missing column {name}"))?;
+        ensure!(col.iter().all(|v| v.is_finite()), "non-finite {name}");
+        Ok(col)
+    }
+
+    pub fn vec(&self, name: &str) -> Result<Vec<f64>> {
+        Ok(self.values(name)?.to_vec())
+    }
+
+    pub fn scaled(&self, name: &str, k: f64) -> Result<Vec<f64>> {
+        Ok(self.values(name)?.iter().map(|v| k * v).collect())
+    }
+}
+
+pub fn raw(deck: &str) -> Result<RawPlot> {
     let dir = tempfile::tempdir().context("failed to create temp directory for ngspice")?;
     std::fs::write(dir.path().join("m.cir"), deck)?;
     let out = Command::new("ngspice")
@@ -57,23 +100,7 @@ pub fn raw(deck: &str) -> Result<impl Fn(&str) -> Result<Vec<f64>> + use<>> {
         bail!("{}", err.chars().take(300).collect::<String>());
     }
     let raw = Rawfile::read_from(&path).map_err(|e| anyhow::anyhow!("rawfile: {e}: {err}"))?;
-    Ok(move |name: &str| {
-        let plot = raw.plots.first().context("no plots")?;
-        let col = [
-            name.to_owned(),
-            format!("v({name})"),
-            format!("i({name})"),
-            format!("{name}#branch"),
-            format!("i({name}[i])"),
-        ]
-        .iter()
-        .find_map(|n| plot.real_values(n))
-        .with_context(|| format!("missing column {name}"))?;
-        if col.iter().any(|v| !v.is_finite()) {
-            bail!("non-finite {name}");
-        }
-        Ok(col.to_vec())
-    })
+    Ok(RawPlot(raw.plots.into_iter().next().context("no plots")?))
 }
 
 /// Between the slider and 3V3: the element and its current.
@@ -126,33 +153,31 @@ pub fn solve(circuit: &str, end_ms: f64, step_ms: f64) -> Result<Trace> {
 }
 
 fn once(deck: &str, end_ms: f64) -> Result<Trace> {
-    let get = raw(deck)?;
-    let milli =
-        |name: &str, k: f64| -> Result<Vec<f64>> { Ok(get(name)?.iter().map(|v| k * v).collect()) };
-    let t_ms = milli("time", 1000.)?;
+    let plot = raw(deck)?;
+    let t_ms = plot.scaled("time", 1000.)?;
     let part = |(name, current): (&str, &str)| {
         if has(deck, name) {
-            milli(current, 1000.)
+            plot.scaled(current, 1000.)
         } else {
             Ok(vec![0.; t_ms.len()])
         }
     };
     let t = Trace {
-        feed_v: get("a")?,
+        feed_v: plot.vec("a")?,
         pass_ma: part(PARTS[0])?,
         body_ma: part(PARTS[1])?,
         back_ma: part(PARTS[2])?,
         other_ma: has(deck, "Vbat2")
-            .then(|| milli("vbat2", -1000.))
+            .then(|| plot.scaled("vbat2", -1000.))
             .transpose()?,
-        cell_ma: milli("vbat", -1000.)?,
-        slide_ma: milli("@bsw", 1000.)?,
-        vdd_v: get("vdd")?,
-        vbus_v: get("vbus")?,
-        vin_v: get("vin")?,
-        reg_ma: milli("@breg", 1000.)?,
-        reg_back_ma: milli("@brev", 1000.)?,
-        discharge_ma: milli("@bdis", 1000.)?,
+        cell_ma: plot.scaled("vbat", -1000.)?,
+        slide_ma: plot.scaled("@bsw", 1000.)?,
+        vdd_v: plot.vec("vdd")?,
+        vbus_v: plot.vec("vbus")?,
+        vin_v: plot.vec("vin")?,
+        reg_ma: plot.scaled("@breg", 1000.)?,
+        reg_back_ma: plot.scaled("@brev", 1000.)?,
+        discharge_ma: plot.scaled("@bdis", 1000.)?,
         t_ms,
     };
     if t.t_ms.last().copied().unwrap_or(0.) < end_ms - 0.01 {

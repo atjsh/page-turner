@@ -4,7 +4,10 @@ use crate::parse::{
     ADVERTISING, Device, HOST_HID, RadioEvent, group_events, heard, hid_bytes, scan,
 };
 use anyhow::{Context, Result, bail, ensure};
-use std::path::{Path, PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
 /// A longer time without a key event is a pause. ms.
 const PAUSE: f64 = 1500.;
@@ -28,10 +31,16 @@ struct Key {
     left: bool,
 }
 
-/// Times of all key events of a half and its presses. None is Shift.
-type Event = (f64, bool, Option<u8>);
+/// A key press or release in the log of a half. `usage` is None for Shift.
+#[derive(Clone, Copy)]
+struct Switch {
+    ms: f64,
+    down: bool,
+    usage: Option<u8>,
+    left: bool,
+}
 
-fn events(log: &str, left: bool) -> Result<Vec<Event>> {
+fn events(log: &str, left: bool) -> Result<Vec<Switch>> {
     scan(log, r"@(\S+).*?ev \d+ (row \d+ column \d+ state \d)")?
         .into_iter()
         .filter(|(ms, _)| *ms > AWAKE)
@@ -45,7 +54,12 @@ fn events(log: &str, left: bool) -> Result<Vec<Event>> {
                 (false, 2, c @ 0..=4) => Some([0x0b, 0x0d, 0x0e, 0x0f, 0x33][c]),
                 _ => bail!("no letter at {text}"),
             };
-            Ok((ms, n[2] == 1, usage))
+            Ok(Switch {
+                ms,
+                down: n[2] == 1,
+                usage,
+                left,
+            })
         })
         .collect()
 }
@@ -73,17 +87,6 @@ fn typed(host: &str) -> Result<(Vec<Key>, Vec<f64>)> {
     Ok((keys, empty))
 }
 
-#[derive(Default)]
-struct Delays(Vec<(String, Vec<f64>)>);
-impl Delays {
-    fn add(&mut self, name: String, ms: f64) {
-        match self.0.iter_mut().find(|x| x.0 == name) {
-            Some(x) => x.1.push(ms),
-            None => self.0.push((name, vec![ms])),
-        }
-    }
-}
-
 /// Seconds and radio use of one kind of time: right to left, left to right, right to the computer.
 #[derive(Default)]
 struct Air {
@@ -109,22 +112,74 @@ impl Air {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Wrong {
+    Swapped,
+    Shift,
+    Lost,
+    Doubled,
+    Stuck,
+}
+
 #[derive(Default)]
 struct Sum {
     rounds: usize,
-    wrong: [usize; 5],
-    by_gap: Vec<(&'static str, u32, usize, usize)>,
-    delays: Delays,
+    wrong: [usize; WRONG.len()],
+    by_gap: BTreeMap<&'static str, BTreeMap<u32, (usize, usize)>>,
+    delays: Vec<(String, Vec<f64>)>,
     air: [Air; 4],
     dropped: usize,
 }
-const WRONG: [&str; 5] = ["swapped", "wrong Shift", "lost", "doubled", "stuck"];
+const WRONG: [(Wrong, &str); 5] = [
+    (Wrong::Swapped, "swapped"),
+    (Wrong::Shift, "wrong Shift"),
+    (Wrong::Lost, "lost"),
+    (Wrong::Doubled, "doubled"),
+    (Wrong::Stuck, "stuck"),
+];
 const TIMES: [&str; 4] = [
     "typing 10 keys/s",
     "1.5 s after a key",
     "pause 1.7 to 30 s",
     "pause over 30.5 s",
 ];
+
+fn classify_burst(want: &[Key], have: &[Key], empty: &[f64], next: f64) -> Option<Wrong> {
+    if have.len() < want.len() {
+        return Some(Wrong::Lost);
+    }
+    if have.len() > want.len() {
+        return Some(Wrong::Doubled);
+    }
+    let last_ms = have.last().map_or(0., |k| k.ms);
+    if want.iter().zip(have).any(|(w, h)| w.usage != h.usage) {
+        let sorted = |keys: &[Key]| {
+            let mut usages: Vec<_> = keys.iter().map(|k| k.usage).collect();
+            usages.sort_unstable();
+            usages
+        };
+        Some(if sorted(want) == sorted(have) {
+            Wrong::Swapped
+        } else {
+            Wrong::Lost
+        })
+    } else if want.iter().zip(have).any(|(w, h)| w.shift != h.shift) {
+        Some(Wrong::Shift)
+    } else if !empty.iter().any(|&ms| ms >= last_ms && ms < next) {
+        Some(Wrong::Stuck)
+    } else {
+        None
+    }
+}
+
+fn quantiles(ms: &mut [f64]) -> [f64; 3] {
+    ms.sort_by(f64::total_cmp);
+    [0.5, 0.95, 1.].map(|q| {
+        ms.get((ms.len().saturating_sub(1) as f64 * q).round() as usize)
+            .copied()
+            .unwrap_or(f64::NAN)
+    })
+}
 
 fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
     let [right, left, host] = Device::SPLIT;
@@ -152,32 +207,29 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
     .filter(|x| x.0 > 9000.)
     .count();
 
-    let mut all: Vec<_> = events(&logs[0], false)?
-        .into_iter()
-        .map(|e| (e, false))
-        .collect();
-    all.extend(events(&logs[1], true)?.into_iter().map(|e| (e, true)));
-    all.sort_by(|a, b| a.0.0.total_cmp(&b.0.0));
+    let mut all = events(&logs[0], false)?;
+    all.extend(events(&logs[1], true)?);
+    all.sort_by(|a, b| a.ms.total_cmp(&b.ms));
     ensure!(!all.is_empty(), "no keys");
     let (got, empty) = typed(&logs[2])?;
 
     // Parts between pauses.
-    let mut parts = all.chunk_by(|a, b| b.0.0 - a.0.0 < PAUSE).peekable();
+    let mut parts = all.chunk_by(|a, b| b.ms - a.ms < PAUSE).peekable();
     let mut last: Option<f64> = None;
     while let Some(part) = parts.next() {
-        let (from, end) = (part[0].0.0, part[part.len() - 1].0.0);
-        let following = parts.peek().map(|p| p[0].0.0);
+        let (from, end) = (part[0].ms, part[part.len() - 1].ms);
+        let following = parts.peek().map(|p| p[0].ms);
         let next = following.unwrap_or(end + PAUSE);
         let mut shift = false;
         let mut want = Vec::new();
-        for &((ms, down, usage), left) in part {
-            match usage {
-                None => shift = down,
-                Some(usage) if down => want.push(Key {
-                    ms,
+        for &s in part {
+            match s.usage {
+                None => shift = s.down,
+                Some(usage) if s.down => want.push(Key {
+                    ms: s.ms,
                     usage,
                     shift,
-                    left,
+                    left: s.left,
                 }),
                 _ => {}
             }
@@ -188,65 +240,44 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
             .filter(|k| (from - 1.0..next - 1.0).contains(&k.ms))
             .copied()
             .collect();
-        let order = |k: &[Key]| k.iter().map(|k| k.usage).collect::<Vec<_>>();
-        let (mut a, mut b) = (order(&want), order(&have));
-        let same = a == b;
-        a.sort_unstable();
-        b.sort_unstable();
-        let wrong = if have.len() < want.len() {
-            Some(2)
-        } else if have.len() > want.len() {
-            Some(3)
-        } else if !same {
-            Some(if a == b { 0 } else { 2 })
-        } else if want.iter().zip(&have).any(|(w, h)| w.shift != h.shift) {
-            Some(1)
-        } else if !empty
-            .iter()
-            .any(|ms| *ms >= have.last().map_or(0., |k| k.ms) && *ms < next)
-        {
-            Some(4)
-        } else {
-            None
-        };
+        let wrong = classify_burst(&want, &have, &empty, next);
         sum.rounds += 1;
         if let Some(w) = wrong {
-            sum.wrong[w] += 1;
+            sum.wrong[w as usize] += 1;
         }
         if part.len() == 4 {
             // One key of each half
             let first = part[0];
             let second = part
                 .iter()
-                .find(|e| e.1 != first.1 && e.0.1)
+                .find(|e| e.left != first.left && e.down)
                 .context("second key")?;
             let kind = match first {
-                ((_, _, None), _) => "left Shift, then right",
-                (_, true) => "left, then right",
+                Switch { usage: None, .. } => "left Shift, then right",
+                Switch { left: true, .. } => "left, then right",
                 _ => "right, then left",
             };
-            let gap = (second.0.0 - from).round() as u32;
-            let n = usize::from(wrong.is_some());
-            match sum.by_gap.iter_mut().find(|x| (x.0, x.1) == (kind, gap)) {
-                Some(x) => (x.2, x.3) = (x.2 + 1, x.3 + n),
-                None => sum.by_gap.push((kind, gap, 1, n)),
-            }
+            let gap = (second.ms - from).round() as u32;
+            let (rounds, bad) = sum.by_gap.entry(kind).or_default().entry(gap).or_default();
+            *rounds += 1;
+            *bad += usize::from(wrong.is_some());
         }
         if wrong.is_none() {
+            let pause = last.map_or(0., |l| from - l);
             for (n, (w, h)) in want.iter().zip(&have).enumerate() {
                 let half = if w.left { "left" } else { "right" };
-                let pause = last.map_or(0., |l| from - l);
-                let name = match (n, pause) {
-                    (0, p) if p > 3e4 && part[0].0.2.is_some() => {
-                        format!("first key after 31 s, {half}")
+                let name = match n {
+                    0 if pause > 0. && part[0].usage.is_some() => {
+                        let secs = if pause > 3e4 { 31 } else { 3 };
+                        format!("first key after {secs} s, {half}")
                     }
-                    (0, p) if p > 0. && part[0].0.2.is_some() => {
-                        format!("first key after 3 s, {half}")
-                    }
-                    (0, _) => continue,
+                    0 => continue,
                     _ => format!("later keys, {half}"),
                 };
-                sum.delays.add(name, h.ms - w.ms);
+                match sum.delays.iter_mut().find(|x| x.0 == name) {
+                    Some(x) => x.1.push(h.ms - w.ms),
+                    None => sum.delays.push((name, vec![h.ms - w.ms])),
+                }
             }
         }
         if part.len() > 50 {
@@ -272,27 +303,23 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
         sum.rounds,
         sum.dropped
     );
-    for (name, n) in WRONG.iter().zip(sum.wrong) {
-        println!("  {name:12} {n}");
+    for (kind, name) in WRONG {
+        println!("  {name:12} {}", sum.wrong[kind as usize]);
     }
-    sum.by_gap.sort_by_key(|x| (x.0, x.1));
-    for kind in sum.by_gap.chunk_by(|a, b| a.0 == b.0) {
-        print!("  wrong of {}, {} ms later:", kind[0].2, kind[0].0);
-        for (_, gap, _, wrong) in kind {
-            print!(" {gap}:{wrong}");
+    for (kind, gaps) in &sum.by_gap {
+        let rounds = gaps.values().next().unwrap().0;
+        print!("  wrong of {rounds}, {kind} ms later:");
+        for (gap, (_, bad)) in gaps {
+            print!(" {gap}:{bad}");
         }
         println!();
     }
     println!("delay from the switch to the computer, ms | number | median | 95 % | worst");
-    for (name, ms) in &mut sum.delays.0 {
-        ms.sort_by(f64::total_cmp);
-        let at = |q: f64| ms[((ms.len() - 1) as f64 * q).round() as usize];
+    for (name, ms) in &mut sum.delays {
+        let [p50, p95, max] = quantiles(ms);
         println!(
-            "  {name:32} | {:5} | {:6.1} | {:6.1} | {:6.1}",
+            "  {name:32} | {:5} | {p50:6.1} | {p95:6.1} | {max:6.1}",
             ms.len(),
-            at(0.5),
-            at(0.95),
-            at(1.)
         );
     }
     println!(
@@ -332,12 +359,17 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
             );
         }
     }
-    for (name, ms) in &sum.delays.0 {
+    for (name, ms) in &sum.delays {
         if name == "first key after 3 s, right" {
             limit(name, ms[ms.len() / 2], MOST_DELAY);
         }
     }
-    let close: usize = sum.by_gap.iter().filter(|x| x.1 < CLOSE).map(|x| x.3).sum();
+    let close: usize = sum
+        .by_gap
+        .values()
+        .flat_map(|gaps| gaps.range(..CLOSE))
+        .map(|(_, (_, bad))| *bad)
+        .sum();
     Ok(broken || sum.wrong.iter().sum::<usize>() - close + sum.dropped > 0)
 }
 
@@ -383,18 +415,8 @@ pub fn search(dirs: &[PathBuf]) -> Result<bool> {
         on / seconds / 10.
     );
     for (name, ms) in [("connected", &mut found), ("keys can arrive", &mut ready)] {
-        ms.sort_by(f64::total_cmp);
-        let at = |q: f64| {
-            ms.get(((ms.len().max(1) - 1) as f64 * q).round() as usize)
-                .copied()
-                .unwrap_or(f64::NAN)
-        };
-        println!(
-            "  {name:16} median {:6.0} ms | 95 % {:6.0} | worst {:6.0}",
-            at(0.5),
-            at(0.95),
-            at(1.)
-        );
+        let [p50, p95, max] = quantiles(ms);
+        println!("  {name:16} median {p50:6.0} ms | 95 % {p95:6.0} | worst {max:6.0}");
     }
     Ok(missing > 0 || on / seconds / 10. > MOST_SEARCH)
 }

@@ -108,21 +108,15 @@ pub fn single(
     let mut failed = false;
     for (&(v, r), w) in cases.iter().zip(traces) {
         let w = w?;
-        let (uc, ua) = charge(&w.t_ms, &w.cell_ma);
-        let min = |a, b| {
-            w.vdd_v[w.at(a)..w.at(b)]
-                .iter()
-                .copied()
-                .fold(f64::INFINITY, f64::min)
-        };
+        let (uc, ua) = w.charge_into_cell();
         let low = if usb {
-            min(900., 1500.)
+            w.vdd_min(900., 1500.)
         } else {
-            min(300., 1200.)
+            w.vdd_min(300., 1200.)
         };
         println!(
             "{v:.2} V {r:2} ohm | boot {:.3} V | {} {low:.3} V | into each {ua:.3} uA {uc:.6} uC{}",
-            min(90., 299.),
+            w.vdd_min(90., 299.),
             if usb { "unplug" } else { "radio" },
             if low < 1.9 { " | below 1.9 V" } else { "" }
         );
@@ -145,7 +139,8 @@ Rbleed o 0 9900
 Rcable o l .5
 Ileft l 0 40m
 .op
-.end")?("l")?[0];
+.end")?
+    .values("l")?[0];
     println!(
         "post-trip left {dc:.7} V | KCL {left:.7} V | 4.35 V margin {:.1} mV | path 9.3 ohm exceeds 6 ohm",
         1000. * (left - 4.35)
@@ -159,8 +154,8 @@ Ileft l 0 40m
                 sim_core::supply::sources(3., 15., pair, &[]),
                 2. * ma
             );
-            let get = raw(&circuit)?;
-            let drop = get("anode")?[0] - get("batp")?[0];
+            let plot = raw(&circuit)?;
+            let drop = plot.values("anode")?[0] - plot.values("batp")?[0];
             println!(
                 "BAT85S {} {ma:2} mA {drop:.4} V | Vishay max {limit:.2} V",
                 if weak { "high VF" } else { "typical" }

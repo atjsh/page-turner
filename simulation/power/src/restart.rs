@@ -82,16 +82,16 @@ impl End {
     }
 }
 
-/// The chip: 2 uA, and `runs_ma` once the firmware runs. `up` is 1 if it already does. nRF52840 PS v1.1 p. 80 to 83:
+/// The chip: 2 uA, and `runs_ma` once the firmware runs. nRF52840 PS v1.1 p. 80 to 83:
 /// reset ends at 1.75 V and up to 10 ms later, brownout at 1.6 V.
-pub fn chip(runs_ma: f64, up: u8) -> String {
+pub fn chip(runs_ma: f64) -> String {
     format!(
         "Bh1 h1 0 V=min(1,max(0,(v(vdd)-(1.75-.15*v(h)))*200))
 Rh h1 h 1k
-Ch h 0 20n ic={up}
+Ch h 0 20n ic=0
 Bpr 0 pr I=1m*{0}*(v(pr)<1.2?1:0)
 Bpq pr 0 I=v(pr)*.1*(1-{0})
-Cpr pr 0 10u ic={up}
+Cpr pr 0 10u ic=0
 Bload vdd 0 I={runs_ma}m*{RUNS}*max(.7,3/max(v(vdd),1.5))+2u*{1}
 ",
         step("v(h)-.5", 20.),
@@ -118,7 +118,7 @@ fn run(s: &Start) -> Result<End> {
         rail_v: [0., 1., 2., 0.][s.way],
     };
     let mut o = supply.netlist();
-    o += &chip(if s.rule.is_some() { 0.7 } else { 0. }, 0);
+    o += &chip(if s.rule.is_some() { 0.7 } else { 0. });
     if usb {
         // U6's own 1 uA needs seconds to empty its input once USB is gone. This is faster, but only down to where the
         // way back through U6 takes over, so the settled state is the same.

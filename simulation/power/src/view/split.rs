@@ -9,7 +9,8 @@ use plotters::prelude::*;
 use plotters::style::text_anchor::{HPos, Pos, VPos};
 use sim_core::{
     cli::Product,
-    draw::{Area, decimate, sample, video},
+    draw::{Area, decimate, video},
+    sample,
 };
 use std::path::Path;
 
@@ -280,14 +281,14 @@ fn picture(path: &Path, right: bool) -> Result<()> {
         (0., 4.),
         &[(&w.cell_ma, color)],
     )?;
-    let low = |a, b| {
-        w.vdd_v[w.at(a)..w.at(b)]
-            .iter()
-            .copied()
-            .fold(f64::INFINITY, f64::min)
-    };
-    value(&root, 239, "시작 중 최저 전압", low(90., 250.), color)?;
-    value(&root, 342, "통신 중 최저 전압", low(400., 600.), color)?;
+    value(&root, 239, "시작 중 최저 전압", w.vdd_min(90., 250.), color)?;
+    value(
+        &root,
+        342,
+        "통신 중 최저 전압",
+        w.vdd_min(400., 600.),
+        color,
+    )?;
     text(&root, "통신 중 최대 전류", 1135, 484, 23, color)?;
     text(&root, &format!("{hi:.2} mA"), 1133, 526, 38, INK)?;
     text(&root, "새 전지 한 쌍", 1135, 599, 23, SUB)?;
