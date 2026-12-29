@@ -1,16 +1,32 @@
-// Draw wires one after the other, advancing the free end by distance. Run pnpm -r test.
+// Reveal joint-to-joint routes by length. Run pnpm --filter @things/assembly-guide test.
 import {
-  Float32BufferAttribute, GreaterDepth, InstancedBufferAttribute, InstancedBufferGeometry, LessEqualDepth, Mesh, ShaderMaterial, Vector2,
+  Color, DepthTexture, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial,
+  Vector2,
 } from 'three';
-import { place, type Point } from './motion.ts';
+import { place, smooth, type Point } from './motion.ts';
 
 export type Leg = { points: Point[]; diameter: number };
+export type Wire = { name: string; ko?: string; colour: number; laid?: boolean };
 
-/** The straight pieces of all wires: the way to both ends of each, and the way at which its wire is complete. */
-export function segments(wires: Leg[][]) {
+// Saturated lines against white. The order and weight also identify the active wire.
+export const palette = [
+  '#002050', '#d82058', '#205830', '#682898', '#b85800',
+  '#0080a0', '#600830', '#485008',
+];
+
+export function tiltProgress(t: number, seconds: number) {
+  return smooth(Math.max(0, Math.min(1, (t * seconds - .12) / .72)));
+}
+
+/** Routed length of each segment and the boundaries between wires. */
+export function segments(wires: Leg[][], names?: Wire[]) {
   const start: number[] = [], end: number[] = [], span: number[] = [], diameter: number[] = [], done: number[] = [];
+  const begins: number[] = [], rgb: number[] = [];
   let length = 0;
-  for (const legs of wires) {
+  for (const [i, legs] of wires.entries()) {
+    const name = names?.[i];
+    const colour = new Color(palette[name?.colour ?? 0]).convertLinearToSRGB().toArray();
+    begins.push(length);
     for (const leg of legs) {
       const points = leg.points.map(place);
       const first = length;
@@ -20,45 +36,45 @@ export function segments(wires: Leg[][]) {
         if (!mm) continue;
         a.toArray(start, start.length);
         b.toArray(end, end.length);
-        span.push(length, length + mm);
+        span.push(name?.laid ? -mm : length, name?.laid ? 0 : length + mm);
+        rgb.push(...colour);
         diameter.push(leg.diameter);
         length += mm;
       }
       if (!(length > first && leg.diameter > 0)) throw new Error('Invalid wire route');
     }
-    while (done.length < diameter.length) done.push(length);
+    if (name?.laid) length = 0;
+    while (done.length < diameter.length) done.push(name?.laid ? -1 : length);
   }
-  return { start, end, span, diameter, done, length };
+  return { start, end, span, diameter, done, length, begins, rgb };
 }
 
-export function lay(wires: Leg[][], pixel: { value: Vector2 }, scale: { value: number }) {
-  const { start, end, span, diameter, done, length } = segments(wires);
+export function lay(wires: Leg[][], names: Wire[], depth: DepthTexture, pixel: { value: Vector2 }, scale: { value: number }) {
+  const { start, end, span, diameter, done, length, begins, rgb } = segments(wires, names);
   const geometry = new InstancedBufferGeometry();
   geometry.setIndex([0, 1, 2, 2, 1, 3]);
   geometry.setAttribute('position', new Float32BufferAttribute([0,-1,0, 1,-1,0, 0,1,0, 1,1,0], 3));
-  geometry.setAttribute('start', new InstancedBufferAttribute(new Float32Array(start), 3));
-  geometry.setAttribute('end', new InstancedBufferAttribute(new Float32Array(end), 3));
-  geometry.setAttribute('span', new InstancedBufferAttribute(new Float32Array(span), 2));
-  geometry.setAttribute('diameter', new InstancedBufferAttribute(new Float32Array(diameter), 1));
-  geometry.setAttribute('done', new InstancedBufferAttribute(new Float32Array(done), 1));
+  for (const [key, data, size] of [['start', start, 3], ['end', end, 3], ['span', span, 2], ['diameter', diameter, 1], ['done', done, 1], ['tint', rgb, 3]] as const)
+    geometry.setAttribute(key, new InstancedBufferAttribute(new Float32Array(data), size));
   geometry.instanceCount = diameter.length;
 
-  const reach = { value: 0 };
-  // First what runs below a part, at half the thickness, then what is seen. A later wire is drawn over the earlier ones.
-  const meshes = [true, false].map((hidden, i) => {
-    const mesh = new Mesh(geometry, new ShaderMaterial({
-      depthFunc: hidden ? GreaterDepth : LessEqualDepth,
-      depthWrite: false,
-      uniforms: { reach, pixel, scale, hidden: { value: hidden } },
-      vertexShader: `
-      attribute vec3 start, end;
+  // The first pass stores the nearest part. This pass has its own depth test
+  // so even two wires behind the same wall cross in the correct order.
+  const reach = { value: 0 }, opaque = { value: false }, colours = { value: true };
+  const material = new ShaderMaterial({
+    transparent: true,
+    uniforms: { reach, pixel, scale, opaque, colours, surface: { value: depth } },
+    vertexShader: `
+      attribute vec3 start, end, tint;
       attribute vec2 span;
       attribute float diameter, done;
       uniform vec2 pixel;
       uniform float reach, scale;
-      uniform bool hidden;
+      uniform bool colours;
       varying vec2 at;
-      varying vec3 line;
+      varying vec4 line;
+      varying vec3 dye;
+      varying vec2 depths;
       void main(){
         if (reach <= span.x) { gl_Position = vec4(2.,2.,2.,1.); return; }
         float t = min(1., (reach-span.x)/(span.y-span.x));
@@ -67,27 +83,46 @@ export function lay(wires: Leg[][], pixel: { value: Vector2 }, scale: { value: n
         vec2 delta = (b.xy-a.xy)/pixel * .5;
         float len = length(delta);
         vec2 dir = len < .001 ? vec2(1.,0.) : delta/len;
-        // Black until the next wire begins, then light grey and thin.
         bool laid = reach > done;
-        float r = (diameter * .00025 * projectionMatrix[1][1] / pixel.y + .5*scale) * (hidden || laid ? .5 : 1.);
-        vec2 off = vec2(2.*position.x-1.,position.y)*(r+1.);
+        depths = vec2(a.z,b.z) * .5 + .5;
+        float r = diameter * .00025 * projectionMatrix[1][1] / pixel.y + .5*scale;
+        r = colours ? max(r, 2.0*scale) * (laid ? .82 : 1.12) : r * (laid ? .55 : 1.);
+        float edge = max(1., .78*scale);
+        vec2 off = vec2(2.*position.x-1.,position.y)*(r+edge+1.);
         at = vec2(position.x*len,0.) + off;
-        line = vec3(len,r,laid ? 181./255. : 0.);
+        line = vec4(len,r,edge,diameter * .00025 * abs(projectionMatrix[2][2]));
+        dye = colours ? tint : vec3(laid ? .68 : .025);
         gl_Position = mix(a,b,position.x);
         gl_Position.xy += (dir*off.x + vec2(-dir.y,dir.x)*off.y) * pixel * 2.;
       }`,
-      fragmentShader: `
+    fragmentShader: `
       varying vec2 at;
-      varying vec3 line;
+      varying vec4 line;
+      varying vec3 dye;
+      varying vec2 depths;
+      uniform vec2 pixel;
+      uniform sampler2D surface;
+      uniform bool opaque;
       void main(){
-        if(length(at-vec2(clamp(at.x,0.,line.x),0.))>line.y) discard;
-        gl_FragColor = vec4(line.z,0.,0.,1.);
+        float along = clamp(at.x,0.,line.x);
+        float d = length(at-vec2(along,0.));
+        float arc = sqrt(max(0.,1.-pow(d/line.y,2.)));
+        float z = mix(depths.x,depths.y,along/max(line.x,.001)) - line.w * arc;
+        bool below = z > texture2D(surface, gl_FragCoord.xy*pixel).r;
+        if (below && opaque) discard;
+        float r = line.y * (below ? .62 : 1.);
+        float edge = below ? 0. : line.z;
+        if (d>r+edge+.5 || (d>r && along!=at.x)) discard;
+        // End caps join adjacent segments. Keep their rims behind the join.
+        float join = 1.-smoothstep(0.,r,min(along,line.x-along));
+        gl_FragDepth = z + .00030*join*smoothstep(r-.8,r+.3,d);
+        vec3 colour = below ? mix(dye,vec3(1.),.26) : dye*(.62+.38*arc);
+        colour = mix(colour,vec3(1.),smoothstep(r-.5,r+.5,d));
+        gl_FragColor = vec4(colour,1.-smoothstep(r+edge-.5,r+edge+.5,d));
       }`,
-    }));
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 4 + i;
-    return mesh;
   });
-  meshes[0].addEventListener('removed', () => geometry.dispose());
-  return { meshes, move: (t: number) => { reach.value = t * length; } };
+  const mesh = new Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  mesh.addEventListener('removed', () => { geometry.dispose(); material.dispose(); });
+  return { mesh, opaque, colours, begins, length, reach };
 }

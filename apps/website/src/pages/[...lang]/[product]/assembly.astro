@@ -31,6 +31,13 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
 <Layout language={language} path={`/${slug}/assembly/`} title={title} description={frontmatter.description} picture={still(slug)} product={product}>
   <style is:inline set:html={`@page { @bottom-left { content: "${title}"; } } @page :first { @bottom-left { content: none; } }`}></style>
+  <template id="wire-options">
+    <div class="wire-tools">
+      <div class="wire-key"></div>
+      <label><input type="checkbox" />{t('guide.opaque')}</label>
+      <label><input type="checkbox" checked />{t('guide.colours')}</label>
+    </div>
+  </template>
   <article class="manual" data-product={slug} data-progress={t('guide.progress')} data-pause={language.code === 'ko' ? '일시 정지' : 'Pause'}>
     <a class="save" href={address(language, `/${slug}/assembly.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
     <h1>{title}</h1>
@@ -49,6 +56,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
   const guide = document.querySelector<HTMLElement>('.manual')!;
   const host = document.createElement('div');
   host.className = 'live';
+  const options = document.querySelector<HTMLTemplateElement>('#wire-options')!.content.firstElementChild as HTMLElement;
   let playing = false;
   let current: Element | undefined;
   let player: typeof import('@things/assembly-guide') | undefined;
@@ -87,7 +95,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
       await player.show(host, button.dataset.figure!, url, guide.dataset.progress!, drawing?.alt, running => {
         icon.setAttribute('d', running ? 'M7 5h4v14H7zM14 5h4v14h-4z' : triangle);
         button.setAttribute('aria-label', running ? guide.dataset.pause! : label);
-      });
+      }, options);
       if (playing && current === step) step.classList.add('playing');
     } catch (error) {
       if (!playing || current !== step) return;

@@ -1,13 +1,13 @@
 // One reusable 3D view for assembly cards. Call show(host, figure, url) and stop() on leaving.
 import {
-  Box3, BufferGeometry, DoubleSide, Matrix4, Mesh, OrthographicCamera, PlaneGeometry, Quaternion, Scene, ShaderMaterial,
+  Box3, BufferGeometry, DepthTexture, DoubleSide, Matrix4, Mesh, OrthographicCamera, PlaneGeometry, Quaternion, Scene, ShaderMaterial,
   Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { cancel, request } from './frames.ts';
 import { arrowStep, startsTurn } from './input.ts';
 import { load, type Step } from './player-model.ts';
-import { pose } from './motion.ts';
-import { lay } from './wires.ts';
+import { place, pose } from './motion.ts';
+import { lay, palette, tiltProgress } from './wires.ts';
 
 export class WebGLUnavailable extends Error {}
 
@@ -22,12 +22,27 @@ slider.style.cssText = 'position:absolute;left:0;top:calc(100% + .75rem);display
 const scene = new Scene();
 const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 2);
 const buffer = new WebGLRenderTarget(1, 1, { samples: 4 });
+const wiring = { value: false }, solid = { value: false };
 const scale = { value: 1 };
 const pixel = { value: new Vector2() };
 
 // In the first pass red holds ink, green identifies the visible part in hand.
 // All solid surfaces write depth before the edge strips.
-function paper(face: number, hand = false) {
+function paper(face: number, hand = false, shade = false) {
+  if (shade) return new ShaderMaterial({
+    uniforms: { face: { value: face } },
+    vertexShader: `
+      varying vec3 p;
+      void main(){p=(modelViewMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*vec4(p,1.);}`,
+    fragmentShader: `
+      uniform float face;
+      varying vec3 p;
+      void main(){
+        vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+        float light=dot(n,vec3(.48,-.57,.67));
+        gl_FragColor=vec4(face*(.80+.18*light),0.,0.,1.);
+      }`,
+  });
   return new ShaderMaterial({
     uniforms: { face: { value: face }, hand: { value: +hand } },
     vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -65,15 +80,21 @@ function ink(width: number, grey: number, hand: boolean) {
 }
 
 const page = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-  uniforms: { image: { value: buffer.texture }, pixel, scale },
+  depthWrite: false,
+  uniforms: { image: { value: buffer.texture }, pixel, scale, wiring, solid },
   vertexShader: 'varying vec2 p; void main(){p=uv; gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `
     uniform sampler2D image;
+    uniform bool wiring, solid;
     uniform vec2 pixel;
     uniform float scale;
     varying vec2 p;
     void main(){
       vec2 value=texture2D(image,p).rg;
+      if(wiring){
+        gl_FragColor=vec4(vec3(mix(1.,value.r,solid ? 1. : .60)),1.);
+        return;
+      }
       float border=0.;
       for (int i=0;i<8;i++){
         float a=float(i)*.7853982;
@@ -94,6 +115,7 @@ let current = 0, frame = 0;
 const centre = new Vector3();
 let drawing: Step['frame'];
 let moving = false;
+let wireWidth = 0, tilt = 0;
 let closeUp = false;
 let turned: number[] | undefined;
 
@@ -132,7 +154,10 @@ function footprint(body: BufferGeometry) {
   return new BufferGeometry().setFromPoints(outline).setIndex(indices);
 }
 
-function arrange({ parts }: Model, f: Step) {
+let controls: HTMLElement | undefined;
+function arrange({ parts }: Model, f: Step, options?: HTMLElement) {
+  wiring.value = !!f.lay;
+  wireWidth = tilt = 0;
   slider.max = String(Math.round((f.seconds ?? 1.5) * 1000));
   for (const part of parts) {
     if (!Object.hasOwn(f.parts, part.name)) continue;
@@ -140,7 +165,7 @@ function arrange({ parts }: Model, f: Step) {
     const grey = pale ? 181 / 255 : 0;
     const geo = part.geometry();
     // Letters on parts that do not matter are grey, as in the drawing.
-    const mesh = new Mesh(geo.body, paper(black ? pale ? 135 / 255 : 0 : 1, hand));
+    const mesh = new Mesh(geo.body, paper(black ? pale ? 135 / 255 : 0 : 1, hand, wiring.value));
     const line = new Mesh(geo.lines, ink(width, grey, hand));
     line.frustumCulled = false;
     line.renderOrder = grey ? 2 : 3;
@@ -173,11 +198,6 @@ function arrange({ parts }: Model, f: Step) {
       }
     }
   }
-  if (f.lay) {
-    const { meshes, move } = lay(f.lay, pixel, scale);
-    scene.add(...meshes);
-    motions.push(move);
-  }
   // Use the SVG viewBox, including the space allowed for the labels and arrows.
   drawing = f.frame;
   moving = f.paths.some(p => p.keys.length > 1);
@@ -191,6 +211,56 @@ function arrange({ parts }: Model, f: Step) {
   closeUp = false;
   const [width, high] = fit();
   closeUp = width > 1.02 * w / (units * 1000) || high > 1.02 * h / (units * 1000);
+  if (f.lay) {
+    if (!buffer.depthTexture) {
+      buffer.dispose();
+      buffer.depthTexture = new DepthTexture(buffer.width, buffer.height);
+    }
+    const names = f.wires;
+    if (names?.length !== f.lay.length) throw new Error('Missing wire names');
+    const path = lay(f.lay, names, buffer.depthTexture, pixel, scale);
+    page.add(path.mesh);
+    controls = options;
+    const legend = controls?.querySelector('div');
+    const checks = controls?.querySelectorAll('input');
+    legend?.replaceChildren();
+    const namesOnPage = names.map(w => {
+      const item = document.createElement('span');
+      item.style.setProperty('--wire', palette[w.colour]);
+      item.textContent = document.documentElement.lang === 'ko' ? w.ko ?? w.name : w.name;
+      legend?.append(item);
+      return item;
+    });
+    if (controls) controls.onchange = draw;
+    const initial = centre.clone();
+    const target = box.getCenter(new Vector3());
+    // Tilt towards the first joint. The far half of the open case can stay cropped.
+    const start = place(f.lay[0][0].points[0]).applyMatrix4(camera.matrixWorldInverse);
+    const yaw = start.x < target.x ? -.29 : .29;
+    const across = box.max.x - box.min.x;
+    target.y = Math.min(0, box.min.y + across / 3);
+    target.applyMatrix4(camera.matrixWorld);
+    motions.push(t => {
+      solid.value = path.opaque.value = checks?.[0].checked ?? false;
+      path.colours.value = checks?.[1].checked ?? true;
+      path.reach.value = t * path.length;
+      if (legend) legend.style.visibility = path.colours.value ? '' : 'hidden';
+      namesOnPage.forEach((item, i) => {
+        item.classList.toggle('pending', path.reach.value < path.begins[i]);
+      });
+      if (!turned && Math.abs(f.view[1]) === 90 && !reduced.matches) {
+        const next = tiltProgress(t, f.seconds);
+        if (tilt === next) return;
+        tilt = next;
+        wireWidth = across * 1.03;
+        centre.lerpVectors(initial, target, tilt);
+        aim(f.view);
+        camera.rotateY(yaw * tilt).rotateX(-.68 * tilt);
+        camera.position.set(0, 0, 1).applyQuaternion(camera.quaternion).add(centre);
+        camera.updateMatrixWorld();
+      }
+    });
+  }
 }
 
 const box = new Box3(), matrix = new Matrix4(), point = new Vector3();
@@ -223,7 +293,8 @@ function draw() {
   const progress = slider.valueAsNumber / Number(slider.max);
   motions.forEach(move => move(progress));
   const [dw, dh, units] = drawing;
-  const initial = Math.max(dh, dw * h / w) / (units * 1000);
+  const original = Math.max(dh, dw * h / w) / (units * 1000);
+  const initial = original * (1 - tilt) + wireWidth * h / w * tilt;
   const [width, high] = turned ?? (progress && moving ? fit() : [0, 0]);
   const height = Math.max(initial, Math.max(width * h / w, high) * 1.006);
   scale.value = Math.max(1.25, H / (units * 1000 * height));
@@ -308,6 +379,9 @@ export function stop() {
   current++;
   pause();
   resize.disconnect();
+  controls?.remove();
+  controls = undefined;
+  page.clear();
   slider.remove();
   canvas.remove();
   drag = undefined;
@@ -317,7 +391,7 @@ export function stop() {
   motions = [];
 }
 
-export async function show(host: HTMLElement, step: string, url: string, label = step, description = step, changed = (_running: boolean) => {}) {
+export async function show(host: HTMLElement, step: string, url: string, label = step, description = step, changed = (_running: boolean) => {}, options?: HTMLElement) {
   stop();
   const token = current;
   if (!renderer) {
@@ -331,10 +405,11 @@ export async function show(host: HTMLElement, step: string, url: string, label =
   if (token !== current) return;
   if (!Object.hasOwn(data.steps, step)) throw new Error('Unknown assembly step');
   onPlay = changed;
-  arrange(data, data.steps[step]);
+  arrange(data, data.steps[step], options);
   canvas.setAttribute('aria-label', description);
   slider.setAttribute('aria-label', label);
   host.append(canvas, slider);
+  if (controls) host.append(controls);
   slider.value = reduced.matches ? slider.max : '0';
   resize.observe(canvas);
   draw();

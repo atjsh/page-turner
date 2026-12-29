@@ -1,7 +1,8 @@
 // Check ordered 3D routes with pnpm --filter @things/assembly-guide test.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { segments } from '../src/wires.ts';
+import { Color } from 'three';
+import { palette, segments, tiltProgress } from '../src/wires.ts';
 
 test('follow the bends, with no flight from one wire to the next', () => {
   const { start, end, span, diameter, done, length } = segments([
@@ -21,4 +22,31 @@ test('follow the bends, with no flight from one wire to the next', () => {
 
 test('reject a route without length', () => {
   assert.throws(() => segments([[{ points: [[0,0,0], [0,0,0]], diameter: .9 }]]));
+});
+
+test('previously connected wires have colour but take no time', () => {
+  const legs = [{ points: [[0,0,0], [3,0,0]], diameter: .9 }];
+  const route = segments([legs, legs, legs], [
+    { name: 'V', colour: 1, laid: true }, { name: 'B5', colour: 6 }, { name: 'G', colour: 0 },
+  ]);
+  assert.deepEqual(route.begins, [0,0,3]);
+  assert.deepEqual(route.done, [-1,3,6]);
+  assert.deepEqual(route.span, [-3,0,0,3,3,6]);
+  assert.equal(route.length, 6);
+  assert.notDeepEqual(route.rgb.slice(0,3), route.rgb.slice(3,6));
+});
+
+test('wire legend colours contrast with white', () => {
+  for (const hex of palette) {
+    const { r, g, b } = new Color(hex);
+    assert.ok(1.05 / (.2126*r + .7152*g + .0722*b + .05) >= 4.5, hex);
+  }
+});
+
+test('hold the drawing view briefly, then tilt once at the same speed', () => {
+  for (const seconds of [1.5, 4]) {
+    assert.equal(tiltProgress(.1 / seconds, seconds), 0);
+    assert.equal(tiltProgress(.48 / seconds, seconds), .5);
+    assert.equal(tiltProgress(1 / seconds, seconds), 1);
+  }
 });

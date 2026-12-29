@@ -4,10 +4,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { gunzipSync } from 'three/addons/libs/fflate.module.js';
 import type { Point, Track } from './motion.ts';
-import type { Leg } from './wires.ts';
+import type { Leg, Wire } from './wires.ts';
 
 export type Step = {
   lay?: Leg[][];
+  wires?: Wire[];
   seconds: number;
   view: Point;
   frame: [width: number, height: number, scale: number, x: number, y: number];

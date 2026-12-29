@@ -1,5 +1,5 @@
 {
-  "guide": { "progress": "조립 단계 진행률", "step": "{{number}}단계", "play": "3D로 재생" },
+  "guide": { "opaque": "부품 불투명", "colours": "전선 색", "progress": "조립 단계 진행률", "step": "{{number}}단계", "play": "3D로 재생" },
   "home": "페이지 터너와 스플릿 키보드.",
   "language": "언어 선택하기",
   "pages": { "overview": "개요", "assembly": "조립 안내", "specs": "제품 사양" },

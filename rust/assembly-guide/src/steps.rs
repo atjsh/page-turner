@@ -32,6 +32,83 @@ fn pack(root: &Path, input: &Path, steps: &serde_json::Value) -> Result<Vec<u8>>
     Ok(gzip.finish()?)
 }
 
+// Use the electrical net, not the translated legend or the position in a step.
+fn wire_info(book: &Book, route: &str, laid: bool) -> serde_json::Value {
+    let net = route
+        .rsplit_once("/Wire/")
+        .map_or(route, |(_, tail)| tail)
+        .split('/')
+        .next()
+        .unwrap()
+        .rsplit(' ')
+        .next()
+        .unwrap();
+    let mut name = net.to_owned();
+    let mut link = false;
+    for f in book
+        .figure
+        .iter()
+        .filter(|f| f.show.iter().any(|s| s == route))
+    {
+        let mut marks = f.mark.iter().filter(|m| !m.name.is_empty());
+        if let Some(first) = marks.next() {
+            name.clone_from(&first.name);
+            if let Some(last) = marks.next().filter(|m| m.name == first.name) {
+                name = format!("{} {}–{}", name, first.text, last.text);
+                link = true;
+            }
+            break;
+        }
+    }
+    let colour = match net {
+        "G" | "GND" => 0,
+        "V" | "5V" if !link => 1,
+        "3V3" => 2,
+        "VSW" => 3,
+        "CELL+" if !link => 4,
+        _ => 5,
+    };
+    json!({"name":name, "ko":book.korean.get(&name),"colour":colour,"laid":laid})
+}
+
+// Allocate the busiest groups first. A reused signal keeps its slot.
+fn signals(steps: &mut BTreeMap<&String, serde_json::Value>) -> Result<()> {
+    let mut groups: Vec<_> = steps
+        .values_mut()
+        .filter_map(|step| step.get_mut("wires")?.as_array_mut())
+        .collect();
+    groups.sort_by_key(|group| std::cmp::Reverse(group.len()));
+    let mut assigned = BTreeMap::new();
+    for group in groups {
+        let mut used: Vec<usize> = group
+            .iter()
+            .filter_map(|w| assigned.get(w["name"].as_str()?).copied())
+            .collect();
+        for w in group.iter_mut().filter(|w| w["colour"] == 5) {
+            let name = w["name"].as_str().unwrap();
+            let index = if let Some(&slot) = assigned.get(name) {
+                slot
+            } else {
+                let slot = (5..8)
+                    .find(|i| !used.contains(i))
+                    .context("too many signal colours")?;
+                used.push(slot);
+                assigned.insert(name.to_owned(), slot);
+                slot
+            };
+            w["colour"] = json!(index);
+        }
+        for (i, w) in group.iter().enumerate() {
+            ensure!(
+                group[..i].iter().all(|p| p["colour"] != w["colour"]),
+                "wire colours collide for {}",
+                w["name"]
+            );
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn build(
     root: &Path,
     model: &Path,
@@ -126,7 +203,19 @@ pub(super) fn build(
         let seconds = f.seconds.unwrap_or(1.5);
         ensure!(seconds > 0. && seconds <= 4., "invalid duration");
         let mut lay = vec![];
+        let mut wires = vec![];
+        if !f.lay.is_empty() {
+            // Some steps still show the wires attached on the other face.
+            for (name, route) in &routes {
+                if shown.contains_key(name) && !f.lay.iter().any(|w| listed(w, name)) {
+                    shown.remove(name);
+                    lay.push(vec![route]);
+                    wires.push(wire_info(book, name, true));
+                }
+            }
+        }
         for wire in &f.lay {
+            wires.push(wire_info(book, wire.first().context("empty wire")?, false));
             for leg in wire {
                 ensure!(
                     routes.keys().any(|name| matches(leg, name)),
@@ -143,6 +232,7 @@ pub(super) fn build(
         let mut figure = json!({"seconds":seconds,"frame":views.get(f.name.as_str()),"view":f.view,"parts":shown,"paths":paths,"round":round});
         if !lay.is_empty() {
             figure["lay"] = json!(lay);
+            figure["wires"] = json!(wires);
         }
         ensure!(steps.insert(&f.name, figure).is_none(), "duplicate step");
     }
@@ -151,6 +241,8 @@ pub(super) fn build(
     if steps.is_empty() || steps.keys().any(|k| !views.contains_key(k.as_str())) {
         return Ok(());
     }
+
+    signals(&mut steps)?;
     let mut groups = BTreeMap::<_, BTreeMap<_, _>>::new();
     for (name, step) in steps {
         groups
@@ -201,4 +293,27 @@ fn subset(source: &Path, out: &Path, steps: &BTreeMap<&str, serde_json::Value>) 
     model.json = serde_json::to_vec(&doc)?.into();
     model.to_writer(fs::File::create(out)?)?;
     Ok(())
+}
+
+#[test]
+fn supplies_keep_their_colours_and_signals_do_not_collide() {
+    let book: Book = toml::from_str("").unwrap();
+    let colour = |net: &str| wire_info(&book, &format!("Port/Wire/{net}/1"), false);
+    for (i, net) in ["GND", "5V", "3V3", "VSW", "CELL+"].iter().enumerate() {
+        assert_eq!(colour(net)["colour"], i);
+    }
+    assert_eq!(colour("4396 G")["colour"], colour("GND")["colour"]);
+    assert_eq!(colour("4396 V")["colour"], colour("5V")["colour"]);
+    let a = String::from("a");
+    let b = String::from("b");
+    let mut steps = BTreeMap::from([
+        (
+            &a,
+            json!({"wires":[colour("S0"), colour("S1"), colour("S2")]}),
+        ),
+        (&b, json!({"wires":[colour("S2"), colour("G")]})),
+    ]);
+    signals(&mut steps).unwrap();
+    assert_eq!(steps[&a]["wires"][2], steps[&b]["wires"][0]);
+    assert_eq!(steps[&b]["wires"][0]["colour"], 7);
 }
