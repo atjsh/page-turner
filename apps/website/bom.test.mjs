@@ -1,0 +1,31 @@
+// The guides read the KiCad files themselves. Run pnpm -r test, with KiCad installed, to compare that with KiCad's own list of
+// parts, and the counts typed in parts.json with the case.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import { parts } from './src/manual/kicad.ts';
+
+const hardware = new URL('../../hardware/', import.meta.url).pathname;
+const mac = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli';
+const cli = process.env.KICAD_CLI ?? (existsSync(mac) ? mac : 'kicad-cli');
+const fields = ['Reference', 'Value', 'MPN', 'Holder', 'Socket'];
+
+for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right', 'right-port'].map(name => `split-keyboard/pcb/${name}/${name}`)]) {
+  test(board, () => {
+    const file = `${hardware}${board}.kicad_sch`;
+    const options = ['--fields', fields, '--labels', fields, '--group-by', '', '--exclude-dnp', '--field-delimiter', '\t', '--string-delimiter', ''];
+    const list = execFileSync(cli, ['sch', 'export', 'bom', ...options.map(String), '--output', '/dev/stdout', file], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const own = parts(readFileSync(file, 'utf8')).map(part => fields.map(field => part[field] ?? '').join('\t'));
+    assert.deepEqual(own.sort(), list.split('\n').filter(line => /^[A-Z]+\d+\t/.test(line)).sort());
+  });
+}
+
+test('screws, nuts and stabilisers of the Split Keyboard', () => {
+  const items = JSON.parse(readFileSync(`${hardware}split-keyboard/manual/parts.json`, 'utf8'));
+  const placed = readFileSync(`${hardware}split-keyboard/enclosure/dimensions.csv`, 'utf8');
+  for (const [name, item] of Object.entries(items)) {
+    const count = side => placed.match(new RegExp(`^(door-)?${name}-${side}`, 'gm')).length;
+    assert.deepEqual([item.left, item.right], [count('L'), count('R')], name);
+  }
+});

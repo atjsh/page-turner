@@ -35,6 +35,68 @@
     "xiao": "XIAO의 GND",
     "already": "붙여 둔 전선"
   },
+  "lists": {
+    "each": "각 {{n}}",
+    "range": "<code>{{first}}</code>부터 <code>{{last}}</code>까지",
+    "kinds": "{{range}} {{n}}종",
+    "page-turner": {
+      "prints": ["그림", "출력물", "개수"],
+      "parts": ["그림", "부품", "규격", "개수"],
+      "names": {
+        "frame": "프레임",
+        "base": "바닥판",
+        "caps": "키캡 왼쪽, 오른쪽",
+        "slider": "전원 슬라이더 1번, 2번, 3번",
+        "board": "기판",
+        "xiao": "XIAO",
+        "holder": "배터리 홀더",
+        "switch": "키 스위치",
+        "cell": "배터리",
+        "screw": "나사",
+        "nut": "너트",
+        "foot": "고무발"
+      },
+      "types": {
+        "board": "손납땜용",
+        "screw": "{{thread}} × {{length}}\u00a0mm 접시머리, 머리 {{head}}\u00a0mm",
+        "nut": "{{thread}}",
+        "foot": "접착식, {{length}}\u00a0×\u00a0{{width}}\u00a0×\u00a0{{height}}\u00a0mm"
+      }
+    },
+    "split-keyboard": {
+      "prints": ["그림", "출력물", "파일", "개수"],
+      "parts": ["그림", "부품", "규격", "왼쪽", "오른쪽"],
+      "names": {
+        "deck": "상판",
+        "base": "바닥판",
+        "knob": "전원 슬라이더",
+        "door": "배터리 문",
+        "covers": "덮개",
+        "caps": "키캡",
+        "xiao": "XIAO",
+        "xiao-plus": "XIAO Plus",
+        "4396": "4396",
+        "right-port": "right-port 기판",
+        "power-switch": "전원 스위치",
+        "holder": "배터리 홀더",
+        "socket": "스위치 소켓",
+        "switch": "스위치",
+        "stabiliser": "스태빌라이저",
+        "screw": "나사",
+        "nut": "너트",
+        "cell": "배터리",
+        "diode-1n4148": "키 다이오드",
+        "of-port": "right-port의 {{refs}}"
+      },
+      "types": {
+        "4396": "{{type}} USB-C 단자",
+        "stabiliser": "{{type}}, {{size}}",
+        "screw": "{{thread}} × {{length}}\u00a0mm 둥근머리",
+        "nut": "{{thread}}",
+        "capacitor-pillow": "{{type}}, 극성 없음"
+      }
+    }
+  },
   "specs": {
     "overallSize": "전체 크기",
     "overallWeight": "전체 무게",

@@ -2,7 +2,9 @@
 description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립하는 방법. 부품, 전선 길, 확인 방법, 연결, 배터리 교체까지 그림으로 설명합니다.
 ---
 
+import PartTable from '../PartTable.astro';
 import WireTable from '../WireTable.astro';
+import { link, outletCut } from '../wires';
 
 ## 범례
 
@@ -32,43 +34,11 @@ import WireTable from '../WireTable.astro';
 
 ![오른쪽 절반의 출력물을 위에서부터 키캡과 덮개, 케이스 나사, 상판, 전원 슬라이더, 바닥판, 배터리 문과 그 나사 순서로 펼친 그림](../split-keyboard/case-parts.ko.svg)
 
-| 그림 | 출력물 | 파일 | 개수 |
-|---|---|---|---|
-| ![](../split-keyboard/part-deck.svg) | 상판 | `left-deck`, `right-deck` | 각 1 |
-| ![](../split-keyboard/part-base.svg) | 바닥판 | `left-base`, `right-base` | 각 1 |
-| ![](../split-keyboard/part-knob.svg) | 전원 슬라이더 | `left-knob`, `right-knob` | 각 1 |
-| ![](../split-keyboard/part-door.svg) | 배터리 문 | `left-door-1`, `left-door-2-x2`, `right-door-2` | 4 |
-| ![](../split-keyboard/part-covers.svg) | 덮개 | `cover-L07`부터 `cover-R44`까지 | 10 |
-| ![](../split-keyboard/part-caps.svg) | 키캡 | `cap-l00`부터 `cap-r40`까지 13종 | 62 |
+<PartTable language={props.language} product="split-keyboard" table="prints" />
 
-| 그림 | 부품 | 규격 | 왼쪽 | 오른쪽 |
-|---|---|---|---|---|
-| ![](../split-keyboard/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |  |
-| ![](../split-keyboard/part-xiao-plus.svg) | XIAO Plus | Seeed XIAO nRF52840 Plus |  | 1 |
-| ![](../split-keyboard/part-4396.svg) | 4396 | Adafruit 4396 USB-C 단자 |  | 1 |
-| ![](../split-keyboard/part-right-port.svg) | right-port 기판 | 95 × 9.9 mm |  | 1 |
-| ![](../split-keyboard/part-power-switch.svg) | 전원 스위치 | EG1218 | 1 | 1 |
-| ![](../split-keyboard/part-holder.svg) | 배터리 홀더 | BS-08-B2AA016 | 2 | 2 |
-| ![](../split-keyboard/part-socket.svg) | 스위치 소켓 | KH-PS-1702-35 | 28 | 34 |
-| ![](../split-keyboard/part-switch.svg) | 스위치 | Kailh Islet CPG1353S01D01-07 | 28 | 34 |
-| ![](../split-keyboard/part-stabiliser.svg) | 스태빌라이저 | Gateron KS-57B210T, 2u | 3 | 3 |
-| ![](../split-keyboard/part-screw.svg) | 나사 | M1.6 × 5 mm 둥근머리 | 5 | 4 |
-| ![](../common/nut.svg) | 너트 | M1.6 | 5 | 4 |
-| ![](../split-keyboard/part-cell.svg) | 배터리 | CR2032 | 2 | 2 |
+<PartTable language={props.language} product="split-keyboard" table={0} />
 
-| 그림 | 부품 | 규격 | 왼쪽 | 오른쪽 |
-|---|---|---|---|---|
-| ![](../common/diode-1n4148.svg) | 키 다이오드 | 1N4148 | 28 | 34 |
-| ![](../common/diode-bat85s.svg) | D1, D2 | BAT85S | 2 | 2 |
-| ![](../common/diode-bat85s.svg) | D21, D22 | BAT85S |  | 2 |
-| ![](../common/resistor.svg) | R1 | 330 Ω | 1 | 1 |
-| ![](../common/resistor.svg) | right-port의 R1 | 330 Ω |  | 1 |
-| ![](../common/resistor-10k.svg) | right-port의 R2 | 10 kΩ |  | 1 |
-| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3 V | 1 | 1 |
-| ![](../common/capacitor-pillow.svg) | C2 | 22 µF, 극성 없음 | 1 | 1 |
-| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 | 1 |
-| ![](../split-keyboard/part-k1.svg) | K1 | AQY211EH |  | 1 |
-| ![](../split-keyboard/part-f1.svg) | F1 | PTR060V0010-BK |  | 1 |
+<PartTable language={props.language} product="split-keyboard" table={1} />
 
 | 그림 | 도구와 재료 | 용도 |
 |---|---|---|
@@ -160,7 +130,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 ### 4396 붙이기
 
-1. A5, V, B5, G에 붙일 전선 네 가닥을 35 mm로 자르고 양 끝의 피복을 1.5 mm쯤 벗기세요.
+1. A5, V, B5, G에 붙일 전선 네 가닥을 {outletCut}로 자르고 양 끝의 피복을 1.5 mm쯤 벗기세요.
 
 2. 4396을 뒤집어 밑면의 A5(검은 선)와 V(속이 빈 선)에 전선을 붙이고, 반대쪽 끝을 기판의 A5와 V 구멍에 붙이세요. 자리는 4396에 적힌 글자로 확인하세요.
 
@@ -317,7 +287,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
    ![뒤집은 오른쪽 상판과 그 뒤에 열어 놓은 바닥판. 바닥판에 XIAO, 전원 스위치, right-port 기판이 있음](../split-keyboard/bench.ko.svg)
 
-2. 배터리 홀더 밑을 지나는 전원선(배선 그림의 점선)을 먼저 놓고 홀더 두 개를 끼우세요. 넓은 탭(+)은 바깥쪽 USB-C가 있는 쪽을 향합니다. 왼쪽 절반의 2번 홀더만 반대쪽을 향합니다. 왼쪽 절반은 CELL+(8번에서 1번)를 115 mm, 5V(11번에서 4번)를 100 mm로 잘라 함께 놓으세요. 이때 홀더 1의 + 전선과 이 CELL+를 배터리 문 너트마다 뒤쪽으로 돌려 놓으세요. 두 홀더 사이에서는 홀더 1의 + 전선이 CELL+보다 앞쪽에 있습니다.
+2. 배터리 홀더 밑을 지나는 전원선(배선 그림의 점선)을 먼저 놓고 홀더 두 개를 끼우세요. 넓은 탭(+)은 바깥쪽 USB-C가 있는 쪽을 향합니다. 왼쪽 절반의 2번 홀더만 반대쪽을 향합니다. 왼쪽 절반은 CELL+(8번에서 1번)를 {link('L', 8, 1)}, 5V(11번에서 4번)를 {link('L', 11, 4)}로 잘라 함께 놓으세요. 이때 홀더 1의 + 전선과 이 CELL+를 배터리 문 너트마다 뒤쪽으로 돌려 놓으세요. 두 홀더 사이에서는 홀더 1의 + 전선이 CELL+보다 앞쪽에 있습니다.
 
    ![뒤집은 왼쪽 상판에서 너트 두 개를 뒤쪽으로 돌아가는 두 전선](../split-keyboard/left-leads.ko.svg)
 
@@ -495,11 +465,11 @@ C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
 | 전선 | 오른쪽 | 왼쪽 |
 |---|---|---|
-| 1번–8번 (CELL+) | 15 mm | 깔아 둔 전선 |
-| 4번–11번 (5V) | 20 mm | 깔아 둔 전선 |
-| 7번–12번 (3V3) | 15 mm | 15 mm |
-| 6번–9번 (GND) | 20 mm | 20 mm |
-| 5번–9번 (GND) | 30 mm | |
+| 1번–8번 (CELL+) | {link('R', 8, 1)} | 깔아 둔 전선 |
+| 4번–11번 (5V) | {link('R', 11, 4)} | 깔아 둔 전선 |
+| 7번–12번 (3V3) | {link('R', 7, 12)} | {link('L', 7, 12)} |
+| 6번–9번 (GND) | {link('R', 6, 9)} | {link('L', 6, 9)} |
+| 5번–9번 (GND) | {link('R', 9, 5)} | |
 
 **중요:** 한 곳을 붙일 때마다 드러난 다리까지 절연 튜브로 감싸세요. 튜브는 납땜하기 전에 전선에 끼워 두세요. 전선이 여러 개 모여 튜브가 들어가지 않는 곳은 폴리이미드 테이프로 감으세요. 1번, 2번, 3번, 9번은 그곳을 잰 다음에 감싸세요. 12번은 [확인](#확인하고-12번-붙이기)이 끝날 때까지 붙이지 마세요.
 

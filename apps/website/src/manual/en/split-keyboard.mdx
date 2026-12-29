@@ -2,7 +2,9 @@
 description: How to solder and assemble a wireless keyboard in two halves by hand. Drawings show the parts, the wire routes, the checks, the connection and how to change the batteries.
 ---
 
+import PartTable from '../PartTable.astro';
 import WireTable from '../WireTable.astro';
+import { link, outletCut } from '../wires';
 
 ## Legend
 
@@ -32,43 +34,11 @@ Finish the right half first, then make the left half. The keys of the left half 
 
 ![The printed parts of the right half spread out from top to bottom: keycaps and covers, case screws, deck, power slider, base, battery doors and their screws](../split-keyboard/case-parts.en.svg)
 
-| Picture | Printed part | File | Quantity |
-|---|---|---|---|
-| ![](../split-keyboard/part-deck.svg) | Deck | `left-deck`, `right-deck` | 1 each |
-| ![](../split-keyboard/part-base.svg) | Base | `left-base`, `right-base` | 1 each |
-| ![](../split-keyboard/part-knob.svg) | Power slider | `left-knob`, `right-knob` | 1 each |
-| ![](../split-keyboard/part-door.svg) | Battery door | `left-door-1`, `left-door-2-x2`, `right-door-2` | 4 |
-| ![](../split-keyboard/part-covers.svg) | Cover | `cover-L07` to `cover-R44` | 10 |
-| ![](../split-keyboard/part-caps.svg) | Keycap | 13 kinds, `cap-l00` to `cap-r40` | 62 |
+<PartTable language={props.language} product="split-keyboard" table="prints" />
 
-| Picture | Part | Type | Left | Right |
-|---|---|---|---|---|
-| ![](../split-keyboard/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |  |
-| ![](../split-keyboard/part-xiao-plus.svg) | XIAO Plus | Seeed XIAO nRF52840 Plus |  | 1 |
-| ![](../split-keyboard/part-4396.svg) | 4396 | Adafruit 4396 USB-C port |  | 1 |
-| ![](../split-keyboard/part-right-port.svg) | right-port board | 95 × 9.9 mm |  | 1 |
-| ![](../split-keyboard/part-power-switch.svg) | Power switch | EG1218 | 1 | 1 |
-| ![](../split-keyboard/part-holder.svg) | Battery holder | BS-08-B2AA016 | 2 | 2 |
-| ![](../split-keyboard/part-socket.svg) | Switch socket | KH-PS-1702-35 | 28 | 34 |
-| ![](../split-keyboard/part-switch.svg) | Switch | Kailh Islet CPG1353S01D01-07 | 28 | 34 |
-| ![](../split-keyboard/part-stabiliser.svg) | Stabiliser | Gateron KS-57B210T, 2u | 3 | 3 |
-| ![](../split-keyboard/part-screw.svg) | Screw | M1.6 × 5 mm, pan head | 5 | 4 |
-| ![](../common/nut.svg) | Nut | M1.6 | 5 | 4 |
-| ![](../split-keyboard/part-cell.svg) | Battery | CR2032 | 2 | 2 |
+<PartTable language={props.language} product="split-keyboard" table={0} />
 
-| Picture | Part | Type | Left | Right |
-|---|---|---|---|---|
-| ![](../common/diode-1n4148.svg) | Key diode | 1N4148 | 28 | 34 |
-| ![](../common/diode-bat85s.svg) | D1, D2 | BAT85S | 2 | 2 |
-| ![](../common/diode-bat85s.svg) | D21, D22 | BAT85S |  | 2 |
-| ![](../common/resistor.svg) | R1 | 330 Ω | 1 | 1 |
-| ![](../common/resistor.svg) | R1 of right-port | 330 Ω |  | 1 |
-| ![](../common/resistor-10k.svg) | R2 of right-port | 10 kΩ |  | 1 |
-| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3 V | 1 | 1 |
-| ![](../common/capacitor-pillow.svg) | C2 | 22 µF, not polarised | 1 | 1 |
-| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 | 1 |
-| ![](../split-keyboard/part-k1.svg) | K1 | AQY211EH |  | 1 |
-| ![](../split-keyboard/part-f1.svg) | F1 | PTR060V0010-BK |  | 1 |
+<PartTable language={props.language} product="split-keyboard" table={1} />
 
 | Picture | Tool or material | Use |
 |---|---|---|
@@ -160,7 +130,7 @@ Only the right half has this. The front of the right-port board is the side with
 
 ### Connect the 4396
 
-1. Cut four wires 35 mm long, for A5, V, B5 and G. Strip about 1.5 mm at both ends.
+1. Cut four wires {outletCut} long, for A5, V, B5 and G. Strip about 1.5 mm at both ends.
 
 2. Turn the 4396 over and solder wires to A5 (black wire) and V (hollow wire) on its underside. Solder the other ends into the holes A5 and V of the board. Go by the letters printed on the 4396.
 
@@ -317,7 +287,7 @@ The key side of the deck faces down. All wiring drawings show it like this from 
 
    ![The right deck face down and behind it the open base with the XIAO, the power switch and the right-port board](../split-keyboard/bench.en.svg)
 
-2. First lay the power wires that run under the battery holders (dashed in the wiring drawings), then insert the two holders. The wide tab (+) faces the outer USB-C port. Only holder 2 of the left half faces the other way. For the left half, also cut 115 mm of CELL+ (joint 8 to 1) and 100 mm of 5V (joint 11 to 4) and lay them too. There, bend holder 1 + and this CELL+ towards the rear around the nut of each battery door. Between the two holders, holder 1 + lies in front of CELL+.
+2. First lay the power wires that run under the battery holders (dashed in the wiring drawings), then insert the two holders. The wide tab (+) faces the outer USB-C port. Only holder 2 of the left half faces the other way. For the left half, also cut {link('L', 8, 1)} of CELL+ (joint 8 to 1) and {link('L', 11, 4)} of 5V (joint 11 to 4) and lay them too. There, bend holder 1 + and this CELL+ towards the rear around the nut of each battery door. Between the two holders, holder 1 + lies in front of CELL+.
 
    ![The left deck upside down, with both wires bent towards the rear around the two nuts](../split-keyboard/left-leads.en.svg)
 
@@ -495,11 +465,11 @@ Cut the wires between the parts to these lengths.
 
 | Wire | Right | Left |
 |---|---|---|
-| 1–8 (CELL+) | 15 mm | Already laid |
-| 4–11 (5V) | 20 mm | Already laid |
-| 7–12 (3V3) | 15 mm | 15 mm |
-| 6–9 (GND) | 20 mm | 20 mm |
-| 5–9 (GND) | 30 mm | |
+| 1–8 (CELL+) | {link('R', 8, 1)} | Already laid |
+| 4–11 (5V) | {link('R', 11, 4)} | Already laid |
+| 7–12 (3V3) | {link('R', 7, 12)} | {link('L', 7, 12)} |
+| 6–9 (GND) | {link('R', 6, 9)} | {link('L', 6, 9)} |
+| 5–9 (GND) | {link('R', 9, 5)} | |
 
 **Important:** Slide insulating tubing onto the wire before you solder a joint, and push it over the joint and its bare leads afterwards. Where several wires meet and tubing does not fit, wrap it with polyimide tape. Leave joints 1, 2, 3 and 9 bare until you have measured there. Do not solder joint 12 until you have finished the [check](#check-then-solder-joint-12).
 

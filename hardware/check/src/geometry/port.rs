@@ -41,7 +41,7 @@ pub(super) fn outline_and_stackup(doc: &Document, outline: &MultiLineString) -> 
 }
 
 /// Axial pin 1 is the left lead, on D21 and D22 the cathode. K1 pin 1 is its front right pin.
-pub(super) fn drill(key: &str) -> Result<(Point, f64)> {
+pub(crate) fn drill(key: &str) -> Result<(Point, f64)> {
     let (part, pin) = key.split_once('.').context("Expected reference.pin")?;
     let i = pin
         .parse::<usize>()?

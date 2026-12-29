@@ -1,0 +1,5 @@
+{
+  "stabiliser": { "type": "Gateron KS-57B210T", "size": "2u", "left": 3, "right": 3 },
+  "screw": { "thread": "M1.6", "length": 5, "left": 5, "right": 4 },
+  "nut": { "thread": "M1.6", "left": 5, "right": 4 }
+}

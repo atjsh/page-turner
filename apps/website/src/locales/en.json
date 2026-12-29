@@ -35,6 +35,68 @@
     "xiao": "XIAO GND",
     "already": "The wire already on the XIAO"
   },
+  "lists": {
+    "each": "{{n}} each",
+    "range": "<code>{{first}}</code> to <code>{{last}}</code>",
+    "kinds": "{{n}} kinds, {{range}}",
+    "page-turner": {
+      "prints": ["Picture", "Printed part", "Quantity"],
+      "parts": ["Picture", "Part", "Type", "Quantity"],
+      "names": {
+        "frame": "Frame",
+        "base": "Base",
+        "caps": "Left and right keycap",
+        "slider": "Power sliders 1, 2 and 3",
+        "board": "Board",
+        "xiao": "XIAO",
+        "holder": "Battery holder",
+        "switch": "Key switch",
+        "cell": "Battery",
+        "screw": "Screw",
+        "nut": "Nut",
+        "foot": "Rubber foot"
+      },
+      "types": {
+        "board": "For hand soldering",
+        "screw": "{{thread}} × {{length}}\u00a0mm, countersunk, head {{head}}\u00a0mm",
+        "nut": "{{thread}}",
+        "foot": "Self-adhesive, {{length}}\u00a0×\u00a0{{width}}\u00a0×\u00a0{{height}}\u00a0mm"
+      }
+    },
+    "split-keyboard": {
+      "prints": ["Picture", "Printed part", "File", "Quantity"],
+      "parts": ["Picture", "Part", "Type", "Left", "Right"],
+      "names": {
+        "deck": "Deck",
+        "base": "Base",
+        "knob": "Power slider",
+        "door": "Battery door",
+        "covers": "Cover",
+        "caps": "Keycap",
+        "xiao": "XIAO",
+        "xiao-plus": "XIAO Plus",
+        "4396": "4396",
+        "right-port": "right-port board",
+        "power-switch": "Power switch",
+        "holder": "Battery holder",
+        "socket": "Switch socket",
+        "switch": "Switch",
+        "stabiliser": "Stabiliser",
+        "screw": "Screw",
+        "nut": "Nut",
+        "cell": "Battery",
+        "diode-1n4148": "Key diode",
+        "of-port": "{{refs}} of right-port"
+      },
+      "types": {
+        "4396": "{{type}} USB-C port",
+        "stabiliser": "{{type}}, {{size}}",
+        "screw": "{{thread}} × {{length}}\u00a0mm, pan head",
+        "nut": "{{thread}}",
+        "capacitor-pillow": "{{type}}, not polarised"
+      }
+    }
+  },
   "specs": {
     "overallSize": "Overall size",
     "overallWeight": "Overall weight",

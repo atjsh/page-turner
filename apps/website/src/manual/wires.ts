@@ -34,14 +34,13 @@ type Section = typeof sections[number];
 const matrix = (s: Section) => /^[SC]\d$/.test(s.wire);
 
 // Keep slack for closing the case, or enough to reach across the open bench with 3 mm to spare.
-// Three leads need more than 25 mm when the XIAO is laid behind the deck.
-const slack: Record<string, number> = { LS1: 28.4, RC0: 25.5, RS5: 25.4 };
+// Only left S1 needs more than 25 mm of slack when the XIAO lies behind the deck.
 function measure(first: Section) {
   const { side, wire, from, to, closed, open } = first;
   const scan = matrix(first);
   const chain = scan ? sections.filter(s => s.side === side && s.wire === wire) : [first];
   const tail = chain.slice(1).reduce((sum, s) => sum + s.closed, 0);
-  const extra = scan ? slack[side + wire] ?? 25 : 0;
+  const extra = !scan ? 0 : side === 'L' && wire === 'S1' ? 28.4 : 25;
   const start = Math.round(closed + extra);
   const span = open && open + 3 > start ? up(open + 3) : start;
 
@@ -55,6 +54,17 @@ function measure(first: Section) {
     spans: chain.map((s, i) => i ? Math.round(s.closed) : span).join(', '),
     cut: mm(open ? Math.max(cut, up(span + tail + 10)) : cut),
   };
+}
+
+// The guide cuts the four 4396 leads together. Split the instruction if they diverge.
+const outlet = sections.filter(s => s.wire.startsWith('outlet ')).map(s => measure(s).cut);
+if (outlet.length !== 4 || new Set(outlet).size !== 1) throw Error('Expected four equal 4396 cuts');
+export const outletCut = outlet[0];
+
+export function link(side: 'L' | 'R', from: number, to: number) {
+  const section = sections.find(s => s.side === side && s.from === `part ${from}` && s.to === `part ${to}`);
+  if (!section) throw Error(`Missing ${side} link from ${from} to ${to}`);
+  return measure(section).cut;
 }
 
 const edge = ['D11', 'D12', 'D13', 'D17'];

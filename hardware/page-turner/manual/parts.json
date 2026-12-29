@@ -1,0 +1,6 @@
+{
+  "board": { "count": 1 },
+  "screw": { "thread": "M1.6", "length": 6, "head": 3, "count": 1 },
+  "nut": { "thread": "M1.6", "count": 1 },
+  "foot": { "length": 25, "width": 1.9, "height": 1.5, "count": 2 }
+}

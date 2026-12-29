@@ -1,0 +1,153 @@
+// The lists of parts in the guides. What to buy is in the schematics and, for the rest, in hardware/<product>/manual/parts.json.
+// What to print is in hardware/<product>/enclosure/stl. Here are only the rows: their order, pictures and what belongs in each.
+import type { ImageMetadata } from 'astro';
+import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
+import left from '../../../../hardware/split-keyboard/pcb/left/left.kicad_sch?raw';
+import right from '../../../../hardware/split-keyboard/pcb/right/right.kicad_sch?raw';
+import port from '../../../../hardware/split-keyboard/pcb/right-port/right-port.kicad_sch?raw';
+import portBoard from '../../../../hardware/split-keyboard/pcb/right-port/right-port.kicad_pcb?raw';
+import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
+import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
+import { speak, type Language } from '../i18n';
+import { parts, size } from './kicad';
+
+const pictures = import.meta.glob<ImageMetadata>(['./*/part-*.svg', './common/*.svg'], { eager: true, import: 'default' });
+// Only the names of the files count, so none is loaded.
+const prints = Object.keys(import.meta.glob('../../../../hardware/*/enclosure/stl/*.stl', { query: '?url' }));
+
+type Item = Record<string, string | number>;
+/** `of` finds the parts by board and reference, or the files. Without it, the row is in parts.json. `show` is the field with the type. */
+type Row = { picture: string; of?: RegExp; show?: 'Value' | 'MPN' | 'Value, MPN' | 'Holder' | 'Socket'; maker?: string; name?: string };
+type List = { columns: string[]; parts: Item[]; items: Record<string, Item>; spare: RegExp; prints: Row[]; tables: Row[][] };
+
+/** The parts of a schematic, each counted in one column. */
+const on = (board: string, column: string, schematic: string): Item[] =>
+  parts(schematic).map(part => ({ ...part, board, column, at: `${board} ${part.Reference}` }));
+
+const lists: Record<string, List> = {
+  'page-turner': {
+    columns: ['count'],
+    parts: on('prod2-th', 'count', th),
+    items: turnerItems,
+    // The other board, and keycaps for a tighter or wider fit.
+    spare: /^prod2-sm|-(tight|wide)$/,
+    prints: [
+      { picture: 'frame', of: /^prod2-th-frame$/ },
+      { picture: 'base', of: /^base$/ },
+      { picture: 'caps', of: /^cap-(left|right)$/ },
+      { picture: 'slider', of: /^slider-/ },
+    ],
+    tables: [[
+      { picture: 'board' },
+      { picture: 'xiao', of: / A1$/, maker: 'Seeed' },
+      { picture: 'transistor', of: / Q1$/ },
+      { picture: 'resistor', of: / R1$/, show: 'Value, MPN' },
+      { picture: 'capacitor-can', of: / C1$/, show: 'Value, MPN' },
+      { picture: 'capacitor-lens', of: / C2$/, show: 'Value, MPN' },
+      { picture: 'sw1', of: / SW1$/, maker: 'Alps' },
+      { picture: 'holder', of: / BT1$/, show: 'MPN' },
+      { picture: 'switch', of: / SW[23]$/, show: 'MPN', maker: 'Kailh' },
+      { picture: 'cell', of: / BT1$/ },
+      { picture: 'screw' },
+      { picture: 'nut' },
+      { picture: 'foot' },
+    ]],
+  },
+  'split-keyboard': {
+    columns: ['left', 'right'],
+    parts: [...on('left', 'left', left), ...on('right', 'right', right), ...on('right-port', 'right', port)],
+    items: splitItems,
+    // The holes for wires to the XIAO and the 4396.
+    spare: /^right-port J/,
+    prints: [
+      { picture: 'deck', of: /-deck$/ },
+      { picture: 'base', of: /-base$/ },
+      { picture: 'knob', of: /-knob$/ },
+      { picture: 'door', of: /-door-/ },
+      { picture: 'covers', of: /^cover-/ },
+      { picture: 'caps', of: /^cap-/ },
+    ],
+    tables: [[
+      { picture: 'xiao', of: /^left A1$/, maker: 'Seeed' },
+      { picture: 'xiao-plus', of: /^right A1$/, maker: 'Seeed' },
+      { picture: '4396', of: / A3$/ },
+      { picture: 'right-port', of: / A2$/ },
+      { picture: 'power-switch', of: / SW1$/ },
+      { picture: 'holder', of: / BT/, show: 'Holder' },
+      { picture: 'socket', of: / SW\d{3}$/, show: 'Socket' },
+      { picture: 'switch', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh Islet' },
+      { picture: 'stabiliser' },
+      { picture: 'screw' },
+      { picture: 'nut' },
+      { picture: 'cell', of: / BT/ },
+    ], [
+      { picture: 'diode-1n4148', of: / D\d{3}$/ },
+      { picture: 'diode-bat85s', of: / D[12]$/ },
+      { picture: 'diode-bat85s', of: / D2[12]$/ },
+      { picture: 'resistor', of: /^(left|right) R1$/ },
+      { picture: 'resistor', of: /^right-port R1$/, name: 'of-port' },
+      { picture: 'resistor-10k', of: /^right-port R2$/, name: 'of-port' },
+      { picture: 'capacitor-can', of: / C1$/ },
+      { picture: 'capacitor-pillow', of: / C2$/ },
+      { picture: 'transistor', of: / Q1$/ },
+      { picture: 'k1', of: / K1$/ },
+      { picture: 'f1', of: / F1$/ },
+    ]],
+  },
+};
+
+// A new part or print must not be missed.
+const files = (slug: string) => prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)).sort();
+for (const [slug, list] of Object.entries(lists)) {
+  const all = [...list.parts.map(part => part.at as string), ...files(slug)];
+  const missed = all.filter(name => ![{ of: list.spare }, ...list.prints, ...list.tables.flat()].some(({ of }) => of?.test(name)));
+  if (missed.length) throw Error(`${slug}: no row in the guide for ${missed.join(', ')}`);
+}
+
+/** "100u 6.3V" is 100 µF, 6.3 V. A type number says the rest itself. */
+function type(part: Item, { show = 'Value', maker }: Row) {
+  const [, n, unit, rest] = show.startsWith('Value') && String(part.Value).match(/^([\d.]+)([Rku]?)(?: (.+))?$/) || [];
+  if (!n) return [maker, part[show]].filter(Boolean).join(' ');
+  const value = `${n}\u00a0${{ R: 'Ω', k: 'kΩ', u: 'µF' }[unit] ?? 'Ω'}`;
+  return [value, show === 'Value' ? rest?.replace(/(?=[A-Z])/, '\u00a0') : part.MPN].filter(Boolean).join(', ');
+}
+
+export function partTable(language: Language, slug: string, table: number | 'prints') {
+  const t = speak(language, 'lists');
+  const list = lists[slug];
+  const name = ({ picture, name = picture }: Row, refs = '') => t(`${slug}.names.${name}`, { defaultValue: refs, refs });
+  const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+
+  const printed = (row: Row) => {
+    const found = files(slug).filter(file => row.of!.test(file));
+    const counts = found.map(file => Number(file.match(/-x(\d+)$/)?.[1] ?? 1));
+    const total = sum(counts);
+    const few = found.length < 4;
+    const [first, last] = [found[0], found.at(-1)!].map(file => file.replace(/-x\d+$/, ''));
+    const range = t('range', { first, last });
+    const which = few ? found.map(file => `<code>${file}</code>`).join(', ') : total > found.length ? t('kinds', { n: found.length, range }) : range;
+    const count = few && total === found.length && total > 1 ? t('each', { n: 1 }) : `${total}`;
+    // Page Turner's names say which files they are.
+    return [name(row), ...slug === 'split-keyboard' ? [which] : [], count];
+  };
+
+  const bought = (row: Row) => {
+    const found = list.parts.filter(part => row.of?.test(part.at as string));
+    const types = new Set(found.map(part => type(part, row)));
+    if (row.of ? types.size !== 1 || types.has('') : !list.items[row.picture]) throw Error(`${slug}: ${types.size} types in the row ${row.picture}`);
+    const item = list.items[row.picture] ?? { type: row.picture === 'right-port' ? size(portBoard) : [...types][0] };
+    const refs = [...new Set(found.map(part => part.Reference))].join(', ');
+    const counts = list.columns.map(column => row.of ? found.filter(part => part.column === column).length : item[column]);
+    return [name(row, refs), t(`${slug}.types.${row.picture}`, { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
+  };
+
+  const head = t(`${slug}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
+  const rows = table === 'prints' ? list.prints : list.tables[table];
+  return {
+    head,
+    rows: rows.map(row => ({
+      picture: pictures[`./${slug}/part-${row.picture}.svg`] ?? pictures[`./common/${row.picture}.svg`],
+      cells: table === 'prints' ? printed(row) : bought(row),
+    })),
+  };
+}

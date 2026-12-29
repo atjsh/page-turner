@@ -2,6 +2,8 @@
 description: How to solder and assemble Page Turner by hand. Drawings show the parts, the order of soldering, the checks and how to change the battery.
 ---
 
+import PartTable from '../PartTable.astro';
+
 ## Legend
 
 ![Placing the power switch on the board. A thick outline is the part in hand, black is where to solder or probe, a thick arrow is the way to insert or slide it](../page-turner/legend.en.svg)
@@ -24,28 +26,9 @@ description: How to solder and assemble Page Turner by hand. Drawings show the p
 
 ![The parts spread out from top to bottom: keycaps, key switches, frame, power slider, board, battery, nut, screw, base, rubber feet](../page-turner/case-parts.en.svg)
 
-| Picture | Printed part | Quantity |
-|---|---|---|
-| ![](../page-turner/part-frame.svg) | Frame | 1 |
-| ![](../page-turner/part-base.svg) | Base | 1 |
-| ![](../page-turner/part-caps.svg) | Left and right keycap | 1 each |
-| ![](../page-turner/part-slider.svg) | Power sliders 1, 2 and 3 | 1 each |
+<PartTable language={props.language} product="page-turner" table="prints" />
 
-| Picture | Part | Type | Quantity |
-|---|---|---|---|
-| ![](../page-turner/part-board.svg) | Board | For hand soldering | 1 |
-| ![](../page-turner/part-xiao.svg) | XIAO | Seeed XIAO nRF52840 | 1 |
-| ![](../common/transistor.svg) | Q1 | LP0701N3-G | 1 |
-| ![](../common/resistor.svg) | R1 | 270 Ω, MFR-25FBF52-270R | 1 |
-| ![](../common/capacitor-can.svg) | C1 | 100 µF, 6.3TWL100MEFC5X11 | 1 |
-| ![](../common/capacitor-lens.svg) | C2 | 4.7 µF, FG24X7R1E475KRT06 | 1 |
-| ![](../page-turner/part-sw1.svg) | SW1 | Alps SSSS811101 | 1 |
-| ![](../page-turner/part-holder.svg) | Battery holder | BS-08-B2AA016 | 1 |
-| ![](../page-turner/part-switch.svg) | Key switch | Kailh CPG1353S01D01-07 | 2 |
-| ![](../page-turner/part-cell.svg) | Battery | CR2032 | 1 |
-| ![](../page-turner/part-screw.svg) | Screw | M1.6 × 6 mm, countersunk, head 3 mm | 1 |
-| ![](../common/nut.svg) | Nut | M1.6 | 1 |
-| ![](../page-turner/part-foot.svg) | Rubber foot | Self-adhesive, 25 × 1.9 × 1.5 mm | 2 |
+<PartTable language={props.language} product="page-turner" table={0} />
 
 | Picture | Tool or material | Use |
 |---|---|---|

@@ -23,27 +23,128 @@ pub fn check(doc: &Document, root: &Path, right: bool, mut pins: Nets) -> Result
             format!("A1.{}", node.attribute("pin").unwrap()),
         );
     }
-    for sw in doc.descendants().filter(|n| n.has_tag_name("comp")) {
-        if let Some(n) = sw
-            .attribute("ref")
-            .unwrap()
-            .strip_prefix("SW")
-            .filter(|n| *n != "1")
-        {
-            let key = sw
-                .children()
-                .find(|n| n.has_tag_name("value"))
-                .and_then(|n| n.text())
-                .context("Missing key")?;
-            labels.insert(format!("S {key}"), format!("D{n}.1"));
-            labels.insert(format!("C {key}"), format!("SW{n}.1"));
-        }
-    }
+    let side = if right { "R" } else { "L" };
     let csv = fs::read_to_string(root.join("manual/wires.csv"))?;
-    verify(&csv, if right { "R" } else { "L" }, labels, pins).context("wires.csv")
+    let keys = keys(root, side, &mut labels)?;
+    verify(&csv, side, labels, pins, keys).context("wires.csv")
 }
 
-fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets) -> Result<()> {
+type Point = [f64; 3];
+type Points = BTreeMap<String, Point>;
+
+// Use the same IDs and positions that split::wiring checked against the switches.
+fn keys(root: &Path, side: &str, labels: &mut Nets) -> Result<Points> {
+    type Diode = (String, u8, f64, f64, f64, f64, f64, f64, f64);
+    let mut diodes = BTreeMap::new();
+    for row in csv::Reader::from_path(root.join("manual/diodes.csv"))?.deserialize::<Diode>() {
+        let (id, _, x, y, z, u, v, tx, ty) = row?;
+        let band = [x - 3. * u, y - 3. * v, z];
+        ensure!(
+            diodes.insert(id, (band, tx, ty)).is_none(),
+            "Duplicate diode"
+        );
+    }
+    let mut ends = Points::new();
+    for row in csv::Reader::from_path(root.join("enclosure/keys.csv"))?.deserialize::<Nets>() {
+        let k = row?;
+        if k["side"] != side || k["key"] == "cover" {
+            continue;
+        }
+        let n = k["position"].parse::<usize>()? + 101;
+        let key = &k["key"];
+        let (band, tx, ty) = diodes
+            .remove(&k["id"])
+            .with_context(|| format!("Missing diode for {key}"))?;
+        // The two socket tabs are symmetric about the midpoint of the two switch pins.
+        let (mut dx, mut dy) = (-5.9 - 3.8, 5.);
+        for _ in 0..k["turn"].parse::<u16>()? / 90 {
+            (dx, dy) = (-dy, dx);
+        }
+        let x = 2. * k["stem_x"].parse::<f64>()? + dx - tx;
+        let y = 2. * k["stem_y"].parse::<f64>()? + dy - ty;
+        let lift = match (side, key.as_str()) {
+            ("R", "7") => 0.25,
+            ("L", "Esc") => 0.12,
+            ("L", "Space") => -0.34,
+            _ => 0.,
+        };
+        labels.insert(format!("S {key}"), format!("D{n}.1"));
+        labels.insert(format!("C {key}"), format!("SW{n}.1"));
+        ends.insert(format!("S {key}"), band);
+        ends.insert(format!("C {key}"), [x, y, -2.75 + lift]);
+    }
+    Ok(ends)
+}
+
+fn point(s: &str) -> Result<Point> {
+    let xyz = s
+        .split_whitespace()
+        .map(str::parse)
+        .collect::<Result<Vec<f64>, _>>()?;
+    ensure!(
+        xyz.len() == 3 && xyz.iter().all(|v| v.is_finite()),
+        "Invalid wire point {s}"
+    );
+    Ok([xyz[0], xyz[1], xyz[2]])
+}
+
+// The deck rises 3 degrees. The controller, J1 and J2 are level in desk coordinates.
+fn desk([x, y, z]: Point) -> Point {
+    let (s, c) = 3_f64.to_radians().sin_cos();
+    [x, c * y - s * z, s * (y + 1.2) + c * (z + 4.92)]
+}
+
+fn near(a: Point, b: Point) -> bool {
+    a.iter().zip(b).all(|(x, y)| (x - y).abs() < 0.01)
+}
+
+// D0 and 5V share the rear row. The four Plus pads sit halfway between rows.
+fn xiao(pin: &str, side: &str) -> Result<Point> {
+    let cx = if side == "R" {
+        8.75 * 19.05 - 10.85
+    } else {
+        10.85
+    };
+    let (x, i) = match pin {
+        "D11" => (-8.9, 0.5),
+        "D12" => (-8.9, 1.5),
+        "D13" => (-8.9, 2.5),
+        "D17" => (8.9, 5.5),
+        n => match n.parse::<u8>()? {
+            pad @ 1..=7 => (-8.2, f64::from(pad - 1)),
+            pad @ 8..=14 => (8.2, f64::from(14 - pad)),
+            _ => anyhow::bail!("Unknown XIAO pad {pin}"),
+        },
+    };
+    Ok([cx + x, 90.31 - 2.54 * i, 3.1])
+}
+
+fn route(row: &Nets, from: &str, to: &str) -> Result<(Point, Point)> {
+    let path = row.get("route").context("No route")?;
+    let bench = row.get("bench").context("No bench column")?;
+    let (start, rest) = path.split_once("; ").context("Empty section")?;
+    let a = point(start)?;
+    let b = point(rest.rsplit("; ").next().unwrap())?;
+    if (from.starts_with("XIAO ") || from.starts_with("switch ")) && !to.starts_with("J1 ") {
+        // The open base faces the deck across a 2 mm gap (manual/parts.py).
+        let [x, y, z] = desk(a);
+        let (pad, tail) = bench.split_once("; ").context("Missing open route")?;
+        let join = tail.rsplit("; ").next().unwrap();
+        ensure!(
+            near(point(pad)?, [x, 189.977 - y, 9.5 - z]),
+            "Wrong starting pad on bench"
+        );
+        ensure!(
+            path.split("; ").any(|p| p == join),
+            "Open route misses closed route"
+        );
+    } else {
+        ensure!(bench.is_empty(), "Unexpected open route");
+    }
+    Ok((a, b))
+}
+
+fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets, keys: Points) -> Result<()> {
     let joints = "D1.1 D1.2 D2.2 R1.1 R1.2 C2.2 C2.1 C1.1 C1.2 Q1.3 Q1.2 Q1.1";
     for (i, pin) in joints.split_whitespace().enumerate() {
         labels.insert(format!("part {}", i + 1), pin.into());
@@ -62,6 +163,7 @@ fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets) -> Result<()>
         labels.insert(format!("4396 {pad}"), format!("A3.{pad}"));
     }
     let mut last = BTreeMap::new();
+    let mut starts = Points::new();
     for row in csv::Reader::from_reader(csv.as_bytes()).deserialize::<BTreeMap<String, String>>() {
         let row = row?;
         let [half, wire, step, from, to] = ["half", "wire", "step", "from", "to"]
@@ -74,14 +176,26 @@ fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets) -> Result<()>
             .parse::<usize>()
             .with_context(|| format!("{wire}: invalid step"))?;
         ensure!(step == i.to_string(), "Noncanonical step on {wire}: {step}");
-        let previous = last.insert(wire.to_owned(), (i, to.to_owned()));
+        let (a, b) = route(&row, from, to).with_context(|| format!("{wire}/{i}"))?;
+        let previous = last.insert(wire.to_owned(), (i, to.to_owned(), b));
         ensure!(
             match previous {
                 None => i == 1,
-                Some((j, end)) => i == j + 1 && from == end,
+                Some((j, end, p)) => i == j + 1 && from == end && a == p,
             },
             "Broken chain at {wire}/{i} from {from}"
         );
+        if i == 1 && from.starts_with("XIAO ") {
+            ensure!(
+                *starts.entry(from.to_owned()).or_insert(a) == a,
+                "Two positions for {from}"
+            );
+            let pin = labels.get(from).context("Unknown XIAO pad")?;
+            ensure!(
+                near(desk(a), xiao(&pin[3..], side)?),
+                "{wire}: misplaced {from}"
+            );
+        }
         let net = match wire {
             "BT1" => "CELL_1",
             "BT2" => "CELL_2",
@@ -101,6 +215,14 @@ fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets) -> Result<()>
             let pin = labels
                 .get(label)
                 .with_context(|| format!("{wire}/{i}: unknown end {label}"))?;
+            if let Some(pad) = pin.strip_prefix("A2.") {
+                let (hole, _) = crate::geometry::drill(pad)?;
+                let contact = if label == from { a } else { b };
+                ensure!(
+                    near(desk(contact), [hole.x(), hole.y(), 2.8]),
+                    "{wire}: misplaced {label}"
+                );
+            }
             let actual = pins
                 .remove(pin)
                 .with_context(|| format!("{wire}/{i}: duplicate or absent {label} ({pin})"))?;
@@ -141,7 +263,12 @@ fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets) -> Result<()>
             take(from)?;
         }
         if wire.len() == 2 && wire.starts_with(['S', 'C']) {
-            take(&format!("{} {to}", &wire[..1]))?;
+            let key = format!("{} {to}", &wire[..1]);
+            let target = keys
+                .get(&key)
+                .with_context(|| format!("Unknown tab {key}"))?;
+            ensure!(near(b, *target), "{wire}/{i}: misplaced {to} at {b:?}");
+            take(&key)?;
         } else if from == "part 1" && to == "part 1" {
             // The two striped leads meet at joint 1 without another cut.
             ensure!(
@@ -164,7 +291,11 @@ fn verify(csv: &str, side: &str, mut labels: Nets, mut pins: Nets) -> Result<()>
 mod tests {
     use super::*;
     use crate::connect;
-    const ROWS: &str = "half,wire,step,from,to\nL,S0,1,XIAO D0,A\nL,S0,2,A,B\nL,S1,1,XIAO D1,C\n";
+    const ROWS: &str = "half,wire,step,from,to,route,bench
+L,S0,1,XIAO D0,A,2.65 90.09 -6.6; 1 2 3,2.65 99.67 6.4; 1 2 3
+L,S0,2,A,B,1 2 3; 2 2 3,
+L,S1,1,XIAO D1,C,2.65 87.55 -6.47; 3 2 3,2.65 102.21 6.4; 3 2 3
+";
     fn check(rows: &str, change: bool) -> Result<()> {
         let mut pins = Nets::new();
         connect(&mut pins, "S0", "A1.1 D101.1 D102.1");
@@ -184,6 +315,11 @@ mod tests {
             "L",
             labels.map(|(k, v)| (k.into(), v.into())).into(),
             pins,
+            Points::from([
+                ("S A".into(), [1., 2., 3.]),
+                ("S B".into(), [2., 2., 3.]),
+                ("S C".into(), [3., 2., 3.]),
+            ]),
         )
     }
     #[test]
@@ -194,8 +330,21 @@ mod tests {
     }
     #[test]
     fn missing_extra_or_disconnected_wire() {
-        assert!(check(&ROWS.replace("L,S0,2,A,B\n", ""), false).is_err());
-        assert!(check(&format!("{ROWS}L,S0,3,B,A\n"), false).is_err());
+        assert!(check(&ROWS.replace("L,S0,2,A,B,1 2 3; 2 2 3,\n", ""), false).is_err());
+        assert!(check(&format!("{ROWS}L,S0,3,B,A,2 2 3; 1 2 3,\n"), false).is_err());
         assert!(check(&ROWS.replace("2,A,B", "2,XIAO D0,B"), false).is_err());
+    }
+    #[test]
+    fn misplaced_ends_and_routes() {
+        for wrong in [
+            ROWS.replace("90.09", "87.55"),
+            ROWS.replace("99.67", "102.21"),
+            ROWS.replace("A,B,1", "A,B,2"),
+            ROWS.replace(",A,", ",temp,")
+                .replace(",B,", ",A,")
+                .replace(",temp,", ",B,"),
+        ] {
+            assert!(check(&wrong, false).is_err());
+        }
     }
 }
