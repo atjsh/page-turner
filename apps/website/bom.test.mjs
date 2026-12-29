@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { parts } from './src/manual/kicad.ts';
+import { parts, size } from './src/manual/kicad.ts';
 
 const hardware = new URL('../../hardware/', import.meta.url).pathname;
 const mac = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli';
@@ -28,4 +28,14 @@ test('screws, nuts and stabilisers of the Split Keyboard', () => {
     const count = side => placed.match(new RegExp(`^(door-)?${name}-${side}`, 'gm')).length;
     assert.deepEqual([item.left, item.right], [count('L'), count('R')], name);
   }
+});
+
+test('sub-sheets cannot disappear from the guide', () => {
+  assert.throws(() => parts('(kicad_sch (sheet (property "Sheetfile" "more.kicad_sch")))'), /sub-sheet/);
+});
+
+test('a rectangular outline gives finite dimensions', () => {
+  const board = '(kicad_pcb (gr_rect (start 60 80) (end 155 89.9) (layer "Edge.Cuts")))';
+  assert.equal(size(board), '95 × 9.9 mm');
+  assert.throws(() => size(board.replace('Edge.Cuts', 'F.Fab')), /Edge.Cuts/);
 });

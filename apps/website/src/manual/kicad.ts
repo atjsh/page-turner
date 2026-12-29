@@ -16,14 +16,20 @@ function read(source: string): Node {
 const below = (node: Node, name: string) => node.filter((child): child is Node => Array.isArray(child) && child[0] === name);
 
 /** The fields of every part to buy, such as Reference, Value and MPN. */
-export const parts = (schematic: string): Record<string, string>[] => below(read(schematic), 'symbol')
-  .filter(symbol => below(symbol, 'in_bom')[0][1] === 'yes' && below(symbol, 'dnp')[0]?.[1] !== 'yes')
-  .map(symbol => Object.fromEntries(below(symbol, 'property').map(([, name, value]) => [name, value])))
-  .filter(({ Reference }) => !Reference.startsWith('#'));
+export function parts(schematic: string): Record<string, string>[] {
+  const root = read(schematic);
+  if (below(root, 'sheet').length) throw Error('Guide parts do not support KiCad sub-sheets');
+  return below(root, 'symbol')
+    .filter(symbol => below(symbol, 'in_bom')[0][1] === 'yes' && below(symbol, 'dnp')[0]?.[1] !== 'yes')
+    .map(symbol => Object.fromEntries(below(symbol, 'property').map(([, name, value]) => [name, value])))
+    .filter(({ Reference }) => !Reference.startsWith('#'));
+}
 
 /** Width and depth of a board with straight edges. */
 export function size(board: string) {
-  const edges = below(read(board), 'gr_line').filter(line => below(line, 'layer')[0][1] === 'Edge.Cuts');
+  const root = read(board);
+  const edges = [...below(root, 'gr_line'), ...below(root, 'gr_rect')].filter(edge => below(edge, 'layer')[0][1] === 'Edge.Cuts');
+  if (!edges.length) throw Error('Expected lines or a rectangle on Edge.Cuts for the guide');
   const ends = edges.flatMap(line => [...below(line, 'start'), ...below(line, 'end')]);
   const [x, y] = [1, 2].map(i => ends.map(end => Number(end[i])));
   return [x, y].map(n => +(Math.max(...n) - Math.min(...n)).toFixed(2)).join('\u00a0×\u00a0') + '\u00a0mm';

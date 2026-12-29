@@ -9,6 +9,7 @@ import portBoard from '../../../../hardware/split-keyboard/pcb/right-port/right-
 import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
 import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
 import { speak, type Language } from '../i18n';
+import { products } from '../products';
 import { parts, size } from './kicad';
 
 const pictures = import.meta.glob<ImageMetadata>(['./*/part-*.svg', './common/*.svg'], { eager: true, import: 'default' });
@@ -58,7 +59,7 @@ const lists: Record<string, List> = {
     parts: [...on('left', 'left', left), ...on('right', 'right', right), ...on('right-port', 'right', port)],
     items: splitItems,
     // The holes for wires to the XIAO and the 4396.
-    spare: /^right-port J/,
+    spare: /^right-port J[12]$/,
     prints: [
       { picture: 'deck', of: /-deck$/ },
       { picture: 'base', of: /-base$/ },
@@ -95,6 +96,14 @@ const lists: Record<string, List> = {
     ]],
   },
 };
+
+// The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner).
+for (const { slug, viewer } of products) {
+  const switches = lists[slug].parts.filter(part => String(part.Reference).startsWith('SW'));
+  for (const key of Object.values(viewer.codes).flat()) {
+    if (!switches.some(part => (part.ID ?? part.Value) === key.toUpperCase())) throw Error(`${slug}: key ${key} missing from the KiCad BOM`);
+  }
+}
 
 // A new part or print must not be missed.
 const files = (slug: string) => prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)).sort();

@@ -31,6 +31,12 @@ for ref in ("A1", "BT1", "SW1", *KEYS):
     if a.side != ("F.Cu" if ref in KEYS else "B.Cu"):
         raise ValueError(f"{ref}: wrong side for the case")
 
+# Seeed XIAO nRF52840 v1.2 KiCad board, Edge.Cuts centred on the module.
+for name, board in BOARDS.items():
+    w, d = 17.78, 20.955
+    if board.parts["A1"].fab[:1] != [(-w / 2, w / 2, -d / 2, d / 2)]:
+        raise ValueError(f"{name}: A1 needs a centred {w} x {d} mm XIAO outline")
+
 # Outside: 44 x 42.5 mm.
 HALF = 21.25  # half the depth
 CORNER, POWER = 7.55, 2.8  # superellipse corners
