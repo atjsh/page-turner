@@ -399,7 +399,9 @@ def half(side, wires, diodes, xiao, holder, cell):
     r = side == "R"
     a, bays = case.assemble(r)
     width = (8.75 if r else 7.25) * U
-    for name, part in (("Deck", "deck"), ("Base", "base"), ("Knob", "button")):
+    # Simplifying the deck can move the seating faces into the base.
+    put(f"{side}/Deck", a["deck"])
+    for name, part in (("Base", "base"), ("Knob", "button")):
         put(f"{side}/{name}", a[part].simplify(0.02))
     for i, ((x, y), turn) in enumerate(zip(case.BOSSES[r], fittings.TURNS[r]), 1):
         put(f"{side}/Screw/{i}", fittings.bolt(x, y))

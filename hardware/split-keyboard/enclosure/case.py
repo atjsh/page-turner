@@ -268,23 +268,20 @@ def deck(r, W):
             X - 0.6, X + 0.6, Y0 - 1.7, Y0 + 1.7, zz, -3.77 + z
         )
         ribs.append(rib)
-    # Trunk grooves in the underside. Leave the wire-arm lids solid at each stabiliser.
-    for y in [19.05, 38.1, 57.15, 76.2]:
-        q = box(4.6, W - 4.6, y - 1.05, y + 1.05, -2, 0.0)
+    # Keep trunk channels only where the harness approaches the underside.
+    channels = (
+        [(19.05, 4.6, 103.0), (38.1, 129, W - 4.6)],
+        [(19.05, 52, W - 4.6), (38.1, 4.6, 12), (38.1, 74, 113), (57.15, 108, W - 38)],
+    )
+    for y, start, end in [*channels[r], (76.2, 4.6, W - 4.6)]:
+        q = box(start, end, y - 1.05, y + 1.05, -2, 0.0)
         if y < 70:
-            q -= box(0, W, y + 0.05, y + 2, -0.12, 1)  # below the skirt grooves
-        if y == 19.05 and r:
-            q -= box(0, 38, y - 2, y + 2, -3, 2)
-        if y == 38.1 and not r:
-            q -= box(0, 38, y - 2, y + 2, -3, 2)
-        if y == 57.15 and r:
-            q -= box(W - 38, W, y - 2, y + 2, -3, 2)
-        if not r and y == 19.05:
-            q -= box(103.0, 137.0, y - 2, y + 2, -3, 2)
-        if not r and y == 57.15:
-            q -= box(1.0, 37.0, y - 2, y + 2, -3, 2)
-        if r and y == 38.1:
-            q -= box(113.0, 149.0, y - 2, y + 2, -3, 2)
+            # Leave room for the wires as they rise into the power wells.
+            q -= box(0, W, y + 0.05, y + 2, -0.12, 1)
+            if r:
+                q -= box(62 if y == 19.05 else 0, W, y + 0.05, y + 2, -0.70, 1)
+            elif y == 19.05:
+                q -= box(33, 74.8, y + 0.05, y + 2, -0.4, 1)
         # Keep the Option pin beside the wire channel.
         if r and y == 19.05:
             q -= cyl(124.7875, 15.715, 2.73, -2, 1)
