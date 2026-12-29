@@ -69,7 +69,7 @@ def build():
         return q.mirror((0, 0, 1)).translate((0, 0, BOARD))
 
     def plate(x, y, w, d, turn, h=0.03, r=0.12):
-        return prism(rect(w, d, r=min(r, min(w, d) / 2 - 0.01)), 0, h).rotate((0, 0, -turn)).translate((x, y, 0))
+        return prism(rect(w, d, r=min(r, min(w, d) / 2 - 0.01)), 0, h).rotate((0, 0, turn)).translate((x, y, 0))
 
     def drop(x, y, w, d, turn, h):
         """Solder on a flat pad."""
@@ -102,10 +102,10 @@ def build():
                     wedge = [(a, 0), (b, 0), (b, 0.05), (a, 1.1)][:: int(side)]
                     wedge = check.along_y(wedge, y - 0.85, y + 0.85)
                     solids[f"{joint} {name}"] = under(wedge)
-                elif not ref.startswith("TP"):
-                    high = {"SW1": 0.35, "BT1": 0.6}.get(ref, 0.75)
-                    if ref in ("SW1", "BT1"):
-                        w, d = w * 0.9, d * 0.9
+                elif not ref.startswith(("TP", "BT")):
+                    high = 0.75
+                    if ref == "SW1":
+                        w, d, high = w * 0.9, d * 0.9, 0.35
                     solids[f"{joint} {name}"] = under(drop(x, y, w, d, turn, high))
 
     # Resistor: its leads are cut first and end inside the board.
@@ -148,6 +148,13 @@ def build():
         legs.append(leaded.wire([(at, y - 2.2, 2.2), (at, y - 3.1, 2.2), (px, py + d / 2 - 0.1, 0.27), (px, py - d / 2 + 0.3, 0.27)], 0.48))
     solids["Board/Q1 leads"] = under(union(legs))
 
+    # Battery holder, its wide + tab on pad 1, with solder over the ends of the tabs that stand out of the housing.
+    x, y, turn = footprints["BT1"][1:4]
+    holder = dict(zip(("Holder", "fine/Holder contacts"), leaded.cell_holder()))
+    holder |= {"Joint BT1 1": drop(13.95, 0, 3.3, 3.5, 0, 0.5), "Joint BT1 2": drop(-12.05, 0, 1.7, 2.5, 0, 0.5)}
+    for name, q in holder.items():
+        solids[f"Board/{name}"] = under(q.rotate((0, 0, turn)).translate((x, y, 0)))
+
     # The bought parts, by their names in the .blend.
     names = {
         "XIAO board": "Board/XIAO board",
@@ -160,8 +167,6 @@ def build():
         "USB-C contacts": "Board/fine/XIAO USB-C contacts",
         "SW1": "Board/fine/SW1",
         "SW1 lever": "Board/fine/SW1 lever",
-        "Battery holder": "Board/Holder",
-        "Holder contacts": "Board/fine/Holder contacts",
         "M1.6 nut": "Nut",
         "M1.6 x 6 screw": "Screw",
     }

@@ -262,11 +262,6 @@ move = [
   { parts = ["Slider 1"], by = [15, 0, 0] },
   { parts = ["Slider 3"], by = [-15, 0, 0] },
 ]
-label = [
-  { text = "1번", at = [["Slider 1", [0.5, 0, 1]]], to = [0, 14] },
-  { text = "2번", at = [["Slider 2", [0.5, 0, 1]]], to = [0, 14] },
-  { text = "3번", at = [["Slider 3", [0.5, 0, 1]]], to = [0, 14] },
-]
 
 [[figure]]
 name = "keys-in"
