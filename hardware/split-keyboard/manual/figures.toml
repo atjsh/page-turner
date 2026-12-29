@@ -1,7 +1,9 @@
 # Drawings of the assembly guide. The parts come from parts.py.
-# cargo run -p tools -- draw var/manual/split-keyboard.glb hardware/split-keyboard/manual/figures.toml apps/website/src/manual/split-keyboard
+# cargo run --release -p assembly-guide -- split-keyboard
 
 round = ["*/Cap/*"]
+wire = ["*/Wire/*", "*/Under/*", "*/Stub/*", "*/End/*", "*Pattern/*"]
+joint = ["*Joint*"]
 
 # What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
 [korean]

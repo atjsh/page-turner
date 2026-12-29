@@ -1,8 +1,9 @@
 # Drawings of the assembly guide. The parts come from parts.py. They must also work on a black and white print:
 # a thick line goes round the part in hand, and black is what is soldered or touched now.
-# cargo run -p tools -- draw var/manual/page-turner.glb hardware/page-turner/manual/figures.toml apps/website/src/manual/page-turner
+# cargo run --release -p assembly-guide -- page-turner
 
 round = ["* keycap"]
+joint = ["*Joint*"]
 
 # What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
 [korean]
@@ -272,10 +273,19 @@ size = [340, 380]
 show = ["Frame", "Slider 1"]
 focus = ["Slider 1"]
 hand = ["Slider 1"]
-move = [{ parts = ["Slider 1"], by = [-0.7, -2.6, -14] }]
+move = [{ parts = ["Slider 1"], play = ["Slider", 4.89, 4.76], by = [-0.7, -2.6, -14] }]
 arrow = [{ from = [-9.4, 12, -19], to = [-9.4, 12, -10] }]
 
 [[figure]]
+name = "slider-on"
+view = [160, -30, 180]
+size = [380, 300]
+show = ["Frame", "Slider 1"]
+focus = ["Slider 1"]
+hand = ["Slider 1"]
+
+[[figure]]
+# The USB housing enters first. The top copper pads stop the board 0.031 mm below the roof.
 name = "board-in"
 view = [32, -36, 180]
 size = [380, 420]
@@ -283,8 +293,19 @@ show = ["Frame", "Slider 1", "Board/*"]
 focus = ["Board/*"]
 thin = ["Board/fine/*"]
 hand = ["Board/PCB"]
-move = [{ parts = ["Board/*"], turn = [[0, 19.7, -1.6], [1, 0, 0], 31], by = [0, -5.4, -15] }]
+move = [{ parts = ["Board/*"], play = ["Board", 4.63, 4.302], turn = [[0, 19.7, -1.6], [1, 0, 0], 31], by = [0, -5.4, -15] }]
 arrow = [{ from = [25, 0, -34], to = [25, 11, -25] }]
+
+[[figure]]
+name = "fork"
+view = [160, -20, 180]
+size = [380, 300]
+show = ["Slider 1", "Board/*"]
+focus = ["Slider 1", "Board/fine/SW1*"]
+frame = ["Slider 1", "Board/fine/SW1"]
+crop = 4
+thin = ["Board/fine/*"]
+hand = ["Board/fine/SW1 lever"]
 
 [[figure]]
 name = "sliders"
@@ -297,6 +318,22 @@ move = [
 ]
 
 [[figure]]
+name = "slider-off"
+view = [160, -30, 180]
+size = [380, 300]
+show = ["Frame", "Slider 1", "Board/*"]
+focus = ["Slider 1"]
+thin = ["Board/fine/*"]
+hand = ["Slider 1"]
+# The lever stays captive in the switch body.
+contact = [["Board/fine/SW1 lever", "Board/fine/SW1", 0.30]]
+move = [
+  { parts = ["Slider 1"], play = ["Slider", 0.55, 1] },
+  { parts = ["Board/fine/SW1 lever"], play = ["Switch lever", 0.55, 1] },
+]
+arrow = [{ from = [-5.5, 23, -3], to = [-13.5, 23, -3] }]
+
+[[figure]]
 name = "keys-in"
 view = [24, 32, 0]
 size = [320, 400]
@@ -305,7 +342,10 @@ show = ["Frame", "Slider 1", "Left switch *", "Right switch *", "Board/PCB"]
 focus = ["* switch *"]
 thin = ["* switch *"]
 hand = ["* switch housing", "* switch cover", "* switch stem", "* switch damper"]
-move = [{ parts = ["* switch *"], by = [0, 0, 16] }]
+move = [
+  { parts = ["Left switch *"], by = [0, 0, 16], play = ["Left switch", 4.35, 4.08], during = [0, 0.5] },
+  { parts = ["Right switch *"], by = [0, 0, 16], play = ["Right switch", 4.35, 4.08], during = [0.5, 1] },
+]
 arrow = [
   { from = [-10, 0, 12], to = [-10, 0, 5] },
   { from = [10, 0, 12], to = [10, 0, 5] },
@@ -315,7 +355,7 @@ arrow = [
 name = "keys-solder"
 view = [0, -89.9, 180]
 size = [400, 400]
-show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *"]
+show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint SW2 1", "Key joint SW3 1"]
 focus = ["Key joint *"]
 thin = ["Board/fine/*", "* switch *"]
 black = ["Board/fine/Letters", "Key joint *"]
@@ -323,12 +363,41 @@ move = [
   { parts = ["Slider 1"], by = [-1.7, 0, 0] },
   { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]
-mark = [
-  { text = "1", at = [5.6, -1.7, -20] },
-  { text = "2", at = [-11.5, 5.3, -20] },
-  { text = "3", at = [12.2, -5.6, -20] },
-  { text = "4", at = [-13.4, 0, -20] },
+
+[[figure]]
+name = "keys-solder-rest"
+view = [0, -89.9, 180]
+size = [400, 400]
+show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *"]
+focus = ["Key joint SW2 2", "Key joint SW3 2"]
+thin = ["Board/fine/*", "* switch *"]
+black = ["Board/fine/Letters", "Key joint SW2 2", "Key joint SW3 2"]
+move = [
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]
+
+[[figure]]
+name = "keys-turned"
+view = [160, -20, 180]
+size = [380, 340]
+show = ["Frame", "Slider 1", "Board/*", "* switch *"]
+focus = ["Slider 1", "* switch *"]
+thin = ["Board/fine/*", "* switch *"]
+hand = ["Slider 1"]
+move = [
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+
+[[figure]]
+name = "keys-seated"
+view = [24, 32, 0]
+size = [320, 400]
+show = ["Frame", "Slider 1", "Left switch *", "Right switch *", "Board/PCB"]
+focus = ["* switch *"]
+thin = ["* switch *"]
+hand = ["* switch housing", "* switch cover", "* switch stem", "* switch damper"]
 
 [[figure]]
 name = "caps"
@@ -338,13 +407,36 @@ show = ["Frame", "Slider 1", "* switch *", "* keycap"]
 focus = ["* keycap"]
 thin = ["* switch *"]
 hand = ["* keycap"]
-move = [{ parts = ["* keycap"], by = [0, 0, 18] }]
+# The press fits grip each stem, in cubic mm.
+contact = [["Left keycap", "Left switch stem", 0.70], ["Right keycap", "Right switch stem", 0.70]]
+move = [
+  { parts = ["Left keycap"], by = [0, 0, 18], play = ["Left keycap", 4.331578947368421, 4], during = [0, 0.5] },
+  { parts = ["Right keycap"], by = [0, 0, 18], play = ["Right keycap", 4.331578947368421, 4], during = [0.5, 1] },
+]
 arrow = [
   { from = [-11, -24, 18], to = [-11, -24, 10] },
   { from = [11, -24, 18], to = [11, -24, 10] },
 ]
 
 [[figure]]
+name = "keys-press"
+view = [155, 32, 0]
+size = [380, 340]
+show = ["Frame", "Slider 1", "Board/*", "* switch *"]
+focus = ["* switch *", "Board/XIAO *", "Board/fine/XIAO *"]
+thin = ["Board/fine/*", "* switch *"]
+move = [
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [
+  { from = [9.7, 42, -4], to = [9.7, 28, -4] },
+  { from = [-10, 0, 23], to = [-10, 0, 13] },
+  { from = [10, 0, 23], to = [10, 0, 13] },
+]
+
+[[figure]]
+# The rim slips under the retaining lugs first, then the cell tips level against the springs.
 name = "cell"
 view = [-24, -46, 180]
 size = [380, 420]
@@ -353,15 +445,167 @@ focus = ["CR2032 *", "Board/Holder", "Board/fine/Holder contacts"]
 thin = ["Board/fine/*", "* switch *", "CR2032 *"]
 hand = ["CR2032 *"]
 black = ["Board/fine/Letters"]
+# Unloaded springs deflect against the cell. The crimp brushes the retaining lugs. Limits per mesh pair in cubic mm.
+contact = [["CR2032 *", "Board/fine/Holder contacts", 3.8], ["CR2032 crimp", "Board/Holder", 0.075], ["CR2032 *", "Board/Holder", 0.002]]
 move = [
-  { parts = ["CR2032 *"], by = [0, 0, -12] },
+  { parts = ["CR2032 *"], play = ["CR2032", 3.65, 3.25], by = [0, 0, -12] },
   { parts = ["Slider 1"], by = [-1.7, 0, 0] },
   { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]
 arrow = [{ from = [-12, -22, -23], to = [-12, -22, -13.5] }]
 
 [[figure]]
+name = "measure"
+view = [-24, -46, 180]
+size = [380, 420]
+show = ["Frame", "Slider 1", "Board/*", "CR2032 *"]
+focus = ["CR2032 *", "Board/Joint A1 13", "Board/Joint A1 12"]
+thin = ["Board/fine/*", "CR2032 *"]
+black = ["Board/fine/Letters", "Board/Joint A1 13", "Board/Joint A1 12"]
+label = [
+  { text = "GND", at = ["Board/Joint A1 13"], to = [80, -95] },
+  { text = "3V3", at = ["Board/Joint A1 12"], to = [110, -60] },
+]
+
+[[figure]]
+name = "cell-release"
+view = [-24, -46, 180]
+size = [380, 420]
+show = ["Frame", "Slider 1", "Board/*", "CR2032 *"]
+focus = ["CR2032 *", "Board/Holder", "Board/fine/Holder contacts"]
+thin = ["Board/fine/*", "CR2032 *"]
+hand = ["CR2032 *"]
+black = ["Board/fine/Letters"]
+# Unloaded springs deflect against the cell. The crimp brushes the retaining lugs. Limits per mesh pair in cubic mm.
+contact = [["CR2032 *", "Board/fine/Holder contacts", 3.8], ["CR2032 crimp", "Board/Holder", 0.075], ["CR2032 *", "Board/Holder", 0.002]]
+move = [
+  { parts = ["CR2032 *"], play = ["CR2032", 3.25, 3.65] },
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [{ from = [-12, -22, -9], to = [-12, -22, -19] }]
+
+[[figure]]
+name = "cell-out"
+view = [-24, -46, 180]
+size = [380, 420]
+show = ["Frame", "Slider 1", "Board/*", "CR2032 *"]
+focus = ["CR2032 *", "Board/Holder", "Board/fine/Holder contacts"]
+thin = ["Board/fine/*", "CR2032 *"]
+hand = ["CR2032 *"]
+black = ["Board/fine/Letters"]
+move = [
+  { parts = ["CR2032 *"], by = [0, 0, -12] },
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [{ from = [-12, -22, -13.5], to = [-12, -22, -23] }]
+
+[[figure]]
 name = "base-on"
+view = [-24, -46, 180]
+size = [400, 460]
+# Nominal fit uses the middle slider. The drawing shows the first one to try.
+fit = { "Slider 1" = "Slider 2" }
+show = ["Frame", "Slider 1", "Board/*", "Base", "Nut", "* foot"]
+focus = ["Base", "Nut", "* foot"]
+thin = ["Board/fine/*"]
+hand = ["Base", "* foot"]
+move = [
+  { parts = ["Base", "Nut", "* foot"], play = ["Base", 2.792, 2.328], turn = [[20.6, 0, -6.65], [0, 1, 0], -37], by = [-0.12, -1.2, 0] },
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [{ from = [-15.8, -6, -34.3], around = [[20.6, -6, -6.65], [0, 1, 0], 23] }]
+mark = [
+  { text = "1", at = [22.5, -14, -9] },
+  { text = "2", at = [-17.6, 4, -35.5] },
+]
+
+[[figure]]
+name = "cell-in"
+view = [-24, -46, 180]
+size = [380, 420]
+show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *", "CR2032 *"]
+focus = ["CR2032 *", "Board/Holder", "Board/fine/Holder contacts"]
+thin = ["Board/fine/*", "* switch *", "CR2032 *"]
+hand = ["CR2032 *"]
+black = ["Board/fine/Letters"]
+move = [
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+
+[[figure]]
+name = "base-slide"
+view = [-24, -46, 180]
+size = [340, 340]
+show = ["Frame", "Slider 1", "Base", "* foot"]
+focus = ["Base", "* foot"]
+hand = ["Base", "* foot"]
+move = [
+  { parts = ["Base", "* foot"], play = ["Base", 2.328, 2.2], by = [0, -1.2, 0] },
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+]
+arrow = [{ from = [0, -8, -11.5], to = [0, 6, -11.5] }]
+
+[[figure]]
+name = "base-close"
+view = [-24, -46, 180]
+size = [400, 460]
+# Nominal fit uses the middle slider. The drawing shows the first one to try.
+fit = { "Slider 1" = "Slider 2" }
+show = ["Frame", "Slider 1", "Board/*", "* switch *", "Key joint *", "CR2032 *", "Base", "Nut", "* foot"]
+focus = ["Base", "Nut", "* foot"]
+thin = ["Board/fine/*", "* switch *", "CR2032 *"]
+hand = ["Base", "* foot"]
+move = [
+  { parts = ["Base", "Nut", "* foot"], play = ["Base", 2.792, 2.2], turn = [[20.6, 0, -6.65], [0, 1, 0], -37], by = [-0.12, -1.2, 0] },
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [{ from = [-15.8, -6, -34.3], around = [[20.6, -6, -6.65], [0, 1, 0], 23] }]
+mark = [
+  { text = "1", at = [22.5, -14, -9] },
+  { text = "2", at = [-17.6, 4, -35.5] },
+]
+
+[[figure]]
+name = "pull"
+view = [160, -30, 180]
+size = [380, 300]
+show = ["Frame", "Slider 1", "Board/*", "Base", "Nut", "* foot"]
+focus = ["Slider 1", "Base", "* foot"]
+thin = ["Board/fine/*"]
+hand = ["Slider 1", "Base", "* foot"]
+move = [{ parts = ["Base", "Nut", "* foot"], by = [0, -1.2, 0] }]
+arrow = [
+  { from = [-5.5, 23, -3], to = [-13.5, 23, -3] },
+  { from = [-12, 6, -11.5], to = [-12, -8, -11.5] },
+  { from = [-24, 0, -13], to = [-24, 0, -23] },
+]
+mark = [
+  { text = "1", at = [-17, 23, -3] },
+  { text = "2", at = [-24, 0, -27] },
+]
+
+[[figure]]
+name = "base-release"
+view = [-24, -46, 180]
+size = [340, 340]
+show = ["Frame", "Slider 2", "Board/*", "Base", "Nut", "* foot"]
+focus = ["Base", "Nut", "* foot"]
+hand = ["Base", "* foot"]
+thin = ["Board/fine/*"]
+move = [
+  { parts = ["Base", "Nut", "* foot"], play = ["Base", 2.2, 2.864] },
+  { parts = ["Slider 2"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [{ from = [0, 6, -11.5], to = [0, -8, -11.5] }]
+
+[[figure]]
+name = "base-off"
 view = [-24, -46, 180]
 size = [400, 460]
 show = ["Frame", "Slider 1", "Board/*", "Base", "Nut", "* foot"]
@@ -373,26 +617,10 @@ move = [
   { parts = ["Slider 1"], by = [-1.7, 0, 0] },
   { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]
-arrow = [{ from = [-15.8, -6, -34.3], around = [[20.6, -6, -6.65], [0, 1, 0], 23] }]
-mark = [
-  { text = "1", at = [22.5, -14, -9] },
-  { text = "2", at = [-17.6, 4, -35.5] },
-]
+arrow = [{ from = [-24.1, -6, -16.3], around = [[20.6, -6, -6.65], [0, 1, 0], -23] }]
 
 [[figure]]
-name = "base-slide"
-view = [-24, -46, 180]
-size = [340, 340]
-show = ["Frame", "Slider 1", "Base", "* foot"]
-focus = ["Base", "* foot"]
-hand = ["Base", "* foot"]
-move = [
-  { parts = ["Base", "* foot"], by = [0, -1.2, 0] },
-  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
-]
-arrow = [{ from = [0, -8, -11.5], to = [0, 6, -11.5] }]
-
-[[figure]]
+# Stop at the countersink with the detailed head. The thread advances 0.35 mm per turn.
 name = "screw-in"
 view = [155, 14, 0]
 size = [380, 300]
@@ -401,7 +629,7 @@ focus = ["Screw"]
 thin = ["Screw", "Board/fine/*"]
 hand = ["Screw"]
 move = [
-  { parts = ["Screw"], by = [0, 14, 0] },
+  { parts = ["Screw"], play = ["Rear screw", 2, 1.475], by = [0, 14, 0] },
   { parts = ["Slider 1"], by = [-1.7, 0, 0] },
   { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]

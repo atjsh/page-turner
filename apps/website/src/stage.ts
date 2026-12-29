@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { paint, rapid } from './frames';
+import { paint, rapid } from '@things/assembly-guide/frames';
 
 export const loadModel = async (url: string) => (await new GLTFLoader().loadAsync(url)).scene as Group;
 

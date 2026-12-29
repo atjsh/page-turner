@@ -1,5 +1,5 @@
 ---
-// One wiring table in a guide. Run npm run build.
+// One wiring table in a guide. Run pnpm --filter website build.
 import { wireTable } from './wires';
 const { language, kind, half } = Astro.props;
 const [head, ...rows] = wireTable(language, kind, half);

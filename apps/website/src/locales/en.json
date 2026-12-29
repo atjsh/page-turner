@@ -1,4 +1,5 @@
 {
+  "guide": { "progress": "Assembly step progress", "step": "Step {{number}}", "play": "Play in 3D" },
   "home": "Page Turner and Split Keyboard.",
   "language": "Choose your language",
   "pages": { "overview": "Overview", "assembly": "Assembly guide", "specs": "Specifications" },

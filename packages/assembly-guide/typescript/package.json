@@ -1,0 +1,22 @@
+{
+  "name": "@things/assembly-guide",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/player.ts",
+    "./motion": "./src/motion.ts",
+    "./frames": "./src/frames.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "peerDependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "gltfpack": "1.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "7.1.2"
+  }
+}

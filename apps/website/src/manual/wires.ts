@@ -1,4 +1,4 @@
-// Build the assembly tables from the same routes as the drawings. Run npm run build.
+// Build the assembly tables from the same routes as the drawings. Run pnpm --filter website build.
 import routes from '../../../../hardware/split-keyboard/manual/wires.csv?raw';
 import names from '../../../../hardware/split-keyboard/manual/key-names.json';
 import { speak, type Language } from '../i18n';

@@ -83,6 +83,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "assembly-guide"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "flate2",
+ "geo",
+ "gltf",
+ "rstar",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1333,12 +1348,10 @@ dependencies = [
  "anyhow",
  "clap",
  "csv",
- "geo",
  "gltf",
  "ihex",
  "serde",
  "serde_json",
- "toml",
 ]
 
 [[package]]

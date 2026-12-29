@@ -1,5 +1,5 @@
 # Pictures of the tools for the lists in both assembly guides. The parts come from parts.py.
-# cargo run -p tools -- draw var/manual/common.glb hardware/common/manual/figures.toml apps/website/src/manual/common
+# cargo run --release -p assembly-guide -- common
 
 [table]
 iron = { show = ["Iron/*"] }

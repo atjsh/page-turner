@@ -175,93 +175,174 @@ Check the board with a multimeter before you insert a battery. Touch the probes 
 
 ## Put the board into the frame
 
-1. Lay the frame upside down and put slider 1, the one with a single notch, inside the rear wall. Its grip sticks out through the opening.
+### Insert the slider
 
-   ![Putting the power slider into the rear wall of the upturned frame](../page-turner/slider-in.svg)
+![Putting the power slider into the rear wall of the upturned frame](../page-turner/slider-in.svg) ![The frame from the rear, with the grip of the slider in its opening, near the screw hole](../page-turner/slider-on.svg)
 
-2. Set both the slider and SW1 to on, the side near the screw hole.
+1. Lay the frame upside down and put slider 1, the one with a single notch, inside the rear wall.
+2. Check that its grip sticks out through the opening.
+3. Set the slider to on, the side near the screw hole.
 
-3. Tilt the board, put the USB port into its opening first, then lower the other end. The lever of SW1 must go between the two prongs of the slider.
+### Insert the board
 
-   ![Tilting the board and putting its USB port into the frame first](../page-turner/board-in.svg)
+![Tilting the board and putting its USB port into the frame first](../page-turner/board-in.svg) ![Drawn without the frame: the lever of SW1 between the two prongs of the slider](../page-turner/fork.svg)
 
-4. Move the slider and check that SW1 moves with it.
+1. Set SW1 to on too.
+2. Tilt the board, put the USB port into its opening first, then lower the other end.
+3. The lever of SW1 must go between the two prongs of the slider. Move the slider and check that SW1 moves with it.
 
 ## Choose the slider
 
-The base must open only when the power is off. Printed parts vary a little in size, so there are three sliders with inner tabs of different lengths. Choose the one that fits. The number of notches in the edge is the number of the slider.
+The base must open only when the power is off. Printed parts vary a little in size, so there are three sliders with inner tabs of different lengths. Choose the one that fits.
+
+### Turn the power off
+
+![The power slider seen from the rear, pushed away from the screw hole](../page-turner/slider-off.svg)
+
+1. There must be no battery in the holder.
+2. Push the slider all the way to off, the side away from the screw hole.
+
+### Hook in the base
+
+![Hooking in two hooks of the base and lowering the other side](../page-turner/base-on.svg)
+
+1. Hold the base about 1 mm further to the front than its final place, and hook in the two hooks on this side first.
+2. Then lower this side.
+
+### Close the base
+
+![Sliding the base to the rear, where the USB port is](../page-turner/base-slide.svg)
+
+1. Slide the base to the rear as far as it goes.
+
+   *Note:* It is normal for the base to move 1.2 mm to the front and rear. The screw stops that.
+
+### Open the base
+
+![Sliding the base to the front](../page-turner/base-release.svg) ![Lifting off the base from the side with the power slider](../page-turner/base-off.svg)
+
+1. Slide the base to the front.
+2. Lift it out, starting at the side with the power slider.
+3. If it closes and opens without force, use this slider and skip the next step.
+
+### If it does not fit, change the slider
 
 ![Three power sliders with one, two and three notches](../page-turner/sliders.svg)
 
-1. With no battery in the holder, push the slider all the way to off.
-
-2. Hold the base about 1 mm further to the front than its final place. Hook in the two hooks on side 1 of the drawing first, then lower side 2.
-
-   ![Hooking in two hooks of the base and lowering the other side](../page-turner/base-on.svg)
-
-3. Slide the base to the rear as far as it goes.
-
-   ![Sliding the base to the rear, where the USB port is](../page-turner/base-slide.svg)
-
-4. Now slide it forward and lift it out, side 2 first. If it closes and opens without force, use this slider.
-
-5. If it is stiff or does not close, take out the board and the slider, and try slider 2, then slider 3.
-
-   *Note:* It is normal for the base to move 1.2 mm to the front and rear. The screw stops that.
+1. If the base is stiff or does not close, take out the board and the slider.
+2. Start again from [Insert the slider](#insert-the-slider) with slider 2. If that does not fit either, use slider 3. The number of notches in the edge is the number of the slider.
 
 ## Check that the power goes off first
 
 Do this now, because you cannot change the slider once the key switches are soldered.
 
-1. Take off the base, insert a battery with its + side up, and move the slider to on. Check that there are about 3 V between places 5 (GND) and 6 (3V3) on the XIAO.
+### Insert the battery and measure
 
-2. Keep measuring there while you push the slider towards off, a little at a time. Wait about 3 seconds after each push. With a pencil, mark on the frame the position of the slider where the voltage begins to drop.
+![Putting the battery into the holder with its + side showing](../page-turner/cell.svg) ![The board with the battery, with GND and 3V3 of the XIAO marked in black](../page-turner/measure.svg)
 
-3. Push the slider all the way to off, take out the battery and close the base. Move the slider back to on.
+1. Insert a battery with its + side up.
+2. Move the slider to on.
+3. Check that there are about 3 V between GND and 3V3 on the XIAO.
 
-4. Push the slider towards off, a little at a time. After each push, hold the base pushed to the front and gently pull up the side where the power slider is. Mark the position of the slider where the base begins to come off.
+### Mark where the voltage drops
 
-5. On the way from on to off, the mark for the voltage must come first.
+![The power slider seen from the rear, pushed away from the screw hole](../page-turner/slider-off.svg)
+
+1. Keep measuring there while you push the slider towards off, a little at a time. Wait about 3 seconds after each push.
+2. With a pencil, mark on the frame the position of the slider where the voltage begins to drop.
+
+### Take out the battery and close
+
+![Lifting the battery from its holder](../page-turner/cell-release.svg) ![Taking the battery out of the holder](../page-turner/cell-out.svg) ![Sliding the base to the rear, where the USB port is](../page-turner/base-slide.svg)
+
+1. Push the slider all the way to off and take out the battery.
+2. Hook in the base and slide it to the rear to close it.
+3. Move the slider back to on.
+
+### Mark where the base comes off
+
+![Seen from the rear, pushing the slider a little at a time and pulling up the base while it is pushed to the front](../page-turner/pull.svg)
+
+1. Push the slider towards off, a little at a time.
+2. After each push, hold the base pushed to the front and gently pull up the side where the power slider is.
+3. Mark the position of the slider where the base begins to come off.
+4. On the way from on to off, the mark for the voltage must come first.
 
    **Important:** If the base comes off first, stop the assembly.
 
 ## Solder the key switches
 
-1. Take off the base, push the slider all the way to off.
+### Insert the key switches
 
+![Inserting the two key switches into the frame from above](../page-turner/keys-in.svg) ![The two key switches tight against the frame, facing different ways](../page-turner/keys-seated.svg)
+
+1. Push the slider all the way to off and take off the base.
 2. Insert the two key switches from above. They face different ways, and each goes in only where its pins and posts match the holes.
 
-   ![Inserting the two key switches into the frame from above](../page-turner/keys-in.svg)
+### Turn the frame over
 
-3. Hold the switches down and the slider at off, and turn the frame over. The switches must sit tight against the frame, and the slider must still be at off.
+![The upturned frame from the rear, with the slider all the way at off](../page-turner/keys-turned.svg)
 
-4. Solder only 1 and 2 for now. The pins end inside the holes, so fill the holes with solder until it reaches the pins.
+1. Hold the switches down and the slider at off, and turn the frame over.
+2. The switches must sit tight against the frame, and the slider must still be at off.
 
-   ![Soldering four pins of the key switches in the order of the numbers, with the frame upside down](../page-turner/keys-solder.svg)
+### Solder only two places first
 
-5. Check again that the base opens when the slider is at off, and stays shut when it is at on. If not, melt joints 1 and 2 and adjust the board.
+![Soldering the two holes beside the letters L and R, with the frame upside down](../page-turner/keys-solder.svg)
 
-6. Solder 3 and 4 too.
+1. Solder only the two places beside the letters L and R.
+2. The pins end inside the holes, so fill the holes with solder until it reaches the pins.
 
-7. Plug the USB cable into a computer and press both keys. If they type the left and right arrows, unplug the cable.
+### Check the base again
+
+![Sliding the base to the front](../page-turner/open-base.svg)
+
+1. Check again that the base opens when the slider is at off, and stays shut when it is at on.
+2. If not, melt the two joints and adjust the board.
+
+### Solder the other two places
+
+![Soldering the other two holes, with the frame upside down](../page-turner/keys-solder-rest.svg)
+
+1. Take off the base and solder the other two places too.
+
+### Try the keys
+
+![The cable going into the USB port, and pressing both key switches](../page-turner/keys-press.svg)
+
+1. Plug the USB cable into a computer and press both keys.
+2. If they type the left and right arrows, unplug the cable.
 
 ## Close the case
 
-1. Hold the keycaps straight above the switches and press them on. The corners with the larger curve face outwards.
+### Press on the keycaps
 
-   ![Pressing two keycaps onto the key switches](../page-turner/caps.svg)
+![Pressing two keycaps onto the key switches](../page-turner/caps.svg)
+
+1. Hold the keycaps straight above the switches and press them on. The corners with the larger curve face outwards.
 
    *Note:* If a keycap is loose, print the file that ends in `-tight`. If it does not go on, print the one that ends in `-wide`.
 
-2. Set the slider to off and put the battery into the holder with its + side showing.
+### Insert the battery
 
-   ![Putting the battery into the holder with its + side showing](../page-turner/cell.svg)
+![Putting the battery into the holder with its + side showing](../page-turner/cell.svg) ![The battery in the holder with its + side showing](../page-turner/cell-in.svg)
 
-3. Hook in the base, close it, and slide it to the rear as far as it goes.
+1. Set the slider to off.
+2. Put the battery into the holder with its + side showing.
 
-4. Put the screw into the hole at the rear and tighten it gently.
+### Hook in and slide the base
 
-   ![Putting the screw into the hole at the rear](../page-turner/screw-in.svg)
+![Hooking in two hooks of the base over the battery and lowering the other side](../page-turner/base-close.svg) ![Sliding the base to the rear, where the USB port is](../page-turner/base-slide.svg)
+
+1. Hold the base about 1 mm further to the front than its final place, and hook in the two hooks on this side first.
+2. Then lower this side.
+3. Slide the base to the rear as far as it goes.
+
+### Insert the screw
+
+![Putting the screw into the hole at the rear](../page-turner/screw-in.svg)
+
+1. Put the screw into the hole at the rear and tighten it gently.
 
 ## Connect it
 

@@ -31,7 +31,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
 <Layout language={language} path={`/${slug}/assembly/`} title={title} description={frontmatter.description} picture={still(slug)} product={product}>
   <style is:inline set:html={`@page { @bottom-left { content: "${title}"; } } @page :first { @bottom-left { content: none; } }`}></style>
-  <article class="manual">
+  <article class="manual" data-product={slug} data-progress={t('guide.progress')}>
     <a class="save" href={address(language, `/${slug}/assembly.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
     <h1>{title}</h1>
     <p class="line">{t(`${slug}.line`)}</p>
@@ -44,6 +44,76 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 </Layout>
 
 <script>
+  // The pictures of a step. The page opens with the drawings. Once the reader plays one in 3D, every step that comes to the
+  // middle of the screen plays by itself, until they press a drawing again. Only then is the 3D part loaded at all.
+  const guide = document.querySelector<HTMLElement>('.manual')!;
+  const host = document.createElement('div');
+  host.className = 'live';
+  let playing = false;
+  let current: Element | undefined;
+  let stop = () => {};
+
+  const press = (step: Element, button?: Element) => {
+    for (const other of step.querySelectorAll('.row button')) other.setAttribute('aria-pressed', String(other === button));
+  };
+  /** Back to the drawing that the reader saw last in this step. */
+  const rest = (step?: Element) => {
+    if (!step) return;
+    step.classList.remove('playing');
+    const at = [...step.querySelectorAll('.large img')].findIndex(image => !(image as HTMLElement).hidden);
+    press(step, step.querySelectorAll('.row button:not(.play)')[at]);
+  };
+  const player = async () => {
+    const { show, stop: end } = await import('@things/assembly-guide');
+    stop = end;
+    const url = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${guide.dataset.product}.steps.glb.gz`;
+    return (figure: string) => show(host, figure, url, guide.dataset.progress!);
+  };
+
+  async function play(step: Element) {
+    if (step !== current) rest(current);
+    stop();
+    current = step;
+    const button = step.querySelector<HTMLElement>('.play');
+    if (!button) return;
+    press(step, button);
+    try {
+      const show = await player();
+      if (!playing || current !== step) return;
+      step.querySelector('.large')!.append(host);
+      await show(button.dataset.figure!);
+      if (playing && current === step) step.classList.add('playing');
+    } catch {
+      playing = false;
+      host.remove();
+      for (const other of guide.querySelectorAll('.play')) other.remove();
+      rest(current);
+    }
+  }
+
+  for (const row of guide.querySelectorAll('.row')) {
+    const step = row.closest('.step')!;
+    const drawings = [...row.querySelectorAll('button:not(.play)')];
+    row.addEventListener('click', ({ target }) => {
+      const button = (target as Element).closest('button');
+      if (!button) return;
+      playing = button.matches('.play');
+      if (playing) return play(step);
+      step.querySelectorAll<HTMLElement>('.large img').forEach((image, i) => { image.hidden = drawings[i] !== button; });
+      stop();
+      host.remove();
+      rest(current);
+      current = undefined;
+      rest(step);
+    });
+  }
+
+  const middle = new IntersectionObserver(entries => {
+    const step = entries.find(({ isIntersecting }) => isIntersecting)?.target;
+    if (playing && step && step !== current) play(step);
+  }, { rootMargin: '-50% 0px' });
+  for (const step of guide.querySelectorAll('.step')) middle.observe(step);
+
   // Drawings load as they come into view. Get the rest after that, so that a print has them all.
   addEventListener('load', () => {
     for (const image of document.querySelectorAll<HTMLImageElement>('.manual img')) image.loading = 'eager';

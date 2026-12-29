@@ -1,4 +1,4 @@
-"""Named triangle meshes in a GLB, in millimetres with z up. Input of `cargo run -p tools -- draw`."""
+"""Named triangle meshes in a GLB, in millimetres with z up. Input of `cargo run --release -p assembly-guide -- <product>`."""
 
 import json
 import struct

@@ -1,7 +1,7 @@
 import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
-import { cancel, request } from './frames';
+import { cancel, request } from '@things/assembly-guide/frames';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
 // The 3D viewer of a product page: loads the model, plays the opening sequence, finds parts, presses keys.
