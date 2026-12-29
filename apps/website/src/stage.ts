@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { count, paint, rapid } from './frames';
 
 export const loadModel = async (url: string) => (await new GLTFLoader().loadAsync(url)).scene as Group;
 
@@ -50,7 +51,8 @@ function studio() {
 }
 
 export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boolean, lost: (gone: boolean) => void) {
-  const renderer = new WebGLRenderer({ canvas, antialias: !weak, alpha: true });
+  const surface = rapid ? canvas.transferControlToOffscreen() : canvas;
+  const renderer = new WebGLRenderer({ canvas: surface, antialias: !weak, alpha: true });
   const sharp = Math.min(window.devicePixelRatio, weak ? 1.25 : 2);
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -77,12 +79,10 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   controls.zoomToCursor = true;
   const bounds = new Box3();
   let radius = 0.03;
-  let frame = 0;
   let turned = 0;
   let settling = 0;
   let steps = 0;
   function render() {
-    frame = 0;
     // Half the resolution in motion, so that more frames are ready in time. What stands still is sharp, and so is a single jump.
     const ratio = settling && steps++ ? Math.max(1, sharp / 2) : sharp;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
@@ -93,9 +93,10 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     camera.far = distance + radius * 1.1;
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
+    count?.();
   }
   function draw() {
-    if (!frame && canvas.clientWidth) frame = requestAnimationFrame(render);
+    if (canvas.clientWidth) paint(render);
   }
   /** Say this at every step of a movement. */
   function move() {
@@ -165,8 +166,9 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   }
 
   // Phones drop the context to save memory. Show the picture meanwhile, then rebuild the light.
-  canvas.addEventListener('webglcontextlost', () => lost(true));
-  canvas.addEventListener('webglcontextrestored', () => {
+  const context: EventTarget = surface;
+  context.addEventListener('webglcontextlost', () => lost(true));
+  context.addEventListener('webglcontextrestored', () => {
     lightRoom();
     shade();
     draw();

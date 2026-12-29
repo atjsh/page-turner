@@ -1,6 +1,7 @@
 import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
+import { cancel, request } from './frames';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
 // The 3D viewer of a product page: loads the model, plays the opening sequence, finds parts, presses keys.
@@ -183,11 +184,11 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   /** One movement at a time for each name. A new one takes over from where the last one is. */
   const running = new Map<string, number>();
   function tween(name: string, length: number, step: (t: number) => void) {
-    cancelAnimationFrame(running.get(name) ?? 0);
+    cancel(running.get(name) ?? 0);
     const start = performance.now();
     const frame = (time: number) => {
       const t = length ? Math.min(1, Math.max(0, (time - start) / length)) : 1;
-      running.set(name, t < 1 ? requestAnimationFrame(frame) : 0);
+      running.set(name, t < 1 ? request(frame) : 0);
       step(t);
     };
     frame(start);
