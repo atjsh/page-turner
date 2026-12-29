@@ -4,7 +4,7 @@ description: How to solder and assemble a wireless keyboard in two halves by han
 
 ## Legend
 
-![Inserting K1 into the right-port board. Grey is the part in hand, black is where to solder, a thick arrow is the way to insert or slide it](../split-keyboard/legend.en.svg)
+![Inserting K1 into the right-port board. A thick outline is the part in hand, black is where to solder, a thick arrow is the way to insert or slide it](../split-keyboard/legend.en.svg)
 
 ## Warnings
 

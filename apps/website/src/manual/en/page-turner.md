@@ -4,7 +4,7 @@ description: How to solder and assemble Page Turner by hand. Drawings show the p
 
 ## Legend
 
-![Placing the power switch on the board. Grey is the part in hand, black is where to solder or probe, a thick arrow is the way to insert or slide it](../page-turner/legend.en.svg)
+![Placing the power switch on the board. A thick outline is the part in hand, black is where to solder or probe, a thick arrow is the way to insert or slide it](../page-turner/legend.en.svg)
 
 ## Warnings
 

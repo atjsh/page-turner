@@ -19,13 +19,17 @@ type P2 = [f64; 2];
 
 /// Depth samples for each unit of the drawing.
 const FINE: f64 = 5.;
-const LINE: f64 = 0.9;
-const THIN: f64 = 0.5;
-const PALE: &str = "#b4b4b8";
+/// Widths of lines: round the part in hand, those of wires and grey ones, other black ones, and those of small detail.
+const THICK: &str = "1.8";
+const FULL: &str = "0.9";
+const LINE: &str = "0.6";
+const THIN: &str = "0.5";
+/// Greys without any colour, which a printer makes from black ink alone.
+const PALE: &str = "#b5b5b5";
 /// Full black, for a clear black and white print.
 const BLACK: &str = "#000";
 /// Leader lines, and letters on parts that do not matter in the figure.
-const GREY: &str = "#86868b";
+const GREY: &str = "#878787";
 const TEXT: f64 = 13.;
 /// Radius of the circle round a number.
 const MARK: f64 = 8.5;
@@ -63,7 +67,7 @@ struct Figure {
     frame: Vec<String>,
     /// Space around the frame in mm that is still drawn. Everything beyond is cut off.
     crop: Option<f64>,
-    /// The parts that matter, by default all. The others get light lines and, where they have a fill, a grey one.
+    /// The parts that matter, by default all. The others get light lines, and grey areas instead of black ones.
     #[serde(default)]
     focus: Vec<String>,
     /// Parts drawn in thin lines, for small detail.
@@ -72,10 +76,12 @@ struct Figure {
     /// Parts that only mark a place. What the star stands for is written there, for key names.
     #[serde(default)]
     names: Vec<String>,
+    /// The part in hand, with a thick line round it.
     #[serde(default)]
-    fill: BTreeMap<String, Vec<String>>,
+    hand: Vec<String>,
+    /// Black areas: what is soldered or touched now, and letters.
     #[serde(default)]
-    stroke: BTreeMap<String, Vec<String>>,
+    black: Vec<String>,
     #[serde(default, rename = "move")]
     moves: Vec<Move>,
     #[serde(default)]
@@ -393,6 +399,40 @@ impl Buffer {
     }
 }
 
+fn is_wire(name: &str) -> bool {
+    ["/Wire/", "/Under/", "/Stub/", "/End/", "Pattern/"]
+        .iter()
+        .any(|w| name.contains(w))
+}
+
+/// The lines round areas, without those round holes. They stay open where the frame cuts through parts that reach further.
+fn outlines(rings: Vec<Vec<P2>>, reach: [f64; 4], [w, h]: P2) -> Vec<Vec<P2>> {
+    let cut = |a: P2, b: P2| {
+        let on = |i: usize, at: f64| (a[i] - at).abs() < 0.5 && (b[i] - at).abs() < 0.5;
+        (reach[0] < -0.5 && on(0, 0.))
+            || (reach[1] < -0.5 && on(1, 0.))
+            || (reach[2] > w + 0.5 && on(0, w))
+            || (reach[3] > h + 0.5 && on(1, h))
+    };
+    let mut lines = Vec::new();
+    for ring in rings {
+        let area = |p: &[P2]| p[0][0] * p[1][1] - p[1][0] * p[0][1];
+        if ring.windows(2).map(area).sum::<f64>() < 0. {
+            continue;
+        }
+        let mut line = vec![ring[0]];
+        for p in ring.windows(2) {
+            if cut(p[0], p[1]) {
+                lines.push(std::mem::take(&mut line));
+            }
+            line.push(p[1]);
+        }
+        lines.push(line);
+    }
+    lines.retain(|l| l.len() > 1);
+    lines
+}
+
 /// Leaves out points that lie closer than `slack` to the line between their neighbours.
 fn simple(line: &[P2], slack: f64) -> Vec<P2> {
     let line: LineString = line.to_vec().into();
@@ -633,7 +673,8 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         );
     }
     let used = [&f.frame, &f.focus, &f.thin].into_iter();
-    let used = (used.chain(f.fill.values()).chain(f.stroke.values()))
+    let used = used
+        .chain([&f.hand, &f.black])
         .chain(f.moves.iter().map(|m| &m.parts))
         .flatten();
     for pattern in used {
@@ -718,18 +759,22 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
     let aside = |name: &str| !f.focus.is_empty() && !listed(&f.focus, name);
 
     // Lines by colour.
-    let mut lines: BTreeMap<(&str, bool), Vec<[P2; 2]>> = BTreeMap::new();
+    let mut lines: BTreeMap<(&str, &str), Vec<[P2; 2]>> = BTreeMap::new();
     // At least the depth that a slope of 45 degrees has from one sample to the next, or lines in corners fall apart.
     let slack = (0.04 * camera.scale).max(1.2 / FINE);
     for ((name, points, faces), round) in shown.iter().zip(rounds) {
-        let colour = (f.stroke.iter())
-            .find(|(_, list)| listed(list, name))
-            .map_or(if aside(name) { PALE } else { BLACK }, |s| s.0);
-        let thin = listed(&f.thin, name);
-        let all = (edges(points, faces).into_iter().map(|e| (thin, e)))
-            .chain(round.into_iter().map(|e| (true, e)));
-        for (thin, [a, b]) in all {
-            let out = lines.entry((colour, thin)).or_default();
+        let colour = if aside(name) { PALE } else { BLACK };
+        let width = if listed(&f.thin, name) {
+            THIN
+        } else if colour == PALE || is_wire(name) {
+            FULL
+        } else {
+            LINE
+        };
+        let all = (edges(points, faces).into_iter().map(|e| (width, e)))
+            .chain(round.into_iter().map(|e| (THIN, e)));
+        for (width, [a, b]) in all {
+            let out = lines.entry((colour, width)).or_default();
             let length = (b[0] - a[0]).hypot(b[1] - a[1]);
             let count = (length * FINE).ceil().max(1.) as usize;
             let along = |t: f64| add(a, mul(sub(b, a), t));
@@ -757,28 +802,24 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
     let mut whole = Bounds::default();
     whole.add([0., 0.]);
     whole.add([w, h]);
-    // Areas by colour, the grey ones of the surroundings first.
-    let (mut near, mut far) = (Vec::new(), Vec::new());
-    for (colour, list) in &f.fill {
-        near.push((colour.as_str(), list, false));
-        far.push((GREY, list, true));
-    }
-    for (colour, list, apart) in far.into_iter().chain(near) {
-        let rings = buffer.rings(&|i| {
-            (shown.get(i as usize)).is_some_and(|s| listed(list, s.0) && aside(s.0) == apart)
-        });
+    // Areas, the grey ones of the surroundings first.
+    let area = |list: &[String], apart: Option<bool>| {
+        buffer.rings(&|i| {
+            (shown.get(i as usize))
+                .is_some_and(|s| listed(list, s.0) && apart.is_none_or(|a| aside(s.0) == a))
+        })
+    };
+    for (colour, apart) in [(GREY, true), (BLACK, false)] {
+        let rings = area(&f.black, Some(apart));
         if !rings.is_empty() {
-            write!(
-                out,
-                r#"<path fill="{colour}" stroke="none" d="{}"/>"#,
-                path(&rings, true)
-            )?;
+            let d = path(&rings, true);
+            write!(out, r#"<path fill="{colour}" stroke="none" d="{d}"/>"#)?;
         }
     }
     // Pale lines first, so that dark ones lie on top.
     let mut order: Vec<_> = lines.into_iter().collect();
     order.sort_by_key(|((colour, _), _)| *colour != PALE);
-    for ((colour, thin), pieces) in order {
+    for ((colour, width), pieces) in order {
         let long: Vec<_> = chains(pieces)
             .into_iter()
             .filter(|l| {
@@ -790,13 +831,23 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
             .map(|l| simple(&l, 0.06))
             .collect();
         if !long.is_empty() {
-            let width = if thin { THIN } else { LINE };
             let d = path(&long, false);
             write!(
                 out,
                 r#"<path stroke="{colour}" stroke-width="{width}" d="{d}"/>"#
             )?;
         }
+    }
+    let mut hand = Bounds::default();
+    for (_, points, _) in shown.iter().filter(|s| listed(&f.hand, s.0)) {
+        points.iter().for_each(|p| hand.add([p[0], p[1]]));
+    }
+    if let Some(reach) = hand.0 {
+        let d = path(&outlines(area(&f.hand, None), reach, [w, h]), false);
+        write!(
+            out,
+            r#"<path stroke="{BLACK}" stroke-width="{THICK}" d="{d}"/>"#
+        )?;
     }
 
     for a in &f.arrow {
@@ -846,8 +897,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
                 let (i, j) = ((u * FINE) as usize + 1, (v * FINE) as usize + 1);
                 let part = (u > 0. && v > 0. && i < buffer.w && j < buffer.h)
                     .then(|| shown.get(buffer.part[j * buffer.w + i] as usize));
-                part.flatten()
-                    .is_some_and(|s| s.0.contains("/Wire/") || s.0.contains("/Under/"))
+                part.flatten().is_some_and(|s| is_wire(s.0))
             };
             marks.iter().all(|m| free(&m.1))
                 && (-13..=13).all(|v| {
@@ -864,7 +914,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         let (x, y) = (x + dx, y + dy);
         write!(
             texts,
-            r##"<text x="{}" y="{}" text-anchor="middle" font-size="11" fill="#6e6e73" stroke="#fff" stroke-width="3" paint-order="stroke">{}</text>"##,
+            r##"<text x="{}" y="{}" text-anchor="middle" font-size="11" fill="#6f6f6f" stroke="#fff" stroke-width="3" paint-order="stroke">{}</text>"##,
             number(x),
             number(y + 3.9),
             plain(name)
@@ -983,7 +1033,7 @@ fn figure(parts: &[Part], f: &Figure, round: &[String], words: &Words) -> Result
         number(y0),
         w,
         h,
-        LINE,
+        FULL,
         out,
         TEXT,
         texts

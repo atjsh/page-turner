@@ -4,7 +4,7 @@ description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립�
 
 ## 범례
 
-![K1을 right-port 기판에 끼우는 그림. 회색은 지금 다루는 부품, 검은색은 납땜할 곳, 굵은 화살표는 끼우거나 미는 방향](../split-keyboard/legend.ko.svg)
+![K1을 right-port 기판에 끼우는 그림. 굵은 윤곽선은 지금 다루는 부품, 검은색은 납땜할 곳, 굵은 화살표는 끼우거나 미는 방향](../split-keyboard/legend.ko.svg)
 
 ## 경고
 
