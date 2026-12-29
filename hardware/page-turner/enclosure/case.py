@@ -271,8 +271,8 @@ def base():
 
     for y in (0, SLIDE):
         s -= at_cell(prism(holder_plan().offset(0.4), -9.23, 0)).translate((0, y, 0))
-    # These hold up the board under the keys.
-    for x, y in ((0, 1.0), (-6, -16.75), (15, 2.25), (-16, -4.25), (16, 15.75)):
+    # The third board support passes between the two SW2 joints during the slide.
+    for x, y in ((0, 1.0), (-6, -16.75), (13.9, 2.8), (-16, -4.25), (16, 15.75)):
         s += box(x - 0.8, x + 0.8, y - 0.8, y + 0.8, FLOOR - 0.1, BOARD - 0.50)
     return s
 

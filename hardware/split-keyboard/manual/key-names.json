@@ -1,0 +1,15 @@
+{
+  "Backslash": "\\",
+  "LeftBracket": "[",
+  "RightBracket": "]",
+  "Semicolon": ";",
+  "Quote": "'",
+  "Comma": ",",
+  "Period": ".",
+  "Slash": "/",
+  "Minus": "-",
+  "Equal": "=",
+  "Command": "Cmd",
+  "Control": "Ctrl",
+  "Option": "Opt"
+}

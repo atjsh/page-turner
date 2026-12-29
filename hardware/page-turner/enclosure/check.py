@@ -163,6 +163,11 @@ def assemble(name, thick):
         elif ref in ("SW2", "SW3"):
             key = "Left" if x < 0 else "Right"
             out[key + ".switch"], out[key + ".stem"] = switch(x, y, pads)
+            # The pins end inside the board. Allow 1 mm of solder over each round pad.
+            for number, kind, px, py, w, d, _ in pads:
+                if kind == "thru_hole":
+                    assert w == d
+                    out[f"{ref}.{number}"] = rod(px, py, w, BOARD - 1.0, BOARD)
         elif not kind.startswith(("TestPoint", "Tooling")):
             w, d, h = next(v for k, v in BODIES.items() if kind.startswith(k))
             w, d = (d, w) if turn % 180 else (w, d)
@@ -362,8 +367,21 @@ def check(job):
     fixed["SW1.lever"] = e["SW1.lever"].translate((-1.5, 0, 0))
     fixed["slider"] = slider.translate((-OFF, 0, 0))
     still = Group(fixed)
+    joints = some("SW2.", "SW3.")
+    # Sweep each pad backwards relative to the base for the full straight slide.
+    gaps = {
+        pad: lid.min_gap((q + q.translate((0, SLIDE, 0))).hull(), 5)
+        for pad, q in joints.items()
+    }
     for pose in opening():
-        test(f"base off, {pose[0]:.0f} degrees", swing(lid, *pose), still)
+        moving = swing(lid, *pose)
+        test(f"base off, {pose[0]:.0f} degrees", moving, still)
+        for pad, q in joints.items():
+            gaps[pad] = min(gaps[pad], moving.min_gap(q, 5))
+    for pad, gap in sorted(gaps.items()):
+        notes.append(f"base to {pad} solder along opening {gap:.3f} mm")
+        if gap < 0.30:
+            faults.append(f"base too close to {pad} solder")
     del fixed["slider"]
     ring = Group({k: q for k, q in fixed.items() if k not in ("Holder", "Cell")})
     cell = rod(10, 0, 20, 0, 3.2)

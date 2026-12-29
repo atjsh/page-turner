@@ -1,5 +1,5 @@
 ---
-// How to build one product. The text is in manual/<language>/<product>.md, its drawings come from hardware/<product>/manual.
+// How to build one product. The text is in manual/<language>/, its drawings come from hardware/<product>/manual.
 import type { ImageMetadata, MarkdownInstance } from 'astro';
 import { Image } from 'astro:assets';
 import Layout from '../../../Layout.astro';
@@ -9,18 +9,20 @@ import { products } from '../../../products';
 import type { Product } from '../../../sequence';
 import '../../../manual.css';
 
+type Guide = Pick<MarkdownInstance<{ description: string }>, 'frontmatter' | 'Content' | 'getHeadings'>;
 export const getStaticPaths = () => {
-  const guides = import.meta.glob<MarkdownInstance<{ description: string }>>('../../../manual/*/*.md', { eager: true });
+  const guides = import.meta.glob<Guide>('../../../manual/*/*.{md,mdx}', { eager: true });
   const heroes = import.meta.glob<ImageMetadata>('../../../manual/*/hero.svg', { eager: true, import: 'default' });
   return languages.flatMap(language => products.map(product => ({
     params: { lang: language.folder, product: product.slug },
     props: {
       language, product,
-      guide: guides[`../../../manual/${language.code}/${product.slug}.md`], hero: heroes[`../../../manual/${product.slug}/hero.svg`],
+      guide: guides[`../../../manual/${language.code}/${product.slug}.md`] ?? guides[`../../../manual/${language.code}/${product.slug}.mdx`],
+      hero: heroes[`../../../manual/${product.slug}/hero.svg`],
     },
   })));
 };
-type Props = { language: Language; product: Product; guide: MarkdownInstance<{ description: string }>; hero: ImageMetadata };
+type Props = { language: Language; product: Product; guide: Guide; hero: ImageMetadata };
 const { language, product: { slug }, product, guide, hero } = Astro.props as Props;
 const t = speak(language);
 const title = t('titles.assembly', { name: t(`${slug}.name`) });
@@ -37,7 +39,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
     <nav aria-label={t('contents')}>
       <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ol>
     </nav>
-    <Content />
+    <Content language={language} />
   </article>
 </Layout>
 

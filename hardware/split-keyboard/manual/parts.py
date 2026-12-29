@@ -22,6 +22,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import csv
+import json
 import math
 import re
 import shutil
@@ -814,10 +815,7 @@ TABS = {
     "L1": {"+ BT1": (17.3, -5.2), "- GND 3": (3, -14), "- GND 4": (21, 5)},
     "L2": {"+ BT2": (11, -14), "- GND 4": (-21, 5), "- GND 5": (3, -13)},
 }
-SHORT = {
-    "Backslash": "\\", "LeftBracket": "[", "RightBracket": "]", "Semicolon": ";", "Quote": "'", "Comma": ",",
-    "Period": ".", "Slash": "/", "Minus": "-", "Equal": "=", "Command": "Cmd", "Control": "Ctrl", "Option": "Opt",
-}  # fmt: skip
+SHORT = json.loads((HERE / "key-names.json").read_text())
 
 
 def main():
@@ -826,7 +824,8 @@ def main():
     SWITCH["Stem"] = cyl(0, 0, 3.16, 4.6, 6.1) + box(-2, 2, -0.57, 0.57, 6, 8.62) + box(-0.57, 0.57, -2, 2, 6, 8.62)
     SWITCH["Pins"] = union(pins)
     with (HERE / "wires.csv").open() as f:
-        wires = list(csv.DictReader(f))
+        # port() shows the five J1 leads loose on the bench, before closing the case.
+        wires = [row for row in csv.DictReader(f) if not row["to"].startswith("J1 ")]
     with (HERE / "diodes.csv").open() as f:
         diodes = {d["key"]: d for d in csv.DictReader(f)}
     assert len(diodes) == 62

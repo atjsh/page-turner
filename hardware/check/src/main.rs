@@ -1,6 +1,7 @@
 //! Run `cargo run -p pcb-check` to verify KiCad 10 boards and hand-wired circuits.
 mod geometry;
 mod split;
+mod wires;
 
 use anyhow::{Context, Result, ensure};
 use roxmltree::Document;
@@ -249,11 +250,13 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         Project::Port => split::port(&doc)?,
         Project::Wiring { right } => split::wiring(&doc, &root, right)?,
     };
-    compare("schematic", &schematic(&doc)?, &target)?;
-    if let Project::Wiring { .. } = project {
+    let pins = schematic(&doc)?;
+    compare("schematic", &pins, &target)?;
+    if let Project::Wiring { right } = project {
+        wires::check(&doc, &root, right, pins)?;
         ensure!(!pcb.exists(), "Hand wiring must not have a PCB");
         println!(
-            "Split Keyboard {name}: ERC, matrix, GPIOs, power and {} connections OK",
+            "Split Keyboard {name}: ERC, matrix, GPIOs, power, wires.csv and {} connections OK",
             target.len()
         );
         return Ok(());

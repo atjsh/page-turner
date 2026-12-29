@@ -17,6 +17,23 @@
     "empty": "결과 없음",
     "pieces": "{{number}}개"
   },
+  "wires": {
+    "matrix": ["전선", "순서", "구간 (mm)"],
+    "pads": ["패드", "전선", "길이"],
+    "power": ["붙이는 곳", "전선이 가는 곳", "오른쪽", "왼쪽"],
+    "D11": "D11, D0와 D1 사이",
+    "D12": "D12, D1과 D2 사이",
+    "D13": "D13, D2와 D3 사이",
+    "D17": "D17, D7과 D8 사이",
+    "ground": "GND, 배터리 홀더 {{n}}로",
+    "switch 2": "스위치 가운데 핀 ({{wire}})",
+    "switch 3": "스위치 바깥쪽 핀 ({{wire}})",
+    "holder": "홀더 {{n}}의 {{sign}}",
+    "joint": "전원 부품 {{n}}번",
+    "joints": "전원 부품 {{right}}번(오른쪽), {{left}}번(왼쪽)",
+    "xiao": "XIAO의 GND",
+    "already": "붙여 둔 전선"
+  },
   "specs": {
     "overallSize": "전체 크기",
     "overallWeight": "전체 무게",

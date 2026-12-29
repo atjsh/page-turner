@@ -2,6 +2,8 @@
 description: 좌우가 나뉜 무선 키보드를 손으로 납땜하고 조립하는 방법. 부품, 전선 길, 확인 방법, 연결, 배터리 교체까지 그림으로 설명합니다.
 ---
 
+import WireTable from '../WireTable.astro';
+
 ## 범례
 
 ![K1을 right-port 기판에 끼우는 그림. 굵은 윤곽선은 지금 다루는 부품, 검은색은 납땜할 곳, 굵은 화살표는 끼우거나 미는 방향](../split-keyboard/legend.ko.svg)
@@ -204,28 +206,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 ![오른쪽 XIAO의 패드와 전선 이름](../split-keyboard/xiao-right.svg)
 
-| 패드 | 전선 | 길이 |
-|---|---|---|
-| D11, D0와 D1 사이 | C5 | 200 mm |
-| D12, D1과 D2 사이 | right-port D12 | 110 mm |
-| D13, D2와 D3 사이 | S4 | 160 mm |
-| D17, D7과 D8 사이 | S5 | 280 mm |
-| D0 | S0 | 180 mm |
-| D1 | S1 | 200 mm |
-| D2 | S2 | 210 mm |
-| D3 | S3 | 250 mm |
-| D4 | right-port D4 | 115 mm |
-| D5 | right-port D5 | 115 mm |
-| D6 | C0 | 330 mm |
-| D7 | C1 | 260 mm |
-| D8 | C2 | 270 mm |
-| D9 | C3 | 300 mm |
-| D10 | C4 | 270 mm |
-| 3V3 | 3V3 | 215 mm |
-| GND | GND, 배터리 홀더 2로 | 150 mm |
-| GND | right-port G | 115 mm |
-| 5V | 5V | 210 mm |
-| 5V | right-port 5V | 120 mm |
+<WireTable language={props.language} kind="pads" half="R" />
 
 **중요:** D3, D4, D5는 패드의 바깥쪽 끝에 붙이세요. 바로 안쪽으로 D13의 배선이 지나갑니다. D5와 D6 사이의 옆면 패드 D16은 비워 두세요.
 
@@ -235,22 +216,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 
 ![왼쪽 XIAO의 패드와 전선 이름](../split-keyboard/xiao-left.svg)
 
-| 패드 | 전선 | 길이 |
-|---|---|---|
-| D0 | S0 | 190 mm |
-| D1 | S1 | 210 mm |
-| D2 | S2 | 210 mm |
-| D3 | S3 | 240 mm |
-| D4 | S4 | 330 mm |
-| D5 | C0 | 130 mm |
-| D6 | C1 | 170 mm |
-| D7 | C2 | 180 mm |
-| D8 | C3 | 215 mm |
-| D9 | C4 | 190 mm |
-| D10 | C5 | 220 mm |
-| 3V3 | 3V3 | 145 mm |
-| GND | GND | 145 mm |
-| 5V | 5V | 160 mm |
+<WireTable language={props.language} kind="pads" half="L" />
 
 ## 오른쪽: right-port 잇기
 
@@ -281,16 +247,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
    ![좁은 탭 위에 나란히 눕힌 전선 두 가닥](../split-keyboard/tab-wires.svg)
    ![전선 두 가닥을 한 번에 덮은 납](../split-keyboard/tab-solder.svg)
 
-| 붙이는 곳 | 전선이 가는 곳 | 오른쪽 | 왼쪽 |
-|---|---|---|---|
-| 스위치 가운데 핀 (CELL+) | 전원 부품 8번 | 175 mm | 150 mm |
-| 스위치 바깥쪽 핀 (VSW) | 전원 부품 10번 | 170 mm | 145 mm |
-| 홀더 1의 + | 전원 부품 2번 | 80 mm | 120 mm |
-| 홀더 2의 + | 전원 부품 3번 | 155 mm | 35 mm |
-| 홀더 1의 − | 홀더 2의 − | 115 mm | 90 mm |
-| 홀더 1의 − | 전원 부품 6번(오른쪽), 9번(왼쪽) | 40 mm | 40 mm |
-| 홀더 2의 − | XIAO의 GND | 붙여 둔 전선 | |
-| 홀더 2의 − | 전원 부품 5번 | | 40 mm |
+<WireTable language={props.language} kind="power" />
 
 전선은 그림의 방향으로 뻗게 붙이세요.
 
@@ -424,14 +381,7 @@ S0, S3, S4는 검은 선, S1과 S5는 속이 빈 선, S2는 짧은 줄무늬 선
 
 ![오른쪽 S4 전선 길](../split-keyboard/right-s4.svg)
 
-| 전선 | 순서 | 구간 (mm) |
-|---|---|---|
-| S0 | - → 0 → 9 → 8 → 7 | 86, 7, 20, 20, 20 |
-| S1 | [ → P → O → I → U → Y | 74, 20, 20, 20, 20, 20 |
-| S2 | ' → ; → L → K → J → H | 80, 20, 23, 20, 20, 20 |
-| S3 | / → . → , → M → N → B | 125, 20, 21, 20, 20, 19 |
-| S4 | \ → Del → Backspace → Enter → ] → = | 32, 19, 22, 24, 23, 12 |
-| S5 | Fn → Shift → Opt → Cmd → Space | 85, 33, 15, 35, 90 |
+<WireTable language={props.language} kind="S" half="R" />
 
 ### 왼쪽
 
@@ -443,13 +393,7 @@ S0, S3, S4는 검은 선, S1은 속이 빈 선, S2는 짧은 줄무늬 선입니
 
 ![왼쪽 S4 전선 길](../split-keyboard/left-s4.svg)
 
-| 전선 | 순서 | 구간 (mm) |
-|---|---|---|
-| S0 | Esc → 1 → 2 → 3 → 4 → 5 | 56, 19, 26, 20, 21, 20 |
-| S1 | Tab → Q → W → E → R → T | 63, 36, 20, 20, 20, 20 |
-| S2 | Ctrl → A → S → D → F → G | 71, 24, 29, 20, 20, 20 |
-| S3 | Shift → Z → X → C → V → B | 105, 28, 20, 20, 20, 25 |
-| S4 | Opt → Cmd → Space → 6 | 125, 25, 74, 75 |
+<WireTable language={props.language} kind="S" half="L" />
 
 ## C선 붙이기
 
@@ -471,14 +415,7 @@ C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
 ![오른쪽 C5 전선 길](../split-keyboard/right-c5.svg)
 
-| 전선 | 순서 | 구간 (mm) |
-|---|---|---|
-| C0 | Enter → B → Space → H → Y | 90, 132, 29, 41, 20 |
-| C1 | ] → N → J → U → 7 | 95, 97, 15, 21, 21 |
-| C2 | Backspace → Cmd → M → K → I → 8 | 70, 58, 66, 15, 20, 20 |
-| C3 | = → 9 → O → L → , → Opt | 100, 61, 21, 21, 16, 60 |
-| C4 | \ → 0 → P → ; → . → Shift | 80, 63, 21, 24, 15, 44 |
-| C5 | Del → - → [ → ' → / → Fn | 35, 48, 15, 21, 15, 39 |
+<WireTable language={props.language} kind="C" half="R" />
 
 ### 왼쪽
 
@@ -494,14 +431,7 @@ C5만 속이 빈 선이고 나머지는 검은 선입니다.
 
 ![왼쪽 C4 전선 길](../split-keyboard/left-c4.svg)
 
-| 전선 | 순서 | 구간 (mm) |
-|---|---|---|
-| C0 | Esc → Tab → Ctrl → Shift | 41, 26, 37, 5 |
-| C1 | 1 → Q → A → Z → Opt | 50, 23, 29, 22, 25 |
-| C2 | 2 → W → S → X → Cmd | 70, 21, 20, 33, 22 |
-| C3 | 3 → E → D → C → Space | 90, 20, 20, 32, 38 |
-| C4 | 4 → R → F → V | 105, 20, 20, 32 |
-| C5 | 5 → 6 → T → G → B | 120, 21, 20, 21, 17 |
+<WireTable language={props.language} kind="C" half="L" />
 
 ## 케이스 닫기
 

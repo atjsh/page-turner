@@ -1,4 +1,5 @@
 import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri';
+import mdx from '@astrojs/mdx';
 import { defineConfig } from 'astro/config';
 import pdf from './pdf.mjs';
 
@@ -20,7 +21,7 @@ const headingLinks = {
 export default defineConfig({
   site: 'https://atjsh.github.io',
   base: '/things',
-  integrations: [pdf],
+  integrations: [mdx(), pdf],
   markdown: { processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingLinks] }) },
   vite: {
     build: { target: browsers, cssTarget: browsers },

@@ -17,6 +17,23 @@
     "empty": "No matches",
     "pieces": "{{number}} pcs"
   },
+  "wires": {
+    "matrix": ["Wire", "Order", "Sections (mm)"],
+    "pads": ["Pad", "Wire", "Length"],
+    "power": ["From", "To", "Right", "Left"],
+    "D11": "D11, between D0 and D1",
+    "D12": "D12, between D1 and D2",
+    "D13": "D13, between D2 and D3",
+    "D17": "D17, between D7 and D8",
+    "ground": "GND, to battery holder {{n}}",
+    "switch 2": "Middle pin of the power switch ({{wire}})",
+    "switch 3": "Outer pin of the power switch ({{wire}})",
+    "holder": "Holder {{n}} {{sign}}",
+    "joint": "Power joint {{n}}",
+    "joints": "Power joint {{right}} (right), {{left}} (left)",
+    "xiao": "XIAO GND",
+    "already": "The wire already on the XIAO"
+  },
   "specs": {
     "overallSize": "Overall size",
     "overallWeight": "Overall weight",

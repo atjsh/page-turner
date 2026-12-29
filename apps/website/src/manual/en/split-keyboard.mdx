@@ -2,6 +2,8 @@
 description: How to solder and assemble a wireless keyboard in two halves by hand. Drawings show the parts, the wire routes, the checks, the connection and how to change the batteries.
 ---
 
+import WireTable from '../WireTable.astro';
+
 ## Legend
 
 ![Inserting K1 into the right-port board. A thick outline is the part in hand, black is where to solder, a thick arrow is the way to insert or slide it](../split-keyboard/legend.en.svg)
@@ -204,28 +206,7 @@ Solder the four small pads on the edges (D11, D12, D13, D17) first. 5V and GND g
 
 ![The pads of the right XIAO and the names of the wires](../split-keyboard/xiao-right.svg)
 
-| Pad | Wire | Length |
-|---|---|---|
-| D11, between D0 and D1 | C5 | 200 mm |
-| D12, between D1 and D2 | right-port D12 | 110 mm |
-| D13, between D2 and D3 | S4 | 160 mm |
-| D17, between D7 and D8 | S5 | 280 mm |
-| D0 | S0 | 180 mm |
-| D1 | S1 | 200 mm |
-| D2 | S2 | 210 mm |
-| D3 | S3 | 250 mm |
-| D4 | right-port D4 | 115 mm |
-| D5 | right-port D5 | 115 mm |
-| D6 | C0 | 330 mm |
-| D7 | C1 | 260 mm |
-| D8 | C2 | 270 mm |
-| D9 | C3 | 300 mm |
-| D10 | C4 | 270 mm |
-| 3V3 | 3V3 | 215 mm |
-| GND | GND, to battery holder 2 | 150 mm |
-| GND | right-port G | 115 mm |
-| 5V | 5V | 210 mm |
-| 5V | right-port 5V | 120 mm |
+<WireTable language={props.language} kind="pads" half="R" />
 
 **Important:** Solder D3, D4 and D5 at the outer ends of their pads. The track of D13 runs just inside them. Leave D16, the pad on the edge between D5 and D6, empty.
 
@@ -235,22 +216,7 @@ In continuity mode, check that no two neighbouring pads beep.
 
 ![The pads of the left XIAO and the names of the wires](../split-keyboard/xiao-left.svg)
 
-| Pad | Wire | Length |
-|---|---|---|
-| D0 | S0 | 190 mm |
-| D1 | S1 | 210 mm |
-| D2 | S2 | 210 mm |
-| D3 | S3 | 240 mm |
-| D4 | S4 | 330 mm |
-| D5 | C0 | 130 mm |
-| D6 | C1 | 170 mm |
-| D7 | C2 | 180 mm |
-| D8 | C3 | 215 mm |
-| D9 | C4 | 190 mm |
-| D10 | C5 | 220 mm |
-| 3V3 | 3V3 | 145 mm |
-| GND | GND | 145 mm |
-| 5V | 5V | 160 mm |
+<WireTable language={props.language} kind="pads" half="L" />
 
 ## Right: connect right-port
 
@@ -281,16 +247,7 @@ In continuity mode, check that no two neighbouring pads beep.
    ![Two wires side by side on the narrow tab](../split-keyboard/tab-wires.svg)
    ![Solder covering both wires at once](../split-keyboard/tab-solder.svg)
 
-| From | To | Right | Left |
-|---|---|---|---|
-| Middle pin of the power switch (CELL+) | Power joint 8 | 175 mm | 150 mm |
-| Outer pin of the power switch (VSW) | Power joint 10 | 170 mm | 145 mm |
-| Holder 1 + | Power joint 2 | 80 mm | 120 mm |
-| Holder 2 + | Power joint 3 | 155 mm | 35 mm |
-| Holder 1 − | Holder 2 − | 115 mm | 90 mm |
-| Holder 1 − | Power joint 6 (right), 9 (left) | 40 mm | 40 mm |
-| Holder 2 − | XIAO GND | The wire already on the XIAO | |
-| Holder 2 − | Power joint 5 | | 40 mm |
+<WireTable language={props.language} kind="power" />
 
 Let the wires leave the tabs in the directions shown.
 
@@ -424,14 +381,7 @@ S0, S3 and S4 are black wires, S1 and S5 hollow wires, and S2 has short stripes.
 
 ![The route of S4 on the right](../split-keyboard/right-s4.svg)
 
-| Wire | Order | Sections (mm) |
-|---|---|---|
-| S0 | - → 0 → 9 → 8 → 7 | 86, 7, 20, 20, 20 |
-| S1 | [ → P → O → I → U → Y | 74, 20, 20, 20, 20, 20 |
-| S2 | ' → ; → L → K → J → H | 80, 20, 23, 20, 20, 20 |
-| S3 | / → . → , → M → N → B | 125, 20, 21, 20, 20, 19 |
-| S4 | \ → Del → Backspace → Enter → ] → = | 32, 19, 22, 24, 23, 12 |
-| S5 | Fn → Shift → Opt → Cmd → Space | 85, 33, 15, 35, 90 |
+<WireTable language={props.language} kind="S" half="R" />
 
 ### Left
 
@@ -443,13 +393,7 @@ S0, S3 and S4 are black wires, S1 is a hollow wire, and S2 has short stripes.
 
 ![The route of S4 on the left](../split-keyboard/left-s4.svg)
 
-| Wire | Order | Sections (mm) |
-|---|---|---|
-| S0 | Esc → 1 → 2 → 3 → 4 → 5 | 56, 19, 26, 20, 21, 20 |
-| S1 | Tab → Q → W → E → R → T | 63, 36, 20, 20, 20, 20 |
-| S2 | Ctrl → A → S → D → F → G | 71, 24, 29, 20, 20, 20 |
-| S3 | Shift → Z → X → C → V → B | 105, 28, 20, 20, 20, 25 |
-| S4 | Opt → Cmd → Space → 6 | 125, 25, 74, 75 |
+<WireTable language={props.language} kind="S" half="L" />
 
 ## Solder the C wires
 
@@ -471,14 +415,7 @@ Only C5 is a hollow wire. The others are black.
 
 ![The route of C5 on the right](../split-keyboard/right-c5.svg)
 
-| Wire | Order | Sections (mm) |
-|---|---|---|
-| C0 | Enter → B → Space → H → Y | 90, 132, 29, 41, 20 |
-| C1 | ] → N → J → U → 7 | 95, 97, 15, 21, 21 |
-| C2 | Backspace → Cmd → M → K → I → 8 | 70, 58, 66, 15, 20, 20 |
-| C3 | = → 9 → O → L → , → Opt | 100, 61, 21, 21, 16, 60 |
-| C4 | \ → 0 → P → ; → . → Shift | 80, 63, 21, 24, 15, 44 |
-| C5 | Del → - → [ → ' → / → Fn | 35, 48, 15, 21, 15, 39 |
+<WireTable language={props.language} kind="C" half="R" />
 
 ### Left
 
@@ -494,14 +431,7 @@ Only C5 is a hollow wire. The others are black.
 
 ![The route of C4 on the left](../split-keyboard/left-c4.svg)
 
-| Wire | Order | Sections (mm) |
-|---|---|---|
-| C0 | Esc → Tab → Ctrl → Shift | 41, 26, 37, 5 |
-| C1 | 1 → Q → A → Z → Opt | 50, 23, 29, 22, 25 |
-| C2 | 2 → W → S → X → Cmd | 70, 21, 20, 33, 22 |
-| C3 | 3 → E → D → C → Space | 90, 20, 20, 32, 38 |
-| C4 | 4 → R → F → V | 105, 20, 20, 32 |
-| C5 | 5 → 6 → T → G → B | 120, 21, 20, 21, 17 |
+<WireTable language={props.language} kind="C" half="L" />
 
 ## Close the case
 
