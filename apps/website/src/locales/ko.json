@@ -5,6 +5,7 @@
   "titles": { "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양" },
   "related": "관련 페이지",
   "contents": "차례",
+  "save": "PDF로 다운로드",
   "film": { "watch": "영상 보기", "title": "{{name}} 영상", "shows": "키 동작 영상, 20초", "close": "닫기" },
   "viewer": {
     "title": "3D 모델",

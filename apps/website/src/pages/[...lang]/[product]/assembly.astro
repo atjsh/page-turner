@@ -4,7 +4,7 @@ import type { ImageMetadata, MarkdownInstance } from 'astro';
 import { Image } from 'astro:assets';
 import Layout from '../../../Layout.astro';
 import { still } from '../../../gallery';
-import { languages, speak, type Language } from '../../../i18n';
+import { address, languages, speak, type Language } from '../../../i18n';
 import { products } from '../../../products';
 import type { Product } from '../../../sequence';
 import '../../../manual.css';
@@ -28,7 +28,9 @@ const { Content, frontmatter } = guide;
 const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
 <Layout language={language} path={`/${slug}/assembly/`} title={title} description={frontmatter.description} picture={still(slug)} product={product}>
+  <style is:inline set:html={`@page { @bottom-left { content: "${title}"; } } @page :first { @bottom-left { content: none; } }`}></style>
   <article class="manual">
+    <a class="save" href={address(language, `/${slug}/assembly.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
     <h1>{title}</h1>
     <p class="line">{t(`${slug}.line`)}</p>
     <Image class="hero" src={hero} alt={t(`${slug}.photos.white.shows`)} loading="eager" />

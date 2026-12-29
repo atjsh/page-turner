@@ -44,6 +44,12 @@
   color: inherit;
 }
 
+.manual .save {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  color: #0000ee;
+}
+
 /* Line and picture, as on the page of the product. */
 .manual .line {
   color: var(--grey);
@@ -144,30 +150,197 @@
   white-space: nowrap;
 }
 
-/* On paper: smaller text, headings and the line before a drawing stay with what follows, drawings stay whole. */
+/* On paper, and in the PDF that pdf.mjs makes of it: a manual on A4 with a cover, the contents and numbered pages. */
+@page {
+  size: A4;
+  margin: 15mm 20mm 20mm;
+  font-size: 8pt;
+
+  @bottom-right {
+    content: counter(page);
+  }
+}
+
+@page :first {
+  @bottom-right {
+    content: none;
+  }
+}
+
 @media print {
-  .bar, .local, footer, .manual nav, .manual .anchor {
+  .bar, .local, footer, .manual .anchor, .manual .save {
     display: none;
   }
 
+  main {
+    padding: 0;
+  }
+
   .manual {
+    --number: 7mm;
     max-width: none;
-    font-size: 0.875rem;
+    font-size: 9.5pt;
+    line-height: 1.55;
+  }
+
+  /* The cover. */
+  .manual h1 {
+    margin-top: 24mm;
+    font-size: 30pt;
+  }
+
+  .manual .line {
+    font-size: 13pt;
+  }
+
+  .manual .hero {
+    width: 100%;
+    max-width: none;
+    margin: 36mm 0 0;
+    zoom: 1;
+  }
+
+  /* The contents, with the page numbers that pdf.mjs finds out. */
+  .manual nav {
+    break-before: page;
+  }
+
+  .manual nav::before {
+    content: attr(aria-label);
+    font-size: 16pt;
+    font-weight: 600;
+  }
+
+  .manual nav ol {
+    margin: 4mm 0 12mm;
+    padding: 0;
+    list-style: none;
+  }
+
+  .manual nav li {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid #e8e8ed;
+  }
+
+  .manual nav a {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.4mm 0;
+    text-decoration: none;
+  }
+
+  .manual nav a::after {
+    content: attr(data-page);
   }
 
   .manual h2 {
-    margin-top: 2rem;
+    margin-top: 11mm;
+    padding-top: 5mm;
+    font-size: 16pt;
+    font-weight: 600;
   }
 
-  .manual h2, .manual h3, .manual h4, .manual p:has(+ p > img) {
-    break-after: avoid;
+  .manual h3 {
+    margin: 7mm 0 2.5mm;
+    font-size: 11.5pt;
   }
 
-  .manual img, .manual li, .manual tr, .manual blockquote {
-    break-inside: avoid;
+  .manual p {
+    margin: 2mm 0;
+  }
+
+  .manual code {
+    font: inherit;
+    font-weight: 600;
   }
 
   .manual img {
-    margin: 1rem 0;
+    margin: 0;
+    zoom: 0.7;
+  }
+
+  .manual :is([width^="5"], [width^="6"]) {
+    zoom: 0.8;
+  }
+
+  .manual blockquote {
+    margin: 4mm 0;
+    padding: 4mm 5mm;
+  }
+
+  /* A step: its number, its text and beside that its drawing. */
+  .manual :not(li) > ol {
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .manual :not(nav, li) > ol > li {
+    display: grid;
+    grid-template: repeat(5, auto) 1fr / var(--number) minmax(0, 1fr) auto;
+    margin: 2.5mm 0;
+    padding: 0;
+    counter-increment: step;
+  }
+
+  .manual :not(nav, li) > ol > li::before {
+    content: counter(step);
+    grid-area: 1 / 1;
+    font-weight: 700;
+  }
+
+  .manual :not(nav, li) > ol > li > * {
+    grid-column: 2 / -1;
+    margin: 0 0 2mm;
+  }
+
+  .manual :not(nav, li) > ol > li:has(img):not(:has(img + img, [width^="5"], [width^="6"])) > * {
+    grid-column: 2;
+  }
+
+  /* Wide drawings, and two at a time, stay below the text instead. */
+  .manual :not(nav, li) > ol > li:not(:has(img + img, [width^="5"], [width^="6"])) > p:has(img) {
+    grid-area: 1 / 3 / -1;
+    margin: 0 0 0 6mm;
+  }
+
+  .manual table {
+    display: table;
+    max-width: none;
+    margin: 3mm 0;
+    font-size: 8.5pt;
+  }
+
+  .manual th, .manual td {
+    padding: 0.9mm 6mm 0.9mm 0;
+  }
+
+  .manual td:first-child, .manual td code {
+    white-space: nowrap;
+  }
+
+  /* A drawing and its table: side by side, below a wide drawing. */
+  .manual .pair {
+    display: flow-root;
+  }
+
+  .manual .pair > p:has(:not([width^="5"], [width^="6"])) {
+    float: left;
+    margin: 3mm 6mm 0 0;
+  }
+
+  .manual .pair td {
+    padding-right: 3mm;
+  }
+
+  /* What belongs together stays on one page. */
+  .manual h2, .manual h3, .manual h4, .manual h2 + p:has(+ .part),
+  .manual p:not(:has(img)):has(+ p > img, + ol, + ul, + table, + .pair) {
+    break-after: avoid;
+  }
+
+  .manual .whole, .manual .pair, .manual p, .manual img, .manual li, .manual table, .manual blockquote {
+    break-inside: avoid;
   }
 }

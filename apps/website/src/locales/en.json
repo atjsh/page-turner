@@ -5,6 +5,7 @@
   "titles": { "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
   "related": "Related pages",
   "contents": "Contents",
+  "save": "Download as PDF",
   "film": { "watch": "Watch the film", "title": "{{name}} film", "shows": "Key presses, 20 seconds", "close": "Close" },
   "viewer": {
     "title": "3D model",

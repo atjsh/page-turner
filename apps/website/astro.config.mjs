@@ -1,5 +1,6 @@
 import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
+import pdf from './pdf.mjs';
 
 // The oldest browsers that get the 3D viewer. Older ones still show the page, with a picture instead.
 const browsers = ['chrome109', 'edge109', 'firefox113', 'safari15.4'];
@@ -19,6 +20,7 @@ const headingLinks = {
 export default defineConfig({
   site: 'https://atjsh.github.io',
   base: '/things',
+  integrations: [pdf],
   markdown: { processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingLinks] }) },
   vite: {
     build: { target: browsers, cssTarget: browsers },
