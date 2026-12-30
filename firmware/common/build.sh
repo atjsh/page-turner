@@ -22,7 +22,8 @@ shift 2
 
 # The checkout may belong to another user than the container's.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
-cd "$work/zmk"
+# -P: through a link Zephyr would write other file names into the images.
+cd -P -- "$work/zmk"
 west zephyr-export > /dev/null
 cd app
 
