@@ -1,4 +1,5 @@
 //! Run `cargo run -p pcb-check` to verify KiCad 10 boards and hand-wired circuits.
+//! Regenerate the two bare-board sets with `cargo run -p pcb-check -- --write-gerbers`.
 mod geometry;
 mod split;
 mod wires;
@@ -44,42 +45,96 @@ fn kicad(args: &[&str], input: &Path, output: &Path) -> Result<()> {
     Ok(())
 }
 
+// KiCad puts the time and its own version in both Gerber and Excellon headers.
 fn artwork(path: &Path) -> Result<String> {
-    // Export time is the only field allowed to differ between two plots of one board.
-    let data = fs::read_to_string(path)?;
-    ensure!(
-        data.contains("TF.FileFunction,Copper"),
-        "No copper in {}",
-        path.display()
-    );
-    Ok(data
-        .lines()
-        .filter(|s| !s.starts_with("%TF.CreationDate,") && !s.starts_with("G04 Created by KiCad "))
-        .collect::<Vec<_>>()
-        .join("\n"))
+    let mut out = String::new();
+    for line in fs::read_to_string(path)?.lines() {
+        if line.starts_with("G04 Created by KiCad ")
+            || line.starts_with("; DRILL file KiCad ")
+            || line.contains("#@! TF.CreationDate,")
+            || line.contains("#@! TF.GenerationSoftware,")
+        {
+            continue;
+        }
+        out.push_str(line);
+        out.push('\n');
+    }
+    Ok(out)
 }
 
 fn check_fills(pcb: &Path, tmp: &Path) -> Result<()> {
+    let stored = tmp.join("stored");
+    let refilled = tmp.join("refilled");
     let mut plot = vec![
         "pcb",
         "export",
         "gerbers",
-        "--no-protel-ext",
+        "--no-x2",
+        "--subtract-soldermask",
         "--layers",
-        "F.Cu,B.Cu",
+        "F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts",
     ];
-    kicad(&plot, pcb, &tmp.join("stored"))?;
+    kicad(&plot, pcb, &stored)?;
     plot.push("--check-zones");
-    kicad(&plot, pcb, &tmp.join("refilled"))?;
+    kicad(&plot, pcb, &refilled)?;
     let stem = pcb.file_stem().unwrap().to_string_lossy();
-    for layer in ["F_Cu", "B_Cu"] {
-        let file = format!("{stem}-{layer}.gbr");
+    for layer in ["F_Cu.gtl", "B_Cu.gbl"] {
+        let file = format!("{stem}-{layer}");
+        let copper = artwork(&stored.join(&file))?;
         ensure!(
-            artwork(&tmp.join("stored").join(&file))?
-                == artwork(&tmp.join("refilled").join(&file))?,
+            copper.contains("TF.FileFunction,Copper"),
+            "No copper in {file}"
+        );
+        ensure!(
+            copper == artwork(&refilled.join(&file))?,
             "Stored copper differs from a fresh fill on {layer}. Refill zones in KiCad and save the board."
         );
     }
+    Ok(())
+}
+
+fn check_gerbers(pcb: &Path, plots: &Path) -> Result<()> {
+    kicad(
+        &["pcb", "export", "drill", "--excellon-separate-th"],
+        pcb,
+        plots,
+    )?;
+    let dir = pcb.with_file_name("gerber");
+    let write = env::args().nth(1).as_deref() == Some("--write-gerbers");
+    if write {
+        fs::create_dir_all(&dir)?;
+    }
+    let mut expected = BTreeMap::new();
+    for file in fs::read_dir(plots)? {
+        let file = file?;
+        let path = file.path();
+        if path.extension().is_some_and(|ext| ext == "gbrjob") {
+            continue;
+        }
+        let data = artwork(&path)?;
+        // KiCad emits an empty NPTH file on boards with only plated holes.
+        if path.to_string_lossy().ends_with("-NPTH.drl") && !data.contains("\nX") {
+            continue;
+        }
+        if write {
+            fs::write(dir.join(file.file_name()), &data)?;
+        }
+        expected.insert(file.file_name(), data);
+    }
+    for file in fs::read_dir(&dir).with_context(|| dir.display().to_string())? {
+        let file = file?;
+        ensure!(
+            expected.remove(&file.file_name()).as_ref() == Some(&fs::read_to_string(file.path())?),
+            "{} unexpected or stale. Run cargo run -p pcb-check -- --write-gerbers",
+            file.path().display()
+        );
+    }
+    ensure!(
+        expected.is_empty(),
+        "Missing Gerbers in {}: {:?}",
+        dir.display(),
+        expected.keys()
+    );
     Ok(())
 }
 
@@ -307,6 +362,12 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     let copper = geometry::Copper::read(&Document::parse(&board)?, board_kind)?;
     compare("PCB", &copper.pins, &target)?;
     copper.check(board_kind)?;
+    if matches!(
+        board_kind,
+        Board::PageTurner(Mount::ThroughHole) | Board::Port
+    ) {
+        check_gerbers(&pcb, &tmp.join("refilled"))?;
+    }
     println!(
         "{name}: ERC, stored fills, DRC, parity and {} connections OK",
         target.len()

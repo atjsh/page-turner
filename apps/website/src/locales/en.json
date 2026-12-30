@@ -40,13 +40,13 @@
     "range": "<code>{{first}}</code> to <code>{{last}}</code>",
     "kinds": "{{n}} kinds, {{range}}",
     "page-turner": {
-      "prints": ["Picture", "Printed part", "Quantity"],
+      "prints": ["Picture", "Printed part", "File", "Quantity"],
       "parts": ["Picture", "Part", "Type", "Quantity"],
       "names": {
         "frame": "Frame",
         "base": "Base",
-        "caps": "Left and right keycap",
-        "slider": "Power sliders 1, 2 and 3",
+        "caps": "Keycap",
+        "slider": "Power slider",
         "board": "Board",
         "xiao": "XIAO",
         "holder": "Battery holder",

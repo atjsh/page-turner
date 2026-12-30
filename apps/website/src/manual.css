@@ -430,6 +430,10 @@
   white-space: nowrap;
 }
 
+.manual table:has(th:nth-child(8)) th {
+  white-space: normal;
+}
+
 @media screen {
   .manual table:has(th:nth-child(8)) {
     font-size: 0.8125rem;
@@ -437,7 +441,6 @@
 
   .manual table:has(th:nth-child(8)) :is(th, td) {
     padding-right: 0.5rem;
-    white-space: normal;
   }
 
   .manual table:has(th:nth-child(8)) img {

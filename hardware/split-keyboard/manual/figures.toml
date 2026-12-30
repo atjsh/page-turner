@@ -105,6 +105,19 @@ label = [
   { text = "Battery door", at = [["R/Door/2", [1, 0.5, 0.3]]], to = [40, 0] },
 ]
 
+# One keycap on a loose key switch, down and off again. A file of its own, for this step comes long before the others.
+[[figure]]
+name = "cap-trial"
+file = "trial"
+view = [-24, 40, 0]
+size = [260, 330]
+show = ["L/Switch/1/*", "L/Cap/1"]
+hand = ["L/Cap/1"]
+contact = [["L/Cap/1", "L/Switch/1/Stem", 0.093]]
+seconds = 3
+move = [{ parts = ["L/Cap/1"], play = ["Cap trial", 0, 1], by = [0, -0.94204719, 17.97533157] }]
+arrow = [{ from = [40, 74, 28], to = [40, 74, 17] }]
+
 [[figure]]
 name = "xiao-reset"
 view = [0, 60, 0]

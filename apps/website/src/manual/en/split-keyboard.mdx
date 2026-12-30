@@ -62,14 +62,74 @@ Finish the right half first, then make the left half. The keys of the left half 
 
 The S wires and C wires can also be enamelled wire, 0.2–0.3 mm in diameter. In that case, get 7 m of enamelled wire and 5 m of insulated wire. The enamelled wire must be UEW (polyurethane), which can be soldered without stripping its coating.
 
-You also need the firmware files `split_keyboard_left.uf2` and `split_keyboard_right.uf2`.
-
 ### Wire names
 
 - S wires join the diodes of one row.
 - C wires join the free tabs of the sockets.
 - CELL+ is the wire where the + of both batteries meet.
 - VSW is CELL+ after the power switch.
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`split-keyboard-sls.zip`](../split-keyboard-sls.zip) |
+| MJF prints | [`split-keyboard-mjf.zip`](../split-keyboard-mjf.zip) |
+| FDM prints | [`split-keyboard-fdm.zip`](../split-keyboard-fdm.zip) |
+| Resin prints | [`split-keyboard-resin.zip`](../split-keyboard-resin.zip) |
+| Board | [`split-keyboard-right-port.zip`](../split-keyboard-right-port.zip) |
+| Firmware | [`split-keyboard-firmware.zip`](../split-keyboard-firmware.zip) |
+
+The prints differ slightly from method to method. Take the file for the one you print with. The unit is mm.
+
+## Print the parts
+
+| Method | Material | Parts to print |
+|---|---|---|
+| SLS, print service | Nylon PA12, 1172Pro at JLC3DP | All |
+| MJF, print service | Nylon PA12 | All |
+| FDM, at home | PETG | All |
+| Resin, print service | ABS-like resin, 9000HE at JLC3DP | All |
+| Resin, at home | ABS-like resin | Covers, battery doors and power sliders |
+
+`x45` at the end of a file name means that you print it 45 times. Print a file without an `x` once. Print the keycaps only after [Try a keycap first](#try-a-keycap-first).
+
+### FDM settings
+
+The FDM files already lie the way they are printed. Do not turn them.
+
+| Setting | Value |
+|---|---|
+| Nozzle | 0.4 mm |
+| Layer height | 0.12 mm |
+| Walls | 3, variable width (Arachne) |
+| Infill | 100% |
+| Supports | Everywhere, decks and bases from the bed only |
+| Support angle | 45° |
+| Supports under bridges | On |
+| Supports of the decks | Style Snug, side gap 0.15 mm |
+
+*Note:* Supports leave marks on the top of keycaps printed by FDM. You can print only the keycaps with another method.
+
+## Try a keycap first
+
+### Choose the keycap files that fit
+
+![Lowering a keycap onto a loose key switch](../split-keyboard/cap-trial.svg)
+
+1. Print one `cap-l01-x45` and one `cap-l10-x2` first. Push each onto a loose key switch and pull it off again.
+2. If they do not go on, try the same files from the `wide` folder. If they are loose, try the ones from the `tight` folder.
+3. Print all other keycaps from the same folder as the keycaps that fit.
+
+## Order the board
+
+Upload [`split-keyboard-right-port.zip`](../split-keyboard-right-port.zip) to a board maker as it is and choose the following. Leave everything else as it is.
+
+| Item | Value |
+|---|---|
+| Layers | 2 |
+| Thickness | 1.6 mm |
+| Surface finish | HASL |
 
 ## Fix the nuts
 
@@ -106,7 +166,7 @@ The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
 ![The RESET button to the left of the USB port](../split-keyboard/xiao-reset.svg)
 
 1. Connect the XIAO to a computer with the USB cable and press the RESET button twice quickly. A new drive appears on the computer.
-2. Copy `split_keyboard_right.uf2` to the drive. For the left XIAO, copy `split_keyboard_left.uf2`. The drive disappears by itself when the copy is complete.
+2. Copy `split_keyboard_right.uf2` from [`split-keyboard-firmware.zip`](../split-keyboard-firmware.zip) to the drive. For the left XIAO, copy `split_keyboard_left.uf2`. The drive disappears by itself when the copy is complete.
 
 ### Check both XIAOs
 

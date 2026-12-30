@@ -44,7 +44,66 @@ import PartTable from '../PartTable.astro';
 | ![](../common/pencil.svg) | Pencil | Marking the place of the slider |
 | ![](../common/cable.svg) | USB-C cable | Connecting to a computer |
 
-You also need the firmware file `page_turner.uf2`.
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`page-turner-sls.zip`](../page-turner-sls.zip) |
+| MJF prints | [`page-turner-mjf.zip`](../page-turner-mjf.zip) |
+| FDM prints | [`page-turner-fdm.zip`](../page-turner-fdm.zip) |
+| Resin prints | [`page-turner-resin.zip`](../page-turner-resin.zip) |
+| Board | [`page-turner-board.zip`](../page-turner-board.zip) |
+| Firmware | [`page-turner-firmware.zip`](../page-turner-firmware.zip) |
+
+The prints differ slightly from method to method. Take the file for the one you print with. The unit is mm.
+
+## Print the parts
+
+| Method | Material | Parts to print |
+|---|---|---|
+| SLS, print service | Nylon PA12, 1172Pro at JLC3DP | All |
+| MJF, print service | Nylon PA12 | All |
+| FDM, at home | PETG | All |
+| Resin, print service | ABS-like resin, 9000HE at JLC3DP | All |
+| Resin, at home | ABS-like resin | Keycaps and power sliders |
+
+Print the keycaps only after [Try a keycap first](#try-a-keycap-first).
+
+### FDM settings
+
+The FDM files already lie the way they are printed. Do not turn them.
+
+| Setting | Value |
+|---|---|
+| Nozzle | 0.4 mm |
+| Layer height | 0.12 mm |
+| Walls | 3, variable width (Arachne) |
+| Infill | 100% |
+| Supports | Everywhere |
+| Support angle | 45° |
+| Supports under bridges | On |
+
+*Note:* Supports leave marks on the top of keycaps printed by FDM. You can print only the keycaps with another method.
+
+## Try a keycap first
+
+### Choose the keycap files that fit
+
+![Lowering a keycap onto a loose key switch](../page-turner/cap-trial.svg)
+
+1. Print one `cap-left` first. Push it onto a loose key switch and pull it off again.
+2. If it does not go on, try the same file from the `wide` folder. If it is loose, try the one from the `tight` folder.
+3. Print `cap-right` from the same folder as the keycap that fits.
+
+## Order the board
+
+Upload [`page-turner-board.zip`](../page-turner-board.zip) to a board maker as it is and choose the following. Leave everything else as it is.
+
+| Item | Value |
+|---|---|
+| Layers | 2 |
+| Thickness | 1.6 mm |
+| Surface finish | HASL |
 
 ## Solder the parts to the board
 
@@ -129,7 +188,7 @@ Check the board with a multimeter before you insert a battery. Touch the probes 
 ![The RESET button to the left of the USB port](../page-turner/reset.svg)
 
 1. With the USB cable plugged in, press the RESET button on the XIAO twice quickly. A new drive appears on the computer.
-2. Copy `page_turner.uf2` to the drive. The drive disappears by itself when the copy is complete.
+2. Copy `page_turner.uf2` from [`page-turner-firmware.zip`](../page-turner-firmware.zip) to the drive. The drive disappears by itself when the copy is complete.
 3. Unplug the USB cable.
 
 *Note:* To change the firmware after assembly, turn the power off and hold the right key while you plug in the USB cable. After 1 second let go, then straight away press the key again for about 1 second. Do all this within 3 seconds. The drive then appears.
@@ -303,8 +362,6 @@ Do this now, because you cannot change the slider once the key switches are sold
 ![Pressing two keycaps onto the key switches](../page-turner/caps.svg)
 
 1. Hold the keycaps straight above the switches and press them on. The corners with the larger curve face outwards.
-
-   *Note:* If a keycap is loose, print the file that ends in `-tight`. If it does not go on, print the one that ends in `-wide`.
 
 ### Insert the battery
 

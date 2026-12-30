@@ -134,10 +134,9 @@ export function partTable(language: Language, slug: string, table: number | 'pri
     const few = found.length < 4;
     const [first, last] = [found[0], found.at(-1)!].map(file => file.replace(/-x\d+$/, ''));
     const range = t('range', { first, last });
-    const which = few ? found.map(file => `<code>${file}</code>`).join(', ') : total > found.length ? t('kinds', { n: found.length, range }) : range;
+    const which = few ? found.map(file => `<code>${file.replace('prod2-th-', '')}</code>`).join(', ') : total > found.length ? t('kinds', { n: found.length, range }) : range;
     const count = few && total === found.length && total > 1 ? t('each', { n: 1 }) : `${total}`;
-    // Page Turner's names say which files they are.
-    return [name(row), ...slug === 'split-keyboard' ? [which] : [], count];
+    return [name(row), which, count];
   };
 
   const bought = (row: Row) => {

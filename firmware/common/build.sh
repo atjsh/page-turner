@@ -30,7 +30,8 @@ cd app
 image() {
     local name=$1 board=$2
     shift 2
-    west build -p always -d "$work/build/$name" -b "$board" "$@"
+    # Without the version Zephyr writes a text into the image that depends on the tags of its checkout.
+    west build -p always -d "$work/build/$name" -b "$board" "$@" -DBUILD_VERSION="$(git -C ../zephyr rev-parse --short=12 HEAD)"
 }
 split=$root/split-keyboard/boards/split_keyboard
 

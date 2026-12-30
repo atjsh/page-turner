@@ -44,7 +44,66 @@ import PartTable from '../PartTable.astro';
 | ![](../common/pencil.svg) | 연필 | 슬라이더 자리 표시 |
 | ![](../common/cable.svg) | USB-C 케이블 | 컴퓨터 연결 |
 
-펌웨어 파일 `page_turner.uf2`도 필요합니다.
+## 필요한 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력 | [`page-turner-sls.zip`](../../../page-turner/page-turner-sls.zip) |
+| MJF 출력 | [`page-turner-mjf.zip`](../../../page-turner/page-turner-mjf.zip) |
+| FDM 출력 | [`page-turner-fdm.zip`](../../../page-turner/page-turner-fdm.zip) |
+| 레진 출력 | [`page-turner-resin.zip`](../../../page-turner/page-turner-resin.zip) |
+| 기판 | [`page-turner-board.zip`](../../../page-turner/page-turner-board.zip) |
+| 펌웨어 | [`page-turner-firmware.zip`](../../../page-turner/page-turner-firmware.zip) |
+
+출력 파일은 방식마다 조금씩 다릅니다. 출력할 방식의 파일을 받으세요. 단위는 mm입니다.
+
+## 출력하기
+
+| 방식 | 재질 | 출력할 부품 |
+|---|---|---|
+| SLS, 업체 | 나일론 PA12, JLC3DP에서는 1172Pro | 전부 |
+| MJF, 업체 | 나일론 PA12 | 전부 |
+| FDM, 가정용 | PETG | 전부 |
+| 레진, 업체 | ABS와 비슷한 레진, JLC3DP에서는 9000HE | 전부 |
+| 레진, 가정용 | ABS와 비슷한 레진 | 키캡과 전원 슬라이더 |
+
+키캡은 [맞는 파일을 고른 다음](#키캡-먼저-끼워-보기)에 출력하세요.
+
+### FDM 설정
+
+FDM 파일은 출력할 방향으로 놓여 있습니다. 돌리지 말고 출력하세요.
+
+| 설정 | 값 |
+|---|---|
+| 노즐 | 0.4 mm |
+| 층 높이 | 0.12 mm |
+| 벽 | 3줄, 가변 폭(Arachne) |
+| 채움 | 100% |
+| 서포트 | 모든 곳 |
+| 서포트 각도 | 45° |
+| 브리지 아래의 서포트 | 켜기 |
+
+*참고:* FDM으로 출력한 키캡은 윗면에 서포트 자국이 남습니다. 키캡만 다른 방식으로 출력해도 됩니다.
+
+## 키캡 먼저 끼워 보기
+
+### 맞는 키캡 파일 고르기
+
+![따로 놓인 키 스위치 위에서 키캡을 내리는 그림](../page-turner/cap-trial.svg)
+
+1. `cap-left` 하나를 먼저 출력해 아직 붙이지 않은 키 스위치에 끼웠다가 빼 보세요.
+2. 들어가지 않으면 `wide` 폴더, 헐거우면 `tight` 폴더의 같은 파일로 다시 해 보세요.
+3. 맞는 키캡과 같은 폴더의 `cap-right`를 출력하세요.
+
+## 기판 주문하기
+
+[`page-turner-board.zip`](../../../page-turner/page-turner-board.zip)을 기판 업체에 그대로 올리고 아래처럼 고르세요. 나머지는 처음 값 그대로 두세요.
+
+| 항목 | 값 |
+|---|---|
+| 층 | 2 |
+| 두께 | 1.6 mm |
+| 표면 처리 | HASL |
 
 ## 기판에 부품 붙이기
 
@@ -129,7 +188,7 @@ import PartTable from '../PartTable.astro';
 ![USB 단자 왼쪽에 있는 RESET 버튼](../page-turner/reset.svg)
 
 1. USB 케이블을 꽂은 채 XIAO의 RESET 버튼을 빠르게 두 번 누르세요. 컴퓨터에 새 드라이브가 나타납니다.
-2. `page_turner.uf2`를 드라이브에 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다.
+2. [`page-turner-firmware.zip`](../../../page-turner/page-turner-firmware.zip)의 `page_turner.uf2`를 드라이브에 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다.
 3. USB 케이블을 뽑으세요.
 
 *참고:* 조립한 뒤에 펌웨어를 바꾸려면, 전원을 끄고 오른쪽 키를 누른 채 USB 케이블을 꽂으세요. 1초 뒤 손을 뗐다가 바로 다시 1초쯤 누르면 드라이브가 나타납니다. 3초 안에 마쳐야 합니다.
@@ -303,8 +362,6 @@ import PartTable from '../PartTable.astro';
 ![키캡 두 개를 키 스위치에 끼우는 그림](../page-turner/caps.svg)
 
 1. 키캡을 스위치에 똑바로 대고 눌러 끼우세요. 크게 둥근 모서리가 바깥쪽입니다.
-
-   *참고:* 헐거우면 `-tight`, 들어가지 않으면 `-wide`로 끝나는 파일로 출력한 키캡을 쓰세요.
 
 ### 배터리 넣기
 

@@ -30,6 +30,8 @@ jobs:
           bash firmware/common/prepare.sh .
       - name: Build the images of both products
         run: bash firmware/common/build.sh . out
+      - name: Compare with the images for readers
+        run: for image in firmware/images/*.uf2; do cmp "$image" "out/${image##*/}"; done
       - name: Check firmware images and the key table
         run: |
           apt-get update

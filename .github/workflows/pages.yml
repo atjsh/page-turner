@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/pages.yml
       - apps/website/**
+      - firmware/images/**
       - hardware/*/enclosure/**
       - hardware/*/manual/**
       - hardware/*/pcb/**

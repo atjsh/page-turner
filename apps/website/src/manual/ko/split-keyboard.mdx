@@ -62,14 +62,74 @@ import { link, outletCut } from '../wires';
 
 S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다. 이때는 에나멜선 7 m와 절연 전선 5 m를 준비하세요. 코팅을 벗기지 않고 납땜할 수 있는 UEW(폴리우레탄) 에나멜선이어야 합니다.
 
-펌웨어 파일 `split_keyboard_left.uf2`와 `split_keyboard_right.uf2`도 필요합니다.
-
 ### 전선 이름
 
 - S선: 다이오드를 한 줄씩 잇는 전선입니다.
 - C선: 소켓의 남은 탭을 잇는 전선입니다.
 - CELL+: 두 배터리의 +가 모이는 전선입니다.
 - VSW: CELL+가 전원 스위치를 지난 다음의 전선입니다.
+
+## 필요한 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력 | [`split-keyboard-sls.zip`](../../../split-keyboard/split-keyboard-sls.zip) |
+| MJF 출력 | [`split-keyboard-mjf.zip`](../../../split-keyboard/split-keyboard-mjf.zip) |
+| FDM 출력 | [`split-keyboard-fdm.zip`](../../../split-keyboard/split-keyboard-fdm.zip) |
+| 레진 출력 | [`split-keyboard-resin.zip`](../../../split-keyboard/split-keyboard-resin.zip) |
+| 기판 | [`split-keyboard-right-port.zip`](../../../split-keyboard/split-keyboard-right-port.zip) |
+| 펌웨어 | [`split-keyboard-firmware.zip`](../../../split-keyboard/split-keyboard-firmware.zip) |
+
+출력 파일은 방식마다 조금씩 다릅니다. 출력할 방식의 파일을 받으세요. 단위는 mm입니다.
+
+## 출력하기
+
+| 방식 | 재질 | 출력할 부품 |
+|---|---|---|
+| SLS, 업체 | 나일론 PA12, JLC3DP에서는 1172Pro | 전부 |
+| MJF, 업체 | 나일론 PA12 | 전부 |
+| FDM, 가정용 | PETG | 전부 |
+| 레진, 업체 | ABS와 비슷한 레진, JLC3DP에서는 9000HE | 전부 |
+| 레진, 가정용 | ABS와 비슷한 레진 | 덮개, 배터리 문, 전원 슬라이더 |
+
+파일 이름 끝의 `x45`는 45개를 출력하라는 뜻입니다. `x`가 없으면 하나만 출력하세요. 키캡은 [맞는 파일을 고른 다음](#키캡-먼저-끼워-보기)에 출력하세요.
+
+### FDM 설정
+
+FDM 파일은 출력할 방향으로 놓여 있습니다. 돌리지 말고 출력하세요.
+
+| 설정 | 값 |
+|---|---|
+| 노즐 | 0.4 mm |
+| 층 높이 | 0.12 mm |
+| 벽 | 3줄, 가변 폭(Arachne) |
+| 채움 | 100% |
+| 서포트 | 모든 곳, 상판과 바닥판은 베드에서만 |
+| 서포트 각도 | 45° |
+| 브리지 아래의 서포트 | 켜기 |
+| 상판의 서포트 | 스타일 Snug, 옆 간격 0.15 mm |
+
+*참고:* FDM으로 출력한 키캡은 윗면에 서포트 자국이 남습니다. 키캡만 다른 방식으로 출력해도 됩니다.
+
+## 키캡 먼저 끼워 보기
+
+### 맞는 키캡 파일 고르기
+
+![따로 놓인 키 스위치 위에서 키캡을 내리는 그림](../split-keyboard/cap-trial.svg)
+
+1. `cap-l01-x45` 하나와 `cap-l10-x2` 하나를 먼저 출력해 아직 붙이지 않은 키 스위치에 끼웠다가 빼 보세요.
+2. 들어가지 않으면 `wide` 폴더, 헐거우면 `tight` 폴더의 같은 파일로 다시 해 보세요.
+3. 맞는 키캡과 같은 폴더의 파일로 나머지 키캡을 모두 출력하세요.
+
+## 기판 주문하기
+
+[`split-keyboard-right-port.zip`](../../../split-keyboard/split-keyboard-right-port.zip)을 기판 업체에 그대로 올리고 아래처럼 고르세요. 나머지는 처음 값 그대로 두세요.
+
+| 항목 | 값 |
+|---|---|
+| 층 | 2 |
+| 두께 | 1.6 mm |
+| 표면 처리 | HASL |
 
 ## 너트 고정하기
 
@@ -106,7 +166,7 @@ S선과 C선은 지름 0.2~0.3 mm의 에나멜선으로 만들어도 됩니다.
 ![USB 단자 왼쪽에 있는 RESET 버튼](../split-keyboard/xiao-reset.svg)
 
 1. XIAO를 USB 케이블로 컴퓨터에 연결하고 RESET 버튼을 빠르게 두 번 누르세요. 컴퓨터에 새 드라이브가 나타납니다.
-2. 드라이브에 `split_keyboard_right.uf2`를 복사하세요. 왼쪽 XIAO에는 `split_keyboard_left.uf2`를 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다.
+2. [`split-keyboard-firmware.zip`](../../../split-keyboard/split-keyboard-firmware.zip)의 `split_keyboard_right.uf2`를 드라이브에 복사하세요. 왼쪽 XIAO에는 `split_keyboard_left.uf2`를 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다.
 
 ### 두 XIAO 확인하기
 

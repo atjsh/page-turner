@@ -85,6 +85,19 @@ label = [
   { text = "Rubber foot", at = [["Right foot", [1, 0.5, 0.5]]], to = [40, 0] },
 ]
 
+# One keycap on a loose key switch, down and off again. A file of its own, for this step comes long before the others.
+[[figure]]
+name = "cap-trial"
+file = "trial"
+view = [24, 40, 0]
+size = [260, 330]
+show = ["Left switch *", "Left keycap"]
+hand = ["Left keycap"]
+contact = [["Left keycap", "Left switch stem", 0.70]]
+seconds = 3
+move = [{ parts = ["Left keycap"], play = ["Cap trial", 0, 1], by = [0, 0, 30] }]
+arrow = [{ from = [-16, -24, 26], to = [-16, -24, 13] }]
+
 [[figure]]
 name = "board-parts"
 view = [-14, -58, 180]

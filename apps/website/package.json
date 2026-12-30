@@ -13,11 +13,13 @@
     "@astrojs/mdx": "8.2.0",
     "@things/assembly-guide": "workspace:*",
     "astro": "7.5.2",
+    "fflate": "0.8.4",
     "i18next": "27.2.17",
     "three": "0.187.0"
   },
   "devDependencies": {
     "@fontsource/pretendard": "6.0.0",
+    "@types/node": "24.19.5",
     "@types/three": "0.187.0",
     "puppeteer-core": "26.3.0",
     "typescript": "7.1.2"
