@@ -6,6 +6,7 @@ pub mod leaded;
 pub mod sweep;
 pub mod switch;
 pub mod tools;
+pub mod walls;
 use anyhow::{Context, Result};
 pub use manifold3d::{CrossSection as C, JoinType, Manifold as M};
 pub use pcb_check::{Board, PAGE_ORIGIN, Pad, Part, SPLIT_ORIGIN};
