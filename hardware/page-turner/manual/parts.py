@@ -47,7 +47,8 @@ def copy():
     glb.write(BOUGHT, parts)
 
 
-def build():
+def assembly(*, both_faces=False):
+    """The fitted board, purchased parts and prints for both the guide and the product page."""
     import check
     from case import BOARD, BOARD_TOP, TH, box, prism, union
     from common import components as leaded
@@ -183,8 +184,15 @@ def build():
         shift = fitted[name].bounding_box()[4] - points[:, 1].max()
         parts[name] = points + (0, shift, 0), faces
 
-    # The letters on the underside, from KiCad.
-    _, parts["Board/fine/Letters"] = TH.letters(OUT / "text.stl", BOARD)
+    # The guide draws the underside. The web viewer can turn the board over.
+    top, parts["Board/fine/Letters"] = TH.letters(OUT / "text.stl", BOARD)
+    if both_faces:
+        parts["Board/Letters"] = top
+    return parts
+
+
+def build():
+    parts = assembly()
     glb.write(OUT / "page-turner.glb", parts)
     for name, (points, _) in parts.items():
         print(f"{name:28}", points.min(0).round(2), points.max(0).round(2))

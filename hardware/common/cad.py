@@ -164,14 +164,23 @@ class Board:
 
     def letters(self, file, z):
         """Front and back silkscreen in the same frame as the solid."""
+        return self.artwork(file, z, "silkscreen")
+
+    def artwork(self, file, z, layer):
+        """Outward faces of a KiCad layer, in front/back order. The mask is at z."""
         cli = shutil.which("kicad-cli") or "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
-        command = [cli, "pcb", "export", "stl", "--no-components", "--no-board-body", "--include-silkscreen"]
+        command = [cli, "pcb", "export", "stl", "--no-components", "--no-board-body", f"--include-{layer}"]
         subprocess.run([*command, "-f", "-o", file, self.path], check=True, capture_output=True)
         points = np.array(re.findall(r"vertex +(\S+) +(\S+) +(\S+)", file.read_text()), float).reshape(-1, 3, 3)
         file.unlink()
+        if layer == "tracks":
+            # Exclude the walls and inner faces of the copper. KiCad exports the tracks as solids.
+            heights = points[:, :, 2]
+            points = points[(heights == heights.min()).all(1) | (heights == heights.max()).all(1)]
         front = points[:, 0, 2] > self.thickness / 2
+        relief = 0.01 if layer == "tracks" else 0.02
         x, y = self.origin
-        for pick, h in ((front, z + self.thickness + 0.02), (~front, z - 0.02)):
+        for pick, h in ((front, z + self.thickness + relief), (~front, z - relief)):
             p = (points[pick] * (1, 1, 0) + (-x, y, h)).reshape(-1, 3)
             yield p, np.arange(len(p)).reshape(-1, 3)
 
