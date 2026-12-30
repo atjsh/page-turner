@@ -16,7 +16,7 @@ import covers
 import manifold3d as m
 import numpy as np
 from fittings import (
-    TURNS, bay, bolt, cells, head, hook, power, rear, saddle, supports, tray,
+    REAR_STOPS, TURNS, bay, bolt, cells, head, hook, power, rear, saddle, supports, tray,
 )
 from geometry import (
     HERE,
@@ -363,12 +363,12 @@ def meet(r, W, P, d, bays):
     for b in bays:
         rel -= b["post"]
     d -= rel
-    # Local rear butt seat 0.18 wide along the two 270 degree socket ends, hidden from view.
+    # Clear the rear sockets on the left and the carrier stops on the right.
     if not r:
         lip -= box(7.8, 14.20, 92.73, 93.02, -1.0, 0.44)
-    if r:
-        for a in (24.25, 89.95):
-            lip -= box(a, a + 3.10, 92.73, 93.02, -1.0, 0.44)
+    else:
+        for x in REAR_STOPS:
+            lip -= box(x - 0.55, x + 2.55, 92.73, 93.02, -1.0, 0.44)
     P += lip
     # Lands align with stock remaining below the seat. Opposite stops allow 0.8 float.
     for yy in (32.5, 51.25):

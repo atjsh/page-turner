@@ -7,6 +7,7 @@ Error means one relative displacement of 0.30 mm, not a simultaneous stack.
 import sys
 
 sys.dont_write_bytecode = True
+import csv
 import math
 import subprocess
 from itertools import combinations, pairwise
@@ -21,6 +22,7 @@ import manifold3d as m
 import numpy as np
 import outlet
 from common.cad import TOUCH, Group, overlap
+from common.components import wire
 from geometry import (
     HERE,
     C,
@@ -122,6 +124,26 @@ def clearance(label, q, other, limit=0.0):
     v = q.min_gap(other, 8)
     print(f"{label:36} {v:8.5f} {v - ERROR:+8.5f} mm")
     assert v + 1e-5 >= limit, (label, v, limit)
+
+
+def port_stops(a):
+    # Below the butt seat the two deck stops must miss the raised rim.
+    for x in f.REAR_STOPS:
+        stop = a["deck"] ^ box(x - 0.1, x + 2.1, 91, 93, -3, 0.419)
+        clearance(f"Rear stop x{x:g} to rim", stop, a["base"], ERROR)
+
+    # Exclude the floor and the ledge where the 4396 rests.
+    pan = world(a["base"])
+    sides = pan ^ box(0, 21.5, F - 16, F - 3, 3.526, 5.2)
+    foot = pan ^ box(19, 21.5, F - 16, F - 3, 1.001, 5.2)
+    clearance("4396 to side stops", world(a["outlet"]), sides, ERROR)
+    clearance("Carrier and tails to USB stop", world(a["pcb"] + a["packages"]), foot, ERROR)
+    with (HERE.parent / "manual/wires.csv").open() as file:
+        leads = {w["wire"]: w["route"] for w in csv.DictReader(file) if w["half"] == "R"}
+    for pin in ("A5", "V", "B5", "G"):
+        route = leads["outlet " + pin]
+        lead = wire([tuple(map(float, p.split())) for p in route.split("; ")])
+        clearance(f"4396 {pin} wire to base", world(lead), pan, ERROR)
 
 
 def fasteners(r, a, bays):
@@ -237,6 +259,7 @@ def assembled(r, a, bays):
         clearance(f"bay {i + 1} max holder to deck", b["high"], a["deck"], 0.30)
         clearance(f"bay {i + 1} max holder to door", b["high"], b["door"], 0.35)
     if r:
+        port_stops(a)
         for n, g in [("deck", 0.33), ("peg", 0.33), ("socket", 0.58)]:
             clearance("carrier parts to " + n, a["packages"], a[n], g)
         clearance("PCB to post", a["pcb"], a["peg"], 3.5)

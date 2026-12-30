@@ -8,6 +8,8 @@ from outlet import BOTTOM, FRONT, REAR, TOP
 from geometry import C, F, S, Y, axis, box, btm, cyl, floor, local, loft, rr, union
 
 cells = ((17.61, 89.3), (77.80, 149.0775))
+CARRIER_LANDS = ((29.8, False), (24.8, True), (105.0, False), (78.0, True))
+REAR_STOPS = tuple(x for x, rear in CARRIER_LANDS if rear)
 # Inverted BS-08-B2AA016. Include both contact tails and maximum stock height.
 YC = 13.30
 
@@ -410,11 +412,17 @@ def rear(r, W, P, DD):
                     return sorted((u * s, v * s))
 
                 feet += [
-                    bx(*ab(5.70, 8.25), -13.1, -3.0, 0.42, 3.525),
-                    bx(*ab(8.15, 9.16), -11.0, -4.0, 0.42, 4.8),
+                    bx(*ab(5.70, 8.25), -16.0, -3.0, 0.42, 3.525),
+                    bx(*ab(8.15, 9.16 if s < 0 else 9.70), -15.0, -4.0, 0.42, 4.8),
                     bx(*ab(5.55, 7.60), -1.65, -0.70, 0.50, 4.86),
                 ]
                 stop += [down(*ab(5.32, 7.32), -4.65, -2.65, 5.47)]
+            # The outer stop meets the side wall. Blend the inner one into the floor.
+            roll = cyl(0, 0, 0.85, -1, 12).rotate((-90, 0, 0))
+            feet.append(
+                bx(9.70, 10.55, -15, -4, 0.8, 1.85)
+                - local(roll.translate((x + 10.55, F - 15, 1.85)))
+            )
             # Keep the ground wire clear on the inboard side.
             stop += [
                 down(-7.55, -5.55, -19.35, -17.35, 3.68),
@@ -455,7 +463,7 @@ def rear(r, W, P, DD):
 def supports(P, d):
     # The level board sits on four 2 by 1.30 lands. Leave air above and behind.
     gap, land = 0.35, 1.30
-    for x0, rear in ((29.8, False), (24.8, True), (105.0, False), (78.0, True)):
+    for x0, rear in CARRIER_LANDS:
         y0 = REAR - land if rear else FRONT
         x1, y1 = x0 + 2.0, y0 + land
         # Bridge the narrow cleft behind each PCB stop from the fixed side.

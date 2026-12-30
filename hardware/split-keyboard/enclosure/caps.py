@@ -21,7 +21,7 @@ from geometry import HALF, HERE, KEYS, U, box, cyl, loft, rr, union, write
 
 M = m.Manifold
 SKIRT, SHOULDER, SEAT = 4.30, 9.20, 8.62
-GRIP, RELIEF = 1.12 / 2, 0.17
+GRIP, RELIEF = 1.20 / 2, 0.17
 CAPS = [row for row in KEYS if row["key"] != "cover"]
 
 
@@ -183,9 +183,22 @@ def _pocket():
 
 
 @cache
+def _roots(seat, inner, outer):
+    # Elliptic fillets on the two slot faces stay inside the relief above the grip.
+    rings = []
+    for deg in range(0, 91, 15):
+        a = radians(deg)
+        w = 0.12 * (1 - cos(a))
+        points = [(x, y) for x in (inner - w, outer) for y in (GRIP + RELIEF - w, 1.815)]
+        rings.append((points, seat - 0.30 * (1 - sin(a))))
+    corner = loft(rings)
+    return union([corner.scale((x, y, 1)) for x in (-1, 1) for y in (-1, 1)])
+
+
+@cache
 def _stem():
     # Four square posts grip only at the ends. The disc bears on the switch ring.
-    pieces = [_round(3.05, SEAT, 9.93)]
+    pieces = [_round(3.05, SEAT, 9.93), _roots(SEAT, GRIP + RELIEF, 1.815)]
     for x in (-1, 1):
         for y in (-1, 1):
             for a, z, end in ((GRIP, 6.30, 7.10), (GRIP + RELIEF, 7.10, 8.65)):
@@ -258,13 +271,14 @@ def _end_relief(k):
     return union(cuts)
 
 
-def _guide_posts(x, y, z, shoulder, half, *, recessed=False):
+def _guide_posts(x, y, z, seat, half, *, recessed=False):
     """The recessed seats grip both axes. The wide caps leave extra lateral play."""
+    yield _roots(seat, GRIP + RELIEF if recessed else 0.80, 2).translate((x, y, 0))
     for sx in (-1, 1):
         for sy in (-1, 1):
             for a, start, end in (
                 (GRIP, z, z + 0.8),
-                (GRIP + RELIEF, z + (0.78 if recessed else 0.75), shoulder),
+                (GRIP + RELIEF, z + (0.78 if recessed else 0.75), seat + 0.15),
             ):
                 inner = a if recessed else 0.80
                 lo, hi = sorted((x + sx * inner, x + sx * 2))
@@ -279,7 +293,7 @@ def _wide_guides(q, k):
         pads.append(cyl(x, 0, 2.75, 9.85, 10.7))
         # Join the seat to the sides across the shallow powder recess.
         pads.append(box(x - 3.45, x + 3.45, -1.0, 1.0, 9.85, 10.1))
-        pads.extend(_guide_posts(x, 0, 7.0, 10.1, k.half))
+        pads.extend(_guide_posts(x, 0, 7.0, 9.85, k.half))
 
         def ring(limit, z, x=x):
             return rr(
@@ -330,6 +344,7 @@ def _low_guides(q, k):
         z = 8.294 if abs(x) > 12.5 else min(8.66, plane + 8.08)
         if high:
             # Keep full travel over the frame and clear the slider cross.
+            root = GRIP + RELIEF
             cuts.append(
                 M.hull_points(
                     [
@@ -355,12 +370,12 @@ def _low_guides(q, k):
                     [
                         (s * a, b, t)
                         for a, v in [(9.35, z), (13.82, z), (14.33, 8.396)]
-                        for b in (y - 0.73, y + 0.73)
+                        for b in (y - root, y + root)
                         for t in (7.85, v)
                     ]
                 )
             )
-            cuts.append(box(x - 0.73, x + 0.73, y - 2.3, y + 2.3, 7.85, z))
+            cuts.append(box(x - root, x + root, y - 2.3, y + 2.3, 7.85, z))
             pads.append(box(x - 1, x + 1, y - 2.7, y + 2.7, z, 10.0))
         else:
             # Close the slit between the inner pad and the wall of the dish.
@@ -373,7 +388,7 @@ def _low_guides(q, k):
         pads.append(
             cyl(x, y, 2.66, z, 10.25) ^ box(-half + 0.20, half - 0.20, -6, 6, 4, 11)
         )
-        pads.extend(_guide_posts(x, y, plane + 4.8, z + 0.15, half, recessed=True))
+        pads.extend(_guide_posts(x, y, plane + 4.8, z, half, recessed=True))
     return (q - union(cuts)) + (union(pads) ^ _outside(half, k.edges, k.top == "flat"))
 
 

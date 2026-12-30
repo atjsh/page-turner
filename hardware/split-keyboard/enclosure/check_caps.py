@@ -33,8 +33,8 @@ DETAIL = 0.80  # dot height, tip diameter and gaps for powder removal
 DOT_AIR = 0.60  # nominal straight press at maximum stroke
 WALL = 1.00  # straight skirt runs and roof
 LEDGE = 0.80
-CHANNEL = 1.12  # stem and stabiliser post gaps at the grip
-ROOT = 1.46  # relieved part of the channel
+CHANNEL = 1.20  # stem and stabiliser post gaps at the grip
+ROOT = 1.54  # relieved part of the channel
 END = 0.40  # shortest ray through the round end of a 1.01 rail with R0.60
 TILT = {1.75: 0.67, 2.25: 0.60}
 FREE_TILT = 2.0
@@ -102,20 +102,28 @@ def read_cap(stem, design, light):
 
 def post_gaps(q, k, label):
     """Check both sides of the stem and each stabiliser at the grip and root."""
+    # Above the ribs the 1.08 mm plain cross reaches z8.55.
+    tip = box(-2, 2, -0.54, 0.54, 8.32, 8.55) + box(-0.54, 0.54, -2, 2, 8.32, 8.55)
+    require(q.min_gap(tip.translate((k.dx, k.dy, 0)), 1) > 0.06, f"{label} stem tip")
     seats = [(k.dx, 6.30)]
     if k.units in TILT:
         z = 7.0 if k.step is None else k.step + 4.8
         seats.extend([(k.dx - HALF, z), (k.dx + HALF, z)])
     for x, base in seats:
         for z, width in [(base + 0.40, CHANNEL), (base + 1.20, ROOT)]:
+            # Wide stabiliser seats have extra play across the key.
+            lateral = 1.60 if k.step is None and x != k.dx else width
             for side in (-1, 1):
-                probe = x + side * 1.20
                 for sign in (-1, 1):
-                    hits = q.ray_cast((probe, k.dy, z), (probe, k.dy + sign, z))
-                    require(
-                        hits and abs(2 * hits[0].distance - width) < MESH_TOL,
-                        f"{label} post gap at x={probe:.3f}, z={z:.3f}",
-                    )
+                    for a, b, gap in (
+                        ((x + side * 1.20, k.dy, z), (0, sign, 0), width),
+                        ((x, k.dy + side * 1.20, z), (sign, 0, 0), lateral),
+                    ):
+                        hits = q.ray_cast(a, np.add(a, b))
+                        require(
+                            hits and abs(2 * hits[0].distance - gap) < MESH_TOL,
+                            f"{label} post gap at {a} along {b}",
+                        )
 
 
 def subdivide(t):

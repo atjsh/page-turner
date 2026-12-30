@@ -630,7 +630,9 @@ def port(xiao, wires):
     lead = [leaded.wire([(p.u, p.v, top - 3), (p.u, p.v, top + 1.5), (x + 0.3, p.v, top + 1.5)], 0.5) for p in fuse_part.pads]
     add("F1", fuse().rotate((90, 0, 0)).rotate((0, 0, 90)).translate((X - 3.7, (y + Y) / 2, top + 1.5)), union(lead))
 
-    for name, q in outlet.breakout().items():
+    breakout = outlet.breakout()
+    wings = breakout.pop("wings")
+    for name, q in breakout.items():
         if name == "shell":
             q -= world(axis(outlet.X, 8.30, 2.52, -5.5, 1.0, 1.2))
         if name != "lands":
@@ -641,10 +643,15 @@ def port(xiao, wires):
     below = "G2 -6.55 1.6, A2 -5 .7, A3 -3.85 .7, V -2.2 1.6, A5 -.61 .7, A6 .8 .85, A7 2.3 .85, A8 3.85 .8, A10 5.35 .8, A11 6.95 .8"
     above = "B11 -6.95 .85, B10 -5.4 .85, B8 -3.85 .85, B7 -2.3 .85, B6 -.75 .85, B5 .83 .85, B3 2.25 .85, B2 3.7 .85, G 6.1 2.7"
     edge = F - 17
-    for lands, z in ((below, 3.525), (above, 5.125)):
+    # The finished board thickness includes the lands that rest on the ledge.
+    underside, face = wings.bounding_box()[2::3]
+    for lands, z in ((below, underside), (above, face - 0.04)):
         for n, x, wide in (land.split() for land in lands.split(", ")):
             x, d = outlet.X + float(x), float(wide) / 2
-            put(f"Outlet/fine/Pad {n}", box(x - d, x + d, edge + 0.4, edge + 2.1, z - 0.02, z + 0.02), tilt=False)
+            pad = box(x - d, x + d, edge + 0.4, edge + 2.1, z, z + 0.04)
+            wings -= pad
+            put(f"Outlet/fine/Pad {n}", pad, tilt=False)
+    put("Outlet/Wings", wings, tilt=False)
     for n, x, z in (("A5", 10.24, 3.525), ("V", 8.65, 3.525), ("B5", 11.68, 5.125), ("G", 16.12, 5.125)):
         put(f"Outlet/Joint/{n}", M.sphere(0.5, 20).scale((1, 1.3, 0.6)), (x, edge + 0.8, z), tilt=False)
 
