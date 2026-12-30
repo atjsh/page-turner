@@ -27,8 +27,6 @@
     "D13": "D13, D2와 D3 사이",
     "D17": "D17, D7과 D8 사이",
     "board": "기판의 {{hole}} 구멍으로",
-    "switch 2": "스위치 가운데 핀",
-    "switch 3": "스위치 바깥쪽 핀",
     "holder": "홀더 {{n}}의 {{sign}}"
   },
   "lists": {
@@ -148,7 +146,7 @@
       "Controller": ["XIAO", "nRF52840 컨트롤러 기판 USB-C 블루투스"],
       "Power board": ["기판", "PCB 전원 5 V"],
       "USB-C outlet": ["안쪽 USB-C", "5 V 전원 왼쪽"],
-      "Power switch": ["전원 스위치", "EG1218 on off"],
+      "Power switch": ["전원 스위치", "SSSS811101 on off"],
       "Power knob": ["전원 슬라이더", "on off 손잡이"],
       "Battery holder": ["배터리 홀더", "CR2032 전지"],
       "Battery": ["배터리", "CR2032 전지"],

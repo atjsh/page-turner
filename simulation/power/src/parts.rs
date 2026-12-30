@@ -91,8 +91,7 @@ const fn low(leak_ua: f64) -> Blocker {
     }
 }
 
-/// The two halves share the power path. C2 is 22 uF nominal, working capacitance
-/// 16 / 18 / 24 uF. The EG1218 slider and its copper share the TH contact allowance.
+/// Each half has the parts and values of Prod2-TH behind two cells with a Schottky diode each.
 pub fn half(weak: bool, loss_ohm: f64, leak: f64) -> Board {
     let mut board = if weak { TH_HIGH } else { TH_TYPICAL };
     // TH leakage limits belong to Page Turner. Report simulated terminal currents for the pair.
@@ -102,8 +101,6 @@ pub fn half(weak: bool, loss_ohm: f64, leak: f64) -> Board {
         "Split Keyboard, typical"
     };
     board.pair = Some(sim_core::supply::Pair { weak, loss_ohm });
-    board.pull_ohm = 330.;
-    board.rail_uf = if weak { 16. } else { 18. };
     if let Blocker::Lp0701 {
         ref mut leak_ua, ..
     } = board.blocker

@@ -4,7 +4,6 @@ import csv
 import math
 import sys
 from itertools import pairwise
-from math import hypot
 from pathlib import Path
 
 import manifold3d as m
@@ -18,28 +17,40 @@ from common.cad import box, read, union, write  # noqa: F401
 U = 19.05
 TOP = 2.20
 D, Y = 95.25, 94.525
+DEPTH = 6.22  # from the switch plane at the front down to the floor frame, sets the height of the case
+POCKET = 0.50  # deep, for a magnet ring in the bottom. The base is thicker by the same amount
 C, S = math.cos(math.pi / 60), math.sin(math.pi / 60)
 
 
 def floor(y):
-    return -4.92 - (y + 1.2) * math.tan(math.pi / 60)
+    return -DEPTH - (y + 1.2) * math.tan(math.pi / 60)
 
 
 H = -floor(0) * C
 F = Y / C + (H - 4.325) * S / C
 
 
-def world(q):
-    """Key frame to desk frame. Rear windows are level, keys slope three degrees."""
+def to_floor(q):
+    """Key frame to floor frame, in which everything on the floor of the base is placed. It is level, z = 1 is the
+    top of the floor. Rear windows are level too, the keys slope three degrees."""
     return q.rotate((3, 0, 0)).translate((0, 0, H))
 
 
-def local(q):
+def from_floor(q):
     return q.translate((0, 0, -H)).rotate((-3, 0, 0))
 
 
+def world(q):
+    """Key frame to desk frame, z = 0 is the desk."""
+    return to_floor(q).translate((0, 0, POCKET))
+
+
+def local(q):
+    return from_floor(q.translate((0, 0, -POCKET)))
+
+
 def btm(q):
-    return local(q.translate((0, H * S / C, 0)))
+    return from_floor(q.translate((0, H * S / C, 0)))
 
 
 with (HERE / "keys.csv").open() as table:
@@ -93,103 +104,78 @@ def loft(rings):
     )
 
 
-HALF = 12.0  # stem to stem 24.00 +-0.15
+def facing(row):
+    """+1 with the wire of the stabiliser to the rear. The cap of Enter lies turned, so its wire is in front."""
+    return -1 if row["cap_turn"] == "180" else 1
 
 
-def flip(q, s):
-    return q if s > 0 else q.mirror((0, 1, 0))
+def stems(row):
+    """Both stems of the stabiliser of a wide key, none for the others."""
+    return tuple(map(float, row["stems"].split()))
 
 
-def stab(x, y, side=1, down=0, parts=False):
-    """Bought stabiliser standing on the plate top (TOP). side +1: wire to the rear. down = how far the stems are pressed."""
-    P = TOP
-    H = []
-    S = []
-    for k in (-1, 1):
-        h = union(
-            [
-                box(-2.925, 2.925, -7.23, 7.93, P, P + 1.2)
-                - box(-2.05, 2.05, -2.95, 3.25, P - 1, P + 2),  # flange 15.16 x 1.20
-                box(-2.925, 2.925, -4.08, -2.95, P, P + 4.05),
-                box(
-                    -2.925, 2.925, 3.25, 4.54, P, P + 4.05
-                ),  # end walls, 8.65 over all, 4.05 high
-                m.Manifold.hull_points(
-                    [
-                        (i, j, P + k_)
-                        for i in (-2.925, 2.925)
-                        for j, k_ in (
-                            (-5.46, 0),
-                            (6.85, 0),
-                            (-5.46, -2.0),
-                            (-3.8, -4.45),
-                            (4.5, -4.45),
-                            (6.85, -3.3),
-                        )
-                    ]
-                )
-                - box(-2.05, 2.05, -2.95, 3.25, P - 3.6, P + 1)
-                - box(-0.75, 0.75, 0, 9, P - 2.6, P + 1),  # body 12.40, 4.45 deep
-                box(
-                    -0.85, 0.85, -5.85, -5.4, P - 2.0, P - 1.25
-                ),  # clip under the plate
-                box(-2.925, 2.925, 6.8, 9.77, P - 3.3, P - 2.42),
-            ]
-        )  # hook that holds the wire
-        st = union(
-            [
-                box(-1.95, 1.95, -2.7, 3.0, P + 1.5, P + 4.2),
-                box(-1.95, 1.95, -0.625, 0.625, P + 4.2, P + 7.3),
-                box(-0.54, 0.54, -1.95, 1.95, P + 4.2, P + 7.3),
-            ]
-        ).translate(
-            (0, 0, -down)
-        )  # cross 3.90 × 1.25 / 1.08 cross, seated 0.40 below 7.70 free height
-        H.append(h.translate((k * HALF, 0, 0)))
-        S.append(st.translate((k * HALF, 0, 0)))
-    a = 7.97
-    zt = P + 2.1 - down
-    r = 0.5
-    zc = P - 1.92
-    wire = [
-        m.Manifold.cylinder(2 * HALF, r, r, 24)
-        .rotate((0, 90, 0))
-        .translate((-HALF, a, zc))
-    ]
-    for k in (-1, 1):
-        L = hypot(a + 1.9, zt - zc)
-        ang = np.degrees(np.arctan2(zt - zc, a + 1.9))
-        wire.append(
-            m.Manifold.cylinder(L, r, r, 24)
-            .rotate((90 - ang, 0, 0))
-            .translate((k * HALF, a, zc))
-        )
-    out = [flip(union(q), side).translate((x, y, 0)) for q in (H, S, wire)]
+# Kailh Choc V1 stabiliser from the maker's drawings BSPG1350-WD002 (stem),
+# -WD003 (housing) and BWPG1350-07002 and -07003 (wires of 76.00 and 24.00).
+# It is pushed into the deck from below until the flange meets a 1.20 lid. The
+# wire lies between lid and housing. The stems stand behind the switch, so
+# that the wire clears its catch.
+BEHIND = 0.50
+LID = TOP - 1.20
+
+
+def _placed(q, y, side):
+    return (q if side > 0 else q.mirror((0, 1, 0))).translate((0, y, 0))
+
+
+def stab(at, y, side=1, parts=False):
+    """Housings, stems and wire of a wide key. y is the line of the switch, side +1 has the wire to the rear."""
+    c, top = BEHIND + 0.45, TOP + 0.80
+    axis_y, axis_z = c + 7.31, top - 2.47
+    pin = top + 5.0
+    housings, crosses, wire = [], [], []
+    for x in at:
+        body = box(x - 3.15, x + 3.15, c - 3.30, c + 3.30, top - 3, top)
+        body += box(x - 3.65, x + 3.65, c - 3.80, c + 3.80, top - 3, top - 2)
+        body -= box(x - 2.25, x + 2.25, c - 2.40, c + 2.40, top - 4, top + 1)
+        for s in (-1, 1):
+            body += box(*sorted((x + s * 3.0, x + s * 3.35)), c - 0.75, c + 0.75, top - 0.75, top - 0.15)
+        tongue = box(x - 1.6, x + 1.6, c + 3.2, c + 6.76, top - 3, top)
+        tongue += box(x - 1.6, x + 1.6, c + 5.29, c + 8.32, top - 4.3, top - 1.9)
+        tongue += box(x - 1.6, x + 1.6, c + 7.8, c + 9.01, top - 3, top - 1.9)
+        tongue -= box(x - 3, x + 3, c + 6.76, c + 7.86, top - 2.45, top)
+        tongue -= box(x - 0.8, x + 0.8, c + 3, c + 7.3, top - 2.4, top + 1)
+        tongue -= m.Manifold.cylinder(9, 0.55, 0.55, 24, True).rotate((0, 90, 0)).translate((x, axis_y, top - 2.45))
+        housings.append(body + tongue)
+        slider = box(x - 2, x + 2, c - 2.15, c + 2.15, pin - 6.7, pin - 2.2)
+        slider -= box(x - 0.7, x + 0.7, c - 3, c + 3, pin - 5.4, pin - 2.6)
+        slider += box(x - 2.1, x + 2.1, BEHIND - 0.5, BEHIND + 0.5, pin - 2.2, pin)
+        crosses.append(slider + box(x - 0.5, x + 0.5, BEHIND - 2, BEHIND + 2, pin - 2.2, pin))
+        angle = math.degrees(math.atan2(pin - 3.73 - axis_z, axis_y - BEHIND))
+        leg = m.Manifold.cylinder(9.5, 0.5, 0.5, 24).rotate((90 - angle, 0, 0))
+        wire.append(leg.translate((x, axis_y, axis_z)))
+    bar = m.Manifold.cylinder(at[1] - at[0] + 1, 0.5, 0.5, 24)
+    wire.append(bar.rotate((0, 90, 0)).translate((at[0] - 0.5, axis_y, axis_z)))
+    out = [_placed(union(q), y, side) for q in (housings, crosses, wire)]
     return out if parts else union(out)
 
 
-LID = 1.1
+def stab_cut(at, y, side=1):
+    """Opening in the deck. Only the housings and the legs of the wire pass the lid."""
+    c = BEHIND + 0.45
+    q = [box(at[0] - 0.8, at[1] + 0.8, c + 6.51, c + 8.11, -9, LID + 0.10)]
+    for x in at:
+        q.append(box(x - 3.25, x + 3.25, c - 3.45, c + 3.45, -9, 9))
+        q.append(box(x - 1.8, x + 1.8, c + 3, c + 8, -9, 9))
+        q.append(box(x - 3.80, x + 3.80, c - 3.95, c + 3.95, -9, LID))
+        q.append(box(x - 1.8, x + 1.8, c, c + 9.16, -9, LID + 0.15))
+    return _placed(union(q), y, side)
 
 
-def cut(x, y, side=1, c=0.30):
-    """Recess, wire channel and passages for inserting the stabiliser from above."""
-    q = []
-    for k in (-1, 1):
-        X = k * HALF
-        q += [
-            box(X - 3.125, X + 3.125, -5.55, 7.25, -9, 9),
-            box(X - 0.85 - c / 2, X + 0.85 + c / 2, 6.9, 8.15, -9, 9),
-            box(X - 2.95 - c / 2, X + 2.95 + c / 2, -6.4, 9.77 + c, -9, TOP - LID),
-        ]
-        q += [
-            box(*sorted((k * 6.9, k * 9.1)), 4.1, 6.95, -9, 9),
-            box(*sorted((k * 6.9, k * 9.1)), 6.8, 7.2, -0.8, TOP - LID),
-        ]  # passage in the lid (the maker has it at 0.1 to 2.6; here nearer to the channel, so less tilt is needed), open to the channel under the lid
-    q += [
-        box(-HALF, HALF, 7.05, 9.05, -9, TOP - LID),
-        box(-7.1, 7.1, 5.6, 7.2, -0.8, TOP - LID),
-    ]
-    return flip(union(q), side).translate((x, y, 0))
+def stab_feet(at, y, side=1):
+    """Supports on the base, 0.15 below the flanges. The bottom of the stroke rests on them."""
+    c = BEHIND + 0.45
+    q = [box(a, a + 1.05, c - 3.10, c + 3.20, floor(y) + 0.4, LID - 1.15) for x in at for a in (x - 3.40, x + 2.35)]
+    return _placed(union(q), y, side)
 
 
 B1, B2 = (-2.325, 2.325), (-1.3, 1.3)
@@ -221,7 +207,7 @@ def rects(turn):
 
 
 def axis(x, wid, h, ya, yb, rad):
-    return local(
+    return from_floor(
         m.Manifold.hull_points(
             [
                 (i, j, z + 4.325)

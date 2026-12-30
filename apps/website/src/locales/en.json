@@ -27,8 +27,6 @@
     "D13": "D13, between D2 and D3",
     "D17": "D17, between D7 and D8",
     "board": "To hole {{hole}} on the board",
-    "switch 2": "Middle pin of the power switch",
-    "switch 3": "Outer pin of the power switch",
     "holder": "Holder {{n}} {{sign}}"
   },
   "lists": {
@@ -155,7 +153,7 @@
       "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
       "Power board": ["Boards", "PCB power 5 V"],
       "USB-C outlet": ["Inner USB-C port", "5 V power left"],
-      "Power switch": ["Power switches", "EG1218 on off"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
       "Power knob": ["Power sliders", "on off knob"],
       "Battery holder": ["Battery holders", "CR2032"],
       "Battery": ["Batteries", "CR2032 coin cell"],

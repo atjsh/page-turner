@@ -65,7 +65,7 @@ pub fn read(path: &Path) -> Result<Vec<Key>> {
         keys.insert(i, key);
     }
     ensure!(
-        ids.len() == 72 && keys.keys().copied().eq(0..62),
+        ids.len() == 70 && keys.keys().copied().eq(0..62),
         "Unexpected key or cover count"
     );
     Ok(keys.into_values().collect())

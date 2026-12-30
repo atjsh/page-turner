@@ -16,23 +16,26 @@ import covers
 import manifold3d as m
 import numpy as np
 from fittings import (
-    REAR_STOPS, TURNS, bay, bolt, cells, head, hook, rear, saddle, supports, tray,
+    REAR_STOPS, TURNS, bay, bolt, cells, head, hook, rear, recess, saddle, supports,
 )
 from common import switch
 from geometry import (
     HERE,
+    LID,
     C,
     D,
     H,
+    POCKET,
     S,
     U,
     Y,
     axis,
     box,
     cross,
-    cut,
     cyl,
+    facing,
     floor,
+    local,
     loft,
     post,
     rot,
@@ -40,6 +43,9 @@ from geometry import (
     rr,
     socket,
     stab,
+    stab_cut,
+    stab_feet,
+    stems,
     union,
     world,
     write,
@@ -51,11 +57,11 @@ def outer(W):
     def ring(h, s):
         pts = []
         for x, y in rr(0.725 + s, W - 0.725 - s, 0.725 + s, Y - s, 2.2 - s):
-            z = (h - H - y * S) / C
+            z = (h - POCKET - H - y * S) / C
             d = (0.42 - z) * math.tan(math.radians(0.6))
             yy = y + d * (1 - 2 * (y - 0.725) / (D - 1.45))
             pts.append(
-                (x + d * (1 - 2 * (x - 0.725) / (W - 1.45)), yy, (h - H - yy * S) / C)
+                (x + d * (1 - 2 * (x - 0.725) / (W - 1.45)), yy, (h - POCKET - H - yy * S) / C)
             )
         return pts
 
@@ -63,6 +69,16 @@ def outer(W):
     for a in np.linspace(0, np.pi / 2, 21):
         pts += ring(0.72 * (1 - np.cos(a)), 0.72 * (1 - np.sin(a)))
     return m.Manifold.hull_points(pts)
+
+
+RING = (67.725, 56.702), (86.9625, 57.702)
+
+
+def pocket(r):
+    """Place for a round magnet ring in the bottom, with a small chamfer."""
+    q = m.Manifold.cylinder(1 + POCKET, 31, 31, 256).translate((0, 0, -1))
+    q += m.Manifold.cylinder(0.30, 31.30, 31, 256).translate((0, 0, -0.10))
+    return local(q.translate((*RING[r], 0)))
 
 
 def pan(W, r):
@@ -84,16 +100,7 @@ def pan(W, r):
     p = a - void
     for x in [10.85, W - 10.85] if r else [10.85]:
         p -= axis(x, 10.36, 4.22, -4, 2, 1.72)
-    p -= axis(W - 37.57 if r else 37.57, 8.40, 3.0, -4, 2, 1.0)
     return p
-
-
-def lowseat(r, k):
-    return {
-        (False, "Space"): 0.40,
-        (False, "Control"): 0.29,
-        (True, "Shift"): 0.85,
-    }.get((r, k), 2.20)
 
 
 def lift(r, k):
@@ -101,53 +108,7 @@ def lift(r, k):
         return 0.25
     if k == "Esc":
         return 0.12
-    if not r and k == "Space":
-        return -0.34
     return 0.0
-
-
-def stepcut(x, y, h):
-    shift = h - 2.2
-    # The standard clip lip and hook passage move with the complete flange. The switch stays on the main plane.
-    void = cut(x, y).translate((0, 0, shift))
-    for s in (-1, 1):
-        u = x + 12 * s
-        void += box(
-            u - 3.25, u + 3.25, y - (7.47 if x < 25 else 7.55), y + 8.84, h, 4.0
-        )
-        void += box(u - 3.125, u + 3.125, y - 5.67, y + 7.38, -4.0, 4.0)
-    void += box(x - 9.15, x + 9.15, y + 5.60, y + 7.28, -4.0, h - 1.10)
-    void += box(x - 9.15, x + 9.15, y + 3.50, y + 5.70, -1.6, h - 1.10)
-    # Merge narrow returns into the adjacent through-openings. Keep the central switch clip shelves.
-    void += box(x - 7.13, x + 7.13, y + 3.5, y + 7.50, -4.0, 0.01)
-    # Reinforce the centre bore. Bevel only the underside at Shift for its lead.
-    if x > 125:
-        void -= m.Manifold.cylinder(1.6, 3.50, 4.10, 32).translate((x, y, -1.6))
-    else:
-        void -= cyl(x, y, 3.73, -2, 0)
-    for s in [-1, 1]:
-        a, b = sorted((x + s * 6.85, x + s * 9.13))
-        void += box(a, b, y + 3.5, y + 6.95, -4.0, 4.0)
-    if x < 25:
-        void += box(0.8, 4.1, y - 7.47, y + 10.07, -3.0, 0.42)
-        void += box(3.05, 4.1, y - 7.47, y + 8.84, h, 4.0)
-    if y < 15:
-        void += box(x - 15.25, x - 8.75, 4.10, 4.45, -4.0, -0.70) + box(
-            x + 8.75, x + 15.25, 4.10, 4.45, -4.0, -0.70
-        )
-        for u in (x - 12, x + 12):
-            void += box(u - 3.125, u + 3.125, 4.45, 5.18, -4, h - 1.10)
-        void += box(134.3, 137.0, 1.8, 22.00, -3.0, 0.42)
-        void += box(134.3, 135.0625, y - 7.55, y + 8.84, h, 4.0)
-        void += (
-            box(102.2, 104.5, 3.05, y + 9.22, -3.0, 4.0)
-            + box(102.0, 110.75, 1.85, 4.10, -4.0, 0.42)
-            + box(128.25, 137.0, 1.8, 4.10, -4.0, 0.42)
-        )
-    if x > 125:
-        void += box(138.5, 147.0, 21.0, 23.95, -3.0, -0.25)
-        void += box(143.25, 146.40, 21.95, 23.95, -3.0, 4.0)
-    return void
 
 
 def deck(r, W):
@@ -204,7 +165,6 @@ def deck(r, W):
             continue
         mx, my, d = float(row["stem_x"]), float(row["stem_y"]), int(row["turn"])
         z = lift(r, k)
-        back = 7.41 if k == "Space" and not r else 7.5  # 1 mm to the groove of V
         holes.extend(
             [
                 box(
@@ -215,8 +175,10 @@ def deck(r, W):
                     0,
                     5,
                 ),
-                box(mx - 7.5, mx + 7.5, my - 3.5, my + 3.5, 0, 1.1),
-                box(mx - 3.5, mx + 3.5, my - 7.5, my + back, 0, 1.1),
+                # Room below the plate for the two catches, which lie across the pins.
+                box(mx - 7.5, mx + 7.5, my - 3.5, my + 3.5, 0, 1.1)
+                if d % 180
+                else box(mx - 3.5, mx + 3.5, my - 7.5, my + 7.5, 0, 1.1),
                 cyl(mx, my, 2.70, -2, 0),
             ]
         )
@@ -235,28 +197,27 @@ def deck(r, W):
         if k == "Esc":
             # Open the rear pin bore to the tray edge instead of a 0.33 mm fin.
             holes.append(box(mx - 1.70, mx + 1.70, my + 5.9, D, -2, 0))
-        if z < 0:
-            deck += box(mx - 8.62, mx + 7.30, my - 6.6, my + 7.65, -1.6 + z, -1.59)
         if z > 0:
             holes.append(box(mx - 9.2, mx + 9.2, my - 9.2, my + 9.2, -2, -1.6 + z))
-        # Solder pads already hang .60 off the tray. No shallow closed lead wells.
-        if span == 1.75:
-            hs = lowseat(r, k)
-            holes.append(stepcut(mx, my, hs))
-            sb.append(stab(mx, my).translate((0, 0, hs - 2.20)))
-        if span == 2.25:
+        if row["id"] in ("L30", "R37"):  # the recess of the outer cell ends below the front catch
+            holes.append(box(mx - 3.5, mx + 3.5, my - 7.5, my - 7.125, -0.25, 0.5))
+        if at := stems(row):
+            side = facing(row)
+            holes.append(stab_cut(at, my, side))
+            sb.append(stab(at, my, side))
+            ribs.append(stab_feet(at, my, side))
+            # Merge thin walls between the switch, its pins, the housings and the wire.
+            (a, b), (u, v) = (rot(p, d) for p in switch.PINS)
             holes.extend(
                 [
-                    cut(mx, my),
-                    box(mx - 9.15, mx + 9.15, my + 5.60, my + 7.28, -3.0, 1.10),
-                    box(mx - 9.15, mx + 9.15, my + 3.50, my + 5.70, 0.0, 1.10),
+                    box(mx - 8.4, mx + 8.4, *sorted((my + side * 7.0, my + side * 8.0)), -9, LID + 0.10),
+                    box(*sorted((mx + u, at[u > 0] - math.copysign(3.7, u))), my + v - 1.2, my + v + 1.2, -2, 0),
+                    box(mx + a - 1.7, mx + a + 1.7, *sorted((my + b, my + side * 7.1)), -2, 0),
                 ]
             )
-            if k == "Shift":
-                # Match the 6.25 opening all the way to the battery recess.
-                for u in (mx - 12, mx + 12):
-                    holes.append(box(u - 3.125, u + 3.125, 22.88, 23.55, -2, 1.10))
-            sb.append(stab(mx, my))
+            # Here the wire holders reach the openings of B, right Shift and Fn.
+            for u in {"L44": at[1:], "R27": at}.get(row["id"], ()):
+                holes.append(box(u - 1.8, u + 1.8, *sorted((my + side * 10, my + side * 11.15)), -9, LID + 0.15))
         sw.append(socket(mx, my, d, z))
         trim.append(post(mx, my))
         if k in ("Esc", "Del"):
@@ -287,43 +248,11 @@ def deck(r, W):
         if r and y == 19.05:
             q -= cyl(124.7875, 15.715, 2.73, -2, 1)
         holes.append(q)
-    # Keep a continuous 1 mm seat on the low cover edges.
+    # The cells sit in recesses from below. Their edges keep the holders in place.
     for x in cells[r]:
-        lo = max(3.05, x - 13.35)
-        hi = min(W - 3.05, x + 13.35)
-        if x == 17.61:
-            hi = 31.0
-            holes.append(box(6.20, 31.20, 21.90, 22.88, -4, 1.10))
-        if x == 149.0775:
-            lo = W - 31.0
-            holes.append(box(W - 6.0, W - 2.92, 20.0, 23.6, -3.0, 0.0))
-        end = 22.80 if x in (89.3, 77.80) else 22.12
-        holes.extend(
-            [
-                box(lo, hi, 3.05, 20.38, -5, 3.0),
-                box(
-                    x - 5.8275 if x == 149.0775 else x - 8,
-                    x + 8,
-                    20.0,
-                    23.95,
-                    -4.0,
-                    0.0,
-                ),
-                box(lo, hi, 19.8, end, -4, 1.185),
-                box(lo, hi, 1.50, end, -3.0, 0.42),
-            ]
-        )
-    if r:
-        holes.extend(
-            [
-                box(43.90, 64.50, 3.05, 17.75, -4.0, 4.0),
-                box(43.9, 65.0, 1.0, 19.0, -3.0, 0.42),
-            ]
-        )
-    holes += [
-        box(1.0, W - 1.0, 1.0, D - 1.0, -4.0, 0.42)
-        ^ box(*([1.0, 4.7] if not r else [W - 4.7, W - 1.0]), 1.5, 22.12, -4.0, 1.0)
-    ]
+        holes.append(recess(x))
+    if not r:  # the leads of the outer cell pass the catch of Option
+        holes.append(box(29.0, 31.05, 11.0, 14.3, 0, 1.1))
 
     # Remove isolated ends of the under-seat cut at the two rear corners.
     holes.append(box(1.0, 3.8, D - 3.8, D - 1.0, 0.0, 0.42))
@@ -347,7 +276,7 @@ BOSSES = (
     [(24.95, 70.82), (128, 69.78), (131.3625, 42.50)],
     [(141.90, 69.84), (6.75, 42.50)],
 )
-HOOKS = ([57.15, 95.25, 114.30], [30, 65, 85.725])
+HOOKS = ([57.15, 95.25, 114.30], [23, 65, 85.725])
 
 
 def ring(W, inset, z, Z, r):
@@ -375,8 +304,8 @@ def meet(r, W, P, d, bays):
     for yy in (32.5, 51.25):
         for x in (1.5, W - 2.52):
             P += box(x, x + 1.02, yy - 1.8, yy + 1.8, -2.90, 0.42)
-    for xx in (61.0, 98.0) if r else (52.0, 105.0):
-        for a in (1.50, D - 2.52):
+    for a, lands in (1.50, (41.5, 98.0) if r else (52.0, 105.0)), (D - 2.52, (61.0, 98.0) if r else (52.0, 105.0)):
+        for xx in lands:
             P += box(xx - 2.0, xx + 2.0, a, a + 1.02, -2.9, 0.42)
     for b in bays:
         P -= b["notch"]
@@ -420,14 +349,7 @@ def wall(W):
 
 
 # Thin strips between a skirt groove and the opening beside it, removed together with the groove.
-STRIPS = (
-    [(28.5, 34.0, 56.3, 57.5), (33.3325, 33.8, 39.9, 40.3)],
-    [
-        (115.0, 124.0, 37.9, 38.4),
-        (130.1, 136.5, 57.19, 57.4),
-        (32.43125, 34.43125, 18.99, 19.3),
-    ],
-)
+STRIPS = [(31.5, 35.3, 37.9, 38.4)], []
 
 
 def grooves(r):
@@ -467,18 +389,14 @@ def assemble(r, seated=True):
     bays = [bay(x, W) for x in cells[r]]
     for ba in bays:
         a = (a - ba["opening"]) + ba["stand"]
-        deck0 = (deck0 - ba["socketcut"] + ba["post"] + ba["clip"]) - ba["nut_pocket"]
+        deck0 = (deck0 - ba["socketcut"] + ba["post"]) - ba["nut_pocket"]
     base, plate, modules = rear(r, W, a + ribs, deck0)
     base, plate, bolts, nuts = meet(r, W, base, plate, bays)
-    base, plate = supports(base, plate + tray() if r else plate, r)
+    base, plate = supports(base, plate, r)
     bare = plate - grooves(r) + wall(W)
-    for k in rows(r):
-        if k["key"] == "Option":
-            # The battery clips would reach into this switch.
-            x, y = float(k["stem_x"]), float(k["stem_y"])
-            bare -= box(x - 7.125, x + 7.125, y - 7.125, y + 7.125, 0, 5)
     return dict(
-        base=base,
+        base=base - pocket(r),
+        flat=base,
         deck=with_hooks(r, bare, 0.2 if seated else 0.0),
         bare=bare,
         screw=bolts,
@@ -495,6 +413,7 @@ def printed(r, assembly, bays):
     side = "right" if r else "left"
     out = {
         side + "-base": assembly["base"],
+        side + "-base-flat": assembly["flat"],  # for printers that cannot bridge the pocket
         side + "-knob": assembly["button"],
     }
     for name, beam in covers.BEAMS.items():

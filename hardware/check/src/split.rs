@@ -55,10 +55,10 @@ pub fn port(doc: &Document) -> Result<Nets> {
     for (r, value, height, fit) in [
         ("D1", "BAT85S", "2.1", "Both"),
         ("D2", "BAT85S", "2.1", "Both"),
-        ("R1", "330", "2.36", "Both"),
+        ("R1", "270R 1/4W", "2.6", "Both"),
         ("Q1", "LP0701N3-G", "3.6", "Both"),
         ("C1", "100u 6.3V", "5.3", "Both"),
-        ("C2", "22u", "3.2", "Both"),
+        ("C2", "4.7u 25V", "3.2", "Both"),
         ("K1", "AQY211EH", "3.4", "Right"),
         ("F1", "PTR060V0010-BK", "3.5", "Right"),
         ("R3", "330", "2.1", "Right"),
@@ -78,6 +78,7 @@ pub fn port(doc: &Document) -> Result<Nets> {
     ] {
         field(parts.take(r, v)?, "Fit", "Wire")?;
     }
+    field(parts.take("SW1", "SSSS811101")?, "Fit", "Both")?;
     parts.finish()?;
     let mut map = Nets::new();
     for (net, pins) in [
@@ -93,9 +94,10 @@ pub fn port(doc: &Document) -> Result<Nets> {
         ("CC2", "J2.3 D22.1"),
         ("BT1", "J3.1 D1.2"),
         ("BT2", "J3.2 D2.2"),
-        ("CELL+", "D1.1 D2.1 C1.1 J3.3"),
-        ("VSW", "J3.4 Q1.3"),
-        ("3V3", "J3.5 Q1.1 C2.1"),
+        ("CELL+", "D1.1 D2.1 C1.1 SW1.2"),
+        ("VSW", "SW1.3 Q1.3"),
+        ("NC", "SW1.1"),
+        ("3V3", "J3.3 Q1.1 C2.1"),
     ] {
         connect(&mut map, net, pins);
     }
@@ -103,23 +105,15 @@ pub fn port(doc: &Document) -> Result<Nets> {
 }
 fn power(parts: &mut Parts, side: Side) -> Result<Nets> {
     let mut map = Nets::new();
-    for (r, v) in [
-        ("A2", "Board"),
-        ("BT1", "CR2032"),
-        ("BT2", "CR2032"),
-        ("SW1", "EG1218"),
-    ] {
+    for (r, v) in [("A2", "Board"), ("BT1", "CR2032"), ("BT2", "CR2032")] {
         parts.take(r, v)?;
     }
     for (net, pins) in [
         ("CELL_1", "BT1.1 A2.J3.1"),
         ("CELL_2", "BT2.1 A2.J3.2"),
         ("GND", "A1.13 BT1.2 BT2.2 A2.J4.3 A2.J4.4"),
-        ("3V3", "A1.12 A2.J3.5"),
+        ("3V3", "A1.12 A2.J3.3"),
         ("VBUS", "A1.14"),
-        ("CELL+", "SW1.2 A2.J3.3"),
-        ("VSW", "SW1.3 A2.J3.4"),
-        ("NC", "SW1.1"),
     ] {
         connect(&mut map, net, pins);
     }

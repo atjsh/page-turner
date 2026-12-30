@@ -17,7 +17,7 @@ OUT = Path(__file__).resolve().parents[3] / "apps/website/src/manual/split-keybo
 BLACK, WHITE = "#000", "#fff"
 WIDTHS = (136.66, 165.24)  # of the halves
 WEDGE = 3  # degrees by which the keys rise to the rear
-RINGS = ((67, 55), (79, 57))  # from the outer side and from the front
+RINGS = ((67, 56), (79, 57))  # from the outer side and from the front
 
 # Angles in degrees: the inner side up, the rear down. `head` is the height of the stand under the keyboard, `home` that of
 # the home rows left and right, `rest` that of the arm rests. `tip` and `wrist` are places of the right hand from the middle
@@ -86,7 +86,7 @@ def keyboard(d, name, p, right, front):
     outer, depth = RINGS[right]
     # Along the face of the stand from its middle to the fingers, and what the keys are above it there.
     across = (outer - 79.5 if right else 68.5 - outer) if front else 47.6 - depth
-    rise = 19.5 if front else 19.5 + 47.6 * sin(radians(WEDGE)) - 2.5
+    rise = 21.3 if front else 21.3 + 47.6 * sin(radians(WEDGE)) - 2.5
     tip = p["tip"][0] * s if front else p["tip"][1]
     x0 = tip - across * cos(slope) + rise * sin(slope)
     z0 = p["home"][right] - across * sin(slope) - rise * cos(slope)
@@ -118,11 +118,11 @@ def keyboard(d, name, p, right, front):
     d.area(on(-29, 0), on(29, 0), on(29, -8), on(-29, -8), fill=BLACK)
     start = (outer - width if right else -outer) if front else -depth
     lift = (lambda x: 0) if front else (lambda x: x * sin(radians(WEDGE)))
-    d.area(on(start, 0), on(start + width, 0), on(start + width, 11 + lift(width)), on(start, 11 + lift(0)))
+    d.area(on(start, 0), on(start + width, 0), on(start + width, 12.8 + lift(width)), on(start, 12.8 + lift(0)))
     n = round(width / 19)
     for i in range(n):
         a, b = width * i / n, width * (i + 1) / n
-        d.area(on(start + a + 1, 11 + lift(a)), on(start + b - 1, 11 + lift(b)), on(start + b - 2, 19 + lift(b)), on(start + a + 2, 19 + lift(a)), line=0.6)
+        d.area(on(start + a + 1, 12.8 + lift(a)), on(start + b - 1, 12.8 + lift(b)), on(start + b - 2, 20.8 + lift(b)), on(start + a + 2, 20.8 + lift(a)), line=0.6)
 
 
 def hand(d, p, right):

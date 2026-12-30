@@ -1,4 +1,4 @@
-"""USB-C outlet and level shared board in desk mm. Run via check.py or web_model.py."""
+"""USB-C outlet and level shared board in the floor frame, mm. Run via check.py or web_model.py."""
 
 import math
 
@@ -12,7 +12,12 @@ from common import components
 
 PCB = Board(HERE, "board", (39, 172.9))
 REAR = max(y for x, y in PCB.edge)
-FRONT = max(y for x, y in PCB.edge if y < REAR)
+FRONT = min(y for x, y in PCB.edge if x == max(PCB.edge)[0])
+SWITCH = PCB.parts["SW1"]
+# The arm with the power switch: left and right edge, and its rear edge behind the lever.
+ARM = min(x for x, y in PCB.edge)
+ARM_REAR = max(y for x, y in PCB.edge if x == ARM)
+ARM = ARM, max(x for x, y in PCB.edge if y == ARM_REAR)
 LEFT = 5.8
 BOTTOM = 1.60
 TOP = BOTTOM + PCB.thickness
@@ -22,6 +27,16 @@ X = 10.85
 def wire_joint(p):
     # The stripped 1.5 mm end stays inside the plated hole. Solder goes on the front.
     return m.Manifold.cylinder(0.30, p.w / 2 - 0.08, 0.45, 32).translate((p.x, p.y, TOP))
+
+
+def power_switch():
+    """Alps SSSS811101 on its lands, lever at ON, with the solder. Its pegs stand in the holes of the board."""
+    body = box(-3.35, 3.35, -1.63, 0.97, TOP, TOP + 1.40) + box(-3.85, 3.85, -1.63, 0.97, TOP, TOP + 0.20)
+    body += union([m.Manifold.cylinder(0.50, 0.40).translate((x, -0.33, TOP - 0.50)) for x in (-1.5, 1.5)])
+    body += union([box(p.u - p.w / 2, p.u + p.w / 2, p.v - p.d / 2, p.v + p.d / 2, TOP, TOP + 0.40)
+                   for p in SWITCH.pads if not p.drill])
+    lever = box(0.10, 1.40, -3.13, -1.63, TOP + 0.10, TOP + 1.20)
+    return SWITCH.place(body), SWITCH.place(lever)
 
 
 def power_part(ref, deep):
@@ -57,10 +72,12 @@ def used(ref, p, right):
 
 
 def carrier(right):
-    """Return the fitted board, part envelopes and solder in the desk frame."""
+    """Return the fitted board, part envelopes and solder in the floor frame."""
     bodies, tails = {}, []
     for ref, f in PCB.parts.items():
         assert f.side == "F.Cu", ref
+        if ref == "SW1":
+            continue
         if not any(used(ref, p, right) for p in f.pads):
             continue
         for p in f.pads:

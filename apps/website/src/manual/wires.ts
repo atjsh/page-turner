@@ -49,7 +49,7 @@ function measure(first: Section) {
 
   // Allow 10% for bends and 8 mm for stripping a continuous wire, 6 mm for a single link.
   // The open assembly also needs 10 mm of working stock beyond the last joint.
-  const handling = (/^(XIAO|switch) /.test(from) ? 25 : 0) + (from.startsWith('holder ') ? 15 : 0);
+  const handling = (from.startsWith('XIAO ') ? 25 : 0) + (from.startsWith('holder ') ? 15 : 0);
   const cut = scan ? up((closed + tail) * 1.1 + extra + 8, 10) : up(closed * 1.1 + handling + 6);
   return {
     // Match the apostrophe Satteri prints in the other key tables.
@@ -66,7 +66,7 @@ export const outletCut = mm(Math.max(...outlet));
 
 const edge = ['D11', 'D12', 'D13', 'D17'];
 const pads = [...edge, ...Array.from({ length: 11 }, (_, i) => `D${i}`), '3V3', 'GND', '5V'];
-const ends = ['switch 2', 'switch 3', 'holder 1 +', 'holder 1 -', 'holder 2 +', 'holder 2 -'];
+const ends = ['holder 1 +', 'holder 1 -', 'holder 2 +', 'holder 2 -'];
 
 export function wireTable(language: Language, kind: 'S' | 'C' | 'pads' | 'power', half?: 'R' | 'L'): string[][] {
   const t = speak(language, 'wires');
@@ -97,7 +97,7 @@ export function wireTable(language: Language, kind: 'S' | 'C' | 'pads' | 'power'
       return links[0];
     });
     if (right.to !== left.to) throw Error(`${end} goes into two different holes`);
-    const [part, n, sign] = end.split(' ');
-    return [part === 'holder' ? t('holder', { n, sign: sign.replace('-', '−') }) : t(end), right.to.slice(6), measure(right).cut, measure(left).cut];
+    const [, n, sign] = end.split(' ');
+    return [t('holder', { n, sign: sign.replace('-', '−') }), right.to.slice(6), measure(right).cut, measure(left).cut];
   })];
 }

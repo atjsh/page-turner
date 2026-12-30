@@ -20,11 +20,8 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
             .context("file name")?;
         let part = part(stem).with_context(|| format!("no part for {stem}"))?;
         let print = size(&fs::read(&path)?).with_context(|| stem.to_string())?;
-        // Decks, covers and knobs lie level in the print and tilted in the table, so only their width compares.
-        let axes = if ["deck", "cover", "knob"]
-            .iter()
-            .any(|p| part.starts_with(p))
-        {
+        // Decks and covers lie level in the print and tilted in the table, so only their width compares.
+        let axes = if ["deck", "cover"].iter().any(|p| part.starts_with(p)) {
             1
         } else {
             3
@@ -58,8 +55,9 @@ fn part(stem: &str) -> Option<String> {
         "cap" => return Some(format!("keycap-{}", rest.split('-').next()?.to_uppercase())),
         _ => return Some(stem.into()),
     };
-    // Both springs fit the same deck in the viewer.
+    // The viewer shows one deck and one base for every way of printing.
     let rest = match rest {
+        "base-flat" => "base",
         "deck-flex" => "deck",
         rest => rest.strip_suffix("-x2").unwrap_or(rest),
     };
@@ -101,6 +99,7 @@ mod tests {
     fn names_the_part_of_a_file() {
         for (stem, name) in [
             ("left-base", "base-L"),
+            ("right-base-flat", "base-R"),
             ("left-deck-flex", "deck-L"),
             ("right-deck-flex", "deck-R"),
             ("cap-l01-x45-tight", "keycap-L01"),
@@ -108,7 +107,7 @@ mod tests {
             ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
             ("cap-l01-x45", "keycap-L01"),
-            ("cover-R41", "cover-R41"),
+            ("cover-R44", "cover-R44"),
         ] {
             assert_eq!(part(stem).as_deref(), Some(name));
         }

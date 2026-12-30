@@ -262,8 +262,12 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
     let port = matches!(kind, Board::Port);
     let sm = matches!(kind, Board::PageTurner(Mount::Surface));
     let mut pads = Vec::new();
-    let copper = layer("B.Cu")?;
-    for pin in copper.descendants().filter(|n| n.has_tag_name("PinRef")) {
+    // Only the power switch of the shared board lies on the front alone.
+    let front = layer("F.Cu")?
+        .descendants()
+        .filter(|n| port && n.attribute("componentRef") == Some("SW1"));
+    let back = layer("B.Cu")?.descendants();
+    for pin in back.chain(front).filter(|n| n.has_tag_name("PinRef")) {
         let part = pin.attribute("componentRef").context("Missing reference")?;
         let number = pin.attribute("pin").context("Missing pin")?;
         let pad = pin.parent().context("Missing pad")?;
@@ -284,6 +288,9 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
             ("Q1.1", _) if !port => "S",
             ("Q1.2", _) if !port => "G",
             ("Q1.3", _) if !port => "D",
+            ("SW1.1", "NC") if port => "OFF",
+            ("SW1.2", "CELL+") if port => "SW1",
+            ("SW1.3", "VSW") if port => "ON",
             _ if !part.starts_with('J') => continue,
             ("J4.3", "GND") => "G2",
             ("J4.4", "GND") => "G3",
@@ -329,7 +336,7 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
             words.push((word, bounds.center()));
         }
         let other = if port {
-            [("LEFT: EMPTY", 1), ("1", 2)]
+            [("USB   RIGHT ONLY", 1), ("1", 2)]
         } else {
             [("ON", 1), ("OFF", 1)]
         };
@@ -477,6 +484,9 @@ mod tests {
             Ok(legends(&Document::parse(&data)?, Board::Port).is_ok())
         };
         assert!(check(board)?);
+        assert!(!check(
+            &board.replace(r#"(gr_text "ON""#, r#"(gr_text "OFF""#)
+        )?);
         for (a, b) in [("B1", "B2"), ("+", "-")] {
             let label = |s| format!("(gr_text \"{s}\"");
             let (a, b) = (label(a), label(b));

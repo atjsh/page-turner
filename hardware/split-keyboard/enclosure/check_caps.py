@@ -4,11 +4,12 @@ Distances are in mm. A positive margin means clearance. The switch can stop
 a tilted press after actuation. A straight nominal press must reach full travel.
 """
 
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 from itertools import combinations
 from math import cos, hypot, radians, sin
-from multiprocessing import Pool
 
 sys.dont_write_bytecode = True
 
@@ -16,7 +17,7 @@ import numpy as np
 
 import caps
 import case
-from geometry import HALF, HERE, KEYS, TOP, U, box, local, read, stab
+from geometry import BEHIND, HERE, KEYS, U, box, facing, local, read, stab
 
 # geometry sets up the shared hardware package.
 # isort: split
@@ -35,10 +36,12 @@ DETAIL = 0.80  # dot height, tip diameter and gaps for powder removal
 DOT_AIR = 0.60  # nominal straight press at maximum stroke
 WALL = 1.00  # straight skirt runs and roof
 LEDGE = 0.80
-CHANNEL = 1.20  # stabiliser post gaps at the grip
 ROOT = 1.54  # relieved part of the channel
+SPRINGS = {6.60: 1.00, 7.40: 0.60, 8.50: 0.60}  # opening between them by height
+PRESS_STOP = 8.25
+SPRING_ROOM = 0.70  # a spring gives 0.20, or 0.37 with the opening ERROR narrower. The wall may be ERROR nearer.
 END = 0.40  # shortest ray through the round end of a 1.01 rail with R0.60
-TILT = {1.75: 0.67, 2.25: 0.60}
+TILT = {2.25: 0.60, 3.25: 0.60, 4.75: 0.19}  # 0.25 lift of one stabiliser over its span
 FREE_TILT = 2.0
 CONTACT = 0.0001
 MESH_TOL = 0.0001
@@ -102,7 +105,7 @@ def read_cap(stem, design, light):
     return q
 
 
-def post_gaps(q, k, label, slot):
+def post_gaps(q, k, label, slot, turned=False):
     """Check both sides of the stem and each stabiliser at the grip and root."""
     # Only the raised ribs grip. Measure the printed posts below the bearing face.
     at = (k.dx, k.dy, 0)
@@ -115,25 +118,27 @@ def post_gaps(q, k, label, slot):
         f"{label} stem tip to seat",
     )
     wall_gap = posts.min_gap(switch.wall().translate(at), 1)
-    seats = [(k.dx, 6.30)]
-    if k.units in TILT:
-        z = 7.0 if k.step is None else k.step + 4.8
-        seats.extend([(k.dx - HALF, z), (k.dx + HALF, z)])
-    for x, base in seats:
-        for z, width in [(base + 0.40, slot if x == k.dx else CHANNEL), (base + 1.20, ROOT)]:
-            # Wide stabiliser seats have extra play across the key.
-            lateral = 1.60 if k.step is None and x != k.dx else width
-            for side in (-1, 1):
-                for sign in (-1, 1):
-                    for a, b, gap in (
-                        ((x + side * 1.20, k.dy, z), (0, sign, 0), width),
-                        ((x, k.dy + side * 1.20, z), (sign, 0, 0), lateral),
-                    ):
-                        hits = q.ray_cast(a, np.add(a, b))
-                        require(
-                            hits and abs(2 * hits[0].distance - gap) < MESH_TOL,
-                            f"{label} post gap at {a} along {b}",
-                        )
+    def gap(at, along, want):
+        hits = q.ray_cast(at, np.add(at, along))
+        require(hits and abs(2 * hits[0].distance - want) < MESH_TOL, f"{label} post gap at {at} along {along}")
+
+    for side in (-1, 1):
+        for sign in (-1, 1):
+            for z, width in ((6.70, slot), (7.50, ROOT)):
+                gap((k.dx + side * 1.20, k.dy, z), (0, sign, 0), width)
+                gap((k.dx, k.dy + side * 1.20, z), (sign, 0, 0), width)
+    for x in k.stems:
+        y, s = k.dy + (-BEHIND if turned else BEHIND), caps.anchor(k, x)
+        for z, width in SPRINGS.items():
+            for sign in (-1, 1):
+                gap((x - s * 1.50, y, z), (0, sign, 0), width)
+        hits = q.ray_cast((x + s, y, 5), (x + s, y, 9))
+        require(hits and abs(hits[0].position[2] - PRESS_STOP) < MESH_TOL, f"{label} stop of the stabiliser")
+        # Nothing may stand outside the free length of the two springs.
+        for sign in (-1, 1):
+            face = y + sign * 3.40
+            room = box(*sorted((x - s * 2.05, x + s * 2.55)), *sorted((face + sign * 0.01, face + sign * SPRING_ROOM)), 6.45, 9)
+            require((room ^ q).volume() < VOLUME_TOL, f"{label} room behind a spring at {x:.2f}")
     return wall_gap
 
 
@@ -153,8 +158,16 @@ def subdivide(t):
 
 
 def thickness(q, k):
+    """Smallest depths at the round end, ledge, roof and rails. Small batches keep the memory low."""
+    t = triangles(q)
+    batches = np.array_split(t, len(t) // 200 + 1)
+    low = np.min([cast(q, k, s) for t in batches for s in subdivide(t) if len(s)], axis=0)
+    require(np.isfinite(low).all(), "No samples on the ledge or roof")
+    return low
+
+
+def cast(q, k, t):
     """Cast an inward ray from the centre of every surface sample."""
-    t = np.concatenate(list(subdivide(triangles(q))))
     a, b, c = t.transpose(1, 0, 2)
     n = np.cross(c - a, b - a)
     direction = n / np.linalg.norm(n, axis=1)[:, None]
@@ -182,7 +195,7 @@ def thickness(q, k):
         (y > 9 + MESH_TOL) & (abs(ny) > 0.9999)
     )
     rails = (xs | ys | (lip & (z > 7.50))) & (z < 8.098 - MESH_TOL)
-    return (d.min(), d[ledge].min(), d[roof].min(), d[rails].min(initial=length))
+    return d.min(), d[ledge].min(initial=np.inf), d[roof].min(initial=np.inf), d[rails].min(initial=length)
 
 
 def printed_thickness(label, k):
@@ -246,15 +259,13 @@ def stop(moving, fixed, until, error):
 
 
 @cache
-def obstacles(k, turn):
-    housing = switch.housing(turn)
-    if k.units in TILT:
-        # Fixed walls of the guides. The sliders move with the cap and their
+def obstacles(k, turn, side):
+    housing = switch.housing(turn).translate((k.dx, k.dy, 0))
+    if k.stems:
+        # Fixed walls of the stabiliser. The sliders move with the cap and their
         # intentional grip is not a collision.
-        frame, _, _ = stab(0, 0, parts=True)
-        height = k.step if k.step is not None else TOP
-        housing += frame.translate((0, 0, height - TOP))
-    return housing.translate((k.dx, k.dy, 0))
+        housing += stab(k.stems, k.dy, side, parts=True)[0]
+    return housing
 
 
 @cache
@@ -301,7 +312,7 @@ def check():
         labels == set(print_shapes),
         f"Missing or extra print files: {labels ^ set(print_shapes)}",
     )
-    require(len(KEYS) == 72 and len(caps.CAPS) == 62, "Expected 62 caps and ten covers")
+    require(len(KEYS) == 70 and len(caps.CAPS) == 62, "Expected 62 caps and eight covers")
     require(
         {int(r["position"]) for r in caps.CAPS} == set(range(62)),
         "Incomplete key positions",
@@ -337,11 +348,11 @@ def check():
         key = caps.name(row)
         if key not in meshes:
             meshes[key] = blanks[stem].rotate((0, 0, caps.rotation(row)))
-            post_gaps(meshes[key], caps.shape(row), key, caps.SLOTS[""])
+            post_gaps(meshes[key], caps.shape(row), key, caps.SLOTS[""], caps.rotation(row) == 180)
             closed(caps.cap(row, light=True), key)
     limits = [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)]
-    with Pool(4) as pool:  # each needs up to 400 MB
-        found = pool.starmap(printed_thickness, solids.items(), chunksize=1)
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", 4))) as pool:  # each needs up to 350 MB
+        found = list(pool.map(printed_thickness, solids, solids.values()))
     for label, depths in zip(solids, found):
         for (what, limit), d in zip(limits, depths):
             record(what, label, d, limit)
@@ -366,7 +377,7 @@ def check():
         key = row["id"]
         k = caps.shape(row)
         q = meshes[caps.name(row)]
-        housing = obstacles(k, int(row["turn"]))
+        housing = obstacles(k, int(row["turn"]), facing(row))
         deck = deck_patch(decks[row["side"]], row)
         extensions = caps.lips(caps.blank(row)).rotate((0, 0, caps.rotation(row)))
         marks = caps.dots(caps.blank(row))

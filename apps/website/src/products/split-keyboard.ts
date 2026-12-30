@@ -36,8 +36,12 @@ const tracks: Record<string, Track> = {
   // Those of the case sit under caps and covers. They leave upwards, before the deck.
   Screw: { keys: [[3.05, 0, 0, 0, 0], [3.35, 1080, 0, 0, 14], [3.4, 1080, 0, 0, 14], [3.95, 1080, 0, 0, 44], [4.1, 1080, 0, 0, 44], [5, 1080, 0, 0, 81]] },
 };
-tracks.Stabiliser = tracks.Switch;
-tracks.Socket = tracks['Door nut'] = tracks['Battery holder'] = tracks.Deck;
+/** With the deck, and at the end down from it, so many mm. */
+const below = (way: number): Track => ({ keys: tracks.Deck.keys.map(([at, angle, x, y, z]) => [at, angle, x, y, at === 5 ? z - way : z]) });
+tracks.Socket = tracks['Door nut'] = tracks.Deck;
+// They sit in the deck from below. The long wire runs over a battery holder, so that one goes further.
+tracks.Stabiliser = below(13);
+tracks['Battery holder'] = below(26);
 tracks.Nut = tracks.Base;
 for (const name of ['Controller', 'Power board', 'USB-C outlet', 'Power switch', 'Power knob']) tracks[name] = tracks.Electronics;
 
@@ -48,7 +52,7 @@ function cover({ out: [x, y, z] = [0, 0, 0] }: Part): Track {
 }
 
 // The three USB-C openings, all at the rear: one on each controller, and the outlet that feeds the left half.
-const port = (x: number, y = 47.2): Point => [x, y, 4.33];
+const port = (x: number, y = 47.2): Point => [x, y, 4.83];
 const [LEFT, OUTLET, RIGHT] = [port(-144.03), port(-0.96), port(144.03)];
 const cables: Record<string, Cable> = {
   'computer right': { ports: [RIGHT], by: [port(144.03, 200)] },
@@ -61,7 +65,7 @@ const half = (photo: string, keys: string, width: string, weight: string, ports:
   photo,
   rows: [
     ['keys', keys],
-    ['size', `${width} × 94.7 × 21.4 mm`],
+    ['size', `${width} × 95.9 × 23.2 mm`],
     ['weight', `${weight} g`],
     ['connection', `Bluetooth LE · ${ports}`],
     ['battery', 'CR2032 × 2'],
@@ -73,23 +77,23 @@ const half = (photo: string, keys: string, width: string, weight: string, ports:
 const product: Product = {
   slug: 'split-keyboard',
   specs: [
-    half('left', '28', '137.1', '146', 'USB-C'),
-    half('right', '34', '165.6', '178', 'USB-C\u00a0×\u00a02'),
+    half('left', '28', '137.1', '163', 'USB-C'),
+    half('right', '34', '165.6', '190', 'USB-C\u00a0×\u00a02'),
   ],
   whole: [
-    ['overallSize', '302.7 × 94.7 × 21.4 mm'],
-    ['overallWeight', '324 g'],
+    ['overallSize', '302.7 × 95.9 × 23.2 mm'],
+    ['overallWeight', '353 g'],
   ],
   viewer: {
-    order: [['Keycap', 'Cover'], ['Switch', 'Stabiliser'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Socket', 'Door nut', 'Battery holder']],
+    order: [['Keycap', 'Cover'], ['Switch'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Stabiliser', 'Socket', 'Door nut', 'Battery holder']],
     // From below, the closed base stands for the doors.
     stop: (name, goal) => name === 'Base' && goal < 3 ? 3 : undefined,
     // The batteries come out from below, whatever is still on top.
     loose: [3],
-    nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Stabiliser: [1.15, 1.25], Screw: [3.4, 3.5], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Door nut': [3.4, 3.5], 'Battery holder': [3.4, 3.5] },
+    nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Screw: [3.4, 3.5], Stabiliser: [3.4, 3.5], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Door nut': [3.4, 3.5], 'Battery holder': [3.4, 3.5] },
     track: part => part.name === 'Cover' ? cover(part) : tracks[part.name],
     views: [
-      [0, -180, 48, 170, 0, 0, 8],
+      [0, -180, 48, 170, 0, 0, 9],
       [1, -180, 42, 178, 0, 0, 24],
       [2, -168, 32, 178, 0, 0, 30],
       [2.4, -160, -14, 172, 0, 0, 14],

@@ -9,20 +9,20 @@ import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with
 import splitBed from '../../../../hardware/split-keyboard/enclosure/bed.json' with { type: 'json' };
 
 type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
-type Product = { bed: Record<string, number[]>; board: string; firmware: string[]; special: Partial<Record<Way, string>> };
+type Product = { bed: Record<string, number[]>; board: string; firmware: string[]; special: Partial<Record<Way, string[]>> };
 const products: Record<string, Product> = {
   'page-turner': {
     bed: turnerBed,
     board: 'prod2-th',
     firmware: ['page_turner'],
-    // Some ways need another shape of one part. Its file ends in this.
-    special: { resin: '-resin' },
+    // Some ways need another shape of some parts. Their files end in these.
+    special: { resin: ['-resin'] },
   },
   'split-keyboard': {
     bed: splitBed,
     board: 'board',
     firmware: ['split_keyboard_left', 'split_keyboard_right'],
-    special: { mjf: '-flex', fdm: '-flex', resin: '-flex' },
+    special: { mjf: ['-flex'], fdm: ['-flex', '-flat'], resin: ['-flex'] },
   },
 };
 
@@ -42,14 +42,14 @@ function lay(name: string, stl: Uint8Array, bed: Record<string, number[]>) {
 
 /** All prints of the product under the same names for every way. Keycaps with another slot are in folders of their own. */
 function prints(slug: string, way: Way) {
-  const { bed, special } = products[slug];
+  const { bed, special: { [way]: special = [] } } = products[slug];
   const all = folder(`hardware/${slug}/enclosure/stl`);
   const files: Zippable = {};
-  if (special[way] && !Object.keys(all).some(name => name.endsWith(`${special[way]}.stl`))) throw Error(`${slug}: no print ends in ${special[way]}`);
+  for (const end of special) if (!Object.keys(all).some(name => name.endsWith(`${end}.stl`))) throw Error(`${slug}: no print ends in ${end}`);
   for (const file of Object.keys(all)) {
     const [, name, fit] = file.match(/^(.+?)(?:-(tight|wide))?\.stl$/)!;
-    if (/^prod2-sm|-(flex|resin)$/.test(name)) continue;
-    const source = `${name}${special[way]}.stl` in all ? `${name}${special[way]}.stl` : file;
+    if (/^prod2-sm|-(flex|flat|resin)$/.test(name)) continue;
+    const source = special.map(end => `${name}${end}.stl`).find(other => other in all) ?? file;
     files[`${fit ? `${fit}/` : ''}${name.replace('prod2-th-', '')}.stl`] = way === 'fdm' ? lay(name, all[source], bed) : all[source];
   }
   return files;
