@@ -1,13 +1,13 @@
 """Battery bays, rear modules and their fastenings. Run via case.py or check.py."""
 
 import math
-from itertools import pairwise
 
 import manifold3d as m
-from outlet import BOTTOM, FRONT, LEFT, REAR, TOP
-from geometry import C, F, S, Y, axis, box, btm, cyl, floor, local, loft, rr, union
+from outlet import BOTTOM, FRONT, LEFT, REAR, SWITCH, TOP
+from geometry import C, F, POCKET, S, axis, box, btm, cyl, floor, from_floor, loft, rr, union
+from common.components import wire
 
-cells = ((17.61, 89.3), (77.80, 149.0775))
+cells = ((17.61, 88.1), (60.0, 149.0775))
 CARRIER_LANDS = ((105.0, False), (78.0, True))
 REAR_STOPS = tuple(x for x, rear in CARRIER_LANDS if rear)
 # Inverted BS-08-B2AA016. Include both contact tails and maximum stock height.
@@ -92,54 +92,28 @@ def hook(x):
     return toe, ledge
 
 
-def tray():
-    """R41 shelf parallel to the desk with a slot for the positive holder lead."""
-    def slab(X, wall):
-        points = []
-        for x in (42.6, X):
-            for y in (4.50 if wall else 2.95, 15.85):
-                top = -2.668 - y * S / C
-                points.append((x, y, top - 1.01 / C))
-                points.append((x, y, -1.28 if wall else top))
-        return m.Manifold.hull_points(points)
-
-    lead = [(46.65, 8.95), (50.2, 12.50), (52.55, 12.50)]
-    holes = [cyl(x, y, 0.90, -6, 0) for x, y in lead]
-    back = box(42.6, 55.25, 15.50, 18.50, -4.20, -3.08)
-    back += box(42.6, 55.25, 17.20, 18.50, -4.20, 1.30)
-    back += box(54.90, 61.10, 15.40, 18.50, -4.30, -3.20)
-    back += box(59.32, 60.56, 17.16, 18.50, -4.30, 1.30)
-    front = box(58.10, 61.10, 2.96, 4.56, -3.82, 1.60)
-    floor = slab(61.10, False) + slab(43.90, True) + back + front
-    # Spread bending loads out from the three uprights and along the front.
-    hull = m.Manifold.hull_points
-    floor += hull(
-        [(x, y, -2.668 - y * S / C + h) for y in (4.50, 15.85)
-         for x, h in ((43.75, -0.16), (44.57, -0.16), (43.75, 0.82), (44.57, 0))]
-    )
-    floor += hull(
-        [(x, y, z) for x in (59.32, 60.56)
-         for y, z in ((16.48, -3.4), (17.33, -3.4), (17.33, -2.35), (16.48, -3.2))]
-    )
-    floor += hull(
-        [(x, y, -2.668 - y * S / C + h) for x in (42.60, 58.25)
-         for y, h in ((2.95, -0.10), (4.08, -0.10), (4.08, 0), (2.95, 0.93))]
-    )
-    floor += hull(
-        [(x, y, z) for y in (2.96, 4.56)
-         for x, z in ((57.26, -2.92), (58.23, -2.92), (58.23, -1.84), (57.26, -2.80))]
-    )
-    return floor - union([m.Manifold.batch_hull(pair) for pair in pairwise(holes)])
-
-
 def pad(x, w, y, Y, z, Z, r):
     ring = rr(x - w / 2, x + w / 2, y, Y, r)
     return loft([(ring, z), (ring, Z)])
 
 
+def recess(x):
+    """Room in the deck for a holder. The front and rear edges and the edge at its positive shelf keep it in
+    place, the roof holds it down. Leads cross its back and go down behind the arc of the negative side."""
+    s = -1 if x == cells[0][0] else 1
+
+    def room(a, b, y, Y, top):
+        return box(*sorted((x + s * a, x + s * b)), y, Y, -2, top)
+
+    q = room(-11.50, 13.30, 5.10, 21.50, 7.17) + room(-12, 0, 11.55, 21.50, 7.17)
+    q += room(-12.36, 15.20, 11.55, 15.05, 8.05) + room(-12.36, -9, 11.06, 15.54, 8.05)
+    q += room(-5, 5, 2.50, 6, 6.06) + cyl(x, 13.30, 10.35, -2, 6.06)
+    return btm(q)
+
+
 def bay(x, W):
-    pos = -1 if x == 17.61 else 1
-    end = x in (17.61, 149.0775)
+    pos = -1 if x == cells[0][0] else 1
+    end = x in (cells[0][0], cells[1][1])
     sx = (29.00 if pos < 0 else W - 29.00) if end else x - 12.76
     sy = 5.60
 
@@ -157,8 +131,8 @@ def bay(x, W):
     coin = inv(cyl(x, 13.3, 10.0, 1.15, 4.35))
     holder = hmax - inv(cyl(x, 13.3, 10.15, 1.15, 7.0))
     # The smaller screw sits 0.32 forward in the original head recess.
-    d = pad(x, 23.20, 2.22, 24.60, 0, 1.0, 1.3) + cyl(sx, sy, 3.32, 0.0, 2.60)
-    d -= cyl(sx, sy, 2.30, -0.1, DOOR_HEAD) + cyl(sx, DOOR_AXIS, 1.04, -0.1, 3.0)
+    d = pad(x, 23.20, 2.22, 24.60, -POCKET, 1.0, 1.3) + cyl(sx, sy, 3.32, -POCKET, 2.60)
+    d -= cyl(sx, sy, 2.30, -POCKET - 0.1, DOOR_HEAD) + cyl(sx, DOOR_AXIS, 1.04, -0.1, 3.0)
     if end:
         # Full lower ring and screw seat. Open the two knife edges where the
         # holder flat grazes the counterbore between the ring and the seat.
@@ -182,7 +156,7 @@ def bay(x, W):
 
     # Slide the nut in from the rear before fitting the holder and wires.
     foot = cyl(0, 0, 2.31, 2.90, DOOR_NUT)
-    cheek = box(-2.80, 2.80, -3.20, 1.10, 3.94, 7.04)
+    cheek = box(-2.80, 2.80, -3.20, 1.10, 3.94, 7.50)
     if end:
         # Clear Option at the outside doors and follow the holder arc.
         cheek -= box(1.78, 4, -2.19, 3, 4.95, 8)
@@ -201,46 +175,27 @@ def bay(x, W):
         (u, v, h) for h in (2, 4)
         for u, v in ((-4, -0.80), (-1.8, 1.40), (-4, 1.40))
     ])
-    if x == 77.80:
-        # Keep a 1.02 wide wing beside the power tray.
-        ledge -= box(3.52, 5, -5, 2, 2, 5)
-        ledge += box(2.5, 3.52, -1.12, 0.79, 2.60, 3.62)
-        anchor -= box(2.17, 3, -1.5, 1, 2.6, 3.94)
     rear = box(0.52, 1.62, 4.15, 5.90, 0.52, 2.60)
     rear += box(-0.10, 1.62, 4.12, 5.90, 1.36, 4.00)
     rear += box(0.50, 1.62, 4.15, 5.35, 2.60, 5.72)
     rear += box(0.30, 1.62, 2.72, 5.32, 2.60, 5.72)
     rear += box(-0.52 if end else -1.31, 1.62, 2.65, 3.76, 2.60, 5.72)
-    notch = at(box(-3.14, 3.14, -3.54, -1.20, 3.65, 6.50))
+    notch = at(box(-3.14, 3.14, -3.54, -1.20, 3.65, 8.00))
     holeD = cyl(sx, sy, 3.67, 0, 3.16)
     holeD += at(box(-4.07, 4.07, -4.1, 1.13, 2.40, 3.95))
     holeD += at(box(-1.65, 1.97, 2.30, 6.54, 2.30, 6.12))
 
-    relief = box(
-        x - 12.3 if pos > 0 else x - 14.56,
-        x + 14.56 if pos > 0 else x + 12.3,
-        11.55,
-        15.05,
-        -1.0,
-        8.1,
-    )
-    # terminal tips sit below the lip, local wire dressing is above the tray
+    nut_pocket = cyl(sx, DOOR_AXIS, 1, 2.40, 7.20)
+    # Open the wall behind the bore up to the roof. At the ends take out the narrow
+    # walls beside Option as well.
     if end:
-        relief = box(
-            x - 14.56 if pos < 0 else x - 12.3,
-            x + 14.56 if pos > 0 else x + 12.3,
-            11.55,
-            15.05,
-            -1.0,
-            8.5,
+        nut_pocket += at(
+            box(-1, 1.78, -1.03, 2.35, 6.04, 7.20)
+            + box(1.70, 2.10, -1.03, 2.35, 6.25, 7.20)
+            + box(0, 2.10, 2.30, 6.54, 2.30, 7.10) - foot
         )
-    nut_pocket = cyl(sx, DOOR_AXIS, 1, 2.40, 8.5)
-    # Open the roof behind the bore. At the ends take out the narrow
-    # tongue beside Option as well, back to the start of the nut flat.
-    if end:
-        nut_pocket += at(box(-1, 1.78, -1.03, 1.10, 6.04, 7.04))
     else:
-        nut_pocket += at(box(-1, 1, 0, 1.10, 6.04, 8.50))
+        nut_pocket += at(box(-1, 1, 0, 1.10, 6.04, 7.20))
     nut_pocket += at(box(-1.78, 1.78, -1.03, 6.55, DOOR_NUT, 6.04))
     nut_pocket += at(box(-1.78, 1.78, 1.10, 6.55, 2.4, DOOR_NUT) - foot)
     nut_pocket += at(nut(ACROSS, 1.65).rotate((0, 0, 30)).translate((0, 0, DOOR_NUT)))
@@ -257,30 +212,6 @@ def bay(x, W):
             for y in (7.1, 17.5)
         ]
     )
-    # Upper capture attached to deck. No beam across the terminals.
-    clips = union(
-        [
-            side(10.6, 14.85, y, y + 1.1, 7.19, 8.22)
-            + side(13.35, 14.65, y, y + 1.1, 6.23, 8.2)
-            for y in ((17.50,) if pos < 0 else (7.4, 17.50))
-        ]
-    )
-    if x == 89.3:
-        clips += side(13.45, 14.85, 2.21, 8.50, 7.19, 8.22)
-        # Round the groove of the key above.
-        clips += side(13.35, 14.65, 17.50, 22.2, 5.65, 6.72)
-        clips += side(9.6, 14.65, 20.9, 22.2, 5.65, 6.72)
-        clips += side(9.6, 12.6, 20.9, 23.8, 5.65, 6.72)
-    # Opposite flank and fore/aft stops on the deck. Terminal is clear.
-    clips += side(-14.45, -11.35, 15.80, 17.25, 3.70, 6.83)
-    if x == 77.80:
-        clips += side(-14.45, -13.36, 17.0, 19.80, 4.35, 6.83)
-    clips += side(6.53, 7.87, 4.00, 5.10, 3.55, 6.66) + side(
-        6.53, 7.87, 2.15, 5.10, 5.95, 7.03
-    )
-    # Beside the switch above, not in it.
-    a = {17.61: 6.53, 89.3: -7.70, 77.80: -2.60, 149.0775: -2.47}[x]
-    clips += side(a, a + 1.34, 21.50, 22.60, 3.05 if x in (17.61, 89.3) else 5.95, 7.61)
     return {
         "door": btm(d),
         "opening": btm(hole),
@@ -290,9 +221,8 @@ def bay(x, W):
         "stand": btm(stops + at(ledge + rear)),
         "post": btm(at(anchor)),
         "nut_pocket": btm(nut_pocket),
-        "socketcut": btm(holeD + relief),
+        "socketcut": btm(holeD),
         "screw": btm(screwD),
-        "clip": btm(clips),
         "holder": holder,
         "high": hmax,
         "wire": leads,
@@ -307,61 +237,43 @@ def xiao(x):
     outline = rr(x - 8.89, x + 8.89, F - 22.475, F - 1.525, 1.905)
     return {
         "inshell": axis(x, 9.0, 3.21, -7.365, 0.0, 1.425),
-        "inboard": local(loft([(outline, v) for v in (1.12, 2.72)])),
-        "inshield": local(box(x - 6.3, x + 6.3, F - 19.06, F - 8.46, 2.72, 4.72)),
+        "inboard": from_floor(loft([(outline, v) for v in (1.12, 2.72)])),
+        "inshield": from_floor(box(x - 6.3, x + 6.3, F - 19.06, F - 8.46, 2.72, 4.72)),
     }
 
 
 def rear(r, W, P, DD):
-    # Make controller and EG parts as left-side assembly first
-    def M(a):
-        return a.mirror((1, 0, 0)).translate((W, 0, 0)) if r else a
-
-    X = 37.57
-    z = -5.85
-    case = box(X - 5.8, X + 5.8, Y - 10.50, Y - 5.10, z - 2, z + 2)
-    tails = union(
-        [
-            box(X + a - 0.55, X + a + 0.55, Y - 13.70, Y - 10.49, z - 0.5, z + 0.5)
-            for a in (-2.5, 0, 2.5)
-        ]
-    )
-    saddle = union(
-        [box(x, x + 1.15, Y - 11.3, Y - 2.5, -9.10, -3.85) for x in (X - 7.3, X + 6.15)]
-    )
-
-    # Join the end stops and feet to each side wall of the cradle.
+    # The switch and its actuator face the same way on both halves.
+    shift = 0 if r else LEFT
+    x = SWITCH[1].x + shift
+    y, z = SWITCH[1].y + 1.80, TOP + 1.10
+    body = box(x - 5.8, x + 5.8, y, y + 5.4, z - 2, z + 2)
+    # Bend the 4.70 mm tails down on a 0.75 mm centre radius.
+    for pad in SWITCH:
+        pin = pad.x + shift
+        bend = [(pin, y - 1.05 - 0.75 * math.sin(t), z - 0.75 + 0.75 * math.cos(t))
+                for t in (i * math.pi / 16 for i in range(9))]
+        lead = wire([(pin, y, z), *bend, (pin, pad.y, TOP - 0.4)], 0.78)
+        body += lead.trim_by_plane((0, 0, 1), TOP)
+    saddle = []
     for s in (-1, 1):
-        a, b = sorted((X + s * 4.10, X + s * 6.25))
-        saddle += box(a, b, Y - 11.95, Y - 10.85, -8.50, -3.85)
-        saddle += box(a, b, Y - 4.75, Y - 1.0, -9.04, -3.85)
-        saddle += box(a, b, Y - 11.0, Y - 3.9, -9.04, z - 2.0)
-    # Downstand over the switch middle. Narrow enough to miss the crossing sockets.
-    press = box(X - 1.30, X + 1.30, Y - 8.9, Y - 5.2, -3.51, 0.52)
-    P += M(saddle)
-    DD += M(press)
-
-    def slider(offset):
-        x = X + offset
-        axisZ = floor(Y) + 4.325 / C
-        stem = box(x - 1, x + 1, Y - 5.2, Y - 3.10, z - 1, z + 1)
-        grip = axis(x, 4.78, 2.15, 0.24, 1.3, 0.67)
-        # Flare the fork above the stops to make a 5 mm print in all axes.
-        shoe = box(x - 2.35, x + 2.35, Y - 4.76, Y - 1.65, z - 2.36, z + 2.00)
-        shoe += m.Manifold.hull_points(
-            [
-                (x + s * w, Y - d, z + h)
-                for h, w, reach in ((2.00, 2.35, 4.76), (3.10, 2.58, 3.75))
-                for s in (-1, 1)
-                for d in (1.65, reach)
-            ]
-        )
-        shoe -= box(x - 1.33, x + 1.33, Y - 5.4, Y - 2.77, z - 1.33, z + 3.20)
-        shoe += box(x - 2.2, x + 2.2, Y - 2.78, Y + 0.60, axisZ - 0.68, axisZ + 0.68)
-        return M(stem), M(shoe + grip)
-
-    lever, knob = slider(-1.25)
-    parts = {"eg": M(case + tails), "lever": lever, "button": knob}
+        # The switch body bears against these cheeks before the board hits its end stops.
+        a, b = sorted((x + 6.15 * s, x + 7.30 * s))
+        saddle.append(box(a, b, y, y + 5.9, 0.5, z + 0.35))
+        a, b = sorted((x + 4.60 * s, x + 7.30 * s))
+        saddle.append(box(a, b, y + 0.3, y + 5.9, 0.5, z - 2))
+    P += from_floor(union(saddle))
+    # A U-shaped fork receives the lever vertically as the board drops onto its lands.
+    u = x - 1.25
+    lever = box(u - 1, u + 1, y + 5.4, y + 7.4, z - 1, z + 1)
+    shoe = box(u - 2.54, u + 2.54, y + 5.75, y + 8.80, z - 2.45, z + 2.65)
+    shoe -= box(u - 1.33, u + 1.33, y + 5.3, y + 7.80, z - 1.35, z + 3)
+    shoe += box(u - 2.20, u + 2.20, y + 7.80, F + 0.80, z - 0.93, z + 0.93)
+    P -= axis(x, 8.90, 3.20, -3.0, 2, 0.60)
+    # Guards above and below the slider take knocks in a bag.
+    P += from_floor(union([box(x - 5.50, x + 5.50, F - 0.70, F + 1.15, h, h + 1.1)
+                      for h in (1.62, 5.93)]))
+    parts = {"eg": from_floor(body), "lever": from_floor(lever), "button": from_floor(shoe)}
     for aux in [False, True] if r else [False]:
         x = 10.85 if aux or not r else W - 10.85
         if not aux:
@@ -370,10 +282,10 @@ def rear(r, W, P, DD):
         # The USB modules enter from above and slide into the rear wall. Backstop integral with deck, removable vertically.
         def bx(a, b, c, d, h, k, x=x):
             v = box(x + a, x + b, F + c, F + d, h, k)
-            return local(v)
+            return from_floor(v)
 
         def down(a, b, c, d, h, top=-0.42, x=x, bx=bx):
-            return bx(a, b, c, d, h, 9.30) ^ box(x - 10, x + 10, 68, 95, -10, top)
+            return bx(a, b, c, d, h, 11.0) ^ box(x - 10, x + 10, 68, 95, -10, top)
 
         stop = []
         feet = []
@@ -393,7 +305,7 @@ def rear(r, W, P, DD):
             roll = cyl(0, 0, 0.85, -1, 12).rotate((-90, 0, 0))
             feet.append(
                 bx(9.70, 10.55, -15, -4, 0.8, 1.85)
-                - local(roll.translate((x + 10.55, F - 15, 1.85)))
+                - from_floor(roll.translate((x + 10.55, F - 15, 1.85)))
             )
             # Keep the ground wire clear on the inboard side.
             stop += [
@@ -440,9 +352,9 @@ def board_stops(right):
         tips.extend([(37, 70.72, 2, 1.40), (59.80, 88, 2, 1.40)])
     else:
         tips.extend([(60.50, 73.25, 1.26, 1.54), (56, 83.70, 2, 1.40), (112, 86.50, 2, 1.40)])
-    posts = union([box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, TOP + 0.35, 9.35)
+    posts = union([box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, TOP + 0.35, 10.70)
                    for x, y, w, h in tips])
-    return local(posts).trim_by_plane((0, 0, -1), 0.42)
+    return from_floor(posts).trim_by_plane((0, 0, -1), 0.42)
 
 
 def board_seat(right):
@@ -451,10 +363,10 @@ def board_seat(right):
     lands.append(box(52, 55, 85, 90, 0.8, BOTTOM))
     if not right:
         lands.append(box(102, 105, 85, 90, 0.8, BOTTOM))
-    lands += [box(x, x + 1.30, 86, 89, 0.50, 2.85) for x in (38.85, 116.35)]
+    lands += [box(x, x + 1.30, 86, 89, 0.50, 2.85) for x in (38.75, 107.95)]
     lands += [box(x, x + 3, 67.05, 68.35, 0.50, 2.50) for x in (60, 81)]
-    lands += [box(x, x + 3, REAR + 0.35, 94.28, 0.50, 2.85) for x in (51, 107)]
-    return local(union(lands).translate((0 if right else LEFT, 0, 0)))
+    lands += [box(x, x + 3, REAR + 0.35, 94.28, 0.50, 2.85) for x in (51, 103)]
+    return from_floor(union(lands).translate((0 if right else LEFT, 0, 0)))
 
 
 def supports(P, d, right):
@@ -468,11 +380,11 @@ def supports(P, d, right):
         y0 = REAR - land if rear else FRONT
         x1, y1 = x0 + 2.0, y0 + land
         # Bridge the narrow cleft behind each PCB stop from the fixed side.
-        P += local(box(x0, x1, y0, REAR + 0.45 if rear else y1, 0.48, BOTTOM))
-        d += local(box(x0, x1, y0 if rear else y0 - 0.46, min(y1, REAR - 0.29), TOP + gap, 8.16))
+        P += from_floor(box(x0, x1, y0, REAR + 0.45 if rear else y1, 0.48, BOTTOM))
+        d += from_floor(box(x0, x1, y0 if rear else y0 - 0.46, min(y1, REAR - 0.29), TOP + gap, 9.60))
         if rear:
-            d += local(box(x0, x1, REAR - 3, REAR - 0.29, 6.92, 9.34))
-            P += local(box(x0, x1, REAR + gap, 94.28, 0.44, 2.80))
+            d += from_floor(box(x0, x1, REAR - 3, REAR - 0.29, 6.92, 10.64))
+            P += from_floor(box(x0, x1, REAR + gap, 94.28, 0.44, 2.80))
         else:
-            d += local(box(x0, x1, y0 - 1.46, y0 - 0.36, BOTTOM - 0.07, 8.16))
+            d += from_floor(box(x0, x1, y0 - 1.46, y0 - 0.36, BOTTOM - 0.07, 9.60))
     return P, d

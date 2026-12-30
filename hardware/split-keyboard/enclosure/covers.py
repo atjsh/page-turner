@@ -84,8 +84,6 @@ def offsets(r):
     # Nose, separate rigid toe, optional anti-roll guide. All along the same edge.
     if length < 20:
         return 3.50, None, None
-    if length > 30:
-        return 32.0, 22.85, 44.0
     return 13.0, 3.90, 26.2
 
 
@@ -158,14 +156,7 @@ def lid(r):
         shoe += box(j - 1.45, j + 1.45, 1.25, 3.33, 4.30, 5.40) + box(
             j - 1.45, j + 1.45, 1.58, 3.33, 4.25, 4.50
         )
-    if g and r["side"] == "L" and e == "f":
-        # Inside edge facing the left Space. Clear the full run across the resistor pack.
-        q -= tr(r, box(25.0, 29.0, 3.35, 12.25, 5.20, 8.0))
-        # Offset keeper below the raised resistor pack, carried by the rigid toe.
-        shoe += box(j - 0.8, j + 0.8, 3.20, 3.96, 4.25, 5.30) + box(
-            j - 0.8, j + 0.8, 3.45, 4.50, 3.0, 4.70
-        )
-    elif g:
+    if g:
         # Finger inside the neck, spaced from the spring root in the closed position.
         shoe += box(g - 0.8, g + 0.8, 4.00, 5.15, 3.0, 8.15) + box(
             g - 0.8, g + 0.8, 3.68, 5.15, 3.0, 4.30

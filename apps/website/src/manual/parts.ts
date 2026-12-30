@@ -65,8 +65,8 @@ const lists: Record<string, List> = {
     columns: ['left', 'right'],
     parts: [...on('left', 'left', left), ...on('right', 'right', right), ...shared],
     items: splitItems,
-    // Decks for other ways of printing and keycaps for a tighter or wider fit.
-    spare: /-deck-flex$|-(tight|wide)$/,
+    // Decks and bases for other ways of printing and keycaps for a tighter or wider fit.
+    spare: /-deck-flex$|-base-flat$|-(tight|wide)$/,
     prints: [
       { picture: 'deck', of: /-deck$/ },
       { picture: 'base', of: /-base$/ },

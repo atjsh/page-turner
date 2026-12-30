@@ -27,8 +27,6 @@
     "D13": "D13, between D2 and D3",
     "D17": "D17, between D7 and D8",
     "board": "To hole {{hole}} on the board",
-    "switch 2": "Middle pin of the power switch",
-    "switch 3": "Outer pin of the power switch",
     "holder": "Holder {{n}} {{sign}}"
   },
   "lists": {

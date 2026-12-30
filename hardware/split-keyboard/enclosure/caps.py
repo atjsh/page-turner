@@ -15,15 +15,15 @@ sys.dont_write_bytecode = True
 
 import manifold3d as m
 
-from case import lowseat
 from covers import prism
-from geometry import HALF, HERE, KEYS, U, box, cyl, loft, rr, union, write
+from geometry import BEHIND, HERE, KEYS, U, box, loft, rr, stems, union, write
 
 M = m.Manifold
 SKIRT, SHOULDER, SEAT = 4.30, 9.20, 8.62
-# Only the switch grip varies. The neck and stabiliser posts keep their original slots.
+# Only the switch grip varies. The neck and the sockets of the stabilisers keep their slots.
 SLOTS = {"": 1.20, "-tight": 1.10, "-wide": 1.30}
 GRIP, RELIEF = SLOTS[""] / 2, 0.17
+PINCH = 0.60  # between the springs on an arm of the stabiliser, 1.00 wide
 CAPS = [row for row in KEYS if row["key"] != "cover"]
 
 
@@ -33,7 +33,7 @@ class Shape(NamedTuple):
     dx: float
     dy: float
     top: str
-    step: float | None
+    stems: tuple  # of the stabiliser, from the middle of the cap
 
     @property
     def half(self):
@@ -44,14 +44,13 @@ def shape(row):
     key = row["key"]
     units = float(row["span_u"])
     top = "flat" if key == "Space" else "bar" if key in ("F", "J") else "dish"
-    step = lowseat(row["side"] == "R", key) if units == 1.75 else None
     return Shape(
         units,
         "".join(sorted(row["edge"])),
         float(row["dx"]),
         float(row["dy"]),
         top,
-        step,
+        tuple(round(x - float(row["cap_x"]), 5) for x in stems(row)),
     )
 
 
@@ -65,7 +64,8 @@ def blank(row):
     if rotation(row):
         # Dish and switch seat look the same after half a turn.
         return k._replace(
-            edges=k.edges.translate(str.maketrans("fblr", "bfrl")), dx=-k.dx, dy=-k.dy
+            edges=k.edges.translate(str.maketrans("fblr", "bfrl")), dx=-k.dx, dy=-k.dy,
+            stems=tuple(-x for x in reversed(k.stems)),
         )
     return k
 
@@ -161,13 +161,13 @@ def _pocket():
 
 
 @cache
-def _roots(seat, inner, outer):
+def _roots(seat, x0, y0, outer):
     # Elliptic fillets on the two slot faces stay inside the relief above the grip.
     rings = []
     for deg in range(0, 91, 15):
         a = radians(deg)
         w = 0.12 * (1 - cos(a))
-        points = [(x, y) for x in (inner - w, outer) for y in (GRIP + RELIEF - w, 1.815)]
+        points = [(x, y) for x in (x0 - w, outer) for y in (y0 - w, outer)]
         rings.append((points, seat - 0.30 * (1 - sin(a))))
     corner = loft(rings)
     return union([corner.scale((x, y, 1)) for x in (-1, 1) for y in (-1, 1)])
@@ -176,7 +176,7 @@ def _roots(seat, inner, outer):
 @cache
 def _stem(slot):
     # Four square posts grip only at the ends. The disc bears on the switch ring.
-    pieces = [_round(3.05, SEAT, 9.93), _roots(SEAT, GRIP + RELIEF, 1.815)]
+    pieces = [_round(3.05, SEAT, 9.93), _roots(SEAT, GRIP + RELIEF, GRIP + RELIEF, 1.815)]
     for x in (-1, 1):
         for y in (-1, 1):
             for a, z, end in ((slot / 2, 6.30, 7.10), (GRIP + RELIEF, 7.10, 8.65)):
@@ -201,7 +201,7 @@ def _rails(k):
     keep = []
     for side, h, d in zip("lrfb", (half, half, 9, 9), (-k.dx, k.dx, -k.dy, k.dy)):
         visible = side in edges
-        if not visible and (h - d < 8.998 or (k.units == 2.25 and side in "fb")):
+        if not visible and h - d < 8.998:
             continue
         vertical = side in "lr"
         cross = 9 if vertical else half
@@ -226,7 +226,7 @@ def _rails(k):
 
 
 def _end_relief(k):
-    # Relieve only the open ends of the front skirt on Command and left Space.
+    # Relieve only the open ends of the front skirt.
     cuts = []
     for side, h, t in (("f", 9, k.half), ("r", k.half, 9)):
         if side not in k.edges:
@@ -249,125 +249,37 @@ def _end_relief(k):
     return union(cuts)
 
 
-def _guide_posts(x, y, z, seat, half, *, recessed=False):
-    """The recessed seats grip both axes. The wide caps leave extra lateral play."""
-    yield _roots(seat, GRIP + RELIEF if recessed else 0.80, 2).translate((x, y, 0))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            for a, start, end in (
-                (GRIP, z, z + 0.8),
-                (GRIP + RELIEF, z + (0.78 if recessed else 0.75), seat + 0.15),
-            ):
-                inner = a if recessed else 0.80
-                lo, hi = sorted((x + sx * inner, x + sx * 2))
-                ys = sorted((y + sy * a, y + sy * 1.815))
-                yield box(max(lo, -half + 0.16), min(hi, half - 0.16), *ys, start, end)
+def anchor(k, x):
+    """Side of the anchor of a socket at x: away from the switch. Under the long bar only the other side has room."""
+    return 1 if (x > k.dx) == (abs(x - k.dx) < 20) else -1
 
 
-def _wide_guides(q, k):
-    # The 2.25u seats are on the main deck. Ease the rear pockets over the frames.
-    pads = []
-    for x in (-HALF, HALF):
-        pads.append(cyl(x, 0, 2.75, 9.85, 10.7))
-        # Join the seat to the sides across the shallow powder recess.
-        pads.append(box(x - 3.45, x + 3.45, -1.0, 1.0, 9.85, 10.1))
-        pads.extend(_guide_posts(x, 0, 7.0, 9.85, k.half))
-
-        def ring(limit, z, x=x):
-            return rr(
-                k.dx + x - 3.45, k.dx + x + 3.45, k.dy - 4.60, k.dy + 4.54 + limit, 0.15
-            ), z
-
-        q -= loft(
-            [
-                ring(0.33, 7.9),
-                ring(0.33, 9.50),
-                ring(0.27, 9.67),
-                ring(0.15, 9.79),
-                ring(-0.13, 9.86),
-                ring(-0.35, 9.90),
-            ]
-        )
-    return q + union(pads).translate((k.dx, k.dy, 0))
+def _behind(k):
+    """Room for the rear springs under a Space bar, which stand nearer to the wall. It follows the wall, 1.05 inside."""
+    q = []
+    for inset, z in ((2.30, 8.10), (2.85, 9.00), (3.05, 9.25), (3.10, 9.80)):
+        x, y = k.half - inset, 9 - inset
+        q.append((rr(-x, x, -y, y, max(4 - inset, 0.90)), z))
+    spans = [sorted((x - anchor(k, x) * 3.30, x + anchor(k, x) * 4.50)) for x in k.stems]
+    return loft(q) ^ union([box(*span, 3.50, 9, 8, 10) for span in spans])
 
 
-def _low_guides(q, k):
-    # The 1.75u frame ends lie under the shoulder. Open only the hidden side.
-    half, y, plane = k.half, k.dy, k.step
-    cuts, pads = [], []
-    for s in (-1, 1):
-        x = k.dx + s * HALF
-        left = max(x - 3.52, -half + 1.01) if "l" in k.edges else x - 3.52
-        right = min(x + 3.52, half - 1.01) if "r" in k.edges else x + 3.52
-        opened = ("l" if s < 0 else "r") not in k.edges
-        if opened:
-            if s < 0:
-                left = -half - 0.1
-            else:
-                right = half + 0.1
-        high = plane > 0.6  # right Shift clears the cell door
-        stop = 8.19 if high else 8.294
-        cuts.append(box(left, right, y - 4.86, y + 5.09, 3, stop))
-        if opened:
-            cuts.append(
-                M.hull_points(
-                    [
-                        (s * (half - a), b, t)
-                        for a in (-0.03, 0.28)
-                        for b in (y - 4.86, y + 5.09)
-                        for t in (6, stop + 0.078 - 0.29 * a)
-                    ]
-                )
-            )
-        z = 8.294 if abs(x) > 12.5 else min(8.66, plane + 8.08)
-        if high:
-            # Keep full travel over the frame and clear the slider cross.
-            root = GRIP + RELIEF
-            cuts.append(
-                M.hull_points(
-                    [
-                        (s * a, b, t)
-                        for a, v in [(8.48, 8.294), (15.22, 8.294), (15.55, 8.19)]
-                        for b in (y - 4.86, y + 5.09)
-                        for t in (7.85, v)
-                    ]
-                )
-            )
-            cuts.append(
-                box(
-                    left if s > 0 else -half + 1.09,
-                    right if s < 0 else half - 1.09,
-                    y - 4.72,
-                    y + 5.04,
-                    7.85,
-                    8.395,
-                )
-            )
-            cuts.append(
-                M.hull_points(
-                    [
-                        (s * a, b, t)
-                        for a, v in [(9.35, z), (13.82, z), (14.33, 8.396)]
-                        for b in (y - root, y + root)
-                        for t in (7.85, v)
-                    ]
-                )
-            )
-            cuts.append(box(x - root, x + root, y - 2.3, y + 2.3, 7.85, z))
-            pads.append(box(x - 1, x + 1, y - 2.7, y + 2.7, z, 10.0))
-        else:
-            # Close the slit between the inner pad and the wall of the dish.
-            if abs(x) < 12.5:
-                a, b = sorted((x, x + 3 * s))
-                pads.append(box(a, b, y - 2.27, y + 2.27, z, 10.0))
-                a, b = sorted((x + 2 * s, x + 3 * s))
-                pads.append(box(a, b, y - 2.27, y + 2.27, 8.294, 10.0))
-            cuts.append(box(x - 2.34, x + 2.34, y - 2.27, y + 2.27, 6, z))
-        pads.append(
-            cyl(x, y, 2.66, z, 10.25) ^ box(-half + 0.20, half - 0.20, -6, 6, 4, 11)
-        )
-        pads.extend(_guide_posts(x, y, plane + 4.8, z, half, recessed=True))
-    return (q - union(cuts)) + (union(pads) ^ _outside(half, k.edges, k.top == "flat"))
+def _sockets(k):
+    """Seats for the crosses of the stabiliser. Two springs pinch one arm of the cross front and back. Sideways it
+    floats, the switch places the cap. The stop above limits how far a hard press can push the cross in."""
+    q = []
+    for x in k.stems:
+        s = anchor(k, x)
+        one = box(2.95, 4.05, -3.40, 3.40, 6.45, 9.85) + box(-0.35, 4.05, -1.60, 1.60, 8.25, 9.85)
+        for j in (-1, 1):
+            spring = box(-2.05, 4.05, 2.30, 3.40, 6.45, 9.00)
+            # The pad reaches in beside the other arm of the cross. Its lower edge leads the cross in.
+            spring += prism([(0.65, 6.45), (2.40, 6.45), (2.40, 9.00), (PINCH / 2, 9.00), (PINCH / 2, 6.80)],
+                            0.96, 2.05).rotate((0, 0, 90))
+            spring += M.extrude(m.CrossSection([[(2.55, 2.31), (2.96, 1.90), (2.96, 2.31)]]), 2.55).translate((0, 0, 6.45))
+            one += spring.scale((1, j, 1))
+        q.append(one.scale((s, 1, 1)).translate((x, k.dy + BEHIND, 0)))
+    return union(q)
 
 
 # First key in each print group, then x from the cap centre and dot count.
@@ -440,7 +352,8 @@ def lips(k):
     # Cross the front of the blank, leaving 3.10 mm at the case neck.
     lo = -h + (3.10 if "l" in k.edges else 0.65)
     hi = h - (3.10 if "r" in k.edges else 0.65)
-    front = _wall(-hi, -lo, 6.32 if k.units == 1.5 else 6.05).rotate((0, 0, 90))
+    free = k.units in (1.5, 1.75)  # tilts further without a stabiliser
+    front = _wall(-hi, -lo, 6.32 if free else 6.05).rotate((0, 0, 90))
     if k.units == 1:  # B and Fn
         side = prism(_lip(6.60), -8.40, 8.40)
         if k.dx > 0:
@@ -449,33 +362,15 @@ def lips(k):
         rear = _wall(lo, hi, 6.55).rotate((0, 0, -90))
         return front + rear + side
 
-    if k.step is not None:
-        # Leave the ends of the recessed stabilisers open.
-        sides = []
-        start = -5.90 if "f" in k.edges else -8.35
-        for sign, name in [(-1, "l"), (1, "r")]:
-            if name in k.edges:
-                continue
-            wall = _wall(start, k.dy - 4.86, 6.00, h) + _wall(
-                k.dy + 5.09, 8.35, 6.00, h
-            )
-            sides.append(wall if sign < 0 else wall.mirror((1, 0, 0)))
-        if "f" not in k.edges:
-            sides.append(front)
-        if not k.edges:  # Right Shift
-            sides.append(_wall(lo, hi, 6.65).rotate((0, 0, -90)))
-        return union(sides)
-
-    # Raise the sides over the screw heads and the Command terminal clip.
+    # Raise the sides over the screw heads.
     start = -5.90 if "f" in k.edges else -8.35
-    side = _wall(start, 8.35, 6.75 if k.units == 1.5 else 6.00, h)
-    right = side.mirror((1, 0, 0))
+    side = _wall(start, 8.35, 6.75 if free else 6.00, h)
+    ends = union([q for q, e in ((side, "l"), (side.mirror((1, 0, 0)), "r")) if e not in k.edges])
     if "f" in k.edges:
-        return right if "l" in k.edges else side + right
-    # Tab / Backspace and Shift / Enter face opposite ways. On Enter the
-    # front lip has to pass over the stabiliser flange.
+        return ends
+    # Tab / Backspace and Shift / Enter face opposite ways.
     rear = _wall(lo, hi, 6.32 if k.units == 1.5 else 6.85).rotate((0, 0, -90))
-    return front + rear + right
+    return front + rear + ends
 
 
 @cache
@@ -487,18 +382,19 @@ def _build(k, slot=SLOTS[""]):
         x = half - 3.37 - shrink
         return rr(-x, x, -5.63 + shrink, 5.63 - shrink, 1.30), z
 
-    q -= loft([hollow(-0.08, 7.8), hollow(0, 8.8), hollow(0.12, 9.80)])
+    space = loft([hollow(-0.08, 7.8), hollow(0, 8.8), hollow(0.12, 9.80)])
+    if k.top == "flat":  # a rib beside the switch keeps the long bars straight
+        space -= box(-half, half, -6, -3.60, 8.45, 10)
+        space += _behind(k)
+    q -= space
     q -= _guard(_pocket().translate((k.dx, k.dy, 0)), half)
-    if "f" in k.edges and k.units in (1.5, 1.75):
+    if "f" in k.edges and k.units > 1:
         q -= _end_relief(k)
-    if k.units == 2.25:
-        q = _wide_guides(q, k)
     q += _stem(slot).translate((k.dx, k.dy, 0))
     if k.top == "bar":
         q += box(-2.45, 2.45, -5, -4.35, 10.8, 11.32)
     q = q.simplify(0.00001)
-    if k.step is not None:
-        q = _low_guides(q, k).simplify(0.00001)
+    q += _sockets(k)
     if GROUPS[k][0] in MARKS:
         q += dots(k)
     return (q + lips(k)).simplify(0.00001)

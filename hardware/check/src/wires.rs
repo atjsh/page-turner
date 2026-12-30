@@ -4,7 +4,7 @@ use crate::geometry::{WIRE_END, drill};
 use anyhow::{Context, Result, bail, ensure};
 use key_table::{Diode, Key, WireRow};
 use roxmltree::Document;
-use std::{collections::BTreeMap, fs, path::Path};
+use std::{collections::BTreeMap, fs, path::Path, sync::LazyLock};
 
 pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Key]) -> Result<()> {
     // The switch/diode joints and the unused pin were checked in split::wiring.
@@ -49,7 +49,6 @@ pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Ke
         let lift = match (side, key.as_str()) {
             (Side::Right, "7") => 0.25,
             (Side::Left, "Esc") => 0.12,
-            (Side::Left, "Space") => -0.34,
             _ => 0.,
         };
         labels.insert(format!("S {key}"), format!("D{n}.1"));
@@ -76,10 +75,17 @@ fn point(s: &str) -> Result<Point> {
     Ok([xyz[0], xyz[1], xyz[2]])
 }
 
-// The deck rises 3 degrees. The controller, J1 and J2 are level in desk coordinates.
-fn desk([x, y, z]: Point) -> Point {
+// The deck rises 3 degrees. The controller, J1 and J2 are level, in the floor frame of geometry.py.
+fn floor([x, y, z]: Point) -> Point {
+    static DEPTH: LazyLock<f64> = LazyLock::new(|| {
+        include_str!("../../split-keyboard/enclosure/geometry.py")
+            .lines()
+            .find_map(|line| line.strip_prefix("DEPTH = "))
+            .and_then(|s| s.split_whitespace().next()?.parse().ok())
+            .expect("Expected a numeric DEPTH in geometry.py")
+    });
     let (s, c) = 3_f64.to_radians().sin_cos();
-    [x, c * y - s * z, s * (y + 1.2) + c * (z + 4.92)]
+    [x, c * y - s * z, s * (y + 1.2) + c * (z + *DEPTH)]
 }
 
 fn near(a: Point, b: Point) -> bool {
@@ -97,14 +103,15 @@ fn xiao(pin: &str, side: Side) -> Result<Point> {
         "D11" => (-8.9, 0.5),
         "D12" => (-8.9, 1.5),
         "D13" => (-8.9, 2.5),
-        "D17" => (8.9, 5.5),
+        // The side wall of the case leaves room for the wire only from the inner edge of this pad.
+        "D17" => (8.36, 5.5),
         n => match n.parse::<u8>()? {
             pad @ 1..=7 => (-8.2, f64::from(pad - 1)),
             pad @ 8..=14 => (8.2, f64::from(14 - pad)),
             _ => bail!("Unknown XIAO pad {pin}"),
         },
     };
-    Ok([cx + x, 90.31 - 2.54 * i, 3.1])
+    Ok([cx + x, 90.378 - 2.54 * i, 3.1])
 }
 
 fn endpoints(path: &str) -> Option<(&str, &str)> {
@@ -118,7 +125,7 @@ fn route(row: &WireRow) -> Result<(Point, Point)> {
     let holder = row.from.starts_with("holder ");
     if holder || row.from.starts_with("XIAO ") && !row.to.starts_with("board ") {
         // The open base faces the deck across a 2 mm gap (manual/parts.py).
-        let [x, y, z] = desk(if holder { b } else { a });
+        let [x, y, z] = floor(if holder { b } else { a });
         let (pad, join) = endpoints(&row.bench).context("Missing open route")?;
         ensure!(
             near(point(pad)?, [x, 189.977 - y, 9.5 - z]),
@@ -137,15 +144,12 @@ fn route(row: &WireRow) -> Result<(Point, Point)> {
 fn board_contacts(side: Side, labels: &mut Nets, ends: &mut Points) {
     // Solder points in the key frame, in mm. Keep these independent of the routes
     // that manual/parts.py uses to draw the leads. Only the first left holder turns.
-    let tab = |x| [x, 13.66, 2.2];
-    let switch = |x| [x, 81.2, -5.05];
+    let tab = |x| [x, 13.672, 0.466];
     for (label, pin, left, right) in [
-        ("holder 1 +", "BT1.1", tab(3.64), tab(91.6)),
-        ("holder 1 -", "BT1.2", tab(28.9), tab(66.5)),
-        ("holder 2 +", "BT2.1", tab(103.), tab(162.8)),
-        ("holder 2 -", "BT2.2", tab(78.), tab(137.8)),
-        ("switch 2", "SW1.2", switch(37.57), switch(129.12)),
-        ("switch 3", "SW1.3", switch(35.07), switch(131.62)),
+        ("holder 1 +", "BT1.1", tab(3.83), tab(73.78)),
+        ("holder 1 -", "BT1.2", tab(28.79), tab(48.82)),
+        ("holder 2 +", "BT2.1", tab(101.88), tab(162.8575)),
+        ("holder 2 -", "BT2.2", tab(76.92), tab(137.8975)),
     ] {
         labels.insert(label.into(), pin.into());
         ends.insert(label.into(), if side == Side::Left { left } else { right });
@@ -157,7 +161,7 @@ fn board_contacts(side: Side, labels: &mut Nets, ends: &mut Points) {
     let supply = if side == Side::Right { "J1" } else { "J4" };
     for (j, holes) in [
         ("J1", "D12 D4 D5 5V G"),
-        ("J3", "B1 B2 CELL+ VSW 3V3"),
+        ("J3", "B1 B2 3V3"),
         ("J4", "5V G G2 G3"),
     ] {
         for (i, hole) in holes.split_whitespace().enumerate() {
@@ -179,7 +183,7 @@ fn wire_net(wire: &str) -> Result<&str> {
         "outlet A5" => "CC1",
         "outlet B5" => "CC2",
         "outlet V" => "OUT",
-        "GND" | "3V3" | "CELL+" | "VSW" => wire,
+        "GND" | "3V3" => wire,
         _ if matches!(wire.as_bytes(), [b'S' | b'C', b'0'..=b'5']) => wire,
         _ => bail!("Unknown wire {wire}"),
     })
@@ -225,7 +229,7 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
             );
             let pin = labels.get(from).context("Unknown XIAO pad")?;
             let pad = pin.strip_prefix("A1.").context("Expected A1 pin")?;
-            ensure!(near(desk(a), xiao(pad, side)?), "{wire}: misplaced {from}");
+            ensure!(near(floor(a), xiao(pad, side)?), "{wire}: misplaced {from}");
         }
         let net = wire_net(wire)?;
         let mut take = |label: &str, contact: Point| -> Result<()> {
@@ -236,7 +240,7 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
                 let (hole, _) = drill(pad)?;
                 ensure!(
                     near(
-                        desk(contact),
+                        floor(contact),
                         [
                             hole.x() + if side == Side::Left { 5.8 } else { 0. },
                             hole.y(),
@@ -280,9 +284,7 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
             ensure!(
                 i == 1
                     && to.starts_with("board ")
-                    && ["XIAO ", "holder ", "switch "]
-                        .iter()
-                        .any(|x| from.starts_with(*x)),
+                    && ["XIAO ", "holder "].iter().any(|x| from.starts_with(*x)),
                 "Wrong ends on {wire}"
             );
             if let Some(holder) = wire.strip_prefix("GND ") {
@@ -310,9 +312,9 @@ mod tests {
     use super::*;
     use crate::connect;
     const ROWS: &str = "half,wire,step,from,to,route,bench
-L,S0,1,XIAO D0,A,2.65 90.09 -6.6; 1 2 3,2.65 99.67 6.4; 1 2 3
+L,S0,1,XIAO D0,A,2.65 90.09 -7.9; 1 2 3,2.65 99.602 6.4; 1 2 3
 L,S0,2,A,B,1 2 3; 2 2 3,
-L,S1,1,XIAO D1,C,2.65 87.55 -6.47; 3 2 3,2.65 102.21 6.4; 3 2 3
+L,S1,1,XIAO D1,C,2.65 87.55 -7.77; 3 2 3,2.65 102.142 6.4; 3 2 3
 ";
     fn check(rows: &str, change: bool) -> Result<()> {
         let mut pins = Nets::new();
@@ -384,7 +386,7 @@ L,S1,1,XIAO D1,C,2.65 87.55 -6.47; 3 2 3,2.65 102.21 6.4; 3 2 3
     fn misplaced_ends_and_routes() {
         for wrong in [
             ROWS.replace("90.09", "87.55"),
-            ROWS.replace("99.67", "102.21"),
+            ROWS.replace("99.602", "102.142"),
             ROWS.replace("A,B,1", "A,B,2"),
             ROWS.replace(",A,", ",temp,")
                 .replace(",B,", ",A,")

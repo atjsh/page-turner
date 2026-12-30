@@ -318,6 +318,9 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
             ("Q1.1", _) if !port => "S",
             ("Q1.2", _) if !port => "G",
             ("Q1.3", _) if !port => "D",
+            ("SW1.1", "NC") if port => "OFF",
+            ("SW1.2", "CELL+") if port => "SW1",
+            ("SW1.3", "VSW") if port => "ON",
             _ if !part.starts_with('J') => continue,
             ("J4.3", "GND") => "G2",
             ("J4.4", "GND") => "G3",
@@ -505,6 +508,9 @@ mod tests {
             Ok(legends(&Document::parse(&data)?, Board::Port).is_ok())
         };
         assert!(check(board)?);
+        assert!(!check(
+            &board.replace(r#"(gr_text "ON""#, r#"(gr_text "OFF""#)
+        )?);
         for (a, b) in [("B1", "B2"), ("+", "-")] {
             let label = |s| format!("(gr_text \"{s}\"");
             let (a, b) = (label(a), label(b));

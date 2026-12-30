@@ -34,16 +34,19 @@ def prepare():
         D,
         F,
         H,
+        POCKET,
         S,
         U,
         axis,
         box,
         cyl,
+        facing,
         rects,
         rows,
         stab,
+        stems,
+        to_floor,
         union,
-        world,
     )
 
     sys.path.insert(0, str(HERE.parent))
@@ -55,7 +58,7 @@ def prepare():
     # The guide has already placed the components, bent their leads and lettered the boards.
     source = guide.glb.read(guide.OUT / "split-keyboard.glb")
 
-    # Keep transforms on instances. Local z follows the key normal or the desk normal.
+    # Keep transforms on instances. Local z follows the key normal or, without tilt, the floor frame. The desk is z = 0.
     pitch = np.array([[1, 0, 0], [0, C, -S], [0, S, C]])
     nodes = []
     geometry = {}
@@ -76,7 +79,7 @@ def prepare():
         c, s = math.cos(a), math.sin(a)
         frame = pitch if tilt else np.eye(3)
         rotation = frame @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
-        pos = frame @ origin + [dx, -D * C / 2, H if tilt else 0]
+        pos = frame @ origin + [dx, -D * C / 2, POCKET + (H if tilt else 0)]
         placed = points @ rotation.T + pos
         size = np.ptp(points, axis=0).round(6).tolist()
         part = dict(id=tag, name=name, half=side, size=size, **fields)
@@ -92,7 +95,7 @@ def prepare():
         )
 
     def usb(x, body):
-        void = world(axis(x, 8.48, 2.72, -4.0, 1.0, 1.28))
+        void = to_floor(axis(x, 8.48, 2.72, -4.0, 1.0, 1.28))
         back = axis(x, 8.48, 2.72, -4.10, -3.90, 1.28)
         tongue = axis(x, 6.55, 0.68, -3.90, -0.65, 0.32)
         # Twelve contacts on each face of the tongue.
@@ -101,16 +104,16 @@ def prepare():
         )
         return {
             "Connector shield": body - void,
-            "Package": world(back + tongue),
-            "Gold flash": world(contacts - tongue),
+            "Package": to_floor(back + tongue),
+            "Gold flash": to_floor(contacts - tongue),
         }
 
-    def desk_mesh(name):
+    def floor_mesh(name):
         p, t = source[name]
         return p.astype(float) - (guide.RIGHT if r else 0, 0, 0), t
 
     def painted(group):
-        """Board meshes in desk coordinates. Cut the projecting leads as in the soldering step."""
+        """Board meshes in the floor frame. Cut the projecting leads as in the soldering step."""
         pieces = defaultdict(list)
         colours = {
             "Q1": "Package", "C1": "Capacitor sleeve", "C2": "Ceramic",
@@ -127,9 +130,9 @@ def prepare():
             if not name.startswith(group + "/"):
                 continue
             _, ref, *tags = name.split("/")
-            if ref in ("Wire", "Stub", "End"):
+            if ref in ("Wire", "Stub", "End", "SW1"):
                 continue
-            v, faces = desk_mesh(name)
+            v, faces = floor_mesh(name)
             if ref == "Board":
                 pieces["Green resist"].append((v, faces))
             elif ref == "fine":
@@ -212,9 +215,9 @@ def prepare():
     def bead(p, radius=0.55):
         return m.Manifold.sphere(radius, 8).scale((1, 1, 0.7)).translate(p)
 
-    def contacts(prefix, level=False):
-        points = [centre(desk_mesh(k)) for k in source if k.startswith(f"{side}/Joint/{prefix}/")]
-        return union([bead(guide.level(p) if level else p) for p in points])
+    def contacts(prefix):
+        points = [centre(floor_mesh(k)) for k in source if k.startswith(f"{side}/Joint/{prefix}/")]
+        return union([bead(p) for p in points])
 
     def socket_with_diode(key, x, y, turn, lift):
         # Reuse identical assemblies, including cases with a bent lead on the other tab.
@@ -223,7 +226,7 @@ def prepare():
         c, s = math.cos(a), math.sin(a)
 
         def local(name):
-            v, t = desk_mesh(name)
+            v, t = floor_mesh(name)
             p = guide.level(v)
             return (p - (x, y, lift)) @ [[c, -s, 0], [s, c, 0], [0, 0, 1]], t
 
@@ -245,12 +248,6 @@ def prepare():
             "Solder finish": guide.joined([guide.arrays(q) for q in [*leads, *solder]]),
         }
 
-    fixed, stems, wire = stab(0, 0, parts=True)
-    stabiliser = {
-        "Socket plastic": fixed,
-        "Polycarbonate": stems,
-        STEEL: wire.simplify(0.04),
-    }
     # The case screws go in from above, the door screws from below.
     screw = {STEEL: fittings.screw(0, 0, 0).simplify(0.055)}
     bolt = {STEEL: screw[STEEL].rotate((180, 0, 0))}
@@ -277,7 +274,7 @@ def prepare():
             "Base",
             "base-" + side,
             "base-" + side,
-            {NYLON: world(a["base"]).simplify(0.04)},
+            {NYLON: to_floor(a["base"]).simplify(0.04)},
             tilt=False,
         )
         for k in rows(r):
@@ -306,13 +303,16 @@ def prepare():
             lift = case.lift(r, k["key"])
             shape, pieces = socket_with_diode(k["key"], x, y, t, lift)
             add("Socket", "socket-" + key, shape, pieces, (x, y, lift), t, bare=socket)
-            if float(k["span_u"]) in (1.75, 2.25):
+            if at := stems(k):
+                half = (at[1] - at[0]) / 2
+                frame, crosses, wire = stab((-half, half), 0, parts=True)
                 add(
                     "Stabiliser",
                     "stabiliser-" + key,
-                    "guide",
-                    stabiliser,
-                    (x, y, case.lowseat(r, k["key"]) - 2.2),
+                    f"stabiliser-{2 * half:g}",
+                    {"Socket plastic": frame, "Polycarbonate": crosses, STEEL: wire.simplify(0.04)},
+                    (at[0] + half, y, 0),
+                    0 if facing(k) > 0 else 180,
                 )
         for i, (x, y) in enumerate(case.BOSSES[r]):
             z = fittings.head(y)
@@ -322,9 +322,9 @@ def prepare():
         for i, b in enumerate(bays):
             x = fittings.cells[r][i]
             tag = f"{side}{i}"
-            turn = 180 if x == 17.61 else 0
+            turn = 180 if x == fittings.cells[0][0] else 0
             # The guide marks the wire above the tab. Seat its solder on the metal.
-            ends = [centre(desk_mesh(f"{side}/Joint/holder/{i + 1} {sign}")) for sign in "+-"]
+            ends = [centre(floor_mesh(f"{side}/Joint/holder/{i + 1} {sign}")) for sign in "+-"]
             solder = union([bead((u - x, v - centre_y, 0)) for u, v, _ in ends])
             solder = solder.rotate((0, 0, -turn))
             add(
@@ -345,11 +345,11 @@ def prepare():
                 (x, centre_y, height - 4.35),
                 tilt=False,
             )
-            door = world(b["door"]).translate((-x, 0, 0))
+            door = to_floor(b["door"]).translate((-x, 0, 0))
             add(
                 "Battery door",
                 "door-" + tag,
-                "door-" + (side if x in (17.61, 149.0775) else "inner"),
+                "door-" + (side if i == r else "inner"),
                 {NYLON: door},
                 (x, 0, 0),
                 tilt=False,
@@ -374,7 +374,7 @@ def prepare():
                 False,
             )
         port = 8.75 * U - 10.85 if r else 10.85
-        board = world(a["inboard"])
+        board = to_floor(a["inboard"])
         pads = union(
             [
                 box(
@@ -390,13 +390,13 @@ def prepare():
             ]
         )
         if r:
-            pads += solid(*desk_mesh("R/XIAO/fine/Edge pads"))
-        module = usb(port, world(a["inshell"]))
+            pads += solid(*floor_mesh("R/XIAO/fine/Edge pads"))
+        module = usb(port, to_floor(a["inshell"]))
         module.update(
             {
                 "Solder finish": contacts("XIAO"),
                 "XIAO black": board,
-                "Shield steel": world(a["inshield"]),
+                "Shield steel": to_floor(a["inshield"]),
                 "Gold flash": module["Gold flash"] + pads,
             }
         )
@@ -409,7 +409,9 @@ def prepare():
             tilt=False,
             bare=("XIAO black", "Shield steel", "Connector shield", "Package"),
         )
-        x = 8.75 * U - 36.32 if r else 36.32
+        # The power switch sits on the board, the same way round on both halves.
+        group = "Port" if r else "Power"
+        x = outlet.SWITCH[1].x + (0 if r else outlet.LEFT)
         add(
             "Power knob",
             "knob-" + side,
@@ -417,28 +419,32 @@ def prepare():
             {NYLON: a["button"].translate((-x, 0, 0))},
             (x, 0, 0),
         )
+        body, pins, lever = (
+            solid(*floor_mesh(f"{group}/SW1/{part}")).translate((-x, 0, 0)) for part in ("Body", "Pins", "Lever")
+        )
         add(
             "Power switch",
             "power-switch-" + side,
-            "power-switch-" + side,
-            {"Nickel": a["eg"], "Package": a["lever"], "Solder finish": contacts("switch", level=True)},
-            bare=("Nickel", "Package"),
+            "power-switch",
+            {"Nickel": body + pins.simplify(0.05), "Package": lever},
+            (x, 0, 0),
+            tilt=False,
         )
-        pcb = painted("Port" if r else "Power")
+        pcb = painted(group)
         add("Power board", "power-board-" + side, "board-" + side, pcb, tilt=False)
     # The separate USB board has lands on both sides, including the four soldered ones.
     sub = {
-        "Connector shield": desk_mesh("Outlet/Shell"),
-        "Package": desk_mesh("Outlet/Tongue"),
+        "Connector shield": floor_mesh("Outlet/Shell"),
+        "Package": floor_mesh("Outlet/Tongue"),
         "Gold flash": usb(outlet.X, outlet.breakout()["shell"])["Gold flash"],
-        "Green resist": desk_mesh("Outlet/Wings"),
-        STEEL: desk_mesh("Outlet/Anchors"),
+        "Green resist": floor_mesh("Outlet/Wings"),
+        STEEL: floor_mesh("Outlet/Anchors"),
         "Solder finish": guide.joined(
-            [desk_mesh(k) for k in source if k.startswith(("Outlet/fine/", "Outlet/Joint/"))]
+            [floor_mesh(k) for k in source if k.startswith(("Outlet/fine/", "Outlet/Joint/"))]
         ),
     }
     add("USB-C outlet", "outlet-R", "outlet", sub, tilt=False)
-    assert len(nodes) == sum([62, 10, 62, 6, 2, 62, 4, 4, 4, 9, 9, 2, 2, 1, 2, 2, 2])
+    assert len(nodes) == sum([62, 8, 62, 4, 2, 62, 4, 4, 4, 9, 9, 2, 2, 1, 2, 2, 2])
     np.savez_compressed(
         sys.stdout.buffer, data=json.dumps([nodes, layout, dimensions]), **geometry
     )

@@ -1,4 +1,4 @@
-"""USB-C outlet and level shared board in desk mm. Run via check.py or web_model.py."""
+"""USB-C outlet and level shared board in the floor frame, mm. Run via check.py or web_model.py."""
 
 import math
 
@@ -12,7 +12,8 @@ from common import components
 
 PCB = Board(HERE, "board", (39, 172.9))
 REAR = max(y for x, y in PCB.edge)
-FRONT = max(y for x, y in PCB.edge if y < REAR)
+FRONT = min(y for x, y in PCB.edge if x == max(PCB.edge)[0])
+SWITCH = PCB.parts["SW1"].pads
 LEFT = 5.8
 BOTTOM = 1.60
 TOP = BOTTOM + PCB.thickness
@@ -57,7 +58,7 @@ def used(ref, p, right):
 
 
 def carrier(right):
-    """Return the fitted board, part envelopes and solder in the desk frame."""
+    """Return the fitted board, part envelopes and solder in the floor frame."""
     bodies, tails = {}, []
     for ref, f in PCB.parts.items():
         assert f.side == "F.Cu", ref
@@ -71,7 +72,7 @@ def carrier(right):
             else:
                 tail = m.Manifold.cylinder(0.30, p.w / 2, quality=12)
                 tails.append(tail.translate((p.x, p.y, BOTTOM - 0.30)))
-        if ref.startswith("J"):
+        if ref.startswith("J") or ref == "SW1":
             continue
         if ref in ("Q1", "C1", "C2"):
             bodies[ref], legs = power_part(ref, PCB.thickness)
