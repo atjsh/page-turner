@@ -17,7 +17,7 @@ mod view;
 
 use anyhow::Result;
 use circuit::{CELLS, Case, HARD, Use, visit};
-use clap::Parser;
+use clap::{CommandFactory, FromArgMatches, Parser, error::ErrorKind, parser::ValueSource};
 use judge::{PART, POF, phases};
 use parts::{Board, PAGE_TURNER, SM, TH_HIGH, TH_HOT, TH_LOW, TH_TYPICAL};
 use rayon::prelude::*;
@@ -26,7 +26,7 @@ use sim_core::{
     solve,
 };
 use split::Scene;
-use std::process::ExitCode;
+use std::{ffi::OsString, process::ExitCode};
 
 #[derive(Parser)]
 #[command(
@@ -250,6 +250,93 @@ fn run(cli: Cli) -> Result<bool> {
         }
     }
 }
+
+/// Options that a command knows but does not use for this product.
+fn unused(command: &Command) -> &'static [&'static str] {
+    let split = |p: &Option<Product>| matches!(p, Some(SplitPair | SplitLeft | SplitRight));
+    match command {
+        Command::Level | Command::Port | Command::Check { .. } => &["part"],
+        Command::Life { product, .. } if split(product) => &["part"],
+        Command::Life { .. } => &["part", "halves", "computer", "off_after", "event", "air"],
+        Command::View { product, .. } if split(&Some(*product)) => &["part"],
+        Command::Visit {
+            product: Some(SplitPair),
+            ..
+        } => &["hard"],
+        Command::Restart {
+            product: Some(SplitPair),
+            ..
+        } => &["volt", "ohm", "leak"],
+        _ => &[],
+    }
+}
+
+/// Reads the command line. An option without effect is an error, so that nobody trusts a result
+/// that did not use it.
+fn read(args: impl IntoIterator<Item = OsString>) -> clap::error::Result<Cli> {
+    let mut app = Cli::command();
+    let all = app.try_get_matches_from_mut(args)?;
+    let cli = Cli::from_arg_matches(&all)?;
+    let (name, given) = all.subcommand().expect("a command is required");
+    let typed = |id: &&&str| given.value_source(id) == Some(ValueSource::CommandLine);
+    if let Some(id) = unused(&cli.command).iter().find(typed) {
+        let option = id.replace('_', "-");
+        let text = format!("--{option} has no effect on {name} for this product");
+        return Err(app.error(ErrorKind::ArgumentConflict, text));
+    }
+    Ok(cli)
+}
+
 fn main() -> ExitCode {
-    sim_core::cli::finish(run(Cli::parse()))
+    let cli = read(std::env::args_os()).unwrap_or_else(|error| error.exit());
+    sim_core::cli::finish(run(cli))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ok(line: &str) -> bool {
+        read(line.split(' ').map(OsString::from)).is_ok()
+    }
+
+    #[test]
+    fn options_without_effect_are_refused() {
+        for line in [
+            "power level --part 1/2",
+            "power --part 1/2 port",
+            "power check prod2-th --part 1/2",
+            "power life split-pair --part 1/2",
+            "power life --off-after 10",
+            "power life prod2-sm --halves 15/480",
+            "power view split-pair --part 1/2",
+            "power visit split-pair --hard",
+            "power restart split-pair --volt 2.8",
+            "power restart split-pair --leak 0",
+        ] {
+            assert!(!ok(line), "{line}");
+        }
+    }
+
+    #[test]
+    fn options_with_effect_are_taken() {
+        for line in [
+            "power level",
+            "power life",
+            "power life split-pair --off-after 10 --computer 15/15",
+            "power view prod2-sm --part 2/10",
+            "power visit split-left --hard --part 1/2",
+            "power visit --hard",
+            "power usb split-pair --part 1/6",
+            "power restart split-pair --part 1/2",
+            "power restart prod2-th --volt 2.8 --ohm 60 --leak 0,0.55 --part 1/48",
+        ] {
+            assert!(ok(line), "{line}");
+        }
+    }
+
+    #[test]
+    fn command_line_is_sound() {
+        Cli::command().debug_assert();
+    }
 }
