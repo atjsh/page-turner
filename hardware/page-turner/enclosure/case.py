@@ -245,6 +245,15 @@ def frame(board):
     return body
 
 
+def root(x, X, y, side, radius):
+    """Inside round where a hook or a foot rib meets the floor."""
+    arc = [
+        (y + side * radius * (1 - sin(t)), FLOOR + radius * (1 - cos(t)))
+        for t in np.linspace(0, pi / 2, 13)
+    ]
+    return along_x(([(y, FLOOR)] + arc)[::side], x, X)
+
+
 def base():
     rings = []
     for f in np.linspace(0, 1, 24):  # rounded lower edge, a full wall up to the seam
@@ -261,8 +270,16 @@ def base():
         hook += box(tip, -15.30, y, Y, -6.95 - d, top)
         s += hook + box(tip, -18.50 if d else -15.3, y, Y, -6.95 - d, -5.30 - d)
     for y, w, tip in LEFT:  # cut back at the rear end to find the ledge
-        s += box(17.10, min(19.0, tip - 1.35), y - w, y + w, FLOOR - 0.1, -5.30)
-        side = [(y - w, -7.12), (y + w - 0.84, -7.12), (y + w, -6.72)]
+        end = min(19.0, tip - 1.35)
+        s += box(17.10, end, y - w, y + w, FLOOR - 0.1, -5.30)
+        # Leave the rounded front corner clear throughout the closing slide.
+        if y == LEFT[0][0]:
+            s += root(17.10, 18.10, y - w, -1, 0.60)
+        else:
+            s += root(17.10, end, y - w, -1, 0.75)
+        s += root(17.10, end, y + w, 1, 0.75)
+        lip = -7.23 + 0.20  # Clearance above the ledge for the closing slide.
+        side = [(y - w, lip), (y + w - 0.84, lip), (y + w, lip + 0.40)]
         s += along_x([*side, (y + w, -5.30), (y - w, -5.30)], 17.10, tip)
 
     # Post between slider and XIAO. The nut drops in from above, the screw pulls the
@@ -280,6 +297,8 @@ def base():
 
     for x in (-16.13, 16.13):  # grooves for the feet
         s += prism(rect(3.20, 27.40, x, 0, 0.6), FLOOR - 0.16, -8.87)
+        for side in (-1, 1):
+            s += root(x - 1.0, x + 1.0, side * 13.70, side, 0.95)
         s -= prism(rect(1.90, 25.40, x, 0, 0.35), UNDER - 0.2, UNDER + 1.08)
 
     # Battery lock: this hook stands over the slider's toe until the power is off.
@@ -412,11 +431,25 @@ def cap(key, channel):
     q -= prism(rect(11.15, 12.0, cx, cy, 1.9), 8.15, 9.32)
     q += rod(cx, cy, 6.20, 8.55, 9.56)
     h = channel / 2
-    for a, z, top in ((h, 6.30, 7.10), (h + 0.17, 7.05, 9.6)):
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                at = cx + sx * (1.815 + a) / 2, cy + sy * (1.815 + a) / 2
-                q += prism(rect(1.815 - a, 1.815 - a, *at, 0.105), z, top)
+    outer = max(1.815, h + 1.17)  # Keep 1 mm beyond the relief on the widest cap.
+
+    def section(inner):
+        mid = (outer + inner) / 2
+        return rect(outer - inner, outer - inner, mid, mid, 0.105)
+
+    neck = section(h + 0.17)
+
+    def fillet(point):
+        # Widen only the two slot faces, keeping the outside of the post straight.
+        x, y, t = point
+        mid = (outer + h + 0.17) / 2
+        d = 0.12 * (1 - cos(t))
+        return x - d if x < mid else x, y - d if y < mid else y, 8.25 + 0.30 * sin(t)
+
+    post = prism(section(h), 6.30, 7.10) + prism(neck, 7.05, 8.25)
+    post += M.extrude(neck, pi / 2, 11).warp(fillet)
+    for angle in range(0, 360, 90):
+        q += post.rotate((0, 0, angle)).translate((cx, cy, 0))
     return q
 
 
@@ -425,7 +458,7 @@ def parts():
     out = {f"{name}-frame": frame(board) for name, board in BOARDS.items()}
     out["base"] = base()
     out |= {name: slider(name) for name in TOES}
-    for name, channel in (("", 1.12), ("-tight", 1.02), ("-wide", 1.22)):
+    for name, channel in (("", 1.22), ("-tight", 1.12), ("-wide", 1.32)):
         out["cap-left" + name] = cap(TH.parts["SW2"], channel)
         out["cap-right" + name] = cap(TH.parts["SW3"], channel).rotate((0, 0, 180))
     return {name: real(q) for name, q in out.items()}

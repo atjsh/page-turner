@@ -17,7 +17,7 @@ from multiprocessing import Pool
 import numpy as np
 
 from case import A1, BOARD, BOARDS, BOARD_TOP, BT1, FLOOR, HALF, HERE, M, TOES
-from case import NUT_FACE, NUT_SLOT
+from case import LEFT, NUT_FACE, NUT_SLOT
 from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism
 from case import real, rect, rod, union
 from common.cad import Group, TOUCH, overlap, read
@@ -158,6 +158,40 @@ def assemble(name, thick):
 
 def stl(name):
     return read(HERE / "stl" / f"{name}.stl")
+
+
+def check_print_dimensions():
+    for key, x in (("left", -9.95), ("right", 9.95)):
+        for suffix, width in (("-tight", 1.12), ("", 1.22), ("-wide", 1.32)):
+            cap = stl(f"cap-{key}{suffix}")
+            # The Choc V2 ribs end at 8.32. Only the 1.08 mm cross reaches the seat.
+            for z in (6.8, 7.8, 8.32, 8.5499):
+                posts = [p for p in cap.slice(z).to_polygons() if abs(p[:, 1]).max() < 3]
+                assert len(posts) == 4
+                for post in posts:
+                    slot = 2 * abs(post - (x, 0)).min(axis=0)
+                    if z == 6.8:
+                        assert np.allclose(slot, width), (key, suffix)
+                    elif z == 7.8:
+                        assert np.ptp(post, axis=0).min() >= 1.0 - 1e-5, (key, suffix)
+                    else:
+                        assert slot.min() > (1.30 if z == 8.32 else 1.08), (key, suffix, z)
+                        if z > 8.32:
+                            assert np.allclose(slot, width + 0.10, atol=0.002), (key, suffix)
+
+    base = stl("base")
+    for name in BOARDS:
+        frame = stl(f"{name}-frame")
+        for y, w, tip in LEFT:
+            window = box(-tip + 0.05, -19.4, y + w - 1, y + w - 0.5, -8, -6)
+            gap = (base ^ window).bounding_box()[2] - (frame ^ window).bounding_box()[5]
+            assert abs(gap - 0.20) < 1e-5, (name, y, gap)
+
+    supports = ((0, 1), (6, -16.75), (-13.9, 2.8), (16, -4.25), (-16, 15.75), (-1.6, 18))
+    for x, y in supports:
+        tip = base ^ box(x - 0.5, x + 0.5, y - 0.4, y + 0.4, FLOOR, BOARD)
+        assert abs(BOARD - tip.bounding_box()[5] - 0.50) < 1e-5, (x, y)
+    print("ok    Cap slots, left hook clearance and board supports")
 
 
 def fastener():
@@ -395,6 +429,7 @@ def run(job):
 
 
 if __name__ == "__main__":
+    check_print_dimensions()
     fastener()
     faults = []
     for name, new in parts().items():
