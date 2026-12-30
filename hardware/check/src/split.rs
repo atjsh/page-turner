@@ -55,10 +55,10 @@ pub fn port(doc: &Document) -> Result<Nets> {
     for (r, value, height, fit) in [
         ("D1", "BAT85S", "2.1", "Both"),
         ("D2", "BAT85S", "2.1", "Both"),
-        ("R1", "330", "2.36", "Both"),
+        ("R1", "270R 1/4W", "2.6", "Both"),
         ("Q1", "LP0701N3-G", "3.6", "Both"),
         ("C1", "100u 6.3V", "5.3", "Both"),
-        ("C2", "22u", "3.2", "Both"),
+        ("C2", "4.7u 25V", "3.2", "Both"),
         ("K1", "AQY211EH", "3.4", "Right"),
         ("F1", "PTR060V0010-BK", "3.5", "Right"),
         ("R3", "330", "2.1", "Right"),
@@ -78,7 +78,7 @@ pub fn port(doc: &Document) -> Result<Nets> {
     ] {
         field(parts.take(r, v)?, "Fit", "Wire")?;
     }
-    field(parts.take("SW1", "EG1218")?, "Fit", "Both")?;
+    field(parts.take("SW1", "SSSS811101")?, "Fit", "Both")?;
     parts.finish()?;
     let mut map = Nets::new();
     for (net, pins) in [

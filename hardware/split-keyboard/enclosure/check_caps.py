@@ -4,11 +4,12 @@ Distances are in mm. A positive margin means clearance. The switch can stop
 a tilted press after actuation. A straight nominal press must reach full travel.
 """
 
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 from itertools import combinations
 from math import cos, hypot, radians, sin
-from multiprocessing import Pool
 
 sys.dont_write_bytecode = True
 
@@ -157,8 +158,16 @@ def subdivide(t):
 
 
 def thickness(q, k):
+    """Smallest depths at the round end, ledge, roof and rails. Small batches keep the memory low."""
+    t = triangles(q)
+    batches = np.array_split(t, len(t) // 200 + 1)
+    low = np.min([cast(q, k, s) for t in batches for s in subdivide(t) if len(s)], axis=0)
+    require(np.isfinite(low).all(), "No samples on the ledge or roof")
+    return low
+
+
+def cast(q, k, t):
     """Cast an inward ray from the centre of every surface sample."""
-    t = np.concatenate(list(subdivide(triangles(q))))
     a, b, c = t.transpose(1, 0, 2)
     n = np.cross(c - a, b - a)
     direction = n / np.linalg.norm(n, axis=1)[:, None]
@@ -186,7 +195,7 @@ def thickness(q, k):
         (y > 9 + MESH_TOL) & (abs(ny) > 0.9999)
     )
     rails = (xs | ys | (lip & (z > 7.50))) & (z < 8.098 - MESH_TOL)
-    return (d.min(), d[ledge].min(), d[roof].min(), d[rails].min(initial=length))
+    return d.min(), d[ledge].min(initial=np.inf), d[roof].min(initial=np.inf), d[rails].min(initial=length)
 
 
 def printed_thickness(label, k):
@@ -342,8 +351,8 @@ def check():
             post_gaps(meshes[key], caps.shape(row), key, caps.SLOTS[""], caps.rotation(row) == 180)
             closed(caps.cap(row, light=True), key)
     limits = [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)]
-    with Pool(4) as pool:  # each needs up to 400 MB
-        found = pool.starmap(printed_thickness, solids.items(), chunksize=1)
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", 4))) as pool:  # each needs up to 350 MB
+        found = list(pool.map(printed_thickness, solids, solids.values()))
     for label, depths in zip(solids, found):
         for (what, limit), d in zip(limits, depths):
             record(what, label, d, limit)

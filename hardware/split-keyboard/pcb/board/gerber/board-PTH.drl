@@ -11,12 +11,11 @@ T2C0.850
 T3C0.900
 ; #@! TA.AperFunction,Plated,PTH,ComponentDrill
 T4C1.000
-; #@! TA.AperFunction,Plated,PTH,ComponentDrill
-T5C1.150
 %
 G90
 G05
 T1
+X70.35Y-87.55
 X71.8Y-98.9
 X79.8Y-100.9
 X95.0Y-98.5
@@ -69,8 +68,4 @@ X126.3Y-87.05
 X129.6Y-87.05
 X132.9Y-87.05
 X136.2Y-87.05
-T5
-X68.6Y-90.5
-X71.1Y-90.5
-X73.6Y-90.5
 M30

@@ -152,7 +152,7 @@
       "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
       "Power board": ["Boards", "PCB power 5 V"],
       "USB-C outlet": ["Inner USB-C port", "5 V power left"],
-      "Power switch": ["Power switches", "EG1218 on off"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
       "Power knob": ["Power sliders", "on off knob"],
       "Battery holder": ["Battery holders", "CR2032"],
       "Battery": ["Batteries", "CR2032 coin cell"],

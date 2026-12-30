@@ -144,7 +144,6 @@ def solids(r, wall_test):
     a["door nuts"] = union([b["nut"] for b in bays])
     a["lids"] = union([covers.lid(k) for k in covers.blanks(r)])
     a["controller"] = a.pop("inboard") + a.pop("inshell") + a.pop("inshield")
-    a["switch"] = a.pop("eg") + a.pop("lever")
     pcb, chips, tails = outlet.carrier(r)
     a["pcb"] = from_floor(pcb)
     a["packages"] = from_floor(union([*chips.values(), tails]))
@@ -328,7 +327,7 @@ def assembled(r, a, bays):
         ("socket", "base", 0.36),
         ("controller", "peg", 0.55),
         ("controller", "socket", 0.33),
-        ("button", "switch", 0.31),
+        ("button", "lever", 0.31),
         ("switch", "deck", 0.33),
         ("stab", "base", 0.15),
         ("holder", "deck", 0.30),
@@ -368,16 +367,17 @@ def assembled(r, a, bays):
         f"XIAO underside (before solder) {underside:.3f} mm, {underside - ERROR:+.3f} after error"
     )
     assert underside >= 0.119
-    # Sweep the whole 2.50 stroke including the 0.33 play either side of the lever.
-    knob = union([a["button"].translate((dx, 0, 0)) for dx in np.linspace(-0.33, 2.83, 5)])
+    # Sweep the whole 1.50 stroke including the 0.33 play either side of the lever.
+    knob = union([a["button"].translate((dx, 0, 0)) for dx in np.linspace(-0.33, 1.83, 5)])
     clearance("Knob sweep to base", knob, a["base"], ERROR)
     clearance("Knob sweep to deck", knob, a["deck"], ERROR)
+    clearance("Knob sweep to board", knob, a["pcb"] + a["switch"], ERROR)
     # The cable grip is 12.4 x 6.5, 0.12 back from the port.
     for x in [10.85, 8.75 * U - 10.85] if r else [10.85]:
         plug = box(x - 6.20, x + 6.20, F + 0.12, F + 18.12, 1.075, 7.575)
         clearance(f"USB {x:g} grip to rear", plug, to_floor(a["base"]), 0.045)
         print(f"Grip to desk {plug.bounding_box()[2] + POCKET:.3f} mm")
-        clearance("Plug to knob sweep", plug, to_floor(knob), 11.0)
+        clearance("Plug to knob sweep", plug, to_floor(knob).trim_by_plane((0, 1, 0), F), 11.0)
 
 
 def between(points, n):
@@ -420,7 +420,7 @@ def lower(r, a, bays):
         slide("4396", a["outlet"], [(0, -3.15, 11), (0, -3.15, STEP), (0, 0, STEP)])
         stock.append("outlet")
     # Keep the rear edge low under the three ledges. SW1 enters the open fork from above.
-    board = to_floor(a["pcb"] + a["packages"] + a["switch"])
+    board = to_floor(a["pcb"] + a["packages"] + a["switch"] + a["lever"])
     # Follow the same tilt and lowering as the guide.
     track = json.loads((HERE.parent / "manual/tracks.json").read_text())["Board"]
     pivot = np.array(track["pivot"])
@@ -433,7 +433,7 @@ def lower(r, a, bays):
         {k: to_floor(a[k]) for k in stock + ["nut"]},
     )
 
-    stock += ["pcb", "packages", "switch"]
+    stock += ["pcb", "packages", "switch", "lever"]
     holders = union([b["high"] for b in bays])
     path(
         "inverted holders",

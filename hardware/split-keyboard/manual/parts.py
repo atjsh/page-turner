@@ -2,8 +2,9 @@
 
   python hardware/split-keyboard/manual/parts.py
 
-writes var/manual/split-keyboard.glb and split-keyboard.routes.json for drawings and 3D steps. The XIAO and cell
-come from the copy that the Blender run of ../../page-turner/manual/bought.py leaves in var/manual. Run that first.
+writes var/manual/split-keyboard.glb and split-keyboard.routes.json for drawings and 3D steps. The XIAO, power switch
+and cell come from the copy that the Blender run of ../../page-turner/manual/bought.py leaves in var/manual. Run that
+first.
 Needs the packages of ../../page-turner/enclosure/requirements.txt and kicad-cli.
 
 Millimetres, z up, in the floor frame of ../enclosure/geometry.py, so the desk is at z = -POCKET. The left half starts
@@ -295,7 +296,25 @@ def bought():
     shift = (*-leaded.centre(source["CR2032 positive case"])[:2], 3.61)
     cell = {n: (q + shift, f) for n, (q, f) in source.items() if n.startswith("CR2032")}
     holder = dict(zip(("Body", "fine/Contacts"), (q.rotate((180, 0, 0)) for q in leaded.cell_holder())))
-    return xiao, holder, cell
+    # Flat on the front of the shared board, lever at ON. The body with its tabs is 0.12 off the origin of the footprint.
+    x, y, _ = leaded.centre(source["SW1"])
+    shift = (outlet.SWITCH.x + x, outlet.SWITCH.y - 0.12 - y, outlet.TOP + source["SW1"][0][:, 2].max())
+    power = {n: (source[k][0] * (-1, 1, -1) + shift, source[k][1]) for n, k in (("Body", "SW1"), ("Lever", "SW1 lever"))}
+    return xiao, power, holder, cell
+
+
+def pad_name(ref, p):
+    return f"{ref} {p.number}" if p.number else f"{ref} tab {p.u:.0f} {p.v:.0f}"
+
+
+def solder(ref, p):
+    """On the front for the wires and the flat power switch, else on the back."""
+    if ref.startswith("J"):
+        return outlet.wire_joint(p)
+    if p.kind == "smd":
+        low, high = (box(-p.w * s, p.w * s, -p.d * s, p.d * s, z, z + 0.02) for s, z in ((0.45, 0), (0.25, 0.35)))
+        return (low + high).hull().translate((p.x, p.y, outlet.TOP))
+    return M.cylinder(0.27, 0.45, p.w / 2 - 0.08, 32).translate((p.x, p.y, outlet.BOTTOM - 0.30))
 
 
 def controller(name, xiao, x, y, z, plus=False):
@@ -354,12 +373,6 @@ def half(side, wires, diodes, xiao, holder, cell):
         put("R/Toothpick", stick, tilt=False)
         # and the tape folded over the edge of the tab of Fn that faces Enter
         put("R/Fn tape", box(150.68, 151.9, 36.4, 39.05, 5.6, 6.2), tilt=False)
-    if r:  # port() copies the power switch to the left board
-        eg, face = to_floor(a["eg"]), outlet.SWITCH[0].y + 1.80
-        ends = [cyl(p.x, p.y, 0.39, outlet.BOTTOM - 0.52, outlet.TOP + 0.1) for p in outlet.SWITCH]
-        put("Port/SW1/Body", eg.trim_by_plane((0, 1, 0), face), tilt=False)
-        put("Port/SW1/Pins", union([eg.trim_by_plane((0, -1, 0), -face), *ends]), tilt=False)
-        put("Port/SW1/Lever", a["lever"])
 
     named = {}  # the ends of the wires by name
     for w in wires:
@@ -374,8 +387,8 @@ def half(side, wires, diodes, xiao, holder, cell):
         x, y, turn = float(k["stem_x"]), float(k["stem_y"]), int(k["turn"])
         spot(f"{side}/Name/{SHORT.get(key, key)}", (x, y, -4))
         dots = caps.dots(caps.blank(k)).rotate((0, 0, caps.rotation(k)))
-        plain, x_cap, y_cap = dots.is_empty(), float(k["cap_x"]), float(k["cap_y"])
-        marked(f"{side}/Cap/{key}", caps.cap(k, light=plain), dots, 9.8, 0 if plain else 0.1, (x_cap, y_cap, 0))
+        x_cap, y_cap = float(k["cap_x"]), float(k["cap_y"])
+        marked(f"{side}/Cap/{key}", caps.cap(k), dots, 9.8, 0.01, (x_cap, y_cap, 0))
         spot(f"{side}/Cap name/{SHORT.get(key, key)}", (x_cap, y_cap, 9))
         for part, q in switch.parts().items():
             put(f"{side}/Switch/{key}/{part}", q, (x, y, 0), turn)
@@ -530,7 +543,7 @@ def hole_names():
     }
 
 
-def port(xiao, wires):
+def port(xiao, power, wires):
     """The shared board from KiCad, its parts, and the outlet with its four wires. In the frame of the floor."""
     board, bodies, _ = outlet.carrier(True)
     put("Port/Board", board, tilt=False)
@@ -542,17 +555,19 @@ def port(xiao, wires):
             assert math.dist(on_floor(wires[prefix + n][end]), (p.x, p.y, top + 0.40)) < 0.01, (ref, n)
     for ref, f in outlet.PCB.parts.items():
         for p in f.pads:
-            x, y, w, hole = p.x, p.y, p.w, p.drill[0]
-            ring = box(-w / 2, w / 2, -w / 2, w / 2, 0, 0.03) if p.shape == "rect" else cyl(0, 0, w / 2, 0, 0.03)
-            ring = ring.rotate((0, 0, p.turn)) - cyl(0, 0, hole / 2, -1, 1)
-            put(f"Port/fine/Pad {ref} {p.number}", ring.translate((x, y, top)) + ring.translate((x, y, low - 0.03)), tilt=False)
-            if not outlet.used(ref, p, True):
+            if p.kind == "np_thru_hole":
                 continue
-            if ref.startswith("J"):
-                solder = outlet.wire_joint(p)
-            else:
-                solder = M.cylinder(0.27, 0.45, w / 2 - 0.08, 32).translate((x, y, low - 0.30))
-            put(f"Port/Joint/{ref} {p.number}", solder, tilt=False)
+            x, y, w, name = p.x, p.y, p.w, pad_name(ref, p)
+            ring = box(-w / 2, w / 2, -p.d / 2, p.d / 2, 0, 0.03) if p.shape == "rect" else cyl(0, 0, w / 2, 0, 0.03)
+            land = ring.translate((x, y, top))
+            if p.drill:
+                ring = ring.rotate((0, 0, p.turn)) - cyl(0, 0, p.drill[0] / 2, -1, 1)
+                land = ring.translate((x, y, top)) + ring.translate((x, y, low - 0.03))
+            put(f"Port/fine/Pad {name}", land, tilt=False)
+            if outlet.used(ref, p, True):
+                put(f"Port/Joint/{name}", solder(ref, p), tilt=False)
+    for name, mesh in power.items():
+        put(f"Port/SW1/{name}", mesh, tilt=False)
 
     for p, n in zip(outlet.PCB.parts["J1"].pads, j1):
         x, y = p.x, p.y
@@ -677,9 +692,8 @@ def port(xiao, wires):
             parts[key.replace("Port/", "Power/")] = points + [outlet.LEFT - RIGHT, 0, 0], faces
     for ref, f in outlet.PCB.parts.items():
         for p in f.pads:
-            if outlet.used(ref, p, False):
-                q = outlet.wire_joint(p) if ref.startswith("J") else M.cylinder(0.27, 0.45, p.w / 2 - 0.08, 32).translate((p.x, p.y, low - 0.30))
-                put(f"Power/Joint/{ref} {p.number}", q, (outlet.LEFT, 0, 0), tilt=False)
+            if outlet.used(ref, p, False) and p.kind != "np_thru_hole":
+                put(f"Power/Joint/{pad_name(ref, p)}", solder(ref, p), (outlet.LEFT, 0, 0), tilt=False)
 
 
 def bare(diodes):
@@ -706,7 +720,7 @@ def bare(diodes):
         put(f"Bare/{shape}/Tab joint", blob(end))
 
 
-def loose(xiao):
+def loose(xiao, power):
     """The parts for the lists at the start. Places are middles on the desk."""
 
     def copy(old, new, x, y, way=None):
@@ -745,16 +759,8 @@ def loose(xiao):
         entry = on_floor((x, float(row["stem_y"]) + 3.5 * facing(row), 3.0))
         put(f"Loose/Grease/{i}", blob(entry + shift, 1.6), tilt=False)
     copy("R/Holder/2/", "Holder/", 88, -48, over)
-    # The power switch as bought and with its pins bent, both in the position in which it lies on the board.
-    y, z = outlet.SWITCH[0].y + 1.80, outlet.TOP + 1.10
-    for name, way in (("EG1218", 88), ("EG1218 bent", 120)):
-        shift = np.array((way - outlet.SWITCH[1].x, 0 - y, 2 - z))
-        for part in ("Body", "Lever", "Pins"):
-            points, faces = parts[f"Port/SW1/{part}"]
-            put(f"Loose/{name}/{part}", (points - (RIGHT, 0, 0) + shift, faces), tilt=False)
-    del parts["Loose/EG1218/Pins"]
-    straight = [leaded.between((p.x, y, z), (p.x, y - 4.7, z), 0.78) for p in outlet.SWITCH]
-    put("Loose/EG1218/Pins", union(straight).translate((88 - outlet.SWITCH[1].x, -y, 2 - z)), tilt=False)
+    for name, mesh in power.items():
+        put(f"Loose/Power switch/{name}", mesh, (88 - outlet.SWITCH.x, -outlet.SWITCH.y, 1.4 - outlet.TOP), tilt=False)
 
     # All covers, and a small and a large keycap.
     lids = sorted((n for n in parts if "/Cover/" in n), key=lambda n: -np.ptp(parts[n][0][:, 0]))
@@ -897,17 +903,17 @@ def main():
     with (HERE / "diodes.csv").open() as f:
         diodes = {d["key"]: d for d in csv.DictReader(f)}
     assert len(diodes) == 62
-    xiao, holder, cell = bought()
+    xiao, power, holder, cell = bought()
     for side in "LR":
         half(side, [w for w in wires if w["half"] == side], diodes, xiao, holder, cell)
-    port(xiao, {w["wire"]: w["points"] for w in wires if w["half"] == "R"})
+    port(xiao, power, {w["wire"]: w["points"] for w in wires if w["half"] == "R"})
     power_wires(wires, xiao)
     behind("L")
     behind("R")
     bare(diodes)
     tools()
     tabs(holder, wires)
-    loose(xiao)
+    loose(xiao, power)
     clear()
     use()
     glb.write(OUT / "split-keyboard.glb", parts)

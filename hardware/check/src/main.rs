@@ -262,8 +262,12 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
     let port = matches!(kind, Board::Port);
     let sm = matches!(kind, Board::PageTurner(Mount::Surface));
     let mut pads = Vec::new();
-    let copper = layer("B.Cu")?;
-    for pin in copper.descendants().filter(|n| n.has_tag_name("PinRef")) {
+    // Only the power switch of the shared board lies on the front alone.
+    let front = layer("F.Cu")?
+        .descendants()
+        .filter(|n| port && n.attribute("componentRef") == Some("SW1"));
+    let back = layer("B.Cu")?.descendants();
+    for pin in back.chain(front).filter(|n| n.has_tag_name("PinRef")) {
         let part = pin.attribute("componentRef").context("Missing reference")?;
         let number = pin.attribute("pin").context("Missing pin")?;
         let pad = pin.parent().context("Missing pad")?;
@@ -332,7 +336,7 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
             words.push((word, bounds.center()));
         }
         let other = if port {
-            [("LEFT: EMPTY", 1), ("1", 2)]
+            [("USB   RIGHT ONLY", 1), ("1", 2)]
         } else {
             [("ON", 1), ("OFF", 1)]
         };

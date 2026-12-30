@@ -3,9 +3,8 @@
 import math
 
 import manifold3d as m
-from outlet import BOTTOM, FRONT, LEFT, REAR, SWITCH, TOP
+from outlet import ARM, ARM_REAR, BOTTOM, FRONT, LEFT, REAR, SWITCH, TOP, power_switch
 from geometry import C, F, POCKET, S, axis, box, btm, cyl, floor, from_floor, loft, rr, union
-from common.components import wire
 
 cells = ((17.61, 88.1), (60.0, 149.0775))
 CARRIER_LANDS = ((105.0, False), (78.0, True))
@@ -245,35 +244,29 @@ def xiao(x):
 def rear(r, W, P, DD):
     # The switch and its actuator face the same way on both halves.
     shift = 0 if r else LEFT
-    x = SWITCH[1].x + shift
-    y, z = SWITCH[1].y + 1.80, TOP + 1.10
-    body = box(x - 5.8, x + 5.8, y, y + 5.4, z - 2, z + 2)
-    # Bend the 4.70 mm tails down on a 0.75 mm centre radius.
-    for pad in SWITCH:
-        pin = pad.x + shift
-        bend = [(pin, y - 1.05 - 0.75 * math.sin(t), z - 0.75 + 0.75 * math.cos(t))
-                for t in (i * math.pi / 16 for i in range(9))]
-        lead = wire([(pin, y, z), *bend, (pin, pad.y, TOP - 0.4)], 0.78)
-        body += lead.trim_by_plane((0, 0, 1), TOP)
-    saddle = []
-    for s in (-1, 1):
-        # The switch body bears against these cheeks before the board hits its end stops.
-        a, b = sorted((x + 6.15 * s, x + 7.30 * s))
-        saddle.append(box(a, b, y, y + 5.9, 0.5, z + 0.35))
-        a, b = sorted((x + 4.60 * s, x + 7.30 * s))
-        saddle.append(box(a, b, y + 0.3, y + 5.9, 0.5, z - 2))
-    P += from_floor(union(saddle))
-    # A U-shaped fork receives the lever vertically as the board drops onto its lands.
-    u = x - 1.25
-    lever = box(u - 1, u + 1, y + 5.4, y + 7.4, z - 1, z + 1)
-    shoe = box(u - 2.54, u + 2.54, y + 5.75, y + 8.80, z - 2.45, z + 2.65)
-    shoe -= box(u - 1.33, u + 1.33, y + 5.3, y + 7.80, z - 1.35, z + 3)
-    shoe += box(u - 2.20, u + 2.20, y + 7.80, F + 0.80, z - 0.93, z + 0.93)
+    body, lever = (q.translate((shift, 0, 0)) for q in power_switch())
+    x, tip = SWITCH.x + shift, lever.bounding_box()[4]
+    seat = []
+    for s, edge in ((-1, ARM[0] + shift), (1, ARM[1] + shift)):
+        # The arm of the board bears against these cheeks before the board hits its end stops.
+        a, b = sorted((edge + 0.35 * s, edge + 1.50 * s))
+        seat.append(box(a, b, ARM_REAR - 8.1, ARM_REAR - 4.7, 0.5, TOP + 0.35))
+        a, b = sorted((edge - 1.50 * s, edge + 1.50 * s))
+        seat.append(box(a, b, ARM_REAR - 8.1, ARM_REAR - 4.7, 0.5, BOTTOM))
+    P += from_floor(union(seat))
+    # The shutter slides between the arm and the wall and closes the opening in both positions. Two prongs above the
+    # board and its solder receive the lever. Their slopes let the board pass.
+    u, front = x - 0.75, ARM_REAR + 0.35
+    shoe = box(u - 5.20, u + 5.20, front, tip + 1.42, 1.35, TOP + 3.75)
+    shoe += m.Manifold.hull_points([(x, front - y, TOP + z) for x in (u - 2.10, u + 2.10)
+                                    for y, z in ((0, 0.40), (0.42, 0.85), (0.42, 1.30), (0, 1.75))])
+    shoe -= box(u - 0.98, u + 0.98, ARM_REAR - 1, tip + 0.42, TOP - 0.25, TOP + 4)
+    shoe += box(u - 2.90, u + 2.90, tip + 0.42, F + 0.80, 3.37, 5.23)
     P -= axis(x, 8.90, 3.20, -3.0, 2, 0.60)
     # Guards above and below the slider take knocks in a bag.
     P += from_floor(union([box(x - 5.50, x + 5.50, F - 0.70, F + 1.15, h, h + 1.1)
                       for h in (1.62, 5.93)]))
-    parts = {"eg": from_floor(body), "lever": from_floor(lever), "button": from_floor(shoe)}
+    parts = {"switch": from_floor(body), "lever": from_floor(lever), "button": from_floor(shoe)}
     for aux in [False, True] if r else [False]:
         x = 10.85 if aux or not r else W - 10.85
         if not aux:

@@ -239,19 +239,25 @@ impl Copper {
             return Ok(());
         };
         let number = pin.attribute("pin").context("Unnamed pin")?;
-        if side == "B.Cu" && !number.starts_with("PAD") {
-            let key = format!(
-                "{}.{number}",
-                pin.attribute("componentRef").context("Missing reference")?
-            );
+        let part = pin.attribute("componentRef").context("Missing reference")?;
+        // The power switch lies flat on the front of the shared board.
+        let flat = matches!(board, Board::Port) && part == "SW1";
+        if side == (if flat { "F.Cu" } else { "B.Cu" }) && !number.starts_with("PAD") {
+            let key = format!("{part}.{number}");
             if matches!(board, Board::Port) {
                 let at = frame.xy(child(item, "Location")?)?;
-                let (pos, dia) = port::drill(&key)?;
+                let (pos, dia) = if flat {
+                    (port::land(number)?, None)
+                } else {
+                    port::drill(&key).map(|(pos, dia)| (pos, Some(dia)))?
+                };
                 ensure!(
                     Euclidean.distance(at, pos) < 1e-5,
                     "Pad {key} moved to {at:?}"
                 );
-                self.check_hole(pos, dia)?;
+                if let Some(dia) = dia {
+                    self.check_hole(pos, dia)?;
+                }
             }
             let net = item
                 .parent()

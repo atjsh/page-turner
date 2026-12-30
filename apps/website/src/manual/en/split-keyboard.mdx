@@ -129,7 +129,7 @@ The FDM files already lie the way they are printed. Do not turn them.
 
 ![A wide keycap upside down, and above it a key switch and a stabiliser](../split-keyboard/cap-trial-wide.svg)
 
-1. Print one `cap-l30-x2` and lay it upside down. Press a loose key switch into the middle and the stems of a short stabiliser into the two ends.
+1. Print one `cap-l30-x2` (FDM: clear its gaps as above) and lay it upside down. Press a loose key switch into the middle and the stems of a short stabiliser into the two ends.
 2. All three must snap in, hold, and come off again. If the stabiliser does not go in, check that the gaps above the springs are open.
 3. Now print all other keycaps.
 
@@ -192,6 +192,13 @@ The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
 
 Both halves use the same board. The front is the side with the outlines of the parts. On the left half, leave the section marked `USB RIGHT ONLY` empty.
 
+### Solder power switch SW1
+
+![Lowering SW1 onto the board, its lever over the edge](../split-keyboard/switch-in.svg) ![Soldering the four corners and three leads of SW1](../split-keyboard/switch-solder.svg)
+
+1. Put the two pegs under SW1 into the holes in the board. The lever points outwards, over the edge of the board.
+2. Solder one corner first. If the switch sits flat on the board, solder the other three corners and the three leads.
+
 ### Insert D1 and D2
 
 ![Inserting D1 and D2 into the front of the board](../split-keyboard/board-low.svg)
@@ -214,32 +221,18 @@ Both halves use the same board. The front is the side with the outlines of the p
 2. Bend the leads of C1 at right angles and insert the long lead (+) into the square hole.
 3. Lay C1 down past the end of the board.
 
-### Bend the pins of the power switch
-
-![The power switch with its three pins bent at right angles](../split-keyboard/switch-bend.svg)
-
-1. Hold the three pins with tweezers about 1 mm from the body and bend them together by 90°.
-
-### Insert the power switch
-
-![Inserting the bent pins of the power switch into the front of the board](../split-keyboard/switch-in.svg) ![The middle pin of the power switch to solder on the back of the board](../split-keyboard/switch-solder.svg) ![The board with the power switch in the bare base](../split-keyboard/switch-seat.svg)
-
-1. Insert the pins into the holes SW1 from the front. The lever points away from the board.
-2. Solder only the middle pin on the back.
-3. Lay the board into the bare base. The board must lie flat and the switch must rest on its two seats. If not, melt the solder and straighten the switch.
-
 ### Solder the back
 
-![The sixteen places to solder on the back of the board](../split-keyboard/board-back.svg)
+![The thirteen places to solder on the back of the board](../split-keyboard/board-back.svg)
 
-1. Solder the 16 places marked in black. Leave the other holes empty.
+1. Solder the 13 places marked in black. Leave the other holes empty.
 2. Cut the leads down to less than 0.3 mm.
 
 ### Check D1 and D2
 
-![The middle pin of the power switch and the holes B1 and B2 on the front of the board](../split-keyboard/board-check.svg)
+![The striped end of D1 and the holes B1 and B2 on the front of the board](../split-keyboard/board-check.svg)
 
-1. In diode mode, put the black probe on the middle pin of the power switch and the red probe on the holes B1 and B2 in turn. Both must show 0.2–0.4 V.
+1. In diode mode, put the black probe on the lead at the striped end of D1 and the red probe on the holes B1 and B2 in turn. Both must show 0.2–0.4 V.
 
 ### Right: insert D21 and D22
 
@@ -375,9 +368,9 @@ Cut the wires as in the table and strip about 1.5 mm at both ends. All wires go 
 
 ### Check the voltage
 
-![The probes of the multimeter on the holes 3V3 and G of the board](../split-keyboard/board-measure.svg)
+![The holes 3V3 and G and the striped end of D1 on the front of the board](../split-keyboard/board-measure.svg)
 
-1. In continuity mode, measure between 5V and G, 3V3 and G, and the middle pin of the power switch and G on the board. None may beep. A short beep at the start is normal.
+1. In continuity mode, measure between 5V and G, 3V3 and G, and the lead at the striped end of D1 and G on the board. None may beep. A short beep at the start is normal.
 2. Insert two new batteries into the holders with their + sides showing, and push the lever of the power switch towards ON. There must be about 3 V between 3V3 and G. If not, do not solder 3V3, and check the solder joints again.
 3. Push the lever towards OFF and take out the batteries.
 
@@ -747,7 +740,7 @@ Fit the covers first. Only `R20` and `R44` have a dot inside. `L07`, `R00`, `L40
 | 60.9 mm | ![](../split-keyboard/cap-l44-top.svg) | ![](../split-keyboard/cap-l44-under.svg) | Flat top | Space |  | `cap-l44` | 1 |
 | 89.4 mm | ![](../split-keyboard/cap-r40-top.svg) | ![](../split-keyboard/cap-r40-under.svg) | Flat top |  | Space | `cap-r40` | 1 |
 
-*Note:* On `cap-l01`, point the long side to the rear in the number row and to the front in all other rows. On `cap-l10` and `cap-l30` it faces outwards, and on `cap-r36` it faces the front.
+*Note:* On `cap-l01`, point the long side to the rear in the number row and to the front in all other rows. On `cap-l10` and `cap-l30` it faces outwards.
 
 ## Insert the batteries
 

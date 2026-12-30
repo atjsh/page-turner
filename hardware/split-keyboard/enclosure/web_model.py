@@ -121,7 +121,7 @@ def prepare():
             "R2": "Metal film", "R3": "Ceramic",
         }
         bands = {
-            "R1": ["Orange", "Orange", "Package", "Package", "Brown band"],
+            "R1": ["Red band", "Violet band", "Package", "Package", "Brown band"],
             "R2": ["Brown band", "Package", "Package", "Red band", "Brown band"],
             "R3": ["Orange", "Orange", "Package", "Package", "Gold flash"],
         }
@@ -411,22 +411,21 @@ def prepare():
         )
         # The power switch sits on the board, the same way round on both halves.
         group = "Port" if r else "Power"
-        x = outlet.SWITCH[1].x + (0 if r else outlet.LEFT)
+        x = outlet.SWITCH.x + (0 if r else outlet.LEFT)
         add(
             "Power knob",
             "knob-" + side,
             "knob",
-            {NYLON: a["button"].translate((-x, 0, 0))},
+            {NYLON: to_floor(a["button"]).translate((-x, 0, 0))},
             (x, 0, 0),
+            tilt=False,
         )
-        body, pins, lever = (
-            solid(*floor_mesh(f"{group}/SW1/{part}")).translate((-x, 0, 0)) for part in ("Body", "Pins", "Lever")
-        )
+        body, lever = (solid(*floor_mesh(f"{group}/SW1/{part}")).translate((-x, 0, 0)) for part in ("Body", "Lever"))
         add(
             "Power switch",
             "power-switch-" + side,
             "power-switch",
-            {"Nickel": body + pins.simplify(0.05), "Package": lever},
+            {"Nickel": body, "Package": lever},
             (x, 0, 0),
             tilt=False,
         )

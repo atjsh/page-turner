@@ -157,7 +157,7 @@ name = "board-low"
 file = "board"
 view = [0, 56, 0]
 size = [560, 330]
-show = ["Power/Board", "Power/fine/*", "Power/D1/*", "Power/D2/*"]
+show = ["Power/Board", "Power/SW1/*", "Power/fine/*", "Power/D1/*", "Power/D2/*"]
 hide = ["Power/fine/Letters back"]
 hand = ["Power/D1/*", "Power/D2/*"]
 seconds = 2.2
@@ -181,7 +181,7 @@ name = "board-mid"
 file = "board"
 view = [0, 56, 0]
 size = [560, 330]
-show = ["Power/Board", "Power/fine/*", "Power/D1/*", "Power/D2/*", "Power/R1/*", "Power/C2/*"]
+show = ["Power/Board", "Power/SW1/*", "Power/fine/*", "Power/D1/*", "Power/D2/*", "Power/R1/*", "Power/C2/*"]
 hide = ["Power/fine/Letters back"]
 hand = ["Power/R1/*", "Power/C2/*"]
 seconds = 2.2
@@ -205,7 +205,7 @@ name = "board-c1"
 file = "board"
 view = [0, 56, 0]
 size = [560, 330]
-show = ["Power/Board", "Power/fine/*", "Power/D1/*", "Power/D2/*", "Power/R1/*", "Power/C2/*", "Power/Q1/*", "Power/C1/*"]
+show = ["Power/Board", "Power/SW1/*", "Power/fine/*", "Power/D1/*", "Power/D2/*", "Power/R1/*", "Power/C2/*", "Power/Q1/*", "Power/C1/*"]
 hide = ["Power/fine/Letters back"]
 hand = ["Power/Q1/*", "Power/C1/*"]
 seconds = 2.2
@@ -225,63 +225,43 @@ arrow = [
 ]
 
 [[figure]]
-name = "switch-bend"
-view = [30, 35, 0]
-size = [480, 240]
-show = ["Loose/EG1218/*", "Loose/EG1218 bent/*"]
-move = [{ parts = ["Loose/EG1218/*"], by = [12, 0, 0] }]
-arrow = [{ from = [-140, -6.6, 2], around = [[-140, -0.8, 2], [1, 0, 0], 75] }]
-
-[[figure]]
 name = "switch-in"
 file = "board"
 view = [24, 45, 0]
 size = [560, 340]
-show = ["Power/Board", "Power/fine/*", "Power/D1/*", "Power/D2/*", "Power/R1/*", "Power/Q1/*", "Power/C2/*", "Power/C1/*", "Power/SW1/*"]
+show = ["Power/Board", "Power/fine/*", "Power/SW1/*"]
 hide = ["Power/fine/Letters back"]
 hand = ["Power/SW1/*"]
 seconds = 2
 move = [{ parts = ["Power/SW1/*"], play = ["Drop", 0, 1], by = [0, 0, 16] }]
-contact = [["Power/*/Ring", "Power/Board", 0.014], ["Power/*/Ring", "Power/fine/Letters *front", 0.01], ["Power/*/Body", "Power/fine/Letters *front", 0.06]]
+contact = [["Power/SW1/Body", "Power/fine/Pad SW1 *", 0.012]]
 frame = ["Power/fine/Pad SW1 *", "Power/fine/Pad J3 *", "Power/SW1/*"]
 crop = 6
 focus = ["Power/SW1/*", "Power/fine/Pad SW1 *"]
 thin = ["Power/fine/*"]
 black = ["Power/fine/Letters *front", "Power/fine/Pad SW1 *"]
-arrow = [{ from = [37.9, 81.5, 13], to = [37.9, 81.5, 5] }]
+arrow = [{ from = [37.9, 88.5, 14], to = [37.9, 88.5, 6] }]
 
 [[figure]]
 name = "switch-solder"
-view = [-24, -48, 180]
-size = [560, 300]
-show = ["Power/Board", "Power/fine/*", "Power/SW1/*", "Power/Joint/SW1 2"]
-hide = ["Power/fine/Letters *front"]
-frame = ["Power/fine/Pad SW1 *", "Power/fine/Pad J3 *", "Power/SW1/*"]
-crop = 6
-focus = ["Power/Joint/SW1 2", "Power/SW1/*"]
-thin = ["Power/fine/*"]
-black = ["Power/fine/Letters back", "Power/Joint/SW1 2"]
-
-[[figure]]
-name = "switch-seat"
-view = [-24, 40, 0]
-size = [560, 300]
-show = ["L/Base", "L/Case nut/*", "Power/Board", "Power/*/Body", "Power/SW1/*", "Power/fine/*"]
+view = [24, 60, 0]
+size = [560, 340]
+show = ["Power/Board", "Power/fine/*", "Power/SW1/*", "Power/Joint/SW1 *"]
 hide = ["Power/fine/Letters back"]
-frame = ["Power/Board", "Power/SW1/*"]
-crop = 10
-focus = ["Power/Board", "Power/SW1/*"]
-thin = ["*/fine/*"]
-black = ["Power/fine/Letters *front"]
+frame = ["Power/fine/Pad SW1 *"]
+crop = 8
+focus = ["Power/Joint/SW1 *", "Power/SW1/*"]
+thin = ["Power/fine/*"]
+black = ["Power/fine/Letters *front", "Power/Joint/SW1 *"]
 
 [[figure]]
 name = "board-back"
 view = [0, -62, 180]
 size = [560, 260]
-frame = ["Power/Joint/D* *", "Power/Joint/R1 *", "Power/Joint/Q1 *", "Power/Joint/C* *", "Power/Joint/SW1 *", "Power/fine/Pad J3 *"]
+frame = ["Power/Joint/D* *", "Power/Joint/R1 *", "Power/Joint/Q1 *", "Power/Joint/C* *", "Power/fine/Pad J3 *"]
 crop = 3
 show = ["Power/Board", "Power/fine/*", "Power/Joint/*", "Power/C1/*", "Power/SW1/*"]
-hide = ["Power/fine/Letters *front", "Power/Joint/J*", "Power/C1/Leads"]
+hide = ["Power/Joint/SW1 *", "Power/fine/Letters *front", "Power/Joint/J*", "Power/C1/Leads"]
 focus = ["Power/Joint/*", "Power/fine/Letters back"]
 thin = ["Power/fine/*"]
 black = ["Power/fine/Letters back", "Power/Joint/*"]
@@ -292,11 +272,11 @@ view = [0, 48, 0]
 size = [560, 300]
 show = ["Power/*"]
 hide = ["Power/fine/Letters back", "Power/Stub/*", "Power/Joint/*", "Power/*/Leads"]
-frame = ["Power/fine/Pad J3 *", "Power/fine/Pad J4 *", "Power/fine/Pad SW1 *"]
+frame = ["Power/fine/Pad J3 *", "Power/fine/Pad J4 *", "Power/fine/Pad SW1 *", "Power/fine/Pad D1 1"]
 crop = 3
-focus = ["Power/fine/Pad SW1 2", "Power/fine/Pad J3 1", "Power/fine/Pad J3 2", "Power/SW1/*", "Power/fine/Letters J3 1 front", "Power/fine/Letters J3 2 front"]
+focus = ["Power/fine/Pad D1 1", "Power/fine/Pad J3 1", "Power/fine/Pad J3 2", "Power/fine/Letters J3 1 front", "Power/fine/Letters J3 2 front"]
 thin = ["Power/fine/*"]
-black = ["Power/fine/Letters *front", "Power/fine/Pad SW1 2", "Power/fine/Pad J3 1", "Power/fine/Pad J3 2"]
+black = ["Power/fine/Letters *front", "Power/fine/Pad D1 1", "Power/fine/Pad J3 1", "Power/fine/Pad J3 2"]
 
 [[figure]]
 name = "port-low"
@@ -377,7 +357,7 @@ size = [560, 260]
 frame = ["Port/Joint/D2*", "Port/Joint/R2 *", "Port/Joint/F1 *", "Port/fine/Pad J1 *"]
 crop = 3
 show = ["Port/Board", "Port/fine/*", "Port/Joint/*", "Port/C1/*", "Port/SW1/*"]
-hide = ["Port/fine/Letters *front", "Port/Joint/J*", "Port/C1/Leads"]
+hide = ["Port/Joint/SW1 *", "Port/fine/Letters *front", "Port/Joint/J*", "Port/C1/Leads"]
 focus = ["Port/Joint/D21 *", "Port/Joint/D22 *", "Port/Joint/R2 *", "Port/Joint/R3 *", "Port/Joint/K1 *", "Port/Joint/F1 *", "Port/fine/Letters back"]
 thin = ["Port/fine/*"]
 black = ["Port/fine/Letters back", "Port/Joint/D21 *", "Port/Joint/D22 *", "Port/Joint/R2 *", "Port/Joint/R3 *", "Port/Joint/K1 *", "Port/Joint/F1 *"]
@@ -680,9 +660,9 @@ show = ["Power/*"]
 hide = ["Power/fine/Letters back", "Power/Stub/*", "Power/Joint/*", "Power/*/Leads"]
 frame = ["Power/fine/Pad J3 *", "Power/fine/Pad J4 *"]
 crop = 3
-focus = ["Power/fine/Pad J3 3", "Power/fine/Pad J4 2", "Power/fine/Letters J3 3 front", "Power/fine/Letters J4 2 front"]
+focus = ["Power/fine/Pad D1 1", "Power/fine/Pad J3 3", "Power/fine/Pad J4 2", "Power/fine/Letters J3 3 front", "Power/fine/Letters J4 2 front"]
 thin = ["Power/fine/*"]
-black = ["Power/fine/Letters *front", "Power/fine/Pad J3 3", "Power/fine/Pad J4 2"]
+black = ["Power/fine/Letters *front", "Power/fine/Pad D1 1", "Power/fine/Pad J3 3", "Power/fine/Pad J4 2"]
 
 [[figure]]
 name = "wire-3v3"
@@ -1645,7 +1625,7 @@ move = [
   { parts = ["Outlet/*"], play = ["4396", 0, 1], by = [0, -3.15, 16], during = [0, 0.4] },
   { parts = ["Port/*"], play = ["Board", 0, 1], turn = [[0, 92.9, 1.6], [1, 0, 0], -22], by = [0, -3, 14], during = [0.4, 1] },
 ]
-contact = [["R/Base", "Port/Board", 1e-05], ["R/Base", "Port/SW1/Body", 1e-05]]
+contact = [["R/Base", "Port/Board", 1e-05]]
 frame = ["Outlet/*", "Port/Board"]
 crop = 12
 focus = ["Outlet/*", "Port/*"]
@@ -1675,7 +1655,7 @@ seconds = 2.3
 move = [
   { parts = ["Power/*"], play = ["Board", 0, 1], turn = [[0, 92.9, 1.6], [1, 0, 0], -22], by = [0, -3, 14] },
 ]
-contact = [["L/Base", "Power/Board", 1e-05], ["L/Base", "Power/SW1/Body", 1e-05]]
+contact = [["L/Base", "Power/Board", 1e-05]]
 frame = ["Power/*", "L/XIAO/*"]
 crop = 10
 focus = ["Power/*"]
@@ -2133,7 +2113,7 @@ show = ["R/Base", "R/Case nut/*", "R/Deck", "R/Nut/*", "Port/SW1/Body", "Port/Bo
 hand = ["R/Knob", "Port/SW1/Lever"]
 seconds = 1.15
 move = [
-  { parts = ["R/Knob", "Port/SW1/Lever"], play = ["R on", 0, 1], by = [2.5, 0, 0] },
+  { parts = ["R/Knob", "Port/SW1/Lever"], play = ["R on", 0, 1], by = [1.5, 0, 0] },
 ]
 contact = [["Port/SW1/Lever", "Port/SW1/Body", 0.401]]
 frame = ["R/Knob", "Outlet/Shell", "R/Cap/7", "R/Cap/8"]
@@ -2263,7 +2243,7 @@ part-xiao = { show = ["Loose/XIAO/*"] }
 part-xiao-plus = { show = ["Loose/XIAO Plus/*"] }
 part-4396 = { show = ["Loose/4396/*"] }
 part-board = { show = ["Loose/board/*"], hide = ["Loose/board/fine/Letters back"], black = ["Loose/board/fine/Letters *front"], focus = ["Loose/board/Board"] }
-part-power-switch = { show = ["Loose/EG1218/*"] }
+part-power-switch = { show = ["Loose/Power switch/*"] }
 part-holder = { show = ["Loose/Holder/*"] }
 part-socket = { show = ["Loose/Socket/*"] }
 part-switch = { show = ["Loose/Switch/*"] }
