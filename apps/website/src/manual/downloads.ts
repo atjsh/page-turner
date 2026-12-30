@@ -45,6 +45,7 @@ function prints(slug: string, way: Way) {
   const { bed, special } = products[slug];
   const all = folder(`hardware/${slug}/enclosure/stl`);
   const files: Zippable = {};
+  if (special[way] && !Object.keys(all).some(name => name.endsWith(`${special[way]}.stl`))) throw Error(`${slug}: no print ends in ${special[way]}`);
   for (const file of Object.keys(all)) {
     const [, name, fit] = file.match(/^(.+?)(?:-(tight|wide))?\.stl$/)!;
     if (/^prod2-sm|-(flex|resin)$/.test(name)) continue;

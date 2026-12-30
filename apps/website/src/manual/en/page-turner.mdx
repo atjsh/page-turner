@@ -79,7 +79,7 @@ The FDM files already lie the way they are printed. Do not turn them.
 | Layer height | 0.12 mm |
 | Walls | 3, variable width (Arachne) |
 | Infill | 100% |
-| Supports | Everywhere |
+| Supports | Normal, everywhere |
 | Support angle | 45° |
 | Supports under bridges | On |
 
@@ -91,7 +91,7 @@ The FDM files already lie the way they are printed. Do not turn them.
 
 ![Lowering a keycap onto a loose key switch](../page-turner/cap-trial.svg)
 
-1. Print one `cap-left` first. Push it onto a loose key switch and pull it off again.
+1. Print one `cap-left` first. Push it onto a loose key switch and pull it off again. From a print service, order the ones in the `tight` and `wide` folders too.
 2. If it does not go on, try the same file from the `wide` folder. If it is loose, try the one from the `tight` folder.
 3. Print `cap-right` from the same folder as the keycap that fits.
 
@@ -187,8 +187,8 @@ Check the board with a multimeter before you insert a battery. Touch the probes 
 
 ![The RESET button to the left of the USB port](../page-turner/reset.svg)
 
-1. With the USB cable plugged in, press the RESET button on the XIAO twice quickly. A new drive appears on the computer.
-2. Copy `page_turner.uf2` from [`page-turner-firmware.zip`](../page-turner-firmware.zip) to the drive. The drive disappears by itself when the copy is complete.
+1. With the USB cable plugged in, press the RESET button on the XIAO twice quickly. A drive named `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+2. Copy `page_turner.uf2` from [`page-turner-firmware.zip`](../page-turner-firmware.zip) to the drive. The drive disappears by itself when the copy is complete. A message about a copy error or a drive that was not ejected is normal here.
 3. Unplug the USB cable.
 
 *Note:* To change the firmware after assembly, turn the power off and hold the right key while you plug in the USB cable. After 1 second let go, then straight away press the key again for about 1 second. Do all this within 3 seconds. The drive then appears.
