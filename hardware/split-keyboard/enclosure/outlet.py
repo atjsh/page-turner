@@ -16,15 +16,23 @@ TOP = BOTTOM + PCB.thickness
 X = 10.85
 
 
+def wire_joint(p):
+    # The stripped 1.5 mm end stays inside the plated hole. Solder goes on the front.
+    return m.Manifold.cylinder(0.30, p.w / 2 - 0.08, 0.45, 32).translate((p.x, p.y, TOP))
+
+
 def carrier():
-    """KiCad footprint heights bound the bodies. Reserve the full solder diameter below."""
+    """KiCad footprint heights bound the bodies. Allow full pad width under the cut leads."""
     bodies, tails = {}, []
     for ref, f in PCB.parts.items():
         assert f.side == "F.Cu", ref
         for p in f.pads:
             assert len(p.drill) == 1 and p.w == p.d, ref
-            tail = m.Manifold.cylinder(0.26, p.w / 2, quality=12)
-            tails.append(tail.translate((p.x, p.y, BOTTOM - 0.26)))
+            if ref.startswith("J"):
+                tails.append(wire_joint(p))
+            else:
+                tail = m.Manifold.cylinder(0.30, p.w / 2, quality=12)
+                tails.append(tail.translate((p.x, p.y, BOTTOM - 0.30)))
         if ref.startswith("J"):
             continue
         (bounds,) = f.fab

@@ -8,6 +8,7 @@ import sys
 
 sys.dont_write_bytecode = True
 import csv
+import json
 import math
 import subprocess
 from itertools import combinations, pairwise
@@ -126,7 +127,7 @@ def clearance(label, q, other, limit=0.0):
     assert v + 1e-5 >= limit, (label, v, limit)
 
 
-def port_stops(a):
+def port_wires(a):
     # Below the butt seat the two deck stops must miss the raised rim.
     for x in f.REAR_STOPS:
         stop = a["deck"] ^ box(x - 0.1, x + 2.1, 91, 93, -3, 0.419)
@@ -139,11 +140,24 @@ def port_stops(a):
     clearance("4396 to side stops", world(a["outlet"]), sides, ERROR)
     clearance("Carrier and tails to USB stop", world(a["pcb"] + a["packages"]), foot, ERROR)
     with (HERE.parent / "manual/wires.csv").open() as file:
-        leads = {w["wire"]: w["route"] for w in csv.DictReader(file) if w["half"] == "R"}
+        leads = {(w["wire"], w["step"]): w["route"] for w in csv.DictReader(file) if w["half"] == "R"}
+
+    def lead(name, step="1"):
+        return wire([tuple(map(float, p.split())) for p in leads[name, step].split("; ")])
+
     for pin in ("A5", "V", "B5", "G"):
-        route = leads["outlet " + pin]
-        lead = wire([tuple(map(float, p.split())) for p in route.split("; ")])
-        clearance(f"4396 {pin} wire to base", world(lead), pan, ERROR)
+        clearance(f"4396 {pin} wire to base", world(lead("outlet " + pin)), pan, ERROR)
+    # S0 passes over the fuse and relay.
+    for step in ("1", "4"):
+        clearance(f"S0/{step} to carrier parts", lead("S0", step), a["packages"], ERROR)
+    wires = []
+    for pin, pad in zip(("D12", "D4", "D5", "5V", "G"), outlet.PCB.parts["J1"].pads, strict=True):
+        q = lead("right-port " + pin)
+        clearance(f"J1 {pin} to deck", q, a["deck"], ERROR)
+        clearance(f"J1 {pin} to carrier parts", q, a["packages"] - local(outlet.wire_joint(pad)), ERROR)
+        clearance(f"J1 {pin} to board", q, a["pcb"], ERROR)
+        wires.append(q)
+    return union(wires)
 
 
 def fasteners(r, a, bays):
@@ -259,10 +273,10 @@ def assembled(r, a, bays):
         clearance(f"bay {i + 1} max holder to deck", b["high"], a["deck"], 0.30)
         clearance(f"bay {i + 1} max holder to door", b["high"], b["door"], 0.35)
     if r:
-        port_stops(a)
         for n, g in [("deck", 0.33), ("peg", 0.33), ("socket", 0.58)]:
             clearance("carrier parts to " + n, a["packages"], a[n], g)
-        clearance("PCB to post", a["pcb"], a["peg"], 3.5)
+        clearance("PCB to post", a["pcb"], a["peg"], 2.8)
+        clearance("PCB to deck", a["pcb"], a["deck"], ERROR)
         clearance("7 socket to 4396 tack", a["socket"], a["outlet"], 0.37)
         clearance(
             "corner cover to 4396",
@@ -274,7 +288,7 @@ def assembled(r, a, bays):
         print(
             f"Clipped tails to floor {right:.3f} mm, {right - ERROR:+.3f} after error"
         )
-        assert right >= 0.339
+        assert right + 1e-5 >= ERROR
     else:
         remaining = world(bays[0]["high"]).min_gap(world(a["power"]), 5.0) - 0.60
         print(
@@ -347,18 +361,17 @@ def lower(r, a, bays):
     stock = ["base", "controller", "switch", "button"]
     if r:
         slide("4396", a["outlet"], [(0, -3.15, 11), (0, -3.15, STEP), (0, 0, STEP)])
-        # Lower the rear of the board first, then swing it under the three hooks.
+        # Follow the same tilt and lowering as the guide.
         board = world(a["pcb"] + a["packages"])
-        pivot = np.array([0, outlet.REAR, outlet.BOTTOM])
-        approach = [
-            (13, 2.80, 10), (13, 2.80, 3.22), (13, 1.65, 2.98),
-            (13, 1.12, 2.82), (10, 0.75, 2.80), (6, 0.45, 2.72),
-            (0, 0.32, 1.90), (0, 0.32, 0.80), (0, 0, STEP),
-        ]
+        track = json.loads((HERE.parent / "manual/tracks.json").read_text())["Right-port"]
+        pivot = np.array(track["pivot"])
+        assert track["axis"] == [1, 0, 0] and np.allclose(pivot, [0, outlet.REAR, outlet.BOTTOM])
+        assert all(x == 0 for _, _, x, _, _ in track["keys"])
+        assert track["keys"][-1] == [1, 0, 0, 0, 0]
         path(
             "right-port",
-            (board.translate(-pivot).rotate((-t, 0, 0)).translate(pivot + [0, -dy, h])
-             for t, dy, h in between(approach, 10)),
+            (board.translate(-pivot).rotate((t, 0, 0)).translate(pivot + [x, y, h])
+             for _, t, x, y, h in between(track["keys"], 10)),
             {"pan": pan, "4396": world(a["outlet"]), "nuts": world(a["nut"])},
         )
 
@@ -388,6 +401,8 @@ def lower(r, a, bays):
     )
     toes = union([f.hook(x)[0] for x in case.HOOKS[r]])
     below = union([a[k] for k in stock])
+    if r:
+        below += port_wires(a)  # The hook swings past D12 and D4 before it reaches its seat.
     smallest = min(fold(toes, t).min_gap(below, 1) for t in angles)
     assert smallest > ERROR
     print(f"Rear hook swing {smallest:.3f}, {smallest - ERROR:.3f} mm after error")

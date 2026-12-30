@@ -192,10 +192,10 @@ black = ["Port/fine/Letters back", "Port/Joint/*"]
 [[figure]]
 name = "outlet-top"
 file = "port"
-view = [-12, 48, 0]
+view = [16, 70, 0]
 size = [300, 260]
 show = ["Port/*", "Outlet/*"]
-hide = ["Port/fine/Letters back", "Port/End/*", "Port/Joint/*"]
+hide = ["Port/fine/Letters back", "Port/End/*", "Port/Joint/J1 *"]
 seconds = 2.6
 lay = [["Port/Wire/4396 B5/*"], ["Port/Wire/4396 G/*"]]
 frame = ["Outlet/*", "Port/D22/*", "Port/Wire/*"]
@@ -211,20 +211,20 @@ label = [
 [[figure]]
 name = "outlet-under"
 file = "port"
-view = [12, -52, 180]
+view = [-12, 52, 0]
 size = [300, 260]
-show = ["Port/*", "Outlet/*"]
-hide = ["Port/fine/Letters front", "Port/End/*", "Port/Wire/4396 B5/*", "Port/Wire/4396 G/*", "Port/D2*/Leads", "Port/Joint/J1 *", "Port/Joint/J2 3", "Port/Joint/J2 4", "Outlet/Joint/B5", "Outlet/Joint/G"]
+show = ["Port/*", "Under/*"]
+hide = ["Port/fine/Letters back", "Port/End/*", "Port/Wire/*", "Port/Joint/J1 *", "Port/Joint/J2 3", "Port/Joint/J2 4", "Under/Joint/B5", "Under/Joint/G"]
 seconds = 2.6
-lay = [["Port/Wire/4396 A5/*"], ["Port/Wire/4396 V/*"]]
-frame = ["Outlet/*", "Port/fine/Pad D22 *", "Port/Wire/*"]
+lay = [["Under/Wire/4396 A5/*"], ["Under/Wire/4396 V/*"]]
+frame = ["Under/*", "Port/fine/Pad D22 *"]
 crop = 1
-focus = ["Outlet/*", "Port/Wire/*", "Port/Joint/J2 *"]
+focus = ["Under/*", "Port/Joint/J2 *"]
 thin = ["*/fine/*"]
-black = ["Port/fine/Letters back", "Port/Wire/*", "Outlet/Joint/*", "Port/Joint/J2 *"]
+black = ["Port/fine/Letters front", "Under/Wire/*", "Under/Joint/*", "Port/Joint/J2 *"]
 label = [
-  { text = "A5", at = ["Outlet/Joint/A5"], to = [-90, 60] },
-  { text = "V", at = ["Outlet/Joint/V"], to = [50, 40] },
+  { text = "A5", at = ["Under/Joint/A5"], to = [-72, 60] },
+  { text = "V", at = ["Under/Joint/V"], to = [50, 40] },
 ]
 
 [[figure]]
@@ -1653,11 +1653,11 @@ black = ["Port/fine/Letters front", "Port/fine/Pad J1 *", "Port/fine/Pad J2 2", 
 label = [
   { text = "V", at = ["Port/fine/Pad J2 2"], to = [-6, 40] },
   { text = "G", at = ["Port/fine/Pad J2 4"], to = [12, 40] },
-  { text = "D12", at = ["Port/fine/Pad J1 1"], to = [-44, -16] },
-  { text = "D4", at = ["Port/fine/Pad J1 2"], to = [-26, -34] },
-  { text = "D5", at = ["Port/fine/Pad J1 3"], to = [0, -44] },
-  { text = "5V", at = ["Port/fine/Pad J1 4"], to = [26, -34] },
-  { text = "G", at = ["Port/fine/Pad J1 5"], to = [40, -16] },
+  { text = "D12", at = ["Port/fine/Pad J1 1"], to = [-44, 28] },
+  { text = "D4", at = ["Port/fine/Pad J1 2"], to = [-26, 44] },
+  { text = "D5", at = ["Port/fine/Pad J1 3"], to = [0, 50] },
+  { text = "5V", at = ["Port/fine/Pad J1 4"], to = [26, 44] },
+  { text = "G", at = ["Port/fine/Pad J1 5"], to = [40, 28] },
 ]
 
 [[figure]]
@@ -1831,7 +1831,7 @@ hand = ["Outlet/*", "Port/Board", "Port/*/Body"]
 seconds = 3.8
 move = [
   { parts = ["Outlet/*"], play = ["4396", 0, 1], by = [0, -3.15, 16], during = [0, 0.4] },
-  { parts = ["Port/Board", "Port/fine/*", "Port/K1/Body", "Port/K1/Ring", "Port/F1/Body", "Port/D21/Body", "Port/D21/Ring", "Port/D22/Body", "Port/D22/Ring", "Port/R1/Body", "Port/R1/Ring", "Port/R2/Body", "Port/R2/Ring", "Port/Joint/*"], play = ["Right-port", 0, 1], turn = [[0, 92.9, 1.6], [1, 0, 0], -13], by = [0, -2.8, 16], during = [0.4, 1] },
+  { parts = ["Port/Board", "Port/fine/*", "Port/K1/Body", "Port/K1/Ring", "Port/F1/Body", "Port/D21/Body", "Port/D21/Ring", "Port/D22/Body", "Port/D22/Ring", "Port/R1/Body", "Port/R1/Ring", "Port/R2/Body", "Port/R2/Ring", "Port/Joint/*"], play = ["Right-port", 0, 1], turn = [[0, 92.9, 1.6], [1, 0, 0], -16], by = [0, -3, 16], during = [0.4, 1] },
 ]
 contact = [["R/Base", "Port/Board", 1e-05]]
 frame = ["Outlet/*", "Port/Board"]

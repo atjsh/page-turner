@@ -6,7 +6,7 @@ use anyhow::{Context, Result, bail, ensure};
 use geo::{
     Distance, Euclidean, Geometry, Line, LineString, MultiLineString, Point, Polygon, Rect, Rotate,
 };
-pub(crate) use port::drill;
+pub(crate) use port::{WIRE_END, drill};
 use roxmltree::{Document, Node};
 use std::collections::HashMap;
 

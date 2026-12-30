@@ -7,7 +7,7 @@ come from the copy that the Blender run of ../../page-turner/manual/parts.py lea
 Needs the packages of ../../page-turner/enclosure/requirements.txt and kicad-cli.
 
 Millimetres on the desk, z up. The left half starts at x = 0, the right one at x = RIGHT. Names begin with
-L/, R/, Port/ (right-port) or Outlet/ (Adafruit 4396). The other groups lie elsewhere for themselves:
+L/, R/, Port/ (right-port), Outlet/ (Adafruit 4396) or Under/ (4396 turned over). The other groups lie elsewhere:
 Bare/ one socket for each diode shape, Loose/ parts for the lists at the start. In both halves, Open/ are the wires
 while the deck stands up behind the base. Name/ and Part/ only mark the place for the name of a key or a part.
 wires.csv holds the routes and diodes.csv the diodes, both in the frame of the keys (../enclosure/geometry.py).
@@ -69,7 +69,7 @@ def put(name, q, at=(0, 0, 0), turn=0, tilt=True):
     assert name not in parts, name
     # Every group has its own place.
     group = name.split("/")
-    x = {"R": RIGHT, "Port": RIGHT, "Reach": RIGHT, "Outlet": RIGHT, "Bare": -240, "Loose": -240}.get(group[0], 0)
+    x = {"R": RIGHT, "Port": RIGHT, "Reach": RIGHT, "Outlet": RIGHT, "Under": RIGHT, "Bare": -240, "Loose": -240}.get(group[0], 0)
     if group[0] == "Bare":
         x -= 30 * int(group[1])  # seen from below, 1 comes first
     parts[name] = points + [x, 0, 0], faces
@@ -270,7 +270,7 @@ def course(name, points, d, tilt=True):
 
 def wire(name, points, d=WIRE, tilt=True):
     p = rounded(points)
-    if name.startswith(("Reach/Wire/", "Port/Wire/")):
+    if name.startswith(("Reach/Wire/", "Port/Wire/", "Under/Wire/")):
         course(name, p, d, tilt)
     put(name, tube(p, d), tilt=tilt)
 
@@ -581,7 +581,11 @@ def port(xiao, wires):
             ring = box(-w / 2, w / 2, -w / 2, w / 2, 0, 0.03) if p.shape == "rect" else cyl(0, 0, w / 2, 0, 0.03)
             ring = ring.rotate((0, 0, p.turn)) - cyl(0, 0, hole / 2, -1, 1)
             put(f"Port/fine/Pad {ref} {p.number}", ring.translate((x, y, top)) + ring.translate((x, y, low - 0.03)), tilt=False)
-            put(f"Port/Joint/{ref} {p.number}", M.cylinder(0.3, 0.45, w / 2 - 0.08, 32).translate((x, y, low - 0.33)), tilt=False)
+            if ref.startswith("J"):
+                solder = outlet.wire_joint(p)
+            else:
+                solder = M.cylinder(0.27, 0.45, w / 2 - 0.08, 32).translate((x, y, low - 0.30))
+            put(f"Port/Joint/{ref} {p.number}", solder, tilt=False)
 
     for p, n in zip(outlet.PCB.parts["J1"].pads, j1):
         x, y = p.x, p.y
@@ -591,7 +595,7 @@ def port(xiao, wires):
         side, up = {"D12": (-1.09, 3.81), "D4": (-1, -2.54), "D5": (-1, -5.08), "5V": (1, 7.62), "G": (1, 5.08)}[n]
         a = (REACH[0] + 8.2 * side, REACH[1] - 10.475 + up, 3)
         # 5V and G have to cross. They do so close to the XIAO and at a right angle.
-        way = bend(a, (side * {"5V": 5, "G": 20}.get(n, 14), -4, 6), (0, 14, 12), (x, y, top))
+        way = bend(a, (side * {"5V": 5, "G": 20}.get(n, 14), -4, 6), (0, 14, 12), (x, y, top + 0.4))
         wire(f"Reach/Wire/{n}", way, tilt=False)
         routes[f"Reach/Wire/{n}"]["points"].append(joint(f"Port/Joint/J1 {p.number}"))
         put(f"Reach/Joint/{n}", blob(a, 1.5 if abs(side) == 1 else 0.9), tilt=False)
@@ -655,12 +659,22 @@ def port(xiao, wires):
     for n, x, z in (("A5", 10.24, 3.525), ("V", 8.65, 3.525), ("B5", 11.68, 5.125), ("G", 16.12, 5.125)):
         put(f"Outlet/Joint/{n}", M.sphere(0.5, 20).scale((1, 1.3, 0.6)), (x, edge + 0.8, z), tilt=False)
 
-    # Lay from the solder spot on the breakout through the receiving hole.
+    # For A5 and V turn only the 4396 over. All nine wires meet the front of right-port.
+    for name, (points, faces) in list(parts.items()):
+        if name.startswith("Outlet/"):
+            upside = points * (-1, 1, -1) + (2 * (RIGHT + outlet.X), 0, underside + face)
+            parts[name.replace("Outlet/", "Under/")] = upside, faces
+
     for p, n in zip(outlet.PCB.parts["J2"].pads, ("A5", "V", "B5", "G"), strict=True):
         path = routes[f"Port/Wire/4396 {n}/1"]["points"]
         path.reverse()
         path.insert(0, joint(f"Outlet/Joint/{n}"))
         path.append(joint(f"Port/Joint/J2 {p.number}"))
+        if n in ("A5", "V"):
+            a = np.array(joint(f"Under/Joint/{n}")) - [RIGHT, 0, 0]
+            b = np.array(path[-1]) - [RIGHT, 0, 0]
+            loop = bend(a, (0, 0, 9) if n == "A5" else (0, -13, 2), (0, -6, 4), b)
+            wire(f"Under/Wire/4396 {n}/1", loop, tilt=False)
 
     # Letters of both sides, by way of KiCad.
     for name, mesh in zip(("front", "back"), outlet.PCB.letters(OUT / "right-port.stl", low)):

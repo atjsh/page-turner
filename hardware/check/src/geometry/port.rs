@@ -5,13 +5,16 @@ use anyhow::{Context, Result, bail, ensure};
 use geo::{BoundingRect, Euclidean, Length, MultiLineString, Point, Rect};
 use roxmltree::Document;
 
+const THICKNESS: f64 = 1.60;
+pub(crate) const WIRE_END: f64 = 1.60 + THICKNESS + 0.40; // Seat, board and wire centre above the pad.
+
 pub(super) fn outline_and_stackup(doc: &Document, outline: &MultiLineString) -> Result<()> {
     let stack = doc
         .descendants()
         .find(|n| n.has_tag_name("Stackup"))
         .context("Missing stackup")?;
     ensure!(
-        (attr(stack, "overallThickness")? - 0.80).abs() < 1e-6,
+        (attr(stack, "overallThickness")? - THICKNESS).abs() < 1e-6,
         "Carrier thickness changed"
     );
     for part in doc.descendants().filter(|n| n.has_tag_name("Component")) {
@@ -58,9 +61,9 @@ pub(crate) fn drill(key: &str) -> Result<(Point, f64)> {
             if i == 0 || i == 3 { 86.6 } else { 89.14 },
             0.90,
         ),
-        ("F1", 0..2) => (100.5, 86.6 + 5. * step, 0.90),
+        ("F1", 0..2) => (100.5, 86.2 + 5. * step, 0.90),
         ("R1", 0..2) => (66. + 7.62 * step, 87.6, 0.85),
-        ("J1", 0..5) => (84. + 3.3 * step, 91.7, 1.00),
+        ("J1", 0..5) => (84. + 3.3 * step, 85.85, 1.00),
         _ => bail!("Unexpected pad {key}"),
     };
     Ok((Point::new(x, y), d))
@@ -82,7 +85,7 @@ pub(super) fn check(c: &Copper, via_gap: f64, edge_gap: f64) -> Result<()> {
         "Pad or via too close to carrier seat ({land_gap:.3} mm)"
     );
     println!(
-        "  95 x 9.9 x 0.8 mm, no openings, {} holes, {} vias",
+        "  95 x 9.9 x {THICKNESS} mm, no openings, {} holes, {} vias",
         c.holes.len(),
         c.vias.len()
     );

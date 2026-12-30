@@ -1,5 +1,6 @@
 //! Follow the assembly guide's wires through the KiCad netlist. Run cargo run -p pcb-check.
 use super::{Nets, Side};
+use crate::geometry::{WIRE_END, drill};
 use anyhow::{Context, Result, bail, ensure};
 use key_table::{Diode, Key, WireRow};
 use roxmltree::Document;
@@ -236,9 +237,9 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
                 .get(label)
                 .with_context(|| format!("{wire}/{i}: unknown end {label}"))?;
             if let Some(pad) = pin.strip_prefix("A2.") {
-                let (hole, _) = crate::geometry::drill(pad)?;
+                let (hole, _) = drill(pad)?;
                 ensure!(
-                    near(desk(contact), [hole.x(), hole.y(), 2.8]),
+                    near(desk(contact), [hole.x(), hole.y(), WIRE_END]),
                     "{wire}: misplaced {label}"
                 );
             } else if !pin.starts_with("A1.") && !pin.starts_with("A3.") {

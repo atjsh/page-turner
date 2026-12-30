@@ -74,11 +74,11 @@ const product: Product = {
   slug: 'split-keyboard',
   specs: [
     half('left', '28', '137.1', '146', 'USB-C'),
-    half('right', '34', '165.6', '177', 'USB-C\u00a0×\u00a02'),
+    half('right', '34', '165.6', '178', 'USB-C\u00a0×\u00a02'),
   ],
   whole: [
     ['overallSize', '302.7 × 94.7 × 21.4 mm'],
-    ['overallWeight', '323 g'],
+    ['overallWeight', '324 g'],
   ],
   viewer: {
     order: [['Keycap', 'Cover'], ['Switch', 'Stabiliser'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Socket', 'Door nut', 'Battery holder']],
