@@ -1,4 +1,4 @@
-"""Named triangle meshes in a GLB, in millimetres with z up. Input of `cargo run --release -p assembly-guide -- <product>`."""
+"""Named triangle meshes in a GLB, in millimetres with z up, for Blender. The same as rust/cad/src/glb.rs."""
 
 import json
 import struct

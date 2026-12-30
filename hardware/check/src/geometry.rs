@@ -128,19 +128,29 @@ pub struct Copper {
 }
 
 impl Copper {
-    pub fn read(doc: &Document, board: Board) -> Result<Self> {
+    pub fn read(doc: &Document, board: Board, drawing: &pcb_check::Board) -> Result<Self> {
         let is_port = matches!(board, Board::Port);
         // Page Turner coordinates are centred between the keys. The port
         // uses the enclosure's desk datum at the front left of the right half.
-        let frame = if is_port {
-            Frame(39., 172.9)
-        } else {
-            Frame(120., 90.)
-        };
+        let [ox, oy] = drawing.origin;
+        let frame = Frame(ox, oy);
         let nodes = |tag: &'static str| doc.descendants().filter(move |n| n.has_tag_name(tag));
         let defs = nodes("EntryStandard")
             .filter_map(|n| Some((n.attribute("id")?, n.first_element_child()?)))
             .collect();
+        for component in nodes("Component") {
+            let name = component.attribute("refDes").context("Missing reference")?;
+            let part = drawing
+                .parts
+                .get(name)
+                .with_context(|| format!("No footprint for {name}"))?;
+            let centre = frame.xy(child(component, "Location")?)?;
+            ensure!(
+                component.attribute("layerRef") == Some(&part.side)
+                    && Euclidean.distance(centre, Point::new(part.x, part.y)) < 1e-5,
+                "{name}: placement disagrees with IPC"
+            );
+        }
         if !is_port {
             let a1 = nodes("Component")
                 .find(|n| n.attribute("refDes") == Some("A1"))

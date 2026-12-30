@@ -1,4 +1,4 @@
-# Drawings of the assembly guide and the user guide. The parts come from parts.py. They must also work on a black and white print:
+# Drawings of the assembly guide and the user guide. The parts come from bought.py and page-turner-cad. They must also work on a black and white print:
 # a thick line goes round the part in hand, and black is what is soldered or touched now.
 # cargo run --release -p assembly-guide -- page-turner
 

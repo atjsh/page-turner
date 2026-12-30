@@ -1,7 +1,7 @@
-"""Page Turner assembly. From the repository root (same KiCad and Python as the guide):
+"""Page Turner assembly. From the repository root:
 
-blender -b -P hardware/page-turner/manual/parts.py
-python hardware/page-turner/enclosure/web_model.py
+blender -b -P hardware/page-turner/manual/bought.py
+cargo run --release -p page-turner-cad -- web
 blender -b -P hardware/page-turner/enclosure/web_model.py [-- output-directory]
 """
 
@@ -12,46 +12,15 @@ sys.dont_write_bytecode = True
 import csv
 from pathlib import Path
 
+import bpy
 import numpy as np
 
 here = Path(__file__).resolve().parent
 root = here.parents[2]
 public = root / "apps/website/public"
 board = root / "var/manual/page-turner-web.glb"
-sys.path[:0] = [str(here.parents[1]), str(here.parent)]
+sys.path.insert(0, str(here.parents[1]))
 from common import glb
-
-
-def prepare():
-    from case import TH, BOARD
-    from manual.parts import assembly
-    from common.cad import solid
-
-    parts = assembly(both_faces=True)
-    keep = {n: q for n, q in parts.items() if n.startswith(("Board/", "Key joint ")) or " switch " in n}
-    for side, surface in zip(("Top", "Bottom"), TH.artwork(board.with_suffix(".stl"), BOARD, "tracks")):
-        keep[side] = surface
-    # Weld coplanar KiCad facets. Only the small fillets of pads, holes and solder need fewer sides.
-    for name, (points, faces) in keep.items():
-        if name in ("Top", "Bottom") or name.endswith("/Letters"):
-            points, remap = np.unique(points, axis=0, return_inverse=True)
-            keep[name] = points, remap[faces]
-        elif name.startswith(("Board/PCB", "Board/fine/Pad ", "Board/Joint ", "Key joint ")):
-            mesh = solid(points, faces).simplify(0.018).to_mesh()
-            # Preserve the seating planes, especially the cut ends inside the holes.
-            vertices = mesh.vert_properties[:, :3].copy()
-            planes = np.unique(points[:, 2])
-            vertices[:, 2] = planes[np.abs(vertices[:, 2, None] - planes).argmin(1)]
-            keep[name] = vertices, mesh.tri_verts
-    glb.write(board, keep)
-
-
-if "bpy" not in sys.modules:
-    prepare()
-    sys.exit()
-
-import bpy
-
 from common.web import export
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []

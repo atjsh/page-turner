@@ -6,45 +6,11 @@ mod wires;
 
 use anyhow::{Context, Result, ensure};
 use geo::{BoundingRect, Coord, LineString};
+use pcb_check::kicad;
 use roxmltree::{Document, Node};
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
 use std::{env, fs};
-
-fn kicad(args: &[&str], input: &Path, output: &Path) -> Result<()> {
-    let cli = env::var_os("KICAD_CLI")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            let mac = Path::new("/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli");
-            if cfg!(target_os = "macos") && mac.is_file() {
-                mac.to_owned()
-            } else {
-                "kicad-cli".into()
-            }
-        });
-    let run = Command::new(&cli)
-        .args(args)
-        .arg("--output")
-        .arg(output)
-        .arg(input)
-        .output()
-        .with_context(|| {
-            format!(
-                "Cannot run {}. Set KICAD_CLI to the KiCad 10 executable",
-                cli.display()
-            )
-        })?;
-    ensure!(
-        run.status.success(),
-        "KiCad {} failed\n{}{}{}",
-        args.join(" "),
-        String::from_utf8_lossy(&run.stdout),
-        String::from_utf8_lossy(&run.stderr),
-        fs::read_to_string(output).unwrap_or_default()
-    );
-    Ok(())
-}
 
 // KiCad puts the time and its own version in both Gerber and Excellon headers.
 fn artwork(path: &Path) -> Result<String> {
@@ -446,7 +412,13 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     kicad(&["pcb", "export", "ipc2581", "--units", "mm"], &pcb, &ipc)?;
     let board = fs::read_to_string(ipc)?;
     let ipc = Document::parse(&board)?;
-    let copper = geometry::Copper::read(&ipc, board_kind)?;
+    let origin = if matches!(board_kind, Board::Port) {
+        pcb_check::SPLIT_ORIGIN
+    } else {
+        pcb_check::PAGE_ORIGIN
+    };
+    let drawing = pcb_check::Board::read(&pcb, origin)?;
+    let copper = geometry::Copper::read(&ipc, board_kind, &drawing)?;
     legends(&ipc, board_kind)?;
     compare("PCB", &copper.pins, &target)?;
     copper.check(board_kind)?;
