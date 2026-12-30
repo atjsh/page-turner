@@ -52,63 +52,87 @@ fn field(part: Node, key: &str, value: &str) -> Result<()> {
 
 pub fn port(doc: &Document) -> Result<Nets> {
     let mut parts = Parts::read(doc);
-    for (r, value, height) in [
-        ("K1", "AQY211EH", "3.4"),
-        ("F1", "PTR060V0010-BK", "3.5"),
-        ("R1", "330", "2.1"),
-        ("R2", "10k", "2.1"),
-        ("D21", "BAT85S", "2.1"),
-        ("D22", "BAT85S", "2.1"),
+    for (r, value, height, fit) in [
+        ("D1", "BAT85S", "2.1", "Both"),
+        ("D2", "BAT85S", "2.1", "Both"),
+        ("R1", "330", "2.36", "Both"),
+        ("Q1", "LP0701N3-G", "3.6", "Both"),
+        ("C1", "100u 6.3V", "5.3", "Both"),
+        ("C2", "22u", "3.2", "Both"),
+        ("K1", "AQY211EH", "3.4", "Right"),
+        ("F1", "PTR060V0010-BK", "3.5", "Right"),
+        ("R3", "330", "2.1", "Right"),
+        ("R2", "10k", "2.1", "Right"),
+        ("D21", "BAT85S", "2.1", "Right"),
+        ("D22", "BAT85S", "2.1", "Right"),
     ] {
-        field(parts.take(r, value)?, "Height", height)?;
+        let part = parts.take(r, value)?;
+        field(part, "Height", height)?;
+        field(part, "Fit", fit)?;
     }
-    parts.take("J1", "XIAO")?;
-    parts.take("J2", "Adafruit 4396")?;
+    for (r, v) in [
+        ("J1", "XIAO"),
+        ("J2", "Adafruit 4396"),
+        ("J3", "Signals"),
+        ("J4", "Supply"),
+    ] {
+        field(parts.take(r, v)?, "Fit", "Wire")?;
+    }
     parts.finish()?;
     let mut map = Nets::new();
     for (net, pins) in [
-        ("ON", "J1.1 R1.2"),
-        ("A", "R1.1 K1.1"),
-        ("IN", "J1.4 F1.1"),
+        ("D12", "J1.1 R3.2"),
+        ("A", "R3.1 K1.1"),
+        ("5V", "F1.1 J1.4 J4.1 Q1.2 R1.1"),
         ("FUSED", "F1.2 K1.4"),
         ("OUT", "K1.3 J2.2 R2.2"),
-        ("GND", "J1.5 J2.4 K1.2 R2.1"),
-        ("SENSE1", "J1.2 D21.2"),
+        ("GND", "J1.5 J2.4 K1.2 R2.1 J4.2 J4.3 J4.4 C1.2 C2.2 R1.2"),
+        ("D4", "J1.2 D21.2"),
         ("CC1", "J2.1 D21.1"),
-        ("SENSE2", "J1.3 D22.2"),
+        ("D5", "J1.3 D22.2"),
         ("CC2", "J2.3 D22.1"),
+        ("BT1", "J3.1 D1.2"),
+        ("BT2", "J3.2 D2.2"),
+        ("CELL+", "D1.1 D2.1 C1.1 J3.3"),
+        ("VSW", "J3.4 Q1.3"),
+        ("3V3", "J3.5 Q1.1 C2.1"),
     ] {
         connect(&mut map, net, pins);
     }
     Ok(map)
 }
-
 fn power(parts: &mut Parts, side: Side) -> Result<Nets> {
     let mut map = Nets::new();
-    for (ref_id, value) in [
+    for (r, v) in [
+        ("A2", "Board"),
         ("BT1", "CR2032"),
         ("BT2", "CR2032"),
-        ("D1", "BAT85S"),
-        ("D2", "BAT85S"),
         ("SW1", "EG1218"),
-        ("C1", "100u 6.3V"),
-        ("C2", "22u"),
-        ("Q1", "LP0701N3-G"),
-        ("R1", "330"),
     ] {
-        parts.take(ref_id, value)?;
+        parts.take(r, v)?;
     }
     for (net, pins) in [
-        ("CELL_1", "BT1.1 D1.2"),
-        ("CELL_2", "BT2.1 D2.2"),
-        ("CELL+", "D1.1 D2.1"),
-        ("GND", "BT1.2 BT2.2"),
+        ("CELL_1", "BT1.1 A2.J3.1"),
+        ("CELL_2", "BT2.1 A2.J3.2"),
+        ("GND", "A1.13 BT1.2 BT2.2 A2.J4.3 A2.J4.4"),
+        ("3V3", "A1.12 A2.J3.5"),
+        ("VBUS", "A1.14"),
+        ("CELL+", "SW1.2 A2.J3.3"),
+        ("VSW", "SW1.3 A2.J3.4"),
+        ("NC", "SW1.1"),
     ] {
         connect(&mut map, net, pins);
     }
-    super::through_hole_supply(&mut map, "VBUS");
-    if side == Side::Right {
-        parts.take("A2", "right-port")?;
+    if side == Side::Left {
+        connect(&mut map, "VBUS", "A2.J4.1");
+        connect(&mut map, "GND", "A2.J4.2");
+        connect(
+            &mut map,
+            "NC",
+            "A2.J1.1 A2.J1.2 A2.J1.3 A2.J1.4 A2.J1.5 A2.J2.1 A2.J2.2 A2.J2.3 A2.J2.4",
+        );
+    } else {
+        connect(&mut map, "NC", "A2.J4.1 A2.J4.2");
         parts.take("A3", "Adafruit 4396")?;
         connect(&mut map, "PORT_ON", "A2.J1.1");
         connect(&mut map, "VBUS", "A2.J1.4");

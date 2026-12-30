@@ -152,12 +152,6 @@ def tape():
     put("Tape/End", (np.vstack([low, high]), faces))
 
 
-def tubing():
-    for i, (x, y, long) in enumerate(((0, 0, 62), (8, 13, 52), (-4, 26, 62))):
-        q = M.cylinder(long, 4, 4, 48) - M.cylinder(long + 2, 3.1, 3.1, 48).translate((0, 0, -1))
-        put(f"Tubing/{i}", q.rotate((0, 90, 0)).translate((x, y, 0)))
-
-
 def plug(name, kind, at, turn):
     """A plug whose cable leaves at `at`; it points along x before the turn."""
     if kind == "C":
@@ -250,7 +244,7 @@ def radial():
 
 
 if __name__ == "__main__":
-    for tool in (iron, reel, coil, cutters, knife, tweezers, ruler, meter, driver, tape, tubing, cables, epoxy, nut, sticks, pencil, pen, grease, axial, radial):
+    for tool in (iron, reel, coil, cutters, knife, tweezers, ruler, meter, driver, tape, cables, epoxy, nut, sticks, pencil, pen, grease, axial, radial):
         tool()
     glb.write(ROOT / "var/manual/common.glb", parts)
     print(len(parts), "parts")

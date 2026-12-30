@@ -115,16 +115,22 @@ class Board:
                     keys = ("start", "mid", "end") if kind == "gr_arc" else ("start", "end")
                     lines.append([point(g, k) for k in keys])
         # shortcut: chord through each small corner arc midpoint, subdivide for larger arcs.
-        edge = lines.pop()
+        contours = []
         while lines:
-            line = min(lines, key=lambda q: min(dist(edge[-1], q[0]), dist(edge[-1], q[-1])))
-            lines.remove(line)
-            if dist(edge[-1], line[-1]) < dist(edge[-1], line[0]):
-                line.reverse()
-            assert dist(edge[-1], line[0]) < 0.01, f"{name}: disconnected Edge.Cuts"
-            edge.extend(line[1:])
-        assert dist(edge[0], edge[-1]) < 0.01, f"{name}: open Edge.Cuts"
-        self.edge = edge
+            edge = lines.pop()
+            while dist(edge[0], edge[-1]) >= 0.01:
+                assert lines, f"{name}: open Edge.Cuts"
+                line = min(lines, key=lambda q: min(dist(edge[-1], q[0]), dist(edge[-1], q[-1])))
+                lines.remove(line)
+                if dist(edge[-1], line[-1]) < dist(edge[-1], line[0]):
+                    line.reverse()
+                assert dist(edge[-1], line[0]) < 0.01, f"{name}: disconnected Edge.Cuts"
+                edge.extend(line[1:])
+            contours.append(edge)
+        # The largest loop is the profile. Smaller loops are routed openings.
+        self.edge, *self.cutouts = sorted(contours, key=lambda e: abs(sum(
+            a[0] * b[1] - a[1] * b[0] for a, b in zip(e, e[1:])
+        )), reverse=True)
         self.parts = {}
         for f in find(board, "footprint"):
             props = {p[1]: p[2] for p in find(f, "property")}
@@ -149,9 +155,13 @@ class Board:
             self.parts[props["Reference"]] = Part(f[1].split(":")[-1], float(x), float(y), turn, side, pads, fab, props)
 
     def solid(self, z, quality=72):
-        plan = C([self.edge])  # KiCad may list the outline clockwise
-        if plan.is_empty():
-            plan = C([self.edge[::-1]])
+        def loop(edge):
+            plan = C([edge])
+            return C([edge[::-1]]) if plan.is_empty() else plan
+
+        plan = loop(self.edge)
+        for cutout in self.cutouts:
+            plan -= loop(cutout)
         for part in self.parts.values():
             for p in part.pads:
                 if p.drill:

@@ -12,6 +12,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
+from common import switch
 from common.cad import box, read, union, write  # noqa: F401
 
 U = 19.05
@@ -196,7 +197,7 @@ B1, B2 = (-2.325, 2.325), (-1.3, 1.3)
 
 def rects(turn):
     """Rectangles of body and leads for the switch turned by 0, 90, 180, 270 deg; 0 = pins at the left (from above)."""
-    p1, p2 = (-5.9, 0), (-3.8, 5)  # pin 1, pin 2
+    p1, p2 = reversed(switch.PINS)
     R = [
         (p1[0] + B1[0], p1[0] + B1[1], p1[1] - 2.275, p1[1] + 2.5),
         (p2[0] + B1[0], p2[0] + B1[1], p2[1] - 2.5, p2[1] + 2.275),
@@ -243,7 +244,7 @@ def socket(x, y, d, h=0.0):
         )
         for i, (a, A, b, B) in enumerate(rects(d))
     ]
-    for pos in ((-5.9, 0), (-3.8, 5)):
+    for pos in switch.PINS:
         a, b = rot(pos, d)
         parts.extend(
             [
@@ -255,7 +256,7 @@ def socket(x, y, d, h=0.0):
 
 
 def post(x, y):
-    return cyl(x, y, 2.4, -3.3, 0)
+    return switch.peg().translate((x, y, 0))
 
 
 def cross(x, y, d):

@@ -16,10 +16,11 @@ from multiprocessing import Pool
 
 import numpy as np
 
-from case import A1, BOARD, BOARDS, BOARD_TOP, BT1, FLOOR, HALF, HERE, M, TOES
+from case import A1, BOARD, BOARDS, BOARD_TOP, DECK, BT1, FLOOR, HALF, HERE, M, TOES
 from case import HOOK_GAPS, LEFT, NUT_FACE, NUT_SLOT
 from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism
 from case import real, rect, rod, union
+from common import switch
 from common.cad import Group, TOUCH, overlap, read
 
 OFF = 1.7  # slider travel to its stop; the switch moves 1.5
@@ -68,21 +69,6 @@ def xiao(part, thick):
     }
 
 
-def switch(part):
-    """Outside of a low-profile Choc V2 switch, on a deck at -0.05."""
-
-    def square(w, z, Z):
-        return part.place(box(-w / 2, w / 2, -w / 2, w / 2, z, Z))
-
-    body = rod(part.x, part.y, 4.8, -3.35, 0) + square(13.95, -0.05, 2.15)
-    body += square(14.5, 2.14, 2.51) + square(15.0, 2.5, 3.76) + square(8.12, 5.1, 5.65)
-    body += (square(15.0, 3.75, 3.76) + square(13.7, 5.15, 5.16)).hull()
-    body -= square(7.1, 1.4, 6)  # the stem moves in here
-    pins = [rod(p.x, p.y, 0.9, -3.05, 0.5) for p in part.pads if p.kind == "thru_hole"]
-    assert len(pins) == 2
-    return body + union(pins), square(6.5, 4.70, 8.55)
-
-
 def assemble(name, thick):
     pcb = BOARDS[name]
     out = {"PCB": pcb.solid(BOARD)}
@@ -115,7 +101,9 @@ def assemble(name, thick):
             out["SW1.lever"] = lever
         elif ref in ("SW2", "SW3"):
             key = "Left" if ref == "SW2" else "Right"
-            out[key + ".switch"], out[key + ".stem"] = switch(part)
+            fitted = switch.on_board(part, BOARD_TOP + DECK)
+            out[key + ".stem"] = fitted.pop("Stem")
+            out[key + ".switch"] = union(list(fitted.values()))
             # The pins end inside the board. Allow 1 mm of solder over each round pad.
             for number, kind, px, py, w, d, *_ in pads:
                 if kind == "thru_hole":

@@ -28,7 +28,7 @@ def prepare():
     from common.cad import solid
 
     parts = assembly(both_faces=True)
-    keep = {n: q for n, q in parts.items() if n.startswith(("Board/", "Key joint "))}
+    keep = {n: q for n, q in parts.items() if n.startswith(("Board/", "Key joint ")) or " switch " in n}
     for side, surface in zip(("Top", "Bottom"), TH.artwork(board.with_suffix(".stl"), BOARD, "tracks")):
         keep[side] = surface
     # Weld coplanar KiCad facets. Only the small fillets of pads, holes and solder need fewer sides.
@@ -150,6 +150,14 @@ def populate():
     }
     purchased = {}
     for name, (points, faces) in glb.read(board).items():
+        if " switch " in name:
+            # The film animates the cached stem. Its geometry must match the guide.
+            mesh = scene.objects[name].data
+            assert len(mesh.vertices) == len(points) and len(mesh.polygons) == len(faces)
+            v = np.empty(points.size, "f")
+            mesh.vertices.foreach_get("co", v)
+            assert np.array_equal(v, points.ravel()), name
+            continue
         label = name.split("/")[-1]
         if label.startswith(("SW1", "XIAO")):
             purchased[label.replace("XIAO USB-C", "USB-C")] = points

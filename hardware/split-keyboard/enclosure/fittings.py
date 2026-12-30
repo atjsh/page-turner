@@ -4,11 +4,11 @@ import math
 from itertools import pairwise
 
 import manifold3d as m
-from outlet import BOTTOM, FRONT, REAR, TOP
+from outlet import BOTTOM, FRONT, LEFT, REAR, TOP
 from geometry import C, F, S, Y, axis, box, btm, cyl, floor, local, loft, rr, union
 
 cells = ((17.61, 89.3), (77.80, 149.0775))
-CARRIER_LANDS = ((29.8, False), (24.8, True), (105.0, False), (78.0, True))
+CARRIER_LANDS = ((105.0, False), (78.0, True))
 REAR_STOPS = tuple(x for x, rear in CARRIER_LANDS if rear)
 # Inverted BS-08-B2AA016. Include both contact tails and maximum stock height.
 YC = 13.30
@@ -29,34 +29,6 @@ def rawholder(xc, h=5.30):
     middle += box(xc, xc + 9.20, YC - 7.85, YC + 7.85, 0, h)
     shelf = box(xc, xc + 12.95, YC - 6.5, YC + 6.5, 0, h)
     return middle + shelf + rawtabs(xc)
-
-
-def power(r):
-    pack = union(
-        [
-            box(*v)
-            for v in (
-                [
-                    (45.6, 61.6, 3.5, 9.5, 2.25, 7.85),
-                    (45.6, 55.1, 10.1, 15.5, 3.65, 7.85),
-                    (45.6, 54.5, 10.1, 16.1, -2.6, 1.4),
-                    (59.0, 61.2, 5.60, 15.60, -2.6, -0.9),
-                ]
-                if r
-                else [
-                    (4.0, 20.0, 4.0, 10.0, 2.60, 8.20),
-                    (4.0, 13.5, 11.6, 17.0, 3.80, 8.0),
-                    (14.5, 23.4, 11.6, 17.6, 4.0, 8.0),
-                    (79.0, 101.0, 4.0, 11.6, 5.35, 7.85),
-                ]
-            )
-        ]
-    )
-    if r:
-        # R1 sits beside the triangular front stiffener. Include its colour bands.
-        resistor = cyl(0, 0, 1.20, 45.6, 56.6).rotate((0, 90, 0))
-        pack += resistor.translate((0, 4.80, -1.40))
-    return pack
 
 
 DOOR_HEAD = 1.60
@@ -453,7 +425,7 @@ def rear(r, W, P, DD):
                         bx(a, b, -6.02, -4.95, 3.06, 4.96),
                     ]
                 else:
-                    stop += [down(6.96, 8.19, -3.80, -2.50, 3.06)]
+                    stop += [down(6.10, 7.33, -3.80, -2.50, 3.06)]
             sg = -1 if r else 1
             feet.append(bx(*sorted((sg * 9.24, sg * 10.36)), -17, -7, 0.4, 2.6))
         P += union(feet)
@@ -461,8 +433,36 @@ def rear(r, W, P, DD):
     return P, DD, parts
 
 
-def supports(P, d):
-    # The level board sits on four 2 by 1.30 lands. Leave air above and behind.
+def board_stops(right):
+    """Clear the horizontal board by 0.35. Posts reach the bare laminate between parts."""
+    tips = [(79.59 + (0 if right else LEFT), 72.45, 1.84, 1.50)]
+    if right:
+        tips.extend([(37, 70.72, 2, 1.40), (59.80, 88, 2, 1.40)])
+    else:
+        tips.extend([(60.50, 73.25, 1.26, 1.54), (56, 83.70, 2, 1.40), (112, 86.50, 2, 1.40)])
+    posts = union([box(x - w / 2, x + w / 2, y - h / 2, y + h / 2, TOP + 0.35, 9.35)
+                   for x, y, w, h in tips])
+    return local(posts).trim_by_plane((0, 0, -1), 0.42)
+
+
+def board_seat(right):
+    """Lands below, edge stops on all four sides. The back goes in first."""
+    lands = [box(x - 1.35, x + 1.35, 69.3, 77, 0.8, BOTTOM) for x in (45.1, 69.8, 83.4)]
+    lands.append(box(52, 55, 85, 90, 0.8, BOTTOM))
+    if not right:
+        lands.append(box(102, 105, 85, 90, 0.8, BOTTOM))
+    lands += [box(x, x + 1.30, 86, 89, 0.50, 2.85) for x in (38.85, 116.35)]
+    lands += [box(x, x + 3, 67.05, 68.35, 0.50, 2.50) for x in (60, 81)]
+    lands += [box(x, x + 3, REAR + 0.35, 94.28, 0.50, 2.85) for x in (51, 107)]
+    return local(union(lands).translate((0 if right else LEFT, 0, 0)))
+
+
+def supports(P, d, right):
+    P += board_seat(right)
+    d += board_stops(right)
+    if not right:
+        return P, d
+    # Two existing stops also restrain the populated USB end.
     gap, land = 0.35, 1.30
     for x0, rear in CARRIER_LANDS:
         y0 = REAR - land if rear else FRONT

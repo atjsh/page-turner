@@ -14,6 +14,7 @@ struct Part {
     id: String,
     name: String,
     size: [f64; 3],
+    bare: Option<[f64; 3]>,
 }
 
 /// Returns the table, for further checks.
@@ -77,7 +78,7 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
             p.size.iter().zip(d).all(|(a, b)| (a - b).abs() < 0.001),
             "{n} ({id}) size mismatch"
         );
-        let b = node_bounds(&nodes[id.as_str()], blob).with_context(|| format!("{n} ({id})"))?;
+        let b = node_bounds(&nodes[id.as_str()], blob, p).with_context(|| format!("{n} ({id})"))?;
         for (i, (&e, a)) in d.iter().zip(b.into_iter().flatten()).enumerate() {
             ensure!((e - a).abs() < 0.001, "{n} ({id}) [{i}]: {a:.6} != {e:.6}");
         }
@@ -89,7 +90,7 @@ fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
 }
 
 /// Size of a part along its own axes, then its corners as it stands in the model, all in CAD millimetres. glTF is Y-up, CAD is Z-up: (x, -z, y).
-fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
+fn node_bounds(node: &gltf::Node<'_>, blob: &[u8], part: &Part) -> Result<[[f64; 3]; 3]> {
     let (_, _, s) = node.transform().decomposed();
     let ok = matches!(node.transform(), Transform::Decomposed { .. })
         // A turned part comes out of Blender with rounding in its scale.
@@ -99,7 +100,17 @@ fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
     let m = node.transform().matrix().map(|c| c.map(f64::from));
     let scale = 1000.0 * f64::from(s[0]);
     let (mut own, mut placed) = (AABB::new_empty(), AABB::new_empty());
+    let mut bare = AABB::new_empty();
     for prim in node.mesh().context("missing mesh")?.primitives() {
+        // The viewer lists loose parts. Solder, the socket diode and the Plus edge
+        // contacts only contribute to the dimensions of the fitted assembly.
+        let material = prim.material().name().unwrap_or_default();
+        let attached = match part.name.as_str() {
+            "Socket" => matches!(material, "Glass" | "Package" | "Solder finish"),
+            "Controller" => matches!(material, "Gold flash" | "Solder finish"),
+            "Power switch" | "Battery holder" => material == "Solder finish",
+            _ => false,
+        };
         let pos = prim
             .reader(|_| Some(blob))
             .read_positions()
@@ -108,17 +119,26 @@ fn node_bounds(node: &gltf::Node<'_>, blob: &[u8]) -> Result<[[f64; 3]; 3]> {
             let p = p.map(f64::from);
             ensure!(p.iter().all(|v| v.is_finite()), "non-finite vertex");
             let c = |i| 1000.0 * (m[0][i] * p[0] + m[1][i] * p[1] + m[2][i] * p[2] + m[3][i]);
-            own.merge(&AABB::from_point([
-                scale * p[0],
-                -scale * p[2],
-                scale * p[1],
-            ]));
+            let point = AABB::from_point([scale * p[0], -scale * p[2], scale * p[1]]);
+            own.merge(&point);
+            if !attached {
+                bare.merge(&point);
+            }
             placed.merge(&AABB::from_point([c(0), -c(2), c(1)]));
         }
     }
     ensure!(own != AABB::new_empty(), "no vertices");
-    let size = [0, 1, 2].map(|i| own.upper()[i] - own.lower()[i]);
-    Ok([size, placed.lower(), placed.upper()])
+    ensure!(bare != AABB::new_empty(), "missing bare part");
+    let size = |a: AABB<[f64; 3]>| [0, 1, 2].map(|i| a.upper()[i] - a.lower()[i]);
+    let same = |a: [f64; 3], b: [f64; 3]| a.into_iter().zip(b).all(|(x, y)| (x - y).abs() < 0.001);
+    ensure!(
+        match part.bare {
+            Some(b) => same(b, size(bare)) && !same(b, part.size),
+            None => same(size(bare), size(own)),
+        },
+        "bare size mismatch"
+    );
+    Ok([size(own), placed.lower(), placed.upper()])
 }
 
 #[cfg(test)]
@@ -174,6 +194,15 @@ mod tests {
                 .to_string()
                 .contains("[6]")
         );
+    }
+
+    #[test]
+    fn rejects_unmeasured_or_redundant_bare_size() {
+        let (gltf, mut parts, dims) = sample_fixture();
+        for bare in [[9.0, 2.0, 3.0], parts[0].size] {
+            parts[0].bare = Some(bare);
+            assert!(verify(&gltf, &parts, &dims).is_err());
+        }
     }
 
     #[test]

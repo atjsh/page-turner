@@ -19,6 +19,7 @@ from geometry import HALF, HERE, KEYS, TOP, U, box, local, read, stab
 
 # geometry sets up the shared hardware package.
 # isort: split
+from common import switch
 from common.cad import STL, triangles
 
 # The print allowance is one relative error, including between printed parts.
@@ -102,9 +103,17 @@ def read_cap(stem, design, light):
 
 def post_gaps(q, k, label, slot):
     """Check both sides of the stem and each stabiliser at the grip and root."""
-    # Above the ribs the 1.08 mm plain cross reaches z8.55.
-    tip = box(-2, 2, -0.54, 0.54, 8.32, 8.55) + box(-0.54, 0.54, -2, 2, 8.32, 8.55)
-    require(q.min_gap(tip.translate((k.dx, k.dy, 0)), 1) > 0.06, f"{label} stem tip")
+    # Only the raised ribs grip. Measure the printed posts below the bearing face.
+    at = (k.dx, k.dy, 0)
+    tip = switch.cross().trim_by_plane((0, 0, 1), 8.32)
+    posts = q.trim_by_plane((0, 0, -1), 0.001 - caps.SEAT)
+    require(posts.min_gap(tip.translate(at), 1) > 0.06, f"{label} stem tip to posts")
+    # The ring and tip are flush, 0.02 below the seat before taking up play.
+    require(
+        q.min_gap(tip.translate(at), 1) >= caps.SEAT - switch.HEIGHT - MESH_TOL,
+        f"{label} stem tip to seat",
+    )
+    wall_gap = posts.min_gap(switch.wall().translate(at), 1)
     seats = [(k.dx, 6.30)]
     if k.units in TILT:
         z = 7.0 if k.step is None else k.step + 4.8
@@ -124,6 +133,7 @@ def post_gaps(q, k, label, slot):
                             hits and abs(2 * hits[0].distance - gap) < MESH_TOL,
                             f"{label} post gap at {a} along {b}",
                         )
+    return wall_gap
 
 
 def subdivide(t):
@@ -232,7 +242,7 @@ def stop(moving, fixed, until, error):
 
 @cache
 def obstacles(k, turn):
-    housing = caps.islet(turn)
+    housing = switch.housing(turn)
     if k.units in TILT:
         # Fixed walls of the guides. The sliders move with the cap and their
         # intentional grip is not a collision.
@@ -309,7 +319,7 @@ def check():
             for suffix, slot in caps.SLOTS.items():
                 label = stem + suffix
                 q = read_cap(label, print_shapes[label], web[stem])
-                post_gaps(q, k, label, slot)
+                record("post to stem wall", label, post_gaps(q, k, label, slot), 0.27)
                 check_dots(print_shapes[label], k, label)
                 for (what, limit), d in zip(
                     [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)],

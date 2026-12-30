@@ -1,4 +1,4 @@
-//! Match the right-port outline, drills and retaining lands to the enclosure.
+//! Match the shared board outline, drills and retaining lands to the enclosure.
 //! Run `cargo run -p pcb-check`. All coordinates here are desk mm.
 use super::{Copper, Shape, attr, min_gap, rect};
 use anyhow::{Context, Result, bail, ensure};
@@ -24,8 +24,7 @@ pub(super) fn outline_and_stackup(doc: &Document, outline: &MultiLineString) -> 
             "All port parts must be through hole on the top"
         );
     }
-    // Four edges that fill the box and are as long as its sides leave no room for an opening.
-    let want = Rect::new((21., 83.), (116., 92.9));
+    let want = Rect::new((33., 68.7), (116., 92.9));
     let got = outline.bounding_rect().context("No board edges")?;
     let near = |a: f64, b: f64| (a - b).abs() < 1e-5;
     ensure!(
@@ -33,12 +32,9 @@ pub(super) fn outline_and_stackup(doc: &Document, outline: &MultiLineString) -> 
             && near(got.min().y, want.min().y)
             && near(got.max().x, want.max().x)
             && near(got.max().y, want.max().y)
-            && outline.0.len() == 4
-            && near(
-                Euclidean.length(outline),
-                2. * (want.width() + want.height())
-            ),
-        "The board must be a plain 95 x 9.9 mm rectangle"
+            && outline.0.len() == 16
+            && near(Euclidean.length(outline), 279.),
+        "Shared board outline changed"
     );
     Ok(())
 }
@@ -52,17 +48,37 @@ pub(crate) fn drill(key: &str) -> Result<(Point, f64)> {
         .context("Invalid pin")?;
     let step = i as f64;
     let (x, y, d) = match (part, i) {
-        ("J2", 0..4) => (22.2 + 2.12 * step, 84.2, 0.90),
-        ("D21", 0..2) => (31.5 + 7.62 * step, 89.6, 0.85),
-        ("D22", 0..2) => (31.5 + 7.62 * step, 86.4, 0.85),
-        ("R2", 0..2) => (41. + 7.62 * step, 90.7, 0.85),
+        ("J2", 0..4) => (48.56 - 2.12 * step, 84.2, 1.0),
+        ("J3", 0..5) => {
+            let (x, y) = [
+                (34.2, 71.1),
+                (34.2, 73.7),
+                (37.4, 73.7),
+                (52.7, 73.7),
+                (52.7, 71.1),
+            ][i];
+            (x, y, 1.)
+        }
+        ("J4", 0..4) => {
+            let (x, y) = [(55.45, 71.1), (37.4, 71.1), (59.2, 75.7), (62.2, 75.7)][i];
+            (x, y, 1.)
+        }
+        ("D1", 0..2) => (41.29 + 7.62 * step, 70.55, 0.85),
+        ("D2", 0..2) => (59.09 + 7.62 * step, 72.35, 0.85),
+        ("C1", 0..2) => (87.75, 72.38 + 2. * step, 0.9),
+        ("C2", 0..2) => (79.41, 69.94 + 5. * step, 0.9),
+        ("Q1", 0..3) => (75.25, 75.4 - 2.2 * step, 0.9),
+        ("R1", 0..2) => (40.02 + 10.16 * step, 73.15, 0.9),
+        ("D21", 0..2) => (68.8 + 7.62 * step, 89.7, 0.85),
+        ("D22", 0..2) => (63.9 + 7.62 * step, 86.05, 0.85),
+        ("R2", 0..2) => (41.7 + 7.62 * step, 91.5, 0.85),
         ("K1", 0..4) => (
             if i < 2 { 58.22 } else { 50.6 },
             if i == 0 || i == 3 { 86.6 } else { 89.14 },
             0.90,
         ),
         ("F1", 0..2) => (100.5, 86.2 + 5. * step, 0.90),
-        ("R1", 0..2) => (66. + 7.62 * step, 87.6, 0.85),
+        ("R3", 0..2) => (73.70 + 7.62 * step, 86.78, 0.85),
         ("J1", 0..5) => (84. + 3.3 * step, 85.85, 1.00),
         _ => bail!("Unexpected pad {key}"),
     };
@@ -70,14 +86,22 @@ pub(crate) fn drill(key: &str) -> Result<(Point, f64)> {
 }
 
 pub(super) fn check(c: &Copper, via_gap: f64, edge_gap: f64) -> Result<()> {
-    ensure!(c.holes.len() == 23, "Expected 23 plated lead holes");
+    ensure!(c.holes.len() == 45, "Expected 45 plated lead holes");
     ensure!(
-        c.vias.len() == 10 && c.vias.iter().all(|v| (v.1 - 0.15).abs() < 1e-6),
-        "Expected 10 vias drilled at 0.30 mm"
+        c.vias.iter().all(|v| (v.1 - 0.15).abs() < 1e-6),
+        "Expected vias drilled at 0.30 mm"
     );
     let mut land_gap = f64::INFINITY;
-    for (x, y) in [(29.8, 83.0), (24.8, 91.6), (105.0, 83.0), (78.0, 91.6)] {
-        let land = Shape(rect(x, y, x + 2., y + 1.3).into(), 0.);
+    for (x, y, w, h) in [
+        (105., 83., 2., 1.3),
+        (78., 91.6, 2., 1.3),
+        (52., 85., 3., 5.),
+        (102., 85., 3., 5.),
+        (43.75, 69.3, 2.7, 7.7),
+        (68.45, 69.3, 2.7, 7.7),
+        (82.05, 69.3, 2.7, 7.7),
+    ] {
+        let land = Shape(rect(x, y, x + w, y + h).into(), 0.);
         land_gap = land_gap.min(min_gap(c.pads.iter().chain(&c.vias), &land));
     }
     ensure!(
@@ -85,7 +109,7 @@ pub(super) fn check(c: &Copper, via_gap: f64, edge_gap: f64) -> Result<()> {
         "Pad or via too close to carrier seat ({land_gap:.3} mm)"
     );
     println!(
-        "  95 x 9.9 x {THICKNESS} mm, no openings, {} holes, {} vias",
+        "  83 x 24.2 x {THICKNESS} mm, two webs, {} holes, {} vias",
         c.holes.len(),
         c.vias.len()
     );

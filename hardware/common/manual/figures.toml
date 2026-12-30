@@ -12,7 +12,6 @@ ruler = { show = ["Ruler/*"] }
 multimeter = { show = ["Meter/*"] }
 screwdriver = { show = ["Driver/*"] }
 tape = { show = ["Tape/*"] }
-tubing = { show = ["Tubing/*"] }
 cable = { show = ["Cable A-C/*"] }
 cable-c = { show = ["Cable C-C/*"] }
 epoxy = { show = ["Epoxy/*"] }

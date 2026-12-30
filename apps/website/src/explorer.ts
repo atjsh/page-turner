@@ -30,7 +30,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     const meshes: Surface[] = [];
     object.traverse(mesh => { if (mesh instanceof Mesh) meshes.push(mesh); });
     return {
-      name: part.name, size: part.size, key: viewer.key(part), track: viewer.track(part), object, meshes,
+      name: part.name, size: part.bare ?? part.size, key: viewer.key(part), track: viewer.track(part), object, meshes,
       rest: {
         position: object.position.clone(), quaternion: object.quaternion.clone(),
         middle: new Box3().setFromObject(object).getCenter(new Vector3()),

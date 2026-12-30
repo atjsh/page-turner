@@ -14,16 +14,19 @@ function length(points: string[]) {
     sum + Math.hypot(x - xyz[i][0], y - xyz[i][1], z - xyz[i][2]), 0);
 }
 
-// All fields are unquoted. A bench path replaces the start of the closed path up to the common point.
+// All fields are unquoted. A bench path replaces the closed path from the end in the base up to the common point.
+// That end is the last one of a holder wire.
 const [header, ...lines] = routes.trim().split(/\r?\n/);
 if (header !== 'half,wire,step,from,to,route,bench' || routes.includes('"')) throw Error('Unexpected wires.csv format');
 const sections = lines.map(line => {
   const fields = line.split(',');
   if (fields.length !== 7) throw Error('Expected seven fields in wires.csv');
   const [side, wire, step, from, to, route, bench] = fields;
-  const crossesCase = /^(XIAO|switch) /.test(from) && !to.startsWith('J1 ');
+  const holder = from.startsWith('holder ');
+  const crossesCase = holder || from.startsWith('XIAO ') && !to.startsWith('board ');
   if (crossesCase !== Boolean(bench)) throw Error(`${side} ${wire}/${step}: check the open route`);
   const path = route.split('; ');
+  if (holder) path.reverse();
   const open = bench.split('; ');
   const join = path.indexOf(open.at(-1)!);
   if (bench && join < 0) throw Error(`${side} ${wire} does not meet its bench route`);
@@ -46,7 +49,7 @@ function measure(first: Section) {
 
   // Allow 10% for bends and 8 mm for stripping a continuous wire, 6 mm for a single link.
   // The open assembly also needs 10 mm of working stock beyond the last joint.
-  const handling = (/^(XIAO|switch) /.test(from) ? 25 : 0) + (/holder/.test(from + to) ? 15 : 0);
+  const handling = (/^(XIAO|switch) /.test(from) ? 25 : 0) + (from.startsWith('holder ') ? 15 : 0);
   const cut = scan ? up((closed + tail) * 1.1 + extra + 8, 10) : up(closed * 1.1 + handling + 6);
   return {
     // Match the apostrophe Satteri prints in the other key tables.
@@ -56,20 +59,14 @@ function measure(first: Section) {
   };
 }
 
-// The guide cuts the four 4396 leads together. Split the instruction if they diverge.
-const outlet = sections.filter(s => s.wire.startsWith('outlet ')).map(s => measure(s).cut);
-if (outlet.length !== 4 || new Set(outlet).size !== 1) throw Error('Expected four equal 4396 cuts');
-export const outletCut = outlet[0];
-
-export function link(side: 'L' | 'R', from: number, to: number) {
-  const section = sections.find(s => s.side === side && s.from === `part ${from}` && s.to === `part ${to}`);
-  if (!section) throw Error(`Missing ${side} link from ${from} to ${to}`);
-  return measure(section).cut;
-}
+// The guide cuts the four 4396 leads together, as long as the longest.
+const outlet = sections.filter(s => s.wire.startsWith('outlet ')).map(s => Number.parseInt(measure(s).cut));
+if (outlet.length !== 4) throw Error('Expected four 4396 wires');
+export const outletCut = mm(Math.max(...outlet));
 
 const edge = ['D11', 'D12', 'D13', 'D17'];
 const pads = [...edge, ...Array.from({ length: 11 }, (_, i) => `D${i}`), '3V3', 'GND', '5V'];
-const ends = ['switch 2', 'switch 3', 'holder 1 +', 'holder 2 +', 'holder 1 -', 'holder 2 -'];
+const ends = ['switch 2', 'switch 3', 'holder 1 +', 'holder 1 -', 'holder 2 +', 'holder 2 -'];
 
 export function wireTable(language: Language, kind: 'S' | 'C' | 'pads' | 'power', half?: 'R' | 'L'): string[][] {
   const t = speak(language, 'wires');
@@ -88,31 +85,19 @@ export function wireTable(language: Language, kind: 'S' | 'C' | 'pads' | 'power'
     return [head, ...rows.map(s => {
       const name = pad(s);
       const label = edge.includes(name) ? t(name) : name;
-      const wire = s.to.startsWith('holder') ? t('ground', { n: s.to.split(' ')[1] }) : s.wire;
-      return [label, wire, measure(s).cut];
+      return [label, s.to.startsWith('board ') ? t('board', { hole: s.to.slice(6) }) : s.wire, measure(s).cut];
     })];
   }
 
-  // Pair corresponding leads on the two halves, even where the ground chain runs in reverse.
-  const rows: string[][] = [];
-  const holder = (label: string) => t('holder', { n: label.split(' ')[1], sign: label.endsWith('+') ? '+' : '−' });
-  for (const end of ends) {
-    const links = sections.filter(s => s.from === end || s.to === end);
-    const other = (s: Section) => s.from === end ? s.to : s.from;
-    for (const target of ['holder', 'XIAO', 'part']) {
-      const pair = links.filter(s => other(s).startsWith(target) && (target !== 'holder' || end < other(s)));
-      if (!pair.length) continue;
-      const right = pair.find(s => s.side === 'R');
-      const left = pair.find(s => s.side === 'L');
-      if (pair.length !== (right && left ? 2 : 1)) throw Error(`Ambiguous connection from ${end} to ${target}`);
-      const joint = (s: Section) => other(s).split(' ')[1];
-      const from = end.startsWith('switch') ? t(end, { wire: pair[0].wire }) : holder(end);
-      const to = target === 'holder' ? holder(other(pair[0])) : target === 'XIAO' ? t('xiao')
-        : right && left && joint(right) !== joint(left) ? t('joints', { right: joint(right), left: joint(left) })
-        : t('joint', { n: joint(pair[0]) });
-      const cut = (s?: Section) => !s ? '' : target === 'XIAO' ? t('already') : measure(s).cut;
-      rows.push([from, to, cut(right), cut(left)]);
-    }
-  }
-  return [head, ...rows];
+  // Both halves use the same holes.
+  return [head, ...ends.map(end => {
+    const [right, left] = ['R', 'L'].map(side => {
+      const links = sections.filter(s => s.side === side && s.from === end);
+      if (links.length !== 1 || !links[0].to.startsWith('board ')) throw Error(`Expected one wire from ${side} ${end} to the board`);
+      return links[0];
+    });
+    if (right.to !== left.to) throw Error(`${end} goes into two different holes`);
+    const [part, n, sign] = end.split(' ');
+    return [part === 'holder' ? t('holder', { n, sign: sign.replace('-', '−') }) : t(end), right.to.slice(6), measure(right).cut, measure(left).cut];
+  })];
 }

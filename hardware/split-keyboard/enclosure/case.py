@@ -16,8 +16,9 @@ import covers
 import manifold3d as m
 import numpy as np
 from fittings import (
-    REAR_STOPS, TURNS, bay, bolt, cells, head, hook, power, rear, saddle, supports, tray,
+    REAR_STOPS, TURNS, bay, bolt, cells, head, hook, rear, saddle, supports, tray,
 )
+from common import switch
 from geometry import (
     HERE,
     C,
@@ -228,7 +229,7 @@ def deck(r, W):
             holes.append(box(mx - 7.135, mx + 7.135, D - 3.80, D - 1.0, 0.0, 0.42))
         if "f" in e and my < 15:
             holes.append(box(mx - 7.135, mx + 7.135, 1.0, 3.80, 0.0, 0.42))
-        for p in [(-5.9, 0), (-3.8, 5)]:
+        for p in reversed(switch.PINS):
             a, b = rot(p, d)
             holes.append(cyl(mx + a, my + b, 1.70, -2, 0))
         if k == "Esc":
@@ -276,7 +277,7 @@ def deck(r, W):
     for y, start, end in [*channels[r], (76.2, 4.6, W - 4.6)]:
         q = box(start, end, y - 1.05, y + 1.05, -2, 0.0)
         if y < 70:
-            # Leave room for the wires as they rise into the power wells.
+            # Leave room for the wires between rows.
             q -= box(0, W, y + 0.05, y + 2, -0.12, 1)
             if r:
                 q -= box(62 if y == 19.05 else 0, W, y + 0.05, y + 2, -0.70, 1)
@@ -463,15 +464,13 @@ def assemble(r, seated=True):
     W = (8.75 if r else 7.25) * U
     deck0, sk, pt, stabs, ribs = deck(r, W)
     a = pan(W, r)
-    p = power(r)
     bays = [bay(x, W) for x in cells[r]]
     for ba in bays:
         a = (a - ba["opening"]) + ba["stand"]
         deck0 = (deck0 - ba["socketcut"] + ba["post"] + ba["clip"]) - ba["nut_pocket"]
     base, plate, modules = rear(r, W, a + ribs, deck0)
     base, plate, bolts, nuts = meet(r, W, base, plate, bays)
-    if r:
-        base, plate = supports(base, plate + tray())
+    base, plate = supports(base, plate + tray() if r else plate, r)
     bare = plate - grooves(r) + wall(W)
     for k in rows(r):
         if k["key"] == "Option":
@@ -487,7 +486,6 @@ def assemble(r, seated=True):
         socket=sk,
         peg=pt,
         stab=stabs,
-        power=p,
         **modules,
     ), bays
 

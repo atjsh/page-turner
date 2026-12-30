@@ -126,6 +126,9 @@ struct Figure {
     /// The wires in the order they are laid, each with the names of its legs.
     #[serde(default)]
     lay: Vec<Vec<String>>,
+    /// The drawing shows the end of the movement. The player still starts at its beginning.
+    #[serde(default)]
+    landed: bool,
     #[serde(default, rename = "move")]
     moves: Vec<Move>,
     #[serde(default)]
@@ -200,9 +203,6 @@ struct Mark {
     /// How far the circle lies from the place, in pixels to the right and down. A line joins them.
     #[serde(default)]
     to: [f64; 2],
-    /// A word beside the circle, on the side to which the circle moved.
-    #[serde(default)]
-    name: String,
 }
 
 /// A distance along the page in mm, beside what it measures.

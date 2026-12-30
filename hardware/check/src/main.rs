@@ -5,7 +5,8 @@ mod split;
 mod wires;
 
 use anyhow::{Context, Result, ensure};
-use roxmltree::Document;
+use geo::{BoundingRect, Coord, LineString};
+use roxmltree::{Document, Node};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -103,6 +104,14 @@ fn check_gerbers(pcb: &Path, plots: &Path) -> Result<()> {
     let write = env::args().nth(1).as_deref() == Some("--write-gerbers");
     if write {
         fs::create_dir_all(&dir)?;
+        ensure!(!dir.is_symlink(), "Refusing to empty {}", dir.display());
+        for file in fs::read_dir(&dir)? {
+            let file = file?;
+            let kind = file.file_type()?;
+            if kind.is_file() || kind.is_symlink() {
+                fs::remove_file(file.path())?;
+            }
+        }
     }
     let mut expected = BTreeMap::new();
     for file in fs::read_dir(plots)? {
@@ -264,43 +273,121 @@ impl Project {
         match self {
             Self::Layout(Board::PageTurner(Mount::Surface)) => ("page-turner", "prod2-sm"),
             Self::Layout(Board::PageTurner(Mount::ThroughHole)) => ("page-turner", "prod2-th"),
-            Self::Layout(Board::Port) => ("split-keyboard", "right-port"),
+            Self::Layout(Board::Port) => ("split-keyboard", "board"),
             Self::Wiring(side) => ("split-keyboard", side.name()),
         }
     }
 }
 
-/// The words on a board are the assembly guide, and KiCad does not compare them with anything.
-fn legends(board: &str, kind: Board) -> Result<()> {
-    let expected: &[(&str, usize)] = match kind {
-        Board::PageTurner(Mount::ThroughHole) => &[
-            ("ON", 1),
-            ("OFF", 1),
-            ("+", 2),
-            ("-", 2),
-            ("S", 1),
-            ("G", 2),
-            ("D", 1),
-        ],
-        Board::PageTurner(Mount::Surface) => &[("ON", 1), ("OFF", 1), ("+", 2), ("-", 1)],
-        Board::Port => &[
-            ("D12", 2),
-            ("5V", 2),
-            ("G", 4),
-            ("D4", 2),
-            ("D5", 2),
-            ("A5", 2),
-            ("V", 2),
-            ("B5", 2),
-            ("1", 2),
-        ],
+fn point(n: Node, x: &str, y: &str) -> Option<Coord> {
+    let x = n.attribute(x)?.parse().ok()?;
+    let y = n.attribute(y)?.parse().ok()?;
+    Some(Coord { x, y })
+}
+
+// IPC-2581 exports both board and footprint lettering as strokes in board coordinates.
+// The text Location is zero. Match each pad to the nearest word centre, per face.
+fn legends(doc: &Document, kind: Board) -> Result<()> {
+    let layer = |name: &str| {
+        doc.descendants()
+            .find(|n| n.has_tag_name("LayerFeature") && n.attribute("layerRef") == Some(name))
+            .with_context(|| format!("Missing {name}"))
     };
-    for &(text, count) in expected {
-        let found = ["fp_text user", "gr_text"]
-            .iter()
-            .map(|kind| board.matches(&format!("({kind} \"{text}\"")).count())
-            .sum::<usize>();
-        ensure!(found == count, "legend {text}: {found}, expected {count}");
+    let port = matches!(kind, Board::Port);
+    let sm = matches!(kind, Board::PageTurner(Mount::Surface));
+    let mut pads = Vec::new();
+    let copper = layer("B.Cu")?;
+    for pin in copper.descendants().filter(|n| n.has_tag_name("PinRef")) {
+        let part = pin.attribute("componentRef").context("Missing reference")?;
+        let number = pin.attribute("pin").context("Missing pin")?;
+        let pad = pin.parent().context("Missing pad")?;
+        let Some(name) = pad.parent().and_then(|n| n.attribute("net")) else {
+            continue;
+        };
+        let net = net_name(name);
+        let key = format!("{part}.{number}");
+        let label = match (key.as_str(), net) {
+            ("C1.1" | "C1.2", _) if sm => continue,
+            ("C1.1" | "BT1.1", _) => "+",
+            ("C1.2" | "BT1.2", _) => "-",
+            ("TP1.1", "CELL+") if sm => "+",
+            ("TP1.1", "CELL+") => "B+",
+            ("TP2.1", "VSW") => "IN",
+            ("TP3.1", "3V3") => "3V",
+            ("TP4.1", "GND") => "G",
+            ("Q1.1", _) if !port => "S",
+            ("Q1.2", _) if !port => "G",
+            ("Q1.3", _) if !port => "D",
+            _ if !part.starts_with('J') => continue,
+            ("J4.3", "GND") => "G2",
+            ("J4.4", "GND") => "G3",
+            (_, "BT1") => "B1",
+            (_, "BT2") => "B2",
+            (_, "OUT") => "V",
+            (_, "CC1") => "A5",
+            (_, "CC2") => "B5",
+            (_, "GND") => "G",
+            _ => net,
+        };
+        let at = pad
+            .children()
+            .find_map(|n| point(n, "x", "y"))
+            .context("Missing pad location")?;
+        pads.push((key, net, label, at));
+    }
+    let sides: &[&str] = if port {
+        &["F.Silkscreen", "B.Silkscreen"]
+    } else {
+        &["B.Silkscreen"]
+    };
+    for side in sides {
+        let silk = layer(side)?;
+        let mut words = Vec::new();
+        for text in silk
+            .descendants()
+            .filter(|n| n.attribute("name") == Some("TEXT"))
+        {
+            let word = text.attribute("value").context("Missing legend")?;
+            let strokes = text.parent().context("Missing text set")?.descendants();
+            let vertices = strokes
+                .filter(|n| !n.has_tag_name("Location"))
+                .flat_map(|n| {
+                    let line = [point(n, "startX", "startY"), point(n, "endX", "endY")];
+                    point(n, "x", "y")
+                        .into_iter()
+                        .chain(line.into_iter().flatten())
+                });
+            let bounds = LineString::from_iter(vertices)
+                .bounding_rect()
+                .context("Empty legend")?;
+            words.push((word, bounds.center()));
+        }
+        let other = if port {
+            [("LEFT: EMPTY", 1), ("1", 2)]
+        } else {
+            [("ON", 1), ("OFF", 1)]
+        };
+        let mut counts = BTreeMap::from(other);
+        for (key, net, want, at) in &pads {
+            let distance = |p: &Coord| (at.x - p.x).hypot(at.y - p.y);
+            let (got, centre) = words
+                .iter()
+                .min_by(|a, b| distance(&a.1).total_cmp(&distance(&b.1)))
+                .context("No lettering")?;
+            // The furthest labels are the Page Turner battery signs at 3.41 mm.
+            let gap = distance(centre);
+            ensure!(
+                got == want && gap < 3.5,
+                "{side}: {key} ({net}) expects {want}, nearest is {got} at {gap:.2} mm"
+            );
+            *counts.entry(*want).or_default() += 1;
+        }
+        for (word, count) in counts {
+            ensure!(
+                words.iter().filter(|(w, _)| *w == word).count() == count,
+                "{side}: expected {count} × {word}"
+            );
+        }
     }
     Ok(())
 }
@@ -342,7 +429,6 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         Board::Port => split::port(&doc)?,
     };
     compare("schematic", &schematic(&doc)?, &target)?;
-    legends(&fs::read_to_string(&pcb)?, board_kind)?;
     check_fills(&pcb, tmp)?;
     // Check the stored board itself. Rebuilding it for DRC can hide stale islands.
     kicad(
@@ -359,7 +445,9 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     let ipc = tmp.join("board.xml");
     kicad(&["pcb", "export", "ipc2581", "--units", "mm"], &pcb, &ipc)?;
     let board = fs::read_to_string(ipc)?;
-    let copper = geometry::Copper::read(&Document::parse(&board)?, board_kind)?;
+    let ipc = Document::parse(&board)?;
+    let copper = geometry::Copper::read(&ipc, board_kind)?;
+    legends(&ipc, board_kind)?;
     compare("PCB", &copper.pins, &target)?;
     copper.check(board_kind)?;
     if matches!(
@@ -405,12 +493,29 @@ mod tests {
     }
 
     #[test]
-    fn a_reversed_legend_is_rejected() {
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../split-keyboard/pcb/right-port/right-port.kicad_pcb");
-        let board = fs::read_to_string(path).unwrap();
-        assert!(legends(&board, Board::Port).is_ok());
-        let wrong = board.replacen("\"D12\"", "\"D11\"", 1);
-        assert!(legends(&wrong, Board::Port).is_err());
+    fn swapped_legends_on_either_face_are_rejected() -> Result<()> {
+        let board = include_str!("../../split-keyboard/pcb/board/board.kicad_pcb");
+        let dir = tempfile::tempdir()?;
+        let pcb = dir.path().join("test.kicad_pcb");
+        let xml = dir.path().join("test.xml");
+        let check = |data: &str| -> Result<bool> {
+            fs::write(&pcb, data)?;
+            kicad(&["pcb", "export", "ipc2581", "--units", "mm"], &pcb, &xml)?;
+            let data = fs::read_to_string(&xml)?;
+            Ok(legends(&Document::parse(&data)?, Board::Port).is_ok())
+        };
+        assert!(check(board)?);
+        for (a, b) in [("B1", "B2"), ("+", "-")] {
+            let label = |s| format!("(gr_text \"{s}\"");
+            let (a, b) = (label(a), label(b));
+            let positions = |s: &str| [board.find(s).unwrap(), board.rfind(s).unwrap()];
+            for (i, j) in positions(&a).into_iter().zip(positions(&b)) {
+                let mut bad = board.to_owned();
+                bad.replace_range(i..i + a.len(), &b);
+                bad.replace_range(j..j + b.len(), &a);
+                assert!(!check(&bad)?, "{a} and {b} at {i} and {j}");
+            }
+        }
+        Ok(())
     }
 }

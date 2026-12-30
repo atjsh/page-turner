@@ -100,30 +100,6 @@ def _square(half, radius):
 
 
 @cache
-def islet(turn=0):
-    """Stationary Islet housing envelope centred at the switch stem."""
-    outline = _square(7.5, 1.05)
-    flange = loft([(outline, 2.2), (outline, 3.06)])
-    cuts = []
-    for s in (-1, 1):
-        cuts += [
-            box(*sorted((s * 6.9, s * 8)), -2.5, 2.5, 2, 4),
-            box(-5, 5, *sorted((s * 6.9, s * 8)), 2, 4),
-        ]
-    shell = loft(
-        [
-            (_square(6.975, 0.95), 0),
-            (_square(6.975, 0.95), 2.2),
-            (_square(6.90, 0.85), 2.21),
-            (_square(6.90, 0.85), 3.80),
-            (_square(6.23, 0.40), 5.30),
-        ]
-    )
-    body = shell + (flange - union(cuts)) + _round(4.1, 5.2, 5.7)
-    return (body - _round(3.4, -1, 8)).rotate((0, 0, turn))
-
-
-@cache
 def _outside(half, edges, flat):
     def ring(inset, radius, z):
         x, y = half - inset, 9 - inset

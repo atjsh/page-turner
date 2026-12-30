@@ -1,4 +1,4 @@
-"""USB-C outlet and level right-port assembly in desk mm. Run via check.py or web_model.py."""
+"""USB-C outlet and level shared board in desk mm. Run via check.py or web_model.py."""
 
 import math
 
@@ -8,9 +8,12 @@ from geometry import HERE, F, box, union
 # isort: split
 # geometry places the shared hardware directory on the search path.
 from common.cad import Board
+from common import components
 
-PCB = Board(HERE, "right-port", (39, 172.9))
-FRONT, REAR = min(y for x, y in PCB.edge), max(y for x, y in PCB.edge)
+PCB = Board(HERE, "board", (39, 172.9))
+REAR = max(y for x, y in PCB.edge)
+FRONT = max(y for x, y in PCB.edge if y < REAR)
+LEFT = 5.8
 BOTTOM = 1.60
 TOP = BOTTOM + PCB.thickness
 X = 10.85
@@ -21,28 +24,73 @@ def wire_joint(p):
     return m.Manifold.cylinder(0.30, p.w / 2 - 0.08, 0.45, 32).translate((p.x, p.y, TOP))
 
 
-def carrier():
-    """KiCad footprint heights bound the bodies. Allow full pad width under the cut leads."""
+def power_part(ref, deep):
+    """Bent leads and horizontal bodies. Q1 flat down, C1 over the edge."""
+    f = PCB.parts[ref]
+    (bounds,) = f.fab
+    x, X, y, Y = bounds
+    middle = (y + Y) / 2
+    if ref == "Q1":
+        z = TOP + 1.30
+        body = components.to92().transform(((0, 0, -1, X), (-1, 0, 0, middle), (0, 1, 0, z)))
+        targets = [(X - 0.1, middle + 1.27 * i, z) for i in (1, 0, -1)]
+    elif ref == "C2":
+        z = TOP + 1.60
+        body = components.pillow().translate(((x + X) / 2, middle, z))
+        targets = [(x + 0.85, p.v, z) for p in f.pads]
+    else:
+        assert ref == "C1"
+        z = 4.08
+        body = components.can((x, middle, z - (Y - y) / 2), (1, 0, 0), Y - y, X - x)
+        targets = [(x + 0.1, p.v, z) for p in f.pads]
+    leads = union([
+        components.wire([(p.u, p.v, TOP - deep), (p.u, p.v, z), end], 0.5)
+        for p, end in zip(f.pads, targets, strict=True)
+    ])
+    return f.place(body), f.place(leads)
+
+
+def used(ref, p, right):
+    if ref == "J4":
+        return not right or p.number in ("3", "4")
+    return ref == "J3" or right or PCB.parts[ref].props["Fit"] == "Both"
+
+
+def carrier(right):
+    """Return the fitted board, part envelopes and solder in the desk frame."""
     bodies, tails = {}, []
     for ref, f in PCB.parts.items():
         assert f.side == "F.Cu", ref
+        if not any(used(ref, p, right) for p in f.pads):
+            continue
         for p in f.pads:
             assert len(p.drill) == 1 and p.w == p.d, ref
             if ref.startswith("J"):
-                tails.append(wire_joint(p))
+                if used(ref, p, right):
+                    tails.append(wire_joint(p))
             else:
                 tail = m.Manifold.cylinder(0.30, p.w / 2, quality=12)
                 tails.append(tail.translate((p.x, p.y, BOTTOM - 0.30)))
         if ref.startswith("J"):
             continue
+        if ref in ("Q1", "C1", "C2"):
+            bodies[ref], legs = power_part(ref, PCB.thickness)
+            tails.append(legs)
+            continue
         (bounds,) = f.fab
         bodies[ref] = f.place(box(*bounds, TOP, TOP + float(f.props["Height"])))
         if ref == "F1":
-            # Leads bend towards the fuse from its two through holes.
             a, b = f.pads
             tails.append(f.place(box(a.u - 0.4, bounds[0], a.v - 0.4, b.v + 0.4, TOP, TOP + 2.30)))
-    assert len(bodies) == 6 and sum(len(f.pads) for f in PCB.parts.values()) == 23
-    return PCB.solid(BOTTOM, 12), bodies, union(tails)
+        elif ref.startswith(("D", "R")):
+            for p in f.pads:
+                edge = min(bounds[:2], key=lambda x: abs(x - p.u))
+                z = TOP + float(f.props["Height"]) / 2
+                tails.append(f.place(components.wire([(p.u, p.v, TOP), (p.u, p.v, z), (edge, p.v, z)], 0.55)))
+    assert len(bodies) == (12 if right else 6)
+    offset = (0 if right else LEFT, 0, 0)
+    return (PCB.solid(BOTTOM, 12).translate(offset),
+            {n: q.translate(offset) for n, q in bodies.items()}, union(tails).translate(offset))
 
 
 def can(width, ht, r, d0, d1, x=X):

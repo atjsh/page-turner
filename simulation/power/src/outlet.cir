@@ -1,4 +1,4 @@
-* Split Keyboard right-port J1 to J2. Run power plug split-pair.
+* Split Keyboard shared board J1 to J2. Run power plug split-pair.
 .func clip(x) {max(0,min(1,x))}
 .func pos(x) {max(0,x)}
 * J1.4 right VBUS, J1.5 return. Eaton PTR060V0010-BK at its initial

@@ -20,7 +20,7 @@ fn text_width(text: &str) -> f64 {
 impl Figure {
     /// What is written on it, apart from numbers.
     pub(super) fn texts(&self) -> impl Iterator<Item = &String> {
-        (self.label.iter().map(|l| &l.text)).chain(self.mark.iter().map(|m| &m.name))
+        self.label.iter().map(|l| &l.text)
     }
 
     pub(super) fn shows(&self, name: &str) -> bool {
@@ -118,14 +118,12 @@ impl Svg {
         Ok(())
     }
 
-    fn mark(&mut self, m: &Mark, (from, [x, y]): (P2, P2), joint: bool, name: &str) -> Result<()> {
+    fn mark(&mut self, m: &Mark, (from, [x, y]): (P2, P2), joint: bool) -> Result<()> {
         if m.to != [0., 0.] {
             let d = path(&[vec![from, [x, y]]], false);
-            // At the end of a wire the line must not look like more of the wire.
-            let ink = if name.is_empty() { BLACK } else { GREY };
             write!(
                 self.paths,
-                r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{ink}" stroke-width="1.2" d="{d}"/>"##
+                r##"<path stroke="#fff" stroke-width="3" stroke-linecap="butt" d="{d}"/><path stroke="{BLACK}" stroke-width="1.2" d="{d}"/>"##
             )?;
         }
         let (back, ink) = if joint {
@@ -146,23 +144,6 @@ impl Svg {
             number(y + 3.9),
             plain(&m.text)
         )?;
-        if !name.is_empty() {
-            let (side, anchor) = if m.to[0] < 0. {
-                (-1., "end")
-            } else {
-                (1., "start")
-            };
-            let x = x + side * (MARK + 5.);
-            self.bounds
-                .merge(&AABB::from_point([x + side * text_width(name), y]));
-            write!(
-                self.texts,
-                r##"<text x="{}" y="{}" text-anchor="{anchor}" stroke="#fff" stroke-width="4" paint-order="stroke">{}</text>"##,
-                number(x),
-                number(y + 4.6),
-                plain(name)
-            )?;
-        }
         Ok(())
     }
 
@@ -371,7 +352,7 @@ pub(super) fn figure(
         }
         let moved = |p: V3| {
             (f.moves.iter())
-                .filter(|m| listed(&m.parts, &part.name))
+                .filter(|m| !f.landed && listed(&m.parts, &part.name))
                 .fold(p, |p, m| add(m.turn.map_or(p, |t| turned(p, t)), m.by))
         };
         let points: Vec<V3> = part.points.iter().map(|&p| moved(p)).collect();
@@ -607,7 +588,7 @@ pub(super) fn figure(
     }
     for (m, ends) in f.mark.iter().zip(marks) {
         let joint = matches!(&m.at, Place::Part(name) if listed(&book.joint, name));
-        svg.mark(m, ends, joint, say(&m.name))?;
+        svg.mark(m, ends, joint)?;
     }
     if let Some([x0, y0, x1, y1]) = f.page {
         let page = AABB::from_corners([x0, y0], [x1, y1]);

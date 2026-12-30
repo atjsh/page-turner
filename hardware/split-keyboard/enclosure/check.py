@@ -15,14 +15,14 @@ from itertools import combinations, pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import caps
 import case
 import covers
 import fittings as f
 import manifold3d as m
 import numpy as np
 import outlet
-from common.cad import TOUCH, Group, overlap
+from common import switch
+from common.cad import TOUCH, Group, overlap, prism
 from common.components import wire
 from geometry import (
     HERE,
@@ -124,10 +124,10 @@ def solids(r, wall_test):
     a["lids"] = union([covers.lid(k) for k in covers.blanks(r)])
     a["controller"] = a.pop("inboard") + a.pop("inshell") + a.pop("inshield")
     a["switch"] = a.pop("eg") + a.pop("lever")
+    pcb, chips, tails = outlet.carrier(r)
+    a["pcb"] = local(pcb)
+    a["packages"] = local(union([*chips.values(), tails]))
     if r:
-        pcb, chips, tails = outlet.carrier()
-        a["pcb"] = local(pcb)
-        a["packages"] = local(union([*chips.values(), tails]))
         a["outlet"] = local(union(list(outlet.breakout().values())))
     return a, bays
 
@@ -139,8 +139,22 @@ def clearance(label, q, other, limit=0.0):
     assert v + 1e-5 >= limit, (label, v, limit)
 
 
-def port_wires(a):
-    # Below the butt seat the two deck stops must miss the raised rim.
+def board_wires(r, a):
+    with (HERE.parent / "manual/wires.csv").open() as file:
+        leads = {
+            (w["wire"], w["step"]): [tuple(map(float, p.split())) for p in w["route"].split("; ")]
+            for w in csv.DictReader(file) if w["half"] == "LR"[r]
+        }
+
+    stops = f.board_stops(r) + f.board_seat(r)
+    front = stops.bounding_box()[1] - ERROR - 0.55 / 2
+    for key, route in leads.items():
+        if max(y for _, y, _ in route) >= front:
+            assert wire(route).min_gap(stops, 1) >= ERROR, ("board stop", key)
+    if not r:
+        return m.Manifold()
+
+    # Below the butt seat the rear stop must miss the raised rim.
     for x in f.REAR_STOPS:
         stop = a["deck"] ^ box(x - 0.1, x + 2.1, 91, 93, -3, 0.419)
         clearance(f"Rear stop x{x:g} to rim", stop, a["base"], ERROR)
@@ -151,20 +165,14 @@ def port_wires(a):
     foot = pan ^ box(19, 21.5, F - 16, F - 3, 1.001, 5.2)
     clearance("4396 to side stops", world(a["outlet"]), sides, ERROR)
     clearance("Carrier and tails to USB stop", world(a["pcb"] + a["packages"]), foot, ERROR)
-    with (HERE.parent / "manual/wires.csv").open() as file:
-        leads = {(w["wire"], w["step"]): w["route"] for w in csv.DictReader(file) if w["half"] == "R"}
-
-    def lead(name, step="1"):
-        return wire([tuple(map(float, p.split())) for p in leads[name, step].split("; ")])
-
     for pin in ("A5", "V", "B5", "G"):
-        clearance(f"4396 {pin} wire to base", world(lead("outlet " + pin)), pan, ERROR)
-    # S0 passes over the fuse and relay.
-    for step in ("1", "4"):
-        clearance(f"S0/{step} to carrier parts", lead("S0", step), a["packages"], ERROR)
+        clearance(f"4396 {pin} wire to base", world(wire(leads["outlet " + pin, "1"])), pan, ERROR)
+    # S0 passes over the fuse, R3 and the relay.
+    for step in ("1", "3", "4"):
+        clearance(f"S0/{step} to carrier parts", wire(leads["S0", step]), a["packages"], ERROR)
     wires = []
     for pin, pad in zip(("D12", "D4", "D5", "5V", "G"), outlet.PCB.parts["J1"].pads, strict=True):
-        q = lead("right-port " + pin)
+        q = wire(leads["board " + pin, "1"])
         clearance(f"J1 {pin} to deck", q, a["deck"], ERROR)
         clearance(f"J1 {pin} to carrier parts", q, a["packages"] - local(outlet.wire_joint(pad)), ERROR)
         clearance(f"J1 {pin} to board", q, a["pcb"], ERROR)
@@ -220,7 +228,6 @@ def fasteners(r, a, bays):
     if r:
         tray = f.tray()
         assert (tray - a["deck"]).volume() < TOUCH
-        clearance("R41 shelf to pack envelope", tray, a["power"], ERROR)
         for k in ("base", "door", "holder", "socket"):
             clearance("R41 shelf to " + k, tray, a[k], ERROR)
 
@@ -232,23 +239,34 @@ def assembled(r, a, bays):
             continue
         v = overlap(a[i], a[j])
         assert v < TOUCH, (i, j, v)
+    # Only the two catches flex. Sweep the rigid section below them through the entire deck.
+    throat = prism(switch.skirt().slice(0.1).hull(), 0, a["deck"].bounding_box()[5])
     for k in rows(r):
         if k["key"] == "cover":
             continue
         at = (float(k["stem_x"]), float(k["stem_y"]), 0)
-        body = caps.islet(int(k["turn"])).translate(at)
+        assert overlap(throat.translate(at), a["deck"]) < TOUCH, k["id"]
+        body = switch.housing(int(k["turn"])).translate(at)
         for name in a.keys() - {"bare"}:
             v = overlap(body, a[name])
             assert v < TOUCH, ("switch " + k["id"], name, v)
     fasteners(r, a, bays)
     print("Clearances                             nominal   adverse")
+    # The socket envelope includes two 0.90 pin gauges. Both flat blades must
+    # enter the contacts even at the lowest tray, and stop above its floor.
+    pins = switch.parts()["Pins"].trim_by_plane((0, 0, -1), 0)
+    tip = pins.bounding_box()[2]
+    gauges = union([cyl(x, y, 0.45, tip, 0) for x, y in switch.PINS])
+    assert (pins - gauges).volume() < TOUCH
     sockets = []
     for row in rows(r):
         k = row["key"]
         if k == "cover":
             continue
         x, y, turn = float(row["stem_x"]), float(row["stem_y"]), int(row["turn"])
-        sockets.append(socket(x, y, turn, case.lift(r, k)))
+        height = case.lift(r, k)
+        assert height - 3.4 < tip <= height - 1.60 - 1.0, k
+        sockets.append(socket(x, y, turn, height))
     assert len(sockets) == (34 if r else 28)
     closest = min(x.min_gap(y, 1.0) for x, y in combinations(sockets, 2))
     print(
@@ -274,7 +292,7 @@ def assembled(r, a, bays):
         ("stab", "base", 0.30),
         ("holder", "deck", 0.30),
         ("holder", "door", 0.35),
-        ("power", "lids", 0),
+        ("packages", "lids", ERROR),
         ("stab", "socket", 0.30),
         ("stab", "door", 0.34),
         ("screw", "socket", 1.40),
@@ -284,11 +302,11 @@ def assembled(r, a, bays):
     for i, b in enumerate(bays):
         clearance(f"bay {i + 1} max holder to deck", b["high"], a["deck"], 0.30)
         clearance(f"bay {i + 1} max holder to door", b["high"], b["door"], 0.35)
+    for n, gap in (("deck", 0.33), ("peg", 0.33), ("socket", 0.58), ("base", ERROR)):
+        clearance("carrier parts to " + n, a["packages"], a[n], gap)
+    clearance("PCB to post", a["pcb"], a["peg"], 2.0)
+    clearance("PCB to deck", a["pcb"], a["deck"], ERROR)
     if r:
-        for n, g in [("deck", 0.33), ("peg", 0.33), ("socket", 0.58)]:
-            clearance("carrier parts to " + n, a["packages"], a[n], g)
-        clearance("PCB to post", a["pcb"], a["peg"], 2.8)
-        clearance("PCB to deck", a["pcb"], a["deck"], ERROR)
         clearance("7 socket to 4396 tack", a["socket"], a["outlet"], 0.37)
         clearance(
             "corner cover to 4396",
@@ -296,19 +314,9 @@ def assembled(r, a, bays):
             a["outlet"],
             6.94,
         )
-        right = world(a["packages"]).bounding_box()[2] - 1.0
-        print(
-            f"Clipped tails to floor {right:.3f} mm, {right - ERROR:+.3f} after error"
-        )
-        assert right + 1e-5 >= ERROR
-    else:
-        remaining = world(bays[0]["high"]).min_gap(world(a["power"]), 5.0) - 0.60
-        print(
-            f"Insulated holder to pack {remaining:.5f} mm, {remaining - ERROR:+.5f} after error"
-        )
-        assert remaining >= ERROR
-        inner = a["power"] ^ box(75, 104, 2, 19, 4, 9)
-        clearance("Left inner pack to cover", inner, a["lids"], 0.039)
+    tails = world(a["packages"]).bounding_box()[2] - 1.0
+    print(f"Clipped tails to floor {tails:.3f} mm, {tails - ERROR:+.3f} after error")
+    assert tails + 1e-5 >= ERROR
     underside = world(a["controller"]).bounding_box()[2] - 1.0
     # Clip out the side wall at the board height, omitting the floor.
     xiao = world(a["controller"])
@@ -373,21 +381,22 @@ def lower(r, a, bays):
     stock = ["base", "controller", "switch", "button"]
     if r:
         slide("4396", a["outlet"], [(0, -3.15, 11), (0, -3.15, STEP), (0, 0, STEP)])
-        # Follow the same tilt and lowering as the guide.
-        board = world(a["pcb"] + a["packages"])
-        track = json.loads((HERE.parent / "manual/tracks.json").read_text())["Right-port"]
-        pivot = np.array(track["pivot"])
-        assert track["axis"] == [1, 0, 0] and np.allclose(pivot, [0, outlet.REAR, outlet.BOTTOM])
-        assert all(x == 0 for _, _, x, _, _ in track["keys"])
-        assert track["keys"][-1] == [1, 0, 0, 0, 0]
-        path(
-            "right-port",
-            (board.translate(-pivot).rotate((t, 0, 0)).translate(pivot + [x, y, h])
-             for _, t, x, y, h in between(track["keys"], 10)),
-            {"pan": pan, "4396": world(a["outlet"]), "nuts": world(a["nut"])},
-        )
+        stock.append("outlet")
+    # Follow the same tilt and lowering as the guide.
+    board = world(a["pcb"] + a["packages"])
+    track = json.loads((HERE.parent / "manual/tracks.json").read_text())["Board"]
+    pivot = np.array(track["pivot"])
+    assert track["axis"] == [1, 0, 0] and np.allclose(pivot, [0, outlet.REAR, outlet.BOTTOM])
+    assert all(x == 0 for _, _, x, _, _ in track["keys"])
+    assert track["keys"][-1] == [1, 0, 0, 0, 0]
+    path(
+        "board",
+        (board.translate(-pivot).rotate((t, 0, 0)).translate(pivot + [x, y, h])
+         for _, t, x, y, h in between(track["keys"], 10)),
+        {k: world(a[k]) for k in stock + ["nut"]},
+    )
 
-        stock += ["outlet", "pcb", "packages"]
+    stock += ["pcb", "packages"]
     holders = union([b["high"] for b in bays])
     path(
         "inverted holders",
@@ -395,7 +404,7 @@ def lower(r, a, bays):
         {"deck": world(a["deck"])},
     )
     # Seat the rear edge first. The carrier, controllers and case nuts stay below.
-    moving = ("deck", "power", "socket", "peg", "stab", "wire", "door nuts")
+    moving = ("deck", "socket", "peg", "stab", "wire", "door nuts")
     loaded = union([holders, *[a[k] for k in moving]])
     stock.append("nut")
     pivot = np.array([0, D - 2.05, 0.42])
@@ -413,8 +422,7 @@ def lower(r, a, bays):
     )
     toes = union([f.hook(x)[0] for x in case.HOOKS[r]])
     below = union([a[k] for k in stock])
-    if r:
-        below += port_wires(a)  # The hook swings past D12 and D4 before it reaches its seat.
+    below += board_wires(r, a)  # The hook swings past D12 and D4 before it reaches its seat.
     smallest = min(fold(toes, t).min_gap(below, 1) for t in angles)
     assert smallest > ERROR
     print(f"Rear hook swing {smallest:.3f}, {smallest - ERROR:.3f} mm after error")
@@ -445,7 +453,7 @@ def access(r, a, bays):
         stationary = (
             world(
                 union(
-                    [a[k] for k in ("base", "deck", "socket", "power", "stab", "wire")]
+                    [a[k] for k in ("base", "deck", "socket", "packages", "stab", "wire")]
                 )
             )
             ^ area
@@ -493,7 +501,7 @@ def latches(r, a):
         x, y = covers.axes(rec)[1]
         zone = covers.tr(rec, box(-4, covers.axes(rec)[-1] + 1, 0, 19.1, 2.65, 9.4))
         # Install R10 before R00 and L16 before L07.
-        fixed = [a["bare"], a["stab"], a["power"]]
+        fixed = [a["bare"], a["stab"], a["packages"]]
         fixed += [covers.hook(k, 0.20) for k in blanks if k != rec]
         fixed += [
             covers.lid(k)

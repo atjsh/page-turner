@@ -227,7 +227,7 @@ function arrange({ parts }: Model, f: Step, options?: HTMLElement) {
     const namesOnPage = names.map(w => {
       const item = document.createElement('span');
       item.style.setProperty('--wire', palette[w.colour]);
-      item.textContent = document.documentElement.lang === 'ko' ? w.ko ?? w.name : w.name;
+      item.textContent = w.name;
       legend?.append(item);
       return item;
     });

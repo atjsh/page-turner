@@ -504,7 +504,7 @@ shade = [{ parts = ["* switch *"], at = 0 }]
 show = ["Frame", "Slider 1", "Left switch *", "Right switch *", "Board/PCB"]
 focus = ["* switch *"]
 thin = ["* switch *"]
-hand = ["* switch housing", "* switch cover", "* switch stem", "* switch damper"]
+hand = ["* switch base", "* switch cover", "* switch stem"]
 seconds = 2.0
 move = [
   { parts = ["Left switch *"], by = [0, 0, 16], play = ["Left switch", 4.35, 4.08], during = [0, 0.5] },
@@ -561,7 +561,7 @@ size = [320, 400]
 show = ["Frame", "Slider 1", "Left switch *", "Right switch *", "Board/PCB"]
 focus = ["* switch *"]
 thin = ["* switch *"]
-hand = ["* switch housing", "* switch cover", "* switch stem", "* switch damper"]
+hand = ["* switch base", "* switch cover", "* switch stem"]
 
 [[figure]]
 name = "caps"

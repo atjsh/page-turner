@@ -33,42 +33,23 @@ fn pack(root: &Path, input: &Path, steps: &serde_json::Value) -> Result<Vec<u8>>
 }
 
 // Use the electrical net, not the translated legend or the position in a step.
-fn wire_info(book: &Book, route: &str, laid: bool) -> serde_json::Value {
-    let net = route
-        .rsplit_once("/Wire/")
-        .map_or(route, |(_, tail)| tail)
+fn wire_info(route: &str, laid: bool) -> serde_json::Value {
+    // R/Wire/G2/1, R/Base wire/board D12 and Under/Wire/4396 V/1
+    let net = (route
         .split('/')
-        .next()
-        .unwrap()
-        .rsplit(' ')
-        .next()
-        .unwrap();
-    let mut name = net.to_owned();
-    let mut link = false;
-    for f in book
-        .figure
-        .iter()
-        .filter(|f| f.show.iter().any(|s| s == route))
-    {
-        let mut marks = f.mark.iter().filter(|m| !m.name.is_empty());
-        if let Some(first) = marks.next() {
-            name.clone_from(&first.name);
-            if let Some(last) = marks.next().filter(|m| m.name == first.name) {
-                name = format!("{} {}–{}", name, first.text, last.text);
-                link = true;
-            }
-            break;
-        }
-    }
+        .skip_while(|p| !p.to_lowercase().ends_with("wire")))
+    .nth(1)
+    .and_then(|tail| tail.rsplit(' ').next())
+    .unwrap_or(route);
     let colour = match net {
-        "G" | "GND" => 0,
-        "V" | "5V" if !link => 1,
+        "G" | "GND" | "G2" => 0,
+        "V" | "5V" => 1,
         "3V3" => 2,
         "VSW" => 3,
-        "CELL+" if !link => 4,
+        "CELL+" => 4,
         _ => 5,
     };
-    json!({"name":name, "ko":book.korean.get(&name),"colour":colour,"laid":laid})
+    json!({"name":net,"colour":colour,"laid":laid})
 }
 
 // Allocate the busiest groups first. A reused signal keeps its slot.
@@ -210,12 +191,12 @@ pub(super) fn build(
                 if shown.contains_key(name) && !f.lay.iter().any(|w| listed(w, name)) {
                     shown.remove(name);
                     lay.push(vec![route]);
-                    wires.push(wire_info(book, name, true));
+                    wires.push(wire_info(name, true));
                 }
             }
         }
         for wire in &f.lay {
-            wires.push(wire_info(book, wire.first().context("empty wire")?, false));
+            wires.push(wire_info(wire.first().context("empty wire")?, false));
             for leg in wire {
                 ensure!(
                     routes.keys().any(|name| matches(leg, name)),
@@ -297,13 +278,13 @@ fn subset(source: &Path, out: &Path, steps: &BTreeMap<&str, serde_json::Value>) 
 
 #[test]
 fn supplies_keep_their_colours_and_signals_do_not_collide() {
-    let book: Book = toml::from_str("").unwrap();
-    let colour = |net: &str| wire_info(&book, &format!("Port/Wire/{net}/1"), false);
+    let colour = |net: &str| wire_info(&format!("Port/Wire/{net}/1"), false);
     for (i, net) in ["GND", "5V", "3V3", "VSW", "CELL+"].iter().enumerate() {
         assert_eq!(colour(net)["colour"], i);
     }
     assert_eq!(colour("4396 G")["colour"], colour("GND")["colour"]);
     assert_eq!(colour("4396 V")["colour"], colour("5V")["colour"]);
+    assert_eq!(wire_info("R/Base wire/board D12", false)["name"], "D12");
     let a = String::from("a");
     let b = String::from("b");
     let mut steps = BTreeMap::from([

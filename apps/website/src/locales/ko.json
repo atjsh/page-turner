@@ -21,19 +21,15 @@
   "wires": {
     "matrix": ["전선", "순서", "구간 (mm)"],
     "pads": ["패드", "전선", "길이"],
-    "power": ["붙이는 곳", "전선이 가는 곳", "오른쪽", "왼쪽"],
+    "power": ["전선이 시작하는 곳", "기판의 구멍", "오른쪽", "왼쪽"],
     "D11": "D11, D0와 D1 사이",
     "D12": "D12, D1과 D2 사이",
     "D13": "D13, D2와 D3 사이",
     "D17": "D17, D7과 D8 사이",
-    "ground": "GND, 배터리 홀더 {{n}}로",
-    "switch 2": "스위치 가운데 핀 ({{wire}})",
-    "switch 3": "스위치 바깥쪽 핀 ({{wire}})",
-    "holder": "홀더 {{n}}의 {{sign}}",
-    "joint": "전원 부품 {{n}}번",
-    "joints": "전원 부품 {{right}}번(오른쪽), {{left}}번(왼쪽)",
-    "xiao": "XIAO의 GND",
-    "already": "붙여 둔 전선"
+    "board": "기판의 {{hole}} 구멍으로",
+    "switch 2": "스위치 가운데 핀",
+    "switch 3": "스위치 바깥쪽 핀",
+    "holder": "홀더 {{n}}의 {{sign}}"
   },
   "lists": {
     "each": "각 {{n}}",
@@ -76,7 +72,7 @@
         "xiao": "XIAO",
         "xiao-plus": "XIAO Plus",
         "4396": "4396",
-        "right-port": "right-port 기판",
+        "board": "기판",
         "power-switch": "전원 스위치",
         "holder": "배터리 홀더",
         "socket": "스위치 소켓",
@@ -85,8 +81,7 @@
         "screw": "나사",
         "nut": "너트",
         "cell": "배터리",
-        "diode-1n4148": "키 다이오드",
-        "of-port": "right-port의 {{refs}}"
+        "diode-1n4148": "키 다이오드"
       },
       "types": {
         "4396": "{{type}} USB-C 단자",
@@ -150,7 +145,7 @@
       "Deck": ["상판", "케이스 나일론 프레임"],
       "Base": ["바닥판", "케이스 나일론 하판"],
       "Controller": ["XIAO", "nRF52840 컨트롤러 기판 USB-C 블루투스"],
-      "Power board": ["right-port 기판", "PCB 5 V 전원"],
+      "Power board": ["기판", "PCB 전원 5 V"],
       "USB-C outlet": ["안쪽 USB-C", "5 V 전원 왼쪽"],
       "Power switch": ["전원 스위치", "EG1218 on off"],
       "Power knob": ["전원 슬라이더", "on off 손잡이"],

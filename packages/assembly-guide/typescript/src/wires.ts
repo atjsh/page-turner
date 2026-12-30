@@ -6,7 +6,7 @@ import {
 import { place, smooth, type Point } from './motion.ts';
 
 export type Leg = { points: Point[]; diameter: number };
-export type Wire = { name: string; ko?: string; colour: number; laid?: boolean };
+export type Wire = { name: string; colour: number; laid?: boolean };
 
 // Saturated lines against white. The order and weight also identify the active wire.
 export const palette = [

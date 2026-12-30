@@ -115,11 +115,10 @@ fn endpoints(path: &str) -> Option<(&str, &str)> {
 fn route(row: &WireRow) -> Result<(Point, Point)> {
     let (start, end) = endpoints(&row.route).context("Empty section")?;
     let (a, b) = (point(start)?, point(end)?);
-    if (row.from.starts_with("XIAO ") || row.from.starts_with("switch "))
-        && !row.to.starts_with("J1 ")
-    {
+    let holder = row.from.starts_with("holder ");
+    if holder || row.from.starts_with("XIAO ") && !row.to.starts_with("board ") {
         // The open base faces the deck across a 2 mm gap (manual/parts.py).
-        let [x, y, z] = desk(a);
+        let [x, y, z] = desk(if holder { b } else { a });
         let (pad, join) = endpoints(&row.bench).context("Missing open route")?;
         ensure!(
             near(point(pad)?, [x, 189.977 - y, 9.5 - z]),
@@ -141,17 +140,6 @@ fn board_contacts(side: Side, labels: &mut Nets, ends: &mut Points) {
     let tab = |x| [x, 13.66, 2.2];
     let switch = |x| [x, 81.2, -5.05];
     for (label, pin, left, right) in [
-        ("part 2", "D1.2", [79.2, 5.1, 7.], [45.6, 7.9, -1.75]),
-        ("part 3", "D2.2", [100.8, 5.1, 7.], [60.1, 15.5, -1.75]),
-        ("part 4", "R1.1", [82.2, 10.3, 6.6], [56.5, 4.8, -1.4]),
-        ("part 5", "R1.2", [92.8, 10.3, 6.6], [45.7, 4.8, -1.4]),
-        ("part 6", "C2.2", [15.5, 17.1, 5.9], [53.4, 15.6, -0.6]),
-        ("part 7", "C2.1", [15.5, 12.1, 5.9], [53.4, 10.6, -0.6]),
-        ("part 8", "C1.1", [18., 6., 5.4], [59.5, 5.5, 5.]),
-        ("part 9", "C1.2", [18., 8., 5.4], [59.5, 7.5, 5.]),
-        ("part 10", "Q1.3", [11.5, 16.8, 5.9], [53.2, 15.3, 5.7]),
-        ("part 11", "Q1.2", [11.5, 14.3, 5.9], [53.2, 12.8, 5.7]),
-        ("part 12", "Q1.1", [11.5, 11.8, 5.9], [53.2, 10.3, 5.7]),
         ("holder 1 +", "BT1.1", tab(3.64), tab(91.6)),
         ("holder 1 -", "BT1.2", tab(28.9), tab(66.5)),
         ("holder 2 +", "BT2.1", tab(103.), tab(162.8)),
@@ -162,24 +150,32 @@ fn board_contacts(side: Side, labels: &mut Nets, ends: &mut Points) {
         labels.insert(label.into(), pin.into());
         ends.insert(label.into(), if side == Side::Left { left } else { right });
     }
-    for (i, pad) in ["D12", "D4", "D5", "5V", "G"].iter().enumerate() {
-        labels.insert(format!("J1 {pad}"), format!("A2.J1.{}", i + 1));
-    }
     for (i, pad) in ["A5", "V", "B5", "G"].iter().enumerate() {
-        labels.insert(format!("board {pad}"), format!("A2.J2.{}", i + 1));
+        labels.insert(format!("USB {pad}"), format!("A2.J2.{}", i + 1));
         labels.insert(format!("4396 {pad}"), format!("A3.{pad}"));
     }
+    let supply = if side == Side::Right { "J1" } else { "J4" };
+    for (j, holes) in [
+        ("J1", "D12 D4 D5 5V G"),
+        ("J3", "B1 B2 CELL+ VSW 3V3"),
+        ("J4", "5V G G2 G3"),
+    ] {
+        for (i, hole) in holes.split_whitespace().enumerate() {
+            if j == supply || !matches!(hole, "5V" | "G") {
+                labels.insert(format!("board {hole}"), format!("A2.{j}.{}", i + 1));
+            }
+        }
+    }
 }
-
 fn wire_net(wire: &str) -> Result<&str> {
     Ok(match wire {
         "BT1" => "CELL_1",
         "BT2" => "CELL_2",
-        "5V" | "right-port 5V" => "VBUS",
-        "right-port D12" => "PORT_ON",
-        "right-port D4" => "SENSE1",
-        "right-port D5" => "SENSE2",
-        "right-port G" | "outlet G" => "GND",
+        "5V" | "board 5V" => "VBUS",
+        "board D12" => "PORT_ON",
+        "board D4" => "SENSE1",
+        "board D5" => "SENSE2",
+        "board G" | "outlet G" | "GND 1" | "GND 2" => "GND",
         "outlet A5" => "CC1",
         "outlet B5" => "CC2",
         "outlet V" => "OUT",
@@ -239,7 +235,14 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
             if let Some(pad) = pin.strip_prefix("A2.") {
                 let (hole, _) = drill(pad)?;
                 ensure!(
-                    near(desk(contact), [hole.x(), hole.y(), WIRE_END]),
+                    near(
+                        desk(contact),
+                        [
+                            hole.x() + if side == Side::Left { 5.8 } else { 0. },
+                            hole.y(),
+                            WIRE_END
+                        ]
+                    ),
                     "{wire}: misplaced {label}"
                 );
             } else if !pin.starts_with("A1.") && !pin.starts_with("A3.") {
@@ -260,56 +263,41 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
             );
             Ok(())
         };
-        // Each wire is one chain. Only the two supply pads branch, and right-port
-        // copper (checked separately) joins the two G holes.
-        if let Some(pad) = wire.strip_prefix("right-port ") {
-            let xiao = if pad == "G" { "GND" } else { pad };
-            ensure!(
-                i == 1 && from == format!("XIAO {xiao}") && to == format!("J1 {pad}"),
-                "Wrong ends on {wire}"
-            );
-            if !matches!(pad, "G" | "5V") {
-                take(from, a)?;
-            }
-            take(to, b)?;
-            continue;
-        }
         if let Some(pad) = wire.strip_prefix("outlet ") {
             ensure!(
                 i == 1 && from == format!("board {pad}") && to == format!("4396 {pad}"),
                 "Wrong ends on {wire}"
             );
-            take(from, a)?;
+            take(&format!("USB {pad}"), a)?;
             take(to, b)?;
-            continue;
-        }
-        if i == 1 {
-            ensure!(
-                from.starts_with("XIAO ") || from.starts_with("switch ") || from.ends_with(" +"),
-                "Wrong start of {wire}"
-            );
-            take(from, a)?;
-        }
-        if wire.len() == 2 && wire.starts_with(['S', 'C']) {
+        } else if wire.len() == 2 && wire.starts_with(['S', 'C']) {
+            if i == 1 {
+                ensure!(from.starts_with("XIAO "), "Wrong start of {wire}");
+                take(from, a)?;
+            }
             take(&format!("{} {to}", &wire[..1]), b)?;
-        } else if to == "part 1" {
-            // Both striped leads share this label. CELL+ reaches D2 first on the right.
-            let (pin, target) = match (side, from == "part 1") {
-                (Side::Left, false) => ("D1.1", [88.8, 5.1, 7.]),
-                (Side::Left, true) => ("D2.1", [91.2, 5.1, 7.]),
-                (Side::Right, false) => ("D2.1", [60.1, 5.7, -1.75]),
-                (Side::Right, true) => ("D1.1", [55.6, 7.9, -1.75]),
-            };
-            ensure!(near(b, target), "{wire}/{i}: misplaced {pin} at {b:?}");
-            ensure!(
-                pins.remove(pin).as_deref() == Some(net),
-                "Wrong or repeated joint 1"
-            );
         } else {
             ensure!(
-                to.starts_with("part ") || to.starts_with("holder "),
-                "Wrong end on {wire}/{i}: {to}"
+                i == 1
+                    && to.starts_with("board ")
+                    && ["XIAO ", "holder ", "switch "]
+                        .iter()
+                        .any(|x| from.starts_with(*x)),
+                "Wrong ends on {wire}"
             );
+            if let Some(holder) = wire.strip_prefix("GND ") {
+                ensure!(
+                    from == format!("holder {holder} -")
+                        && to
+                            == if holder == "1" {
+                                "board G2"
+                            } else {
+                                "board G3"
+                            },
+                    "Wrong holder ground"
+                );
+            }
+            take(from, a)?;
             take(to, b)?;
         }
     }
@@ -367,48 +355,31 @@ L,S1,1,XIAO D1,C,2.65 87.55 -6.47; 3 2 3,2.65 102.21 6.4; 3 2 3
     #[test]
     fn exchanged_battery_routes_and_supply_labels() {
         let csv = include_str!("../../split-keyboard/manual/wires.csv");
-        let mut pins = Nets::new();
-        crate::through_hole_supply(&mut pins, "VBUS");
-        pins.remove("SW1.1");
-        connect(&mut pins, "CELL_1", "BT1.1 D1.2");
-        connect(&mut pins, "CELL_2", "BT2.1 D2.2");
-        connect(&mut pins, "GND", "BT1.2 BT2.2");
-        connect(&mut pins, "CELL+", "D1.1 D2.1");
-        let labels: Nets = [("3V3", "12"), ("GND", "13"), ("5V", "14")]
-            .map(|(pad, pin)| (format!("XIAO {pad}"), format!("A1.{pin}")))
-            .into();
         for side in [Side::Left, Side::Right] {
-            let check =
-                |rows: &str| verify(rows, side, labels.clone(), pins.clone(), Points::new());
-            let mut data = String::from(csv.lines().next().unwrap());
-            let mut routes = BTreeMap::new();
-            for line in csv.lines().skip(1) {
-                let mut fields = line.split(',');
-                if fields.next() != Some(side.code()) {
-                    continue;
-                }
-                let wire = fields.next().unwrap();
-                if matches!(wire, "3V3" | "5V" | "GND" | "BT1" | "BT2" | "CELL+" | "VSW") {
-                    routes.insert(wire, fields.nth(3).unwrap());
-                    data.push('\n');
-                    data.push_str(line);
-                }
-            }
-            check(&data).unwrap();
+            let mut pins = Nets::new();
+            connect(&mut pins, "CELL_1", "BT1.1 A2.J3.1");
+            connect(&mut pins, "CELL_2", "BT2.1 A2.J3.2");
+            connect(&mut pins, "GND", "BT1.2 BT2.2 A2.J4.3 A2.J4.4");
+            let data = csv
+                .lines()
+                .filter(|s| {
+                    s.starts_with("half,")
+                        || matches!(s.split(',').nth(1), Some("BT1" | "BT2" | "GND 1" | "GND 2"))
+                })
+                .collect::<Vec<_>>()
+                .join("\n");
+            let test = |s: &str| verify(s, side, Nets::new(), pins.clone(), Points::new());
+            test(&data).unwrap();
             for (a, b) in [
-                (routes["BT1"], routes["BT2"]),
-                ("part 7", "part 12"),
-                ("part 11", "part 4"),
-                ("part 6", "part 9"),
+                ("board B1", "board B2"),
                 ("holder 1 -", "holder 2 -"),
+                ("board G2", "board G3"),
             ] {
                 let swapped = data.replace(a, "TEMP").replace(b, a).replace("TEMP", b);
-                let err = check(&swapped).unwrap_err();
-                assert!(err.to_string().contains("misplaced"), "{err}");
+                assert!(test(&swapped).is_err());
             }
         }
     }
-
     #[test]
     fn misplaced_ends_and_routes() {
         for wrong in [

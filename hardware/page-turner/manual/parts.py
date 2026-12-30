@@ -34,7 +34,7 @@ def copy():
     )
     graph, parts = bpy.context.evaluated_depsgraph_get(), {}
     for ob in bpy.context.scene.objects:
-        if ob.type != "MESH":
+        if ob.type != "MESH" or " switch " in ob.name:
             continue
         mesh = bpy.data.meshes.new_from_object(ob.evaluated_get(graph), depsgraph=graph)
         mesh.transform(ob.matrix_world)
@@ -50,8 +50,8 @@ def copy():
 def assembly(*, both_faces=False):
     """The fitted board, purchased parts and prints for both the guide and the product page."""
     import check
-    from case import BOARD, BOARD_TOP, TH, box, prism, union
-    from common import components as leaded
+    from case import BOARD, BOARD_TOP, DECK, TH, box, prism, union
+    from common import components as leaded, switch
     from common.cad import rect
 
     M = check.M
@@ -145,8 +145,11 @@ def assembly(*, both_faces=False):
     for name, q in holder.items():
         solids[f"Board/{name}"] = under(footprints["BT1"].place(q))
 
-    # Register the Blender groups by their housings. The right switch mesh
-    # already faces -90°, and SW1's body with tabs is 0.12 forward of the origin.
+    for side, ref in (("Left", "SW2"), ("Right", "SW3")):
+        for name, q in switch.on_board(footprints[ref], BOARD_TOP + DECK).items():
+            solids[f"{side} switch {name.lower()}"] = q
+
+    # Register purchased parts. SW1's body with tabs is 0.12 forward of the origin.
     bought = glb.read(BOUGHT)
     names = {"SW1": "Board/fine/SW1", "SW1 lever": "Board/fine/SW1 lever",
              "M1.6 nut": "Nut", "M1.6 x 6 screw": "Screw"}
@@ -155,17 +158,14 @@ def assembly(*, both_faces=False):
         names[name] = group + name.replace("USB-C", "XIAO USB-C")
     if lost := names.keys() - bought.keys():
         sys.exit(f"page-turner.blend has no {', '.join(lost)}")
-    parts = {names.get(n, n): q for n, q in bought.items() if n in names or n.startswith(("CR2032 ", "Left ", "Right "))}
+    parts = {names.get(n, n): q for n, q in bought.items() if n in names or n.startswith(("CR2032 ", "Left keycap", "Right keycap", "Left foot", "Right foot"))}
     for ref, prefix, anchor in (("A1", ("XIAO ", "USB-C"), "XIAO board"), ("SW1", "SW1", "SW1"),
-                                ("BT1", "CR2032", "CR2032 positive case"), ("SW2", "Left switch", "Left switch housing"),
-                                ("SW3", "Right switch", "Right switch housing")):
+                                ("BT1", "CR2032", "CR2032 positive case")):
         f = footprints[ref]
         origin = leaded.centre(bought[anchor]) * (1, 1, 0)
-        angle = np.deg2rad(f.turn + (90 if ref == "SW3" else 0)) if ref in ("SW2", "SW3") else 0
-        c, s = np.cos(angle), np.sin(angle)
         for n, (points, faces) in bought.items():
             if n.startswith(prefix) and names.get(n, n) in parts:
-                q = (points - origin) @ [[c, s, 0], [-s, c, 0], [0, 0, 1]]
+                q = points - origin
                 parts[names.get(n, n)] = q + (f.x, f.y - (0.12 if ref == "SW1" else 0), 0), faces
     for name, stl in {"Frame": "prod2-th-frame", "Base": "base", "Slider 1": "slider-1", "Slider 2": "slider-2", "Slider 3": "slider-3"}.items():
         solids[name] = check.stl(stl)

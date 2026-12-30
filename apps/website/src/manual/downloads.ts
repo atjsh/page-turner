@@ -9,18 +9,18 @@ import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with
 import splitBed from '../../../../hardware/split-keyboard/enclosure/bed.json' with { type: 'json' };
 
 type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
-type Product = { bed: Record<string, number[]>; board: [name: string, folder: string]; firmware: string[]; special: Partial<Record<Way, string>> };
+type Product = { bed: Record<string, number[]>; board: string; firmware: string[]; special: Partial<Record<Way, string>> };
 const products: Record<string, Product> = {
   'page-turner': {
     bed: turnerBed,
-    board: ['board', 'prod2-th'],
+    board: 'prod2-th',
     firmware: ['page_turner'],
     // Some ways need another shape of one part. Its file ends in this.
     special: { resin: '-resin' },
   },
   'split-keyboard': {
     bed: splitBed,
-    board: ['right-port', 'right-port'],
+    board: 'board',
     firmware: ['split_keyboard_left', 'split_keyboard_right'],
     special: { mjf: '-flex', fdm: '-flex', resin: '-flex' },
   },
@@ -56,9 +56,9 @@ function prints(slug: string, way: Way) {
 }
 
 /** The name of every download with what is in it. */
-export const downloads = Object.entries(products).flatMap(([slug, { board: [board, circuit], firmware }]) => [
+export const downloads = Object.entries(products).flatMap(([slug, { board, firmware }]) => [
   ...(['sls', 'mjf', 'fdm', 'resin'] as const).map(way => ({ slug, name: `${slug}-${way}`, files: () => prints(slug, way) })),
-  { slug, name: `${slug}-${board}`, files: () => folder(`hardware/${slug}/pcb/${circuit}/gerber`) },
+  { slug, name: `${slug}-board`, files: () => folder(`hardware/${slug}/pcb/${board}/gerber`) },
   {
     slug, name: `${slug}-firmware`,
     files: () => Object.fromEntries([...firmware.map(image => `${image}.uf2`), 'LICENSES.txt'].map(name => [name, read(`firmware/images/${name}`)])),

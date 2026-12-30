@@ -4,8 +4,8 @@ import type { ImageMetadata } from 'astro';
 import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
 import left from '../../../../hardware/split-keyboard/pcb/left/left.kicad_sch?raw';
 import right from '../../../../hardware/split-keyboard/pcb/right/right.kicad_sch?raw';
-import port from '../../../../hardware/split-keyboard/pcb/right-port/right-port.kicad_sch?raw';
-import portBoard from '../../../../hardware/split-keyboard/pcb/right-port/right-port.kicad_pcb?raw';
+import board from '../../../../hardware/split-keyboard/pcb/board/board.kicad_sch?raw';
+import layout from '../../../../hardware/split-keyboard/pcb/board/board.kicad_pcb?raw';
 import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
 import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
 import { speak, type Language } from '../i18n';
@@ -24,6 +24,13 @@ type List = { columns: string[]; parts: Item[]; items: Record<string, Item>; spa
 /** The parts of a schematic, each counted in one column. */
 const on = (board: string, column: string, schematic: string): Item[] =>
   parts(schematic).map(part => ({ ...part, board, column, at: `${board} ${part.Reference}` }));
+
+/** Both halves of the Split Keyboard use the same board. The field Fit says which of them gets a part. */
+const halves: Record<string, string[]> = { Both: ['left', 'right'], Right: ['right'], Wire: [] };
+const shared = ['left', 'right'].flatMap(half => on('board', half, board).filter(({ Fit, at }) => {
+  if (!halves[Fit]) throw Error(`${at}: Fit is ${Fit}`);
+  return halves[Fit].includes(half);
+}));
 
 const lists: Record<string, List> = {
   'page-turner': {
@@ -56,10 +63,10 @@ const lists: Record<string, List> = {
   },
   'split-keyboard': {
     columns: ['left', 'right'],
-    parts: [...on('left', 'left', left), ...on('right', 'right', right), ...on('right-port', 'right', port)],
+    parts: [...on('left', 'left', left), ...on('right', 'right', right), ...shared],
     items: splitItems,
-    // Wire holes on the right port and optional spring and cap fits.
-    spare: /^right-port J[12]$|-deck-flex$|-(tight|wide)$/,
+    // Decks for other ways of printing and keycaps for a tighter or wider fit.
+    spare: /-deck-flex$|-(tight|wide)$/,
     prints: [
       { picture: 'deck', of: /-deck$/ },
       { picture: 'base', of: /-base$/ },
@@ -72,7 +79,7 @@ const lists: Record<string, List> = {
       { picture: 'xiao', of: /^left A1$/, maker: 'Seeed' },
       { picture: 'xiao-plus', of: /^right A1$/, maker: 'Seeed' },
       { picture: '4396', of: / A3$/ },
-      { picture: 'right-port', of: / A2$/ },
+      { picture: 'board', of: / A2$/ },
       { picture: 'power-switch', of: / SW1$/ },
       { picture: 'holder', of: / BT/, show: 'Holder' },
       { picture: 'socket', of: / SW\d{3}$/, show: 'Socket' },
@@ -83,11 +90,11 @@ const lists: Record<string, List> = {
       { picture: 'cell', of: / BT/ },
     ], [
       { picture: 'diode-1n4148', of: / D\d{3}$/ },
-      { picture: 'diode-bat85s', of: / D[12]$/ },
-      { picture: 'diode-bat85s', of: / D2[12]$/ },
-      { picture: 'resistor', of: /^(left|right) R1$/ },
-      { picture: 'resistor', of: /^right-port R1$/, name: 'of-port' },
-      { picture: 'resistor-10k', of: /^right-port R2$/, name: 'of-port' },
+      { picture: 'diode-bat85s', of: /^board D[12]$/ },
+      { picture: 'diode-bat85s', of: /^board D2[12]$/ },
+      { picture: 'resistor', of: /^board R1$/ },
+      { picture: 'resistor', of: /^board R3$/ },
+      { picture: 'resistor-10k', of: /^board R2$/ },
       { picture: 'capacitor-can', of: / C1$/ },
       { picture: 'capacitor-pillow', of: / C2$/ },
       { picture: 'transistor', of: / Q1$/ },
@@ -143,7 +150,7 @@ export function partTable(language: Language, slug: string, table: number | 'pri
     const found = list.parts.filter(part => row.of?.test(part.at as string));
     const types = new Set(found.map(part => type(part, row)));
     if (row.of ? types.size !== 1 || types.has('') : !list.items[row.picture]) throw Error(`${slug}: ${types.size} types in the row ${row.picture}`);
-    const item = list.items[row.picture] ?? { type: row.picture === 'right-port' ? size(portBoard) : [...types][0] };
+    const item = list.items[row.picture] ?? { type: row.picture === 'board' ? size(layout) : [...types][0] };
     const refs = [...new Set(found.map(part => part.Reference))].join(', ');
     const counts = list.columns.map(column => row.of ? found.filter(part => part.column === column).length : item[column]);
     return [name(row, refs), t(`${slug}.types.${row.picture}`, { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];

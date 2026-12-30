@@ -21,19 +21,15 @@
   "wires": {
     "matrix": ["Wire", "Order", "Sections (mm)"],
     "pads": ["Pad", "Wire", "Length"],
-    "power": ["From", "To", "Right", "Left"],
+    "power": ["From", "Hole on the board", "Right", "Left"],
     "D11": "D11, between D0 and D1",
     "D12": "D12, between D1 and D2",
     "D13": "D13, between D2 and D3",
     "D17": "D17, between D7 and D8",
-    "ground": "GND, to battery holder {{n}}",
-    "switch 2": "Middle pin of the power switch ({{wire}})",
-    "switch 3": "Outer pin of the power switch ({{wire}})",
-    "holder": "Holder {{n}} {{sign}}",
-    "joint": "Power joint {{n}}",
-    "joints": "Power joint {{right}} (right), {{left}} (left)",
-    "xiao": "XIAO GND",
-    "already": "The wire already on the XIAO"
+    "board": "To hole {{hole}} on the board",
+    "switch 2": "Middle pin of the power switch",
+    "switch 3": "Outer pin of the power switch",
+    "holder": "Holder {{n}} {{sign}}"
   },
   "lists": {
     "each": "{{n}} each",
@@ -76,7 +72,7 @@
         "xiao": "XIAO",
         "xiao-plus": "XIAO Plus",
         "4396": "4396",
-        "right-port": "right-port board",
+        "board": "Board",
         "power-switch": "Power switch",
         "holder": "Battery holder",
         "socket": "Switch socket",
@@ -85,8 +81,7 @@
         "screw": "Screw",
         "nut": "Nut",
         "cell": "Battery",
-        "diode-1n4148": "Key diode",
-        "of-port": "{{refs}} of right-port"
+        "diode-1n4148": "Key diode"
       },
       "types": {
         "4396": "{{type}} USB-C port",
@@ -157,7 +152,7 @@
       "Deck": ["Decks", "case nylon frame"],
       "Base": ["Bases", "case nylon bottom"],
       "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
-      "Power board": ["right-port board", "PCB 5 V power"],
+      "Power board": ["Boards", "PCB power 5 V"],
       "USB-C outlet": ["Inner USB-C port", "5 V power left"],
       "Power switch": ["Power switches", "EG1218 on off"],
       "Power knob": ["Power sliders", "on off knob"],
