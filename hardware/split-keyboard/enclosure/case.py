@@ -454,6 +454,10 @@ def grooves(r):
     return union(q)
 
 
+def with_hooks(r, bare, lift, beam=covers.BEAMS["deck"]):
+    return bare + union([covers.hook(rec, lift, beam) for rec in covers.blanks(r)])
+
+
 def assemble(r, seated=True):
     """True for latched covers. Print the deck with unloaded spring catches."""
     W = (8.75 if r else 7.25) * U
@@ -474,12 +478,9 @@ def assemble(r, seated=True):
             # The battery clips would reach into this switch.
             x, y = float(k["stem_x"]), float(k["stem_y"])
             bare -= box(x - 7.125, x + 7.125, y - 7.125, y + 7.125, 0, 5)
-    hooks = union(
-        [covers.hook(rec, 0.2 if seated else 0.0) for rec in covers.blanks(r)]
-    )
     return dict(
         base=base,
-        deck=bare + hooks,
+        deck=with_hooks(r, bare, 0.2 if seated else 0.0),
         bare=bare,
         screw=bolts,
         nut=nuts,
@@ -495,10 +496,11 @@ def printed(r, assembly, bays):
     """Separate printable pieces in their assembled positions, including both knobs."""
     side = "right" if r else "left"
     out = {
-        side + "-deck": assembly["deck"],
         side + "-base": assembly["base"],
         side + "-knob": assembly["button"],
     }
+    for name, beam in covers.BEAMS.items():
+        out[f"{side}-{name}"] = with_hooks(r, assembly["bare"], 0.0, beam)
     # The outer doors are handed. Both inner doors use the same print.
     out[f"{side}-door-{1 + r}"] = bays[int(r)]["door"]
     if not r:

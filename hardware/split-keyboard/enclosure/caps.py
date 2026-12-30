@@ -1,4 +1,4 @@
-"""Split Keyboard keycaps. Run python caps.py to write stl/cap-<first id>-x<count>.stl.
+"""Split Keyboard keycaps. Run python caps.py to write the standard, tight and wide STLs.
 
 Centred at the cap in the switch plane, millimetres. Translate to cap_x, cap_y
 before applying the enclosure's desk transform. Only switches rotate with turn.
@@ -21,7 +21,9 @@ from geometry import HALF, HERE, KEYS, U, box, cyl, loft, rr, union, write
 
 M = m.Manifold
 SKIRT, SHOULDER, SEAT = 4.30, 9.20, 8.62
-GRIP, RELIEF = 1.20 / 2, 0.17
+# Only the switch grip varies. The neck and stabiliser posts keep their original slots.
+SLOTS = {"": 1.20, "-tight": 1.10, "-wide": 1.30}
+GRIP, RELIEF = SLOTS[""] / 2, 0.17
 CAPS = [row for row in KEYS if row["key"] != "cover"]
 
 
@@ -196,12 +198,12 @@ def _roots(seat, inner, outer):
 
 
 @cache
-def _stem():
+def _stem(slot):
     # Four square posts grip only at the ends. The disc bears on the switch ring.
     pieces = [_round(3.05, SEAT, 9.93), _roots(SEAT, GRIP + RELIEF, 1.815)]
     for x in (-1, 1):
         for y in (-1, 1):
-            for a, z, end in ((GRIP, 6.30, 7.10), (GRIP + RELIEF, 7.10, 8.65)):
+            for a, z, end in ((slot / 2, 6.30, 7.10), (GRIP + RELIEF, 7.10, 8.65)):
                 pieces.append(
                     box(
                         *sorted((a * x, 1.815 * x)), *sorted((a * y, 1.815 * y)), z, end
@@ -501,7 +503,7 @@ def lips(k):
 
 
 @cache
-def _build(k):
+def _build(k, slot=SLOTS[""]):
     half = k.half
     q = _outside(half, k.edges, k.top == "flat") ^ _rails(k)
 
@@ -515,7 +517,7 @@ def _build(k):
         q -= _end_relief(k)
     if k.units == 2.25:
         q = _wide_guides(q, k)
-    q += _stem().translate((k.dx, k.dy, 0))
+    q += _stem(slot).translate((k.dx, k.dy, 0))
     if k.top == "bar":
         q += box(-2.45, 2.45, -5, -4.35, 10.8, 11.32)
     q = q.simplify(0.00001)
@@ -539,8 +541,13 @@ def cap(row, light=False):
 
 def parts(light=False):
     """One local solid per distinct printable shape, keyed by filename stem."""
-    build = _light if light else _build
-    return {print_name(row): build(blank(row)) for row in CAPS}
+    if light:
+        return {print_name(row): _light(blank(row)) for row in CAPS}
+    return {
+        print_name(row) + suffix: _build(blank(row), slot)
+        for row in CAPS
+        for suffix, slot in SLOTS.items()
+    }
 
 
 if __name__ == "__main__":
@@ -553,6 +560,6 @@ if __name__ == "__main__":
         ids = [
             row["id"] + (" (180°)" if rotation(row) else "")
             for row in CAPS
-            if print_name(row) == part
+            if part.startswith(print_name(row) + "-") or part == print_name(row)
         ]
         print(f"{part:16} {q.volume():8.2f} mm³  {', '.join(ids)}")

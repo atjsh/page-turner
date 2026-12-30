@@ -58,8 +58,8 @@ const lists: Record<string, List> = {
     columns: ['left', 'right'],
     parts: [...on('left', 'left', left), ...on('right', 'right', right), ...on('right-port', 'right', port)],
     items: splitItems,
-    // The holes for wires to the XIAO and the 4396.
-    spare: /^right-port J[12]$/,
+    // Wire holes on the right port and optional spring and cap fits.
+    spare: /^right-port J[12]$|-deck-flex$|-(tight|wide)$/,
     prints: [
       { picture: 'deck', of: /-deck$/ },
       { picture: 'base', of: /-base$/ },
@@ -128,7 +128,7 @@ export function partTable(language: Language, slug: string, table: number | 'pri
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
   const printed = (row: Row) => {
-    const found = files(slug).filter(file => row.of!.test(file));
+    const found = files(slug).filter(file => !list.spare.test(file) && row.of!.test(file));
     const counts = found.map(file => Number(file.match(/-x(\d+)$/)?.[1] ?? 1));
     const total = sum(counts);
     const few = found.length < 4;

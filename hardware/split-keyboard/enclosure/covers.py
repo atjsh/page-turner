@@ -47,6 +47,8 @@ def shell(span, edge):
 
 
 SLIDE = 3.10
+# Beam thickness in mm. The thinner spring offsets the stiffness of PETG, MJF and SLA.
+BEAMS = {"deck": 1.15, "deck-flex": 1.03}
 
 
 def blanks(right):
@@ -87,7 +89,7 @@ def offsets(r):
     return 13.0, 3.90, 26.2
 
 
-def hook(r, preload=0.0):
+def hook(r, preload=0.0, beam=BEAMS["deck"]):
     # Positive lift of the tip in the assembled view. Piecewise cantilever outline.
     x, j, _ = offsets(r)
     L = 8.9
@@ -99,10 +101,15 @@ def hook(r, preload=0.0):
     def p(u, z):
         return (x + u, z + dz(u))
 
-    top = [p(u, 6.80) for u in (L, 8, 7, 6, 5, 4, 3, 2, 1, 0, -0.85)]
+    # Taper the relief to zero at the nose. Both beams bear on the same shoe.
+    relief = BEAMS["deck"] - beam
+    top = [
+        p(u, 6.80 - relief * min(1, max(0, u / 2)))
+        for u in (L, 8, 7, 6, 5, 4, 3, 2, 1, 0, -0.85)
+    ]
     underside = [p(-0.85, 5.71), p(0, 5.20), p(0.85, 5.71)]
     underside.extend(p(u, 5.65) for u in (1.2, 2, 3, 4, 5, 6, 7, 8, 8.45))
-    underside.extend([p(L, 5.20), p(L, 4.10), p(10.20, 4.10), p(10.20, 6.80)])
+    underside.extend([p(L, 5.20), p(L, 4.10), p(10.20, 4.10), p(10.20, 6.80 - relief)])
     q = prism(top + underside, 2.25, 3.35)
     if j:
         q += box(j - 0.85, j + 3.90, 2.25, 3.35, 6.05, 7.25) + box(

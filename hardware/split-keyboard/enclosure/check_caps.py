@@ -33,7 +33,7 @@ DETAIL = 0.80  # dot height, tip diameter and gaps for powder removal
 DOT_AIR = 0.60  # nominal straight press at maximum stroke
 WALL = 1.00  # straight skirt runs and roof
 LEDGE = 0.80
-CHANNEL = 1.20  # stem and stabiliser post gaps at the grip
+CHANNEL = 1.20  # stabiliser post gaps at the grip
 ROOT = 1.54  # relieved part of the channel
 END = 0.40  # shortest ray through the round end of a 1.01 rail with R0.60
 TILT = {1.75: 0.67, 2.25: 0.60}
@@ -100,7 +100,7 @@ def read_cap(stem, design, light):
     return q
 
 
-def post_gaps(q, k, label):
+def post_gaps(q, k, label, slot):
     """Check both sides of the stem and each stabiliser at the grip and root."""
     # Above the ribs the 1.08 mm plain cross reaches z8.55.
     tip = box(-2, 2, -0.54, 0.54, 8.32, 8.55) + box(-0.54, 0.54, -2, 2, 8.32, 8.55)
@@ -110,7 +110,7 @@ def post_gaps(q, k, label):
         z = 7.0 if k.step is None else k.step + 4.8
         seats.extend([(k.dx - HALF, z), (k.dx + HALF, z)])
     for x, base in seats:
-        for z, width in [(base + 0.40, CHANNEL), (base + 1.20, ROOT)]:
+        for z, width in [(base + 0.40, slot if x == k.dx else CHANNEL), (base + 1.20, ROOT)]:
             # Wide stabiliser seats have extra play across the key.
             lateral = 1.60 if k.step is None and x != k.dx else width
             for side in (-1, 1):
@@ -305,18 +305,28 @@ def check():
     for row in caps.CAPS:
         stem = caps.print_name(row)
         if stem not in blanks:
-            q = read_cap(stem, print_shapes[stem], web[stem])
-            blanks[stem] = q
-            check_dots(print_shapes[stem], caps.blank(row), stem)
-            for (what, limit), d in zip(
-                [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)],
-                thickness(q, caps.blank(row)),
-            ):
-                record(what, stem, d, limit)
+            k = caps.blank(row)
+            for suffix, slot in caps.SLOTS.items():
+                label = stem + suffix
+                q = read_cap(label, print_shapes[label], web[stem])
+                post_gaps(q, k, label, slot)
+                check_dots(print_shapes[label], k, label)
+                for (what, limit), d in zip(
+                    [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)],
+                    thickness(q, k),
+                ):
+                    record(what, label, d, limit)
+                if not suffix:
+                    blanks[stem] = q
+                else:
+                    # Only the inside of the grip may change. The travel envelope is shared.
+                    grip = box(k.dx - 2, k.dx + 2, k.dy - 2, k.dy + 2, 6.29, 7.11)
+                    for a, b in [(q, blanks[stem]), (blanks[stem], q)]:
+                        require(abs(((a - b) - grip).volume()) < VOLUME_TOL, label)
         key = caps.name(row)
         if key not in meshes:
             meshes[key] = blanks[stem].rotate((0, 0, caps.rotation(row)))
-            post_gaps(meshes[key], caps.shape(row), key)
+            post_gaps(meshes[key], caps.shape(row), key, caps.SLOTS[""])
             closed(caps.cap(row, light=True), key)
     print(
         f"{len(caps.CAPS)} keys, {len(print_shapes)} closed solids, "

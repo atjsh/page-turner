@@ -64,6 +64,18 @@ def post_walls(deck, bay):
         assert loss < TOUCH, ("thin door post", bay["xy"], low, high, loss)
 
 
+def spring_thickness(r, deck, beam):
+    """Cut each printed beam at its centreline, 4 mm behind the nose."""
+    for rec in covers.blanks(r):
+        (x, y), (a, b), (c, d), _ = covers.axes(rec)
+        u = covers.offsets(rec)[0] + 4
+        xy = x + a * u + c * 2.80, y + b * u + d * 2.80
+        hits = deck.ray_cast((*xy, 5.50), (*xy, 7.50))
+        assert len(hits) == 2, rec["id"]
+        thickness = 2 * (hits[1].distance - hits[0].distance)
+        assert abs(thickness - beam) < 1e-5, (rec["id"], thickness, beam)
+
+
 def solids(r, wall_test):
     """Read each released STL and check the relaxed spring and the deflected spring separately."""
     a, bays = case.assemble(r, False)
@@ -86,7 +98,9 @@ def solids(r, wall_test):
         assert max(abs(bounds)) < 2e-5, name
         delta = abs((ref - part).volume()) + abs((part - ref).volume())
         assert delta < 0.02, (name, delta)
-        if name.endswith("-deck"):
+        kind = name.partition("-")[2]
+        if kind in covers.BEAMS:
+            spring_thickness(r, local(part), covers.BEAMS[kind])
             for bay in bays:
                 post_walls(part, bay)
             print("Both door posts pass the 1.00 mm horizontal section check.")
@@ -98,9 +112,7 @@ def solids(r, wall_test):
     visible = box(0, width, 0, D, 0.42001, 4.3) - loft([(shape, 0), (shape, 5)])
     for state in ("free", "latched"):
         if state == "latched":
-            a["deck"] = a["bare"] + union(
-                [covers.hook(k, 0.20) for k in covers.blanks(r)]
-            )
+            a["deck"] = case.with_hooks(r, a["bare"], 0.20)
         assert (
             abs((perimeter - a["deck"]).volume()) < TOUCH
             and overlap(visible, a["deck"]) < TOUCH
@@ -495,9 +507,11 @@ def latches(r, a):
         ):
             flex = np.interp(d, [0, 0.45, 1.70, 2.36], [0.20, 0.46, 0.46, 0])
             q = lid.translate((-x * d, -y * d, h))
-            assert (
-                overlap(q, still) < TOUCH and overlap(q, covers.hook(rec, flex)) < TOUCH
-            ), (rec["id"], d, h)
+            hook = covers.hook(rec, flex)
+            assert overlap(q, still) < TOUCH and overlap(q, hook) < TOUCH, (rec["id"], d, h)
+            # The standard deck bounds both builds throughout the assembly and slide.
+            slim = covers.hook(rec, flex, covers.BEAMS["deck-flex"])
+            assert abs((slim - hook).volume()) < TOUCH, (rec["id"], d)
         print(rec["id"], "cover slide clear, 0.46 mm peak spring deflection")
 
 

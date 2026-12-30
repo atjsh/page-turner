@@ -400,8 +400,8 @@ def rear(r, W, P, DD):
             v = box(x + a, x + b, F + c, F + d, h, k)
             return local(v)
 
-        def down(a, b, c, d, h, x=x, bx=bx):
-            return bx(a, b, c, d, h, 9.30) ^ box(x - 10, x + 10, 68, 95, -10, -0.42)
+        def down(a, b, c, d, h, top=-0.42, x=x, bx=bx):
+            return bx(a, b, c, d, h, 9.30) ^ box(x - 10, x + 10, 68, 95, -10, top)
 
         stop = []
         feet = []
@@ -426,7 +426,8 @@ def rear(r, W, P, DD):
             # Keep the ground wire clear on the inboard side.
             stop += [
                 down(-7.55, -5.55, -19.35, -17.35, 3.68),
-                down(6.15, 7.55, -18.51, -17.35, 3.68),
+                # Join the root to the groove roof so the first layer of this stop has support.
+                down(6.15, 7.55, -18.51, -17.35, 3.68, top=0.04),
             ]
         else:
             for s in (-1, 1):

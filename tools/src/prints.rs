@@ -58,7 +58,11 @@ fn part(stem: &str) -> Option<String> {
         "cap" => return Some(format!("keycap-{}", rest.split('-').next()?.to_uppercase())),
         _ => return Some(stem.into()),
     };
-    let rest = rest.strip_suffix("-x2").unwrap_or(rest);
+    // Both springs fit the same deck in the viewer.
+    let rest = match rest {
+        "deck-flex" => "deck",
+        rest => rest.strip_suffix("-x2").unwrap_or(rest),
+    };
     Some(match rest.split_once('-') {
         Some((name, number)) => {
             format!(
@@ -97,6 +101,10 @@ mod tests {
     fn names_the_part_of_a_file() {
         for (stem, name) in [
             ("left-base", "base-L"),
+            ("left-deck-flex", "deck-L"),
+            ("right-deck-flex", "deck-R"),
+            ("cap-l01-x45-tight", "keycap-L01"),
+            ("cap-r40-x1-wide", "keycap-R40"),
             ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
             ("cap-l01-x45", "keycap-L01"),
