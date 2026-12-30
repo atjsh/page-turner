@@ -49,7 +49,7 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
-/// "left-door-1" is door-L0, "cap-l01-x15" is keycap-L01 and fourteen more, "cover-L07" is itself.
+/// "left-door-1" is door-L0, a cap file uses the first key ID, and "cover-L07" is itself.
 fn part(stem: &str) -> Option<String> {
     let (first, rest) = stem.split_once('-')?;
     let side = match first {
@@ -99,7 +99,7 @@ mod tests {
             ("left-base", "base-L"),
             ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
-            ("cap-l01-x15", "keycap-L01"),
+            ("cap-l01-x45", "keycap-L01"),
             ("cover-R41", "cover-R41"),
         ] {
             assert_eq!(part(stem).as_deref(), Some(name));

@@ -158,7 +158,11 @@ def thickness(q, k):
     roof = (z > 10.5) & (nz < -0.7)
     xs = (abs(x - k.half) < MESH_TOL) & (abs(nx) > 0.9999) & (y < 8.39)
     ys = (abs(y - 9) < MESH_TOL) & (abs(ny) > 0.9999) & (x < k.half - 0.61)
-    rails = (xs | ys) & (z < 8.098 - MESH_TOL)
+    # Include the projecting walls above the rounded lower edge.
+    lip = ((x > k.half + MESH_TOL) & (abs(nx) > 0.9999)) | (
+        (y > 9 + MESH_TOL) & (abs(ny) > 0.9999)
+    )
+    rails = (xs | ys | (lip & (z > 7.50))) & (z < 8.098 - MESH_TOL)
     return (d.min(), d[ledge].min(), d[roof].min(), d[rails].min(initial=length))
 
 
@@ -329,6 +333,7 @@ def check():
         q = meshes[caps.name(row)]
         housing = obstacles(k, int(row["turn"]))
         deck = deck_patch(decks[row["side"]], row)
+        extensions = caps.lips(caps.blank(row)).rotate((0, 0, caps.rotation(row)))
         marks = caps.dots(caps.blank(row))
         if not marks.is_empty():
             marks = marks.rotate((0, 0, caps.rotation(row)))
@@ -349,6 +354,9 @@ def check():
         for az in (None, 0, 45, 90, 135, 180, 225, 270, 315):
             moving = pose(q, k, az)
             bottom = moving.translate((0, 0, -STROKE))
+            # Keep the lips clear even without the housing stopping the tilt.
+            lip = pose(extensions, k, az).translate((0, 0, -STROKE))
+            record("lip to deck", key, lip.min_gap(deck, 1), ERROR)
             nominal, housing_stop = travel(moving, housing)
             record("travel", key, nominal, STROKE if az is None else ACTUATION)
             record("deck travel", key, stop(moving, deck, nominal, 0), nominal)

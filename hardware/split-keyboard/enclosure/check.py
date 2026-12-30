@@ -75,7 +75,7 @@ def solids(r, wall_test):
         part = read(path)
         ref = world(q)
         assert part.status().name == "NoError" and len(part.decompose()) == 1, name
-        # Individual 3201PA-F prints must fit one of the two minimum sizes.
+        # Every print must fit one of the two minimum sizes.
         low, high = np.reshape(part.bounding_box(), (2, 3))
         w, d, h = sorted(high - low)
         assert w >= 5 or (w >= 2 and h >= 10), (name, w, d, h)

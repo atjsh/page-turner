@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 import manifold3d as m
 
 from case import lowseat
+from covers import prism
 from geometry import HALF, HERE, KEYS, U, box, cyl, loft, rr, union, write
 
 M = m.Manifold
@@ -401,6 +402,89 @@ def dots(k):
     )
 
 
+def _lip(z, radius=0.60):
+    # The inside of a lip above an offset switch follows the housing taper.
+    arc = [
+        (-8.15 - radius + radius * sin(radians(a)), z + radius * (1 - cos(radians(a))))
+        for a in range(0, 91, 15)
+    ]
+    if z + radius < 7.30:
+        arc.append((-8.15, 7.30))
+    return [(-9.16, z), *arc, (-7.94, 8.45), (-7.94, 8.89), (-9, 8.89), (-9.16, 7.91)]
+
+
+def _wall(lo, hi, z, half=9, reach=0.16):
+    # Straight wall on the left, in the frame of the printed blank.
+    edge = -half - reach
+    inside = -half + 1.02
+    return prism(
+        [(edge, z), (inside, z), (inside, 8.40), (-half, 8.89), (edge, 7.91)],
+        lo, hi,
+    )
+
+
+@cache
+def lips(k):
+    h = k.half
+    if k.units == 1 and not k.dx:
+        # One blank turns round after the number row. End the side extensions
+        # before the cover catches beside G and H.
+        side = _wall(-8.40, 2.50, 6.00, reach=0.18)
+        z = 6.90 if k.top == "bar" else 6.18
+        front = prism(_lip(z), -8.40, 8.40).rotate((0, 0, 90))
+        q = front + side + side.mirror((1, 0, 0))
+        return q if "b" in k.edges else q.rotate((0, 0, 180))
+
+    if k.edges in ("bl", "br"):
+        # Esc and Del wrap their two inner sides, clear of the neck.
+        profile = _lip(6.85, 0.50)
+        side = prism(profile, -7.50, 5.90)
+        corner = m.CrossSection([[(-x - 7.50, z) for x, z in profile]]).revolve(64, 90)
+        corner = corner.rotate((0, 0, 180)).translate((-7.50, -7.50, 0))
+        pair = side + side.mirror((1, -1, 0)) + corner
+        return pair if k.dx < 0 else pair.mirror((1, 0, 0))
+
+    # Cross the front of the blank, leaving 3.10 mm at the case neck.
+    lo = -h + (3.10 if "l" in k.edges else 0.65)
+    hi = h - (3.10 if "r" in k.edges else 0.65)
+    front = _wall(-hi, -lo, 6.32 if k.units == 1.5 else 6.05).rotate((0, 0, 90))
+    if k.units == 1:  # B and Fn
+        side = prism(_lip(6.60), -8.40, 8.40)
+        if k.dx > 0:
+            rear = prism(_lip(6.90), lo, hi).rotate((0, 0, -90))
+            return front + rear + side.mirror((1, 0, 0))
+        rear = _wall(lo, hi, 6.55).rotate((0, 0, -90))
+        return front + rear + side
+
+    if k.step is not None:
+        # Leave the ends of the recessed stabilisers open.
+        sides = []
+        start = -5.90 if "f" in k.edges else -8.35
+        for sign, name in [(-1, "l"), (1, "r")]:
+            if name in k.edges:
+                continue
+            wall = _wall(start, k.dy - 4.86, 6.00, h) + _wall(
+                k.dy + 5.09, 8.35, 6.00, h
+            )
+            sides.append(wall if sign < 0 else wall.mirror((1, 0, 0)))
+        if "f" not in k.edges:
+            sides.append(front)
+        if not k.edges:  # Right Shift
+            sides.append(_wall(lo, hi, 6.65).rotate((0, 0, -90)))
+        return union(sides)
+
+    # Raise the sides over the screw heads and the Command terminal clip.
+    start = -5.90 if "f" in k.edges else -8.35
+    side = _wall(start, 8.35, 6.75 if k.units == 1.5 else 6.00, h)
+    right = side.mirror((1, 0, 0))
+    if "f" in k.edges:
+        return right if "l" in k.edges else side + right
+    # Tab / Backspace and Shift / Enter face opposite ways. On Enter the
+    # front lip has to pass over the stabiliser flange.
+    rear = _wall(lo, hi, 6.32 if k.units == 1.5 else 6.85).rotate((0, 0, -90))
+    return front + rear + right
+
+
 @cache
 def _build(k):
     half = k.half
@@ -424,7 +508,7 @@ def _build(k):
         q = _low_guides(q, k).simplify(0.00001)
     if GROUPS[k][0] in MARKS:
         q += dots(k)
-    return q
+    return (q + lips(k)).simplify(0.00001)
 
 
 @cache

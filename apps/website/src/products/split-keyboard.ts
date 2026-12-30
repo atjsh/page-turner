@@ -73,12 +73,12 @@ const half = (photo: string, keys: string, width: string, weight: string, ports:
 const product: Product = {
   slug: 'split-keyboard',
   specs: [
-    half('left', '28', '137.1', '145', 'USB-C'),
-    half('right', '34', '165.6', '175', 'USB-C\u00a0×\u00a02'),
+    half('left', '28', '137.1', '146', 'USB-C'),
+    half('right', '34', '165.6', '177', 'USB-C\u00a0×\u00a02'),
   ],
   whole: [
     ['overallSize', '302.7 × 94.7 × 21.4 mm'],
-    ['overallWeight', '320 g'],
+    ['overallWeight', '323 g'],
   ],
   viewer: {
     order: [['Keycap', 'Cover'], ['Switch', 'Stabiliser'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Socket', 'Door nut', 'Battery holder']],
