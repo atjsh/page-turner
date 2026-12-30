@@ -188,8 +188,8 @@ fn leaded_parts(parts: &indexmap::IndexMap<String, Part>, solids: &mut Parts) ->
 /// The bought parts out of page-turner.blend, under the names of the guide and at the footprints.
 fn bought() -> Result<Meshes> {
     let path = folder().join("page-turner-blend.glb");
-    let source =
-        glb::read(&path).context("Run blender -b -P hardware/page-turner/manual/copy.py first")?;
+    let source = glb::read(&path)
+        .context("Run blender -b -P hardware/page-turner/manual/bought.py first")?;
     let rename = |n: &str| match n {
         "SW1" | "SW1 lever" => Some(format!("Board/fine/{n}")),
         "M1.6 nut" => Some("Nut".into()),
@@ -269,7 +269,7 @@ pub fn assembly() -> Result<Meshes> {
     let mut parts = bought()?;
     parts.extend(solids.iter().map(|(name, q)| (name.clone(), Mesh::from(q))));
     // The nut and the screw where the case has them.
-    let fitted = check::assemble("prod2-th", 1.25)?;
+    let fitted = check::assemble("prod2-th", bought::XIAO_BOARDS[0])?;
     for name in ["Nut", "Screw"] {
         let rear = fitted[name].bounding_box().context("Empty screw")?.max()[1];
         let mesh = &mut parts[name];

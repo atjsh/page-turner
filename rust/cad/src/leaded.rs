@@ -1,5 +1,5 @@
 //! Leaded parts and wires for the drawings of the assembly guides. Bodies lie on z = 0.
-use crate::{C, M, block, glb::Mesh, prism, union};
+use crate::{C, M, block, bought::holder, glb::Mesh, prism, union};
 use glam::{DVec3, dvec3};
 use std::f64::consts::TAU;
 
@@ -149,8 +149,7 @@ pub fn pillow() -> M {
     union(&hulls.collect::<Vec<_>>())
 }
 
-/// The CR2032 holder MYOUNG BS-08-B2AA016 after its drawing MY-CP-0076. The middle of the cell is
-/// at x = y = 0, the solder side on z = 0, and the wide tab, which is +, points to +x.
+/// The cell holder of `bought::holder` in detail, the solder side on z = 0.
 /// Returns the housing and the contacts.
 pub fn cell_holder() -> [M; 2] {
     /// An outline from its lower half, left to right.
@@ -170,14 +169,22 @@ pub fn cell_holder() -> [M; 2] {
     let pin = |d: f64, x: f64| M::cylinder(1., d / 2., d / 2., 24, true).translate(x, 0., 0.);
 
     // A floor between a wall round the minus end and a lower one round the plus end.
-    let round = &C::circle(11.15, 128) ^ &even(&[[-12., -7.85], [0.1, -7.85]]);
-    let plan = &round + &even(&[[0., -7.85], [7.95, -7.85], [9.06, -6.5], [12.95, -6.5]]);
+    let (side, shelf, top) = (-holder::DEPTH / 2., -holder::SHELF / 2., holder::HEIGHT);
+    let round = &C::circle(holder::RADIUS, 128) ^ &even(&[[-12., side], [0.1, side]]);
+    let plan = [
+        [0., side],
+        [7.95, side],
+        [9.06, shelf],
+        [holder::END, shelf],
+    ];
+    let plan = &round + &even(&plan);
     let plan = &plan - &even(&[[10., -4.95], [12.17, -4.95], [12.17, -4.46], [13., -4.46]]);
     let lugs = &sector(142., 161.) + &sector(199., 218.);
-    let ends = &block(-12., -6.4, -8., 8., 0., 5.3) + &block(6.4, 13., -8., 8., 0., 4.7);
-    let walls = &prism(&plan, 0., 5.3) ^ &ends;
-    let body = &(&prism(&plan, 0., 1.) + &walls) - &cylinder(5., 20.3, 128).translate(0., 0., 1.);
-    let body = &body + &prism(&lugs, 4.4, 5.3);
+    let ends = &block(-12., -6.4, -8., 8., 0., top) + &block(6.4, 13., -8., 8., 0., 4.7);
+    let walls = &prism(&plan, 0., top) ^ &ends;
+    let body =
+        &(&prism(&plan, 0., 1.) + &walls) - &cylinder(5., holder::SEAT, 128).translate(0., 0., 1.);
+    let body = &body + &prism(&lugs, 4.4, top);
     let openings = [
         prism(&lugs, -1., 1.1),
         bar(-2.1, 5.55, 4., 0.7, 2.),

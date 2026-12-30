@@ -143,6 +143,7 @@ dependencies = [
  "indexmap",
  "manifold3d",
  "pcb-check",
+ "rayon",
  "serde_json",
  "stl_io",
  "tempfile",
@@ -948,8 +949,6 @@ dependencies = [
  "glam",
  "indexmap",
  "rayon",
- "serde_json",
- "tempfile",
 ]
 
 [[package]]

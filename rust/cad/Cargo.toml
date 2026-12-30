@@ -12,5 +12,6 @@ serde_json.workspace = true
 tempfile = "3"
 manifold3d = { version = "=0.5.1", default-features = false }
 stl_io = "0.11"
+rayon.workspace = true
 pcb-check = { path = "../../hardware/check" }
 gltf = { version = "1.4", default-features = false, features = ["names", "utils"] }

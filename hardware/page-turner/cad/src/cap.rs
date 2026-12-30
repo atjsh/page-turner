@@ -1,5 +1,5 @@
 //! Key cap. Four posts hold the 1.30 mm cross of a Choc V2 switch.
-use crate::case::{CAPS, CORNER, corner, rod};
+use crate::case::{CAPS, CORNER, corner};
 use cad::*;
 use std::f64::consts::{FRAC_PI_2, PI};
 

@@ -15,97 +15,13 @@ use rayon::prelude::*;
 
 use crate::case::*;
 pub use assembly::assemble;
+use cad::bought::{XIAO_BOARDS, XIAO_SOLDER, XIAO_USB};
+use cad::sweep::*;
 use cad::*;
 
 const OFF: f64 = 1.7; // slider travel to its stop; the switch moves 1.5
 const PLAY: f64 = 0.2; // of the switch lever in the slider
 const REACH: f64 = 5.0; // larger gaps are not measured
-const XIAO_BOARDS: [f64; 2] = [1.25, 1.60]; // Seeed's STEP file and KiCad file differ
-
-fn low(q: &M) -> Result<[f64; 3]> {
-    Ok(q.bounding_box().context("empty solid")?.min())
-}
-
-fn high(q: &M) -> Result<[f64; 3]> {
-    Ok(q.bounding_box().context("empty solid")?.max())
-}
-
-fn starts(name: &str, with: &[&str]) -> bool {
-    with.iter().any(|w| name.starts_with(w))
-}
-
-/// The point at `t` of the way from a to b.
-fn between<const N: usize>(a: [f64; N], b: [f64; N], t: f64) -> [f64; N] {
-    std::array::from_fn(|k| a[k] + (b[k] - a[k]) * t)
-}
-
-/// `n` points on every leg of a way, its corners twice.
-fn along<const N: usize>(way: &[[f64; N]], n: usize) -> Vec<[f64; N]> {
-    let legs = way.windows(2);
-    legs.flat_map(|p| linspace(0., 1., n).map(|t| between(p[0], p[1], t)))
-        .collect()
-}
-
-fn pick(from: &Parts, keep: impl Fn(&str) -> bool) -> Parts {
-    let some = from.iter().filter(|(name, _)| keep(name));
-    some.map(|(name, q)| (name.clone(), q.clone())).collect()
-}
-
-fn only(from: &Parts, names: &[&str]) -> Parts {
-    pick(from, |name| names.contains(&name))
-}
-
-fn except(from: &Parts, names: &[&str]) -> Parts {
-    pick(from, |name| !names.contains(&name))
-}
-
-fn joined(parts: &Parts) -> M {
-    union(&parts.values().cloned().collect::<Vec<_>>())
-}
-
-/// Parts that stand still together.
-struct Group {
-    items: Parts,
-    all: M,
-}
-
-impl Group {
-    fn new(items: Parts) -> Self {
-        let all = joined(&items);
-        Self { items, all }
-    }
-
-    /// Tries all poses, shared among the threads. A fault names the pose and what it hits.
-    /// First comes the box of all poses, then the still parts as one, and only after a hit
-    /// each of them.
-    fn sweep<T: Sync>(
-        &self,
-        limit: f64,
-        poses: &[T],
-        pose: impl Fn(&T) -> (String, M) + Sync,
-    ) -> Vec<String> {
-        let boxes = poses.par_iter().filter_map(|p| pose(p).1.bounding_box());
-        let Some(reach) = boxes.reduce_with(|a, b| a.union(&b)) else {
-            return vec![];
-        };
-        let ([x, y, z], [x2, y2, z2]) = (reach.min(), reach.max());
-        let reach = block(x - 1., x2 + 1., y - 1., y2 + 1., z - 1., z2 + 1.);
-        let near = &self.all ^ &reach;
-        let test = |p| {
-            let (what, q) = pose(p);
-            if overlap(&q, &near) <= limit {
-                return None;
-            }
-            let hit = self.items.iter().filter(|(_, part)| overlap(&q, part) > 0.);
-            let mut names: Vec<_> = hit.map(|(name, _)| name.as_str()).collect();
-            if names.is_empty() {
-                names.push("several parts");
-            }
-            Some(format!("{what}: {}", names.join(", ")))
-        };
-        poses.par_iter().filter_map(test).collect()
-    }
-}
 
 /// Everything the jobs share, read and built once.
 #[derive(Clone)]
@@ -348,12 +264,6 @@ const INSERT: [[f64; 3]; 7] = [
     [31., 5.4, 10.5],
 ];
 
-struct Report {
-    what: String,
-    faults: Vec<String>,
-    notes: Vec<String>,
-}
-
 fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report> {
     let (mut faults, mut notes) = (vec![], vec![]);
     let sliders = TOES.map(|(key, _)| on.stl(key));
@@ -411,7 +321,7 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
     }
     let (y, z) = (
         high(&e["XIAO.usb"])?[1] - 5.30,
-        board() - 0.10 - thick - 1.605,
+        board() - XIAO_SOLDER - thick - XIAO_USB,
     );
     let plug = &port(a1().x, z, 8.34, 2.56, y, y + 6.51, 1.2)
         + &port(a1().x, z, 12.85, 7.0, y + 6.51, y + 26., 2.5);
@@ -584,10 +494,6 @@ fn check_files(on: &Things) -> Vec<String> {
     found.into_iter().map(|(name, _)| name).collect()
 }
 
-fn word(ok: bool) -> &'static str {
-    if ok { "ok   " } else { "WRONG" }
-}
-
 pub fn run() -> Result<()> {
     let on = Things::new()?;
     check_print_dimensions(&on)?;
@@ -606,10 +512,7 @@ pub fn run() -> Result<()> {
     };
     let reports: Vec<_> = jobs.into_par_iter().map(run).collect::<Result<_>>()?;
     for report in reports {
-        println!("{} {}", word(report.faults.is_empty()), report.what);
-        for line in report.notes.iter().chain(&report.faults) {
-            println!("      {line}");
-        }
+        report.print();
         faults.extend(report.faults);
     }
     ensure!(faults.is_empty(), "{} faults", faults.len());
@@ -673,7 +576,7 @@ mod tests {
 
     #[test]
     fn blocked_usb_port() {
-        let (x, z) = (a1().x, board() - 0.10 - 1.25 - 1.605);
+        let (x, z) = (a1().x, board() - XIAO_SOLDER - 1.25 - XIAO_USB);
         let bridge = block(x - 1., x + 1., 20., 21., z - 3., z + 3.);
         let found = faults(&with("prod2-sm-frame", ON.stl("prod2-sm-frame") + &bridge));
         finds(&found, "USB plug: frame");

@@ -1,4 +1,4 @@
-"""Kailh Islet CPG1353S01D01-07 in mm. Both guides, enclosures and web models import this module.
+"""Kailh Islet CPG1353S01D01-07 in mm. For the Split Keyboard. The same as rust/cad/src/switch.rs.
 
 Viewed from the keys, plate seat at +2.20, the two flat terminals at the left.
 Dimensions without a callout (rounds, retaining tabs, internal contact) follow the drawing's sections.

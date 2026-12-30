@@ -1,7 +1,7 @@
 //! Page Turner in mm, +y toward USB. Draw the hooks and slider at +x,
 //! then mirror each finished part so the slider is on the left.
 use crate::cap::cap;
-use cad::*;
+use cad::{bought::holder_plan, *};
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use std::{
@@ -68,14 +68,16 @@ fn power_x() -> f64 {
 fn knob() -> f64 {
     power_x() - 11.82
 }
-pub const HALF: f64 = 21.25;
-pub const CORNER: f64 = 7.55;
+// Outside: 44 x 42.5.
+pub const HALF: f64 = 21.25; // half the depth
+pub const CORNER: f64 = 7.55; // superellipse, see POWER
+// Heights. The board lies with its parts toward the floor.
 pub const BOARD_TOP: f64 = -2.;
 pub fn board() -> f64 {
     BOARD_TOP - BOARDS["prod2-th"].thickness
 }
-pub const DECK: f64 = 1.95;
-pub const FLOOR: f64 = -9.91;
+pub const DECK: f64 = 1.95; // plate over the board that carries the keys
+pub const FLOOR: f64 = -9.91; // inside of the base, and the seam
 /// The caps were drawn for a case 37.5 deep.
 pub const CAPS: f64 = HALF - 18.75;
 const POWER: f64 = 2.8; // superellipse corners
@@ -101,12 +103,6 @@ const HOOKS: [(f64, f64); 2] = [(-11.8, 0.), (-0.75, 0.5)];
 // Hooks at the slider's side: y, half width, reach. The first stands in the round corner.
 pub const LEFT: [(f64, f64, f64); 3] = [(-15.5, 1.1, 19.95), (0.4, 1.7, 20.35), (10., 1.7, 20.35)];
 
-pub fn rod(x: f64, y: f64, d: f64, z: f64, top: f64) -> M {
-    M::cylinder(top - z, d / 2., d / 2., 72, false).translate(x, y, z)
-}
-pub fn port(x: f64, z: f64, w: f64, h: f64, y: f64, end: f64, r: f64) -> M {
-    prism(&rect(w, h, x, z, r), -end, -y).rotate(90., 0., 0.)
-}
 pub fn bar(d: f64, y: f64, end: f64) -> M {
     taper(d, y, end, d)
 }
@@ -123,18 +119,11 @@ pub fn nut(y: f64, end: f64, across: f64) -> M {
     });
     along_y(&corners, y, end).translate(SCREW_X, 0., SCREW_Z)
 }
-pub fn along_y(p: &[[f64; 2]], y: f64, end: f64) -> M {
-    prism(&C::from_simple_polygon(p), -end, -y).rotate(90., 0., 0.)
-}
 fn along_x(p: &[[f64; 2]], x: f64, end: f64) -> M {
     prism(&C::from_simple_polygon(p), x, end).rotate(90., 0., 90.)
 }
 pub fn real(q: M) -> M {
     q.mirror([1., 0., 0.])
-}
-pub fn holder_plan() -> C {
-    let half = &C::circle(11.15, 96) ^ &rect(12., 15.7, -6., 0., 0.);
-    &(&half + &rect(9.2, 15.7, 4.6, 0., 0.)) + &rect(12.95, 13., 6.475, 0., 0.)
 }
 /// A quarter of a superellipse, t from 0 to 1.
 pub fn corner(t: f64) -> [f64; 2] {

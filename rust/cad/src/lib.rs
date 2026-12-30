@@ -1,7 +1,9 @@
 //! Shapes, files and KiCad artwork shared by both products. The first build of manifold3d fetches and
 //! compiles the C++ library Manifold, which needs Git, CMake and a C++ compiler. The website does not use it.
+pub mod bought;
 pub mod glb;
 pub mod leaded;
+pub mod sweep;
 pub mod switch;
 pub mod tools;
 use anyhow::{Context, Result};
@@ -45,6 +47,17 @@ pub fn prism(section: &C, from: f64, to: f64) -> M {
 }
 pub fn block(x: f64, end: f64, y: f64, rear: f64, z: f64, top: f64) -> M {
     M::cube(end - x, rear - y, top - z, false).translate(x, y, z)
+}
+pub fn rod(x: f64, y: f64, d: f64, z: f64, top: f64) -> M {
+    M::cylinder(top - z, d / 2., d / 2., 72, false).translate(x, y, z)
+}
+/// An outline in x and z, from y to `end`.
+pub fn along_y(p: &[[f64; 2]], y: f64, end: f64) -> M {
+    prism(&C::from_simple_polygon(p), -end, -y).rotate(90., 0., 0.)
+}
+/// A `w` by `h` opening with corners of radius r round x and z, from y to `end`.
+pub fn port(x: f64, z: f64, w: f64, h: f64, y: f64, end: f64, r: f64) -> M {
+    prism(&rect(w, h, x, z, r), -end, -y).rotate(90., 0., 0.)
 }
 pub fn solid(vertices: &[[f64; 3]], faces: &[[u32; 3]]) -> M {
     let v: Vec<_> = vertices.iter().flatten().map(|&x| x as f32).collect();
