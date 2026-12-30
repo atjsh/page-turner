@@ -4,6 +4,7 @@
 
 round = ["* keycap"]
 joint = ["*Joint*"]
+wire = ["Lanyard *"]
 
 # What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
 [korean]
@@ -16,6 +17,7 @@ joint = ["*Joint*"]
 "Key switch" = "키 스위치"
 "Frame" = "프레임"
 "Power slider" = "전원 슬라이더"
+"Lanyard hole" = "랜야드 구멍"
 "Board" = "기판"
 "Battery" = "배터리"
 "Nut" = "너트"
@@ -955,6 +957,7 @@ label = [
   { text = "USB-C", at = [["Board/XIAO USB-C", [0.5, 1, 0]]], to = [0, 48] },
   { text = "Screw", at = [["Screw", [0.5, 1, 0]]], to = [0, 66] },
   { text = "Power slider", at = [["Slider 1", [0.35, 1, 0.55]]], to = [30, 62] },
+  { text = "Lanyard hole", at = [[-18.5, 21.2, -6.7]], to = [18, 34] },
 ]
 
 [[figure]]
@@ -966,6 +969,26 @@ focus = ["Board/XIAO USB-C", "Board/fine/XIAO USB-C *"]
 thin = ["Screw", "Board/fine/*"]
 hand = ["Board/XIAO USB-C"]
 arrow = [{ from = [10.3, 48, -6.1], to = [10.3, 25, -6.1] }]
+
+[[figure]]
+name = "lanyard-in"
+view = [215, 30, 0]
+size = [400, 340]
+show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*", "Lanyard in"]
+focus = ["Lanyard in"]
+thin = ["Screw", "Board/fine/*"]
+frame = ["Frame", "* keycap", "Lanyard *"]
+arrow = [{ from = [-23, 46, -9.7], to = [-23, 28, -9.7] }]
+
+[[figure]]
+name = "lanyard-on"
+view = [215, 30, 0]
+size = [400, 340]
+show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*", "Lanyard on"]
+focus = ["Lanyard on"]
+thin = ["Screw", "Board/fine/*"]
+frame = ["Frame", "* keycap", "Lanyard *"]
+arrow = [{ from = [-34, 2, -1], to = [-46, -13, -1] }]
 
 [[figure]]
 name = "update"

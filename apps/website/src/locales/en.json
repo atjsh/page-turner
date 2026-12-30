@@ -101,6 +101,7 @@
     "connection": "Connection",
     "battery": "Battery",
     "case": "Case",
+    "lanyard": "Lanyard hole",
     "switches": "Switches",
     "nylon": "White nylon"
   },

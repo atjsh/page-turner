@@ -18,6 +18,7 @@ pub use assembly::assemble;
 use cad::bought::{XIAO_BOARDS, XIAO_SOLDER, XIAO_USB};
 use cad::sweep::*;
 use cad::*;
+use glam::dvec3;
 
 const OFF: f64 = 1.7; // slider travel to its stop; the switch moves 1.5
 const PLAY: f64 = 0.2; // of the switch lever in the slider
@@ -181,6 +182,117 @@ fn fastener(on: &Things) -> Result<()> {
     );
     println!("Nut needs epoxy on both flats, centred gap up to {fill:.2} mm per side");
     println!("Rear screw: {beyond:.2} mm beyond nut, {gap:.2} mm to parts");
+    Ok(())
+}
+
+/// A doubled cord as it lies in the tunnel for the lanyard.
+fn cord(d: f64) -> M {
+    let ([x, y, r, z], out) = (POST, 6.);
+    let r = r + OPENING[0] / 2.;
+    let strand = |z: f64| {
+        let turn = linspace(0., 90f64.to_radians(), 16);
+        let bend = turn.map(|t| dvec3(x - r * t.cos(), y - r * t.sin(), z));
+        let ends = [dvec3(x - r, y + out, z), dvec3(x + out, y - r, z)];
+        let way: Vec<_> = [ends[0]].into_iter().chain(bend).chain([ends[1]]).collect();
+        leaded::wire(&way, d)
+    };
+    real(&strand(z - d / 2.) + &strand(z + d / 2.))
+}
+
+/// How far a cord of this width gets from the middle of the tunnel in the closed case: its plan
+/// at each height. Flat discs go wherever a ball does, so this never misses a way out.
+fn reached(case: &M, outside: &M, d: f64) -> Vec<C> {
+    let heights: Vec<_> = linspace(FLOOR + 0.05, board() - 0.05, 63).collect();
+    let free = |&z: &f64| {
+        let room = &outside.slice_to_cross_section(z).hull() - &case.slice_to_cross_section(z);
+        offset(&room, -d / 2., 0).decompose()
+    };
+    let free: Vec<_> = heights.par_iter().map(free).collect();
+    let [x, y, r, z] = POST;
+    let r = (r + OPENING[0] / 2.) * 0.5f64.sqrt();
+    let start = C::circle(0.05, 8).translate(r - x, y - r);
+    let mut found = vec![C::empty(); heights.len()];
+    let near = |a: &f64, b: &f64| (a - z).abs().total_cmp(&(b - z).abs());
+    let first = heights.iter().copied().min_by(near);
+    let at = heights.iter().position(|&z| Some(z) == first).unwrap();
+    let mut open = vec![(at, start)];
+    while let Some((at, from)) = open.pop() {
+        for part in &free[at] {
+            if (part ^ &from).is_empty() || !(part ^ &found[at]).is_empty() {
+                continue;
+            }
+            found[at] = &found[at] + part;
+            open.extend((at > 0).then(|| (at - 1, part.clone())));
+            open.extend((at + 1 < heights.len()).then(|| (at + 1, part.clone())));
+        }
+    }
+    found
+}
+
+/// The lanyard: its way round the post, the post itself, and the shield that keeps it from all
+/// other parts, also from the solder of C1 while the base comes off.
+fn lanyard(on: &Things) -> Result<()> {
+    let cord = cord(1.2);
+    let sliders = TOES.map(|(key, _)| [-0.14, OFF].map(|t| on.stl(key).translate(-t, 0., 0.)));
+    let sliders = union(sliders.as_flattened());
+    // The room of the shield, without the hook in front of it.
+    let place = block(-18.96, -16.3, 13.6, 19.8, FLOOR + 0.01, 0.);
+    for (name, pcb) in BOARDS.iter() {
+        let frame = on.stl(&format!("{name}-frame"));
+        let fitted = on.fitted.iter().filter(|f| f.0 == name);
+        let electronics = union(&fitted.clone().map(|f| joined(&f.2)).collect::<Vec<_>>());
+        let pcb = pcb.solid(board());
+        let [x, y, _, z] = POST;
+        let within = C::circle(0.1, 8).translate(-x, y);
+        let corner = frame.slice_to_cross_section(z).decompose();
+        let post = corner.iter().find(|part| !(*part ^ &within).is_empty());
+        let post = post.map_or(0., |part| part.area());
+        ensure!(
+            (5.0..6.0).contains(&post),
+            "{name}: the post for the lanyard has {post:.2} mm2, not 5.3"
+        );
+        let solder: Vec<_> = fitted.clone().map(|f| &f.2["C1.joints"]).collect();
+        for (key, _) in HOOK_GAPS {
+            let base = on.stl(key);
+            let shield = base ^ &place;
+            for pose in opening() {
+                let gap = solder
+                    .iter()
+                    .map(|q| swing(&shield, pose).min_gap(q, REACH));
+                let gap = gap.fold(REACH, f64::min);
+                ensure!(
+                    gap >= 0.15,
+                    "{name}, {key}: shield to the solder of C1 {gap:.2} mm on the way off"
+                );
+            }
+            for (a, p, b, q, least) in [
+                ("cord", &cord, "frame", frame, 0.30),
+                ("cord", &cord, key, base, 0.30),
+                ("cord", &cord, "slider", &sliders, 1.0),
+                ("cord", &cord, "electronics", &electronics, 1.0),
+                ("shield", &shield, "slider", &sliders, 0.30),
+                ("shield", &shield, "board", &pcb, 0.30),
+                ("shield", &shield, "frame", frame, 0.29),
+            ] {
+                let gap = p.min_gap(q, REACH);
+                ensure!(gap >= least, "{name}, {key}: {a} to {b} {gap:.2} mm");
+            }
+            // The rest of the plan lies behind the shield.
+            let tunnel = &rect(10., 10., -21., 18.6, 0.) + &rect(2.75, 20., -20.6, 20., 0.);
+            for plan in reached(
+                &union(&[frame.clone(), base.clone(), pcb.clone()]),
+                frame,
+                0.5,
+            ) {
+                let out = &plan - &tunnel;
+                ensure!(
+                    out.area() < TOUCH,
+                    "{name}, {key}: the tunnel is open inside"
+                );
+            }
+        }
+    }
+    println!("ok    Lanyard: doubled 1.2 mm cord, shield, tunnel closed to a cord of 0.5 mm");
     Ok(())
 }
 
@@ -498,6 +610,7 @@ pub fn run() -> Result<()> {
     let on = Things::new()?;
     check_print_dimensions(&on)?;
     fastener(&on)?;
+    lanyard(&on)?;
     let mut faults = check_files(&on);
     let mut jobs = vec![];
     for name in BOARDS.keys() {
@@ -546,6 +659,7 @@ mod tests {
         assert!(check_files(&ON).is_empty());
         check_print_dimensions(&ON).unwrap();
         fastener(&ON).unwrap();
+        lanyard(&ON).unwrap();
         assert!(faults(&ON).is_empty());
     }
 
@@ -588,6 +702,35 @@ mod tests {
         let found = faults(&with("base", ON.stl("base") + &post));
         finds(&found, "closed: base and XIAO.shield overlap 12.0000 mm3");
         finds(&found, "base to XIAO.shield is too close");
+    }
+
+    #[test]
+    fn tunnel_without_its_shield() {
+        let shield = block(-18.96, -17., 13.6, 19.8, FLOOR + 0.01, 0.);
+        let on = with("base", ON.stl("base") - &shield);
+        let found = lanyard(&on).unwrap_err().to_string();
+        assert_eq!(found, "prod2-sm, base: the tunnel is open inside");
+    }
+
+    #[test]
+    fn frame_without_a_whole_post() {
+        for x in [-23., -20.8] {
+            let post = block(x, -19.4, 16.5, 21., -8.3, -5.2);
+            let on = with("prod2-th-frame", ON.stl("prod2-th-frame") - &post);
+            let found = lanyard(&on).unwrap_err().to_string();
+            assert!(found.starts_with("prod2-th: the post"), "{found}");
+        }
+    }
+
+    #[test]
+    fn shield_in_the_way_of_the_solder() {
+        let tip = block(-18.95, -17.5, 13.6, 14.6, -6., -4.2);
+        let on = with("base", ON.stl("base") + &tip);
+        let found = lanyard(&on).unwrap_err().to_string();
+        assert!(
+            found.contains("base: shield to the solder of C1"),
+            "{found}"
+        );
     }
 
     #[test]

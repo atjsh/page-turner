@@ -93,6 +93,9 @@ const SCREW_X: f64 = 1.60;
 const SCREW_Z: f64 = -6.75;
 pub const NUT_FACE: f64 = HALF - 2.20 - 1.50;
 pub const NUT_SLOT: f64 = 3.56;
+/// Post for the lanyard: its axis, the round at its inside and the middle of the openings.
+pub const POST: [f64; 4] = [20.30, 17.40, 0.80, (USB_Z[0] + USB_Z[1]) / 2.];
+pub const OPENING: [f64; 2] = [2.00, 3.20]; // width and height of the tunnel round it
 pub const SLIDE: f64 = 1.2; // the base closes with this last movement to the rear
 // The notches distinguish three reaches of the battery lock.
 pub const TOES: [(&str, f64); 3] = [("slider-1", 2.30), ("slider-2", 1.95), ("slider-3", 1.80)];
@@ -171,11 +174,15 @@ fn skin(rings: &[[f64; 3]], wall: bool) -> M {
             points.push([x, y, z]);
         }
     }
-    let n = points.len() / rings.len();
+    loft(&points, rings.len())
+}
+/// A solid through closed rings of points, the first and the last one flat.
+fn loft(points: &[[f64; 3]], rings: usize) -> M {
+    let n = points.len() / rings;
     let top = (points.len() - n) as u32;
     let ends = (1..n as u32 - 1).flat_map(|i| [[0, i + 1, i], [top, top + i, top + i + 1]]);
-    let faces: Vec<_> = ends.chain(sides(n, rings.len())).collect();
-    solid(&points, &faces)
+    let faces: Vec<_> = ends.chain(sides(n, rings)).collect();
+    solid(points, &faces)
 }
 
 /// Half the width and the rear end of the room for a board, and its tabs as [side, front, rear, reach].
@@ -206,6 +213,72 @@ fn recesses(board: &Board) -> (f64, f64, [[f64; 4]; 2]) {
     };
     let end = board.edge.iter().map(|p| p[1]).fold(f64::MIN, f64::max) + END_GAP;
     (width + GAP, end, sides.map(tab))
+}
+
+/// The bend of the tunnel for a lanyard, wider by `more`, as a whole ring round the post.
+fn bend(more: f64) -> M {
+    let ([x, y, r, z], [w, h]) = (POST, OPENING.map(|v| v + 2. * more));
+    let section = rect(w, h, r + OPENING[0] / 2., z, w / 2. - 1e-4);
+    M::revolve(&section, 96, 360.).translate(x, y, 0.)
+}
+/// Changes x for y.
+fn turned(q: &M) -> M {
+    q.mirror([1., -1., 0.])
+}
+
+/// Tunnel for a lanyard round the rear corner beside the slider: what the frame gains and loses.
+///
+/// The post, floor and roof of the tunnel belong to the frame, which alone carries the lanyard.
+/// They end 0.5 before the cut corner of the board, which comes in from below.
+fn lanyard(outer: &M) -> [M; 2] {
+    let ([x, y, r, z], [w, h]) = (POST, OPENING);
+    let mid = r + w / 2.;
+    // A straight end to the rear. Its edge outside is round and follows the skin.
+    let end = |skin: &M, at: f64, from: f64| {
+        let mut plan = rect(w, h, at, z, w / 2. - 1e-4).to_polygons().remove(0);
+        plan.reverse();
+        let wider = |more: f64| {
+            plan.iter().map(move |&[u, v]| {
+                let middle = [at, v.clamp(z - (h - w) / 2., z + (h - w) / 2.)];
+                let k = 1. + more / (u - middle[0]).hypot(v - middle[1]);
+                [0, 1].map(|i| middle[i] + k * ([u, v][i] - middle[i]))
+            })
+        };
+        let flat = |more, y| wider(more).map(move |[u, v]| [u, y, v]);
+        let (r, last) = (0.7, 50f64.to_radians());
+        let mut points: Vec<_> = flat(0., from).collect();
+        for t in linspace(0., last, 9) {
+            points.extend(wider(r * (1. - t.cos())).map(|[u, v]| {
+                let y = skin.ray_cast([u, 25., v], [u, 0., v])[0].position[1];
+                [u, y - r * (last.sin() - t.sin()), v]
+            }));
+        }
+        points.extend(flat(r * (1. - last.cos()), 25.));
+        loft(&points, points.len() / plan.len())
+    };
+    let side = turned(&end(&turned(outer), y - mid, x));
+    let round = &bend(0.) ^ &block(0., x, 0., y, -20., 0.);
+    let corner = &rect(10., 10., 20., 18.2, 0.) - &beside_board(0.);
+    let grow = outer ^ &prism(&corner, FLOOR, BOARD_TOP);
+    [grow, union(&[end(outer, x - mid, y), side, round])]
+}
+/// The plan up to the slanting inner edge of the tunnel, or `gap` before it.
+fn beside_board(gap: f64) -> C {
+    let e = 36. - gap;
+    C::from_simple_polygon(&[[0., 0.], [e, 0.], [0., e]])
+}
+/// Wall on the base that closes the tunnel toward the slider and the electronics.
+fn shield() -> M {
+    let ([x, y, r, z], more) = (POST, 0.15);
+    let mid = r + OPENING[0] / 2.;
+    let round = C::circle(r + OPENING[0] + 1.15, 144).translate(x, y);
+    let plan = &(&round ^ &beside_board(0.42)) ^ &rect(18.95, 19.70, 18.95 / 2., 19.70 / 2., 0.);
+    let [w, h] = OPENING.map(|v| v + 2. * more);
+    let end = |at, from| port(at, z, w, h, from, 25., w / 2. - 1e-4);
+    let room = union(&[bend(more), end(x - mid, y), turned(&end(y - mid, x))]);
+    // While the base slides open, the front tip passes under the solder of C1.
+    let tip = block(0., 25., 0., 14.4, -5., 0.);
+    &(&prism(&plan, FLOOR - 0.1, board() - 0.60) - &room) - &tip
 }
 
 fn frame(pcb: &Board) -> M {
@@ -367,6 +440,9 @@ fn frame(pcb: &Board) -> M {
             body.cut(&rod(-p.x, p.y, d + extra, BOARD_TOP - 0.1, 1.));
         }
     }
+    let [grow, cut] = lanyard(&outer);
+    body.add(&grow);
+    body.cut(&cut);
     body
 }
 
@@ -525,6 +601,7 @@ fn base(hook_gap: f64) -> M {
             rest,
         ));
     }
+    s.add(&shield());
     s
 }
 

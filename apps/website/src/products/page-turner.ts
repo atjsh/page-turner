@@ -33,6 +33,7 @@ const product: Product = {
       ['connection', 'Bluetooth LE · USB-C'],
       ['battery', 'CR2032'],
       ['case', { word: 'nylon' }],
+      ['lanyard', '2.0 × 3.2 mm'],
       ['switches', 'Kailh Islet'],
     ],
   }],
