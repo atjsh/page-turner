@@ -3,7 +3,7 @@
   python hardware/split-keyboard/manual/parts.py
 
 writes var/manual/split-keyboard.glb and split-keyboard.routes.json for drawings and 3D steps. The XIAO and cell
-come from the copy that the Blender run of ../../page-turner/manual/parts.py leaves in var/manual. Run that first.
+come from the copy that the Blender run of ../../page-turner/manual/bought.py leaves in var/manual. Run that first.
 Needs the packages of ../../page-turner/enclosure/requirements.txt and kicad-cli.
 
 Millimetres, z up, in the floor frame of ../enclosure/geometry.py, so the desk is at z = -POCKET. The left half starts

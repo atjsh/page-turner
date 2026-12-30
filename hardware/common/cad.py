@@ -1,4 +1,4 @@
-"""Solids, binary STL and KiCad input shared by both enclosures. Run via case.py or check.py."""
+"""Solids, binary STL and KiCad input of the Split Keyboard. Page Turner uses rust/cad."""
 
 import re
 import shutil

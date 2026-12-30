@@ -1,4 +1,5 @@
-"""Export and verify a flat GLB with its parts list. Called by each web_model.py in Blender."""
+"""Exports a flat GLB with its parts list. Called by each web_model.py in Blender.
+`cargo run -p tools -- model` checks the files."""
 
 import json
 import struct
@@ -7,6 +8,7 @@ import bpy
 
 
 def export(path, parts):
+    """Returns the glTF description of the file."""
     bpy.ops.export_scene.gltf(
         filepath=str(path),
         export_format="GLB",
@@ -20,19 +22,8 @@ def export(path, parts):
         export_normals=True,
         export_materials="EXPORT",
     )
-    with path.open("rb") as f:
-        magic, version, total, length, kind = struct.unpack("<4sIII4s", f.read(20))
-        assert (
-            magic == b"glTF"
-            and version == 2
-            and total == path.stat().st_size
-            and kind == b"JSON"
-        )
-        doc = json.loads(f.read(length))
-    assert {n["name"] for n in doc["nodes"]} == {p["id"] for p in parts}
-    assert all("mesh" in n for n in doc["nodes"])
-
-    assert not any("uri" in image for image in doc.get("images", []))
     path.with_suffix(".json").write_text(json.dumps(parts, indent=2) + "\n")
-    print("Exported", len(parts), "parts", total, "bytes")
-    return doc
+    print("Exported", len(parts), "parts", path.stat().st_size, "bytes")
+    with path.open("rb") as f:
+        length, = struct.unpack("<12xI4x", f.read(20))
+        return json.loads(f.read(length))

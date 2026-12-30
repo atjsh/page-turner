@@ -41,7 +41,10 @@ fn load_glb(bytes: &[u8]) -> Result<Gltf> {
         && bytes.starts_with(b"glTF")
         && u32::from_le_bytes(bytes[8..12].try_into()?) as usize == len;
     ensure!(ok, "invalid GLB header or length ({len} bytes)");
-    Ok(Gltf::from_slice(bytes)?)
+    let gltf = Gltf::from_slice(bytes)?;
+    let inside = |i: gltf::Image| matches!(i.source(), gltf::image::Source::View { .. });
+    ensure!(gltf.images().all(inside), "an image lies outside the file");
+    Ok(gltf)
 }
 
 fn verify(gltf: &Gltf, parts: &[Part], exp: &Dims) -> Result<String> {
@@ -222,6 +225,18 @@ mod tests {
                 .to_string()
                 .contains("part_000")
         );
+    }
+
+    #[test]
+    fn rejects_an_image_outside_the_file() {
+        let json = br#"{"asset":{"version":"2.0"},"images":[{"uri":"shadow.png"}]} "#;
+        let mut glb = b"glTF\x02\x00\x00\x00".to_vec();
+        glb.extend((20 + json.len() as u32).to_le_bytes());
+        glb.extend((json.len() as u32).to_le_bytes());
+        glb.extend(b"JSON");
+        glb.extend(json);
+        let error = load_glb(&glb).unwrap_err().to_string();
+        assert!(error.contains("outside"), "{error}");
     }
 
     #[test]
