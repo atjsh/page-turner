@@ -1,4 +1,4 @@
-# Drawings of the assembly guide. The parts come from parts.py. They must also work on a black and white print:
+# Drawings of the assembly guide and the user guide. The parts come from parts.py. They must also work on a black and white print:
 # a thick line goes round the part in hand, and black is what is soldered or touched now.
 # cargo run --release -p assembly-guide -- page-turner
 
@@ -11,6 +11,8 @@ joint = ["*Joint*"]
 "Thick arrow: the way to insert or slide it" = "굵은 화살표: 끼우거나 미는 방향"
 "Black: solder or probe here" = "검은색: 납땜하거나 멀티미터를 댈 곳"
 "Keycap" = "키캡"
+"Left key" = "왼쪽 키"
+"Right key" = "오른쪽 키"
 "Key switch" = "키 스위치"
 "Frame" = "프레임"
 "Power slider" = "전원 슬라이더"
@@ -939,6 +941,52 @@ move = [
   { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
 ]
 arrow = [{ from = [-12, -22, -9], to = [-12, -22, -19] }]
+
+# Only for the user guide.
+[[figure]]
+name = "parts"
+view = [155, 30, 0]
+size = [300, 300]
+show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*"]
+thin = ["Screw", "Board/fine/*"]
+label = [
+  { text = "Right key", at = [["Right keycap", [0.5, 0.6, 1]]], to = [0, -112] },
+  { text = "Left key", at = [["Left keycap", [0.5, 0.6, 1]]], to = [0, -86] },
+  { text = "USB-C", at = [["Board/XIAO USB-C", [0.5, 1, 0]]], to = [0, 48] },
+  { text = "Screw", at = [["Screw", [0.5, 1, 0]]], to = [0, 66] },
+  { text = "Power slider", at = [["Slider 1", [0.35, 1, 0.55]]], to = [30, 62] },
+]
+
+[[figure]]
+name = "usb"
+view = [155, 30, 0]
+size = [380, 260]
+show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*"]
+focus = ["Board/XIAO USB-C", "Board/fine/XIAO USB-C *"]
+thin = ["Screw", "Board/fine/*"]
+hand = ["Board/XIAO USB-C"]
+arrow = [{ from = [10.3, 48, -6.1], to = [10.3, 25, -6.1] }]
+
+[[figure]]
+name = "update"
+view = [155, 30, 0]
+size = [380, 260]
+show = ["Frame", "Slider 1", "* keycap", "Base", "* foot", "Screw", "Board/*"]
+focus = ["Right keycap", "Board/XIAO USB-C", "Board/fine/XIAO USB-C *"]
+thin = ["Screw", "Board/fine/*"]
+hand = ["Right keycap", "Board/XIAO USB-C"]
+move = [
+  { parts = ["Slider 1"], by = [-1.7, 0, 0] },
+  { parts = ["Board/fine/SW1 lever"], by = [-1.5, 0, 0] },
+]
+arrow = [
+  { from = [11, 0, 26], to = [11, 0, 12.5] },
+  { from = [10.3, 48, -6.1], to = [10.3, 25, -6.1] },
+]
+mark = [
+  { text = "1", at = [11, 0, 31] },
+  { text = "2", at = [10.3, 53, -6.1] },
+]
 
 # The pictures in the lists of parts. The board and what is on it are seen from the side with the parts.
 # Tools and parts with leads are in ../../common/manual.

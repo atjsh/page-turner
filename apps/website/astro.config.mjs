@@ -23,6 +23,7 @@ const headingLinks = {
 
 // A heading, a paragraph of drawings and a numbered list right below each other are one step of a guide. Its drawings get
 // a row of buttons, first the one for the 3D picture, if steps.json beside the drawings has one of them.
+// The assembly guides number them. The chapters of a user guide are separate tasks, so it does not.
 const words = { en: en.guide, ko: ko.guide };
 const element = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
 /** How large a drawing must be on paper, in mm, for lettering of 2 mm. Nothing if it has none. */
@@ -42,9 +43,8 @@ const steps = {
       if (paragraph?.tagName !== 'p' || list?.tagName !== 'ol') return;
       const drawings = paragraph.children.filter(({ type, value }) => type !== 'text' || value.trim());
       if (drawings.some(({ tagName }) => tagName !== 'img')) return;
-      const [, language, product] = context.fileURL.pathname.match(/([^/]+)\/([^/]+)\.mdx?$/);
+      const [, language, product, use] = context.fileURL.pathname.match(/([^/]+)\/([^/]+?)(-guide)?\.mdx$/);
       const { step, play } = words[language];
-      const number = context.data.steps = (context.data.steps ?? 0) + 1;
       const images = drawings.map(({ properties: { src, alt } }) => ({ src, alt }));
       const sizes = images.map(({ src }) => paper(new URL(src, context.fileURL)));
       // On paper the first drawing is beside the text, in a frame of 72 by 62 mm or as much larger as its lettering needs. One that
@@ -62,7 +62,12 @@ const steps = {
         buttons.unshift(element('button', { type: 'button', className: ['play'], dataFigure: name(moving), dataFile: files[name(moving)] || undefined, ariaLabel: play, ariaPressed: 'false' },
           [element('img', { ...moving, alt: '' }), mark]));
       }
-      const title = element('h3', heading.properties, [element('span', {}, [{ type: 'text', value: step.replace('{{number}}', String(number)) }]), { type: 'text', value: ' ' }, ...heading.children]);
+      const count = [];
+      if (!use) {
+        const number = context.data.steps = (context.data.steps ?? 0) + 1;
+        count.push(element('span', {}, [{ type: 'text', value: step.replace('{{number}}', String(number)) }]), { type: 'text', value: ' ' });
+      }
+      const title = element('h3', heading.properties, [...count, ...heading.children]);
       const large = element('div', { className: moving ? ['large', 'animated'] : ['large'] }, images.map((image, i) => element('img', { ...image, hidden: i > 0 })));
       const row = element('div', { className: ['row'], role: 'group', ariaLabel: context.textContent(heading) }, buttons);
       context.replaceNode(heading, element('section', { className: wide ? ['step', 'wide'] : ['step'], style: `--width: ${frame[0]}mm; --height: ${frame[1]}mm` },

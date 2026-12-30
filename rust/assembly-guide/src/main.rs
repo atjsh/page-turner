@@ -134,6 +134,8 @@ struct Figure {
     label: Vec<Label>,
     #[serde(default)]
     mark: Vec<Mark>,
+    #[serde(default)]
+    measure: Vec<Measure>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -201,6 +203,17 @@ struct Mark {
     /// A word beside the circle, on the side to which the circle moved.
     #[serde(default)]
     name: String,
+}
+
+/// A distance along the page in mm, beside what it measures.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Measure {
+    from: Place,
+    to: Place,
+    /// Where its line stands on the page, in pixels from the left (`x`) or from the top (`y`) of the frame.
+    x: Option<f64>,
+    y: Option<f64>,
 }
 
 /// Points in mm and triangles.

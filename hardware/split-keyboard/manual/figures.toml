@@ -1,4 +1,4 @@
-# Drawings of the assembly guide. The parts come from parts.py.
+# Drawings of the assembly guide and the user guide. The parts come from parts.py.
 # cargo run --release -p assembly-guide -- split-keyboard
 
 round = ["*/Cap/*"]
@@ -2148,6 +2148,134 @@ crop = 1.5
 focus = ["R/Knob"]
 arrow = [{ from = [270, 95.4, 9.2], to = [280, 95.4, 9.2] }]
 thin = ["*/fine/*"]
+
+# Only for the user guide: the finished keyboard and what goes with it.
+[[figure]]
+name = "front"
+view = [0, 45, 0]
+size = [360, 260]
+show = ["*/Cap/*", "*/Cover/*", "*/Deck", "L/Base", "R/Base"]
+thin = ["*/Cap/*", "*/Cover/*"]
+label = [
+  { text = "Left half", at = [["L/Deck", [0.5, 1, 1]]], to = [0, -34] },
+  { text = "Right half", at = [["R/Deck", [0.5, 1, 1]]], to = [0, -34] },
+  { text = "Fn", at = [["R/Cap/Fn", [0.75, 0.5, 1]]], to = [22, 0] },
+]
+
+[[figure]]
+name = "rear"
+view = [180, 38, 0]
+size = [360, 260]
+show = ["*/Cap/*", "*/Cover/*", "*/Deck", "L/Base", "R/Base", "L/Knob", "R/Knob", "L/XIAO/USB-C", "R/XIAO/USB-C", "Outlet/Shell"]
+thin = ["*/Cap/*", "*/Cover/*"]
+label = [
+  { text = "Right half", at = [["R/Deck", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Left half", at = [["L/Deck", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Outer USB-C", at = [["R/XIAO/USB-C", [0.5, 1, 0]]], to = [0, 46] },
+  { text = "Inner USB-C", at = [["Outlet/Shell", [0.5, 1, 0]]], to = [0, 24] },
+  { text = "Power slider", at = [["R/Knob", [0.5, 1, 0.5]]], to = [16, 20] },
+]
+
+[[figure]]
+name = "usb"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["*/Cap/*", "*/Cover/*", "*/Deck", "L/Base", "R/Base", "*/Use/Gaps", "Use/Computer/*", "Use/To the computer/*"]
+focus = ["Use/To the computer/*"]
+thin = ["*/Cap/*", "*/Cover/*"]
+hand = ["Use/To the computer/*"]
+
+[[figure]]
+name = "usb-both"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["*/Cap/*", "*/Cover/*", "*/Deck", "L/Base", "R/Base", "*/Use/Gaps", "Use/Computer/*", "Use/To the computer/*", "Use/Between the halves/*"]
+focus = ["Use/To the computer/*", "Use/Between the halves/*"]
+thin = ["*/Cap/*", "*/Cover/*"]
+hand = ["Use/Between the halves/*"]
+
+[[figure]]
+name = "fn-n"
+view = [-20, 44, 0]
+size = [560, 400]
+show = ["R/Cap/*", "R/Cover/*", "R/Deck", "R/Base", "R/Cap name/Fn", "R/Cap name/N"]
+names = ["R/Cap name/*"]
+focus = ["R/Cap/Fn", "R/Cap/N"]
+hand = ["R/Cap/Fn", "R/Cap/N"]
+arrow = [
+  { from = [300.2, 28, 44], to = [300.2, 28, 25] },
+  { from = [171.7, 28, 44], to = [171.7, 28, 25] },
+]
+
+[[figure]]
+name = "fn-b"
+view = [-10, 44, 0]
+size = [600, 400]
+show = ["*/Cap/*", "*/Cover/*", "*/Deck", "L/Base", "R/Base", "R/Cap name/Fn", "L/Cap name/B", "R/Cap name/B"]
+names = ["L/Cap name/*", "R/Cap name/*"]
+focus = ["R/Cap/Fn", "L/Cap/B", "R/Cap/B"]
+hand = ["R/Cap/Fn", "L/Cap/B", "R/Cap/B"]
+
+[[figure]]
+name = "ring-on"
+file = "right"
+view = [-28, -48, 180]
+size = [560, 420]
+show = ["R/Base", "R/Deck", "R/Cover/*", "R/Cap/*", "R/Door/*", "R/Door screw/*", "R/Use/Ring", "R/Use/Foot/*"]
+focus = ["R/Use/Ring", "R/Use/Foot/*"]
+hand = ["R/Use/Ring", "R/Use/Foot/*"]
+seconds = 2.4
+move = [
+  { parts = ["R/Use/Ring"], play = ["Onto the base", 0, 1], by = [0, 0, -10], during = [0, 0.55] },
+  { parts = ["R/Use/Foot/*"], play = ["Onto the base", 0, 1], by = [0, 0, -10], during = [0.45, 1] },
+]
+arrow = [{ from = [230.07, 57.7, -26], to = [230.07, 57.7, -9] }]
+
+[[figure]]
+name = "ring-left"
+view = [0, -90, 180]
+size = [310, 300]
+show = ["L/Base", "L/Door/*", "L/Door screw/*", "L/Use/Ring", "L/Use/Ring middle", "L/Use/Foot/*"]
+focus = ["L/Use/*"]
+hand = ["L/Use/Ring", "L/Use/Foot/*"]
+black = ["L/Use/Ring middle"]
+measure = [
+  { from = ["L/Base", [0, 0, 0]], to = "L/Use/Ring middle", y = 254 },
+  { from = ["L/Base", [0, 0, 0]], to = "L/Use/Foot/3", y = 232 },
+  { from = ["L/Base", [0, 0, 0]], to = "L/Use/Foot/1", x = 328 },
+  { from = ["L/Base", [0, 0, 0]], to = "L/Use/Ring middle", x = 350 },
+  { from = ["L/Base", [0, 0, 0]], to = "L/Use/Foot/2", x = 372 },
+]
+
+[[figure]]
+name = "ring-right"
+view = [0, -90, 180]
+size = [330, 300]
+show = ["R/Base", "R/Door/*", "R/Door screw/*", "R/Use/Ring", "R/Use/Ring middle", "R/Use/Foot/*"]
+focus = ["R/Use/*"]
+hand = ["R/Use/Ring", "R/Use/Foot/*"]
+black = ["R/Use/Ring middle"]
+measure = [
+  { from = ["R/Base", [1, 0, 0]], to = "R/Use/Ring middle", y = 228 },
+  { from = ["R/Base", [1, 0, 0]], to = "R/Use/Foot/3", y = 206 },
+  { from = ["R/Base", [1, 0, 0]], to = "R/Use/Foot/1", x = -18 },
+  { from = ["R/Base", [1, 0, 0]], to = "R/Use/Ring middle", x = -40 },
+  { from = ["R/Base", [1, 0, 0]], to = "R/Use/Foot/2", x = -62 },
+]
+
+[[figure]]
+name = "stand"
+file = "right"
+view = [-24, 16, 0]
+size = [560, 420]
+show = ["R/Base", "R/Deck", "R/Cover/*", "R/Cap/*", "R/Use/Ring", "R/Use/Foot/*", "R/Use/Stand/*"]
+hand = ["R/Base", "R/Deck", "R/Cover/*", "R/Cap/*", "R/Use/Ring", "R/Use/Foot/*"]
+thin = ["R/Cap/*", "R/Cover/*"]
+seconds = 1.8
+move = [
+  { parts = ["R/Base", "R/Deck", "R/Cover/*", "R/Cap/*", "R/Use/Ring", "R/Use/Foot/*"], play = ["Onto the stand", 0, 1], turn = [[230.07, 57.7, 0], [0, 1, 0], 20], by = [13.68, 0, 37.59] },
+]
+arrow = [{ from = [240.6, 57.7, 29], to = [232.5, 57.7, 6.6] }]
 
 # The pictures in the lists of parts. Tools and parts with leads are in ../../common/manual.
 [table]

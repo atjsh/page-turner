@@ -166,6 +166,75 @@ impl Svg {
         Ok(())
     }
 
+    /// A line between two arrow heads, with the number in a gap of it, and thin lines from there to the two places.
+    fn measure(&mut self, m: &Measure, [a, b]: [P2; 2], scale: f64, figure: &str) -> Result<()> {
+        let (i, line) = match (m.x, m.y) {
+            (Some(x), None) => (1, x),
+            (None, Some(y)) => (0, y),
+            _ => bail!("{figure}: a measure needs either `x` or `y`"),
+        };
+        let on = |along: f64, across: f64| {
+            if i == 0 {
+                [along, across]
+            } else {
+                [across, along]
+            }
+        };
+        let [low, high] = [a[i].min(b[i]), a[i].max(b[i])];
+        let middle = (low + high) / 2.;
+        let text = format!("{:.0}", (high - low) / scale);
+        let gap = if i == 0 {
+            text_width(&text) / 2. + 3.
+        } else {
+            TEXT * 0.6
+        };
+        ensure!(
+            high - low > 2. * gap + 12.,
+            "{figure}: no room for {}",
+            text
+        );
+        let sides = [a, b].map(|p| {
+            let past = line + 4. * (line - p[1 - i]).signum();
+            vec![p, on(p[i], past)]
+        });
+        let head = |at: f64, way: f64| {
+            vec![
+                on(at + 5. * way, line - 3.),
+                on(at, line),
+                on(at + 5. * way, line + 3.),
+            ]
+        };
+        let lines = [
+            vec![on(low, line), on(middle - gap, line)],
+            vec![on(middle + gap, line), on(high, line)],
+            head(low, 1.),
+            head(high, -1.),
+        ];
+        for p in lines.iter().chain(&sides).flatten() {
+            self.bounds.merge(&AABB::from_point(*p));
+        }
+        let [x, y] = on(middle, line);
+        let half = text_width(&text) / 2.;
+        self.bounds.merge(&AABB::from_corners(
+            [x - half, y - TEXT / 2.],
+            [x + half, y + TEXT / 2.],
+        ));
+        write!(
+            self.paths,
+            r##"<path stroke="{GREY}" stroke-width="{THIN}" d="{}"/><path stroke="{BLACK}" d="{}"/>"##,
+            path(&sides, false),
+            path(&lines, false)
+        )?;
+        write!(
+            self.texts,
+            r#"<text x="{}" y="{}" text-anchor="middle">{}</text>"#,
+            number(x),
+            number(y + 4.6),
+            plain(&text)
+        )?;
+        Ok(())
+    }
+
     fn finish(self, camera: &Camera) -> (String, [f64; 5]) {
         let ([x0, y0], [x1, y1]) = (self.bounds.lower(), self.bounds.upper());
         let (x0, y0) = (x0 - 3., y0 - 3.);
@@ -531,6 +600,10 @@ pub(super) fn figure(
                 .map(|p| Ok(camera.flat(place(p)?)))
                 .collect::<Result<Vec<_>>>()?;
         svg.label(l, &flat, say(&l.text))?;
+    }
+    for m in &f.measure {
+        let ends = [camera.flat(place(&m.from)?), camera.flat(place(&m.to)?)];
+        svg.measure(m, ends, camera.scale, &f.name)?;
     }
     for (m, ends) in f.mark.iter().zip(marks) {
         let joint = matches!(&m.at, Place::Part(name) if listed(&book.joint, name));

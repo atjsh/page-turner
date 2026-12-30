@@ -1,4 +1,4 @@
-/* The assembly guides: a narrow column of text, numbered steps, line drawings. */
+/* The guides: a narrow column of text, numbered steps, line drawings. */
 .manual {
   max-width: 40rem;
   margin: 0 auto;
@@ -35,7 +35,7 @@
 
 .manual h3 {
   margin: 2.5rem 0 0.75rem;
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
 }
 
@@ -132,6 +132,45 @@
   margin: 0;
 }
 
+/* The keys of one half with what Fn does. Both halves have the same scale, and the letters are at least 10 px high on a phone. */
+.manual .keys {
+  display: block;
+  width: calc(var(--width) / 168 * min(100%, 34rem));
+  margin: 1.5rem 0;
+}
+
+.keys rect {
+  fill: white;
+  stroke: #b5b5b5;
+  stroke-width: 0.35;
+}
+
+.keys text {
+  fill: #6f6f6f;
+  font-size: 4.6px;
+  text-anchor: middle;
+}
+
+.keys .other rect {
+  stroke: black;
+}
+
+.keys .does {
+  fill: black;
+  font-size: 5.4px;
+  font-weight: 600;
+}
+
+.keys .held rect {
+  fill: black;
+}
+
+.keys .held text {
+  fill: white;
+  font-size: 5.4px;
+  font-weight: 600;
+}
+
 /* A step: a large picture, a row of small ones to choose from, and what to do. */
 .step {
   margin: 3.5rem 0;
@@ -139,7 +178,6 @@
 
 .manual .step h3 {
   margin: 0 0 1rem;
-  font-size: 1.25rem;
 }
 
 .step h3 span {
@@ -575,6 +613,12 @@
   .manual img {
     margin: 0;
     zoom: 0.7;
+  }
+
+  .manual .keys {
+    width: calc(var(--width) * 0.75mm);
+    margin: 3mm 0;
+    break-inside: avoid;
   }
 
   .manual :is([width^="5"], [width^="6"]) {

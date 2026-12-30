@@ -1,0 +1,35 @@
+---
+// One half from above with the names of its keys, and in bold what they do together with Fn.
+import keymap from '../../../../firmware/split-keyboard/boards/split_keyboard/split_keyboard.keymap?raw';
+import table from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
+import { speak, type Language } from '../i18n';
+import { layers, rows } from './keymap';
+
+interface Props { language: Language; half: 'L' | 'R' }
+const { language, half } = Astro.props;
+const t = speak(language);
+const [plain, fn] = layers(keymap);
+const PITCH = 19.05, HEIGHT = 5 * PITCH;
+const places = rows(table).filter(({ side }) => side === half);
+const keys = places.filter(({ key }) => key !== 'cover').map(key => {
+  const at = Number(key.position), width = Number(key.span_u) * PITCH;
+  const { name = '', seconds } = fn[at];
+  return {
+    x: Number(key.x_start) + 0.9, y: HEIGHT - Number(key.cap_y) - PITCH / 2 + 0.9, width: width - 1.8,
+    base: plain[at].name!, name: seconds ? t('guide.hold', { seconds }) : name,
+  };
+});
+const width = Math.max(...places.map(key => Number(key.x_start) + Number(key.span_u) * PITCH));
+const shows = keys.filter(({ name }) => name).map(({ base, name }) => `${base}: ${name}`).join(', ');
+---
+<svg class="keys" style={`--width: ${width}`} viewBox={`-1 -1 ${width + 2} ${HEIGHT + 2}`} role="img" aria-label={`Fn. ${shows}`}>
+  <rect class="case" x="0" y="0" width={width} height={HEIGHT} rx="2.5" />
+  {keys.map(({ x, y, width, base, name }) => (
+    <g class:list={{ held: base === 'Fn', other: name }}>
+      <rect {x} {y} {width} height={PITCH - 1.8} rx="2" />
+      {base === 'Fn' || !name
+        ? <text x={x + width / 2} y={y + 10.4}>{base}</text>
+        : <><text x={x + width / 2} y={y + 6.4}>{base}</text><text class="does" x={x + width / 2} y={y + 13.8}>{name}</text></>}
+    </g>
+  ))}
+</svg>

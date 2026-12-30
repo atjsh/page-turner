@@ -1,9 +1,9 @@
 {
-  "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": "Assembly step progress", "step": "Step {{number}}", "play": "Play in 3D" },
+  "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
   "home": "Page Turner and Split Keyboard.",
   "language": "Choose your language",
-  "pages": { "overview": "Overview", "assembly": "Assembly guide", "specs": "Specifications" },
-  "titles": { "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
+  "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
+  "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
   "related": "Related pages",
   "contents": "Contents",
   "save": "Download as PDF",

@@ -13,7 +13,8 @@ while the deck stands up behind the base. Name/ and Part/ only mark the place fo
 wires.csv holds the routes and diodes.csv the diodes, both in the frame of the keys (../enclosure/geometry.py).
 Its column `bench` is the first part of a way while the base lies open behind the deck (Back/), for the pictures
 of a whole half. It ends in a point of the route, which goes on from there. Tab/ are the holders on the bench with
-the wires at their tabs, each of which leaves the way it goes on in the case.
+the wires at their tabs, each of which leaves the way it goes on in the case. Use/ is what the user guide shows around
+the finished keyboard: a computer, cables, and a magnetic stand with its ring and feet.
 """
 
 import sys
@@ -779,6 +780,61 @@ def tools():
     put("Bare/4/Joint", M.sphere(0.4, 24).scale((1.2, 0.9, 1)).translate(tuple(end + (-0.25, 0, -0.25))))
 
 
+# Under each half, in mm from its outer side and from its front: the middle of the ring for a magnetic stand, and five feet.
+RING = {"L": (67, 55), "R": (79, 57)}
+FEET = [(6, 29), (6, 89), (37, 6), (-6, 6), (-6, 89)]  # negative: from the inner side
+TILT = 20  # of the stand in the drawing
+
+
+def cable(name, points, plugs):
+    """A USB-C cable along the points, with a plug at the first and at the last one: the way it points."""
+    points = [np.array(p, float) for p in points]
+    for i, (at, way) in enumerate(zip((points[0], points[-1]), plugs), 1):
+        grip = box(-5.8, 5.8, 0, 19, -2.9, 2.9) + leaded.between((0, 18, 0), (0, 27, 0), 5, 3.8, 24)
+        nose = box(-4.15, 4.15, -0.9, 0, -1.25, 1.25)
+        put(f"{name}/Plug {i}", (grip + nose).rotate((0, 0, way)).translate(tuple(at)), tilt=False)
+        a = math.radians(way)
+        points[0 if i == 1 else -1] = at + 26 * np.array((-math.sin(a), math.cos(a), 0))
+    put(f"{name}/Cable", tube(rounded(points, 14), 3.4, 16), tilt=False)
+
+
+def use():
+    """Around the finished keyboard. The ports are where web_model.py has them."""
+    for side in "LR":
+        base = parts[f"{side}/Base"][0] - [RIGHT if side == "R" else 0, 0, 0]
+        (x0, y0, _), (x1, _, _) = base.min(0), base.max(0)
+        outer, inner = (x1, x0) if side == "R" else (x0, x1)
+        way = np.sign(inner - outer)
+        x, y = outer + way * RING[side][0], y0 + RING[side][1]
+        # Closes the gaps between the rear keycaps, or a plug behind them would show through as black dots.
+        put(f"{side}/Use/Gaps", box(x0 + 2, x1 - 2, 93.2, 93.8, 9, 17), tilt=False)
+        # What touches is 0.01 mm apart, more than the model is rounded.
+        ring = M.cylinder(0.59, 28, 28, 96) - M.cylinder(1, 23, 23, 96).translate((0, 0, -0.2))
+        put(f"{side}/Use/Ring", ring, (x, y, -0.6), tilt=False)
+        put(f"{side}/Use/Ring middle", M.cylinder(0.05, 0.9, 0.9, 32), (x, y, -0.05), tilt=False)
+        for i, (a, b) in enumerate(FEET, 1):
+            put(f"{side}/Use/Foot/{i}", M.cylinder(1.99, 3, 3, 48), ((outer if a > 0 else inner) + way * a, y0 + b, -2), tilt=False)
+        # The head touches the ring of a half that is turned round the middle of the ring.
+        head = (M.cylinder(5.99, 29, 29, 96).translate((0, 0, -6.6)) + M.cylinder(8, 6, 6, 48).translate((0, 0, -14))).rotate((0, -way * TILT, 0))
+        ball = np.array((way * math.sin(math.radians(TILT)) * 19, 0, -19 * math.cos(math.radians(TILT))))
+        for part, q in (("Head", head), ("Ball", M.sphere(9, 64).translate(tuple(ball))),
+                        ("Foot", M.cylinder(30, 6, 6, 48).translate((ball[0], 0, -52)) + M.cylinder(5, 42, 42, 96).translate((ball[0], 0, -57)))):
+            put(f"{side}/Use/Stand/{part}", q, (x, y, 0), tilt=False)
+    outer, inner, left = (RIGHT + 155.99, 94.7, 3.87), (RIGHT + 11, 94.7, 4.32), (10.85, 94.7, 3.87)
+    low = 1.75  # the cables lie on the desk
+    cable("Use/To the computer", [outer, (outer[0], 150, low), (345, 150, low), (345, 235, low), (302, 235, 6)], (0, -90))
+    cable("Use/Between the halves", [inner, (inner[0], 142, low), (left[0], 142, low), left], (0, 0))
+
+    def plate(x0, x1, y0, y1, z0, z1, r):
+        return m.CrossSection([rr(x0, x1, y0, y1, r)]).extrude(z1 - z0).translate((0, 0, z0))
+
+    put("Use/Computer/Body", plate(0, 302, 175, 385, 0, 10, 8), tilt=False)
+    put("Use/Computer/Keys", plate(18, 284, 262, 365, 9.95, 10.4, 3), tilt=False)
+    put("Use/Computer/Pad", plate(101, 201, 184, 250, 9.95, 10.1, 3), tilt=False)
+    screen = plate(0, 302, 0, 205, 0, 5, 8) + plate(8, 294, 8, 197, 4.9, 5.2, 3)
+    put("Use/Computer/Screen", screen.rotate((105, 0, 0)).translate((0, 385, 11)), tilt=False)
+
+
 Y0 = 94.525  # rear face of the case in the frame of the keys
 SWITCH = {}
 # The wires at each holder and where they lead, in mm from its middle: + or -, the wire and what tells two of a kind apart.
@@ -839,6 +895,7 @@ def main():
     tools()
     tabs(holder)
     loose(xiao)
+    use()
     glb.write(OUT / "split-keyboard.glb", parts)
     save_routes(wires)
     print(len(parts), "parts", round(sum(len(t) for _, t in parts.values()) / 1e3), "k triangles")
