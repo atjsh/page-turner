@@ -8,6 +8,7 @@ import sys
 from functools import cache
 from itertools import combinations
 from math import cos, hypot, radians, sin
+from multiprocessing import Pool
 
 sys.dont_write_bytecode = True
 
@@ -184,6 +185,10 @@ def thickness(q, k):
     return (d.min(), d[ledge].min(), d[roof].min(), d[rails].min(initial=length))
 
 
+def printed_thickness(label, k):
+    return thickness(read(OUT / f"{label}.stl"), k)
+
+
 def check_dots(q, k, label):
     marks = caps.dots(k)
     if marks.is_empty():
@@ -311,7 +316,7 @@ def check():
         if what not in minima or value < minima[what][0]:
             minima[what] = value, label
 
-    blanks, meshes = {}, {}
+    blanks, meshes, solids = {}, {}, {}
     for row in caps.CAPS:
         stem = caps.print_name(row)
         if stem not in blanks:
@@ -321,11 +326,7 @@ def check():
                 q = read_cap(label, print_shapes[label], web[stem])
                 record("post to stem wall", label, post_gaps(q, k, label, slot), 0.27)
                 check_dots(print_shapes[label], k, label)
-                for (what, limit), d in zip(
-                    [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)],
-                    thickness(q, k),
-                ):
-                    record(what, label, d, limit)
+                solids[label] = k
                 if not suffix:
                     blanks[stem] = q
                 else:
@@ -338,6 +339,12 @@ def check():
             meshes[key] = blanks[stem].rotate((0, 0, caps.rotation(row)))
             post_gaps(meshes[key], caps.shape(row), key, caps.SLOTS[""])
             closed(caps.cap(row, light=True), key)
+    limits = [("round end", END), ("ledge", LEDGE), ("roof", WALL), ("rail", WALL)]
+    with Pool(4) as pool:  # each needs up to 400 MB
+        found = pool.starmap(printed_thickness, solids.items(), chunksize=1)
+    for label, depths in zip(solids, found):
+        for (what, limit), d in zip(limits, depths):
+            record(what, label, d, limit)
     print(
         f"{len(caps.CAPS)} keys, {len(print_shapes)} closed solids, "
         f"{len(web)} web shapes, {len(meshes)} orientations"
