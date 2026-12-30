@@ -63,7 +63,9 @@ NUT_SLOT = 3.56
 SLIDE = 1.2  # the base closes with this last movement to the rear
 # Three sliders differ in the toe of the battery lock only; notches in the lower edge tell
 # them apart. Use the first of 1, 2, 3 with which the base comes off at OFF.
-TOES = {"slider-1": 2.30, "slider-2": 2.00, "slider-3": 1.70}
+TOES = {"slider-1": 2.30, "slider-2": 1.95, "slider-3": 1.80}
+# Clearance above the left ledges during the closing slide. Stiffer resin needs more room.
+HOOK_GAPS = {"base": 0.20, "base-resin": 0.25}
 HOOKS = ((-11.8, 0.0), (-0.75, 0.5))  # y, and how much lower to pass the XIAO
 # Hooks at the slider's side: y, half width, reach. The first stands in the round corner.
 LEFT = ((-15.5, 1.1, 19.95), (0.4, 1.7, 20.35), (10.0, 1.7, 20.35))
@@ -254,7 +256,7 @@ def root(x, X, y, side, radius):
     return along_x(([(y, FLOOR)] + arc)[::side], x, X)
 
 
-def base():
+def base(hook_gap):
     rings = []
     for f in np.linspace(0, 1, 24):  # rounded lower edge, a full wall up to the seam
         t = (1 - f) * pi / 2
@@ -278,7 +280,7 @@ def base():
         else:
             s += root(17.10, end, y - w, -1, 0.75)
         s += root(17.10, end, y + w, 1, 0.75)
-        lip = -7.23 + 0.20  # Clearance above the ledge for the closing slide.
+        lip = -7.23 + hook_gap
         side = [(y - w, lip), (y + w - 0.84, lip), (y + w, lip + 0.40)]
         s += along_x([*side, (y + w, -5.30), (y - w, -5.30)], 17.10, tip)
 
@@ -456,7 +458,7 @@ def cap(key, channel):
 def parts():
     """Every printed part by its STL name, as on the finished keyboard."""
     out = {f"{name}-frame": frame(board) for name, board in BOARDS.items()}
-    out["base"] = base()
+    out |= {name: base(gap) for name, gap in HOOK_GAPS.items()}
     out |= {name: slider(name) for name in TOES}
     for name, channel in (("", 1.22), ("-tight", 1.12), ("-wide", 1.32)):
         out["cap-left" + name] = cap(TH.parts["SW2"], channel)

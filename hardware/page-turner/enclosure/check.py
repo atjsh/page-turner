@@ -10,14 +10,14 @@ import sys
 sys.dont_write_bytecode = True
 
 import heapq
-from itertools import combinations, pairwise
+from itertools import combinations, pairwise, product
 from math import cos, radians, sin, tan
 from multiprocessing import Pool
 
 import numpy as np
 
 from case import A1, BOARD, BOARDS, BOARD_TOP, BT1, FLOOR, HALF, HERE, M, TOES
-from case import LEFT, NUT_FACE, NUT_SLOT
+from case import HOOK_GAPS, LEFT, NUT_FACE, NUT_SLOT
 from case import SLIDE, along_y, bar, box, holder_plan, nut, parts, port, prism
 from case import real, rect, rod, union
 from common.cad import Group, TOUCH, overlap, read
@@ -179,19 +179,24 @@ def check_print_dimensions():
                         if z > 8.32:
                             assert np.allclose(slot, width + 0.10, atol=0.002), (key, suffix)
 
-    base = stl("base")
+    for key, gap in HOOK_GAPS.items():
+        check_base(key, gap)
+    print("ok    Cap slots, left hook clearances and board supports")
+
+
+def check_base(key, expected_gap):
+    base = stl(key)
     for name in BOARDS:
         frame = stl(f"{name}-frame")
         for y, w, tip in LEFT:
             window = box(-tip + 0.05, -19.4, y + w - 1, y + w - 0.5, -8, -6)
             gap = (base ^ window).bounding_box()[2] - (frame ^ window).bounding_box()[5]
-            assert abs(gap - 0.20) < 1e-5, (name, y, gap)
+            assert abs(gap - expected_gap) < 1e-5, (key, name, y, gap)
 
     supports = ((0, 1), (6, -16.75), (-13.9, 2.8), (16, -4.25), (-16, 15.75), (-1.6, 18))
     for x, y in supports:
         tip = base ^ box(x - 0.5, x + 0.5, y - 0.4, y + 0.4, FLOOR, BOARD)
-        assert abs(BOARD - tip.bounding_box()[5] - 0.50) < 1e-5, (x, y)
-    print("ok    Cap slots, left hook clearance and board supports")
+        assert abs(BOARD - tip.bounding_box()[5] - 0.50) < 1e-5, (key, x, y)
 
 
 def fastener():
@@ -204,10 +209,11 @@ def fastener():
     assert NUT_SLOT > 3.41 and 1.90 - 0.30 > 1.30
     fill = (NUT_SLOT + 0.30 - 3.02) / 2
     assert fill < 0.50
-    post = stl("base")
     gauge = real(nut(NUT_FACE - 1.60, NUT_FACE, 3.50))
-    for z in np.linspace(0, 5, 21):
-        assert overlap(post, gauge.translate((0, 0, z))) < TOUCH
+    for key in HOOK_GAPS:
+        post = stl(key)
+        for z in np.linspace(0, 5, 21):
+            assert overlap(post, gauge.translate((0, 0, z))) < TOUCH
     # Furthest possible tip, including long screw, deep head and short grip.
     tip = real(bar(1.60, HALF - 6.24 - inset - 0.60, NUT_FACE))
     gaps = []
@@ -275,11 +281,11 @@ INSERT = (
 
 
 def check(job):
-    name, thick = job
+    name, bottom, thick = job
     faults, notes = [], []
     e = assemble(name, thick)
     case = {k: stl(k) for k in ("cap-left", "cap-right")}
-    case |= {"frame": stl(f"{name}-frame"), "base": stl("base")}
+    case |= {"frame": stl(f"{name}-frame"), "base": stl(bottom)}
     sliders = [stl(k) for k in TOES]
     long, slider = sliders[0], sliders[1]  # the second one fits a print without error
     case["slider"] = slider
@@ -391,7 +397,7 @@ def check(job):
         notes.append(f"{a} to {b} {gap:.2f} mm")
         if gap < 0.30:
             faults.append(f"{a} to {b} is too close")
-    return f"{name} with a {thick:.2f} mm XIAO", faults, notes
+    return f"{name}, {bottom} with a {thick:.2f} mm XIAO", faults, notes
 
 
 def lock(job):
@@ -400,13 +406,13 @@ def lock(job):
     Until the keys are soldered, and a little after, the board can move 0.5 sideways and
     takes the lever along. Both the middle and nearly the end of that way are tried.
     """
-    name, key = job
+    name, bottom, key = job
     faults, notes = [], []
     e = assemble(name, 1.25)
     still = [stl(f"{name}-frame"), stl("cap-left"), stl("cap-right")]
     lever = e.pop("SW1.lever")
     parts_ = union([q for k, q in e.items() if k not in ("Nut", "Screw")])
-    base, slider = stl("base"), stl(key)
+    base, slider = stl(bottom), stl(key)
     for shift in (0, 0.45):
         for travel in (0, 0.75, 1.5):
             board = parts_ + lever.translate((-travel, 0, 0))
@@ -421,11 +427,11 @@ def lock(job):
                 faults.append(f"base comes off with the lever at {travel}")
             if not free and travel == 1.5 and key != "slider-1":
                 faults.append("base does not come off at OFF")
-    return f"{name} with {key}, toe {TOES[key]:.2f} mm", faults, notes
+    return f"{name}, {bottom} with {key}, toe {TOES[key]:.2f} mm", faults, notes
 
 
 def run(job):
-    return lock(job) if job[1] in TOES else check(job)
+    return lock(job) if job[2] in TOES else check(job)
 
 
 if __name__ == "__main__":
@@ -439,8 +445,7 @@ if __name__ == "__main__":
         ok = closed and abs(apart) < 1e-3
         print("ok   " if ok else "WRONG", f"{name}.stl: one closed part, as in case.py")
         faults += [] if ok else [name]
-    jobs = [(board, thick) for board in BOARDS for thick in XIAO_BOARDS]
-    jobs += [(board, slider) for board in BOARDS for slider in TOES]
+    jobs = product(BOARDS, HOOK_GAPS, (*XIAO_BOARDS, *TOES))
     with Pool() as pool:
         for what, found, notes in pool.imap(run, jobs):
             print("ok   " if not found else "WRONG", what)
