@@ -1,0 +1,90 @@
+---
+description: How to turn the Solid Keyboard on, connect it, use its Fn key, and change its batteries and firmware. With drawings.
+---
+
+import FnKeys from '../FnKeys.astro';
+
+## Warning
+
+> **Coin cells**
+>
+> A swallowed coin cell can cause serious injury within a short time. Keep coin cells away from children and pets. If one is swallowed, go to a hospital emergency department at once.
+
+## Part names
+
+![The keyboard from the front. The Fn key is at the right end of the second row from the front](../solid-keyboard/front.svg)
+
+![The keyboard from the rear. The USB-C port is in the middle, and the power slider is near one end](../solid-keyboard/rear.en.svg)
+
+## Turn it on and off
+
+### Turn on the keyboard
+
+![Seen from the rear, pushing the power slider towards the near end of the keyboard](../solid-keyboard/power.svg)
+
+1. Push the power slider towards the near end of the keyboard. Push it the other way to turn the power off.
+
+### Automatic switch-off
+
+The keyboard turns itself off after 15 minutes without a key press. Any key turns it on again. On USB power it stays on.
+
+## Connect it
+
+### Connect by Bluetooth
+
+Turn on the keyboard, and choose `Solid Keyboard` in the Bluetooth settings of the computer.
+
+### Connect by USB-C
+
+![The USB-C port of the keyboard joined to a laptop with a cable](../solid-keyboard/usb.svg)
+
+1. Connect the USB-C port to the computer.
+
+### Connect another computer
+
+![Pressing Fn and N together](../solid-keyboard/fn-n.svg)
+
+1. Hold Fn and press N for 3 seconds. The keyboard forgets the previous computer.
+2. Delete `Solid Keyboard` from the Bluetooth list of the previous computer.
+3. In the Bluetooth settings of the new computer, choose `Solid Keyboard`.
+
+## The Fn key
+
+While you hold Fn, the keys do what the bold letters say. N and B must be pressed for 3 seconds. N is for [connecting another computer](#connect-another-computer), B for [updating the firmware](#update-the-firmware).
+
+<FnKeys language={props.language} product="solid-keyboard" half="L" />
+
+<FnKeys language={props.language} product="solid-keyboard" half="R" />
+
+## Change the batteries
+
+Change both batteries together. First push the power slider towards the middle of the keyboard to turn the power off.
+
+### Open a battery door
+
+![Undoing the screw of a battery door and lifting the door out, front first](../solid-keyboard/door-open.svg)
+
+1. Turn the keyboard over on the desk and undo the screw of one battery door.
+2. Lift the door out, front first.
+
+   **Important:** Open only one door at a time. While a door is open, do not lift the keyboard or pull off keycaps.
+
+### Change the battery
+
+![Lifting the battery out of its holder](../solid-keyboard/cell-out.svg) ![Inserting the battery into the holder at an angle with its + side showing](../solid-keyboard/cell.svg)
+
+1. Lift the battery at the wide + contact.
+2. Slide it out from under the two plastic lips.
+3. With the + side of a new CR2032 battery showing, slip its edge under the two plastic lips, then press it down at the wide + contact.
+4. Close the door and turn its screw only until the head touches. Only then open the other door, and change that battery too.
+5. Turn the power on. You do not need to connect again.
+
+## Update the firmware
+
+### Copy the new firmware
+
+![Pressing Fn and B together](../solid-keyboard/fn-b.svg)
+
+1. Connect the keyboard to a computer with the USB cable.
+2. Hold Fn and press B for 3 seconds. A drive called `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+3. From [`solid-keyboard-firmware.zip`](../solid-keyboard-firmware.zip), copy `solid_keyboard.uf2` to the drive. The drive disappears by itself when the copy is done. A copy error or a message that the drive was not ejected is fine.

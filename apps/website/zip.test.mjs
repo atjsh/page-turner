@@ -9,13 +9,14 @@ process.chdir(import.meta.dirname);
 const files = name => downloads.find(download => download.name === name).files();
 const stl = (slug, name) => readFileSync(`../../hardware/${slug}/enclosure/stl/${name}.stl`);
 const triangles = file => Buffer.from(file).readUInt32LE(80);
-const common = slug => slug === 'split-keyboard'
+const common = slug => slug.endsWith('-keyboard')
   ? shared(slug, readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8'))
   : [];
 
-for (const slug of ['page-turner', 'split-keyboard']) {
+for (const [slug, doors] of [['page-turner', 0], ['split-keyboard', 3], ['solid-keyboard', 2]]) {
   test(`${slug}: every way of printing has the same parts`, () => {
     const names = Object.keys(files(`${slug}-sls`));
+    assert.equal(names.filter(name => /^(\w+-)?door/.test(name)).length, doors, 'battery doors');
     for (const way of ['mjf', 'fdm', 'resin']) assert.deepEqual(Object.keys(files(`${slug}-${way}`)), names, way);
     const prints = readdirSync(`../../hardware/${slug}/enclosure/stl`).filter(name => !/^prod2-sm|-(tight|wide|flex|flat|resin)\.stl$/.test(name));
     assert.deepEqual(names.filter(name => !name.includes('/')).sort(), [...prints.map(name => name.replace('prod2-th-', '')), ...common(slug).map(({ name }) => `${name}.stl`)].sort());
@@ -32,11 +33,17 @@ test('the parts that differ from one way of printing to another', () => {
     assert.notEqual(triangles(stl('split-keyboard', `${half}-base`)), triangles(stl('split-keyboard', `${half}-base-flat`)));
     assert.notEqual(triangles(stl('split-keyboard', `${half}-deck`)), triangles(stl('split-keyboard', `${half}-deck-flex`)));
   }
+  for (const [way, deck] of [['sls', ''], ['mjf', '-flex'], ['fdm', '-flex'], ['resin', '-flex']]) {
+    const all = files(`solid-keyboard-${way}`);
+    assert.equal(triangles(all['deck.stl']), triangles(stl('solid-keyboard', `deck${deck}`)), `${way} deck`);
+    assert.equal(triangles(all['base.stl']), triangles(stl('solid-keyboard', 'base')), `${way} base`);
+  }
+  assert.notEqual(triangles(stl('solid-keyboard', 'deck')), triangles(stl('solid-keyboard', 'deck-flex')));
 });
 
-test('the prints that keyboards share', () => {
-  const all = files('split-keyboard-sls');
-  const used = common('split-keyboard').map(({ name, file }) => {
+for (const slug of ['split-keyboard', 'solid-keyboard']) test(`${slug}: the prints that keyboards share`, () => {
+  const all = files(`${slug}-sls`);
+  const used = common(slug).map(({ name, file }) => {
     assert.deepEqual(Buffer.from(all[`${name}.stl`]), readFileSync(`../../${file}.stl`), name);
     return file.split('/').at(-1);
   });

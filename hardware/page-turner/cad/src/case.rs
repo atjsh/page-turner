@@ -4,11 +4,7 @@ use crate::cap::cap;
 use cad::{bought::holder_plan, *};
 use indexmap::IndexMap;
 use rayon::prelude::*;
-use std::{
-    f64::consts::{FRAC_PI_2, PI},
-    path::PathBuf,
-    sync::LazyLock,
-};
+use std::{f64::consts::PI, path::PathBuf, sync::LazyLock};
 
 pub fn here() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -65,7 +61,7 @@ fn power_x() -> f64 {
     -BOARDS["prod2-th"].parts["SW1"].x
 }
 /// Where x = 0 of the slider's own frame lies.
-fn knob() -> f64 {
+fn slider_x() -> f64 {
     power_x() - 11.82
 }
 // Outside: 44 x 42.5.
@@ -84,6 +80,7 @@ const POWER: f64 = 2.8; // superellipse corners
 const WALL: f64 = 1.02; // thinnest wall of the frame; the printer asks for 1.0
 const UNDER: f64 = FLOOR - 1.60;
 const USB_Z: [f64; 2] = [-8.845, -4.625]; // opening
+const KNOB_Z: f64 = -7.04;
 // Clearance at the sides and rear, extra room at the front to tip the board in.
 const GAP: f64 = 0.50;
 const LEAD: f64 = 2.70;
@@ -377,14 +374,11 @@ fn frame(pcb: &Board) -> M {
     ));
 
     // Power slider.
-    body.cut(&port(
+    body.cut(&knob::opening(
         power_x() + 0.46,
-        -7.04,
-        7.24,
-        3.00,
+        KNOB_Z,
         HALF - 3.5,
         HALF + 3.5,
-        1.00,
     ));
     for (y, d) in HOOKS {
         let pocket = [
@@ -585,7 +579,7 @@ fn base(hook_gap: f64) -> M {
     let (low, high) = (FLOOR - 0.02, FLOOR + 0.6);
     let feet = &along_y(&[[5.40, low], [6.02, low], [5.40, high]], y, end)
         + &along_y(&[[2.32, low], [2.94, low], [2.94, high]], y, end);
-    s.add(&(&lock + &feet).translate(knob() + 5.8, 0., 0.));
+    s.add(&(&lock + &feet).translate(slider_x() + 5.8, 0., 0.));
 
     let holder = real(bt1().place(prism(&offset(&holder_plan(), 0.4, 0), -9.23, 0.)));
     for y in [0., SLIDE] {
@@ -645,25 +639,7 @@ fn slider(toe: f64, n: usize) -> M {
         ];
         q = &q - &along_y(&notch, h - 4., h);
     }
-    let slab = |a: f64, z: f64| {
-        port(
-            power_x() - 0.25,
-            -7.04,
-            4.28 + 2. * a,
-            2.20 + 2. * a,
-            z,
-            z + 0.012,
-            0.65 + a,
-        )
-    };
-    let turn = linspace(0., FRAC_PI_2, 11);
-    let front = turn
-        .clone()
-        .map(|t| slab(0.25 * (1. - t.sin()), y - 0.006 + 0.25 * (1. - t.cos())));
-    let back = turn.map(|t| slab(-0.32 * (1. - t.cos()), h + 1.22 - 0.332 + 0.32 * t.sin()));
-    let slabs: Vec<_> = front.chain(back).collect();
-    let rings: Vec<_> = slabs.windows(2).map(|p| (&p[0] + &p[1]).hull()).collect();
-    &q.translate(knob(), 0., 0.) + &union(&rings)
+    &q.translate(slider_x(), 0., 0.) + &knob::knob(power_x() - 0.25, KNOB_Z, y, h + 1.22)
 }
 /// Every printed part by its STL name, as on the finished keyboard.
 pub fn parts() -> Parts {

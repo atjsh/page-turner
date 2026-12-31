@@ -2,6 +2,7 @@
 //! compiles the C++ library Manifold, which needs Git, CMake and a C++ compiler. The website does not use it.
 pub mod bought;
 pub mod glb;
+pub mod knob;
 pub mod leaded;
 pub mod stabiliser;
 pub mod sweep;

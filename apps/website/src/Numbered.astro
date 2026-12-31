@@ -1,0 +1,6 @@
+---
+// Numbers the steps of a guide from 1. The texts come from src/manual with {{number}} in place of the number.
+let number = 0;
+const html = (await Astro.slots.render('default')).replaceAll('{{number}}', () => String(++number));
+---
+<Fragment set:html={html} />

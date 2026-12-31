@@ -67,8 +67,8 @@ impl Model {
 /// What goes into the base from above, in this order.
 fn into_base(m: &Model) -> Result<Vec<Report>> {
     let slider = [
-        [0., -3.2, 12.],
-        [0., -3.2, 0.1],
+        [0., -3.6, 12.],
+        [0., -3.6, 0.1],
         [0., -0.7, 0.1],
         [0., 0., 0.],
     ];

@@ -25,7 +25,11 @@ fn main() -> Result<()> {
         Cli::Images { folder } => images::check_folder(&folder),
         Cli::Model => {
             let public = root.join("apps/website/public");
-            for slug in ["page-turner", "split-keyboard"] {
+            for (slug, cases) in [
+                ("page-turner", &[][..]),
+                ("split-keyboard", &["L", "R"]),
+                ("solid-keyboard", &["S"]),
+            ] {
                 let enclosure = root.join(format!("hardware/{slug}/enclosure"));
                 let dims = model::check_files(
                     &public.join(format!("{slug}.glb")),
@@ -33,11 +37,16 @@ fn main() -> Result<()> {
                     &enclosure.join("dimensions.csv"),
                 )?;
                 // Page Turner's web_model.py compares its prints itself.
-                if slug == "split-keyboard" {
+                if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
                     let table = enclosure.join("keys.csv");
                     let covers = key_table::shared_covers(&table)?;
-                    prints::check_shared(&root.join("hardware/keyboard/stl"), &covers, &dims)?;
+                    prints::check_shared(
+                        &root.join("hardware/keyboard/stl"),
+                        cases,
+                        &covers,
+                        &dims,
+                    )?;
                     let keys = key_table::read(&table)?;
                     prints::check_caps(&root.join("hardware/keycaps/stl"), &keys, &dims)?;
                 }

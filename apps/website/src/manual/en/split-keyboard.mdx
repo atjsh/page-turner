@@ -4,6 +4,15 @@ description: How to solder and assemble a wireless keyboard in two halves by han
 
 import PartTable from '../PartTable.astro';
 import WireTable from '../WireTable.astro';
+import BoardSteps from './keyboard/board.mdx';
+import DiodeCut from './keyboard/diode-cut.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import Fdm from './keyboard/fdm.mdx';
+import Grease from './keyboard/grease.mdx';
+import HolderTabs from './keyboard/holder-tabs.mdx';
+import OneWire from './keyboard/one-wire.mdx';
+import Trial from './keyboard/trial.mdx';
+import Voltage from './keyboard/voltage.mdx';
 import { outletCut } from '../wires';
 
 ## Legend
@@ -91,47 +100,11 @@ The prints differ slightly from method to method. Take the file for the one you 
 
 `x45` at the end of a file name means that you print it 45 times. Print a file without an `x` once. Print the keycaps only after [Try a keycap first](#try-a-keycap-first).
 
-### FDM settings
-
-The FDM files already lie the way they are printed. Do not turn them.
-
-| Setting | Value |
-|---|---|
-| Nozzle | 0.4 mm |
-| Layer height | 0.12 mm |
-| Walls | 3, variable width (Arachne) |
-| Infill | 100% |
-| Supports | Normal, everywhere. Decks and bases from the bed only |
-| Support angle | 45° |
-| Supports under bridges | On |
-| Supports of the decks | Style Snug, side gap 0.15 mm |
-
-*Note:* Supports leave marks on the top of keycaps printed by FDM. You can print only the keycaps with another method.
+<Fdm both="Decks and bases" deck="the decks" />
 
 ## Try a keycap first
 
-### Choose the keycap files that fit
-
-![Lowering a keycap onto a loose key switch](../split-keyboard/cap-trial.svg)
-
-1. Print one `cap-1u-x45` and one `cap-1.5u-side-x2` first. Push each onto a loose key switch and pull it off again. From a print service, order the ones in the `tight` and `wide` folders too.
-2. If they do not go on, try the same files from the `wide` folder. If they are loose, try the ones from the `tight` folder.
-3. Take all other keycaps from the same folder as the keycaps that fit.
-
-### FDM: clear the wide keycaps
-
-![The underside of a wide keycap, and the tip of a knife pushing the strip of support out of the gap above a spring](../split-keyboard/cap-clear.svg)
-
-1. `cap-2.25u`, `cap-3.25u` and `cap-4.75u` have two sockets with two springs each. With the tip of the knife, push the strip of support above each spring towards the middle of the keycap and pull it out with tweezers.
-2. If it does not come out, have these keycaps printed by SLS.
-
-### Try a wide keycap
-
-![A wide keycap upside down, and above it a key switch and a stabiliser](../split-keyboard/cap-trial-wide.svg)
-
-1. Print one `cap-2.25u-x2` (FDM: clear its gaps as above) and lay it upside down. Press a loose key switch into the middle and the stems of a short stabiliser into the two ends.
-2. All three must snap in, hold, and come off again. If the stabiliser does not go in, check that the gaps above the springs are open.
-3. Now print all other keycaps.
+<Trial wide={<><code>cap-2.25u</code>, <code>cap-3.25u</code> and <code>cap-4.75u</code></>} />
 
 ## Order the board
 
@@ -161,13 +134,7 @@ Do this for both halves. The epoxy hardens while you solder. The broad flat face
 1. Put the nuts into the bare base beside the posts, two on the right half and three on the left half.
 2. Slide them into the slots in the posts.
 
-### Fix the nuts with epoxy
-
-![Seen from the rear, a screw in the nut and a toothpick at the gap beside the nut](../split-keyboard/door-glue.svg)
-
-1. Put a very thin film of grease on the end of a screw only, and turn it three turns into each nut by hand. In the base the screw goes in from above. The nut must lie flat, and the screw must stand in the middle of the hole.
-2. The epoxy sets in 5 to 10 minutes, so mix a little for each half. With a toothpick, fill the gaps between the flat sides of the nut and the slot. Keep it off the thread.
-3. Just before the epoxy hardens, turn the screws a little so that they do not stick. Take them out when the epoxy has fully hardened.
+<Epoxy portion="a little for each half" />
 
 ## Check the XIAO and install the firmware
 
@@ -192,47 +159,7 @@ The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
 
 Both halves use the same board. The front is the side with the outlines of the parts. On the left half, leave the section marked `USB RIGHT ONLY` empty.
 
-### Solder power switch SW1
-
-![Lowering SW1 onto the board, its lever over the edge](../split-keyboard/switch-in.svg) ![Soldering the four corners and three leads of SW1](../split-keyboard/switch-solder.svg)
-
-1. Put the two pegs under SW1 into the holes in the board. The lever points outwards, over the edge of the board.
-2. Solder one corner first. If the switch sits flat on the board, solder the other three corners and the three leads.
-
-### Insert D1 and D2
-
-![Inserting D1 and D2 into the front of the board](../split-keyboard/board-low.svg)
-
-1. Bend the leads at right angles and insert the parts from the front.
-2. The stripes of D1 and D2 go to the square holes.
-
-### Insert R1 and C2
-
-![Inserting R1 and C2 into the front of the board](../split-keyboard/board-mid.svg)
-
-1. Bend the leads of R1 at right angles and insert R1.
-2. Bend the leads of C2 at right angles and insert it so that it lies flat on the board.
-
-### Insert Q1 and C1
-
-![Inserting Q1, and C1 so that it lies past the end of the board](../split-keyboard/board-c1.svg)
-
-1. Lay Q1 with its flat side on the board, bend its leads at right angles and insert them.
-2. Bend the leads of C1 at right angles and insert the long lead (+) into the square hole.
-3. Lay C1 down past the end of the board.
-
-### Solder the back
-
-![The thirteen places to solder on the back of the board](../split-keyboard/board-back.svg)
-
-1. Solder the 13 places marked in black. Leave the other holes empty.
-2. Cut the leads down to less than 0.3 mm.
-
-### Check D1 and D2
-
-![The striped end of D1 and the holes B1 and B2 on the front of the board](../split-keyboard/board-check.svg)
-
-1. In diode mode, put the black probe on the lead at the striped end of D1 and the red probe on the holes B1 and B2 in turn. Both must show 0.2–0.4 V.
+<BoardSteps />
 
 ### Right: insert D21 and D22
 
@@ -293,12 +220,7 @@ Every switch socket gets one diode (1N4148). The right half has 34, the left hal
 | 2 | -, =, Fn, Space | 1, Tab, Space |
 | 3 | None | Esc |
 
-### Cut the lead and tin the free tab
-
-![The lead at the striped end cut to 1.5 mm](../split-keyboard/diode-cut.en.svg)
-
-1. Cut the lead at the striped end, leaving about 1.5 mm from the body.
-2. Put a thin layer of solder on the free tab of the socket. A C wire goes there later.
+<DiodeCut />
 
 ## Solder the wires to the XIAO
 
@@ -315,7 +237,7 @@ Cut the wires as in the tables and strip about 1.5 mm at one end. Wrap a piece 
 
 3. In continuity mode, check that no two neighbouring pads beep.
 
-<WireTable language={props.language} kind="pads" half="R" />
+<WireTable language={props.language} product="split-keyboard" kind="pads" half="R" />
 
 ### Left XIAO
 
@@ -323,20 +245,15 @@ Cut the wires as in the tables and strip about 1.5 mm at one end. Wrap a piece 
 
 1. Solder the wires in the same way, and check the neighbouring pads.
 
-<WireTable language={props.language} kind="pads" half="L" />
+<WireTable language={props.language} product="split-keyboard" kind="pads" half="L" />
 
 ## Join the wires to the board
 
 Cut the wires as in the table and strip about 1.5 mm at both ends. All wires go into their holes from the front of the board and are soldered on the front.
 
-<WireTable language={props.language} kind="power" />
+<WireTable language={props.language} product="split-keyboard" kind="power" />
 
-### Tabs of the battery holders
-
-![The wide tab and the narrow tab of the battery holder](../split-keyboard/holder-tabs.en.svg) ![Solder covering the wire on the tab](../split-keyboard/tab-solder.svg)
-
-1. The wide tab is +. Solder one wire to each of the two tabs of every holder. Lay the stripped end on the tab and cover it with solder.
-2. Let the wires leave the tabs in the directions shown in the next two steps.
+<HolderTabs />
 
 ### Battery holder 1
 
@@ -366,13 +283,7 @@ Cut the wires as in the table and strip about 1.5 mm at both ends. All wires go 
 1. Solder 5V into the hole 5V beside 3V3, and GND into the hole G beside B1.
 2. Do not solder 3V3 yet.
 
-### Check the voltage
-
-![The holes 3V3 and G and the striped end of D1 on the front of the board](../split-keyboard/board-measure.svg)
-
-1. In continuity mode, measure between 5V and G, 3V3 and G, and the lead at the striped end of D1 and G on the board. None may beep. A short beep at the start is normal.
-2. Insert two new batteries into the holders with their + sides showing, and push the lever of the power switch towards ON. There must be about 3 V between 3V3 and G. If not, do not solder 3V3, and check the solder joints again.
-3. Push the lever towards OFF and take out the batteries.
+<Voltage />
 
 ### Solder 3V3
 
@@ -439,11 +350,7 @@ The drawings show the right half. On the left half the XIAO goes into the left c
 
 ## Insert the stabilisers, switches and sockets
 
-### Grease the stabilisers
-
-![Grease on the ends of the wire of a stabiliser](../split-keyboard/stabiliser-grease.svg)
-
-1. Put a little grease on both ends of each wire, where they go into the stems.
+<Grease />
 
 ### Insert the stabilisers
 
@@ -504,31 +411,11 @@ The key side of the deck faces down. All wiring drawings show it like this from 
 
 ## Solder the S wires
 
-An S wire joins the leads at the striped ends of the diodes, one after another. The sections in the tables are the lengths between joints. The first one is from the XIAO to the first joint. Leave it as long as the table says, even where the drawing looks shorter. The case needs that slack to close.
-
-### Solder without cutting the wire
-
-![Copper bared by pushing the insulation, soldered to the lead at the striped end of the diode](../split-keyboard/strip.svg)
-
-1. Hold the wire along its route. At the place nearest the XIAO, cut the insulation all the way round. Push the insulation 1.5 mm towards the end of the wire to bare the copper.
-2. Do the same at each of the other places, one at a time.
-3. Solder the copper to these leads in the order of the numbers.
-
-   **Important:** The deck melts, so never hold the iron there for more than 2 seconds at a time. If solder or wire stands more than 1 mm above the socket tab, the case will not close.
-
-4. In diode mode, put the red probe on the tab with the diode of each key and the black probe on the pad of that S wire on the XIAO. It must show 0.5–0.7 V.
-
-### Using enamelled wire
-
-For both the S wires and the C wires, do this instead of 1 and 2 above.
-
-1. Hold the wire along its route and mark all joints.
-
-2. Take the wire off the deck, and hold an iron at 380 °C with fresh solder on each mark for about 2 seconds. The coating burns off and the solder covers the copper.
+<OneWire />
 
 ## Right: solder the S wires
 
-<WireTable language={props.language} kind="S" half="R" />
+<WireTable language={props.language} product="split-keyboard" kind="S" half="R" />
 
 ### Right: S0, S1 and S2
 
@@ -550,7 +437,7 @@ For both the S wires and the C wires, do this instead of 1 and 2 above.
 
 ## Left: solder the S wires
 
-<WireTable language={props.language} kind="S" half="L" />
+<WireTable language={props.language} product="split-keyboard" kind="S" half="L" />
 
 ### Left: S0, S1 and S2
 
@@ -574,7 +461,7 @@ For both the S wires and the C wires, do this instead of 1 and 2 above.
 
 A C wire joins the free tabs of the sockets one after another. Solder them in the same way as the S wires.
 
-<WireTable language={props.language} kind="C" half="R" />
+<WireTable language={props.language} product="split-keyboard" kind="C" half="R" />
 
 ### Right: C0
 
@@ -614,7 +501,7 @@ A C wire joins the free tabs of the sockets one after another. Solder them in th
 
 ## Left: solder the C wires
 
-<WireTable language={props.language} kind="C" half="L" />
+<WireTable language={props.language} product="split-keyboard" kind="C" half="L" />
 
 ### Left: C0 and C5
 

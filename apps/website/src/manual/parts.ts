@@ -4,10 +4,13 @@ import type { ImageMetadata } from 'astro';
 import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
 import left from '../../../../hardware/split-keyboard/pcb/left/left.kicad_sch?raw';
 import right from '../../../../hardware/split-keyboard/pcb/right/right.kicad_sch?raw';
+import solid from '../../../../hardware/solid-keyboard/pcb/solid/solid.kicad_sch?raw';
 import board from '../../../../hardware/keyboard/pcb/board/board.kicad_sch?raw';
 import layout from '../../../../hardware/keyboard/pcb/board/board.kicad_pcb?raw';
 import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
 import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
+import solidItems from '../../../../hardware/solid-keyboard/manual/parts.json';
+import solidKeys from '../../../../hardware/solid-keyboard/enclosure/keys.csv?raw';
 import splitKeys from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
 import { speak, type Language } from '../i18n';
 import { products } from '../products';
@@ -27,12 +30,11 @@ type List = { columns: string[]; parts: Item[]; items: Record<string, Item>; spa
 const on = (board: string, column: string, schematic: string): Item[] =>
   parts(schematic).map(part => ({ ...part, board, column, at: `${board} ${part.Reference}` }));
 
-/** Both halves of the Split Keyboard use the same board. The field Fit says which of them gets a part. */
-const halves: Record<string, string[]> = { Both: ['left', 'right'], Right: ['right'], Wire: [] };
-const shared = ['left', 'right'].flatMap(half => on('board', half, board).filter(({ Fit, at }) => {
-  if (!halves[Fit]) throw Error(`${at}: Fit is ${Fit}`);
-  return halves[Fit].includes(half);
-}));
+/** All keyboards use the same board. The field Fit says whether only the one with the outlet gets a part. */
+const fitted = (column: string, outlet = false) => on('board', column, board).filter(({ Fit, at }) => {
+  if (!['Both', 'Right', 'Wire'].includes(String(Fit))) throw Error(`${at}: Fit is ${Fit}`);
+  return Fit === 'Both' || outlet && Fit === 'Right';
+});
 
 const lists: Record<string, List> = {
   'page-turner': {
@@ -65,7 +67,7 @@ const lists: Record<string, List> = {
   },
   'split-keyboard': {
     columns: ['left', 'right'],
-    parts: [...on('left', 'left', left), ...on('right', 'right', right), ...shared],
+    parts: [...on('left', 'left', left), ...on('right', 'right', right), ...fitted('left'), ...fitted('right', true)],
     items: splitItems,
     // Decks and bases for other ways of printing.
     spare: /-deck-flex$|-base-flat$/,
@@ -104,6 +106,39 @@ const lists: Record<string, List> = {
       { picture: 'f1', of: / F1$/ },
     ]],
   },
+  'solid-keyboard': {
+    columns: ['count'],
+    parts: [...on('solid', 'count', solid), ...fitted('count')],
+    items: solidItems,
+    spare: /^deck-flex$/,
+    prints: [
+      { picture: 'deck', of: /^deck$/ },
+      { picture: 'base', of: /^base$/ },
+      { picture: 'knob', of: /^power-slider-/ },
+      { picture: 'door', of: /^door-/ },
+      { picture: 'covers', of: /^cover-/ },
+      { picture: 'caps', of: /^cap-/ },
+    ],
+    tables: [[
+      { picture: 'xiao-plus', of: / A1$/, maker: 'Seeed' },
+      { picture: 'board', of: / A2$/ },
+      { picture: 'power-switch', of: / SW1$/, maker: 'Alps' },
+      { picture: 'holder', of: / BT/, show: 'Holder' },
+      { picture: 'socket', of: / SW\d{3}$/, show: 'Socket' },
+      { picture: 'switch', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh Islet' },
+      { picture: 'stabiliser' },
+      { picture: 'screw' },
+      { picture: 'nut' },
+      { picture: 'cell', of: / BT/ },
+    ], [
+      { picture: 'diode-1n4148', of: / D\d{3}$/ },
+      { picture: 'diode-bat85s', of: / D[12]$/ },
+      { picture: 'resistor', of: / R1$/, show: 'Value, MPN' },
+      { picture: 'capacitor-can', of: / C1$/, show: 'Value, MPN' },
+      { picture: 'capacitor-pillow', of: / C2$/, show: 'Value, MPN' },
+      { picture: 'transistor', of: / Q1$/ },
+    ]],
+  },
 };
 
 // The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner).
@@ -115,7 +150,9 @@ for (const { slug, viewer } of products) {
 }
 
 // A new part or print must not be missed.
-const keys: Record<string, string> = { 'split-keyboard': splitKeys };
+const keys: Record<string, string> = { 'split-keyboard': splitKeys, 'solid-keyboard': solidKeys };
+/** Words and pictures that a product does not have itself are those of the other one. */
+const like: Record<string, string> = { 'solid-keyboard': 'split-keyboard' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
@@ -137,7 +174,7 @@ function type(part: Item, { show = 'Value', maker }: Row) {
 export function partTable(language: Language, slug: string, table: number | 'prints') {
   const t = speak(language, 'lists');
   const list = lists[slug];
-  const name = ({ picture, name = picture }: Row, refs = '') => t(`${slug}.names.${name}`, { defaultValue: refs, refs });
+  const name = ({ picture, name = picture }: Row, refs = '') => t([`${slug}.names.${name}`, `${like[slug]}.names.${name}`], { defaultValue: refs, refs });
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
   const printed = (row: Row) => {
@@ -159,7 +196,7 @@ export function partTable(language: Language, slug: string, table: number | 'pri
     const item = list.items[row.picture] ?? { type: row.picture === 'board' ? size(layout) : [...types][0] };
     const refs = [...new Set(found.map(part => part.Reference))].join(', ');
     const counts = list.columns.map(column => row.of ? found.filter(part => part.column === column).length : item[column]);
-    return [name(row, refs), t(`${slug}.types.${row.picture}`, { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
+    return [name(row, refs), t([`${slug}.types.${row.picture}`, `${like[slug]}.types.${row.picture}`], { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
   };
 
   const head = t(`${slug}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
@@ -167,7 +204,7 @@ export function partTable(language: Language, slug: string, table: number | 'pri
   return {
     head,
     rows: rows.map(row => ({
-      picture: pictures[`./${slug}/part-${row.picture}.svg`] ?? pictures[`./common/${row.picture}.svg`],
+      picture: pictures[`./${slug}/part-${row.picture}.svg`] ?? pictures[`./${like[slug]}/part-${row.picture}.svg`] ?? pictures[`./common/${row.picture}.svg`],
       cells: table === 'prints' ? printed(row) : bought(row),
     })),
   };

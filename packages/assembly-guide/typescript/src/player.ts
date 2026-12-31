@@ -287,6 +287,10 @@ function arrange({ parts }: Model, f: Step, options?: HTMLElement) {
     });
     if (controls) controls.onchange = draw;
     const initial = centre.clone();
+    // Where the drawing shows only one side of a wide case, so does this view.
+    const side = w / (units * 2000);
+    box.min.x = Math.max(box.min.x, -side);
+    box.max.x = Math.min(box.max.x, side);
     const target = box.getCenter(new Vector3());
     // Tilt towards the first joint. The far half of the open case can stay cropped. The settings are below the near edge.
     const start = place(f.lay[0][0].points[0]).applyMatrix4(camera.matrixWorldInverse);

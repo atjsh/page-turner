@@ -8,8 +8,9 @@ use std::{path::Path, sync::LazyLock};
 pub const BOARD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/pcb/board/board.kicad_pcb");
 /// Height of the lower face of the board in the floor frame.
 pub const BOTTOM: f64 = 1.60;
-/// Rear end of the slider's knob in the frame of the board, 0.80 outside the wall of the Split Keyboard.
-const KNOB: f64 = 95.557;
+/// Rear end of the slider's knob in the frame of the board, and the height of its middle: 1.08 outside the wall
+/// of the Split Keyboard and 1.22 outside that of the Solid Keyboard, as in the Page Turner.
+const KNOB: [f64; 2] = [95.837, 4.325];
 
 pub static PCB: LazyLock<Board> = LazyLock::new(|| {
     Board::read(Path::new(BOARD), SPLIT_ORIGIN).unwrap_or_else(|err| panic!("{BOARD}: {err:#}"))
@@ -241,17 +242,16 @@ pub fn slider_print() -> M {
         top - 0.25,
         top + 4.,
     ));
-    q.add(&block(u - 2.90, u + 2.90, tip + 0.42, KNOB, 3.37, 5.23));
+    let [end, middle] = KNOB;
+    q.add(&knob::knob(u, middle, tip + 1.42, end));
     q.translate(-u, -front, -bottom)
 }
 
-/// The opening for the knob in the rear wall, to cut, and the guards above and below it, which take knocks in
-/// a bag, to add.
-pub fn knob_opening(case: &Case, shift: [f64; 2]) -> [M; 2] {
+/// The opening for the knob, to cut from the rear wall.
+pub fn knob_opening(case: &Case, shift: [f64; 2]) -> M {
     let (x, f) = (PCB.parts["SW1"].x + shift[0], case.frame.rear());
-    let cut = case.frame.axis(x, 8.90, 3.20, -3.0, 2., 0.60);
-    let guards = [1.62, 5.93].map(|h| block(x - 5.50, x + 5.50, f - 0.70, f + 1.15, h, h + 1.1));
-    [cut, case.frame.from_floor(&union(&guards))]
+    let q = knob::opening(x, KNOB[1], f - 3., f + 2.);
+    case.frame.from_floor(&q)
 }
 
 /// Cheeks on the floor beside the arm of the board, `length` in y. The arm bears against them before the board

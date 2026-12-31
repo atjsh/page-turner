@@ -1,7 +1,7 @@
-"""Render the pictures of the Split Keyboard, all of it as white.png and each half, in the light and with the lens of Page
-Turner's.
+"""Render the pictures of the Split Keyboard, all of it as white.png and each half, or white.png of the Solid Keyboard, in the
+light and with the lens of Page Turner's.
 
-blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard/gallery/photo.py
+blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard/gallery/photo.py -- split-keyboard
 """
 
 import sys
@@ -15,8 +15,8 @@ from pathlib import Path
 import bpy
 from mathutils import Matrix, Vector
 
-here = Path(__file__).resolve().parent
-root = here.parents[2]
+product = sys.argv[-1]
+root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "media/page-turner/film"))
 import photo
 
@@ -26,12 +26,15 @@ HEIGHT = 24  # camera height in degrees, above Page Turner's 14, as this one is 
 LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 0.83}
 MIDDLE = 3.2  # what it looks at, in mm above the ground
 # The halves in the picture, and what fills the width. Both halves alone have the same scale.
-PHOTOS = {"white": ("LR", "LR"), "left": ("L", "R"), "right": ("R", "R")}
+PHOTOS = {
+    "split-keyboard": {"white": ("LR", "LR"), "left": ("L", "R"), "right": ("R", "R")},
+    "solid-keyboard": {"white": ("SLR", "SLR")},  # its keycaps have the names of Split Keyboard's
+}[product]
 
 
 def model(s, halves, widest):
     known = set(bpy.data.materials)
-    bpy.ops.import_scene.gltf(filepath=str(root / "apps/website/public/split-keyboard.glb"), merge_vertices=True)
+    bpy.ops.import_scene.gltf(filepath=str(root / f"apps/website/public/{product}.glb"), merge_vertices=True)
     every = [o for o in bpy.context.selected_objects if o.type == "MESH"]
 
     def of(names):
@@ -46,7 +49,7 @@ def model(s, halves, widest):
     parts = of(halves)
     low, high = box(parts)
     # The whole keyboard stands where the site has it, a half alone in the middle.
-    middle = Vector() if halves == "LR" else Vector(((low.x + high.x) / 2, 0, 0))
+    middle = Vector() if len(halves) > 1 else Vector(((low.x + high.x) / 2, 0, 0))
     for o in every:
         if o not in parts:
             bpy.data.objects.remove(o)
@@ -88,4 +91,4 @@ def scene(s, halves, widest):
 # Small keys need a cleaner picture than two large ones.
 for name, (halves, widest) in PHOTOS.items():
     view = HEIGHT, FRAME, (0, 0, MIDDLE)
-    photo.shoot(here / f"{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01)
+    photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01)

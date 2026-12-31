@@ -1,4 +1,4 @@
-//! Compares the sizes in the table of the Split Keyboard model with the files released for printing.
+//! Compares the sizes in the table of the model of a keyboard with the files released for printing.
 
 use crate::model::Dims;
 use anyhow::{Context, Result, ensure};
@@ -37,11 +37,16 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
-/// Compares the slider and the covers that keyboards share.
-pub fn check_shared(folder: &Path, covers: &[(String, String)], dims: &Dims) -> Result<()> {
+/// Compares the slider and the covers that keyboards share. `cases` are the ends of the names of the parts of each case.
+pub fn check_shared(
+    folder: &Path,
+    cases: &[&str],
+    covers: &[(String, String)],
+    dims: &Dims,
+) -> Result<()> {
     let slider = folder.join("power-slider.stl");
-    for id in ["knob-L", "knob-R"] {
-        compare(&slider, id, 3, dims)?;
+    for case in cases {
+        compare(&slider, &format!("knob-{case}"), 3, dims)?;
     }
     ensure!(!covers.is_empty(), "no shared covers");
     for (id, name) in covers {
@@ -89,13 +94,13 @@ fn compare(path: &Path, id: &str, axes: usize, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
-/// "left-door-1" is door-L0 and "cover-L07" is itself.
+/// "left-door-1" is door-L0, "door-1" of a keyboard in one piece is door-S0 and "cover-L07" is itself.
 fn part(stem: &str) -> Option<String> {
-    let (first, rest) = stem.split_once('-')?;
-    let side = match first {
-        "left" => 'L',
-        "right" => 'R',
-        _ => return Some(stem.into()),
+    let (side, rest) = match stem.split_once('-') {
+        Some(("left", rest)) => ('L', rest),
+        Some(("right", rest)) => ('R', rest),
+        Some(("cover", _)) => return Some(stem.into()),
+        _ => ('S', stem),
     };
     // The viewer shows one deck and one base for every way of printing.
     let rest = match rest {
@@ -147,6 +152,9 @@ mod tests {
             ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
             ("cover-R20", "cover-R20"),
+            ("base", "base-S"),
+            ("deck-flex", "deck-S"),
+            ("door-2", "door-S1"),
         ] {
             assert_eq!(part(stem).as_deref(), Some(name));
         }

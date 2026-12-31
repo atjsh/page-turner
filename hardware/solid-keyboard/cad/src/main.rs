@@ -1,9 +1,11 @@
-//! cargo run --release -p solid-keyboard-cad -- prints | check | assembly | caps
+//! cargo run --release -p solid-keyboard-cad -- prints | check | assembly | caps | guide | web
 mod assembly;
 mod case;
 mod check;
+mod guide;
 mod holds;
 mod places;
+mod web;
 use anyhow::{Result, ensure};
 use cad::M;
 use clap::{Parser, Subcommand};
@@ -35,6 +37,10 @@ enum Job {
     Assembly,
     /// Check the keycaps against the published deck and the covers.
     Caps,
+    /// Prepare the drawings and 3D steps of the guides. Needs kicad-cli.
+    Guide,
+    /// Prepare the website model for hardware/keyboard/web_model.py. Run after guide.
+    Web,
 }
 
 /// The print files of the case in the desk frame. Keycaps, slider and covers are shared.
@@ -77,5 +83,7 @@ fn main() -> Result<()> {
         Job::Check => check::parts(),
         Job::Assembly => assembly::check(),
         Job::Caps => check::caps(),
+        Job::Guide => guide::write(),
+        Job::Web => web::write(),
     }
 }

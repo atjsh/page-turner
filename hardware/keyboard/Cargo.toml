@@ -12,6 +12,11 @@ cad.workspace = true
 glam.workspace = true
 key-table.workspace = true
 rayon.workspace = true
+indexmap = { workspace = true, features = ["serde"] }
+serde_json.workspace = true
+keycaps.workspace = true
+lexpr = "0.2"
+pcb-check = { path = "../check" }
 
 [dev-dependencies]
 tempfile = "3"

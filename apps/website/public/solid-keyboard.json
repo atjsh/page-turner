@@ -1,0 +1,2577 @@
+[
+  {
+    "id": "deck-S",
+    "name": "Deck",
+    "half": "S",
+    "size": [
+      281.65,
+      91.15,
+      14.713
+    ]
+  },
+  {
+    "id": "base-S",
+    "name": "Base",
+    "half": "S",
+    "size": [
+      284.3,
+      94.075,
+      10.247
+    ]
+  },
+  {
+    "id": "keycap-L00",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.156,
+      18.16,
+      7.366
+    ],
+    "key": "L00"
+  },
+  {
+    "id": "switch-L00",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L00"
+  },
+  {
+    "id": "socket-L00",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      8.975,
+      14.85,
+      4.613
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L01",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L01"
+  },
+  {
+    "id": "switch-L01",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L01"
+  },
+  {
+    "id": "socket-L01",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      6.75,
+      20.1,
+      4.893
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L02",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L02"
+  },
+  {
+    "id": "switch-L02",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L02"
+  },
+  {
+    "id": "socket-L02",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L03",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L03"
+  },
+  {
+    "id": "switch-L03",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L03"
+  },
+  {
+    "id": "socket-L03",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L04",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L04"
+  },
+  {
+    "id": "switch-L04",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L04"
+  },
+  {
+    "id": "socket-L04",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L05",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L05"
+  },
+  {
+    "id": "switch-L05",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L05"
+  },
+  {
+    "id": "socket-L05",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L06",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L06"
+  },
+  {
+    "id": "switch-L06",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L06"
+  },
+  {
+    "id": "socket-L06",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L10",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      27.685,
+      18.32,
+      7.381
+    ],
+    "key": "L10"
+  },
+  {
+    "id": "switch-L10",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L10"
+  },
+  {
+    "id": "socket-L10",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.825,
+      14.75,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L11",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L11"
+  },
+  {
+    "id": "switch-L11",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L11"
+  },
+  {
+    "id": "socket-L11",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L12",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L12"
+  },
+  {
+    "id": "switch-L12",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L12"
+  },
+  {
+    "id": "socket-L12",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L13",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L13"
+  },
+  {
+    "id": "switch-L13",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L13"
+  },
+  {
+    "id": "socket-L13",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L14",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L14"
+  },
+  {
+    "id": "switch-L14",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L14"
+  },
+  {
+    "id": "socket-L14",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L15",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L15"
+  },
+  {
+    "id": "switch-L15",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L15"
+  },
+  {
+    "id": "socket-L15",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L20",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      32.447,
+      18.32,
+      7.387
+    ],
+    "key": "L20"
+  },
+  {
+    "id": "switch-L20",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L20"
+  },
+  {
+    "id": "socket-L20",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L21",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L21"
+  },
+  {
+    "id": "switch-L21",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L21"
+  },
+  {
+    "id": "socket-L21",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L22",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L22"
+  },
+  {
+    "id": "switch-L22",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L22"
+  },
+  {
+    "id": "socket-L22",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L23",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L23"
+  },
+  {
+    "id": "switch-L23",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L23"
+  },
+  {
+    "id": "socket-L23",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L24",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.164,
+      7.357
+    ],
+    "key": "L24"
+  },
+  {
+    "id": "switch-L24",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L24"
+  },
+  {
+    "id": "socket-L24",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L25",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L25"
+  },
+  {
+    "id": "switch-L25",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L25"
+  },
+  {
+    "id": "socket-L25",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L30",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      41.972,
+      18.32,
+      7.395
+    ],
+    "key": "L30"
+  },
+  {
+    "id": "switch-L30",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L30"
+  },
+  {
+    "id": "socket-L30",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "stabiliser-L30",
+    "name": "Stabiliser",
+    "half": "S",
+    "size": [
+      31.3,
+      12.81,
+      9.3
+    ]
+  },
+  {
+    "id": "keycap-L31",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L31"
+  },
+  {
+    "id": "switch-L31",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L31"
+  },
+  {
+    "id": "socket-L31",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L32",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L32"
+  },
+  {
+    "id": "switch-L32",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L32"
+  },
+  {
+    "id": "socket-L32",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L33",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L33"
+  },
+  {
+    "id": "switch-L33",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L33"
+  },
+  {
+    "id": "socket-L33",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L34",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L34"
+  },
+  {
+    "id": "switch-L34",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L34"
+  },
+  {
+    "id": "socket-L34",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "cover-L40",
+    "name": "Cover",
+    "half": "S",
+    "size": [
+      27.525,
+      18.0,
+      5.957
+    ],
+    "out": [
+      -3.1,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "keycap-L41",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "L41"
+  },
+  {
+    "id": "switch-L41",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L41"
+  },
+  {
+    "id": "socket-L41",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.875,
+      14.75,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-L42",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      27.845,
+      18.0,
+      7.384
+    ],
+    "key": "L42"
+  },
+  {
+    "id": "switch-L42",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L42"
+  },
+  {
+    "id": "socket-L42",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.875,
+      14.85,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R01",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R01"
+  },
+  {
+    "id": "switch-R01",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R01"
+  },
+  {
+    "id": "socket-R01",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R02",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R02"
+  },
+  {
+    "id": "switch-R02",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R02"
+  },
+  {
+    "id": "socket-R02",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R03",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R03"
+  },
+  {
+    "id": "switch-R03",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R03"
+  },
+  {
+    "id": "socket-R03",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R04",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R04"
+  },
+  {
+    "id": "switch-R04",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R04"
+  },
+  {
+    "id": "socket-R04",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R05",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R05"
+  },
+  {
+    "id": "switch-R05",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R05"
+  },
+  {
+    "id": "socket-R05",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.825,
+      14.75,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R06",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R06"
+  },
+  {
+    "id": "switch-R06",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R06"
+  },
+  {
+    "id": "socket-R06",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.575,
+      14.75,
+      5.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R07",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R07"
+  },
+  {
+    "id": "switch-R07",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R07"
+  },
+  {
+    "id": "socket-R07",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R08",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.16,
+      18.16,
+      7.357
+    ],
+    "key": "R08"
+  },
+  {
+    "id": "switch-R08",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R08"
+  },
+  {
+    "id": "socket-R08",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R11",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R11"
+  },
+  {
+    "id": "switch-R11",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R11"
+  },
+  {
+    "id": "socket-R11",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R12",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R12"
+  },
+  {
+    "id": "switch-R12",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R12"
+  },
+  {
+    "id": "socket-R12",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R13",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R13"
+  },
+  {
+    "id": "switch-R13",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R13"
+  },
+  {
+    "id": "socket-R13",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R14",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R14"
+  },
+  {
+    "id": "switch-R14",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R14"
+  },
+  {
+    "id": "socket-R14",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R15",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R15"
+  },
+  {
+    "id": "switch-R15",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R15"
+  },
+  {
+    "id": "socket-R15",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R16",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R16"
+  },
+  {
+    "id": "switch-R16",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R16"
+  },
+  {
+    "id": "socket-R16",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R17",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R17"
+  },
+  {
+    "id": "switch-R17",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R17"
+  },
+  {
+    "id": "socket-R17",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R18",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      27.685,
+      18.32,
+      7.381
+    ],
+    "key": "R18"
+  },
+  {
+    "id": "switch-R18",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R18"
+  },
+  {
+    "id": "socket-R18",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R21",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R21"
+  },
+  {
+    "id": "switch-R21",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R21"
+  },
+  {
+    "id": "socket-R21",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R22",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.164,
+      7.357
+    ],
+    "key": "R22"
+  },
+  {
+    "id": "switch-R22",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R22"
+  },
+  {
+    "id": "socket-R22",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R23",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R23"
+  },
+  {
+    "id": "switch-R23",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R23"
+  },
+  {
+    "id": "socket-R23",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R24",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R24"
+  },
+  {
+    "id": "switch-R24",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R24"
+  },
+  {
+    "id": "socket-R24",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R25",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R25"
+  },
+  {
+    "id": "switch-R25",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R25"
+  },
+  {
+    "id": "socket-R25",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.949,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R26",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R26"
+  },
+  {
+    "id": "switch-R26",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R26"
+  },
+  {
+    "id": "socket-R26",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R27",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      41.972,
+      18.32,
+      7.395
+    ],
+    "key": "R27"
+  },
+  {
+    "id": "switch-R27",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R27"
+  },
+  {
+    "id": "socket-R27",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "stabiliser-R27",
+    "name": "Stabiliser",
+    "half": "S",
+    "size": [
+      31.3,
+      12.81,
+      9.3
+    ]
+  },
+  {
+    "id": "keycap-L35",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.16,
+      18.32,
+      7.37
+    ],
+    "key": "L35"
+  },
+  {
+    "id": "switch-L35",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "L35"
+  },
+  {
+    "id": "socket-L35",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R31",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R31"
+  },
+  {
+    "id": "switch-R31",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R31"
+  },
+  {
+    "id": "socket-R31",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R32",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R32"
+  },
+  {
+    "id": "switch-R32",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R32"
+  },
+  {
+    "id": "socket-R32",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.949,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R33",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R33"
+  },
+  {
+    "id": "switch-R33",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R33"
+  },
+  {
+    "id": "socket-R33",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R34",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R34"
+  },
+  {
+    "id": "switch-R34",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R34"
+  },
+  {
+    "id": "socket-R34",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R35",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R35"
+  },
+  {
+    "id": "switch-R35",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R35"
+  },
+  {
+    "id": "socket-R35",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.725,
+      14.951,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R36",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      32.607,
+      18.32,
+      5.377
+    ],
+    "key": "R36"
+  },
+  {
+    "id": "switch-R36",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R36"
+  },
+  {
+    "id": "socket-R36",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.726,
+      14.95,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R37",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.16,
+      18.32,
+      7.37
+    ],
+    "key": "R37"
+  },
+  {
+    "id": "switch-R37",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R37"
+  },
+  {
+    "id": "socket-R37",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.825,
+      14.75,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R40",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      132.62,
+      18.009,
+      7.431
+    ],
+    "key": "R40"
+  },
+  {
+    "id": "switch-R40",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R40"
+  },
+  {
+    "id": "socket-R40",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.775,
+      14.75,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "stabiliser-R40",
+    "name": "Stabiliser",
+    "half": "S",
+    "size": [
+      83.3,
+      12.81,
+      9.3
+    ]
+  },
+  {
+    "id": "keycap-R42",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      27.845,
+      18.0,
+      7.384
+    ],
+    "key": "R42"
+  },
+  {
+    "id": "switch-R42",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R42"
+  },
+  {
+    "id": "socket-R42",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      11.875,
+      14.851,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "keycap-R43",
+    "name": "Keycap",
+    "half": "S",
+    "size": [
+      18.36,
+      18.16,
+      7.361
+    ],
+    "key": "R43"
+  },
+  {
+    "id": "switch-R43",
+    "name": "Switch",
+    "half": "S",
+    "size": [
+      15.0,
+      15.0,
+      11.9
+    ],
+    "key": "R43"
+  },
+  {
+    "id": "socket-R43",
+    "name": "Socket",
+    "half": "S",
+    "size": [
+      9.724,
+      14.75,
+      3.693
+    ],
+    "bare": [
+      6.75,
+      14.75,
+      3.093
+    ]
+  },
+  {
+    "id": "cover-R44",
+    "name": "Cover",
+    "half": "S",
+    "size": [
+      27.525,
+      18.0,
+      5.955
+    ],
+    "out": [
+      3.1,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "screw-S0",
+    "name": "Screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-S0",
+    "name": "Nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-S1",
+    "name": "Screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-S1",
+    "name": "Nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-S2",
+    "name": "Screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-S2",
+    "name": "Nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-S3",
+    "name": "Screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-S3",
+    "name": "Nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-S4",
+    "name": "Screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-S4",
+    "name": "Nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-S5",
+    "name": "Screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-S5",
+    "name": "Nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "holder-S0",
+    "name": "Battery holder",
+    "half": "S",
+    "size": [
+      26.18,
+      15.7,
+      5.9
+    ],
+    "bare": [
+      26.1,
+      15.7,
+      5.53
+    ]
+  },
+  {
+    "id": "cell-S0",
+    "name": "Battery",
+    "half": "S",
+    "size": [
+      20.0,
+      20.0,
+      3.2
+    ]
+  },
+  {
+    "id": "door-S0",
+    "name": "Battery door",
+    "half": "S",
+    "size": [
+      26.31,
+      24.28,
+      2.6
+    ]
+  },
+  {
+    "id": "door-screw-S0",
+    "name": "Door screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "door-nut-S0",
+    "name": "Door nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "holder-S1",
+    "name": "Battery holder",
+    "half": "S",
+    "size": [
+      26.18,
+      15.7,
+      5.9
+    ],
+    "bare": [
+      26.1,
+      15.7,
+      5.53
+    ]
+  },
+  {
+    "id": "cell-S1",
+    "name": "Battery",
+    "half": "S",
+    "size": [
+      20.0,
+      20.0,
+      3.2
+    ]
+  },
+  {
+    "id": "door-S1",
+    "name": "Battery door",
+    "half": "S",
+    "size": [
+      26.31,
+      24.28,
+      2.6
+    ]
+  },
+  {
+    "id": "door-screw-S1",
+    "name": "Door screw",
+    "half": "S",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "door-nut-S1",
+    "name": "Door nut",
+    "half": "S",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "controller-S",
+    "name": "Controller",
+    "half": "S",
+    "size": [
+      18.9,
+      22.475,
+      4.81
+    ],
+    "bare": [
+      17.78,
+      22.475,
+      4.81
+    ]
+  },
+  {
+    "id": "knob-S",
+    "name": "Power knob",
+    "half": "S",
+    "size": [
+      10.4,
+      5.407,
+      5.6
+    ]
+  },
+  {
+    "id": "power-switch-S",
+    "name": "Power switch",
+    "half": "S",
+    "size": [
+      7.7,
+      5.0,
+      1.4
+    ]
+  },
+  {
+    "id": "power-board-S",
+    "name": "Power board",
+    "half": "S",
+    "size": [
+      81.5,
+      24.2,
+      5.5
+    ]
+  }
+]

@@ -1,0 +1,509 @@
+---
+description: How to solder and assemble the Solid Keyboard by hand. Drawings show the parts, the wire routes and the checks.
+---
+
+import PartTable from '../PartTable.astro';
+import WireTable from '../WireTable.astro';
+import BoardSteps from './keyboard/board.mdx';
+import DiodeCut from './keyboard/diode-cut.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import Fdm from './keyboard/fdm.mdx';
+import Grease from './keyboard/grease.mdx';
+import HolderTabs from './keyboard/holder-tabs.mdx';
+import OneWire from './keyboard/one-wire.mdx';
+import Trial from './keyboard/trial.mdx';
+import Voltage from './keyboard/voltage.mdx';
+
+## Legend
+
+![Inserting Q1 into the board. A thick outline is the part in hand, black is where to solder, a thick arrow is the way to insert or slide it](../solid-keyboard/legend.en.svg)
+
+## Warnings
+
+> **Coin cells**
+>
+> A swallowed coin cell can cause serious injury within a short time. Keep coin cells away from children and pets. If one is swallowed, go to a hospital emergency department at once.
+
+> **Soldering**
+>
+> Solder only with the USB cable unplugged and the batteries taken out. The coating of enamelled wire gives off irritating smoke when it burns, so keep the room ventilated.
+
+> **Wires**
+>
+> Every wire must be insulated wire. Only the S wires and C wires may be enamelled wire instead. If 5 V touches a signal pad such as D4, D5 or D12, it can destroy the XIAO.
+
+## Part names
+
+![The keyboard from the rear. The USB-C port is in the middle, and the power slider is near one end](../solid-keyboard/keyboard.en.svg)
+
+## Parts and tools
+
+![The printed parts spread out from top to bottom: keycaps and covers, case screws, deck, power slider, base, battery doors and their screws](../solid-keyboard/case-parts.en.svg)
+
+<PartTable language={props.language} product="solid-keyboard" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard" table={0} />
+
+<PartTable language={props.language} product="solid-keyboard" table={1} />
+
+| Picture | Tool or material | Use |
+|---|---|---|
+| ![](../common/iron.svg) | Soldering iron with a fine tip | Soldering |
+| ![](../common/solder.svg) | Solder | Soldering |
+| ![](../common/cutters.svg) | Side cutters | Cutting wires and leads |
+| ![](../common/knife.svg) | Knife | Stripping wires |
+| ![](../common/tweezers.svg) | Tweezers | Holding small parts |
+| ![](../common/ruler.svg) | Ruler | Measuring wires |
+| ![](../common/multimeter.svg) | Multimeter | Measuring continuity and voltage |
+| ![](../common/screwdriver.svg) | Phillips screwdriver with a shank of 3 mm or less | Tightening screws |
+| ![](../common/wire.svg) | AWG30 insulated wire, 11 m | Wiring |
+| ![](../common/tape.svg) | Polyimide tape | Insulating, naming wires |
+| ![](../common/epoxy.svg) | Two-part epoxy that sets in 5–10 minutes and fills gaps | Fixing the nuts |
+| ![](../common/toothpick.svg) | Toothpick | Applying the epoxy |
+| ![](../common/grease.svg) | Thick grease that is safe for plastic, as sold for keyboard stabilisers | For the ends of the screws and of the stabiliser wires |
+| ![](../common/pen.svg) | Pen | Writing the names of the wires |
+| ![](../common/cable.svg) | USB cable | Connecting to a computer |
+
+The S wires and C wires can also be enamelled wire, 0.2–0.3 mm in diameter. In that case, get 7 m of enamelled wire and 4 m of insulated wire. The enamelled wire must be UEW (polyurethane), which can be soldered without stripping its coating.
+
+### Wire names
+
+- S wires join the diodes of one row.
+- C wires join the free tabs of the sockets.
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`solid-keyboard-sls.zip`](../solid-keyboard-sls.zip) |
+| MJF prints | [`solid-keyboard-mjf.zip`](../solid-keyboard-mjf.zip) |
+| FDM prints | [`solid-keyboard-fdm.zip`](../solid-keyboard-fdm.zip) |
+| Resin prints | [`solid-keyboard-resin.zip`](../solid-keyboard-resin.zip) |
+| Board | [`solid-keyboard-board.zip`](../solid-keyboard-board.zip) |
+| Firmware | [`solid-keyboard-firmware.zip`](../solid-keyboard-firmware.zip) |
+
+The prints differ slightly from method to method. Take the file for the one you print with. The unit is mm.
+
+## Print the parts
+
+| Method | Material | Parts to print |
+|---|---|---|
+| SLS, print service | Nylon PA12, 1172Pro at JLC3DP | All |
+| MJF, print service | Nylon PA12 | All |
+| FDM, at home | PETG | All |
+| Resin, print service | ABS-like resin, 9000HE at JLC3DP | All |
+| Resin, at home | ABS-like resin | Covers, battery doors and power slider |
+
+`x45` at the end of a file name means that you print it 45 times. Print a file without an `x` once. Print the keycaps only after [Try a keycap first](#try-a-keycap-first).
+
+<Fdm both="Deck and base" deck="the deck" />
+
+## Try a keycap first
+
+<Trial wide={<><code>cap-2.25u</code> and <code>cap-7u</code></>} />
+
+## Order the board
+
+Upload [`solid-keyboard-board.zip`](../solid-keyboard-board.zip) to a board maker as it is and choose the following. Leave everything else as it is.
+
+| Item | Value |
+|---|---|
+| Layers | 2 |
+| Thickness | 1.6 mm |
+| Surface finish | HASL |
+
+## Fix the nuts
+
+The epoxy hardens while you solder. The broad flat face of every nut faces up.
+
+### Insert the battery door nuts
+
+![A nut behind its slot at the front edge of the deck, seen from below](../solid-keyboard/door-nut.svg) ![The deck upside down, with two nuts behind their slots at the front edge](../solid-keyboard/door-nuts.svg)
+
+1. Turn the bare deck over.
+2. Slide two nuts into the slots at the front edge, beside the battery openings, from the rear towards the front.
+
+### Insert the case nuts
+
+![A nut above the place beside its post in the base](../solid-keyboard/case-nut.svg) ![The base with six nuts above the places beside their posts](../solid-keyboard/case-nuts.svg)
+
+1. Put the six nuts into the bare base beside the posts.
+2. Slide them into the slots in the posts.
+
+<Epoxy portion="only as much as you can use in that time" />
+
+## Install the firmware and check the XIAO
+
+### Install the firmware
+
+![The RESET button to the left of the USB port](../split-keyboard/xiao-reset.svg)
+
+1. Connect the XIAO to a computer with the USB cable and press the RESET button twice quickly. A drive named `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+2. Copy `solid_keyboard.uf2` from [`solid-keyboard-firmware.zip`](../solid-keyboard-firmware.zip) to the drive. The drive disappears by itself when the copy is complete. A message about a copy error or a drive that was not ejected is normal here.
+
+### Check the XIAO
+
+![The pads D0 and D7 of the XIAO](../solid-keyboard/xiao-keys.svg)
+
+1. Join D0 and D7 with a piece of wire stripped at both ends. The computer must receive a 1.
+
+## Make the board
+
+The front is the side with the outlines of the parts. Leave the section marked `USB RIGHT ONLY` empty.
+
+<BoardSteps />
+
+## Solder the diodes to the sockets
+
+Every switch socket gets one diode (1N4148), 60 in all.
+
+### Solder a diode to each socket
+
+![Three shapes, with the diode pointing left, right and forward](../split-keyboard/diode-shapes.en.svg)
+
+1. Put the socket down on its two round posts, and solder the lead without the stripe to the tab shown in the drawing.
+2. The diode can point in three directions. The table shows which key gets which shape.
+
+| Shape | Keys |
+|---|---|
+| 1 | The other 52 |
+| 2 | -, =, Tab, Fn, left Opt, both Cmd |
+| 3 | 1 |
+
+<DiodeCut />
+
+## Solder the wires to the XIAO
+
+Cut the wires as in the table and strip about 1.5 mm at one end. Wrap a piece of tape with the name of the wire around the other end. Strip the wires that go to the board at both ends. Do not strip enamelled wire. Tin its end as described in [Using enamelled wire](#using-enamelled-wire).
+
+### Solder the wires to the pads
+
+![The pads of the XIAO and the names of the wires](../solid-keyboard/xiao-wires.svg) ![5V through the gap between the USB-C port and the metal shield of the XIAO, GND and 3V3 round the front of the shield](../solid-keyboard/xiao-supply.svg)
+
+1. Lay the wires on the front of the XIAO in the directions shown. Keep solder and wires off the sides and the back, or the XIAO will not fit into the case.
+2. Solder the five small pads on the edges (D11, D12, D17, D18, D19) first, then the others.
+
+   **Important:** Solder D3, D4 and D5 at the outer ends of their pads. The track of D13 runs just inside them. Leave the small pads D13, between D2 and D3, and D16, between D5 and D6, empty.
+
+3. In continuity mode, check that no two neighbouring pads beep.
+
+<WireTable language={props.language} product="solid-keyboard" kind="pads" />
+
+## Join the wires to the board
+
+Cut the wires as in the table and strip about 1.5 mm at both ends. All wires go into their holes from the front of the board and are soldered on the front.
+
+<WireTable language={props.language} product="solid-keyboard" kind="power" />
+
+<HolderTabs />
+
+### Battery holder 1
+
+![The wires of holder 1 in the holes B1 and G2 of the board](../split-keyboard/wire-holder-1.svg) ![Putting the stripped wire ends into the holes B1 and G2 from the front of the board](../split-keyboard/wire-in.svg) ![The directions of the wires of holder 1](../solid-keyboard/holder-1.svg)
+
+1. The + of holder 1 goes into the hole B1, the − into the hole G2. Seen from the key side, holder 1 is on the left.
+2. Put the stripped end into its hole from the front of the board. It must not stick out at the back.
+3. On the front, heat the ring of the hole and the wire together and fill the hole with solder.
+
+### Battery holder 2
+
+![The wires of holder 2 in the holes B2 and G3 of the board](../split-keyboard/wire-holder-2.svg) ![The directions of the wires of holder 2](../solid-keyboard/holder-2.svg)
+
+1. Solder + of holder 2 into the hole B2 and − into the hole G3.
+
+### Join the XIAO
+
+![The wires of the XIAO in the holes 5V and G of the board](../solid-keyboard/wire-xiao.svg)
+
+1. Solder 5V into the hole 5V beside 3V3, and GND into the hole G beside B1.
+2. Do not solder 3V3 yet.
+
+<Voltage />
+
+### Solder 3V3
+
+![The 3V3 wire of the XIAO in the hole 3V3 of the board](../solid-keyboard/wire-3v3.svg)
+
+1. Check that the batteries are out, and solder 3V3 of the XIAO into the hole 3V3.
+
+## Put the parts into the base
+
+### Insert the power slider
+
+![Putting the power slider down and pushing it to the rear](../solid-keyboard/base-slider.svg)
+
+1. Put the power slider down inside the rear wall of the base.
+2. Push it to the rear into its opening.
+
+### Insert the XIAO
+
+![Putting the XIAO down and pushing it to the rear](../solid-keyboard/base-xiao.svg)
+
+1. Put the XIAO down about 3 mm in front of its place. The side with the wires faces up.
+2. Push it to the rear, so that its USB-C port goes into the opening.
+
+### Insert the board
+
+![Putting the board into the base](../solid-keyboard/base-board.svg)
+
+1. Push the lever of the power switch and the slider to the same side.
+2. Raise the front of the board, ease its rear edge under the ledges between the stops, and lay it flat. The lever must go into the slot in the slider.
+3. Move the slider and check that the switch moves with it.
+
+### Lay the wires in the base
+
+![The route of 3V3 in the base](../solid-keyboard/base-3v3.svg) ![The route of 5V in the base](../solid-keyboard/base-5v.svg) ![The route of G in the base](../solid-keyboard/base-g.svg)
+
+1. Lay the wires from the XIAO to the board on the floor along the drawn routes.
+
+### Press the wires down
+
+![Pressing 5V into the gap between the metal shield of the XIAO and its USB-C port, and the other two wires onto the floor](../solid-keyboard/base-press.svg)
+
+1. Press 5V into the gap between the metal shield of the XIAO and its USB-C port, and down to the floor beside the XIAO.
+2. Press 3V3 and GND down in front of the metal shield, and down to the floor beside the XIAO. The deck pinches a wire that stands 1 mm too high.
+
+## Insert the stabilisers, switches and sockets
+
+<Grease />
+
+### Insert the stabilisers
+
+![Pushing three stabilisers into the deck, which is upside down](../solid-keyboard/stabiliser.svg)
+
+1. Turn the deck over and push the stabilisers in until they click. The wire of the one for Enter is on the side of the front edge, that of the others on the side of the rear edge.
+2. The long one goes to Space, the short ones go to Enter and the left Shift.
+
+### Insert the switches
+
+![Inserting the switches into the deck](../solid-keyboard/switches.svg)
+
+1. Turn the deck back and press the switches in from above, without keycaps. They face different ways from key to key, and each goes in only where its two pins match the two small holes.
+
+### Insert the sockets
+
+![Pushing the sockets with their diodes onto the pins of the switches](../solid-keyboard/fit-sockets.svg)
+
+1. Turn the deck over.
+2. Hold each switch from below and push its socket straight onto the two pins. Each socket must sit flat.
+
+   **Important:** A socket also fits when it is turned by half a turn. Check that the diodes are on the same side as in the drawings of the [S wires](#solder-the-s-wires).
+
+## Lay the wires of the battery holders
+
+The key side of the deck faces down. All wiring drawings show it like this from above, so left and right look swapped. A line becomes thinner where the wire runs below a part, and grey wires are already laid.
+
+### Lay the base behind the deck
+
+![The deck face down and behind it the open base with the XIAO and the board](../solid-keyboard/bench.en.svg)
+
+1. Lay the open base behind the deck, rear edge to rear edge, about 2 mm apart. The USB-C port points towards the deck.
+
+### Lay the wires of holder 1
+
+![The route of the wire B1](../solid-keyboard/holder-b1.svg) ![The route of the wire G2](../solid-keyboard/holder-g2.svg)
+
+1. Lay the two wires along the drawn routes. Where there is a groove, put the wire in it.
+
+### Lay the wires of holder 2
+
+![The route of the wire B2](../solid-keyboard/holder-b2.svg) ![The route of the wire G3](../solid-keyboard/holder-g3.svg)
+
+1. Lay the two wires in the same way.
+
+### Insert the battery holders
+
+![Inserting the two battery holders into the deck](../solid-keyboard/holders.svg)
+
+1. Insert both holders. The wide tabs (+) face the outer ends of the keyboard.
+
+## Solder the S wires
+
+<OneWire />
+
+### Order of the S wires
+
+<WireTable language={props.language} product="solid-keyboard" kind="S" />
+
+### S0 and S2
+
+![The route of S0](../solid-keyboard/s0.svg) ![The route of S2](../solid-keyboard/s2.svg)
+
+1. Solder S0 and S2.
+
+### S1 and S3
+
+![The route of S1](../solid-keyboard/s1.svg) ![S1 running under the diode of =](../solid-keyboard/s1-under.svg) ![The route of S3](../solid-keyboard/s3.svg)
+
+1. Solder S1 up to =. Pass it under the diode of = on the way to \\, then solder the rest.
+2. Solder S3.
+
+### S4 and S6
+
+![The route of S4](../solid-keyboard/s4.svg) ![The route of S6](../solid-keyboard/s6.svg)
+
+1. Solder S4 and S6.
+
+### S5 and S7
+
+![The route of S5](../solid-keyboard/s5.svg) ![The route of S7](../solid-keyboard/s7.svg)
+
+1. Solder S5 and S7.
+
+## Solder the C wires
+
+A C wire joins the free tabs of the sockets one after another. Solder them in the same way as the S wires.
+
+<WireTable language={props.language} product="solid-keyboard" kind="C" />
+
+### C0
+
+![The route of C0](../solid-keyboard/c0.svg)
+
+1. Solder C0.
+
+### C1
+
+![The route of C1](../solid-keyboard/c1.svg)
+
+1. Solder C1.
+
+### C2
+
+![The route of C2](../solid-keyboard/c2.svg)
+
+1. Solder C2.
+
+### C3
+
+![The route of C3](../solid-keyboard/c3.svg)
+
+1. Solder C3.
+
+### C4
+
+![The route of C4](../solid-keyboard/c4.svg)
+
+1. Solder C4.
+
+### C5
+
+![The route of C5](../solid-keyboard/c5.svg)
+
+1. Solder C5.
+
+### C6
+
+![The route of C6](../solid-keyboard/c6.svg)
+
+1. Solder C6.
+
+### C7
+
+![The route of C7](../solid-keyboard/c7.svg)
+
+1. Solder C7.
+
+## Close the case
+
+First check in continuity mode that there is no beep between 5V, 3V3 and GND on the XIAO. A short beep at the start is normal.
+
+### Turn the deck over
+
+![The deck face down behind the open base, and the direction to turn it over](../solid-keyboard/turn-over.svg) ![The deck turned halfway over the base, and the wires running between deck and base](../solid-keyboard/open.svg)
+
+1. Raise the front edge of the deck and turn it over onto the base, like closing a book.
+2. Keep the rear edges about 2 mm apart, guide the wires inside, and hold the two battery holders in place.
+
+### Lower the deck
+
+![Lowering the deck onto the base, rear edge first](../solid-keyboard/close.svg)
+
+1. With the front still raised about 30°, set the rear edge of the deck on the rear lip of the base, so that its seven hooks go in.
+2. Lay the spare wire in the empty spaces, away from the hooks, the screw posts and the supports of the sockets, and lower the front.
+3. If it does not close fully, do not press. Open it again and look for a pinched wire.
+
+### Insert the case screws
+
+![A screw above its hole between the switches](../solid-keyboard/case-screw.svg) ![The keyboard without keycaps and covers, with six screws above their holes](../solid-keyboard/case-screws.svg)
+
+1. Put the screws in from above and tighten them until the heads touch. They go under Tab, between T and Y, between I and O, under Backspace, and two under Space.
+
+### Close the battery doors
+
+![Hooking in the two battery doors at the rear and closing the front](../solid-keyboard/door.svg)
+
+1. Turn the keyboard over. The screw of each door is on its inner side.
+2. Hook in both battery doors at the rear first and close the front.
+3. Put in one screw each. Turn it only until the head touches. These screws also hold the front of the case.
+
+*Note:* To open the case later, first take off these keycaps: Tab, T, Y, I, O, Backspace and Space. Then take out the batteries, leave the doors off, and undo the case screws.
+
+## Check the keys
+
+### Try the keys
+
+![The cable going into the USB-C port, and pressing the switches](../solid-keyboard/keys-press.svg)
+
+1. Connect the USB-C port to a computer. Do not press any key while you plug in the cable.
+2. Press every switch and check that it types. If one does not, unplug the cable, undo the screws, open the case and check its socket and joints. If another key types along with it, look for wires that touch.
+
+   *Note:* For keys that type no character, use a key test web page. Hold Fn and press 7, and check that F7 appears.
+
+3. Unplug the USB cable.
+
+## Fit the covers and keycaps
+
+Fit the covers first. Only `R44` has a dot inside.
+
+### Fit the covers
+
+![The directions to slide the two covers](../solid-keyboard/covers.svg) ![The undersides of L40 and R44. R44 has a dot](../solid-keyboard/covers-dots.svg)
+
+1. Put each cover down 3 mm beside its place and slide it in the direction of the arrow.
+
+### Press on the keycaps
+
+![The keycaps above the switches](../solid-keyboard/caps-on.svg) ![The places and names of the keycaps](../solid-keyboard/caps.svg)
+
+1. Press the keycaps onto their places as in the drawing and the table.
+2. Press Enter, the left Shift and Space down once more, firmly, in the middle and at both ends.
+
+| Width without lip | From above | Underside | How to tell | Keys | File | Quantity |
+|---|---|---|---|---|---|---|
+| 18.0 mm | ![](../split-keyboard/cap-1u-top.svg) | ![](../split-keyboard/cap-1u-under.svg) | No dot | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt | `cap-1u` | 45 |
+|  | ![](../split-keyboard/cap-1u-bar-top.svg) | ![](../split-keyboard/cap-1u-bar-under.svg) | Bar on top | F J | `cap-1u-bar` | 2 |
+|  | ![](../split-keyboard/cap-1u-corner-left-top.svg) | ![](../split-keyboard/cap-1u-corner-left-under.svg) | ● | Esc | `cap-1u-corner-left` | 1 |
+|  | ![](../split-keyboard/cap-1u-corner-right-top.svg) | ![](../split-keyboard/cap-1u-corner-right-under.svg) | ●● | Del | `cap-1u-corner-right` | 1 |
+|  | ![](../split-keyboard/cap-1u-right-top.svg) | ![](../split-keyboard/cap-1u-right-under.svg) | ●●● | B Fn | `cap-1u-right` | 2 |
+| 27.5 mm | ![](../split-keyboard/cap-1.5u-side-top.svg) | ![](../split-keyboard/cap-1.5u-side-under.svg) | No dot | Tab Backspace | `cap-1.5u-side` | 2 |
+|  | ![](../split-keyboard/cap-1.5u-front-top.svg) | ![](../split-keyboard/cap-1.5u-front-under.svg) | ● | Cmd Cmd | `cap-1.5u-front` | 2 |
+| 32.3 mm | ![](../split-keyboard/cap-1.75u-side-top.svg) | ![](../split-keyboard/cap-1.75u-side-under.svg) | ● | Ctrl | `cap-1.75u-side` | 1 |
+|  | ![](../split-keyboard/cap-1.75u-top.svg) | ![](../split-keyboard/cap-1.75u-under.svg) | ●● | Shift | `cap-1.75u` | 1 |
+| 41.8 mm | ![](../split-keyboard/cap-2.25u-top.svg) | ![](../split-keyboard/cap-2.25u-under.svg) | No dot | Shift Enter | `cap-2.25u` | 2 |
+| 132.3 mm | ![](../solid-keyboard/cap-7u-top.svg) | ![](../solid-keyboard/cap-7u-under.svg) | Flat top | Space | `cap-7u` | 1 |
+
+*Note:* On `cap-1u`, point the long side to the rear in the number row and to the front in all other rows. On `cap-1.5u-side` and `cap-2.25u` it faces outwards.
+
+## Insert the batteries
+
+### Insert the batteries one by one
+
+![Inserting the battery into the holder at an angle with its + side showing](../solid-keyboard/cell.svg)
+
+1. Turn the power off. Push the power slider towards the middle of the keyboard.
+2. Turn the keyboard over on the desk and open one battery door. With the + side of the battery showing, slip its edge under the two plastic lips opposite the wide + contact. Then press it down at that contact.
+3. Close the door, turn its screw only until the head touches, then insert the other battery in the same way.
+
+   **Important:** Open only one door at a time. While a door is open, do not lift the keyboard or pull off keycaps.
+
+## Turn it on for the first time
+
+### Turn it on and try the keys
+
+![Seen from the rear, pushing the power slider towards the near end of the keyboard](../solid-keyboard/power.svg)
+
+1. Push the power slider towards the near end of the keyboard to turn it on.
+2. In the Bluetooth settings of the computer, choose `Solid Keyboard` and press some keys.
+
+How to use it is in the [user guide](../guide/).

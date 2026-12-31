@@ -8,8 +8,8 @@ type Shared = {
   fits: string[];
 };
 
-/** One for each half. */
-const sliders: Record<string, number> = { 'split-keyboard': 2 };
+/** One for each case. */
+const sliders: Record<string, number> = { 'split-keyboard': 2, 'solid-keyboard': 1 };
 
 /** What a product takes of them, by its key table. */
 export function shared(slug: string, table: string): Shared[] {

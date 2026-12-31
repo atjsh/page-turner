@@ -1,18 +1,19 @@
 //! The shared board with its parts and wires, and the USB-C outlet. In the frame of the floor.
-use super::{Guide, Kit, RIGHT, blob, controller, on_floor, placed, wires::*};
+use super::RIGHT;
 use crate::{case::*, outlet::breakout};
 use anyhow::{Context, Result, ensure};
-use cad::{
-    glb::Mesh,
-    leaded::{between, tube, wire},
-    *,
-};
+use cad::{leaded::tube, *};
 use glam::{DVec3, dvec3};
 use keyboard::{
-    board::{BOARD, BOTTOM, PCB, power_part, top, used, wire_joint},
+    board::{PCB, top, used},
     cyl,
+    guide::{
+        Guide, Kit, blob,
+        board::{self, holes},
+        controller, placed,
+        wires::*,
+    },
 };
-use pcb_check as kicad;
 
 /// The wires of J1 and J2 by pad.
 pub const J1: [&str; 5] = ["D12", "D4", "D5", "5V", "G"];
@@ -24,42 +25,9 @@ fn reach() -> [f64; 2] {
     [pads[pads.len() - 1].x, 134.]
 }
 
-/// The holes of a connector with their names.
-fn holes(id: &str, names: &[&'static str]) -> Vec<(&'static Pad, &'static str)> {
-    let pads = &PCB.parts[id].pads;
-    assert_eq!(pads.len(), names.len(), "holes of {id}");
-    pads.iter().zip(names.iter().copied()).collect()
-}
-
-fn pad_name(id: &str, p: &Pad) -> String {
-    if p.number.is_empty() {
-        format!("{id} tab {:.0} {:.0}", p.u, p.v)
-    } else {
-        format!("{id} {}", p.number)
-    }
-}
-
-/// On the front for the wires and the flat power switch, else on the back.
-fn solder(id: &str, p: &Pad) -> M {
-    if id.starts_with('J') {
-        return wire_joint(p);
-    }
-    if p.kind == "smd" {
-        let [low, high] = [(0.45, 0.), (0.25, 0.35)]
-            .map(|(s, z)| block(-p.w * s, p.w * s, -p.d * s, p.d * s, z, z + 0.02));
-        return (&low + &high).hull().translate(p.x, p.y, top());
-    }
-    M::cylinder(0.27, 0.45, p.w / 2. - 0.08, 32, false).translate(p.x, p.y, BOTTOM - 0.30)
-}
-
-/// Is this part on the board of the left half too?
-fn both(id: &str) -> bool {
-    PCB.parts.get(id).is_some_and(|f| f.props["Fit"] == "Both")
-}
-
 pub fn port(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
     let top = top();
-    g.floor("Port/Board", &PCB.drilled(BOTTOM, 12));
+    board::board(g, kit);
     // Routes use hundredths of a mm in the tilted frame and end 0.40 above each hole.
     for (id, prefix, names) in [("J1", "board", &J1[..]), ("J2", "outlet", &J2)] {
         for (p, n) in holes(id, names) {
@@ -67,33 +35,10 @@ pub fn port(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
             let w = wires.iter().find(|w| w.half == "R" && w.name == name);
             let route = &w.with_context(|| format!("no wire {name}"))?.route;
             let end = route[if id == "J1" { route.len() - 1 } else { 0 }];
-            let off = on_floor(end).distance(dvec3(p.x, p.y, top + 0.40));
+            let off = g.frame.level(end).distance(dvec3(p.x, p.y, top + 0.40));
             ensure!(off < 0.01, "{name} ends {off:.3} from its hole");
         }
     }
-    for (id, f) in &PCB.parts {
-        for p in f.pads.iter().filter(|p| p.kind != "np_thru_hole") {
-            let name = pad_name(id, p);
-            let mut ring = if p.shape == "rect" {
-                block(-p.w / 2., p.w / 2., -p.d / 2., p.d / 2., 0., 0.03)
-            } else {
-                cyl(0., 0., p.w / 2., 0., 0.03)
-            };
-            let mut land = ring.translate(p.x, p.y, top);
-            if let Some(hole) = p.drill.first() {
-                ring = &ring.rotate(0., 0., p.turn) - &cyl(0., 0., hole / 2., -1., 1.);
-                land = &ring.translate(p.x, p.y, top) + &ring.translate(p.x, p.y, BOTTOM - 0.03);
-            }
-            g.floor(format!("Port/fine/Pad {name}"), &land);
-            if used(id, p, true) {
-                g.floor(format!("Port/Joint/{name}"), &solder(id, p));
-            }
-        }
-    }
-    for (name, mesh) in &kit.power {
-        g.floor(format!("Port/SW1/{name}"), mesh.clone());
-    }
-
     // Reach/: the XIAO behind the board, and the same wires all the way.
     let [rx, ry] = reach();
     for (p, n) in holes("J1", &J1) {
@@ -125,150 +70,37 @@ pub fn port(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
         g.floor(format!("Reach/Joint/{n}"), &blob(a, d));
     }
     controller(g, "Reach/XIAO", &kit.xiao, dvec3(rx, ry, 2.72), true);
-    parts(g);
-    outlet(g)?;
-    letters(g)?;
-
-    // The other copy of the same board. Only the population and its place differ.
-    for (key, mesh) in g.parts.clone() {
-        let Some(rest) = key.strip_prefix("Port/") else {
-            continue;
-        };
-        let part = rest.split('/').next().unwrap();
-        if ["Board", "fine"].contains(&part) || both(part) {
-            g.floor(
-                format!("Power/{rest}"),
-                mesh_moved(mesh, shift(0)[0] - RIGHT),
-            );
-        }
-    }
-    for (id, f) in &PCB.parts {
-        for p in f.pads.iter().filter(|p| p.kind != "np_thru_hole") {
-            if used(id, p, false) {
-                let q = mesh_moved((&solder(id, p)).into(), shift(0)[0]);
-                g.floor(format!("Power/Joint/{}", pad_name(id, p)), q);
-            }
-        }
-    }
+    board::parts(g);
+    outlet(g, wires)?;
+    board::letters(g)?;
+    board::populated(g, shift(0));
     Ok(())
 }
 
-fn mesh_moved(mut mesh: Mesh, x: f64) -> Mesh {
-    mesh.shift([x, 0., 0.]);
-    mesh
-}
-
-/// The parts with leads.
-fn parts(g: &mut Guide) {
-    let top = top();
-    let mut add = |id: &str, name: &str, q: &M| {
-        g.floor(format!("Port/{id}/{name}"), &PCB.parts[id].place(q.clone()));
+/// The way of a wire from the outlet to the board.
+fn outlet_wire(g: &mut Guide, w: &Wire, pad: &str) -> Result<()> {
+    let (u, v) = match pad {
+        "B5" => (dvec3(0., 0., 9.), dvec3(0., 0., 10.)),
+        "G" => (dvec3(0., -5., 5.), dvec3(0., -4., 4.)),
+        "A5" => (dvec3(0., -6., 4.), dvec3(0., -4., -2.)),
+        "V" => (dvec3(0., -14., 4.), dvec3(0., -9., -2.)),
+        _ => anyhow::bail!("no pad {pad} on the outlet"),
     };
-    for id in ["D21", "D22", "R3", "R2", "D1", "D2", "R1"] {
-        let f = &PCB.parts[id];
-        let [a, b] = [0, 1].map(|i| dvec3(f.pads[i].u, f.pads[i].v, top));
-        let [x, end, y, rear] = f.fab[0];
-        let size = [end - x, rear - y];
-        let [leads, mut body] = leaded::axial(a, b, size, 0.5, 3.4);
-        let ring = if id.starts_with('D') {
-            let ring = leaded::ring(a, b, size, 0.5);
-            body = &body - &ring;
-            ring
-        } else {
-            let z = top + size[1] / 2.;
-            let bands = [0.5, 1.1, 1.7, 2.3, 3.0].map(|v| {
-                let p = dvec3(x + v, a.y, z);
-                between(p, p.with_x(p.x + 0.3), size[1] + 0.06, 32)
-            });
-            union(&bands)
-        };
-        add(id, "Body", &body);
-        add(id, "Leads", &leads);
-        add(id, "Ring", &ring);
-    }
-
-    let f = &PCB.parts["K1"];
-    let [x, end, y, rear] = f.fab[0];
-    let high = top + f.props["Height"].parse::<f64>().expect("height of K1");
-    let mut legs = vec![];
-    for p in &f.pads {
-        let (a, b) = (p.u, p.v);
-        let (s, edge) = if a > (x + end) / 2. {
-            (1., end)
-        } else {
-            (-1., x)
-        };
-        let (u, v): (f64, f64) = (edge - s * 0.1, a + s * 0.12);
-        legs.push(block(
-            u.min(v),
-            u.max(v),
-            b - 0.55,
-            b + 0.55,
-            top + 1.55,
-            top + 1.8,
-        ));
-        legs.push(
-            &block(a - 0.12, a + 0.12, b - 0.55, b + 0.55, top + 0.6, top + 1.8)
-                + &block(a - 0.12, a + 0.12, b - 0.25, b + 0.25, top - 3., top + 0.7),
-        );
-    }
-    let mark = if f.pads[0].v < (y + rear) / 2. {
-        y + 1.
-    } else {
-        rear - 1.
-    };
-    let ring = |inset: f64, z: f64| {
-        (
-            rr(x + inset, end - inset, y + inset, rear - inset, [0.1; 4]),
-            z,
-        )
-    };
-    let body = loft(&[ring(0., top + 0.3), ring(0., top + 1.7), ring(0.3, high)]);
-    let relay = [
-        body,
-        union(&legs),
-        cyl(end - 1., mark, 0.45, high, high + 0.03),
-    ];
-
-    let f = &PCB.parts["F1"];
-    let [x, end, y, rear] = f.fab[0];
-    let leads = [0, 1].map(|i| {
-        let (u, v) = (f.pads[i].u, f.pads[i].v);
-        let way = [
-            dvec3(u, v, top - 3.),
-            dvec3(u, v, top + 1.5),
-            dvec3(x + 0.3, v, top + 1.5),
-        ];
-        wire(&way, 0.5)
-    });
-    let body = super::loose::fuse()
-        .rotate(90., 0., 0.)
-        .rotate(0., 0., 90.)
-        .translate(end - 3.7, (y + rear) / 2., top + 1.5);
-    let fuse = [body, union(&leads)];
-
-    for id in ["Q1", "C1", "C2"] {
-        let [mut body, leads] = power_part(id, 3.4);
-        if id == "C1" {
-            // The pale stripe of its minus side. With the block in second place the triangles would be others.
-            let b = body.bounding_box().expect("C1");
-            let ([x, _, z], [end, rear, high]) = (b.min(), b.max());
-            let stripe = &block(x, end, rear - 1.2, rear, z, high) ^ &body;
-            g.floor("Port/C1/Ring", &stripe);
-            body = &body - &stripe;
-        }
-        g.floor(format!("Port/{id}/Body"), &body);
-        g.floor(format!("Port/{id}/Leads"), &leads);
-    }
-    for (id, solids) in [("K1", &relay[..]), ("F1", &fuse)] {
-        for (name, q) in ["Body", "Leads", "Ring"].iter().zip(solids) {
-            g.floor(format!("Port/{id}/{name}"), &PCB.parts[id].place(q.clone()));
-        }
-    }
+    let way = rounded(&bend(w.route[0], u, v, w.route[w.route.len() - 1]), 1.5);
+    let name = format!("Port/Wire/4396 {pad}/1");
+    let floor: Vec<_> = way.iter().map(|&p| g.frame.level(p)).collect();
+    g.course(&name, &floor, WIRE);
+    g.key(name, tube(&way, WIRE));
+    Ok(())
 }
 
 /// The outlet with its four wires, also turned over.
-fn outlet(g: &mut Guide) -> Result<()> {
+fn outlet(g: &mut Guide, wires: &[Wire]) -> Result<()> {
+    for w in wires {
+        if let Some(pad) = w.name.strip_prefix("outlet ") {
+            outlet_wire(g, w, pad)?;
+        }
+    }
     let case = case(1);
     let frame = &case.frame;
     let all = breakout(&case);
@@ -367,70 +199,6 @@ fn outlet(g: &mut Guide) -> Result<()> {
     Ok(())
 }
 
-/// The printed text nearest to each wire hole of the board and to the outer pins of the power switch: its middle
-/// and its width.
-fn hole_names() -> Result<Vec<(String, [f64; 3])>> {
-    let doc = lexpr::from_str(&std::fs::read_to_string(BOARD)?)?;
-    let [ox, oy] = PCB.origin;
-    let mut texts = vec![];
-    let mut add = |[x, y]: [f64; 2], text: &str, node| -> Result<()> {
-        if kicad::text(kicad::field(node, "layer")?, 1)? == "F.SilkS" {
-            let [u, v, _] = kicad::at(node)?;
-            texts.push([x + u - ox, oy - y - v, text.chars().count() as f64 + 0.4]);
-        }
-        Ok(())
-    };
-    for t in kicad::all(&doc, "gr_text") {
-        add([0., 0.], kicad::text(t, 1)?, t)?;
-    }
-    for f in kicad::all(&doc, "footprint") {
-        let [x, y, _] = kicad::at(f)?;
-        for t in kicad::all(f, "fp_text") {
-            add([x, y], kicad::text(t, 2)?, t)?;
-        }
-    }
-    let mut found = vec![];
-    for (id, f) in &PCB.parts {
-        for p in &f.pads {
-            if f.props["Fit"] == "Wire" || id == "SW1" && ["1", "3"].contains(&p.number.as_str()) {
-                let far = |q: &&[f64; 3]| (q[0] - p.x).hypot(q[1] - p.y);
-                let near = texts.iter().min_by(|a, b| far(a).total_cmp(&far(b)));
-                found.push((
-                    format!("{id} {}", p.number),
-                    *near.context("no text on the board")?,
-                ));
-            }
-        }
-    }
-    Ok(found)
-}
-
-/// Letters of both sides. The name of each wire hole is a part of its own, so that a drawing can pick it out.
-fn letters(g: &mut Guide) -> Result<()> {
-    let [front, back] = artwork(&PCB, BOTTOM, "silkscreen")?;
-    g.floor("Port/fine/Letters back", back);
-    let skin = |faces: Vec<[DVec3; 3]>| Mesh {
-        faces: (0..faces.len() as u32)
-            .map(|i| [3 * i, 3 * i + 1, 3 * i + 2])
-            .collect(),
-        points: faces.into_iter().flatten().map(|p| p.to_array()).collect(),
-    };
-    let point = |i: u32| DVec3::from(front.points[i as usize]);
-    let mut rest: Vec<_> = front.faces.iter().map(|f| f.map(point)).collect();
-    for (hole, [x, y, wide]) in hole_names()? {
-        let name = |f: &[DVec3; 3]| {
-            let middle = (f[0] + f[1] + f[2]) / 3.;
-            (middle.x - x).abs() < wide / 2. && (middle.y - y).abs() < 0.8
-        };
-        let (own, others) = rest.into_iter().partition(name);
-        rest = others;
-        ensure!(!Vec::is_empty(&own), "{hole} has no name on the board");
-        g.floor(format!("Port/fine/Letters {hole} front"), skin(own));
-    }
-    g.floor("Port/fine/Letters front", skin(rest));
-    Ok(())
-}
-
 /// Every lead into the board, and on the bench the three wires that come from the XIAO behind it.
 pub fn power_wires(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
     let top = top();
@@ -448,7 +216,7 @@ pub fn power_wires(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
                 let to = format!("board {name}");
                 let row = wires.iter().find(|w| w.half == half && w.to == to);
                 let row = row.with_context(|| format!("no wire to {to}"))?;
-                let path: Vec<_> = row.route.iter().rev().map(|&p| on_floor(p)).collect();
+                let path: Vec<_> = row.route.iter().rev().map(|&p| g.frame.level(p)).collect();
                 let end = dvec3(x, y, top + 0.4);
                 ensure!(path[0].distance(end) < 0.01, "{half} {to} misses its hole");
                 let way = path.iter().map(|q| (q - path[0]).truncate());

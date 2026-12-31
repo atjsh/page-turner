@@ -47,7 +47,7 @@ const steps = {
       if (paragraph?.tagName !== 'p' || list?.tagName !== 'ol') return;
       const drawings = paragraph.children.filter(({ type, value }) => type !== 'text' || value.trim());
       if (drawings.some(({ tagName }) => tagName !== 'img')) return;
-      const [, language, product, use] = context.fileURL.pathname.match(/([^/]+)\/([^/]+?)(-guide)?\.mdx$/);
+      const [, language, use] = context.fileURL.pathname.match(/manual\/(\w+)\/.+?(-guide)?\.mdx$/);
       const { step, play } = words[language];
       const pages = drawings.map(({ properties: { src } }) => readFileSync(new URL(src, context.fileURL), 'utf8'));
       const images = drawings.map(({ properties: { src, alt } }, i) => ({ src, alt, ...(pages[i].includes('data-paper') && { className: ['full'] }) }));
@@ -58,6 +58,8 @@ const steps = {
       const frame = [Math.max(72, sizes[0][0] + rim), Math.max(62, sizes[0][1] + rim)];
       const wide = frame[0] > 92 || sizes.slice(1).some(([width]) => frame[0] + width > 158);
       const buttons = images.map((image, i) => element('button', { type: 'button', ariaPressed: String(!i), style: `--width: ${sizes[i][0]}mm; --height: ${sizes[i][1]}mm` }, [element('img', image)]));
+      // Products share some steps, so the 3D pictures are where the drawings are from.
+      const product = images[0].src.split('/').at(-2);
       const playable = new URL(`src/manual/${product}/steps.json`, import.meta.url);
       const figures = existsSync(playable) ? JSON.parse(readFileSync(playable, 'utf8')) : [];
       const name = ({ src }) => src.match(/([^/]+?)(?:\.(?:en|ko))?\.svg$/)[1];
@@ -65,13 +67,13 @@ const steps = {
       const moving = images.find(image => Object.hasOwn(files, name(image)));
       if (moving) {
         const mark = element('svg', { viewBox: '0 0 24 24', ariaHidden: 'true' }, [element('path', { d: 'M9 7v10l8-5z' })]);
-        buttons.unshift(element('button', { type: 'button', className: ['play'], dataFigure: name(moving), dataFile: files[name(moving)] || undefined, ariaLabel: play, ariaPressed: 'false' },
+        buttons.unshift(element('button', { type: 'button', className: ['play'], dataFigure: name(moving), dataFile: [product, files[name(moving)]].filter(Boolean).join('.'), ariaLabel: play, ariaPressed: 'false' },
           [element('img', { ...moving, alt: '' }), mark]));
       }
       const count = [];
       if (!use) {
-        const number = context.data.steps = (context.data.steps ?? 0) + 1;
-        count.push(element('span', {}, [{ type: 'text', value: step.replace('{{number}}', String(number)) }]), { type: 'text', value: ' ' });
+        // Numbered.astro counts them, as a guide can consist of several files.
+        count.push(element('span', {}, [{ type: 'text', value: step }]), { type: 'text', value: ' ' });
       }
       const title = element('h3', heading.properties, [...count, ...heading.children]);
       const large = element('div', { className: moving ? ['large', 'animated'] : ['large'] }, images.map((image, i) => element('img', { ...image, hidden: i > 0 })));

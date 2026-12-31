@@ -5,8 +5,16 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 const read = path => readFileSync(new URL(`src/manual/${path}`, import.meta.url), 'utf8');
+const products = ['page-turner', 'split-keyboard', 'solid-keyboard'];
 
-for (const product of ['page-turner', 'split-keyboard']) test(`${product}: every step that moves has a square drawing`, () => {
+/** A guide with the steps that it takes from other files. */
+function guide(path) {
+  const text = read(path);
+  const files = Object.fromEntries([...text.matchAll(/^import (\w+) from '\.\/(.+\.mdx)';$/gm)].map(([, name, file]) => [name, file]));
+  return text.replace(/^<(\w+)[^\n]*\/>$/gm, (tag, name) => files[name] ? read(`${path.split('/')[0]}/${files[name]}`) : tag);
+}
+
+for (const product of products) test(`${product}: every step that moves has a square drawing`, () => {
   const steps = Object.keys(JSON.parse(read(`${product}/steps.json`)));
   assert.ok(steps.length > 20);
   for (const name of steps) for (const language of ['en', 'ko']) {
@@ -24,12 +32,20 @@ function stepsOf(file) {
   return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))).scenes[0].extras.steps;
 }
 
-for (const product of ['page-turner', 'split-keyboard']) test(`${product}: 3D steps mark what the text solders, and nothing else`, () => {
-  const files = readdirSync(new URL('public', import.meta.url)).filter(f => f.startsWith(product) && f.endsWith('.steps.glb.gz'));
-  const steps = Object.assign({}, ...files.map(stepsOf));
+/** All of them by the product with the drawing and its name, as the guides give them. */
+const steps = Object.fromEntries(products.flatMap(product => readdirSync(new URL('public', import.meta.url))
+  .filter(file => file.startsWith(product) && file.endsWith('.steps.glb.gz'))
+  .flatMap(file => Object.entries(stepsOf(file)).map(([name, step]) => [`${product}/${name}`, step]))));
+
+for (const product of products) test(`${product}: every 3D step is in a guide`, () => {
+  const texts = products.flatMap(slug => [guide(`en/${slug}.mdx`), guide(`en/${slug}-guide.mdx`)]).join('');
+  for (const name of Object.keys(steps).filter(name => name.startsWith(`${product}/`))) assert.match(texts, new RegExp(`/${name}(\\.en)?\\.svg\\)`), name);
+});
+
+for (const product of products) test(`${product}: 3D steps mark what the text solders, and nothing else`, () => {
   let marked = 0;
-  for (const section of read(`en/${product}.mdx`).split(/\n(?=##+ )/)) {
-    const names = [...section.matchAll(/\/([\w-]+)(?:\.en)?\.svg\)/g)].map(m => m[1]).filter(name => steps[name]);
+  for (const section of guide(`en/${product}.mdx`).split(/\n(?=##+ )/)) {
+    const names = [...section.matchAll(/([\w-]+\/[\w-]+)(?:\.en)?\.svg\)/g)].map(m => m[1]).filter(name => steps[name]);
     if (!names.length) continue;
     const text = section.replace(/!\[.*?\]\(.*?\)/g, '').replace(/\]\(.*?\)/g, ']');
     const marks = names.some(name => steps[name].marks || steps[name].lands);

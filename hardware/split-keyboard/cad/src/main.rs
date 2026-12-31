@@ -38,7 +38,7 @@ enum Job {
     Guide,
     /// Draw the postures of the user guide.
     Postures,
-    /// Prepare the website model for enclosure/web_model.py. Run after guide.
+    /// Prepare the website model for hardware/keyboard/web_model.py. Run after guide.
     Web,
 }
 

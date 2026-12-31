@@ -1,10 +1,9 @@
 //! The shared board of the website model with its parts.
 use super::{Pieces, Scene, to_solid};
-use crate::case::shift;
+use crate::board;
 use cad::{glb::Mesh, leaded::between, *};
 use glam::{DVec3, dvec3};
 use indexmap::{IndexMap, IndexSet};
-use keyboard::board;
 
 /// A round body along x in place of a finer one.
 fn bar(points: &[[f64; 3]]) -> Mesh {
@@ -36,8 +35,8 @@ fn flat(mesh: &Mesh, faces: &[[u32; 3]], front: bool, tolerance: f64) -> Mesh {
     }
 }
 
-impl Scene {
-    /// The board of a half with its parts. The leads are cut as in the soldering step.
+impl Scene<'_> {
+    /// The board of a unit with its parts. The leads are cut as in the soldering step.
     pub fn board(&self, group: &str) -> Pieces {
         let mut out: IndexMap<&str, Vec<Mesh>> = IndexMap::new();
         let mut seen = IndexSet::new();
@@ -131,7 +130,7 @@ impl Scene {
                 }
             }
         }
-        let fitted = board::carrier(&self.case(), self.r == 1, shift(self.r)).1;
+        let fitted = board::carrier(self.case(), self.stand.board.1, self.stand.shift).1;
         assert!(seen.len() == fitted.len() && fitted.keys().all(|k| seen.contains(k)));
         out.into_iter()
             .map(|(mat, q)| (mat, Mesh::joined(q)))

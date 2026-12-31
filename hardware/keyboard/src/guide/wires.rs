@@ -1,8 +1,9 @@
 //! Ways of the wires: wires.csv, their shapes in the drawings and the centre lines for the 3D steps.
-use super::{Guide, Kit, RIGHT, on_floor};
+use super::{Guide, Kit};
+use crate::Frame;
 use anyhow::{Context, Result, ensure};
 use cad::{
-    glb::{Mesh, Meshes},
+    glb::Mesh,
     leaded::{skin, tube},
     *,
 };
@@ -11,7 +12,7 @@ use indexmap::IndexMap;
 use key_table::WireRow;
 use std::path::Path;
 
-pub use keyboard::leads::WIRE;
+pub use crate::leads::WIRE;
 /// In the pictures of a whole half: thicker than the wire is, and where it runs below a part.
 const BOLD: f64 = 0.9;
 const FINE: f64 = 0.3;
@@ -97,7 +98,7 @@ fn apart(mut p: Vec<DVec3>) -> Vec<DVec3> {
 }
 
 /// The same way without the points that lie on top of the one before or in a straight run.
-pub fn lean(points: &[DVec3]) -> Vec<DVec3> {
+fn lean(points: &[DVec3]) -> Vec<DVec3> {
     let p = apart(points.to_vec());
     if p.len() < 3 {
         return p;
@@ -162,7 +163,7 @@ fn dense(p: &[DVec3]) -> Vec<DVec3> {
     out
 }
 
-/// What hides the wires from a reader who looks straight from below: the deck and the holders of one half.
+/// What hides the wires from a reader who looks straight from below: the deck and the holders of one unit.
 pub struct Cover(Vec<Facet>);
 struct Facet {
     a: DVec3,
@@ -174,17 +175,15 @@ struct Facet {
 }
 
 impl Cover {
-    pub fn new(parts: &Meshes, r: usize) -> Self {
-        let s = ["L", "R"][r];
+    pub fn new(g: &Guide, s: &str) -> Self {
         let names = [
             format!("{s}/Deck"),
             format!("{s}/Holder/1/Body"),
             format!("{s}/Holder/2/Body"),
         ];
         let facets = names.iter().flat_map(|n| {
-            let mesh = &parts[n];
-            let point =
-                |i: u32| DVec3::from(mesh.points[i as usize]) - dvec3([0., RIGHT][r], 0., 0.);
+            let (mesh, by) = (&g.parts[n], dvec3(g.place(n), 0., 0.));
+            let point = move |i: u32| DVec3::from(mesh.points[i as usize]) - by;
             mesh.faces.iter().filter_map(move |f| {
                 let [a, b, c] = f.map(point);
                 let (u, v) = (b - a, c - a);
@@ -242,9 +241,9 @@ fn runs(p: &[DVec3], under: &[bool]) -> Vec<(bool, Vec<DVec3>)> {
 
 /// A wire as seen straight from below, in front of everything: thin where a part hides it. Then the same wire
 /// as a thin one behind the others, for the pictures of those that come after it.
-fn plan(line: &[DVec3], cover: &Cover) -> [Mesh; 2] {
+fn plan(line: &[DVec3], frame: &Frame, cover: &Cover) -> [Mesh; 2] {
     let mut p = dense(&rounded(line, 1.5));
-    let under: Vec<_> = p.iter().map(|&q| cover.hides(on_floor(q))).collect();
+    let under: Vec<_> = p.iter().map(|&q| cover.hides(frame.level(q))).collect();
     let skins: Vec<_> = runs(&p, &under)
         .into_iter()
         .filter(|(_, way)| way.len() > 1)
@@ -263,24 +262,19 @@ pub struct Drawn {
     pub course: (String, Vec<DVec3>, f64),
 }
 
-pub fn drawn(w: &Wire, cover: &Cover) -> Result<Drawn> {
-    let side = &w.half;
-    let floor = |p: &[DVec3]| p.iter().map(|&p| on_floor(p)).collect::<Vec<_>>();
-    if let Some(pad) = w.name.strip_prefix("outlet ") {
-        let (u, v) = match pad {
-            "B5" => (dvec3(0., 0., 9.), dvec3(0., 0., 10.)),
-            "G" => (dvec3(0., -5., 5.), dvec3(0., -4., 4.)),
-            "A5" => (dvec3(0., -6., 4.), dvec3(0., -4., -2.)),
-            "V" => (dvec3(0., -14., 4.), dvec3(0., -9., -2.)),
-            _ => anyhow::bail!("no pad {pad} on the outlet"),
-        };
-        let way = rounded(&bend(w.route[0], u, v, w.route[w.route.len() - 1]), 1.5);
-        let name = format!("Port/Wire/4396 {pad}/1");
-        return Ok(Drawn {
-            course: (name.clone(), floor(&way), WIRE),
-            parts: vec![(name, tube(&way, WIRE))],
-        });
+impl Drawn {
+    pub fn put(self, g: &mut Guide) {
+        let (name, points, d) = self.course;
+        g.course(&name, &points, d);
+        for (name, mesh) in self.parts {
+            g.key(name, mesh);
+        }
     }
+}
+
+/// `side` is the tag of the unit.
+pub fn drawn(w: &Wire, side: &str, frame: &Frame, cover: &Cover) -> Result<Drawn> {
+    let floor = |p: &[DVec3]| p.iter().map(|&p| frame.level(p)).collect::<Vec<_>>();
     let holder = w.from.starts_with("holder ");
     let (mut name, mut route) = (w.name.as_str(), w.route.clone());
     if holder {
@@ -307,7 +301,7 @@ pub fn drawn(w: &Wire, cover: &Cover) -> Result<Drawn> {
         None => route.clone(),
     };
     let step = w.step;
-    let [wire, before] = plan(&line, cover);
+    let [wire, before] = plan(&line, frame, cover);
     let mut parts = vec![
         (format!("{side}/Wire/{name}/{step}"), wire),
         (format!("{side}/Before/{name}/{step}"), before),
@@ -327,7 +321,7 @@ pub fn drawn(w: &Wire, cover: &Cover) -> Result<Drawn> {
         let near = (0..way.len()).min_by(|a, b| far(a).total_cmp(&far(b)));
         let i = near.unwrap().min(way.len() - 5);
         // Turned up with the deck round its rear edge.
-        let lid = dvec3(0., keyboard::D - 2.05, 0.42);
+        let lid = dvec3(0., crate::D - 2.05, 0.42);
         let (s, c) = OPEN.to_radians().sin_cos();
         let up: Vec<_> = way
             .iter()
@@ -351,10 +345,11 @@ pub fn drawn(w: &Wire, cover: &Cover) -> Result<Drawn> {
 
 /// The holders from their solder side, each with its wires. A bare end lies on the tab, under a drop of solder.
 /// A wire points to where its way in the case is 21 mm from the middle of the holder.
-pub fn tabs(g: &mut Guide, kit: &Kit, wires: &[Wire]) {
-    for (n, name) in ["R1", "R2", "L1", "L2"].into_iter().enumerate() {
+/// `holders` are the half and number of each, and whether it is turned.
+pub fn tabs(g: &mut Guide, kit: &Kit, wires: &[Wire], holders: &[(&str, &str, bool)]) {
+    for (n, &(half, number, turned)) in holders.iter().enumerate() {
+        let name = format!("{half}{number}");
         let at = dvec3(0., -60. - 40. * n as f64, 0.);
-        let turned = name == "L1";
         let s = if turned { -1. } else { 1. };
         for (part, q) in &kit.holder {
             g.floor(
@@ -362,7 +357,6 @@ pub fn tabs(g: &mut Guide, kit: &Kit, wires: &[Wire]) {
                 super::placed(q, at, if turned { 180. } else { 0. }),
             );
         }
-        let (half, number) = name.split_at(1);
         let mut leads: Vec<_> = wires
             .iter()
             .filter(|w| w.half == half && w.from.starts_with(&format!("holder {number} ")))
@@ -403,9 +397,10 @@ pub fn tabs(g: &mut Guide, kit: &Kit, wires: &[Wire]) {
 }
 
 /// Moves the ends of every wire onto the middle of its solder joints.
-pub fn join(g: &mut Guide, wires: &[Wire]) -> Result<()> {
+/// `tag` is the name of the unit of a half.
+pub fn join(g: &mut Guide, wires: &[Wire], tag: impl Fn(&str) -> &str) -> Result<()> {
     for w in wires {
-        let (side, step) = (&w.half, w.step);
+        let (side, step) = (tag(&w.half), w.step);
         if w.from.starts_with("holder ") {
             let name = w.end();
             let leg = match name {

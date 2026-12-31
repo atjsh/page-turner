@@ -4,6 +4,7 @@
 import type { ImageMetadata, MarkdownInstance } from 'astro';
 import { Image } from 'astro:assets';
 import Layout from '../../../Layout.astro';
+import Numbered from '../../../Numbered.astro';
 import { still } from '../../../gallery';
 import { address, languages, speak, type Language } from '../../../i18n';
 import { manuals, products } from '../../../products';
@@ -47,7 +48,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
     <nav aria-label={t('contents')}>
       <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ol>
     </nav>
-    <Content language={language} />
+    <Numbered><Content language={language} /></Numbered>
   </article>
 </Layout>
 
@@ -61,7 +62,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
   let playing = false;
   let current: Element | undefined;
   let player: typeof import('@things/assembly-guide') | undefined;
-  const model = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${guide.dataset.product}`;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   const press = (step: Element, button?: Element) => {
     for (const other of step.querySelectorAll('.row button')) other.setAttribute('aria-pressed', String(other === button));
@@ -91,8 +92,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
       const icon = button.querySelector('path')!;
       const triangle = icon.getAttribute('d')!;
       const label = button.getAttribute('aria-label')!;
-      const group = button.dataset.file;
-      const url = model + (group ? '.' + group : '') + '.steps.glb.gz';
+      const url = `${base}/${button.dataset.file}.steps.glb.gz`;
       await player.show(host, button.dataset.figure!, url, guide.dataset.progress!, drawing?.alt, running => {
         icon.setAttribute('d', running ? 'M7 5h4v14H7zM14 5h4v14h-4z' : triangle);
         button.setAttribute('aria-label', running ? guide.dataset.pause! : label);

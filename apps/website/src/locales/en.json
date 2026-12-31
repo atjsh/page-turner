@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
-  "home": "Page Turner and Split Keyboard.",
+  "home": "Page Turner, Split Keyboard and Solid Keyboard.",
   "language": "Choose your language",
   "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
   "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
@@ -25,6 +25,8 @@
     "D12": "D12, between D1 and D2",
     "D13": "D13, between D2 and D3",
     "D17": "D17, between D7 and D8",
+    "D18": "D18, between D8 and D9",
+    "D19": "D19, between D9 and D10",
     "board": "To hole {{hole}} on the board",
     "holder": "Holder {{n}} {{sign}}"
   },
@@ -87,6 +89,10 @@
         "nut": "{{thread}}",
         "capacitor-pillow": "{{type}}, not polarised"
       }
+    },
+    "solid-keyboard": {
+      "prints": ["Picture", "Printed part", "File", "Quantity"],
+      "parts": ["Picture", "Part", "Type", "Quantity"]
     }
   },
   "specs": {
@@ -151,6 +157,36 @@
       "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
       "Power board": ["Boards", "PCB power 5 V"],
       "USB-C outlet": ["Inner USB-C port", "5 V power left"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
+      "Power knob": ["Power sliders", "on off knob"],
+      "Battery holder": ["Battery holders", "CR2032"],
+      "Battery": ["Batteries", "CR2032 coin cell"],
+      "Battery door": ["Battery doors", "lid nylon"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"],
+      "Door screw": ["Battery door screws", "M1.6"],
+      "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "solid-keyboard": {
+    "name": "Solid Keyboard",
+    "line": "A 60-key wireless keyboard",
+    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C.",
+    "photos": {
+      "white": { "shows": "The white Solid Keyboard from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps and covers", "Take out the switches", "Take out the batteries", "Lift the deck", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Cover": ["Covers", "blank nylon"],
+      "Switch": ["Switches", "Kailh Islet key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
+      "Power board": ["Boards", "PCB power 5 V"],
       "Power switch": ["Power switches", "SSSS811101 on off"],
       "Power knob": ["Power sliders", "on off knob"],
       "Battery holder": ["Battery holders", "CR2032"],

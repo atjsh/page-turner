@@ -293,7 +293,7 @@ fn rear(case: &Case, base: &mut M, plate: &mut M) {
         M::hull_pts(&points)
     });
     base.add(&case.frame.from_floor(&union(&roots)));
-    base.cut(&board::knob_opening(case, BOARD)[0]);
+    base.cut(&board::knob_opening(case, BOARD));
     base.add(&board::cheeks(case, BOARD, 4.50));
     base.add(&board::seat(case, false, BOARD));
     plate.add(&board::stops(case, false, BOARD));

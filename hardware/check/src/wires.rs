@@ -92,7 +92,7 @@ fn near(a: Point, b: Point) -> bool {
     a.iter().zip(b).all(|(x, y)| (x - y).abs() < 0.01)
 }
 
-// D0 and 5V share the rear row. The four Plus pads sit halfway between rows.
+// D0 and 5V share the rear row. The pads on the edges sit halfway between rows.
 fn xiao(pin: &str, side: Side) -> Result<Point> {
     let (cx, rear) = match side {
         Side::Left => (places::PORT, 90.378),
@@ -127,11 +127,16 @@ fn route(row: &WireRow, side: Side) -> Result<(Point, Point)> {
     let (a, b) = (point(start)?, point(end)?);
     let holder = row.from.starts_with("holder ");
     let matrix = row.from.starts_with("XIAO ") && !row.to.starts_with("board ");
-    if side != Side::Whole && (holder || matrix) {
+    if holder || matrix {
+        let bench = if side == Side::Whole {
+            solid::BENCH
+        } else {
+            places::BENCH
+        };
         let [x, y, z] = floor(if holder { b } else { a }, side);
         let (pad, join) = endpoints(&row.bench).context("Missing open route")?;
         ensure!(
-            near(point(pad)?, [x, places::BENCH[0] - y, places::BENCH[1] - z]),
+            near(point(pad)?, [x, bench[0] - y, bench[1] - z]),
             "Wrong starting pad on bench"
         );
         ensure!(

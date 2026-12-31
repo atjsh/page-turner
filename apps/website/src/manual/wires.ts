@@ -1,9 +1,15 @@
 // Build the assembly tables from the same routes as the drawings. Run pnpm --filter website build.
-import routes from '../../../../hardware/split-keyboard/manual/wires.csv?raw';
-import names from '../../../../hardware/split-keyboard/manual/key-names.json';
+import solid from '../../../../hardware/solid-keyboard/manual/wires.csv?raw';
+import split from '../../../../hardware/split-keyboard/manual/wires.csv?raw';
+import names from '../../../../hardware/keyboard/key-names.json';
 import { speak, type Language } from '../i18n';
 
 const keyNames: Record<string, string> = names;
+/** As the drawings name a key. A keyboard in one piece says L or R before the keys that it has twice. */
+const keyName = (key: string) => {
+  const plain = key.replace(/^[LR](?=(?:Shift|Option|Command)$)/, '');
+  return keyNames[plain] ?? plain;
+};
 const up = (mm: number, unit = 5) => Math.ceil(mm / unit) * unit;
 const mm = (n: number) => `${n} mm`;
 
@@ -16,9 +22,12 @@ function length(points: string[]) {
 
 // All fields are unquoted. A bench path replaces the closed path from the end in the base up to the common point.
 // That end is the last one of a holder wire.
-const [header, ...lines] = routes.trim().split(/\r?\n/);
-if (header !== 'half,wire,step,from,to,route,bench' || routes.includes('"')) throw Error('Unexpected wires.csv format');
-const sections = lines.map(line => {
+const read = (routes: string) => {
+  const [header, ...lines] = routes.trim().split(/\r?\n/);
+  if (header !== 'half,wire,step,from,to,route,bench' || routes.includes('"')) throw Error('Unexpected wires.csv format');
+  return lines.map(section);
+};
+function section(line: string) {
   const fields = line.split(',');
   if (fields.length !== 7) throw Error('Expected seven fields in wires.csv');
   const [side, wire, step, from, to, route, bench] = fields;
@@ -31,14 +40,15 @@ const sections = lines.map(line => {
   const join = path.indexOf(open.at(-1)!);
   if (bench && join < 0) throw Error(`${side} ${wire} does not meet its bench route`);
   return { side, wire, step, from, to, closed: length(path), open: bench ? length(open.concat(path.slice(join + 1))) : 0 };
-});
+}
+const products: Record<string, Section[]> = { 'split-keyboard': read(split), 'solid-keyboard': read(solid) };
 
-type Section = typeof sections[number];
+type Section = ReturnType<typeof section>;
 const matrix = (s: Section) => /^[SC]\d$/.test(s.wire);
 
 // Keep slack for closing the case, or enough to reach across the open bench with 3 mm to spare.
 // Only left S1 needs more than 25 mm of slack when the XIAO lies behind the deck.
-function measure(first: Section) {
+function measure(sections: Section[], first: Section) {
   const { side, wire, from, to, closed, open } = first;
   const scan = matrix(first);
   const chain = scan ? sections.filter(s => s.side === side && s.wire === wire) : [first];
@@ -53,28 +63,31 @@ function measure(first: Section) {
   const cut = scan ? up((closed + tail) * 1.1 + extra + 8, 10) : up(closed * 1.1 + handling + 6);
   return {
     // Match the apostrophe Satteri prints in the other key tables.
-    order: chain.map(s => keyNames[s.to] ?? s.to).join(' → ').replaceAll("'", '’'),
+    order: chain.map(s => keyName(s.to)).join(' → ').replaceAll("'", '’'),
     spans: chain.map((s, i) => i ? Math.round(s.closed) : span).join(', '),
     cut: mm(open ? Math.max(cut, up(span + tail + 10)) : cut),
   };
 }
 
 // The guide cuts the four 4396 leads together, as long as the longest.
-const outlet = sections.filter(s => s.wire.startsWith('outlet ')).map(s => Number.parseInt(measure(s).cut));
+const outlet = products['split-keyboard'].filter(s => s.wire.startsWith('outlet ')).map(s => Number.parseInt(measure(products['split-keyboard'], s).cut));
 if (outlet.length !== 4) throw Error('Expected four 4396 wires');
 export const outletCut = mm(Math.max(...outlet));
 
-const edge = ['D11', 'D12', 'D13', 'D17'];
+const edge = ['D11', 'D12', 'D13', 'D17', 'D18', 'D19'];
 const pads = [...edge, ...Array.from({ length: 11 }, (_, i) => `D${i}`), '3V3', 'GND', '5V'];
 const ends = ['holder 1 +', 'holder 1 -', 'holder 2 +', 'holder 2 -'];
 
-export function wireTable(language: Language, kind: 'S' | 'C' | 'pads' | 'power', half?: 'R' | 'L'): string[][] {
+/** Of one half, or of the whole product with half ''. */
+export function wireTable(language: Language, product: string, kind: 'S' | 'C' | 'pads' | 'power', half = ''): string[][] {
+  const sections = products[product];
+  const measured = (s: Section) => measure(sections, s);
   const t = speak(language, 'wires');
   const head = t(kind === 'S' || kind === 'C' ? 'matrix' : kind, { returnObjects: true }) as string[];
   const wires = sections.filter(s => s.side === half && s.step === '1');
   if (kind === 'S' || kind === 'C') {
     const rows = wires.filter(s => matrix(s) && s.wire.startsWith(kind)).map(s => {
-      const { order, spans } = measure(s);
+      const { order, spans } = measured(s);
       return [s.wire, order, spans];
     });
     return [head, ...rows];
@@ -85,19 +98,20 @@ export function wireTable(language: Language, kind: 'S' | 'C' | 'pads' | 'power'
     return [head, ...rows.map(s => {
       const name = pad(s);
       const label = edge.includes(name) ? t(name) : name;
-      return [label, s.to.startsWith('board ') ? t('board', { hole: s.to.slice(6) }) : s.wire, measure(s).cut];
+      return [label, s.to.startsWith('board ') ? t('board', { hole: s.to.slice(6) }) : s.wire, measured(s).cut];
     })];
   }
 
-  // Both halves use the same holes.
-  return [head, ...ends.map(end => {
-    const [right, left] = ['R', 'L'].map(side => {
-      const links = sections.filter(s => s.side === side && s.from === end);
-      if (links.length !== 1 || !links[0].to.startsWith('board ')) throw Error(`Expected one wire from ${side} ${end} to the board`);
-      return links[0];
+  // Both halves use the same holes. A product in one piece has one length.
+  const sides = sections.some(s => s.side) ? ['R', 'L'] : [''];
+  return [head.slice(0, 2).concat(sides.length > 1 ? head.slice(2) : (t('pads', { returnObjects: true }) as string[])[2]), ...ends.map(end => {
+    const links = sides.map(side => {
+      const found = sections.filter(s => s.side === side && s.from === end);
+      if (found.length !== 1 || !found[0].to.startsWith('board ')) throw Error(`Expected one wire from ${side} ${end} to the board`);
+      return found[0];
     });
-    if (right.to !== left.to) throw Error(`${end} goes into two different holes`);
+    if (links.some(({ to }) => to !== links[0].to)) throw Error(`${end} goes into two different holes`);
     const [, n, sign] = end.split(' ');
-    return [t('holder', { n, sign: sign.replace('-', '−') }), right.to.slice(6), measure(right).cut, measure(left).cut];
+    return [t('holder', { n, sign: sign.replace('-', '−') }), links[0].to.slice(6), ...links.map(link => measured(link).cut)];
   })];
 }

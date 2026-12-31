@@ -3,13 +3,18 @@
 mod fit;
 
 use crate::case::*;
-use crate::guide::wires::{self, Wire};
 use crate::outlet::breakout;
 use anyhow::{Context, Result, ensure};
 use cad::sweep::*;
 use cad::*;
 use key_table::Diode;
-use keyboard::{Case, board, covers, fasteners, keys::Key, moves::*, prints};
+use keyboard::{
+    Case, board, covers, fasteners,
+    guide::wires::{self, Wire},
+    keys::Key,
+    moves::*,
+    prints,
+};
 use rayon::prelude::*;
 use std::path::PathBuf;
 

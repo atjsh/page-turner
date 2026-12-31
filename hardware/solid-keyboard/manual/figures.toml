@@ -1,0 +1,1444 @@
+# Drawings of the assembly guide and the user guide. The parts come from cad/src/guide.rs. Steps that are the same as in the
+# Split Keyboard have their drawings there.
+# cargo run --release -p assembly-guide -- solid-keyboard
+
+round = ["*/Cap/*"]
+wire = ["*/Wire/*", "*/Base wire/*", "*/Before/*", "*/Close/*", "*/Lead/*", "*/Stub/*", "*/End/*"]
+joint = ["*Joint*"]
+made = ["*/Back/Joint/XIAO/*", "*/Back/Port/Joint/*"]
+# Both ends of these wires are soldered in other steps.
+elsewhere = ["base-3v3", "holder-b1", "holder-b2"]
+
+# What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
+[korean]
+"USB-C" = "USB-C"
+"Thick outline: the part in hand" = "굵은 윤곽선: 지금 다루는 부품"
+"Thick arrow: the way to insert or slide it" = "굵은 화살표: 끼우거나 미는 방향"
+"Black: solder here" = "검은색: 납땜할 곳"
+"Power slider" = "전원 슬라이더"
+"Keycap" = "키캡"
+"Cover" = "덮개"
+"Deck" = "상판"
+"Base" = "하판"
+"Battery door" = "배터리 문"
+
+# The product picture, white.png, as a drawing: the same place of the camera.
+
+[[figure]]
+name = "hero"
+view = [0, 24, 0]
+eye = [[142.9, 47.7, 17], 960]
+size = [634, 400]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base"]
+thin = ["S/Cap/*", "S/Cover/*"]
+
+# How to read the drawings, shown before all others.
+
+[[figure]]
+name = "legend"
+square = false
+view = [16, 48, 0]
+size = [620, 290]
+show = ["Power/Board", "Power/fine/*", "Power/Q1/*"]
+hide = ["Power/fine/Letters back"]
+frame = ["Power/Q1/*", "Power/fine/Pad Q1 *"]
+crop = 2
+focus = ["Power/Q1/*", "Power/fine/Pad Q1 *"]
+thin = ["Power/fine/*"]
+hand = ["Power/Q1/*"]
+black = ["Power/fine/Letters *front", "Power/fine/Pad Q1 *"]
+move = [
+  { parts = ["Power/Q1/*"], by = [0, 0, 15] },
+]
+arrow = [
+  { from = [61.5, 73.3, 16], to = [61.5, 73.3, 5.5] },
+]
+label = [
+  { text = "Thick outline: the part in hand", at = [["Power/Q1/Body", [1, 0.5, 0.8]]], to = [70, -20] },
+  { text = "Thick arrow: the way to insert or slide it", at = [[61.7, 73.3, 10]], to = [110, 0] },
+  { text = "Black: solder here", at = [["Power/fine/Pad Q1 2", [1, 0.5, 1]]], to = [60, 14] },
+]
+
+[[figure]]
+name = "keyboard"
+size = [570, 340]
+view = [180, 38, 0]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base", "S/Knob", "S/XIAO/USB-C"]
+label = [
+  { text = "USB-C", at = [["S/XIAO/USB-C", [0.5, 1, 0]]], to = [0, 54] },
+  { text = "Power slider", at = [["S/Knob", [0.5, 1, 0.5]]], to = [-14, 34] },
+]
+
+[[figure]]
+name = "case-parts"
+view = [24, 28, 0]
+size = [480, 560]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base", "S/Knob", "S/Door/*", "S/Door screw/*", "S/Screw/*"]
+move = [
+  { parts = ["S/Cap/*", "S/Cover/*"], by = [0, 0, 78] },
+  { parts = ["S/Knob"], by = [262, -10, -30] },
+  { parts = ["S/Base"], by = [0, 0, -52] },
+  { parts = ["S/Screw/*"], by = [0, 0, 24] },
+  { parts = ["S/Door/*"], by = [0, 0, -110] },
+  { parts = ["S/Door screw/*"], by = [0, 0, -127] },
+]
+label = [
+  { text = "Keycap", at = [["S/Cap/Backspace", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Cover", at = [["S/Cover/L40", [0, 0.5, 0.5]]], to = [-30, 0] },
+  { text = "Deck", at = [["S/Deck", [1, 0.5, 0.6]]], to = [40, 0] },
+  { text = "Power slider", at = [["S/Knob", [1, 0.5, 0.5]]], to = [24, 0] },
+  { text = "Base", at = [["S/Base", [1, 0.5, 0.3]]], to = [40, 0] },
+  { text = "Battery door", at = [["S/Door/2", [1, 0.5, 0.3]]], to = [40, 0] },
+]
+
+[[figure]]
+name = "xiao-keys"
+view = [0, 90, 0]
+size = [240, 260]
+show = ["S/XIAO/*", "S/Stub joint/D0", "S/Stub joint/D7"]
+focus = ["S/Stub joint/*"]
+thin = ["*/fine/*"]
+black = ["S/Stub joint/*"]
+label = [
+  { text = "D0", at = ["S/Stub joint/D0"], to = [-30, 0] },
+  { text = "D7", at = ["S/Stub joint/D7"], to = [30, 0] },
+]
+
+[[figure]]
+name = "xiao-wires"
+view = [0, 90, 0]
+size = [300, 320]
+show = ["S/XIAO/*", "S/Stub/*", "S/Stub joint/*"]
+hide = ["S/Stub/5V", "S/Stub/GND", "S/Stub/3V3", "S/Stub joint/5V", "S/Stub joint/GND", "S/Stub joint/3V3"]
+frame = ["S/XIAO/*", "S/Stub/*"]
+crop = 1
+focus = ["S/Stub/*", "S/Stub joint/*"]
+thin = ["*/fine/*"]
+black = ["S/Stub/*", "S/Stub joint/*"]
+label = [
+  { text = "D0: S0", at = [["S/Stub/D0", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D11: S1", at = [["S/Stub/D11", [0, 0.5, 0.5]]], to = [-66, 0] },
+  { text = "D1: S2", at = [["S/Stub/D1", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D12: S3", at = [["S/Stub/D12", [0, 0.5, 0.5]]], to = [-66, 0] },
+  { text = "D2: S4", at = [["S/Stub/D2", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D3: S5", at = [["S/Stub/D3", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D4: S6", at = [["S/Stub/D4", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D5: S7", at = [["S/Stub/D5", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D6: C0", at = [["S/Stub/D6", [0, 0.5, 0.5]]], to = [-14, 0] },
+  { text = "D10: C7", at = [["S/Stub/D10", [1, 0.5, 0.5]]], to = [14, 0] },
+  { text = "D19: C6", at = [["S/Stub/D19", [1, 0.5, 0.5]]], to = [66, 0] },
+  { text = "D9: C5", at = [["S/Stub/D9", [1, 0.5, 0.5]]], to = [14, 0] },
+  { text = "D18: C4", at = [["S/Stub/D18", [1, 0.5, 0.5]]], to = [66, 0] },
+  { text = "D8: C3", at = [["S/Stub/D8", [1, 0.5, 0.5]]], to = [14, 0] },
+  { text = "D17: C2", at = [["S/Stub/D17", [1, 0.5, 0.5]]], to = [66, 0] },
+  { text = "D7: C1", at = [["S/Stub/D7", [1, 0.5, 0.5]]], to = [14, 0] },
+]
+
+# 5V, GND and 3V3 go to the board on the other side of the XIAO.
+
+[[figure]]
+name = "xiao-supply"
+view = [25, 60, 0]
+size = [300, 320]
+show = ["S/XIAO/*", "S/Base wire/*", "S/Stub joint/5V", "S/Stub joint/GND", "S/Stub joint/3V3"]
+frame = ["S/XIAO/*"]
+crop = 5
+focus = ["S/XIAO/*", "S/Base wire/*", "S/Stub joint/*"]
+thin = ["*/fine/*"]
+black = ["S/Base wire/5V", "S/Stub joint/*"]
+label = [
+  { text = "5V", at = ["S/Stub joint/5V"], to = [34, 0] },
+  { text = "GND", at = ["S/Stub joint/GND"], to = [34, 0] },
+  { text = "3V3", at = ["S/Stub joint/3V3"], to = [34, 0] },
+]
+
+# The nuts
+
+[[figure]]
+name = "door-nut"
+file = "case"
+view = [-24, -44, 180]
+size = [280, 280]
+show = ["S/Deck", "S/Nut/1"]
+hand = ["S/Nut/1"]
+seconds = 2.0
+frame = ["S/Nut/1"]
+crop = 12
+move = [
+  { parts = ["S/Nut/1"], play = ["Door nut", 0, 1], by = [0, 4.5, -13] },
+]
+contact = [["S/Nut/1", "S/Deck", 0.00012]]
+focus = ["S/Nut/1"]
+arrow = [
+  { from = [29, 23, 1.5], to = [29, 10, 4] },
+]
+
+[[figure]]
+name = "door-nuts"
+view = [-24, -44, 180]
+size = [600, 340]
+show = ["S/Deck", "S/Nut/*"]
+hand = ["S/Nut/*"]
+move = [
+  { parts = ["S/Nut/*"], by = [0, 4.5, -13] },
+]
+arrow = [
+  { from = [29, 23, 1.5], to = [29, 10, 4] },
+  { from = [256.75, 23, 1.5], to = [256.75, 10, 4] },
+]
+focus = ["S/Nut/*"]
+
+[[figure]]
+name = "case-nut"
+file = "case"
+view = [8, 48, 0]
+size = [280, 280]
+show = ["S/Base", "S/Case nut/4"]
+hand = ["S/Case nut/4"]
+seconds = 2.1
+frame = ["S/Case nut/4"]
+crop = 12
+move = [
+  { parts = ["S/Case nut/4"], play = ["Case nut 4", 0, 1], by = [3.0759145, 2.2950334, 14.98064316] },
+]
+focus = ["S/Case nut/4"]
+arrow = [
+  { from = [262.58, 69.04, 14.5], to = [262.58, 69.04, 7] },
+  { from = [270.81, 77.27, 4], to = [263.74, 70.2, 4] },
+]
+mark = [
+  { text = "1", at = [257.58, 69.04, 13] },
+  { text = "2", at = [273.29, 79.75, 4] },
+]
+
+[[figure]]
+name = "case-nuts"
+view = [8, 48, 0]
+size = [600, 340]
+show = ["S/Base", "S/Case nut/*"]
+hand = ["S/Case nut/*"]
+move = [
+  { parts = ["S/Case nut/1"], by = [4.35, -0.77666565, 14.81966223] },
+  { parts = ["S/Case nut/2"], by = [0, 3.56737281, 15.04732365] },
+  { parts = ["S/Case nut/3"], by = [0, 3.56737281, 15.04732365] },
+  { parts = ["S/Case nut/4"], by = [3.0759145, 2.2950334, 14.98064316] },
+  { parts = ["S/Case nut/5"], by = [4.35, -0.77666565, 14.81966223] },
+  { parts = ["S/Case nut/6"], by = [-4.35, -0.77666565, 14.81966223] },
+]
+focus = ["S/Case nut/*"]
+arrow = [
+  { from = [28.35, 57.94, 14.5], to = [28.35, 57.94, 7] },
+  { from = [124, 63.3, 14.5], to = [124, 63.3, 7] },
+  { from = [181, 63.3, 14.5], to = [181, 63.3, 7] },
+  { from = [262.58, 69.04, 14.5], to = [262.58, 69.04, 7] },
+  { from = [96.35, 7.88, 14.5], to = [96.35, 7.88, 7] },
+  { from = [189.65, 7.88, 14.5], to = [189.65, 7.88, 7] },
+]
+
+# The tabs of the holders, on the bench. The wires leave them the way they go on in the case.
+
+[[figure]]
+name = "holder-1"
+view = [12, 52, 0]
+size = [420, 248]
+show = ["Tab/1/*"]
+focus = ["Tab/1/fine/*", "Tab/1/Core/*", "Tab/1/Wire/*", "Tab/1/Solder/*"]
+thin = ["*/fine/*"]
+black = ["Tab/1/Solder/*", "Tab/1/Wire/*"]
+label = [
+  { text = "B1", at = ["Tab/1/Wire/+ BT1"], to = [-14, 0] },
+  { text = "G2", at = ["Tab/1/Wire/- GND 1"], to = [14, 0] },
+  { text = "+", at = ["Tab/1/Solder/+"], to = [-22, 0] },
+  { text = "−", at = ["Tab/1/Solder/-"], to = [28, 0] },
+]
+
+[[figure]]
+name = "holder-2"
+view = [12, 52, 0]
+size = [420, 248]
+show = ["Tab/2/*"]
+focus = ["Tab/2/fine/*", "Tab/2/Core/*", "Tab/2/Wire/*", "Tab/2/Solder/*"]
+thin = ["*/fine/*"]
+black = ["Tab/2/Solder/*", "Tab/2/Wire/*"]
+label = [
+  { text = "B2", at = ["Tab/2/Wire/+ BT2"], to = [14, 0] },
+  { text = "G3", at = [["Tab/2/Wire/- GND 2", [0.5, 0.55, 0.5]]], to = [-14, 0] },
+  { text = "+", at = ["Tab/2/Solder/+"], to = [22, 0] },
+  { text = "−", at = ["Tab/2/Solder/-"], to = [-28, 0] },
+]
+
+# Parts into the base
+
+[[figure]]
+name = "base-slider"
+file = "case"
+view = [24, 48, 0]
+size = [440, 320]
+show = ["S/Base", "S/Case nut/*", "S/Knob"]
+hand = ["S/Knob"]
+seconds = 1.7
+move = [
+  { parts = ["S/Knob"], play = ["Slider", 0, 1], by = [0, -3.6, 12] },
+]
+frame = ["S/Knob"]
+crop = 26
+focus = ["S/Knob"]
+arrow = [
+  { from = [19.2, 84, 12.5], to = [19.2, 84, 5] },
+  { from = [5.7, 80, 3], to = [5.7, 89, 3] },
+]
+mark = [
+  { text = "1", at = [16.5, 84, 9] },
+  { text = "2", at = [2.7, 84, 3] },
+]
+
+[[figure]]
+name = "base-xiao"
+file = "case"
+view = [24, 48, 0]
+size = [440, 340]
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*"]
+hand = ["S/XIAO/*"]
+seconds = 2.0
+move = [
+  { parts = ["S/XIAO/*"], play = ["XIAO", 0, 1], by = [0, -3.15, 16] },
+]
+frame = ["S/XIAO/*"]
+crop = 24
+focus = ["S/XIAO/*"]
+thin = ["*/fine/*"]
+arrow = [
+  { from = [124.88, 80, 18], to = [124.88, 80, 7] },
+  { from = [142.88, 65, 3], to = [142.88, 73, 3] },
+]
+mark = [
+  { text = "1", at = [121.38, 80, 13] },
+  { text = "2", at = [146.88, 67, 3] },
+]
+
+[[figure]]
+name = "base-board"
+file = "case"
+view = [-24, 40, 0]
+size = [560, 300]
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*", "Power/*"]
+hide = ["Power/fine/Letters back", "Power/*/Leads"]
+hand = ["Power/Board", "Power/*/Body"]
+seconds = 2.3
+move = [
+  { parts = ["Power/*"], play = ["Board", 0, 1], turn = [[0, 92.97, 1.6], [1, 0, 0], -22], by = [0, -3, 14] },
+]
+contact = [["S/Base", "Power/Board", 0.00001]]
+frame = ["Power/*", "S/XIAO/*"]
+crop = 10
+focus = ["Power/*"]
+thin = ["*/fine/*"]
+black = ["Power/fine/Letters *front"]
+arrow = [
+  { from = [90, 78, 21], around = [[90, 92.97, 13], [1, 0, 0], 40] },
+]
+
+# The XIAO beside the board on the bench. 5V and GND first, 3V3 after the voltage is checked.
+
+[[figure]]
+name = "wire-xiao"
+file = "wires"
+view = [0, 60, 0]
+size = [560, 300]
+show = ["S/XIAO/*", "Power/*", "S/Base wire/5V", "S/Base wire/GND"]
+hide = ["Power/fine/Letters back", "Power/Joint/J3 3"]
+frame = ["Power/SW1/Body", "S/XIAO/*", "Power/Board"]
+crop = 4
+lay = [["S/Base wire/5V"], ["S/Base wire/GND"]]
+focus = ["S/XIAO/*", "S/Base wire/5V", "S/Base wire/GND", "Power/fine/Letters J4 1 front", "Power/Joint/J4 1", "Power/fine/Letters J4 2 front", "Power/Joint/J4 2"]
+thin = ["*/fine/*"]
+black = ["Power/fine/Letters *front", "S/Base wire/*", "Power/Joint/J4 1", "Power/Joint/J4 2"]
+label = [
+  { text = "5V", at = [[151.07, 90.3, 2.75]], to = [24, -12] },
+  { text = "5V", at = [[43.3, 71.17, 3.35]], to = [0, 44] },
+  { text = "GND", at = [[151.07, 87.76, 2.75]], to = [24, 6] },
+  { text = "G", at = [[25.25, 71.17, 3.35]], to = [0, 44] },
+]
+seconds = 2.6
+
+[[figure]]
+name = "wire-3v3"
+file = "wires"
+view = [0, 60, 0]
+size = [560, 300]
+show = ["S/XIAO/*", "Power/*", "S/Base wire/3V3", "S/Base wire/5V", "S/Base wire/GND"]
+hide = ["Power/fine/Letters back"]
+frame = ["Power/SW1/Body", "S/XIAO/*", "Power/Board"]
+crop = 4
+lay = [["S/Base wire/3V3"]]
+focus = ["S/XIAO/*", "S/Base wire/3V3", "Power/fine/Letters J3 3 front", "Power/Joint/J3 3"]
+thin = ["*/fine/*"]
+black = ["Power/fine/Letters *front", "S/Base wire/*", "Power/Joint/J3 3"]
+label = [
+  { text = "3V3", at = [[151.07, 85.22, 2.75]], to = [24, 0] },
+  { text = "3V3", at = [[40.55, 71.17, 3.35]], to = [0, 44] },
+]
+seconds = 1.5
+
+# The wires in the base
+
+[[figure]]
+name = "base-3v3"
+file = "wires"
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*", "Power/*", "S/Base wire/3V3"]
+hide = ["Power/fine/Letters back", "Power/*/Leads"]
+view = [0, 90, 0]
+size = [490, 300]
+frame = ["Power/SW1/Body", "S/XIAO/*"]
+crop = 4
+seconds = 4.0
+made = ["Power/Joint/*"]
+lay = [["S/Base wire/3V3"], ["S/Base wire/5V"], ["S/Base wire/GND"]]
+focus = ["S/Base wire/3V3", "S/XIAO/*"]
+thin = ["*/fine/*", "S/Base", "Power/*"]
+black = ["S/Base wire/*"]
+label = [
+  { text = "3V3", at = [[151.07, 85.22, 2.75]], to = [24, 0] },
+  { text = "3V3", at = [[40.55, 71.17, 3.35]], to = [0, 44] },
+]
+
+[[figure]]
+name = "base-5v"
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*", "Power/*", "S/Before/3V3/1", "S/Base wire/5V"]
+hide = ["Power/fine/Letters back", "Power/*/Leads"]
+view = [0, 90, 0]
+size = [490, 300]
+frame = ["Power/SW1/Body", "S/XIAO/*"]
+crop = 4
+focus = ["S/Base wire/5V", "S/XIAO/*"]
+thin = ["*/fine/*", "S/Base", "Power/*"]
+black = ["S/Base wire/*", "S/Before/*"]
+label = [
+  { text = "5V", at = [[151.07, 90.3, 2.75]], to = [24, 0] },
+  { text = "5V", at = [[43.3, 71.17, 3.35]], to = [0, 44] },
+]
+
+[[figure]]
+name = "base-g"
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*", "Power/*", "S/Before/3V3/1", "S/Before/5V/1", "S/Base wire/GND"]
+hide = ["Power/fine/Letters back", "Power/*/Leads"]
+view = [0, 90, 0]
+size = [490, 300]
+frame = ["Power/SW1/Body", "S/XIAO/*"]
+crop = 4
+focus = ["S/Base wire/GND", "S/XIAO/*"]
+thin = ["*/fine/*", "S/Base", "Power/*"]
+black = ["S/Base wire/*", "S/Before/*"]
+label = [
+  { text = "GND", at = [[151.07, 87.76, 2.75]], to = [24, 0] },
+  { text = "G", at = [[25.25, 71.17, 3.35]], to = [0, 44] },
+]
+
+[[figure]]
+name = "base-press"
+view = [-72, 50, 0]
+size = [440, 320]
+show = ["S/Base", "S/Case nut/*", "S/XIAO/*", "Power/*", "S/Base wire/*"]
+hide = ["Power/fine/Letters back", "Power/*/Leads"]
+frame = ["S/XIAO/Board"]
+crop = 16
+focus = ["S/Base wire/*", "S/XIAO/*"]
+thin = ["*/fine/*", "S/Base", "Power/*"]
+black = ["S/Base wire/5V"]
+arrow = [
+  { from = [127, 86.4, 16], to = [127, 86.4, 5.5] },
+  { from = [143, 86.4, 16], to = [143, 86.4, 5.5] },
+  { from = [143, 74.4, 15], to = [143, 74.4, 5] },
+]
+label = [
+  { text = "5V", at = [[120, 85.9, 4.2]], to = [-24, -30] },
+]
+
+# Stabilisers, switches and sockets
+
+[[figure]]
+name = "stabiliser"
+file = "case"
+view = [-24, -44, 180]
+size = [600, 400]
+show = ["S/Deck", "S/Nut/*", "S/Stab/*"]
+hand = ["S/Stab/*"]
+seconds = 3.0
+move = [
+  { parts = ["S/Stab/LShift/*"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0, 0.33333333] },
+  { parts = ["S/Stab/Space/*"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0.33333333, 0.66666667] },
+  { parts = ["S/Stab/Enter/*"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0.66666667, 1] },
+]
+contact = [["S/Stab/*/Frame", "S/Deck", 0.37]]
+focus = ["S/Stab/*"]
+arrow = [
+  { from = [42, 30, -11], to = [42, 30, -1] },
+  { from = [190, 14, -12], to = [190, 14, -2] },
+  { from = [243, 43, -11], to = [243, 43, -1] },
+]
+
+[[figure]]
+name = "switches"
+file = "case"
+view = [-20, 42, 0]
+size = [600, 400]
+show = ["S/Deck", "S/Nut/*", "S/Stab/*", "S/Switch/*"]
+hand = ["S/Switch/*"]
+seconds = 3.6
+move = [
+  { parts = ["S/Switch/Esc/*", "S/Switch/1/*", "S/Switch/2/*", "S/Switch/3/*", "S/Switch/4/*", "S/Switch/5/*", "S/Switch/6/*", "S/Switch/7/*", "S/Switch/8/*", "S/Switch/9/*", "S/Switch/0/*", "S/Switch/Minus/*", "S/Switch/Equal/*", "S/Switch/Backslash/*", "S/Switch/Del/*"], play = ["Switch row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0, 0.3] },
+  { parts = ["S/Switch/Tab/*", "S/Switch/Q/*", "S/Switch/W/*", "S/Switch/E/*", "S/Switch/R/*", "S/Switch/T/*", "S/Switch/Y/*", "S/Switch/U/*", "S/Switch/I/*", "S/Switch/O/*", "S/Switch/P/*", "S/Switch/LeftBracket/*", "S/Switch/RightBracket/*", "S/Switch/Backspace/*"], play = ["Switch row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.175, 0.475] },
+  { parts = ["S/Switch/Control/*", "S/Switch/A/*", "S/Switch/S/*", "S/Switch/D/*", "S/Switch/F/*", "S/Switch/G/*", "S/Switch/H/*", "S/Switch/J/*", "S/Switch/K/*", "S/Switch/L/*", "S/Switch/Semicolon/*", "S/Switch/Quote/*", "S/Switch/Enter/*"], play = ["Switch row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.35, 0.65] },
+  { parts = ["S/Switch/LShift/*", "S/Switch/Z/*", "S/Switch/X/*", "S/Switch/C/*", "S/Switch/V/*", "S/Switch/B/*", "S/Switch/N/*", "S/Switch/M/*", "S/Switch/Comma/*", "S/Switch/Period/*", "S/Switch/Slash/*", "S/Switch/RShift/*", "S/Switch/Fn/*"], play = ["Switch row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.525, 0.825] },
+  { parts = ["S/Switch/LOption/*", "S/Switch/LCommand/*", "S/Switch/Space/*", "S/Switch/RCommand/*", "S/Switch/ROption/*"], play = ["Switch row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.7, 1] },
+]
+contact = [["S/Switch/*/Base", "S/Deck", 0.148]]
+thin = ["S/Switch/*"]
+focus = ["S/Switch/*"]
+arrow = [
+  { from = [14, 0, 20], to = [14, 0, 9] },
+  { from = [293, 80, 24], to = [293, 80, 13] },
+]
+
+[[figure]]
+name = "fit-sockets"
+file = "case"
+view = [-24, -44, 180]
+size = [600, 400]
+show = ["S/Deck", "S/Nut/*", "S/Stab/*", "S/Switch/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*"]
+hand = ["S/Socket/*", "S/Diode/*"]
+seconds = 3.6
+move = [
+  { parts = ["S/Socket/Esc/*", "S/Diode/Esc/*", "S/Joint/D/Esc", "S/Socket/1/*", "S/Diode/1/*", "S/Joint/D/1", "S/Socket/2/*", "S/Diode/2/*", "S/Joint/D/2", "S/Socket/3/*", "S/Diode/3/*", "S/Joint/D/3", "S/Socket/4/*", "S/Diode/4/*", "S/Joint/D/4", "S/Socket/5/*", "S/Diode/5/*", "S/Joint/D/5", "S/Socket/6/*", "S/Diode/6/*", "S/Joint/D/6", "S/Socket/7/*", "S/Diode/7/*", "S/Joint/D/7", "S/Socket/8/*", "S/Diode/8/*", "S/Joint/D/8", "S/Socket/9/*", "S/Diode/9/*", "S/Joint/D/9", "S/Socket/0/*", "S/Diode/0/*", "S/Joint/D/0", "S/Socket/Minus/*", "S/Diode/Minus/*", "S/Joint/D/Minus", "S/Socket/Equal/*", "S/Diode/Equal/*", "S/Joint/D/Equal", "S/Socket/Backslash/*", "S/Diode/Backslash/*", "S/Joint/D/Backslash", "S/Socket/Del/*", "S/Diode/Del/*", "S/Joint/D/Del"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0, 0.3] },
+  { parts = ["S/Socket/Tab/*", "S/Diode/Tab/*", "S/Joint/D/Tab", "S/Socket/Q/*", "S/Diode/Q/*", "S/Joint/D/Q", "S/Socket/W/*", "S/Diode/W/*", "S/Joint/D/W", "S/Socket/E/*", "S/Diode/E/*", "S/Joint/D/E", "S/Socket/R/*", "S/Diode/R/*", "S/Joint/D/R", "S/Socket/T/*", "S/Diode/T/*", "S/Joint/D/T", "S/Socket/Y/*", "S/Diode/Y/*", "S/Joint/D/Y", "S/Socket/U/*", "S/Diode/U/*", "S/Joint/D/U", "S/Socket/I/*", "S/Diode/I/*", "S/Joint/D/I", "S/Socket/O/*", "S/Diode/O/*", "S/Joint/D/O", "S/Socket/P/*", "S/Diode/P/*", "S/Joint/D/P", "S/Socket/LeftBracket/*", "S/Diode/LeftBracket/*", "S/Joint/D/LeftBracket", "S/Socket/RightBracket/*", "S/Diode/RightBracket/*", "S/Joint/D/RightBracket", "S/Socket/Backspace/*", "S/Diode/Backspace/*", "S/Joint/D/Backspace"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0.175, 0.475] },
+  { parts = ["S/Socket/Control/*", "S/Diode/Control/*", "S/Joint/D/Control", "S/Socket/A/*", "S/Diode/A/*", "S/Joint/D/A", "S/Socket/S/*", "S/Diode/S/*", "S/Joint/D/S", "S/Socket/D/*", "S/Diode/D/*", "S/Joint/D/D", "S/Socket/F/*", "S/Diode/F/*", "S/Joint/D/F", "S/Socket/G/*", "S/Diode/G/*", "S/Joint/D/G", "S/Socket/H/*", "S/Diode/H/*", "S/Joint/D/H", "S/Socket/J/*", "S/Diode/J/*", "S/Joint/D/J", "S/Socket/K/*", "S/Diode/K/*", "S/Joint/D/K", "S/Socket/L/*", "S/Diode/L/*", "S/Joint/D/L", "S/Socket/Semicolon/*", "S/Diode/Semicolon/*", "S/Joint/D/Semicolon", "S/Socket/Quote/*", "S/Diode/Quote/*", "S/Joint/D/Quote", "S/Socket/Enter/*", "S/Diode/Enter/*", "S/Joint/D/Enter"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0.35, 0.65] },
+  { parts = ["S/Socket/LShift/*", "S/Diode/LShift/*", "S/Joint/D/LShift", "S/Socket/Z/*", "S/Diode/Z/*", "S/Joint/D/Z", "S/Socket/X/*", "S/Diode/X/*", "S/Joint/D/X", "S/Socket/C/*", "S/Diode/C/*", "S/Joint/D/C", "S/Socket/V/*", "S/Diode/V/*", "S/Joint/D/V", "S/Socket/B/*", "S/Diode/B/*", "S/Joint/D/B", "S/Socket/N/*", "S/Diode/N/*", "S/Joint/D/N", "S/Socket/M/*", "S/Diode/M/*", "S/Joint/D/M", "S/Socket/Comma/*", "S/Diode/Comma/*", "S/Joint/D/Comma", "S/Socket/Period/*", "S/Diode/Period/*", "S/Joint/D/Period", "S/Socket/Slash/*", "S/Diode/Slash/*", "S/Joint/D/Slash", "S/Socket/RShift/*", "S/Diode/RShift/*", "S/Joint/D/RShift", "S/Socket/Fn/*", "S/Diode/Fn/*", "S/Joint/D/Fn"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0.525, 0.825] },
+  { parts = ["S/Socket/LOption/*", "S/Diode/LOption/*", "S/Joint/D/LOption", "S/Socket/LCommand/*", "S/Diode/LCommand/*", "S/Joint/D/LCommand", "S/Socket/Space/*", "S/Diode/Space/*", "S/Joint/D/Space", "S/Socket/RCommand/*", "S/Diode/RCommand/*", "S/Joint/D/RCommand", "S/Socket/ROption/*", "S/Diode/ROption/*", "S/Joint/D/ROption"], play = ["Socket row", 0, 1], by = [0, 0.73270339, -13.98081349], during = [0.7, 1] },
+]
+contact = [["S/Switch/*/Pins", "S/Socket/*/Body", 2.09], ["S/Deck", "S/Socket/*/Body", 0.00001]]
+thin = ["S/Switch/*"]
+focus = ["S/Socket/*", "S/Diode/*"]
+arrow = [
+  { from = [44, 0, -14], to = [44, 0, -4] },
+]
+
+[[figure]]
+name = "bench"
+view = [-24, -57, 180]
+size = [640, 520]
+show = ["S/Deck", "S/Switch/*", "S/Socket/*", "S/Diode/*", "S/Back/*"]
+focus = ["S/Back/XIAO/*", "S/Back/Port/*", "S/Back/Knob"]
+thin = ["S/Switch/*", "S/Socket/*", "S/Diode/*", "S/Back/Base", "*/fine/*", "S/Back/Port/*"]
+label = [
+  { text = "Base", at = [["S/Back/Base", [0.5, 1, 0.5]]], to = [0, -30] },
+  { text = "Deck", at = [["S/Deck", [0, 0, 0]]], to = [30, 20] },
+]
+
+# Wires in the deck, seen from below. The base lies open behind it.
+
+[[figure]]
+name = "holder-b1"
+file = "wires"
+view = [0, -90, 180]
+size = [400, 400]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Back/Port/*", "S/Wire/B1/1"]
+hide = ["S/Holder/*/fine/*", "S/Back/Port/fine/Letters *"]
+seconds = 2.6
+lay = [["S/Wire/B1/1"], ["S/Wire/G2/1"]]
+frame = ["S/Holder/1/*", "S/Socket/Esc/*", "S/Back/Port/Board"]
+crop = 4
+focus = ["S/Wire/*"]
+thin = ["S/Back/*", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*"]
+label = [
+  { text = "B1", at = ["S/Back/Port/Joint/J3 1"], to = [20, -46] },
+  { text = "+", at = [[3.83, 13.63, 7.46]], to = [14, 0] },
+]
+
+[[figure]]
+name = "holder-g2"
+view = [0, -90, 180]
+size = [400, 400]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Back/Port/*", "S/Before/B1/1", "S/Wire/G2/1"]
+hide = ["S/Holder/*/fine/*", "S/Back/Port/fine/Letters *"]
+frame = ["S/Holder/1/*", "S/Socket/Esc/*", "S/Back/Port/Board"]
+crop = 4
+focus = ["S/Wire/*"]
+thin = ["S/Back/*", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Before/B1/1"]
+label = [
+  { text = "G2", at = ["S/Back/Port/Joint/J4 3"], to = [-20, -46] },
+  { text = "−", at = [[28.79, 13.63, 7.46]], to = [-14, 0] },
+]
+
+[[figure]]
+name = "holder-b2"
+file = "wires"
+view = [0, -90, 180]
+size = [600, 400]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Back/Port/*", "S/Before/B1/1", "S/Before/G2/1", "S/Wire/B2/1"]
+hide = ["S/Holder/*/fine/*", "S/Back/Port/fine/Letters *"]
+seconds = 2.6
+lay = [["S/Wire/B2/1"], ["S/Wire/G3/1"]]
+frame = ["S/Deck", "S/Back/Port/Board"]
+crop = 4
+focus = ["S/Wire/*"]
+thin = ["S/Back/*", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Before/B1/1", "S/Before/G2/1"]
+label = [
+  { text = "B2", at = ["S/Back/Port/Joint/J3 2"], to = [20, -46] },
+  { text = "+", at = [[281.92, 13.63, 7.46]], to = [-14, 0] },
+]
+
+[[figure]]
+name = "holder-g3"
+view = [0, -90, 180]
+size = [600, 400]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Back/Port/*", "S/Before/B1/1", "S/Before/G2/1", "S/Before/B2/1", "S/Wire/G3/1"]
+hide = ["S/Holder/*/fine/*", "S/Back/Port/fine/Letters *"]
+frame = ["S/Deck", "S/Back/Port/Board"]
+crop = 4
+focus = ["S/Wire/*"]
+thin = ["S/Back/*", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Before/B1/1", "S/Before/G2/1", "S/Before/B2/1"]
+label = [
+  { text = "G3", at = ["S/Back/Port/Joint/J4 4"], to = [-20, -46] },
+  { text = "−", at = [[256.96, 13.63, 7.46]], to = [14, 0] },
+]
+
+[[figure]]
+name = "holders"
+file = "case"
+view = [-24, -44, 180]
+size = [600, 380]
+show = ["S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Holder/1/*", "S/Holder/2/*"]
+hand = ["S/Holder/1/*", "S/Holder/2/*"]
+seconds = 2.6
+move = [
+  { parts = ["S/Holder/1/*"], play = ["Holder", 0, 1], by = [0, 0, -16], during = [0, 0.5] },
+  { parts = ["S/Holder/2/*"], play = ["Holder", 0, 1], by = [0, 0, -16], during = [0.5, 1] },
+]
+focus = ["S/Holder/*"]
+thin = ["S/Switch/*", "S/Stab/*", "S/Socket/*", "S/Diode/*", "*/fine/*"]
+arrow = [
+  { from = [16.7, 1, -13], to = [16.7, 1, -4] },
+  { from = [269, 1, -13], to = [269, 1, -4] },
+]
+
+[[figure]]
+name = "s0"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/7", "S/Name/L/6", "S/Name/L/5", "S/Name/L/4", "S/Name/L/3", "S/Name/L/2", "S/Name/L/1", "S/Name/L/Esc", "S/Wire/S0/*", "S/Joint/S0/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 2.3
+lay = [["S/Wire/S0/*"], ["S/Wire/S2/*"]]
+drops = ["S/Joint/S2/*"]
+frame = ["S/Socket/Esc/*", "S/Holder/1/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S0/*"]
+mark = [
+  { text = "1", at = "S/Joint/S0/1" },
+  { text = "2", at = "S/Joint/S0/2" },
+  { text = "3", at = "S/Joint/S0/3" },
+  { text = "4", at = "S/Joint/S0/4" },
+  { text = "5", at = "S/Joint/S0/5" },
+  { text = "6", at = "S/Joint/S0/6" },
+  { text = "7", at = "S/Joint/S0/7" },
+  { text = "8", at = "S/Joint/S0/8" },
+]
+label = [
+  { text = "S0", at = [[133, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s2"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/Y", "S/Name/L/T", "S/Name/L/R", "S/Name/L/E", "S/Name/L/W", "S/Name/L/Q", "S/Name/L/Tab", "S/Wire/S2/*", "S/Joint/S2/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+frame = ["S/Socket/Esc/*", "S/Holder/1/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S2/*"]
+mark = [
+  { text = "1", at = "S/Joint/S2/1" },
+  { text = "2", at = "S/Joint/S2/2" },
+  { text = "3", at = "S/Joint/S2/3" },
+  { text = "4", at = "S/Joint/S2/4" },
+  { text = "5", at = "S/Joint/S2/5" },
+  { text = "6", at = "S/Joint/S2/6" },
+  { text = "7", at = "S/Joint/S2/7" },
+]
+label = [
+  { text = "S2", at = [[132.1, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s1"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/8", "S/Name/R/9", "S/Name/R/0", "S/Name/R/-", "S/Name/R/=", "S/Name/R/\\", "S/Name/R/Del", "S/Wire/S1/*", "S/Joint/S1/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 2.3
+lay = [["S/Wire/S1/*"], ["S/Wire/S3/*"]]
+drops = ["S/Joint/S3/*"]
+frame = ["S/Socket/Backspace/*", "S/Holder/2/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S1/*"]
+mark = [
+  { text = "1", at = "S/Joint/S1/1" },
+  { text = "2", at = "S/Joint/S1/2" },
+  { text = "3", at = "S/Joint/S1/3" },
+  { text = "4", at = "S/Joint/S1/4" },
+  { text = "5", at = "S/Joint/S1/5" },
+  { text = "6", at = "S/Joint/S1/6" },
+  { text = "7", at = "S/Joint/S1/7" },
+]
+label = [
+  { text = "S1", at = [[132.55, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s3"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/U", "S/Name/R/I", "S/Name/R/O", "S/Name/R/P", "S/Name/R/[", "S/Name/R/]", "S/Name/R/Backspace", "S/Wire/S3/*", "S/Joint/S3/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+frame = ["S/Socket/Backspace/*", "S/Holder/2/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S3/*"]
+mark = [
+  { text = "1", at = "S/Joint/S3/1" },
+  { text = "2", at = "S/Joint/S3/2" },
+  { text = "3", at = "S/Joint/S3/3" },
+  { text = "4", at = "S/Joint/S3/4" },
+  { text = "5", at = "S/Joint/S3/5" },
+  { text = "6", at = "S/Joint/S3/6" },
+  { text = "7", at = "S/Joint/S3/7" },
+]
+label = [
+  { text = "S3", at = [[131.65, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s4"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/H", "S/Name/L/G", "S/Name/L/F", "S/Name/L/D", "S/Name/L/S", "S/Name/L/A", "S/Name/L/Ctrl", "S/Name/L/Opt", "S/Wire/S4/*", "S/Joint/S4/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 2.3
+lay = [["S/Wire/S4/*"], ["S/Wire/S6/*"]]
+drops = ["S/Joint/S6/*"]
+frame = ["S/Socket/Esc/*", "S/Holder/1/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S4/*"]
+mark = [
+  { text = "1", at = "S/Joint/S4/1" },
+  { text = "2", at = "S/Joint/S4/2" },
+  { text = "3", at = "S/Joint/S4/3" },
+  { text = "4", at = "S/Joint/S4/4" },
+  { text = "5", at = "S/Joint/S4/5" },
+  { text = "6", at = "S/Joint/S4/6" },
+  { text = "7", at = "S/Joint/S4/7" },
+  { text = "8", at = "S/Joint/S4/8" },
+]
+label = [
+  { text = "S4", at = [[131.2, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s6"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/L/B", "S/Name/L/V", "S/Name/L/C", "S/Name/L/X", "S/Name/L/Cmd", "S/Name/L/Z", "S/Name/L/Shift", "S/Wire/S6/*", "S/Joint/S6/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+frame = ["S/Socket/Esc/*", "S/Holder/1/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S6/*"]
+mark = [
+  { text = "1", at = "S/Joint/S6/1" },
+  { text = "2", at = "S/Joint/S6/2" },
+  { text = "3", at = "S/Joint/S6/3" },
+  { text = "4", at = "S/Joint/S6/4" },
+  { text = "5", at = "S/Joint/S6/5" },
+  { text = "6", at = "S/Joint/S6/6" },
+  { text = "7", at = "S/Joint/S6/7" },
+]
+label = [
+  { text = "S6", at = [[130.3, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s5"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/J", "S/Name/R/K", "S/Name/R/L", "S/Name/R/;", "S/Name/R/'", "S/Name/R/Enter", "S/Name/R/Opt", "S/Name/R/Cmd", "S/Wire/S5/*", "S/Joint/S5/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 2.3
+lay = [["S/Wire/S5/*"], ["S/Wire/S7/*"]]
+drops = ["S/Joint/S7/*"]
+frame = ["S/Socket/Backspace/*", "S/Holder/2/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S5/*"]
+mark = [
+  { text = "1", at = "S/Joint/S5/1" },
+  { text = "2", at = "S/Joint/S5/2" },
+  { text = "3", at = "S/Joint/S5/3" },
+  { text = "4", at = "S/Joint/S5/4" },
+  { text = "5", at = "S/Joint/S5/5" },
+  { text = "6", at = "S/Joint/S5/6" },
+  { text = "7", at = "S/Joint/S5/7" },
+  { text = "8", at = "S/Joint/S5/8" },
+]
+label = [
+  { text = "S5", at = [[130.75, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s7"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "S/Back/XIAO/*", "S/Name/R/Space", "S/Name/R/N", "S/Name/R/M", "S/Name/R/,", "S/Name/R/.", "S/Name/R//", "S/Name/R/Shift", "S/Name/R/Fn", "S/Wire/S7/*", "S/Joint/S7/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+frame = ["S/Socket/Backspace/*", "S/Holder/2/*", "S/Back/XIAO/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Diode/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/S7/*"]
+mark = [
+  { text = "1", at = "S/Joint/S7/1" },
+  { text = "2", at = "S/Joint/S7/2" },
+  { text = "3", at = "S/Joint/S7/3" },
+  { text = "4", at = "S/Joint/S7/4" },
+  { text = "5", at = "S/Joint/S7/5" },
+  { text = "6", at = "S/Joint/S7/6" },
+  { text = "7", at = "S/Joint/S7/7" },
+  { text = "8", at = "S/Joint/S7/8" },
+]
+label = [
+  { text = "S7", at = [[129.85, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "s1-under"
+view = [-60, -42, 180]
+size = [440, 320]
+show = ["S/Deck", "S/Switch/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Close/S1/*", "S/Joint/S1/5"]
+frame = ["S/Diode/Equal/*", "S/Socket/Equal/Diode tab"]
+crop = 9
+focus = ["S/Close/S1/*", "S/Diode/Equal/*", "S/Joint/S1/*"]
+thin = ["S/Switch/*", "S/Socket/*", "S/Diode/*"]
+black = ["S/Close/*", "S/Joint/S1/*", "S/Diode/*/Ring"]
+label = [
+  { text = "S1", at = [[232.25, 76.78, 6.4]], to = [-20, 24] },
+]
+
+[[figure]]
+name = "c0"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/R/8", "S/Name/R/U", "S/Name/R/J", "S/Name/R/N", "S/Name/L/Shift", "S/Name/L/Ctrl", "S/Name/L/Tab", "S/Name/L/Esc", "S/Wire/C0/*", "S/Joint/C0/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C0/*"]]
+frame = ["S/Back/XIAO/*", "S/Holder/1/Body", "S/Wire/C0/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C0/*"]
+mark = [
+  { text = "1", at = "S/Joint/C0/1" },
+  { text = "2", at = "S/Joint/C0/2" },
+  { text = "3", at = "S/Joint/C0/3" },
+  { text = "4", at = "S/Joint/C0/4" },
+  { text = "5", at = "S/Joint/C0/5" },
+  { text = "6", at = "S/Joint/C0/6" },
+  { text = "7", at = "S/Joint/C0/7" },
+  { text = "8", at = "S/Joint/C0/8" },
+]
+label = [
+  { text = "C0", at = [[129.4, 101, 0]], to = [20, 0] },
+]
+
+[[figure]]
+name = "c1"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/R/9", "S/Name/R/I", "S/Name/R/K", "S/Name/R/M", "S/Name/L/Z", "S/Name/L/A", "S/Name/L/Q", "S/Name/L/1", "S/Wire/C1/*", "S/Joint/C1/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C1/*"]]
+frame = ["S/Back/XIAO/*", "S/Holder/1/Body", "S/Wire/C1/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C1/*"]
+mark = [
+  { text = "1", at = "S/Joint/C1/1" },
+  { text = "2", at = "S/Joint/C1/2" },
+  { text = "3", at = "S/Joint/C1/3" },
+  { text = "4", at = "S/Joint/C1/4" },
+  { text = "5", at = "S/Joint/C1/5" },
+  { text = "6", at = "S/Joint/C1/6" },
+  { text = "7", at = "S/Joint/C1/7" },
+  { text = "8", at = "S/Joint/C1/8" },
+]
+label = [
+  { text = "C1", at = [[155.5, 101, 0]], to = [-20, 0] },
+]
+
+[[figure]]
+name = "c2"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/R/0", "S/Name/R/O", "S/Name/R/L", "S/Name/R/,", "S/Name/L/X", "S/Name/L/S", "S/Name/L/W", "S/Name/L/2", "S/Wire/C2/*", "S/Joint/C2/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C2/*"]]
+frame = ["S/Back/XIAO/*", "S/Socket/Space/*", "S/Wire/C2/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C2/*"]
+mark = [
+  { text = "1", at = "S/Joint/C2/1" },
+  { text = "2", at = "S/Joint/C2/2" },
+  { text = "3", at = "S/Joint/C2/3" },
+  { text = "4", at = "S/Joint/C2/4" },
+  { text = "5", at = "S/Joint/C2/5" },
+  { text = "6", at = "S/Joint/C2/6" },
+  { text = "7", at = "S/Joint/C2/7" },
+  { text = "8", at = "S/Joint/C2/8" },
+]
+label = [
+  { text = "C2", at = [[155.05, 101, 0]], to = [-20, 0] },
+]
+
+[[figure]]
+name = "c3"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/R/-", "S/Name/R/P", "S/Name/R/;", "S/Name/R/.", "S/Name/L/C", "S/Name/L/D", "S/Name/L/E", "S/Name/L/3", "S/Wire/C3/*", "S/Joint/C3/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C3/*"]]
+frame = ["S/Back/XIAO/*", "S/Socket/Space/*", "S/Wire/C3/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C3/*"]
+mark = [
+  { text = "1", at = "S/Joint/C3/1" },
+  { text = "2", at = "S/Joint/C3/2" },
+  { text = "3", at = "S/Joint/C3/3" },
+  { text = "4", at = "S/Joint/C3/4" },
+  { text = "5", at = "S/Joint/C3/5" },
+  { text = "6", at = "S/Joint/C3/6" },
+  { text = "7", at = "S/Joint/C3/7" },
+  { text = "8", at = "S/Joint/C3/8" },
+]
+label = [
+  { text = "C3", at = [[154.6, 101, 0]], to = [-20, 0] },
+]
+
+[[figure]]
+name = "c4"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/L/4", "S/Name/L/R", "S/Name/L/F", "S/Name/L/V", "S/Name/R//", "S/Name/R/'", "S/Name/R/[", "S/Name/R/=", "S/Wire/C4/*", "S/Joint/C4/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C4/*"]]
+frame = ["S/Back/XIAO/*", "S/Socket/Space/*", "S/Wire/C4/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C4/*"]
+mark = [
+  { text = "1", at = "S/Joint/C4/1" },
+  { text = "2", at = "S/Joint/C4/2" },
+  { text = "3", at = "S/Joint/C4/3" },
+  { text = "4", at = "S/Joint/C4/4" },
+  { text = "5", at = "S/Joint/C4/5" },
+  { text = "6", at = "S/Joint/C4/6" },
+  { text = "7", at = "S/Joint/C4/7" },
+  { text = "8", at = "S/Joint/C4/8" },
+]
+label = [
+  { text = "C4", at = [[154.15, 101, 0]], to = [-20, 0] },
+]
+
+[[figure]]
+name = "c5"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/L/5", "S/Name/L/T", "S/Name/L/G", "S/Name/L/B", "S/Name/R/Shift", "S/Name/R/Enter", "S/Name/R/]", "S/Name/R/\\", "S/Wire/C5/*", "S/Joint/C5/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C5/*"]]
+frame = ["S/Back/XIAO/*", "S/Socket/Space/*", "S/Wire/C5/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C5/*"]
+mark = [
+  { text = "1", at = "S/Joint/C5/1" },
+  { text = "2", at = "S/Joint/C5/2" },
+  { text = "3", at = "S/Joint/C5/3" },
+  { text = "4", at = "S/Joint/C5/4" },
+  { text = "5", at = "S/Joint/C5/5" },
+  { text = "6", at = "S/Joint/C5/6" },
+  { text = "7", at = "S/Joint/C5/7" },
+  { text = "8", at = "S/Joint/C5/8" },
+]
+label = [
+  { text = "C5", at = [[153.7, 101, 0]], to = [-20, 0] },
+]
+
+[[figure]]
+name = "c6"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/L/6", "S/Name/R/Y", "S/Name/R/H", "S/Name/R/Opt", "S/Name/R/Fn", "S/Name/R/Backspace", "S/Name/R/Del", "S/Wire/C6/*", "S/Joint/C6/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C6/*"]]
+frame = ["S/Back/XIAO/*", "S/Socket/Space/*", "S/Wire/C6/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C6/*"]
+mark = [
+  { text = "1", at = "S/Joint/C6/1" },
+  { text = "2", at = "S/Joint/C6/2" },
+  { text = "3", at = "S/Joint/C6/3" },
+  { text = "4", at = "S/Joint/C6/4" },
+  { text = "5", at = "S/Joint/C6/5" },
+  { text = "6", at = "S/Joint/C6/6" },
+  { text = "7", at = "S/Joint/C6/7" },
+]
+label = [
+  { text = "C6", at = [[153.25, 101, 0]], to = [-20, 0] },
+]
+
+[[figure]]
+name = "c7"
+file = "wires"
+view = [0, -90, 180]
+size = [491, 403]
+show = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "S/Back/XIAO/*", "S/Name/R/7", "S/Name/R/Cmd", "S/Name/R/Space", "S/Name/L/Cmd", "S/Name/L/Opt", "S/Wire/C7/*", "S/Joint/C7/*"]
+hide = ["S/Holder/*/fine/*"]
+names = ["S/Name/L/*", "S/Name/R/*"]
+seconds = 1.8
+lay = [["S/Wire/C7/*"]]
+frame = ["S/Back/XIAO/*", "S/Holder/1/Body", "S/Wire/C7/*"]
+crop = 4
+focus = ["S/Back/XIAO/*", "S/Wire/*", "S/Joint/*"]
+thin = ["S/Back/Base", "S/Deck", "S/Socket/*", "S/Holder/*", "S/Blank/*", "*/fine/*"]
+black = ["S/Wire/*", "S/Joint/C7/*"]
+mark = [
+  { text = "1", at = "S/Joint/C7/1" },
+  { text = "2", at = "S/Joint/C7/2" },
+  { text = "3", at = "S/Joint/C7/3" },
+  { text = "4", at = "S/Joint/C7/4" },
+  { text = "5", at = "S/Joint/C7/5" },
+]
+label = [
+  { text = "C7", at = [[152.8, 101, 0]], to = [-20, 0] },
+]
+
+# Closing the case
+
+[[figure]]
+name = "turn-over"
+file = "case"
+view = [24, 30, 0]
+size = [600, 480]
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*", "Power/*", "S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Holder/*"]
+hand = ["S/Deck"]
+seconds = 2.6
+move = [
+  { parts = ["S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Holder/*"], play = ["Turn deck", 0, 1], turn = [[0, 93.05029154, 10.17333302], [1, 0, 0], -183], by = [0, 5.77670846, -1.19319598] },
+]
+hide = ["Power/fine/Letters back", "Power/*/Leads"]
+focus = ["S/Deck"]
+thin = ["*/fine/*", "S/Socket/*", "S/Diode/*", "S/Switch/*"]
+arrow = [
+  { from = [300, 175, 22], around = [[300, 93.05, 10.3], [1, 0, 0], 60] },
+]
+
+[[figure]]
+name = "open"
+view = [24, 24, 0]
+size = [600, 480]
+show = ["S/Base", "S/XIAO/*", "Power/*", "S/Knob", "S/Deck", "S/Switch/*", "S/Socket/*", "S/Diode/*", "S/Holder/*", "S/Open/*"]
+hide = ["Power/Joint/*", "*/fine/*"]
+focus = ["S/Open/*", "S/Deck", "S/Switch/*", "S/XIAO/*", "Power/*"]
+black = ["S/Open/*"]
+move = [
+  { parts = ["S/Deck", "S/Switch/*", "S/Socket/*", "S/Diode/*", "S/Holder/*"], turn = [[0, 93.05, 10.3], [1, 0, 0], -45] },
+]
+
+[[figure]]
+name = "close"
+file = "case"
+view = [58, 24, 0]
+size = [560, 400]
+show = ["S/Base", "S/Case nut/*", "S/Knob", "S/XIAO/*", "Power/*", "S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Holder/*"]
+hand = ["S/Deck"]
+seconds = 2.6
+move = [
+  { parts = ["S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Holder/*"], play = ["Deck", 0, 1], turn = [[0, 93.05029154, 10.17333302], [1, 0, 0], -32], by = [0, -0.62803147, 11.98355442] },
+]
+contact = [["S/Deck", "S/Base", 0.05]]
+hide = ["Power/Joint/*", "*/fine/*", "Power/*/Leads"]
+focus = ["S/Deck", "S/Switch/*", "S/Stab/*"]
+arrow = [
+  { from = [290, 6, 54], around = [[290, 93.05, 10.3], [1, 0, 0], 20] },
+]
+
+[[figure]]
+name = "case-screw"
+file = "case"
+view = [24, 48, 0]
+size = [280, 280]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Screw/4"]
+hand = ["S/Screw/4"]
+seconds = 2.3
+frame = ["S/Screw/4"]
+crop = 14
+move = [
+  { parts = ["S/Screw/4"], play = ["Screw 4", 0, 1], turn = [[259.4999999, 65.67403697, 12.82420353], [0, -0.05233596, 0.99862953], 2520], by = [0, -0.88971126, 16.97670209] },
+]
+focus = ["S/Screw/4"]
+arrow = [
+  { from = [259.5, 65.07, 17.5], to = [259.5, 65.67, 8.5] },
+]
+
+[[figure]]
+name = "case-screws"
+view = [24, 48, 0]
+size = [600, 400]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Screw/*"]
+hand = ["S/Screw/*"]
+move = [
+  { parts = ["S/Screw/*"], by = [0, -0.88971126, 16.97670209] },
+]
+focus = ["S/Screw/*"]
+arrow = [
+  { from = [24, 57.09, 17.5], to = [24, 57.69, 8.5] },
+  { from = [124, 58.08, 17.5], to = [124, 58.68, 8.5] },
+  { from = [181, 58.08, 17.5], to = [181, 58.68, 8.5] },
+  { from = [259.5, 65.07, 17.5], to = [259.5, 65.67, 8.5] },
+  { from = [92, 7.15, 17.5], to = [92, 7.75, 8.5] },
+  { from = [194, 7.15, 17.5], to = [194, 7.75, 8.5] },
+]
+
+[[figure]]
+name = "door"
+file = "case"
+view = [-24, -44, 180]
+size = [600, 400]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Holder/*", "S/Door/*", "S/Door screw/*"]
+hand = ["S/Door/*", "S/Door screw/*"]
+seconds = 3.5
+move = [
+  { parts = ["S/Door/*"], play = ["Door", 0, 1], turn = [[0, 25.60882, 1.36], [1, 0, 0], 10], by = [0, -2.3, -13], during = [0, 0.5] },
+  { parts = ["S/Door screw/1"], play = ["Door screw 1", 0, 1], turn = [[29, 5.53555, 1.6], [0, 0, -1], 2160], by = [0, 0, -23], during = [0.5, 1] },
+  { parts = ["S/Door screw/2"], play = ["Door screw 2", 0, 1], turn = [[256.75, 5.53555, 1.6], [0, 0, -1], 2160], by = [0, 0, -23], during = [0.5, 1] },
+]
+focus = ["S/Door/*", "S/Door screw/*"]
+thin = ["*/fine/*"]
+arrow = [
+  { from = [13.96, 0, -14], around = [[13.96, 26.8, 1], [1, 0, 0], -24] },
+  { from = [271.78, 0, -14], around = [[271.78, 26.8, 1], [1, 0, 0], -24] },
+]
+
+# Keys, covers and keycaps
+
+[[figure]]
+name = "keys-press"
+file = "case"
+view = [156, 36, 0]
+size = [600, 400]
+show = ["S/Base", "S/XIAO/*", "S/Deck", "S/Stab/*", "S/Switch/*", "S/Screw/*"]
+hand = ["S/Switch/H/Stem", "S/Switch/J/Stem", "S/Switch/K/Stem"]
+seconds = 2.4
+move = [
+  { parts = ["S/Switch/H/Stem"], play = ["Test key", 0, 1], during = [0, 0.33333333] },
+  { parts = ["S/Switch/J/Stem"], play = ["Test key", 0, 1], during = [0.33333333, 0.66666667] },
+  { parts = ["S/Switch/K/Stem"], play = ["Test key", 0, 1], during = [0.66666667, 1] },
+]
+focus = ["S/Switch/*", "S/XIAO/USB-C"]
+thin = ["*/fine/*", "S/Switch/*"]
+arrow = [
+  { from = [142.88, 122, 3.8], to = [142.88, 98, 3.8] },
+  { from = [138.11, 48.5, 34], to = [138.11, 48.5, 19] },
+  { from = [157.16, 48.5, 34], to = [157.16, 48.5, 19] },
+  { from = [176.21, 48.5, 34], to = [176.21, 48.5, 19] },
+]
+
+[[figure]]
+name = "covers"
+file = "case"
+view = [-14, 48, 0]
+size = [600, 400]
+show = ["S/Deck", "S/Nut/*", "S/Switch/*", "S/Stab/*", "S/Screw/*", "S/Cover/*", "S/Cover dots/*"]
+hand = ["S/Cover/*", "S/Cover dots/*"]
+seconds = 2.8
+move = [
+  { parts = ["S/Cover/L40"], play = ["Cover right", 0, 1], by = [-3.1, -0.62803147, 11.98355442], during = [0, 0.5] },
+  { parts = ["S/Cover/R44", "S/Cover dots/R44"], play = ["Cover left", 0, 1], by = [3.1, -0.62803147, 11.98355442], during = [0.5, 1] },
+]
+contact = [["S/Cover/*", "S/Deck", 0.072]]
+focus = ["S/Cover/*"]
+arrow = [
+  { from = [14, 9, 26], to = [25, 9, 26] },
+  { from = [272, 9, 26], to = [261, 9, 26] },
+]
+label = [
+  { text = "L40", at = [["S/Cover/L40", [0.4, 0, 0.5]]], to = [0, 34] },
+  { text = "R44", at = [["S/Cover/R44", [0.6, 0, 0.5]]], to = [0, 34] },
+]
+
+[[figure]]
+name = "covers-dots"
+square = false
+view = [0, -54, 180]
+size = [440, 200]
+show = ["S/Cover/*", "S/Cover dots/*"]
+black = ["S/Cover dots/*"]
+move = [
+  { parts = ["S/Cover/L40"], by = [288, 0, 0] },
+]
+label = [
+  { text = "L40", at = [["S/Cover/L40", [0.5, 0, 0]]], to = [0, 34] },
+  { text = "R44", at = [["S/Cover/R44", [0.5, 0, 0]]], to = [0, 34] },
+]
+
+[[figure]]
+name = "caps-on"
+file = "case"
+view = [-20, 44, 0]
+size = [600, 400]
+show = ["S/Deck", "S/Switch/*", "S/Stab/*", "S/Cover/*", "S/Screw/*", "S/Cap/*", "S/Cap dots/*"]
+hand = ["S/Cap/*"]
+seconds = 3.6
+move = [
+  { parts = ["S/Cap/Esc", "S/Cap dots/Esc", "S/Cap/1", "S/Cap/2", "S/Cap/3", "S/Cap/4", "S/Cap/5", "S/Cap/6", "S/Cap/7", "S/Cap/8", "S/Cap/9", "S/Cap/0", "S/Cap/Minus", "S/Cap/Equal", "S/Cap/Backslash", "S/Cap/Del", "S/Cap dots/Del"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0, 0.3] },
+  { parts = ["S/Cap/Tab", "S/Cap/Q", "S/Cap/W", "S/Cap/E", "S/Cap/R", "S/Cap/T", "S/Cap/Y", "S/Cap/U", "S/Cap/I", "S/Cap/O", "S/Cap/P", "S/Cap/LeftBracket", "S/Cap/RightBracket", "S/Cap/Backspace"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.175, 0.475] },
+  { parts = ["S/Cap/Control", "S/Cap dots/Control", "S/Cap/A", "S/Cap/S", "S/Cap/D", "S/Cap/F", "S/Cap/G", "S/Cap/H", "S/Cap/J", "S/Cap/K", "S/Cap/L", "S/Cap/Semicolon", "S/Cap/Quote", "S/Cap/Enter"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.35, 0.65] },
+  { parts = ["S/Cap/LShift", "S/Cap/Z", "S/Cap/X", "S/Cap/C", "S/Cap/V", "S/Cap/B", "S/Cap dots/B", "S/Cap/N", "S/Cap/M", "S/Cap/Comma", "S/Cap/Period", "S/Cap/Slash", "S/Cap/RShift", "S/Cap dots/RShift", "S/Cap/Fn", "S/Cap dots/Fn"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.525, 0.825] },
+  { parts = ["S/Cap/LOption", "S/Cap/LCommand", "S/Cap dots/LCommand", "S/Cap/Space", "S/Cap/RCommand", "S/Cap dots/RCommand", "S/Cap/ROption"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.7, 1] },
+]
+contact = [["S/Cap/*", "S/Switch/*/Stem", 0.093], ["S/Cap/*", "S/Stab/*/Stems", 1.14]]
+focus = ["S/Cap/*"]
+arrow = [
+  { from = [244, 0, 20], to = [244, 0, 9] },
+  { from = [293, 60, 24], to = [293, 60, 13] },
+]
+
+[[figure]]
+name = "caps"
+view = [0, 90, 0]
+size = [640, 330]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Cap name/*"]
+names = ["S/Cap name/L/*", "S/Cap name/R/*"]
+
+# Batteries and power
+
+[[figure]]
+name = "cell"
+move = [
+  { parts = ["S/Cell/2/*"], play = ["Cell 2", 0, 1], turn = [[260.99, 13.55882, 2.51], [0, 1, 0], 14], by = [1.35, 0, -13] },
+]
+arrow = [
+  { from = [274.95, 0.4, 0], to = [263.95, 0.4, 0] },
+]
+file = "case"
+view = [-28, -48, 180]
+size = [440, 320]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Holder/*", "S/Cover/*", "S/Cover dots/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Switch/*", "S/Stab/*", "S/Screw/*", "S/Door/1", "S/Door screw/1", "S/Cell/1/*", "S/Cell/2/*"]
+hand = ["S/Cell/2/*"]
+seconds = 2.1
+contact = [["S/Cell/2/*", "S/Holder/2/fine/Contacts", 3.8], ["S/Cell/2/crimp", "S/Holder/2/Body", 0.085], ["S/Cell/2/*", "S/Holder/2/Body", 0.002]]
+frame = ["S/Holder/2/*"]
+focus = ["S/Cell/2/*", "S/Holder/2/*"]
+thin = ["*/fine/*", "S/Cell/2/gasket", "S/Cell/2/crimp"]
+crop = 14
+
+[[figure]]
+name = "power"
+file = "case"
+view = [160, 20, 0]
+size = [440, 260]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "Power/SW1/Body", "Power/Board", "S/XIAO/*", "S/Cover/*", "S/Cap/*", "S/Knob", "Power/SW1/Lever"]
+hand = ["S/Knob", "Power/SW1/Lever"]
+seconds = 1.2
+move = [
+  { parts = ["S/Knob", "Power/SW1/Lever"], play = ["On", 0, 1], by = [1.5, 0, 0] },
+]
+contact = [["Power/SW1/Lever", "Power/SW1/Body", 0.401]]
+frame = ["S/Knob", "S/Cap/Esc", "S/Cap/1", "S/Cap/2"]
+crop = 1.5
+focus = ["S/Knob"]
+arrow = [
+  { from = [24.7, 95.4, 9.2], to = [14.7, 95.4, 9.2] },
+]
+thin = ["*/fine/*"]
+
+# Only for the user guide: the finished keyboard and what goes with it.
+
+[[figure]]
+name = "front"
+view = [0, 45, 0]
+size = [480, 260]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base"]
+thin = ["S/Cap/*", "S/Cover/*"]
+label = [
+  { text = "Fn", at = [["S/Cap/Fn", [0.75, 0.5, 1]]], to = [22, 0] },
+]
+
+[[figure]]
+name = "rear"
+size = [480, 260]
+thin = ["S/Cap/*", "S/Cover/*"]
+view = [180, 38, 0]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base", "S/Knob", "S/XIAO/USB-C"]
+label = [
+  { text = "USB-C", at = [["S/XIAO/USB-C", [0.5, 1, 0]]], to = [0, 54] },
+  { text = "Power slider", at = [["S/Knob", [0.5, 1, 0.5]]], to = [-14, 34] },
+]
+
+[[figure]]
+name = "usb"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base", "S/Use/Gaps", "Use/Computer/*", "Use/To the computer/*"]
+focus = ["Use/To the computer/*"]
+thin = ["S/Cap/*", "S/Cover/*"]
+hand = ["Use/To the computer/*"]
+
+[[figure]]
+name = "fn-n"
+view = [-16, 44, 0]
+size = [600, 400]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base", "S/Cap name/R/Fn", "S/Cap name/R/N"]
+names = ["S/Cap name/L/*", "S/Cap name/R/*"]
+focus = ["S/Cap/Fn", "S/Cap/N"]
+hand = ["S/Cap/Fn", "S/Cap/N"]
+arrow = [
+  { from = [276.15, 28, 44], to = [276.15, 28, 25] },
+  { from = [147.64, 28, 44], to = [147.64, 28, 25] },
+]
+
+[[figure]]
+name = "fn-b"
+view = [-16, 44, 0]
+size = [600, 400]
+show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Base", "S/Cap name/R/Fn", "S/Cap name/L/B"]
+names = ["S/Cap name/L/*", "S/Cap name/R/*"]
+focus = ["S/Cap/Fn", "S/Cap/B"]
+hand = ["S/Cap/Fn", "S/Cap/B"]
+arrow = [
+  { from = [276.15, 28, 44], to = [276.15, 28, 25] },
+  { from = [128.51, 28, 44], to = [128.51, 28, 25] },
+]
+
+[[figure]]
+name = "door-open"
+file = "case"
+view = [-24, -44, 180]
+size = [440, 314]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Holder/*", "S/Cover/*", "S/Cover dots/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Switch/*", "S/Stab/*", "S/Screw/*", "S/Door/1", "S/Door screw/1", "S/Cell/1/*", "S/Cell/2/*", "S/Door screw/2", "S/Door/2"]
+hand = ["S/Door screw/2", "S/Door/2"]
+seconds = 3.4
+frame = ["S/Holder/2/*", "S/Door/2"]
+crop = 24
+move = [
+  { parts = ["S/Door screw/2"], play = ["Door screw 2", 1, 0], during = [0, 0.5] },
+  { parts = ["S/Door/2"], play = ["Door", 1, 0], during = [0.5, 1] },
+]
+thin = ["*/fine/*"]
+focus = ["S/Door/2", "S/Door screw/2"]
+arrow = [
+  { from = [256.75, 5.5, -2], to = [256.75, 5.5, -14] },
+  { from = [271.78, 0, -2], around = [[271.78, 26.8, 1], [1, 0, 0], 24] },
+]
+mark = [
+  { text = "1", at = [250.75, 5.5, -8] },
+  { text = "2", at = [277.78, 0, -6] },
+]
+
+[[figure]]
+name = "cell-out"
+move = [
+  { parts = ["S/Cell/2/*"], play = ["Cell 2", 1, 0] },
+]
+arrow = [
+  { from = [280.95, 2, 2], to = [280.95, 2, -9] },
+  { from = [263.95, 0.4, 0], to = [274.95, 0.4, 0] },
+]
+mark = [
+  { text = "1", at = [284.95, 2, -4] },
+  { text = "2", at = [259.95, 0.4, 0] },
+]
+file = "case"
+view = [-28, -48, 180]
+size = [440, 320]
+show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Holder/*", "S/Cover/*", "S/Cover dots/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Switch/*", "S/Stab/*", "S/Screw/*", "S/Door/1", "S/Door screw/1", "S/Cell/1/*", "S/Cell/2/*"]
+hand = ["S/Cell/2/*"]
+seconds = 2.1
+contact = [["S/Cell/2/*", "S/Holder/2/fine/Contacts", 3.8], ["S/Cell/2/crimp", "S/Holder/2/Body", 0.085], ["S/Cell/2/*", "S/Holder/2/Body", 0.002]]
+frame = ["S/Holder/2/*"]
+focus = ["S/Cell/2/*", "S/Holder/2/*"]
+thin = ["*/fine/*", "S/Cell/2/gasket", "S/Cell/2/crimp"]
+crop = 14
+
+[table]
+part-deck = { show = ["S/Deck"], size = [120, 90] }
+part-base = { show = ["S/Base"], size = [120, 90] }
+part-covers = { show = ["S/Cover/*"], move = [{ parts = ["S/Cover/R44"], by = [-222, 0, 0] }], square = false }
+# At the scale of the other keycaps, which the Split Keyboard has.
+cap-7u-top = { show = ["S/Cap/Space"], view = [-25, 40, 0], size = [168, 200] }
+cap-7u-under = { show = ["S/Cap/Space"], view = [-25, -50, 180], size = [168, 200] }

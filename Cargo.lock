@@ -798,9 +798,14 @@ dependencies = [
  "cad",
  "csv",
  "glam",
+ "indexmap",
  "key-table",
+ "keycaps",
+ "lexpr",
+ "pcb-check",
  "rayon",
  "serde",
+ "serde_json",
  "tempfile",
 ]
 

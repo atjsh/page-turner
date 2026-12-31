@@ -8,6 +8,7 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import sharedBed from '../../../../hardware/keyboard/bed.json' with { type: 'json' };
 import keycapBed from '../../../../hardware/keycaps/bed.json' with { type: 'json' };
 import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with { type: 'json' };
+import solidBed from '../../../../hardware/solid-keyboard/enclosure/bed.json' with { type: 'json' };
 import splitBed from '../../../../hardware/split-keyboard/enclosure/bed.json' with { type: 'json' };
 import { shared } from './shared.ts';
 
@@ -28,6 +29,13 @@ const products: Record<string, Product> = {
     board: 'keyboard/pcb/board',
     firmware: ['split_keyboard_left', 'split_keyboard_right'],
     special: { mjf: ['-flex'], fdm: ['-flex', '-flat'], resin: ['-flex'] },
+  },
+  'solid-keyboard': {
+    bed: solidBed,
+    keys: 'hardware/solid-keyboard/enclosure/keys.csv',
+    board: 'keyboard/pcb/board',
+    firmware: ['solid_keyboard'],
+    special: { mjf: ['-flex'], fdm: ['-flex'], resin: ['-flex'] },
   },
 };
 

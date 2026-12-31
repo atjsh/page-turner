@@ -1,20 +1,19 @@
 //! Parts beside the keyboard: the lists at the start, one socket for each diode shape, and what the user guide shows
 //! around the finished keyboard.
-use super::{
-    Diode, Guide, Kit, RIGHT, blob, controller, diode, on_floor, placed, socket, wires::*,
-};
+use super::RIGHT;
 use crate::case::*;
 use anyhow::{Context, Result};
 use cad::{
-    glb::Mesh,
-    leaded::{between, skin, tapered, tube},
+    leaded::{between, tube},
     stabiliser::BEHIND,
     *,
 };
 use glam::{DVec2, DVec3, dvec2, dvec3};
+use key_table::Diode;
 use keyboard::{
     board::{PCB, top},
     fasteners::screw,
+    guide::{Guide, Kit, blob, board::fuse, controller, desk, diode, of, placed, socket, wires::*},
     keys::Key,
 };
 
@@ -24,25 +23,11 @@ fn key(id: &str) -> Result<&'static Key> {
         .with_context(|| format!("no key {id}"))
 }
 
-/// PTR060V0010 upright: a dipped disc whose skin runs down onto the leads. The middle of the disc is at 0.
-pub fn fuse() -> M {
-    let ball = M::sphere(1.5, 48);
-    let ring: Vec<_> = linspace(0., 2. * std::f64::consts::PI, 72)
-        .map(|t| ball.translate(2.2 * t.cos(), 0., 2.2 * t.sin()))
-        .collect();
-    let ends = [-1., 1.].map(|s| {
-        (&M::sphere(1.35, 48).translate(s * 2.1, 0., -1.2)
-            + &M::sphere(0.5, 48).translate(s * 2.5, 0., -8.5))
-            .hull()
-    });
-    &M::batch_hull(&ring) + &union(&ends)
-}
-
 /// One socket for each of the three shapes, as on the deck: 1 = A, 2 = Space, 3 = Esc of the left half. Then the
 /// first one again, with a wire whose insulation is pushed aside at the diode.
 pub fn bare(g: &mut Guide, diodes: &[Diode]) -> Result<()> {
     for (shape, id) in [("1", "L21"), ("2", "L44"), ("3", "L00")] {
-        let (d, k) = (super::of(diodes, id)?, key(id)?);
+        let (d, k) = (of(diodes, id)?, key(id)?);
         // Turned back to one position, with the diode at the front. A socket looks the same after half a turn.
         let back = |x: f64, y: f64| DVec2::from(keyboard::rot([x, y], 360 - k.turn));
         let [x, y] = k.stem;
@@ -169,7 +154,7 @@ pub fn loose(g: &mut Guide, kit: &Kit) -> Result<()> {
     let by = shift_of(g, "Loose/Stabiliser/Wire", "R/Stab/Enter/Wire");
     let side = if enter.wire_rear() { 3.5 } else { -3.5 };
     for (i, x) in enter.stabiliser.into_iter().flatten().enumerate() {
-        let entry = on_floor(dvec3(x, enter.stem[1] + side, 3.0));
+        let entry = g.frame.level(dvec3(x, enter.stem[1] + side, 3.0));
         let at = entry + by + dvec3(RIGHT + 240., 0., 0.);
         g.floor(format!("Loose/Grease/{}", i + 1), &blob(at, 1.6));
     }
@@ -263,49 +248,24 @@ fn clear(g: &mut Guide, kit: &Kit) -> Result<()> {
 /// Of the stand in the drawing, degrees.
 const TILT: f64 = 20.;
 
-/// A USB-C cable along the points, with a plug at the first and at the last one: the way it points.
-fn cable(g: &mut Guide, name: &str, mut points: Vec<DVec3>, plugs: [f64; 2]) {
-    let last = points.len() - 1;
-    for (i, (k, way)) in [0, last].into_iter().zip(plugs).enumerate() {
-        let at = points[k];
-        let sleeve = tapered(dvec3(0., 18., 0.), dvec3(0., 27., 0.), 5., 3.8, 24);
-        let grip = &block(-5.8, 5.8, 0., 19., -2.9, 2.9) + &sleeve;
-        let nose = block(-4.15, 4.15, -0.9, 0., -1.25, 1.25);
-        let q = (&grip + &nose)
-            .rotate(0., 0., way)
-            .translate(at.x, at.y, at.z);
-        g.floor(format!("{name}/Plug {}", i + 1), &q);
-        let (s, c) = way.to_radians().sin_cos();
-        points[k] = at + 26. * dvec3(-s, c, 0.);
-    }
-    g.floor(
-        format!("{name}/Cable"),
-        skin(&rounded(&points, 14.), 3.4, 16),
-    );
-}
-
 /// Around the finished keyboard: a computer, cables, and a magnetic stand with its ring.
 pub fn stands(g: &mut Guide) {
     let frame = case(0).frame;
-    let desk = -frame.pocket;
+    let floor = -frame.pocket;
     for r in [0, 1] {
         let half = ["L", "R"][r];
         let [low, high] = g.parts[&format!("{half}/Base")].bounds();
         let x = [low[0], high[0]].map(|x| x - [0., RIGHT][r]);
         let way = [1., -1.][r];
         let [rx, ry] = RING[r];
-        // Closes the gaps between the rear keycaps, or a plug behind them would show through as black dots.
-        g.floor(
-            format!("{half}/Use/Gaps"),
-            &block(x[0] + 2., x[1] - 2., 93.2, 93.8, 10.3, 18.3),
-        );
+        desk::gaps(g, half, x);
         let disc = |h: f64, r: f64, sides: i32, x: f64, z: f64| {
             M::cylinder(h, r, r, sides, false).translate(x, 0., z)
         };
         let at = |z: f64| dvec3(rx, ry, z);
         // What touches is 0.01 mm apart, more than the model is rounded. The ring lies in its place in the base.
         let ring = &disc(0.49, 28., 96, 0., 0.) - &disc(1., 23., 96, 0., -0.2);
-        g.floor(format!("{half}/Use/Ring"), placed(&ring, at(desk), 0.));
+        g.floor(format!("{half}/Use/Ring"), placed(&ring, at(floor), 0.));
         // The head touches the ring of a half that is turned round the middle of the ring.
         let head = &disc(5.99, 29., 96, 0., -6.50) + &disc(8., 6., 48, 0., -14.);
         let (s, c) = TILT.to_radians().sin_cos();
@@ -325,69 +285,14 @@ pub fn stands(g: &mut Guide) {
     let outer = dvec3(RIGHT + 155.99, rear, 3.87);
     let inner = dvec3(RIGHT + 11., rear, 4.32);
     let left = dvec3(PORT, rear, 3.87);
-    // The cables lie on the desk.
-    let low = 1.75 + desk;
-    let way = vec![
-        outer,
-        dvec3(outer.x, 150., low),
-        dvec3(345., 150., low),
-        dvec3(345., 235., low),
-        dvec3(302., 235., 5.5),
-    ];
-    cable(g, "Use/To the computer", way, [0., -90.]);
+    // The cable lies on the desk.
+    let low = 1.75 + floor;
+    desk::computer(g, outer);
     let way = vec![
         inner,
         dvec3(inner.x, 142., low),
         dvec3(left.x, 142., low),
         left,
     ];
-    cable(g, "Use/Between the halves", way, [0., 0.]);
-
-    let plate = |x, end, y, rear, z: f64, top: f64, r| {
-        M::extrude(
-            &C::from_simple_polygon(&rr(x, end, y, rear, [r; 4])),
-            top - z,
-        )
-        .translate(0., 0., z)
-    };
-    let screen = &plate(0., 302., 0., 205., 0., 5., 8.) + &plate(8., 294., 8., 197., 4.9, 5.2, 3.);
-    for (name, q) in [
-        ("Body", plate(0., 302., 175., 385., 0., 10., 8.)),
-        ("Keys", plate(18., 284., 262., 365., 9.95, 10.4, 3.)),
-        ("Pad", plate(101., 201., 184., 250., 9.95, 10.1, 3.)),
-        (
-            "Screen",
-            screen.rotate(105., 0., 0.).translate(0., 385., 11.),
-        ),
-    ] {
-        g.floor(
-            format!("Use/Computer/{name}"),
-            placed(&q, dvec3(0., 0., desk), 0.),
-        );
-    }
-}
-
-/// The base of each half behind the deck that lies face down, rear edge to rear edge with 2 mm between them.
-pub fn behind(g: &mut Guide, r: usize) {
-    let (half, group) = [("L", "Power"), ("R", "Port")][r];
-    let mut kept = ["Base", "Knob", "XIAO/", "Joint/XIAO/"]
-        .map(|n| format!("{half}/{n}"))
-        .to_vec();
-    kept.push(format!("{group}/"));
-    if r == 1 {
-        kept.push("Outlet/".into());
-    }
-    let left_out = ["/Stub/", "/End/", "/Wire/", "/Leads"];
-    for (name, Mesh { points, faces }) in g.parts.clone() {
-        if !kept.iter().any(|k| name.starts_with(k)) || left_out.iter().any(|k| name.contains(k)) {
-            continue;
-        }
-        let turned = |[x, y, z]: [f64; 3]| [x - [0., RIGHT][r], BENCH[0] - y, BENCH[1] - z];
-        let points = points.into_iter().map(turned).collect();
-        let rest = name
-            .strip_prefix(&format!("{half}/"))
-            .unwrap_or(&name)
-            .replace("Power/", "Port/");
-        g.key(format!("{half}/Back/{rest}"), Mesh { points, faces });
-    }
+    desk::cable(g, "Use/Between the halves", way, [0., 0.]);
 }

@@ -259,9 +259,7 @@ fn outlet(case: &Case) -> [M; 2] {
 /// The seats of controller and outlet and the opening of the power switch.
 fn rear(case: &Case, r: usize, base: &mut M, plate: &mut M) {
     base.add(&board::cheeks(case, shift(r), 3.40));
-    let [cut, guards] = board::knob_opening(case, shift(r));
-    base.cut(&cut);
-    base.add(&guards);
+    base.cut(&board::knob_opening(case, shift(r)));
     let full = Side {
         full: true,
         outer: false,
@@ -457,15 +455,12 @@ pub fn half(r: usize) -> Half {
     }
 }
 
-fn dot(key: &Key) -> Option<[f64; 2]> {
+/// The raised dot in a cover.
+pub fn dot(key: &Key) -> Option<[f64; 2]> {
     (key.id == "R20").then_some(DOT).or(covers::dot(key))
 }
 pub fn lid(key: &Key) -> M {
     covers::lid(key, dot(key))
-}
-/// The raised dot of a cover alone.
-pub fn mark(key: &Key) -> Option<M> {
-    dot(key).map(covers::mark)
 }
 
 /// The parts of one half to print by file name, where they are in the key frame. The shared ones are in

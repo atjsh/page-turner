@@ -9,31 +9,34 @@ const guides = product => ['ko', 'en'].map(language => read(`apps/website/src/ma
 const says = (product, ...words) => guides(product).forEach((text, i) => assert.ok(text.includes(words[i] ?? words[0]), words[i] ?? words[0]));
 const minutes = file => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=(\d+)$/m)[1]) / 60000;
 
-test('the keymap names the keys as the keycaps do', () => {
-  const [plain, fn] = layers(read('firmware/common/keyboard.keymap'));
-  const short = JSON.parse(read('hardware/split-keyboard/manual/key-names.json'));
-  const keys = rows(read('hardware/split-keyboard/enclosure/keys.csv')).filter(({ key }) => key !== 'cover');
-  assert.deepEqual([plain.length, fn.length, keys.length], [62, 62, 62]);
+// Both keyboards have the same keymap, only the Split Keyboard has some keys twice.
+for (const [product, count, again] of [['split-keyboard', 62, true], ['solid-keyboard', 60, false]]) test(`${product}: the keymap names the keys as the keycaps do`, () => {
+  const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), again);
+  const short = JSON.parse(read('hardware/keyboard/key-names.json'));
+  const keys = rows(read(`hardware/${product}/enclosure/keys.csv`)).filter(({ key }) => key !== 'cover');
+  assert.deepEqual([plain.length, fn.length, keys.length], [count, count, count]);
   for (const { key, position } of keys) assert.equal(plain[position].name, short[key] ?? key);
 });
 
 test('the keys that are held', () => {
-  const [plain, fn] = layers(read('firmware/common/keyboard.keymap'));
+  const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), true);
   const held = fn.flatMap(({ seconds }, i) => seconds ? [`${plain[i].name} ${seconds}`] : []);
   assert.deepEqual([...new Set(held)].sort(), ['B 3', 'N 3']);
-  says('split-keyboard', 'N을 3초 동안', 'press N for 3 seconds');
+  for (const product of ['split-keyboard', 'solid-keyboard']) says(product, 'N을 3초 동안', 'press N for 3 seconds');
   says('split-keyboard', 'B를 3초 동안', 'B of that half for 3 seconds');
+  says('solid-keyboard', 'B를 3초 동안', 'press B for 3 seconds');
 });
 
 test('the times of the automatic switch-off', () => {
   const page = minutes('firmware/page-turner/boards/page_turner/page_turner_defconfig');
-  const split = minutes('firmware/common/keyboard.conf');
+  const keyboard = minutes('firmware/common/keyboard.conf');
   says('page-turner', `${page}분 동안`, `after ${page} minutes`);
-  says('split-keyboard', `${split}분 동안`, `after ${split} minutes`);
+  for (const product of ['split-keyboard', 'solid-keyboard']) says(product, `${keyboard}분 동안`, `after ${keyboard} minutes`);
 });
 
 test('the names in the list of Bluetooth devices', () => {
-  for (const [product, file] of [['page-turner', 'firmware/page-turner/boards/page_turner/page_turner_defconfig'], ['split-keyboard', 'firmware/split-keyboard/right.conf']])
+  for (const [product, file] of [['page-turner', 'firmware/page-turner/boards/page_turner/page_turner_defconfig'], ['split-keyboard', 'firmware/split-keyboard/right.conf'],
+    ['solid-keyboard', 'firmware/solid-keyboard/boards/solid_keyboard/solid_keyboard_defconfig']])
     says(product, `\`${read(file).match(/^CONFIG_ZMK_KEYBOARD_NAME="(.+)"$/m)[1]}\``);
 });
 
@@ -47,5 +50,37 @@ test('the place of the ring', () => {
   for (const [i, [side, front]] of places.entries()) {
     assert.ok(korean.includes(`${side} mm, 앞면에서 ${front} mm`) || i && korean.includes(`${side} mm와 ${front} mm`), `ko ${side} ${front}`);
     assert.ok(english.includes(`${side} mm from the outer side and ${front} mm from the front`) || i && english.includes(`${side} mm and ${front} mm`), `en ${side} ${front}`);
+  }
+});
+
+for (const [product, sides] of [['split-keyboard', ['R', 'L']], ['solid-keyboard', ['LR']]]) test(`${product}: the table of the diode shapes`, () => {
+  const folder = `hardware/${product}`;
+  const short = JSON.parse(read('hardware/keyboard/key-names.json'));
+  const names = Object.fromEntries(rows(read(`${folder}/enclosure/keys.csv`)).map(({ id, key }) => [id, short[key] ?? key]));
+  const diodes = rows(read(`${folder}/manual/diodes.csv`));
+  for (const language of ['ko', 'en']) {
+    const text = read(`apps/website/src/manual/${language}/${product}.mdx`);
+    for (const shape of ['1', '2', '3']) {
+      const cells = text.match(new RegExp(`^\\| ${shape} \\| (.+) \\|$`, 'm'))[1].split(' | ');
+      for (const [i, side] of sides.entries()) {
+        const found = diodes.filter(({ key, shape: own }) => own === shape && side.includes(key[0])).map(({ key }) => names[key]);
+        if (shape === '1') assert.match(cells[i], new RegExp(`(^|\\D)${found.length}(\\D|$)`));
+        else if (!found.length) assert.match(cells[i], /^(None|없음)$/);
+        else assert.deepEqual(cells[i].split(', ').map(key => key.replace(/^(left|both|왼쪽|양쪽) /, '')).sort(), [...new Set(found)].sort());
+      }
+    }
+  }
+  // The way of the diode, seen from its socket: from the free tab, where a C wire ends, to the tab of the diode.
+  const ends = {};
+  for (const line of read(`${folder}/manual/wires.csv`).trim().split('\n').slice(1).filter(line => /^[LR]?,C\d,/.test(line))) {
+    const [half, , , , to, route] = line.split(',');
+    const point = route.split('; ').at(-1).split(' ').map(Number);
+    ends[half && `${half}${to}` || to] = point;
+  }
+  const twice = ['Shift', 'Option', 'Command'];
+  const places = Object.fromEntries(rows(read(`${folder}/enclosure/keys.csv`)).map(({ id, key }) => [id, ends[sides.length > 1 || twice.includes(key) ? id[0] + key : key]]));
+  for (const { key, shape, way_x, way_y, tab_x, tab_y } of diodes) {
+    const angle = Math.atan2(way_y, way_x) - Math.atan2(tab_y - places[key][1], tab_x - places[key][0]);
+    assert.equal(Math.round((angle * 180 / Math.PI + 720) % 360 / 10) * 10, { 1: 280, 2: 100, 3: 190 }[shape], key);
   }
 });

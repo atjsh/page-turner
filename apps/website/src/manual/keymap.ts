@@ -1,4 +1,4 @@
-// What the keys of the Split Keyboard do, read from its firmware. Run pnpm -r test to compare it with the names of the keycaps.
+// What the keys of the keyboards do, read from their firmware. Run pnpm -r test to compare it with the names of the keycaps.
 
 /** The words of the Fn drawing for keys that are not a letter, a digit or a function key. */
 const names: Record<string, string> = {
@@ -18,9 +18,9 @@ function name(code: string) {
 /** `seconds`: how long it must be held. `name` is missing where Fn changes nothing. */
 export type Action = { name?: string; seconds?: number };
 
-/** The two layers, each with all keys in the order of their positions. */
-export function layers(keymap: string): Action[][] {
-  const text = keymap.replace(/\/\/.*/g, '').replace(/AGAIN\((.*?)\)/g, '$1');
+/** The two layers, each with all keys in the order of their positions. `again`: with the keys that both halves have. */
+export function layers(keymap: string, again: boolean): Action[][] {
+  const text = keymap.replace(/\/\/.*/g, '').replace(/AGAIN\((.*?)\)/g, again ? '$1' : '');
   const holds = Object.fromEntries([...text.matchAll(/(\w+): \w+ \{[^}]*?tapping-term-ms = <(\d+)>/g)].map(([, label, ms]) => [label, Number(ms) / 1000]));
   const lists = [...text.slice(text.indexOf('"zmk,keymap"')).matchAll(/bindings = <([^>]*)>/g)];
   return lists.map(([, list]) => list.trim().split(/\s*&/).slice(1).map(binding => {

@@ -5,14 +5,17 @@ pub mod bay;
 pub mod board;
 pub mod covers;
 pub mod fasteners;
+pub mod guide;
 pub mod keys;
 pub mod leads;
 pub mod moves;
 pub mod prints;
 pub mod seats;
 pub mod shell;
+pub mod web;
 pub mod xiao;
 use cad::*;
+use glam::{DVec3, dvec3};
 use std::f64::consts::PI;
 
 pub const U: f64 = switch::PITCH;
@@ -22,6 +25,7 @@ pub const D: f64 = 95.25;
 pub const Y: f64 = 94.525;
 
 /// Where the keys lie in the case. They slope three degrees, the floor and the rear openings are level.
+#[derive(Clone, Copy)]
 pub struct Frame {
     /// From the switch plane at the front down to the floor frame. Sets the height of the case.
     pub depth: f64,
@@ -52,6 +56,11 @@ impl Frame {
     /// Key frame to floor frame.
     pub fn to_floor(&self, q: &M) -> M {
         q.rotate(3., 0., 0.).translate(0., 0., self.height())
+    }
+    /// A point of the key frame in the floor frame.
+    pub fn level(&self, p: DVec3) -> DVec3 {
+        let (c, s) = slope();
+        dvec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c + self.height())
     }
     #[allow(clippy::wrong_self_convention)] // takes a solid from the floor frame
     pub fn from_floor(&self, q: &M) -> M {

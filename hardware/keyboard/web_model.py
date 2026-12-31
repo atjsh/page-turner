@@ -1,8 +1,8 @@
-"""Split Keyboard web assembly. Build the Page Turner web palette first. From the repository root run
+"""Website model of a keyboard. Build the Page Turner web palette first. From the repository root run, for example
 
 cargo run --release -p split-keyboard-cad -- guide
 cargo run --release -p split-keyboard-cad -- web
-blender -b -P hardware/split-keyboard/enclosure/web_model.py [-- output-directory]
+blender -b -P hardware/keyboard/web_model.py -- split-keyboard [output-directory]
 """
 
 import csv
@@ -16,24 +16,23 @@ import numpy as np
 from mathutils import Matrix
 
 sys.dont_write_bytecode = True
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "hardware"))
 from common import glb
 from common.web import export
 
 PUBLIC = ROOT / "apps/website/public"
-INPUT = ROOT / "var/manual/split-keyboard-web.glb"
 
 
-def publish(dest):
+def publish(product, dest):
+    source = ROOT / f"var/manual/{product}-web.glb"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.unit_settings.scale_length = 1
-    nodes = json.loads(INPUT.with_suffix(".json").read_text())
+    nodes = json.loads(source.with_suffix(".json").read_text())
     # Each shape is a group of meshes, one for each material.
     layout = {}
-    for name, mesh in glb.read(INPUT).items():
+    for name, mesh in glb.read(source).items():
         key, mat = name.split("/")
         layout.setdefault(key, []).append((mat, mesh))
     # Reuse the Page Turner palette without baking the other product's shadows.
@@ -44,7 +43,7 @@ def publish(dest):
         f.seek(12)
         n = int.from_bytes(f.read(4), "little")
         f.read(4)
-        source = json.loads(f.read(n))
+        colours = json.loads(f.read(n))
     for name, tint in {
         "Socket plastic": [0.022, 0.023, 0.026],
         "Orange": [0.96, 0.19, 0.015],
@@ -56,9 +55,9 @@ def publish(dest):
             metallicFactor=0,
             roughnessFactor=float(np.float32(0.42)),
         )
-        source["materials"].append(dict(name=name, pbrMetallicRoughness=colour))
+        colours["materials"].append(dict(name=name, pbrMetallicRoughness=colour))
     materials = {}
-    for entry in source["materials"]:
+    for entry in colours["materials"]:
         name = entry["name"]
         p = entry["pbrMetallicRoughness"]
         mat = bpy.data.materials.new(name)
@@ -108,13 +107,13 @@ def publish(dest):
         ob.scale = (0.001,) * 3
         ob.select_set(True)
     dest.mkdir(parents=True, exist_ok=True)
-    path = dest / "split-keyboard.glb"
+    path = dest / f"{product}.glb"
     for part in parts:
         part["size"] = [round(x, 3) for x in part["size"]]
         if "out" in part:
             part["out"] = [x or 0 for x in part["out"]]
     doc = export(path, parts)
-    palette = {entry["name"]: entry for entry in source["materials"]}
+    palette = {entry["name"]: entry for entry in colours["materials"]}
     for mat in doc["materials"]:
         expected = palette[mat["name"]]
         assert mat["pbrMetallicRoughness"] == expected["pbrMetallicRoughness"], mat
@@ -122,9 +121,11 @@ def publish(dest):
     assert len(doc["meshes"]) == len(layout)
     triangles = sum(len(meshes[node["shape"]].polygons) for node in nodes)
     print(len(layout), "distinct meshes,", triangles, "drawn triangles")
-    assert triangles <= 280000 and path.stat().st_size <= 4400000
+    assert triangles <= 290000 and path.stat().st_size <= 4400000
     # A trial export keeps its table to itself.
-    table = HERE if dest.resolve() == PUBLIC.resolve() else dest
+    table = ROOT / "hardware" / product / "enclosure"
+    if dest.resolve() != PUBLIC.resolve():
+        table = dest
     with (table / "dimensions.csv").open("w", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(
@@ -144,5 +145,5 @@ def publish(dest):
         writer.writerows(dimensions)
 
 
-out = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-publish(Path(out[0]) if out else PUBLIC)
+product, *out = sys.argv[sys.argv.index("--") + 1 :]
+publish(product, Path(out[0]) if out else PUBLIC)
