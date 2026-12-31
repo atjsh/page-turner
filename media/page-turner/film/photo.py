@@ -20,7 +20,8 @@ from kit import metal
 
 MODEL = here.parents[2] / "hardware/page-turner/enclosure"
 RIGS = here / "rigs"
-WHITE = 5.78
+EXPOSURE = 0.75
+WHITE = 5.78 * 2 ** (-0.05 - EXPOSURE)  # the paper stays #fafafa at any exposure
 # Camera height in degrees, width of the picture and what it looks at, in millimetres.
 PHOTOS = {
     "white": (14, 68, (0, 0, 0.35)),
@@ -28,6 +29,15 @@ PHOTOS = {
     "tile": (14, 130.6, (0, 0, -4.8)),
     "assembled": (22, 82, (0, 0, -0.56)),
 }
+
+
+def nylon(s):
+    """The finish of the prints: white laser-sintered PA12, matt and a little grainy, in the colour of the models on the website."""
+    surf = bpy.data.materials[s["finish material"]].node_tree.nodes["Principled BSDF"].inputs
+    surf["Base Color"].default_value = (0.87, 0.868, 0.855, 1)
+    rough = surf["Roughness"]
+    rough.id_data.links.remove(rough.links[0])
+    rough.default_value = 0.72
 
 
 def model(s):
@@ -48,13 +58,16 @@ def lights(s):
         dst.worlds = [src.worlds[0]]
         dst.objects = [o.name for o in s.objects if o.type == "LIGHT"]
     s.world = dst.worlds[0]
-    s.world.node_tree.nodes["Background"].inputs[1].default_value = 0.087
+    sky = s.world.node_tree.nodes["Background"].inputs
+    s.world.node_tree.links.remove(sky["Color"].links[0])
+    sky["Color"].default_value, sky["Strength"].default_value = (0.8, 0.8, 0.8, 1), 0.087
     for soft in dst.objects:
         o = s.objects[soft.name.rsplit(".", 1)[0]]
         o.data = soft.data
         o.matrix_world = Matrix.Rotation(pi, 4, "Z") @ Matrix.LocRotScale(
             soft.location, soft.rotation_euler, soft.scale
         )
+        o.data.use_temperature = False  # neutral white, so that the colour is that of the nylon
         bpy.data.objects.remove(soft, do_unlink=True)
     strip = s.objects["Low edge"]
     strip.location.x += 73 if strip.location.y > 0 else -73
@@ -123,6 +136,7 @@ def page_turner(s):
 def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023):
     bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
     s = bpy.context.scene
+    nylon(s)
     scene(s)
     ground(s, reach)
     camera(s, height, width, target)
@@ -136,7 +150,7 @@ def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023)
     c.samples, c.seed, c.use_animated_seed = samples, 422, False
     c.use_adaptive_sampling, c.adaptive_threshold = True, noise
     c.adaptive_min_samples, c.use_denoising = 12, True
-    s.view_settings.exposure = -0.05
+    s.view_settings.exposure = EXPOSURE
     r.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     print("Photo", r.filepath, flush=True)

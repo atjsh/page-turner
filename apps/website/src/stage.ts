@@ -26,7 +26,7 @@ export const photo = ({ width, middle, elevation }: { width: number; middle: num
   angle: 180, elevation, distance: 0.001 * width * 94 / 36, target: new Vector3(0, 0.001 * middle, 0),
 });
 
-/** A soft photo studio: a light tent with a large box above, two at the sides and a dark horizon. */
+/** A soft photo studio: a light tent with a large box above, two at the sides and a dim horizon. */
 export function studio() {
   const width = 128, height = 64;
   const data = new Uint8Array(width * height * 4);
@@ -36,7 +36,7 @@ export function studio() {
       const up = Math.sin(Math.PI * ((row + 0.5) / height - 0.5));
       const turn = 2 * Math.PI * (column + 0.5) / width;
       const side = Math.abs(Math.cos(turn));
-      let light = up > 0 ? 0.2 + 0.12 * up : 0.2 - 0.6 * up * (0.5 + 0.5 * Math.cos(turn - 0.8));
+      let light = up > 0 ? 0.32 + 0.12 * up : 0.32 - 0.6 * up * (0.5 + 0.5 * Math.cos(turn - 0.8));
       light += 0.5 * soft(0.75 - up, 0.06);
       light += 0.42 * soft(0.72 - side, 0.05) * soft(Math.abs(up - 0.3) - 0.22, 0.04);
       const value = Math.round(255 * Math.min(1, light));
@@ -59,7 +59,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   const scene = new Scene();
-  scene.environmentIntensity = 1.5;
+  scene.environmentIntensity = 1.35;
   function lightRoom() {
     const room = studio();
     const generator = new PMREMGenerator(renderer);
@@ -68,7 +68,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     generator.dispose();
   }
   lightRoom();
-  const light = new DirectionalLight(0xffffff, 1.35);
+  const light = new DirectionalLight(0xffffff, 0.9);
   light.castShadow = true;
   light.shadow.mapSize.setScalar(weak ? 1024 : 2048);
   light.shadow.radius = 4;

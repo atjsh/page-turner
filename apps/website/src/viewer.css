@@ -26,8 +26,8 @@
 .live #still, .loading #still {
   height: calc(100% - 3.25rem);
   object-fit: contain;
-  /* Its near-white background turns pure white and disappears. */
-  filter: brightness(1.021);
+  /* Its near-white background turns pure white and disappears, and the product comes out as light as the model that follows. */
+  filter: brightness(1.08);
   mix-blend-mode: multiply;
   transition: opacity 0.35s;
 }
