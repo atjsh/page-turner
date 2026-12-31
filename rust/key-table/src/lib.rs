@@ -1,5 +1,5 @@
-//! Split Keyboard keys in firmware order and assembly wiring tables. Run cargo test -p tools split_keyboard.
-use anyhow::{Result, ensure};
+//! Keys of the Split and Solid Keyboard in firmware order and assembly wiring tables. Run cargo test -p tools split_keyboard.
+use anyhow::{Result, bail, ensure};
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -60,6 +60,23 @@ pub fn shared_covers(path: &Path) -> Result<Vec<(String, String)>> {
     Ok(covers)
 }
 
+impl WireRow {
+    /// The points of its way in the key frame.
+    pub fn way(&self) -> Result<Vec<[f64; 3]>> {
+        let point = |text: &str| {
+            let p: Vec<f64> = text
+                .split_whitespace()
+                .map(str::parse)
+                .collect::<Result<_, _>>()?;
+            let Ok(p) = <[f64; 3]>::try_from(p) else {
+                bail!("a point has three coordinates");
+            };
+            Ok(p)
+        };
+        self.route.split("; ").map(point).collect()
+    }
+}
+
 /// Each index is a switch position. Covers occupy space but have no pins.
 pub fn read(path: &Path) -> Result<Vec<Key>> {
     let mut ids = BTreeSet::new();
@@ -79,7 +96,8 @@ pub fn read(path: &Path) -> Result<Vec<Key>> {
         keys.insert(i, key);
     }
     ensure!(
-        ids.len() == 70 && keys.keys().copied().eq(0..62),
+        matches!((ids.len(), keys.len()), (70, 62) | (62, 60))
+            && keys.keys().copied().eq(0..keys.len()),
         "Unexpected key or cover count"
     );
     Ok(keys.into_values().collect())

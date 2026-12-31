@@ -45,7 +45,10 @@ pub fn pick(from: &Parts, keep: impl Fn(&str) -> bool) -> Parts {
     some.map(|(name, q)| (name.clone(), q.clone())).collect()
 }
 
+/// Stops at a name that is not there, or a check would pass without its part.
 pub fn only(from: &Parts, names: &[&str]) -> Parts {
+    let missing = names.iter().find(|&&name| !from.contains_key(name));
+    assert!(missing.is_none(), "no part {missing:?}");
     pick(from, |name| names.contains(&name))
 }
 

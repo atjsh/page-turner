@@ -209,6 +209,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
     } else if end {
         let q = block(0., 2.10 + play, 2.30, 6.54, 2.30, 6.04);
         nut_pocket.add(&at(&(&q - &foot)));
+        nut_pocket.add(&at(&block(-1., 1., 0., 1.10, 6.04, top)));
     } else if post.open {
         nut_pocket.add(&at(&block(-1., 1., 0., 1.10, 6.04, top)));
     }

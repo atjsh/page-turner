@@ -213,17 +213,35 @@ enum Board {
 enum Side {
     Left,
     Right,
+    /// The Solid Keyboard is not divided.
+    Whole,
 }
 
 impl Side {
     fn code(self) -> &'static str {
-        if self == Self::Right { "R" } else { "L" }
+        match self {
+            Self::Left => "L",
+            Self::Right => "R",
+            Self::Whole => "",
+        }
     }
     fn name(self) -> &'static str {
-        if self == Self::Right { "right" } else { "left" }
+        match self {
+            Self::Left => "left",
+            Self::Right => "right",
+            Self::Whole => "solid",
+        }
     }
-    fn rows(self) -> usize {
-        if self == Self::Right { 6 } else { 5 }
+    fn holds(self, key: &key_table::Key) -> bool {
+        self == Self::Whole || key.side == self.code()
+    }
+    /// Rows and columns of its matrix.
+    fn matrix(self) -> [usize; 2] {
+        match self {
+            Self::Left => [5, 6],
+            Self::Right => [6, 6],
+            Self::Whole => [8, 8],
+        }
     }
 }
 
@@ -240,6 +258,7 @@ impl Project {
             Self::Layout(Board::PageTurner(Mount::Surface)) => ("page-turner", "prod2-sm"),
             Self::Layout(Board::PageTurner(Mount::ThroughHole)) => ("page-turner", "prod2-th"),
             Self::Layout(Board::Port) => ("keyboard", "board"),
+            Self::Wiring(Side::Whole) => ("solid-keyboard", "solid"),
             Self::Wiring(side) => ("split-keyboard", side.name()),
         }
     }
@@ -391,7 +410,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             let count = split::wiring(&doc, &root, side)?;
             ensure!(!pcb.exists(), "Hand wiring must not have a PCB");
             println!(
-                "Split Keyboard {name}: ERC, matrix, GPIOs, power, wires.csv and {count} connections OK"
+                "{product} {name}: ERC, matrix, GPIOs, power, wires.csv and {count} connections OK"
             );
             return Ok(());
         }
@@ -450,6 +469,7 @@ fn main() -> Result<()> {
         Project::Layout(Board::Port),
         Project::Wiring(Side::Left),
         Project::Wiring(Side::Right),
+        Project::Wiring(Side::Whole),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

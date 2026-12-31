@@ -1,57 +1,12 @@
 //! The published prints, and what is in the closed case: walls, overlaps, gaps, screws and wires.
 use super::*;
 use crate::guide::board::J1;
-use glam::dvec3;
-use keyboard::{D, U, cyl, seats, shell};
+use keyboard::{D, U, cyl, leads, seats, shell};
 
-/// Every diode with its leads against the bodies, pins and tabs of all sockets, without the joint on its
-/// own tab.
+/// Every diode with its leads against all sockets.
 pub fn diodes(m: &Model) -> Result<Vec<Report>> {
-    let sockets: Vec<_> = m
-        .keys()
-        .map(|k| {
-            let ([x, y], up) = (k.stem, lift(k));
-            let tabs = [2, 3].map(|i| {
-                let [a, end, b, rear] = seats::rects(k.turn)[i];
-                block(x + a, x + end, y + b, y + rear, -2.5 + up, -2.2 + up)
-            });
-            (&k.id, seats::socket(x, y, k.turn, up), tabs)
-        })
-        .collect();
-    let nearest = |d: &Diode| -> Option<Result<(f64, String)>> {
-        let (_, _, tabs) = sockets.iter().find(|(id, ..)| **id == d.key)?;
-        let (at, way) = (dvec3(d.x, d.y, d.z), dvec3(d.way_x, d.way_y, 0.));
-        let rod = |a: f64, b: f64, thick| leaded::between(at + way * a, at + way * b, thick, 20);
-        // DO-35 at its largest, 2.0 across and 3.9 long.
-        let body = &rod(-1.95, 1.95, 2.0) + &rod(-1.9, -3.4, 0.5);
-        let end = dvec3(d.tab_x, d.tab_y, -2.8);
-        let lead = leaded::wire(&[at + way * 1.9, at + way * 3., end], 0.5);
-        let corner = [d.tab_x - 1.3, d.tab_y - 1.3];
-        let mut own = tabs.iter().filter(|tab| {
-            let [x, y, _] = low(tab).expect("a tab");
-            (x - corner[0]).hypot(y - corner[1]) < 0.01
-        });
-        let (Some(own), None) = (own.next(), own.next()) else {
-            return Some(Err(anyhow::anyhow!(
-                "the lead of diode {} misses the tab",
-                d.key
-            )));
-        };
-        let gaps = sockets.iter().map(|(id, q, _)| {
-            let rest = if **id == d.key { &(q - own) } else { q };
-            let gap = body.min_gap(q, 1.).min(lead.min_gap(rest, 1.));
-            (gap, format!("{} diode to {id} socket", d.key))
-        });
-        gaps.min_by(|a, b| a.0.total_cmp(&b.0)).map(Ok)
-    };
-    let found = m.diodes.par_iter().filter_map(nearest);
-    let found: Vec<_> = found.collect::<Result<_>>()?;
-    let least = found.iter().min_by(|a, b| a.0.total_cmp(&b.0));
-    let (least, what) = least.context("no diodes")?;
-    let mut report = Report::new(format!("Smallest gap of {} diodes", found.len()));
-    report.expect(found.len() == sockets.len(), "a key without its diode");
-    note(&mut report, what, *least, 0.40);
-    Ok(vec![report])
+    let keys: Vec<_> = m.keys().collect();
+    Ok(vec![leads::diodes(&keys, lift, &m.diodes, 0.40)?])
 }
 
 /// Each published file is sound and the same as drawn.
@@ -75,7 +30,11 @@ pub fn files(m: &Model) -> Result<Vec<Report>> {
 pub fn file(m: &Model, name: &str, drawn: &M) -> Result<Report> {
     let (frame, path) = (&m.case.frame, m.prints.join(format!("{name}.stl")));
     // The keys slope against the file, and the walls with them.
-    let (mut report, part) = prints::check(&path, &frame.world(drawn), 3.)?;
+    let grid = walls::Grid {
+        tilt: 3.,
+        ..prints::WALLS
+    };
+    let (mut report, part) = prints::check(&path, &frame.world(drawn), &grid)?;
     let Some(part) = part else {
         return Ok(report);
     };
@@ -189,12 +148,15 @@ pub fn overlaps(m: &Model) -> Result<Vec<Report>> {
     Ok(vec![report, switches])
 }
 
+/// Bearing of the rim of a door in mm²: front ledge and rear stop.
+pub const RIM: [f64; 2] = [4.70, 1.80];
+
 pub fn screws(m: &Model) -> Result<Vec<Report>> {
     let (base, deck) = (&m.all["base"], &m.all["deck"]);
     let mut reports = vec![slots()];
     reports.extend(BOSSES[m.r].iter().map(|&at| case_screw(at, base, deck)));
     let bays = m.half.bays.iter();
-    reports.extend(bays.map(|bay| door_screw(&m.case.frame, bay, base, deck)));
+    reports.extend(bays.map(|bay| door_screw(&m.case.frame, bay, base, deck, RIM)));
     Ok(reports)
 }
 

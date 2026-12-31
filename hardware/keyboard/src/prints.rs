@@ -27,18 +27,21 @@ pub fn shared() -> Parts {
     [slider].into_iter().chain(covers).collect()
 }
 
-/// A published file is one closed solid without thin walls, large enough to print and the same as `drawn`. The
-/// walls are measured along axes that lean by `tilt` degrees about x. Gives the solid if it is sound.
-pub fn check(path: &Path, drawn: &M, tilt: f64) -> Result<(Report, Option<M>)> {
+/// How the walls of a level print are measured.
+pub const WALLS: Grid = Grid {
+    tilt: 0.,
+    step: 0.10,
+    slope: 0.085,
+    least: 0.9999,
+    spare: [0; 3],
+};
+
+/// A published file is one closed solid without thin walls, large enough to print and the same as `drawn`.
+/// Gives the solid if it is sound.
+pub fn check(path: &Path, drawn: &M, grid: &Grid) -> Result<(Report, Option<M>)> {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let mut report = Report::new(name);
-    let grid = Grid {
-        tilt,
-        step: 0.10,
-        slope: 0.085,
-        least: 0.9999,
-    };
-    match walls::check(path, &grid) {
+    match walls::check(path, grid) {
         Err(fault) => report.faults.push(fault.to_string()),
         Ok((shell, _)) => {
             let [x, y, z] = shell.size;
@@ -87,7 +90,7 @@ pub fn check_shared<'a>(keys: impl Iterator<Item = &'a Key>) -> Result<Vec<Repor
     let covers = keys.filter(|k| k.cover() && !k.cap.is_empty()).map(cover);
     let used: Vec<_> = covers.chain([SLIDER.to_owned()]).collect();
     let parts = shared().into_iter().filter(|(name, _)| used.contains(name));
-    let reports = parts.map(|(name, q)| Ok(check(&path(&name), &q, 0.)?.0));
+    let reports = parts.map(|(name, q)| Ok(check(&path(&name), &q, &WALLS)?.0));
     reports.collect()
 }
 
@@ -108,7 +111,7 @@ mod tests {
         let file = folder.path().join("part.stl");
         let faults = |q: &M| {
             write(&file, q).unwrap();
-            check(&file, &drawn, 0.).unwrap().0.faults.join(", ")
+            check(&file, &drawn, &WALLS).unwrap().0.faults.join(", ")
         };
         assert_eq!(faults(&drawn), "");
         assert!(faults(&drawn.translate(0., 0., 0.001)).contains("other bounds"));

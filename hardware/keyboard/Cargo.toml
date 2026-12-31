@@ -10,6 +10,7 @@ csv.workspace = true
 serde.workspace = true
 cad.workspace = true
 glam.workspace = true
+key-table.workspace = true
 rayon.workspace = true
 
 [dev-dependencies]

@@ -1,5 +1,5 @@
 //! Follow the assembly guide's wires through the KiCad netlist. Run cargo run -p pcb-check.
-use super::{Nets, Side};
+use super::{Nets, Side, split::label};
 use crate::geometry::{WIRE_END, drill};
 use anyhow::{Context, Result, bail, ensure};
 use key_table::{Diode, Key, WireRow};
@@ -8,6 +8,9 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 #[path = "../../split-keyboard/cad/src/places.rs"]
 mod places;
+
+#[path = "../../solid-keyboard/cad/src/places.rs"]
+mod solid;
 
 pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Key]) -> Result<()> {
     // The switch/diode joints and the unused pin were checked in split::wiring.
@@ -32,13 +35,9 @@ pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Ke
         );
     }
     let mut ends = Points::new();
-    for (i, k) in keys
-        .iter()
-        .enumerate()
-        .filter(|(_, k)| k.side == side.code())
-    {
+    for (i, k) in keys.iter().enumerate().filter(|(_, k)| side.holds(k)) {
         let n = i + 101;
-        let key = &k.name;
+        let key = &label(side, k);
         let (band, tx, ty) = diodes
             .remove(&k.id)
             .with_context(|| format!("Missing diode for {key}"))?;
@@ -51,7 +50,7 @@ pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Ke
         let y = 2. * k.stem_y.context("Missing stem_y")? + dy - ty;
         let lift = match (side, key.as_str()) {
             (Side::Right, "7") => 0.25,
-            (Side::Left, "Esc") => 0.12,
+            (Side::Left | Side::Whole, "Esc") => 0.12,
             _ => 0.,
         };
         labels.insert(format!("S {key}"), format!("D{n}.1"));
@@ -79,9 +78,14 @@ fn point(s: &str) -> Result<Point> {
 }
 
 // The deck rises 3 degrees. The controller, J1 and J2 are level, in the floor frame of the case.
-fn floor([x, y, z]: Point) -> Point {
+fn floor([x, y, z]: Point, side: Side) -> Point {
+    let depth = if side == Side::Whole {
+        solid::DEPTH
+    } else {
+        places::DEPTH
+    };
     let (s, c) = 3_f64.to_radians().sin_cos();
-    [x, c * y - s * z, s * (y + 1.2) + c * (z + places::DEPTH)]
+    [x, c * y - s * z, s * (y + 1.2) + c * (z + depth)]
 }
 
 fn near(a: Point, b: Point) -> bool {
@@ -90,15 +94,18 @@ fn near(a: Point, b: Point) -> bool {
 
 // D0 and 5V share the rear row. The four Plus pads sit halfway between rows.
 fn xiao(pin: &str, side: Side) -> Result<Point> {
-    let cx = if side == Side::Right {
-        places::WIDTH[1] * 19.05 - places::PORT
-    } else {
-        places::PORT
+    let (cx, rear) = match side {
+        Side::Left => (places::PORT, 90.378),
+        Side::Right => (places::WIDTH[1] * 19.05 - places::PORT, 90.378),
+        Side::Whole => (solid::WIDTH / 2. * 19.05, 90.304),
     };
     let (x, i) = match pin {
         "D11" => (-8.9, 0.5),
         "D12" => (-8.9, 1.5),
         "D13" => (-8.9, 2.5),
+        "D17" if side == Side::Whole => (8.9, 5.5),
+        "D18" => (8.9, 4.5),
+        "D19" => (8.9, 3.5),
         // The side wall of the case leaves room for the wire only from the inner edge of this pad.
         "D17" => (8.36, 5.5),
         n => match n.parse::<u8>()? {
@@ -107,7 +114,7 @@ fn xiao(pin: &str, side: Side) -> Result<Point> {
             _ => bail!("Unknown XIAO pad {pin}"),
         },
     };
-    Ok([cx + x, 90.378 - 2.54 * i, 3.1])
+    Ok([cx + x, rear - 2.54 * i, 3.1])
 }
 
 fn endpoints(path: &str) -> Option<(&str, &str)> {
@@ -115,12 +122,13 @@ fn endpoints(path: &str) -> Option<(&str, &str)> {
     Some((first, rest.rsplit("; ").next()?))
 }
 
-fn route(row: &WireRow) -> Result<(Point, Point)> {
+fn route(row: &WireRow, side: Side) -> Result<(Point, Point)> {
     let (start, end) = endpoints(&row.route).context("Empty section")?;
     let (a, b) = (point(start)?, point(end)?);
     let holder = row.from.starts_with("holder ");
-    if holder || row.from.starts_with("XIAO ") && !row.to.starts_with("board ") {
-        let [x, y, z] = floor(if holder { b } else { a });
+    let matrix = row.from.starts_with("XIAO ") && !row.to.starts_with("board ");
+    if side != Side::Whole && (holder || matrix) {
+        let [x, y, z] = floor(if holder { b } else { a }, side);
         let (pad, join) = endpoints(&row.bench).context("Missing open route")?;
         ensure!(
             near(point(pad)?, [x, places::BENCH[0] - y, places::BENCH[1] - z]),
@@ -139,15 +147,19 @@ fn route(row: &WireRow) -> Result<(Point, Point)> {
 fn board_contacts(side: Side, labels: &mut Nets, ends: &mut Points) {
     // Solder points in the key frame, in mm. Keep these independent of the routes
     // that cad/src/guide.rs uses to draw the leads. Only the first left holder turns.
-    let tab = |x| [x, 13.672, 0.466];
-    for (label, pin, left, right) in [
-        ("holder 1 +", "BT1.1", tab(3.83), tab(73.78)),
-        ("holder 1 -", "BT1.2", tab(28.79), tab(48.82)),
-        ("holder 2 +", "BT2.1", tab(101.88), tab(162.8575)),
-        ("holder 2 -", "BT2.2", tab(76.92), tab(137.8975)),
+    for (label, pin, left, right, whole) in [
+        ("holder 1 +", "BT1.1", 3.83, 73.78, 3.83),
+        ("holder 1 -", "BT1.2", 28.79, 48.82, 28.79),
+        ("holder 2 +", "BT2.1", 101.88, 162.8575, 281.92),
+        ("holder 2 -", "BT2.2", 76.92, 137.8975, 256.96),
     ] {
         labels.insert(label.into(), pin.into());
-        ends.insert(label.into(), if side == Side::Left { left } else { right });
+        let end = match side {
+            Side::Left => [left, 13.672, 0.466],
+            Side::Right => [right, 13.672, 0.466],
+            Side::Whole => [whole, 13.745, 1.862],
+        };
+        ends.insert(label.into(), end);
     }
     for (i, pad) in ["A5", "V", "B5", "G"].iter().enumerate() {
         labels.insert(format!("USB {pad}"), format!("A2.J2.{}", i + 1));
@@ -179,7 +191,7 @@ fn wire_net(wire: &str) -> Result<&str> {
         "outlet B5" => "CC2",
         "outlet V" => "OUT",
         "GND" | "3V3" => wire,
-        _ if matches!(wire.as_bytes(), [b'S' | b'C', b'0'..=b'5']) => wire,
+        _ if matches!(wire.as_bytes(), [b'S' | b'C', b'0'..=b'7']) => wire,
         _ => bail!("Unknown wire {wire}"),
     })
 }
@@ -192,7 +204,7 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
         let row = row?;
         let (wire, from, to) = (row.wire.as_str(), row.from.as_str(), row.to.as_str());
         ensure!(
-            matches!(row.half.as_str(), "L" | "R"),
+            matches!(row.half.as_str(), "L" | "R") != (side == Side::Whole),
             "Invalid half {}",
             row.half
         );
@@ -208,7 +220,7 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
             "Noncanonical step on {wire}: {}",
             row.step
         );
-        let (a, b) = route(&row).with_context(|| format!("{wire}/{i}"))?;
+        let (a, b) = route(&row, side).with_context(|| format!("{wire}/{i}"))?;
         let previous = last.insert(row.wire.clone(), (i, row.to.clone(), b));
         ensure!(
             match previous {
@@ -224,7 +236,10 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
             );
             let pin = labels.get(from).context("Unknown XIAO pad")?;
             let pad = pin.strip_prefix("A1.").context("Expected A1 pin")?;
-            ensure!(near(floor(a), xiao(pad, side)?), "{wire}: misplaced {from}");
+            ensure!(
+                near(floor(a, side), xiao(pad, side)?),
+                "{wire}: misplaced {from}"
+            );
         }
         let net = wire_net(wire)?;
         let mut take = |label: &str, contact: Point| -> Result<()> {
@@ -233,15 +248,13 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
                 .with_context(|| format!("{wire}/{i}: unknown end {label}"))?;
             if let Some(pad) = pin.strip_prefix("A2.") {
                 let (hole, _) = drill(pad)?;
+                let [x, y] = match side {
+                    Side::Left => [places::BOARD_X[0], 0.],
+                    Side::Right => [places::BOARD_X[1], 0.],
+                    Side::Whole => solid::BOARD,
+                };
                 ensure!(
-                    near(
-                        floor(contact),
-                        [
-                            hole.x() + places::BOARD_X[usize::from(side == Side::Right)],
-                            hole.y(),
-                            WIRE_END
-                        ]
-                    ),
+                    near(floor(contact, side), [hole.x() + x, hole.y() + y, WIRE_END]),
                     "{wire}: misplaced {label}"
                 );
             } else if !pin.starts_with("A1.") && !pin.starts_with("A3.") {
@@ -351,8 +364,13 @@ L,S1,1,XIAO D1,C,2.65 87.55 -7.77; 3 2 3,2.65 102.142 6.4; 3 2 3
     }
     #[test]
     fn exchanged_battery_routes_and_supply_labels() {
-        let csv = include_str!("../../split-keyboard/manual/wires.csv");
-        for side in [Side::Left, Side::Right] {
+        let split = include_str!("../../split-keyboard/manual/wires.csv");
+        let solid = include_str!("../../solid-keyboard/manual/wires.csv");
+        for (side, csv) in [
+            (Side::Left, split),
+            (Side::Right, split),
+            (Side::Whole, solid),
+        ] {
             let mut pins = Nets::new();
             connect(&mut pins, "CELL_1", "BT1.1 A2.J3.1");
             connect(&mut pins, "CELL_2", "BT2.1 A2.J3.2");

@@ -798,6 +798,7 @@ dependencies = [
  "cad",
  "csv",
  "glam",
+ "key-table",
  "rayon",
  "serde",
  "tempfile",
@@ -1339,6 +1340,22 @@ name = "smallvec"
 version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
+
+[[package]]
+name = "solid-keyboard-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "csv",
+ "glam",
+ "key-table",
+ "keyboard",
+ "keycaps",
+ "rayon",
+ "serde_json",
+]
 
 [[package]]
 name = "split-keyboard-cad"

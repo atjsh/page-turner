@@ -39,6 +39,8 @@ pub struct Grid {
     pub slope: f64,
     /// A thinner wall is bad, in mm.
     pub least: f64,
+    /// Rays along each axis that may meet a bad wall, for places known to be thin.
+    pub spare: [usize; 3],
 }
 
 /// A wall where a ray enters it, in the coordinates of the file.
@@ -293,8 +295,8 @@ fn along(triangles: &[Triangle], axis: usize, grid: &Grid) -> Axis {
 pub fn check(path: impl AsRef<Path>, grid: &Grid) -> Result<(Shell, [Axis; 3])> {
     let shell = shell(&path)?;
     let axes = walls(&shell, grid);
-    for (name, axis) in ["x", "y", "z"].iter().zip(&axes) {
-        if let (1.., Some(worst)) = (axis.bad, axis.worst) {
+    for ((name, axis), spare) in ["x", "y", "z"].iter().zip(&axes).zip(grid.spare) {
+        if let (true, Some(worst)) = (axis.bad > spare, axis.worst) {
             anyhow::bail!(
                 "{}: along {name}, a wall of {:.5} mm at {}; {} rays below {} mm",
                 path.as_ref().display(),
@@ -385,6 +387,7 @@ mod tests {
         step: 0.1,
         slope: 0.085,
         least: 0.9999,
+        spare: [0; 3],
     };
 
     /// A body drawn in x and z and drawn out along y from 0 to `deep`. The triangles go round

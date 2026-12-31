@@ -11,8 +11,7 @@ use indexmap::IndexMap;
 use key_table::WireRow;
 use std::path::Path;
 
-/// AWG30 with its insulation.
-pub const WIRE: f64 = 0.55;
+pub use keyboard::leads::WIRE;
 /// In the pictures of a whole half: thicker than the wire is, and where it runs below a part.
 const BOLD: f64 = 0.9;
 const FINE: f64 = 0.3;

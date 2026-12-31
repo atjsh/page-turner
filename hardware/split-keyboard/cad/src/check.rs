@@ -443,7 +443,7 @@ mod tests {
         );
         let mut bay = m.half.bays[0].clone();
         bay.xy[0] += 0.5;
-        let reports = vec![door_screw(&m.case.frame, &bay, base, deck)];
+        let reports = vec![door_screw(&m.case.frame, &bay, base, deck, fit::RIM)];
         finds(reports, "Door screw", "the longest screw in the deck");
     }
 

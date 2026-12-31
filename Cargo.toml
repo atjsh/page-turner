@@ -1,5 +1,5 @@
 [workspace]
-members = ["rust/cad", "hardware/page-turner/cad", "hardware/keycaps", "hardware/keyboard", "hardware/split-keyboard/cad", "rust/assembly-guide", "rust/key-table", "hardware/check", "simulation/common", "simulation/power", "simulation/radio", "tools"]
+members = ["rust/cad", "hardware/page-turner/cad", "hardware/keycaps", "hardware/keyboard", "hardware/split-keyboard/cad", "hardware/solid-keyboard/cad", "rust/assembly-guide", "rust/key-table", "hardware/check", "simulation/common", "simulation/power", "simulation/radio", "tools"]
 resolver = "3"
 
 [workspace.package]

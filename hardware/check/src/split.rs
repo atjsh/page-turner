@@ -1,7 +1,8 @@
-//! Check Split Keyboard parts and connections against the key table and ZMK.
+//! Check the parts and connections of the Split and Solid Keyboard against the key table and ZMK.
 //! Run with `cargo run -p pcb-check`.
 use super::{Nets, Side, connect};
 use anyhow::{Context, Result, ensure};
+use key_table::Key;
 use roxmltree::{Document, Node};
 use std::{collections::BTreeMap, fs, path::Path};
 
@@ -117,7 +118,7 @@ fn power(parts: &mut Parts, side: Side) -> Result<Nets> {
     ] {
         connect(&mut map, net, pins);
     }
-    if side == Side::Left {
+    if side != Side::Right {
         connect(&mut map, "VBUS", "A2.J4.1");
         connect(&mut map, "GND", "A2.J4.2");
         connect(
@@ -160,9 +161,10 @@ fn source(path: &Path) -> Result<String> {
         .collect::<Vec<_>>()
         .join("\n"))
 }
-fn transform(text: &str) -> Result<Vec<(usize, usize)>> {
+fn transform(text: &str, [rows, columns]: [usize; 2]) -> Result<Vec<(usize, usize)>> {
     ensure!(
-        property(text, "rows")? == "<6>" && property(text, "columns")? == "<12>",
+        property(text, "rows")? == format!("<{rows}>")
+            && property(text, "columns")? == format!("<{columns}>"),
         "Wrong transform dimensions"
     );
     let raw: String = property(text, "map")?.split_whitespace().collect();
@@ -177,7 +179,6 @@ fn transform(text: &str) -> Result<Vec<(usize, usize)>> {
         rc.push((r.parse()?, c.parse()?));
         s = rest;
     }
-    ensure!(rc.len() == 62, "Expected 62 firmware positions");
     Ok(rc)
 }
 
@@ -194,13 +195,13 @@ fn module(doc: &Document, text: &str, outlet: &str, side: Side, map: &mut Nets) 
     } else {
         ensure!(
             !text.contains("col-offset"),
-            "Left columns must start at zero"
+            "Its columns must start at zero"
         );
     }
-    let module = if side == Side::Right {
-        "XIAO_nRF52840_Plus_Wired"
-    } else {
-        "XIAO_nRF52840_Standard_Wired"
+    let module = match side {
+        Side::Left => "XIAO_nRF52840_Standard_Wired",
+        Side::Right => "XIAO_nRF52840_Plus_Wired",
+        Side::Whole => "XIAO_nRF52840_Plus_All",
     };
     let pins = doc
         .descendants()
@@ -216,7 +217,8 @@ fn module(doc: &Document, text: &str, outlet: &str, side: Side, map: &mut Nets) 
             .and_then(|p| p.attribute("num"))
             .with_context(|| format!("No module pad for P{port}.{bit:02}"))
     };
-    for (prop, prefix, len) in [("row-gpios", "S", side.rows()), ("col-gpios", "C", 6)] {
+    let [rows, columns] = side.matrix();
+    for (prop, prefix, len) in [("row-gpios", "S", rows), ("col-gpios", "C", columns)] {
         let gpio = property(text, prop)?;
         let list: Vec<_> = gpio.split(',').map(str::trim).collect();
         ensure!(list.len() == len, "Wrong {prop} count");
@@ -282,20 +284,40 @@ fn key_pins(map: &mut Nets, id: &str, position: usize, r: usize, c: usize) {
     connect(map, &format!("S{r}"), &format!("D{n}.1"));
 }
 
+/// Name of a key in the schematic and in wires.csv. The Solid Keyboard has both keys of these pairs.
+pub fn label(side: Side, key: &Key) -> String {
+    match key.name.as_str() {
+        name @ ("Shift" | "Option" | "Command") if side == Side::Whole => key.side.clone() + name,
+        name => name.into(),
+    }
+}
+
 pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
     let mut parts = Parts::read(doc);
     let (offset, count, module_value) = match side {
         Side::Right => (6, 34, "XIAO nRF52840 Plus"),
         Side::Left => (0, 28, "XIAO nRF52840"),
+        Side::Whole => (0, 60, "XIAO nRF52840 Plus"),
     };
     parts.take("A1", module_value)?;
     let mut map = power(&mut parts, side)?;
-    let firmware = root.join("../../firmware/split-keyboard/boards/split_keyboard");
-    let text = source(&firmware.join(format!("split_keyboard_{}.dts", side.name())))?;
-    let outlet = source(&root.join("../../firmware/split-keyboard/port.c"))?;
-    module(doc, &text, &outlet, side, &mut map)?;
-    let rc = transform(&source(&firmware.join("split_keyboard.dtsi"))?)?;
+    let firmware = root.join("../../firmware");
+    let (text, positions, matrix) = if side == Side::Whole {
+        // Its two pads for NFC and two more stay free.
+        connect(&mut map, "NC", "A1.D13 A1.D14 A1.D15 A1.D16");
+        let board = firmware.join("solid-keyboard/boards/solid_keyboard/solid_keyboard");
+        (board.with_extension("dts"), board, side.matrix())
+    } else {
+        let board = firmware.join("split-keyboard/boards/split_keyboard/split_keyboard");
+        let half = board.with_file_name(format!("split_keyboard_{}.dts", side.name()));
+        (half, board, [6, 12])
+    };
+    let outlet = source(&firmware.join("split-keyboard/port.c"))?;
+    module(doc, &source(&text)?, &outlet, side, &mut map)?;
+    let rc = transform(&source(&positions.with_extension("dtsi"))?, matrix)?;
     let keys = key_table::read(&root.join("enclosure/keys.csv"))?;
+    ensure!(rc.len() == keys.len(), "Unexpected firmware positions");
+    let [rows, columns] = side.matrix();
     let mut cells = std::collections::BTreeSet::new();
     let mut used = 0;
     for (position, key) in keys.iter().enumerate() {
@@ -306,16 +328,16 @@ pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
             rc.get(position) == Some(&(r, c)),
             "{id} differs from firmware position {position}"
         );
-        if key.side != side.code() {
+        if !side.holds(key) {
             continue;
         }
         ensure!(
-            r < side.rows() && (offset..offset + 6).contains(&c),
+            r < rows && (offset..offset + columns).contains(&c),
             "Invalid matrix cell for {id}"
         );
         let sw = format!("SW{}", position + 101);
         let diode = format!("D{}", position + 101);
-        let switch = parts.take(&sw, &key.name)?;
+        let switch = parts.take(&sw, &label(side, key))?;
         field(switch, "ID", id)?;
         field(switch, "MPN", "CPG1353S01D01-07")?;
         field(switch, "Socket", "KH-PS-1702-35")?;

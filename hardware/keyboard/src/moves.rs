@@ -49,6 +49,14 @@ pub fn path(what: &str, q: &M, pivot: [f64; 3], way: &[Pose], still: Parts) -> R
     report
 }
 
+/// The smallest gap to one part on such a way, 1 mm at most.
+pub fn nearest(q: &M, pivot: [f64; 3], way: &[Pose], to: &M) -> f64 {
+    let gaps = way
+        .par_iter()
+        .map(|&pose| turned(q, pivot, pose).min_gap(to, 1.));
+    gaps.reduce(|| 1., f64::min)
+}
+
 /// The same without a turn.
 pub fn slide(what: &str, q: &M, way: &[[f64; 3]], still: Parts) -> Report {
     let way: Vec<_> = way.iter().map(|&[x, y, z]| [0., x, y, z]).collect();
@@ -286,8 +294,9 @@ pub fn case_screw([x, y, turn]: [f64; 3], base: &M, deck: &M) -> Report {
     report
 }
 
-/// A door screw, its nut, which goes into the plate from the rear, and what carries the rim of the door.
-pub fn door_screw(frame: &Frame, bay: &Bay, base: &M, deck: &M) -> Report {
+/// A door screw, its nut, which goes into the plate from the rear, and what carries the rim of the door: at
+/// least `rim` mm² of the front ledge and of the rear stop.
+pub fn door_screw(frame: &Frame, bay: &Bay, base: &M, deck: &M, rim: [f64; 2]) -> Report {
     let [x, y] = bay.xy;
     let z = DOOR_NUT;
     let front = gauge().rotate(0., 0., 30.).translate(x, y, z + 0.02);
@@ -328,7 +337,7 @@ pub fn door_screw(frame: &Frame, bay: &Bay, base: &M, deck: &M) -> Report {
         );
     }
     report.expect(
-        ledge > 4.70 && stop > 1.80,
+        ledge > rim[0] && stop > rim[1],
         format!("the rim of the door bears on {ledge:.3} and {stop:.3} mm²"),
     );
     report

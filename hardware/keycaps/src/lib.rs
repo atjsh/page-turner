@@ -46,7 +46,7 @@ pub struct Shape {
 }
 
 #[rustfmt::skip]
-pub const SHAPES: [Shape; 13] = {
+pub const SHAPES: [Shape; 14] = {
     use Top::{Bar, Dish, Flat};
     #[allow(clippy::too_many_arguments)]
     const fn s(name: &'static str, units: f64, edges: &'static str, dx: f64, dy: f64, top: Top,
@@ -67,6 +67,7 @@ pub const SHAPES: [Shape; 13] = {
         s("1u-left",         1.,   "l",  1.325,     1.19,   Dish, None, Some((-3.88, 4))),
         s("1.75u",           1.75, "",   -4.01875,  0.55,   Dish, None, Some((7.70, 2))),
         s("4.75u",           4.75, "fl", -11.24375, 1.325,  Flat, Some([-37.49375, 38.50625]), None),
+        s("7u",              7.,   "f",  0.,        1.325,  Flat, Some([-38., 38.]), None),
     ]
 };
 
