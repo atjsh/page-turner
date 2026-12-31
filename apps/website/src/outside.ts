@@ -6,7 +6,7 @@ import type { Part } from './sequence';
 // draw this way, and a smaller file to load.
 
 /** Parts that cannot be seen. */
-export const inner = ['CR2032', 'Switch', 'Socket', 'Stabiliser', 'Nut', 'Door nut', 'Battery holder', 'Battery', 'Power board'];
+export const inner = ['CR2032', 'Switch', 'Socket', 'Stabiliser', 'Nut', 'Door nut', 'Battery holder', 'Battery', 'Power board', 'Main board'];
 /** Of these only the USB-C port shows, which is made of these materials. */
 export const boards = { parts: ['Board', 'Controller'], port: ['Connector shield', 'Package', 'Gold flash'] };
 

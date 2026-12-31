@@ -3,6 +3,11 @@
 cargo run --release -p split-keyboard-air-cad -- guide
 cargo run --release -p split-keyboard-air-cad -- web
 blender -b -P hardware/keyboard/web_model.py -- split-keyboard-air [output-directory]
+
+The Pro keyboards need no guide:
+
+cargo run --release -p split-keyboard-pro-cad -- web
+blender -b -P hardware/keyboard/web_model.py -- split-keyboard-pro
 """
 
 import csv
@@ -49,6 +54,8 @@ def publish(product, dest):
         "Orange": [0.96, 0.19, 0.015],
         "Glass": [0.49, 0.064, 0.012],
         "Fuse": [0.82, 0.47, 0.018],
+        "Switch top": [0.42, 0.68, 0.88],
+        "Pink stem": [0.84, 0.47, 0.52],
     }.items():
         colour = dict(
             baseColorFactor=np.array([*tint, 1], dtype="f").tolist(),

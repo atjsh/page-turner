@@ -30,7 +30,7 @@ fn outlet(scene: &mut Scene) {
             Mesh::joined(solder.iter().map(|k| scene.source(k))),
         ),
     ];
-    scene.add(
+    scene.model.add(
         "USB-C outlet",
         "outlet-R".into(),
         "outlet",
@@ -64,5 +64,5 @@ pub fn write() -> Result<()> {
         scene.unit(unit, stand, &joints)?;
     }
     outlet(&mut scene);
-    scene.write("split-keyboard-air")
+    scene.model.write("split-keyboard-air")
 }

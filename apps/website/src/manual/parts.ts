@@ -143,6 +143,7 @@ const lists: Record<string, List> = {
 
 // The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner).
 for (const { slug, viewer } of products) {
+  if (!lists[slug]) continue;
   const switches = lists[slug].parts.filter(part => String(part.Reference).startsWith('SW'));
   for (const key of Object.values(viewer.codes).flat()) {
     if (!switches.some(part => (part.ID ?? part.Value) === key.toUpperCase())) throw Error(`${slug}: key ${key} missing from the KiCad BOM`);

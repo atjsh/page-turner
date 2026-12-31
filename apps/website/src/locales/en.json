@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
-  "home": "Page Turner, Split Keyboard Air and Solid Keyboard Air.",
+  "home": "Page Turner, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and Solid Keyboard Pro.",
   "language": "Choose your language",
   "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
   "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
@@ -16,7 +16,7 @@
   },
   "license": {
     "title": "License",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard Air and the Solid Keyboard Air, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -154,6 +154,8 @@
     "case": "Case",
     "lanyard": "Lanyard hole",
     "switches": "Switches",
+    "angle": "Typing angle",
+    "mx": "MX, hot-swap",
     "nylon": "White nylon"
   },
   "page-turner": {
@@ -235,6 +237,67 @@
       "Base": ["Bases", "case nylon bottom"],
       "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
       "Power board": ["Boards", "PCB power 5 V"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
+      "Power knob": ["Power sliders", "on off knob"],
+      "Battery holder": ["Battery holders", "CR2032"],
+      "Battery": ["Batteries", "CR2032 coin cell"],
+      "Battery door": ["Battery doors", "lid nylon"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"],
+      "Door screw": ["Battery door screws", "M1.6"],
+      "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "split-keyboard-pro": {
+    "name": "Split Keyboard Pro",
+    "line": "A 62-key wireless keyboard in two halves, with MX switches",
+    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth. Its MX switches can be swapped without soldering.",
+    "photos": {
+      "white": { "shows": "The left and right halves of the white Split Keyboard Pro, from the front" },
+      "left": { "name": "Left", "shows": "The left half from the front" },
+      "right": { "name": "Right", "shows": "The right half from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Take out the batteries", "Lift the deck", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Switch": ["Switches", "MX key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
+      "Main board": ["Boards", "PCB main circuit"],
+      "USB-C outlet": ["Inner USB-C port", "5 V power left"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
+      "Power knob": ["Power sliders", "on off knob"],
+      "Battery holder": ["Battery holders", "CR2032"],
+      "Battery": ["Batteries", "CR2032 coin cell"],
+      "Battery door": ["Battery doors", "lid nylon"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"],
+      "Door screw": ["Battery door screws", "M1.6"],
+      "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "solid-keyboard-pro": {
+    "name": "Solid Keyboard Pro",
+    "line": "A 60-key wireless keyboard with MX switches",
+    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C. Its MX switches can be swapped without soldering.",
+    "photos": {
+      "white": { "shows": "The white Solid Keyboard Pro from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Take out the batteries", "Lift the deck", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Switch": ["Switches", "MX key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
+      "Main board": ["Boards", "PCB main circuit"],
       "Power switch": ["Power switches", "SSSS811101 on off"],
       "Power knob": ["Power sliders", "on off knob"],
       "Battery holder": ["Battery holders", "CR2032"],

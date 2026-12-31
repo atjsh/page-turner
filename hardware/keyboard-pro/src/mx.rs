@@ -1,6 +1,6 @@
 //! MX switch, its socket Kailh CPG151101S11 and the stabilisers as solids in the key frame, plate top at z 2.20.
 //! The wider of the two sides of a housing counts for both.
-use cad::{M, Shape as _, block, loft, rr, union};
+use cad::{M, block, loft, rr, union};
 use keyboard::cyl;
 
 /// Top of the plate.
@@ -68,6 +68,11 @@ pub fn stem() -> M {
         block(-2.6, 2.6, -2.0, 2.0, PLATE + 2.1, z + 0.1),
     ])
 }
+/// The pins, which reach through the board.
+pub fn pins() -> M {
+    let pin = |x, y| cyl(x, y, 0.7, BOARD - 3.3, BOARD + 0.1);
+    &pin(-3.81, 2.54) + &pin(2.54, 5.08)
+}
 /// Pegs and contacts below the board, and the socket with its tabs and solder.
 pub fn below() -> M {
     let low = BOARD - THICK;
@@ -117,8 +122,8 @@ pub fn stand_stem() -> M {
         block(-0.655, 0.655, -2.0, 2.0, z, BOARD + 15.45),
     ])
 }
-/// Both stands at a key with their wire to the rear, their stems, and the arms of the wire that move with them.
-pub fn stabiliser([a, b]: [f64; 2], y: f64) -> [M; 3] {
+/// Both stands at a key, their wire to the rear, their stems, and the arms of the wire that move with them.
+pub fn stabiliser([a, b]: [f64; 2], y: f64) -> [M; 4] {
     let put = |q: M, x: f64| q.scale(1., -1., 1.).translate(x, y, 0.);
     let wire = block(a - 0.8, b + 0.8, -8.75, -7.15, BOARD + 0.8, BOARD + 2.4);
     // Highest while the key is up.
@@ -132,9 +137,8 @@ pub fn stabiliser([a, b]: [f64; 2], y: f64) -> [M; 3] {
         one = &one.trim_by_plane([0., 0., 1.], BOARD - THICK)
             + &cyl(0., -8.255, 1.95, BOARD - 2.85, BOARD);
     }
-    let mut fixed = union(&[put(one.clone(), a), put(one, b)]);
+    let stands = &put(one.clone(), a) + &put(one, b);
     let turned = |q: M| q.scale(1., -1., 1.).translate(0., y, 0.);
-    fixed.add(&turned(wire));
     let stems = &put(stand_stem(), a) + &put(stand_stem(), b);
-    [fixed, stems, turned(&arm(a) + &arm(b))]
+    [stands, turned(wire), stems, turned(&arm(a) + &arm(b))]
 }

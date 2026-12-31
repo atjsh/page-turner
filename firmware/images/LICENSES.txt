@@ -1,4 +1,5 @@
-Licences of the software in page_turner.uf2, split_keyboard_air_left.uf2, split_keyboard_air_right.uf2 and solid_keyboard_air.uf2
+Licences of the software in page_turner.uf2, split_keyboard_air_left.uf2, split_keyboard_air_right.uf2, solid_keyboard_air.uf2,
+split_keyboard_pro_left.uf2, split_keyboard_pro_right.uf2 and solid_keyboard_pro.uf2
 
   Our own code                     MIT                 https://github.com/atjsh/things
   ZMK, zmk-studio-messages         MIT                 https://github.com/zmkfirmware, with changes of our own,
@@ -14,7 +15,7 @@ Licences of the software in page_turner.uf2, split_keyboard_air_left.uf2, split_
   libgcc                           GPL-3.0 with the GCC Runtime Library Exception, which lets it be part of any program
 
 ================================================================================
-Page Turner, Split Keyboard Air and Solid Keyboard Air
+Page Turner, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and Solid Keyboard Pro
 ================================================================================
 
 MIT License

@@ -103,7 +103,7 @@ const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quali
           </button>
           <div id="related">
             <ul>
-              {pages.map(({ name, path: below }) => {
+              {pages(product.slug).map(({ name, path: below }) => {
                 const other = `/${product.slug}/${below}`;
                 return <li><a href={address(language, other)} aria-current={other === path ? 'page' : undefined}>{t(`pages.${name}`)}</a></li>;
               })}

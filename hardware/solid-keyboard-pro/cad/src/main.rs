@@ -1,4 +1,4 @@
-//! cargo run --release -p solid-keyboard-pro-cad -- prints | check | boards | check-boards
+//! cargo run --release -p solid-keyboard-pro-cad -- prints | check | boards | check-boards | web
 use keyboard_pro::{Cell, Column, Design, Module};
 
 const WIDTH: f64 = 285.75;

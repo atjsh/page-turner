@@ -8,7 +8,7 @@ import Numbered from '../../../Numbered.astro';
 import { still } from '../../../gallery';
 import { license, notice } from '../../../legal';
 import { address, languages, speak, type Language } from '../../../i18n';
-import { manuals, products } from '../../../products';
+import { has, manuals, products, text } from '../../../products';
 import type { Product } from '../../../sequence';
 import '../../../manual.css';
 
@@ -16,11 +16,11 @@ type Guide = Pick<MarkdownInstance<{ description: string }>, 'frontmatter' | 'Co
 export const getStaticPaths = () => {
   const guides = import.meta.glob<Guide>('../../../manual/*/*.mdx', { eager: true });
   const heroes = import.meta.glob<ImageMetadata>('../../../manual/*/hero.svg', { eager: true, import: 'default' });
-  return languages.flatMap(language => products.flatMap(product => manuals.map(manual => ({
+  return languages.flatMap(language => products.flatMap(product => manuals.filter(manual => has(product.slug, manual)).map(manual => ({
     params: { lang: language.folder, product: product.slug, manual },
     props: {
       language, product, manual,
-      guide: guides[`../../../manual/${language.code}/${product.slug}${manual === 'guide' ? '-guide' : ''}.mdx`],
+      guide: guides[`../../${text(language.code, product.slug, manual)}`],
       hero: heroes[`../../../manual/${product.slug}/hero.svg`],
     },
   }))));

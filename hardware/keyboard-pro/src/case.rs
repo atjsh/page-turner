@@ -4,10 +4,10 @@
 mod base;
 mod bought;
 mod deck;
-mod fittings;
+pub mod fittings;
 use crate::{Design, P, board::Board, caps, mx::*};
 use anyhow::Result;
-pub use bought::slider;
+pub use bought::{power, slider};
 use cad::{M, Parts, block};
 pub use fittings::POST;
 use keyboard::{
@@ -28,7 +28,7 @@ const LOW: f64 = BOARD - THICK;
 /// Below everything of the deck.
 const DEEP: f64 = BOARD - 3.;
 /// The holders lie further to the front than in the Air keyboards.
-const BACK: f64 = -0.30;
+pub const BACK: f64 = -0.30;
 /// A print longer than this gets more room for its length errors.
 const LONG: f64 = 200.;
 

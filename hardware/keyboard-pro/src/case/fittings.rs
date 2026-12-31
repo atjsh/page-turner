@@ -4,7 +4,11 @@ use cad::Shape as _;
 use keyboard::{cyl, shell::NECK};
 
 /// Bearing face of a case screw.
-const HEAD: f64 = BOARD + 0.90;
+pub const HEAD: f64 = BOARD + 0.90;
+
+/// Lower end of the place of its nut, and the nut there.
+const NEST: f64 = HEAD - 5.0 + 0.10;
+pub const NUT: f64 = NEST + 0.30;
 
 /// Radius of its post in the base.
 pub const POST: f64 = 3.12;
@@ -25,7 +29,7 @@ pub fn screw(site: &Site, [x, y]: P) -> Screw {
     let slot =
         |r: f64, z: f64, top: f64| (&cyl(x - g, y, r, z, top) + &cyl(x + g, y, r, z, top)).hull();
     let floor = site.case.frame.floor(y) + 1.1;
-    let nut = HEAD - 5.0 + 0.10;
+    let nut = NEST;
     let mut post = cyl(x, y, POST, floor, LOW);
     let across = fasteners::ACROSS;
     let side = across / (2. * 3f64.sqrt());
@@ -44,7 +48,7 @@ pub fn screw(site: &Site, [x, y]: P) -> Screw {
         bolt: fasteners::screw(0., 0., 0.)
             .rotate(180., 0., 0.)
             .translate(x, y, HEAD),
-        nut: fasteners::nut(3.2, 1.30).translate(x, y, nut + 0.30),
+        nut: fasteners::nut(3.2, 1.30).translate(x, y, NUT),
     }
 }
 

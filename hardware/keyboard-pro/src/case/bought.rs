@@ -34,8 +34,8 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
         housings.push(housing);
         below.push(low);
         if let Some(at) = k.stabiliser {
-            let [fixed, up, arm] = stabiliser(at, y);
-            stands.push(fixed);
+            let [fixed, wire, up, arm] = stabiliser(at, y);
+            stands.extend([fixed, wire]);
             arms.push(arm);
             stem.add(&up);
         }
@@ -68,16 +68,8 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
     let under = site.board.under().into_iter();
     let under = under.map(|[x, x2, y, y2, high]| block(x, x2, y, y2, LOW - high, LOW));
     bought.insert("parts".into(), union(&under.collect::<Vec<_>>()));
-    // With its lever at ON.
-    let power = [
-        ([-3.35, 3.35, -0.97, 1.63], 1.4),
-        ([-1.4, -0.1, 1.65, 3.13], 1.2),
-    ];
-    let power = power.map(|([a, b, c, d], h)| {
-        let (x, y) = (design.switch, SWITCH);
-        block(x + a, x + b, y + c, y + d, LOW - h, LOW)
-    });
-    bought.insert("power switch".into(), union(&power));
+    let power = union(&power()).translate(design.switch, SWITCH, LOW);
+    bought.insert("power switch".into(), power);
     if let Some(p) = design.outlet {
         let f = site.case.frame.rear();
         let board = &block(p - 7.8, p + 7.8, f - 17., f - 2., 3.525, 5.125)
@@ -89,6 +81,14 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
         );
     }
     (bought, stems)
+}
+
+/// The power switch under the board at z 0, and its lever at ON.
+pub fn power() -> [M; 2] {
+    [
+        block(-3.35, 3.35, -0.97, 1.63, -1.4, 0.),
+        block(-1.4, -0.1, 1.65, 3.13, -1.2, 0.),
+    ]
 }
 
 /// The slider hangs behind the board: it takes the lever above and carries the knob below.

@@ -1,96 +1,29 @@
 //! The parts of the website models for hardware/keyboard/web_model.py: one mesh for each shape and material, and where
 //! the shapes stand. The parts for the drawings of the guide come first, they have the components placed, their leads
 //! bent and the boards lettered.
-mod board;
+pub mod board;
+pub mod model;
 use crate::{
-    bay::{self, DOOR_HEAD, DOOR_NUT},
+    bay::Bay,
     board::PCB,
     covers,
-    fasteners::{self, head},
+    fasteners::head,
     guide::{folder, unit::Unit, wires::Wire},
     keys::Key,
     seats::rects,
     *,
 };
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result};
 use cad::{
     glb::{self, Mesh, Meshes},
     leaded::between,
     *,
 };
-use indexmap::{IndexMap, IndexSet};
-use serde::Serialize;
+use indexmap::IndexMap;
+use model::{Holder, Model, NYLON, bead, part, pieces, tilted, usb};
+pub use model::{Pieces, STEEL, level};
 use std::f64::consts::PI;
 
-const NYLON: &str = "White nylon";
-pub const STEEL: &str = "Steel";
-/// Height of the back of a holder, which opens down.
-const BACK: f64 = 6.86;
-
-#[derive(Serialize, Default)]
-pub struct Part {
-    id: String,
-    name: &'static str,
-    half: &'static str,
-    size: [f64; 3],
-    #[serde(skip_serializing_if = "Option::is_none")]
-    key: Option<String>,
-    /// The way out of a cover.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    out: Option<[f64; 3]>,
-    /// Size without solder, where that differs.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    bare: Option<[f64; 3]>,
-}
-#[derive(Serialize)]
-struct Node {
-    part: Part,
-    shape: String,
-    rotation: [[f64; 3]; 3],
-    position: [f64; 3],
-    min: [f64; 3],
-    max: [f64; 3],
-}
-
-/// Where a part stands. The own z of a tilted one follows the normal of the keys, else it is upright.
-pub struct At {
-    origin: [f64; 3],
-    turn: f64,
-    level: bool,
-}
-fn tilted(origin: [f64; 3], turn: f64) -> At {
-    At {
-        origin,
-        turn,
-        level: false,
-    }
-}
-pub fn level(origin: [f64; 3], turn: f64) -> At {
-    At {
-        level: true,
-        ..tilted(origin, turn)
-    }
-}
-fn part(name: &'static str, id: String) -> Part {
-    Part {
-        name,
-        id,
-        ..Default::default()
-    }
-}
-
-pub type Pieces = Vec<(&'static str, Mesh)>;
-
-fn pieces<const N: usize>(q: [(&'static str, M); N]) -> Pieces {
-    q.into_iter().map(|(mat, q)| (mat, (&q).into())).collect()
-}
-fn round(p: [f64; 3], digits: i32) -> [f64; 3] {
-    let k = 10f64.powi(digits);
-    p.map(|v| (v * k).round_ties_even() / k)
-}
-fn span([low, high]: [[f64; 3]; 2]) -> [f64; 3] {
-    [0, 1, 2].map(|k| high[k] - low[k])
-}
 fn middle(mesh: &Mesh) -> DVec3 {
     let [low, high] = mesh.bounds().map(DVec3::from);
     (low + high) / 2.
@@ -98,12 +31,7 @@ fn middle(mesh: &Mesh) -> DVec3 {
 fn to_solid(mesh: &Mesh) -> M {
     solid(&mesh.points, &mesh.faces)
 }
-/// Solder.
-fn bead(p: DVec3, radius: f64) -> M {
-    M::sphere(radius, 8)
-        .scale(1., 1., 0.7)
-        .translate(p.x, p.y, p.z)
-}
+
 /// Where a unit stands.
 #[derive(Clone, Copy)]
 pub struct Stand {
@@ -118,10 +46,7 @@ pub struct Stand {
 
 pub struct Scene<'a> {
     source: Meshes,
-    meshes: Meshes,
-    /// Materials of each shape.
-    layout: IndexMap<String, Vec<&'static str>>,
-    nodes: Vec<Node>,
+    pub model: Model,
     /// The same sockets with diodes, by the places of diode and joints.
     sockets: IndexMap<Vec<i64>, String>,
     unit: &'a Unit<'a>,
@@ -134,6 +59,10 @@ impl<'a> Scene<'a> {
     }
     fn case(&self) -> &'a Case {
         self.unit.case
+    }
+    /// Port of the module at x with this shell.
+    pub fn usb(&self, x: f64, body: &M) -> [(&'static str, M); 3] {
+        usb(&self.case().frame, x, body)
     }
     /// A part of the guide in the floor frame.
     pub fn source(&self, name: &str) -> Mesh {
@@ -149,106 +78,6 @@ impl<'a> Scene<'a> {
         let found = self.source.keys().filter(|k| sweep::starts(k, starts));
         found.cloned().collect()
     }
-    fn shape(&mut self, shape: &str, solids: impl FnOnce(&Self) -> Pieces) {
-        if self.layout.contains_key(shape) {
-            return;
-        }
-        let solids = solids(self);
-        let materials = solids.iter().map(|q| q.0).collect();
-        for (mat, mut mesh) in solids {
-            for v in mesh.points.as_flattened_mut() {
-                *v = *v as f32 as f64
-            }
-            self.meshes.insert(format!("{shape}/{mat}"), mesh);
-        }
-        self.layout.insert(shape.into(), materials);
-    }
-    /// Size of a shape, or of its pieces of some materials.
-    fn size(&self, shape: &str, only: Option<&[&str]>) -> [f64; 3] {
-        let picked = self.layout[shape]
-            .iter()
-            .filter(|mat| only.is_none_or(|only| only.contains(mat)));
-        let points = picked.flat_map(|mat| self.meshes[&format!("{shape}/{mat}")].bounds());
-        span(
-            Mesh {
-                points: points.collect(),
-                faces: vec![],
-            }
-            .bounds(),
-        )
-    }
-    /// Puts a shape. `bare` are the materials of the loose part as the parts list describes it.
-    fn put(&mut self, mut part: Part, shape: &str, at: At, bare: &[&str]) {
-        let case = self.case();
-        part.half = self.side();
-        part.size = round(self.size(shape, None), 6);
-        if !bare.is_empty() {
-            let size = round(self.size(shape, Some(bare)), 3);
-            part.bare = (size != round(part.size, 3)).then_some(size);
-        }
-        let (c, s) = if at.level {
-            (1., 0.)
-        } else {
-            ((PI / 60.).cos(), (PI / 60.).sin())
-        };
-        let (a, b) = (at.turn.to_radians().cos(), at.turn.to_radians().sin());
-        let rotation = [[a, -b, 0.], [c * b, c * a, -s], [s * b, s * a, c]];
-        let place = |p: [f64; 3], m: &[[f64; 3]; 3]| {
-            [0, 1, 2].map(|i| m[i][0] * p[0] + m[i][1] * p[1] + m[i][2] * p[2])
-        };
-        let to = [
-            self.stand.to,
-            -D * (PI / 60.).cos() / 2.,
-            case.frame.pocket + if at.level { 0. } else { case.frame.height() },
-        ];
-        let tilt = [[1., 0., 0.], [0., c, -s], [0., s, c]];
-        let origin = place(at.origin, &tilt);
-        let position = [0, 1, 2].map(|k| origin[k] + to[k]);
-        let points = self.layout[shape]
-            .iter()
-            .flat_map(|mat| &self.meshes[&format!("{shape}/{mat}")].points)
-            .map(|&p| {
-                let p = place(p, &rotation);
-                [0, 1, 2].map(|k| p[k] + position[k])
-            });
-        let [min, max] = Mesh {
-            points: points.collect(),
-            faces: vec![],
-        }
-        .bounds()
-        .map(|p| round(p, 6));
-        self.nodes.push(Node {
-            part,
-            shape: shape.into(),
-            rotation,
-            position,
-            min,
-            max,
-        });
-    }
-    /// A part whose shape is used once or always the same.
-    pub fn add(&mut self, name: &'static str, id: String, shape: &str, at: At, solids: Pieces) {
-        self.shape(shape, |_| solids);
-        self.put(part(name, id), shape, at, &[]);
-    }
-
-    /// Port of a USB module: shield round an opening, the tongue and its contacts.
-    pub fn usb(&self, x: f64, body: &M) -> [(&'static str, M); 3] {
-        let frame = self.case().frame;
-        let void = frame.to_floor(&frame.axis(x, 8.48, 2.72, -4.0, 1.0, 1.28));
-        let back = frame.axis(x, 8.48, 2.72, -4.10, -3.90, 1.28);
-        let tongue = frame.axis(x, 6.55, 0.68, -3.90, -0.65, 0.32);
-        // Twelve contacts on each face of the tongue.
-        let contacts: Vec<_> = (0..12)
-            .map(|i| frame.axis(x + i as f64 / 2. - 2.75, 0.25, 0.74, -3.90, -1.0, 0.))
-            .collect();
-        [
-            ("Connector shield", body - &void),
-            ("Package", frame.to_floor(&(&back + &tongue))),
-            ("Gold flash", frame.to_floor(&(&union(&contacts) - &tongue))),
-        ]
-    }
-
     /// The socket of a key with its diode, whose joints stay on it. Alike ones share a shape, also when a lead is
     /// bent to the other tab.
     fn socket(&mut self, key: &Key, joints: &[String]) {
@@ -302,11 +131,12 @@ impl<'a> Scene<'a> {
             solids.extend(diode);
             solids.push(("Solder finish", Mesh::joined(solder.iter().map(Mesh::from))));
             self.sockets.insert(signature, shape.clone());
-            self.shape(&shape, |_| solids);
+            self.model.shape(&shape, || solids);
         }
         let part = part("Socket", format!("socket-{}", key.id));
         let at = tilted([x, y, up], key.turn.into());
-        self.put(part, &shape, at, &["Socket plastic", "Gold flash"]);
+        self.model
+            .put(part, &shape, at, &["Socket plastic", "Gold flash"]);
     }
 
     fn key(&mut self, key: &Key, joints: &[String]) -> Result<()> {
@@ -314,29 +144,24 @@ impl<'a> Scene<'a> {
         let part = |name, what: &str| part(name, format!("{what}-{id}"));
         if key.cover() {
             let (shape, dot) = (format!("cover-{id}"), (self.unit.dot)(key));
-            self.shape(&shape, |_| {
+            self.model.shape(&shape, || {
                 pieces([(NYLON, covers::lid(key, dot).simplify(0.025))])
             });
             let [u, v] = covers::way(key);
-            let out = Some([-covers::SLIDE * u, -covers::SLIDE * v, 0.]);
-            let part = Part {
-                out,
-                ..part("Cover", "cover")
-            };
-            self.put(part, &shape, tilted([0.; 3], 0.), &[]);
+            let out = [-covers::SLIDE * u, -covers::SLIDE * v, 0.];
+            let part = part("Cover", "cover").out(out);
+            self.model.put(part, &shape, tilted([0.; 3], 0.), &[]);
             return Ok(());
         }
         let [x, y] = key.stem;
         let (shape, cap) = (format!("cap-{}", key.cap), keycaps::shape(&key.cap)?);
-        self.shape(&shape, |_| pieces([(NYLON, keycaps::light_blank(&cap))]));
+        self.model
+            .shape(&shape, || pieces([(NYLON, keycaps::light_blank(&cap))]));
         let at = tilted([key.x, key.y, 0.], keycaps::turn(key.turned));
-        let named = |part| Part {
-            key: Some(id.clone()),
-            ..part
-        };
-        self.put(named(part("Keycap", "keycap")), &shape, at, &[]);
+        let cap = part("Keycap", "keycap").of(id);
+        self.model.put(cap, &shape, at, &[]);
         // Switch pins leave with the removable switch. The diode and joint stay on the socket.
-        self.shape("switch", |_| {
+        self.model.shape("switch", || {
             let q = |name: &str| Mesh::from(&switch::parts()[name]);
             vec![
                 ("Switch base", q("Base")),
@@ -346,12 +171,13 @@ impl<'a> Scene<'a> {
             ]
         });
         let at = tilted([x, y, 0.], key.turn.into());
-        self.put(named(part("Switch", "switch")), "switch", at, &[]);
+        self.model
+            .put(part("Switch", "switch").of(id), "switch", at, &[]);
         self.socket(key, joints);
         if let Some([a, b]) = key.stabiliser {
             let half = (b - a) / 2.;
             let shape = format!("stabiliser-{}", (half * 2e4).round() / 1e4);
-            self.shape(&shape, |_| {
+            self.model.shape(&shape, || {
                 let [frame, crosses, wire] =
                     stabiliser::stab([-half, half], 0., true, switch::SEAT);
                 pieces([
@@ -361,136 +187,61 @@ impl<'a> Scene<'a> {
                 ])
             });
             let at = tilted([a + half, y, 0.], if key.wire_rear() { 0. } else { 180. });
-            self.put(part("Stabiliser", "stabiliser"), &shape, at, &[]);
+            self.model
+                .put(part("Stabiliser", "stabiliser"), &shape, at, &[]);
         }
         Ok(())
     }
 
-    /// The holder of a cell with its door, screw and nut.
-    fn bay(&mut self, i: usize, bay: &bay::Bay) {
+    fn bay(&mut self, i: usize, bay: &Bay) {
         let frame = self.case().frame;
-        let slope = (PI / 60.).sin() / (PI / 60.).cos();
-        let ([x, turn], tag) = (self.unit.cells[i], format!("{}{i}", self.side()));
-        let y = 13.30 + frame.height() * slope;
-        // The positive shoulder and contacts of the holder face +x.
-        let shape = format!("holder-{tag}");
-        self.shape(&shape, |scene| {
-            let invert = |q: &M| q.translate(0., -13.30, 0.).rotate(180., 0., 0.);
-            let tabs = bay::tabs(0.);
-            let holder = &bay::holder(0., 5.50) - &cyl(0., 13.3, 10.15, 1.15, 7.0);
-            // The guide marks the wire above the tab. Seat its solder on the metal.
-            let ends = ["+", "-"].map(|sign| {
-                let name = format!("{}/Joint/holder/{} {sign}", scene.side(), i + 1);
-                let p = middle(&scene.source(&name));
-                bead(dvec3(p.x - x, p.y - y, 0.), 0.55)
-            });
-            pieces([
-                ("Brown PPA", invert(&(&holder - &tabs)).simplify(0.05)),
-                ("Nickel", invert(&tabs)),
-                ("Solder finish", union(&ends).rotate(0., 0., -turn)),
-            ])
+        let [x, turn] = self.unit.cells[i];
+        let y = 13.30 + frame.height() * (PI / 60.).sin() / (PI / 60.).cos();
+        // The guide marks the wire above the tab. Seat its solder on the metal.
+        let solder = ["+", "-"].map(|sign| {
+            let name = format!("{}/Joint/holder/{} {sign}", self.side(), i + 1);
+            let p = middle(&self.source(&name));
+            dvec3(p.x - x, p.y - y, 0.)
         });
-        let part = part("Battery holder", shape.clone());
-        self.put(
-            part,
-            &shape,
-            level([x, y, BACK], turn),
-            &["Brown PPA", "Nickel"],
-        );
-        let cell = pieces([("Nickel", cyl(0., 0., 10.0, 0., 3.20))]);
-        self.add(
-            "Battery",
-            format!("cell-{tag}"),
-            "battery",
-            level([x, y, BACK - 4.35], 0.),
-            cell,
-        );
-        let door = pieces([(NYLON, frame.to_floor(&bay.door).translate(-x, 0., 0.))]);
-        // Doors of one shape are the same print.
-        let shape = format!("door-{}", self.unit.doors[i]);
-        self.add(
-            "Battery door",
-            format!("door-{tag}"),
-            &shape,
-            level([x, 0., 0.], 0.),
-            door,
-        );
-        let [x, y] = [bay.xy[0], bay.xy[1] + frame.height() * slope];
-        self.add(
-            "Door screw",
-            format!("door-screw-{tag}"),
-            "screw",
-            level([x, y, DOOR_HEAD], 0.),
-            pieces([(STEEL, screw())]),
-        );
-        self.add(
-            "Door nut",
-            format!("door-nut-{tag}"),
-            "nut",
-            level([x, y, DOOR_NUT], 30.),
-            nut(),
-        );
+        let holder = Holder {
+            x,
+            turn,
+            back: 0.,
+            door: self.unit.doors[i],
+            solder: &solder,
+        };
+        self.model.bay(i, bay, &holder);
     }
 
     /// Controller, power switch and the shared board.
     fn rear(&mut self) {
         let (unit, side, case) = (self.unit, self.side(), self.case());
-        let module = xiao::xiao(case, unit.port);
-        let floor = |name: &str| case.frame.to_floor(&module[name]);
-        let at = |x| level([x, 0., 0.], 0.);
-        let (x, f) = (unit.port, case.frame.rear());
-        let lands: Vec<_> = (0..7)
-            .flat_map(|i| [-1., 1.].map(|s| (x + s * 8., f - 20.25 + i as f64 * 2.54)))
-            .map(|(x, y)| block(x - 0.70, x + 0.70, y, y + 1.50, 2.72, 2.78))
-            .collect();
-        let mut lands = union(&lands);
-        if unit.plus {
-            let name = format!("{side}/XIAO/fine/Edge pads");
-            lands.add(&to_solid(&self.source(&name)));
-        }
-        let [shell, package, gold] = self.usb(x, &floor("inshell"));
+        let lands = if unit.plus {
+            to_solid(&self.source(&format!("{side}/XIAO/fine/Edge pads")))
+        } else {
+            M::empty()
+        };
         let joints = self.names(&[&format!("{side}/Joint/XIAO/")]);
         let solder: Vec<_> = joints
             .iter()
-            .map(|name| bead(middle(&self.source(name)), 0.55))
+            .map(|name| middle(&self.source(name)))
             .collect();
-        let module = [
-            shell,
-            package,
-            (gold.0, &gold.1 + &lands),
-            ("Solder finish", union(&solder)),
-            ("XIAO black", floor("inboard")),
-            ("Shield steel", floor("inshield")),
-        ]
-        .map(|(mat, q)| (mat, q.translate(-x, 0., 0.)));
-        let shape = format!("controller-{side}");
-        self.shape(&shape, |_| pieces(module));
-        let part = part("Controller", shape.clone());
-        let bare = ["XIAO black", "Shield steel", "Connector shield", "Package"];
-        self.put(part, &shape, at(x), &bare);
+        self.model.controller(unit.port, case, &lands, &solder);
 
         // The power switch sits on the board, the same way round everywhere.
         let group = self.stand.board.0;
         let x = PCB.parts["SW1"].x + self.stand.shift[0];
-        let knob = case.frame.to_floor(unit.slider).translate(-x, 0., 0.);
-        let knob = pieces([(NYLON, knob)]);
-        self.add("Power knob", format!("knob-{side}"), "knob", at(x), knob);
-        let [body, lever] = ["Body", "Lever"].map(|part| {
+        let switch = ["Body", "Lever"].map(|part| {
             to_solid(&self.source(&format!("{group}/SW1/{part}"))).translate(-x, 0., 0.)
         });
-        self.add(
-            "Power switch",
-            format!("power-switch-{side}"),
-            "power-switch",
-            at(x),
-            pieces([("Nickel", body), ("Package", lever)]),
-        );
+        let at = level([x, 0., 0.], 0.);
+        self.model.power(x, unit.slider, switch, at);
         let pcb = self.board(group);
-        self.add(
+        self.model.add(
             "Power board",
             format!("power-board-{side}"),
             &format!("board-{side}"),
-            at(0.),
+            level([0.; 3], 0.),
             pcb,
         );
     }
@@ -503,36 +254,19 @@ impl<'a> Scene<'a> {
         joints: &IndexMap<[String; 2], Vec<String>>,
     ) -> Result<()> {
         (self.unit, self.stand) = (unit, stand);
-        let side = self.side();
-        let deck = pieces([(NYLON, unit.deck.simplify(0.035))]);
-        let name = format!("deck-{side}");
-        self.add("Deck", name.clone(), &name, tilted([0.; 3], 0.), deck);
-        let base = self.case().frame.to_floor(unit.base).simplify(0.04);
-        let name = format!("base-{side}");
-        self.add(
-            "Base",
-            name.clone(),
-            &name,
-            level([0.; 3], 0.),
-            pieces([(NYLON, base)]),
-        );
+        let (side, frame) = (self.side(), self.case().frame);
+        self.model.next(side, frame, stand.to);
+        let deck = unit.deck.simplify(0.035);
+        self.model.print("Deck", "deck", tilted([0.; 3], 0.), deck);
+        let base = frame.to_floor(unit.base).simplify(0.04);
+        self.model.print("Base", "base", level([0.; 3], 0.), base);
         for key in &unit.keys {
             let own = joints.get(&[side.to_owned(), unit.name(key)]);
             self.key(key, own.map_or(&[], Vec::as_slice))?;
         }
         for (i, &[x, y, turn]) in unit.screws.iter().enumerate() {
-            let at = |z, turn| tilted([x, y, z], turn);
-            // The case screws go in from above, the door screws from below.
-            let bolt = pieces([(STEEL, screw().rotate(180., 0., 0.))]);
-            self.add(
-                "Screw",
-                format!("screw-{side}{i}"),
-                "bolt",
-                at(head(y), 0.),
-                bolt,
-            );
-            let at = at(head(y) - 3.80, turn);
-            self.add("Nut", format!("nut-{side}{i}"), "nut", at, nut());
+            let z = head(y);
+            self.model.screw(i, [x, y, z], [x, y, z - 3.80], turn);
         }
         for (i, bay) in unit.bays.iter().enumerate() {
             self.bay(i, bay);
@@ -557,13 +291,6 @@ fn bare_socket() -> Pieces {
         ),
     ])
 }
-fn screw() -> M {
-    fasteners::screw(0., 0., 0.).simplify(0.055)
-}
-fn nut() -> Pieces {
-    pieces([(STEEL, fasteners::nut(3.2, 1.30).simplify(0.02))])
-}
-
 /// Joints of the matrix wires by unit and key.
 pub fn joints(wires: &[Wire], tag: impl Fn(&str) -> &str) -> IndexMap<[String; 2], Vec<String>> {
     let mut out: IndexMap<_, Vec<_>> = IndexMap::new();
@@ -583,25 +310,10 @@ impl<'a> Scene<'a> {
         let source = folder().join(format!("{product}.glb"));
         Ok(Self {
             source: glb::read(&source).context("Run guide first")?,
-            meshes: Meshes::new(),
-            layout: IndexMap::new(),
-            nodes: vec![],
+            model: Model::new(unit.tag, unit.case.frame, stand.to),
             sockets: IndexMap::new(),
             unit,
             stand,
         })
-    }
-
-    /// Writes var/manual/<product>-web.glb and the places of its shapes beside it.
-    pub fn write(&self, product: &str) -> Result<()> {
-        let mut ids = IndexSet::new();
-        for node in &self.nodes {
-            ensure!(ids.insert(&node.part.id), "Two parts {}", node.part.id);
-        }
-        let file = |end: &str| folder().join(format!("{product}-web.{end}"));
-        glb::write(&file("glb"), &self.meshes)?;
-        std::fs::write(file("json"), serde_json::to_vec(&self.nodes)?)?;
-        println!("{} shapes, {} parts", self.layout.len(), self.nodes.len());
-        Ok(())
     }
 }

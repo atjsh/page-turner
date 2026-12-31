@@ -27,7 +27,7 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
   <Explorer language={language} product={product} />
 
   <ul class="links">
-    {pages.slice(1).map(({ name, path }) => <li><a href={address(language, `/${slug}/${path}`)}>{t(`pages.${name}`)}</a></li>)}
+    {pages(slug).slice(1).map(({ name, path }) => <li><a href={address(language, `/${slug}/${path}`)}>{t(`pages.${name}`)}</a></li>)}
     {movie && <li><a id="watch" href={movie.src}>{t('film.watch')}</a></li>}
     <Space language={language} slug={slug} />
   </ul>

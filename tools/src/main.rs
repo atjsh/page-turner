@@ -25,10 +25,14 @@ fn main() -> Result<()> {
         Cli::Images { folder } => images::check_folder(&folder),
         Cli::Model => {
             let public = root.join("apps/website/public");
-            for (slug, cases) in [
-                ("page-turner", &[][..]),
-                ("split-keyboard-air", &["L", "R"]),
-                ("solid-keyboard-air", &["S"]),
+            // The ends of the names of the parts of each case, and where its keycaps and its slider are.
+            let (air, pro) = (["keycaps", "keyboard"], ["keyboard-pro"; 2]);
+            for (slug, cases, [caps, slider]) in [
+                ("page-turner", &[][..], air),
+                ("split-keyboard-air", &["L", "R"], air),
+                ("solid-keyboard-air", &["S"], air),
+                ("split-keyboard-pro", &["L", "R"], pro),
+                ("solid-keyboard-pro", &["S"], pro),
             ] {
                 let enclosure = root.join(format!("hardware/{slug}/enclosure"));
                 let dims = model::check_files(
@@ -40,15 +44,19 @@ fn main() -> Result<()> {
                 if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
                     let table = enclosure.join("keys.csv");
-                    let covers = key_table::shared_covers(&table)?;
+                    // The blank blocks of a Pro are part of its deck.
+                    let covers = match slider {
+                        "keyboard" => key_table::shared_covers(&table)?,
+                        _ => vec![],
+                    };
                     prints::check_shared(
-                        &root.join("hardware/keyboard/stl"),
+                        &root.join(format!("hardware/{slider}/stl")),
                         cases,
                         &covers,
                         &dims,
                     )?;
                     let keys = key_table::read(&table)?;
-                    prints::check_caps(&root.join("hardware/keycaps/stl"), &keys, &dims)?;
+                    prints::check_caps(&root.join(format!("hardware/{caps}/stl")), &keys, &dims)?;
                 }
             }
             Ok(())

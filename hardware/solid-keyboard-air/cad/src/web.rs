@@ -19,5 +19,5 @@ pub fn write() -> Result<()> {
     };
     let mut scene = Scene::new("solid-keyboard-air", &unit, stand)?;
     scene.unit(&unit, stand, &joints(&wires, |_| "S"))?;
-    scene.write("solid-keyboard-air")
+    scene.model.write("solid-keyboard-air")
 }

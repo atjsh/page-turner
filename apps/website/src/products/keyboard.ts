@@ -22,7 +22,7 @@ export function codes(table: string) {
 const DOOR = 12; // half its depth
 const tilt = (degrees: number) => DOOR * Math.sin(degrees * Math.PI / 180);
 
-const tracks: Record<string, Track> = {
+export const tracks: Record<string, Track> = {
   Keycap: { keys: [[0.05, 0, 0, 0, 0], [0.8, 0, 0, 0, 42], [1.1, 0, 0, 0, 42], [1.9, 0, 0, 0, 62], [3.4, 0, 0, 0, 62], [3.95, 0, 0, 0, 92], [4.1, 0, 0, 0, 92], [5, 0, 0, 0, 132]] },
   Switch: { keys: [[1.15, 0, 0, 0, 0], [1.95, 0, 0, 0, 30], [3.4, 0, 0, 0, 30], [3.95, 0, 0, 0, 60], [4.1, 0, 0, 0, 60], [5, 0, 0, 0, 98]] },
   Deck: { keys: [[3.4, 0, 0, 0, 0], [3.95, 0, 0, 0, 30], [4.1, 0, 0, 0, 30], [5, 0, 0, 0, 66]] },

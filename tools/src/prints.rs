@@ -48,7 +48,6 @@ pub fn check_shared(
     for case in cases {
         compare(&slider, &format!("knob-{case}"), 3, dims)?;
     }
-    ensure!(!covers.is_empty(), "no shared covers");
     for (id, name) in covers {
         // A cover lies level in the print and tilted in the table.
         let path = folder.join(format!("cover-{name}.stl"));

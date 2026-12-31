@@ -1,4 +1,4 @@
-//! cargo run --release -p split-keyboard-pro-cad -- prints | check | boards | check-boards
+//! cargo run --release -p split-keyboard-pro-cad -- prints | check | boards | check-boards | web
 mod left;
 mod right;
 

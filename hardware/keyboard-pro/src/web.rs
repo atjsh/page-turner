@@ -1,0 +1,311 @@
+//! The website model of a Pro keyboard: var/manual/<product>-web.glb. See keyboard::web.
+use crate::{
+    Design,
+    board::{
+        self, Part, SWITCH,
+        foot::{self, Kind, Socket},
+    },
+    caps::{self, SLOTS},
+    case::{self, GROW, Unit, fittings},
+    mx::{self, BOARD, PLATE, THICK},
+};
+use anyhow::{Context, Result};
+use cad::{BoardSolid as _, M, Shape as _, artwork, block, glb::Mesh, union};
+use glam::dvec3;
+use keyboard::{
+    cyl,
+    keys::Key,
+    web::{
+        Pieces, STEEL,
+        board::flat,
+        level,
+        model::{Holder, Model, NYLON, part, pieces, tilted, usb},
+    },
+};
+use std::fs;
+
+/// Between the caps of the halves.
+const GAP: f64 = 6.;
+/// Lower side of the board.
+const LOW: f64 = BOARD - THICK;
+const SOLDER: &str = "Solder finish";
+const PLASTIC: &str = "Socket plastic";
+
+/// Bodies of a part on the underside, from z 0 down.
+fn bodies(under: &[foot::Body]) -> M {
+    let one = |&[a, b, c, d, high]: &foot::Body| block(a, b, c, d, -high, 0.);
+    union(&under.iter().map(one).collect::<Vec<_>>())
+}
+
+fn switch() -> Pieces {
+    let lower = union(&[
+        mx::lower(),
+        mx::flange(0.),
+        mx::pegs(0.).translate(0., 0., LOW),
+    ]);
+    let collar = block(-3.5, 3.5, -2.9, 2.9, PLATE + 2., mx::HOUSING + 1.);
+    pieces([
+        ("Switch stem", lower.simplify(0.06)),
+        ("Switch top", (&mx::upper([0.; 2]) - &collar).simplify(0.06)),
+        ("Pink stem", mx::stem()),
+        ("Gold flash", mx::pins().simplify(0.06)),
+    ])
+}
+
+fn socket() -> Pieces {
+    let mut under = foot::mx(Socket::Usual).under;
+    let mut tabs = under.split_off(3);
+    for tab in &mut tabs {
+        tab[4] = 0.3;
+    }
+    pieces([(PLASTIC, bodies(&under)), ("Nickel", bodies(&tabs))])
+}
+
+/// The pads of a part and, if it is a small one, its body between two soldered ends.
+fn fitted(p: &Part) -> [(&'static str, M); 2] {
+    let up = |q: M| q.rotate(0., 0., p.turn).translate(p.at[0], p.at[1], LOW);
+    let thin = 0.03;
+    let pads = p.foot.pads.iter().filter_map(|pad| {
+        let [a, b, c, d] = pad.rect();
+        let (hole, square, through) = match pad.kind {
+            Kind::Bare => return None,
+            Kind::Smd => (0., true, false),
+            Kind::Under(hole) => (hole, false, false),
+            Kind::Hole(hole, square) => (hole, square, true),
+        };
+        let top = if through { THICK + thin } else { 0. };
+        let mut q = if square {
+            block(a, b, c, d, -thin, top)
+        } else {
+            M::cylinder(top + thin, pad.w / 2., pad.w / 2., 16, false)
+                .translate(pad.x, pad.y, -thin)
+        };
+        if hole > 0. {
+            let r = hole / 2.;
+            q.cut(&M::cylinder(4., r, r, 12, false).translate(pad.x, pad.y, -1.));
+        }
+        Some(q)
+    });
+    let mut metal: Vec<_> = pads.collect();
+    let mut body = M::empty();
+    if p.foot.small() {
+        let whole = bodies(&p.foot.under);
+        let [a, b, c, d, _] = p.foot.under[0];
+        let end = 0.22 * (b - a).min(4.);
+        body = &whole ^ &block(a + end, b - end, c, d, -9., 0.);
+        // The legs are lower than the body where it is a moulded one.
+        let low = if p.id.starts_with(['D', 'Q', 'K']) {
+            -0.6
+        } else {
+            -9.
+        };
+        metal.push(&(&whole - &body) ^ &block(a, b, c + 0.1, d - 0.1, low, 0.));
+    }
+    let colour = match p.id.as_bytes()[0] {
+        b'C' => "Ceramic",
+        b'K' => "Silkscreen",
+        _ => "Package",
+    };
+    [(SOLDER, up(union(&metal))), (colour, up(body))]
+}
+
+/// The board with its small parts and its white print.
+fn board(unit: &Unit) -> Result<Pieces> {
+    let site = &unit.site;
+    let path = site.design.file(&format!("{}.kicad_pcb", site.design.name));
+    let origin = board::pcb::sheet([0.; 2]);
+    let drawing = pcb_check::Board::read(&path, origin)?;
+    let mut all = vec![("Green resist", drawing.drilled(LOW, 12))];
+    let own = site.board.parts.iter();
+    // Sockets, module, switch and outlet are parts of their own, the pads of the module are lands for wires.
+    for (material, q) in own.flat_map(fitted).filter(|(_, q)| !q.is_empty()) {
+        match all.iter_mut().find(|(known, _)| *known == material) {
+            Some((_, sum)) => *sum = &*sum + &q,
+            None => all.push((material, q)),
+        }
+    }
+    let mut out: Pieces = all.iter().map(|(name, q)| (*name, q.into())).collect();
+    for (print, front) in artwork(&drawing, LOW, "silkscreen")?
+        .iter()
+        .zip([true, false])
+    {
+        if !print.faces.is_empty() {
+            let print = flat(print, &print.faces, front, 0.03);
+            match out.iter_mut().find(|(name, _)| *name == "Silkscreen") {
+                Some((_, mesh)) => *mesh = Mesh::joined([mesh.clone(), print]),
+                None => out.push(("Silkscreen", print)),
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn key(model: &mut Model, k: &Key) -> Result<()> {
+    let id = &k.id;
+    let named = |name, word: &str| part(name, format!("{word}-{id}"));
+    let (shape, cap) = (format!("cap-{}", k.cap), caps::shape(&k.cap)?);
+    model.shape(&shape, || {
+        pieces([(NYLON, caps::build(&cap, SLOTS[0].1).simplify(0.05))])
+    });
+    let at = tilted([k.x, k.y, 0.], keycaps::turn(k.turned));
+    model.put(named("Keycap", "keycap").of(id), &shape, at, &[]);
+    let ([x, y], turn) = (k.stem, k.turn.into());
+    model.shape("switch", switch);
+    model.put(
+        named("Switch", "switch").of(id),
+        "switch",
+        tilted([x, y, 0.], turn),
+        &[],
+    );
+    model.shape("socket", socket);
+    model.put(
+        named("Socket", "socket"),
+        "socket",
+        tilted([x, y, LOW], turn),
+        &[],
+    );
+    if let Some([a, b]) = k.stabiliser {
+        let half = (b - a) / 2.;
+        // In the front row it stands without its front screws.
+        let row = if y < 15. { "front" } else { "row" };
+        let shape = format!("stabiliser-{row}-{half:.3}");
+        model.shape(&shape, || {
+            let [stands, wire, stems, arms] = mx::stabiliser([-half, half], y);
+            let q = [
+                (PLASTIC, stands),
+                (STEEL, (&wire + &arms).simplify(0.06)),
+                ("Switch stem", stems),
+            ];
+            pieces(q.map(|(name, q)| (name, q.translate(0., -y, 0.))))
+        });
+        model.put(
+            named("Stabiliser", "stabiliser"),
+            &shape,
+            tilted([a + half, y, 0.], 0.),
+            &[],
+        );
+    }
+    Ok(())
+}
+
+fn controller(model: &mut Model, unit: &Unit) {
+    let (site, module) = (&unit.site, &unit.site.design.module);
+    let middle = site.case.frame.rear() - 11.88;
+    let place = |name: &str| {
+        let [x, y] = foot::pin(name);
+        [module.x + x, middle + y]
+    };
+    let used = module.columns.iter().flat_map(|c| c.pins);
+    let lands = used
+        .clone()
+        .filter(|name| name.starts_with('D'))
+        .map(|name| {
+            let [x, y] = place(name);
+            block(x - 0.45, x + 0.45, y - 0.55, y + 0.55, 2.70, 2.78)
+        });
+    let lands = union(&lands.collect::<Vec<_>>());
+    let solder: Vec<_> = used
+        .map(|name| {
+            let [x, y] = place(name);
+            dvec3(x - (x - module.x).signum() * 0.3, y, 2.78)
+        })
+        .collect();
+    model.controller(module.x, &site.case, &lands, &solder);
+}
+
+/// The board of the USB outlet hangs level under the main one.
+fn outlet(model: &mut Model, unit: &Unit, x: f64) {
+    let frame = &unit.site.case.frame;
+    let f = frame.rear();
+    let shell = frame.to_floor(&frame.axis(x, 9.0, 3.20, -10.25, 0., 1.35));
+    let [shell, package, gold] = usb(frame, x, &shell);
+    let anchors = &block(x - 5.26, x + 5.26, f - 12.85, f - 8.5, 2.95, 5.70)
+        - &block(x - 4.6, x + 4.6, f - 13., f - 8., 2.6, 6.);
+    let wires = foot::outlet().pads;
+    let lands: Vec<_> = wires
+        .iter()
+        .map(|pad| cyl(x + pad.x, f - 15.6, 0.85, 3.49, 5.16))
+        .collect();
+    let board = block(x - 7.8, x + 7.8, f - 17., f - 2., 3.525, 5.125);
+    let solids = [
+        shell,
+        package,
+        gold,
+        ("Green resist", board),
+        (STEEL, anchors),
+        (SOLDER, union(&lands)),
+    ];
+    let solids = pieces(solids.map(|(name, q)| (name, q.translate(-x, 0., 0.))));
+    let id = format!("outlet-{}", unit.site.design.side);
+    model.add("USB-C outlet", id, "outlet", level([x, 0., 0.], 0.), solids);
+}
+
+fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
+    let (site, design) = (&unit.site, unit.site.design);
+    let frame = site.case.frame;
+    let here = || tilted([0.; 3], 0.);
+    model.print("Deck", "deck", here(), unit.deck.simplify(0.035));
+    let base = frame.to_floor(&unit.base).simplify(0.04);
+    model.print("Base", "base", level([0.; 3], 0.), base);
+    for k in site.real() {
+        key(model, k)?;
+    }
+    for (i, &[x, y]) in design.screws.iter().enumerate() {
+        model.screw(i, [x, y, fittings::HEAD], [x, y, fittings::NUT], 0.);
+    }
+    for (i, (cell, bay)) in design.cells.iter().zip(&site.bays).enumerate() {
+        let holder = Holder {
+            x: cell.x,
+            turn: if cell.side < 0. { 180. } else { 0. },
+            back: case::BACK,
+            door: design.doors[i].unwrap_or(twin),
+            solder: &[-10.6, 13.2].map(|x| dvec3(x * cell.side, 0., 0.)),
+        };
+        model.bay(i, bay, &holder);
+    }
+    controller(model, unit);
+    let at = tilted([design.switch, SWITCH, LOW], 0.);
+    model.power(design.switch, &unit.slider, case::power(), at);
+    if let Some(x) = design.outlet {
+        outlet(model, unit, x);
+    }
+    let shape = format!("board-{}", design.side);
+    model.add(
+        "Main board",
+        format!("board-{}", tag(design)),
+        &shape,
+        here(),
+        board(unit)?,
+    );
+    Ok(())
+}
+
+/// Name of a case in the names of its parts.
+fn tag(design: &Design) -> &'static str {
+    if design.side.is_empty() {
+        "S"
+    } else {
+        design.side
+    }
+}
+
+pub fn write(designs: &[Design]) -> Result<()> {
+    let first = designs.first().context("no case")?;
+    let folder = fs::canonicalize(first.root)?;
+    let product = folder.file_name().context("no folder")?.to_string_lossy();
+    // A door that another half has is the one with two copies.
+    let mut doors = designs.iter().flat_map(|d| d.doors).flatten();
+    let twin = doors.find(|name| name.ends_with("-x2")).unwrap_or("");
+    // The caps end 0.525 inside the pitch and stand out by the growth of the case.
+    let edge = 0.525 - GROW;
+    let width = |d: &Design| d.width() - 2. * edge;
+    let gaps = GAP * (designs.len() - 1) as f64;
+    let mut left = -(designs.iter().map(width).sum::<f64>() + gaps) / 2.;
+    let mut model = Model::new(tag(first), case::frame(), left - edge);
+    for design in designs {
+        model.next(tag(design), case::frame(), left - edge);
+        unit(&mut model, &case::build(design)?, twin)?;
+        left += width(design) + GAP;
+    }
+    model.write(&product)
+}

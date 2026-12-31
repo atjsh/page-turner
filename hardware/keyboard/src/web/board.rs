@@ -17,7 +17,7 @@ fn bar(points: &[[f64; 3]]) -> Mesh {
     (&between(mid - half, mid + half, high.y - low.y, 16)).into()
 }
 /// Keeps strokes and holes of the artwork and drops what is smaller than a pixel on KiCad's facets.
-fn flat(mesh: &Mesh, faces: &[[u32; 3]], front: bool, tolerance: f64) -> Mesh {
+pub fn flat(mesh: &Mesh, faces: &[[u32; 3]], front: bool, tolerance: f64) -> Mesh {
     let xy = |i: u32| {
         let [x, y, _] = mesh.points[i as usize];
         [x, y]

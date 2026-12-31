@@ -2,7 +2,7 @@
 use crate::{
     Design,
     board::{Board, router},
-    case, check, prints,
+    case, check, prints, web,
 };
 use anyhow::{Result, ensure};
 use clap::{Parser, Subcommand};
@@ -36,6 +36,8 @@ enum Job {
     },
     /// Check that the board files are current, the room under the boards and the positions for JLCPCB.
     CheckBoards,
+    /// Prepare the website model for hardware/keyboard/web_model.py.
+    Web,
 }
 
 pub fn run(designs: &[Design]) -> Result<()> {
@@ -44,6 +46,9 @@ pub fn run(designs: &[Design]) -> Result<()> {
         rayon::ThreadPoolBuilder::new()
             .num_threads(n.get())
             .build_global()?;
+    }
+    if matches!(args.job, Job::Web) {
+        return web::write(designs);
     }
     let wanted = |d: &&Design| args.only.as_deref().is_none_or(|name| name == d.name);
     let designs: Vec<_> = designs.iter().filter(wanted).collect();
@@ -78,6 +83,7 @@ pub fn run(designs: &[Design]) -> Result<()> {
                 );
             }
             Job::CheckBoards => check::board(&board()?)?,
+            Job::Web => {}
         }
     }
     Ok(())

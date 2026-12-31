@@ -9,6 +9,7 @@ pub mod cli;
 pub mod mx;
 pub mod prints;
 pub mod seat;
+pub mod web;
 use anyhow::Result;
 use board::foot::Foot;
 use keyboard::keys::{self, Key};

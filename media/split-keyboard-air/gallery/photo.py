@@ -1,5 +1,5 @@
-"""Render the pictures of the Split Keyboard Air, all of it as white.png and each half, or white.png of the Solid Keyboard
-Air, in the light and with the lens of Page Turner's.
+"""Render the pictures of a Split Keyboard, all of it as white.png and each half, or white.png of a Solid Keyboard, in the
+light and with the lens of Page Turner's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
 """
@@ -27,9 +27,9 @@ LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 
 MIDDLE = 3.2  # what it looks at, in mm above the ground
 # The halves in the picture, and what fills the width. Both halves alone have the same scale.
 PHOTOS = {
-    "split-keyboard-air": {"white": ("LR", "LR"), "left": ("L", "R"), "right": ("R", "R")},
-    "solid-keyboard-air": {"white": ("SLR", "SLR")},  # its keycaps have the names of Split Keyboard Air's
-}[product]
+    "split": {"white": ("LR", "LR"), "left": ("L", "R"), "right": ("R", "R")},
+    "solid": {"white": ("SLR", "SLR")},  # its keycaps have the names of a Split Keyboard's
+}[product.split("-")[0]]
 
 
 def model(s, halves, widest):
