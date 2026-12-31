@@ -125,7 +125,7 @@ const DESIGN: Design = Design {
     names: &[("L01", -3.6), ("L41", 2.0), ("R12", -7.2), ("R43", 2.0)],
     heading: 90.0,
     extra: &[],
-    thin: [[498, 0, 9847], [34, 98, 567]],
+    thin: [[498, 0, 9847], [34, 98, 20]],
 };
 
 fn main() -> anyhow::Result<()> {

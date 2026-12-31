@@ -117,7 +117,7 @@ pub const DESIGN: Design = Design {
         part("D21", "BAT54W", foot::diode, [34.0, 57.15, 0.], &[("1", "CC1"), ("2", "D4")]),
         part("D22", "BAT54W", foot::diode, [42.0, 57.15, 0.], &[("1", "CC2"), ("2", "D5")]),
     ],
-    thin: [[380, 0, 5634], [138, 76, 497]],
+    thin: [[380, 0, 5634], [138, 76, 22]],
 };
 
 const fn part(

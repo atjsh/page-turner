@@ -117,10 +117,15 @@ pub fn stand_stem() -> M {
         block(-0.655, 0.655, -2.0, 2.0, z, BOARD + 15.45),
     ])
 }
-/// Both stands at a key with their wire to the rear, and their stems.
-pub fn stabiliser([a, b]: [f64; 2], y: f64) -> [M; 2] {
+/// Both stands at a key with their wire to the rear, their stems, and the arms of the wire that move with them.
+pub fn stabiliser([a, b]: [f64; 2], y: f64) -> [M; 3] {
     let put = |q: M, x: f64| q.scale(1., -1., 1.).translate(x, y, 0.);
     let wire = block(a - 0.8, b + 0.8, -8.75, -7.15, BOARD + 0.8, BOARD + 2.4);
+    // Highest while the key is up.
+    let arm = |x: f64| {
+        let end = |y: f64, z: f64| M::sphere(0.8, 24).translate(x, y, BOARD + z);
+        (&end(-7.6, 1.82) + &end(1.2, 7.50)).hull()
+    };
     // In the front row the deck holds the front foot down, there is no room for the head of a screw.
     let mut one = stand();
     if y < 15. {
@@ -128,6 +133,8 @@ pub fn stabiliser([a, b]: [f64; 2], y: f64) -> [M; 2] {
             + &cyl(0., -8.255, 1.95, BOARD - 2.85, BOARD);
     }
     let mut fixed = union(&[put(one.clone(), a), put(one, b)]);
-    fixed.add(&wire.scale(1., -1., 1.).translate(0., y, 0.));
-    [fixed, &put(stand_stem(), a) + &put(stand_stem(), b)]
+    let turned = |q: M| q.scale(1., -1., 1.).translate(0., y, 0.);
+    fixed.add(&turned(wire));
+    let stems = &put(stand_stem(), a) + &put(stand_stem(), b);
+    [fixed, stems, turned(&arm(a) + &arm(b))]
 }

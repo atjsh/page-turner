@@ -19,6 +19,11 @@ pub const TOP: f64 = 14.90;
 const SAG: f64 = 0.80;
 const CEILING: f64 = mx::HOUSING + TRAVEL + 0.20;
 const WALL: f64 = 1.02;
+/// Air round and over the housing of a pressed switch, as far as the wall of the cap stays this thick.
+const AIR: f64 = 0.45;
+const LEAST: f64 = 0.96;
+/// The same at the crease between crown and ledge, slantwise.
+const CREASE: f64 = 0.85;
 /// Slot for the arms of the stem, 1.17 and 1.31 thick. One width, because some caps lie turned.
 pub const SLOTS: [(&str, f64); 3] = [("", 1.22), ("-tight", 1.12), ("-wide", 1.32)];
 /// Upper end of the wall round the keys. A pressed skirt reaches 4.3 lower.
@@ -191,8 +196,27 @@ fn trimmed(q: M, half: f64, edges: &str, at: [f64; 2]) -> M {
 fn post(at: [f64; 2], top: f64, z: f64, slot: f64) -> M {
     let a = slot / 2.;
     let cross = &block(-3., 3., -a, a, 0., top + 0.05) + &block(-a, a, -3., 3., 0., top + 0.05);
-    let q = M::cylinder(CEILING + 0.3 - z, 2.75, 2.75, 64, false).translate(0., 0., z);
+    let q = M::cylinder(CEILING + 0.6 - z, 2.75, 2.75, 64, false).translate(0., 0., z);
     (&q - &cross).translate(at[0], at[1], 0.)
+}
+
+/// What lies deeper than the walls below the sides and the top of a cap.
+fn within(outside: &M) -> M {
+    let turns = |n: usize| (0..n).map(move |i| i as f64 * std::f64::consts::TAU / n as f64);
+    let ways = [
+        (16, 0f64, LEAST),
+        (16, 25., CREASE),
+        (16, 50., CREASE),
+        (8, 70., CREASE),
+        (1, 90., LEAST),
+    ];
+    let ways = ways
+        .into_iter()
+        .flat_map(|(n, up, wall)| turns(n).map(move |a| (a, up.to_radians(), wall)));
+    ways.fold(outside.clone(), |q, (a, up, wall)| {
+        let flat = wall * up.cos();
+        &q ^ &outside.translate(flat * a.cos(), flat * a.sin(), -wall * up.sin())
+    })
 }
 
 /// Half the width. Caps at the two ends of the case are wider.
@@ -215,12 +239,8 @@ pub fn build(k: &Shape, slot: f64) -> M {
         _ => 0.,
     };
     let at = [k.dx + aside, k.dy];
-    let mut q = trimmed(
-        &outside(half, k.edges, true, k.top == Top::Flat) + &lips(half, k.edges),
-        half,
-        k.edges,
-        at,
-    );
+    let whole = outside(half, k.edges, true, k.top == Top::Flat);
+    let mut q = trimmed(&whole + &lips(half, k.edges), half, k.edges, at);
     let ring = |inset: f64, r: f64, z: f64| {
         let (x, y) = (half - inset, 9. - inset);
         (rr(-x, x, -y, y, [r; 4]), z)
@@ -242,9 +262,9 @@ pub fn build(k: &Shape, slot: f64) -> M {
     ]);
     q.cut(&(&low + &high));
     // The same cap fits a switch turned by 90.
-    let room = mx::upper([0.20, 0.30]);
+    let room = mx::upper([AIR; 2]);
     let room = (&room + &room.rotate(0., 0., 90.)).translate(at[0], at[1], TRAVEL);
-    let room = &room ^ &block(-half + 0.9, half - 0.9, -8.1, 8.1, 0., CEILING);
+    let room = &room ^ &within(&whole);
     q.cut(&room);
     q.add(&post(at, STEM, mx::HOUSING + 0.15, slot));
     for x in k.stems.into_iter().flatten() {

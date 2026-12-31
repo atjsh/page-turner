@@ -10,7 +10,7 @@ use crate::{
     prints,
 };
 use anyhow::{Result, ensure};
-use cad::{M, Parts, TOUCH, sweep::Report, union, walls::Grid};
+use cad::{M, Parts, TOUCH, block, sweep::Report, union, walls::Grid};
 use keyboard::prints::WALLS;
 use rayon::prelude::*;
 use std::fs;
@@ -90,6 +90,11 @@ fn room(u: &Unit) -> Vec<String> {
         .collect();
     let check = |&(i, j): &(usize, usize)| {
         let ((a, p), (b, q)) = (&all[i], &all[j]);
+        // The arms move in the stabilisers, under the keys.
+        let key = |n: &String| ["wire arms", "stabilisers", "switches"].contains(&&n[..]);
+        if key(a) && key(b) {
+            return None;
+        }
         let near = NEAR
             .iter()
             .find(|n| (n.0, n.1) == (a, b) || (n.0, n.1) == (b, a));
@@ -104,6 +109,19 @@ fn room(u: &Unit) -> Vec<String> {
         hit(&format!("{a} and {b}"), p, q, TOUCH).or(close)
     };
     pairs.par_iter().filter_map(check).collect()
+}
+
+/// A stabiliser of the front row has no screw in front, so the deck holds its foot, whose top is at 2.25.
+fn feet(u: &Unit) -> Vec<String> {
+    let front = u.site.real().filter(|k| k.stem[1] < 15.);
+    let feet = front.flat_map(|k| k.stabiliser.into_iter().flatten().map(|x| [x, k.stem[1]]));
+    let loose = |[x, y]: [f64; 2]| {
+        let foot = block(x - 1.4, x + 1.4, y - 8.2, y - 5.7, BOARD, BOARD + 2.25);
+        let gap = foot.min_gap(&u.deck, 1.);
+        (!(0.2..0.3).contains(&gap))
+            .then(|| format!("foot of the stabiliser at {x:.1}: {gap:.2} below the deck"))
+    };
+    feet.filter_map(loose).collect()
 }
 
 /// The joints of the wires under the board stay clear of the case, the XIAO and the sockets.
@@ -201,7 +219,9 @@ pub fn case(design: &Design) -> Result<()> {
     files(design, &u)?;
     let mut faults = room(&u);
     faults.extend(joints(&u));
+    faults.extend(feet(&u));
     faults.extend(moves::keys(&u));
+    faults.extend(moves::housings(&u));
     faults.extend(moves::lean(&u));
     faults.extend(moves::unit(&u));
     faults.extend(moves::module(&u));

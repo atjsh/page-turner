@@ -26,6 +26,7 @@ pub fn check(u: &Unit) -> Vec<String> {
         of("switches"),
         of("sockets"),
         of("stabilisers"),
+        of("wire arms"),
         of("parts"),
         of("screws"),
         of("nuts"),

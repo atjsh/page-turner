@@ -1,6 +1,9 @@
 //! How the keys move, and how the parts go together.
 use super::{hit, parts};
-use crate::{case::Unit, mx::TRAVEL};
+use crate::{
+    case::Unit,
+    mx::{self, TRAVEL},
+};
 use cad::{M, TOUCH, block, overlap, union};
 use keyboard::D;
 use rayon::prelude::*;
@@ -43,6 +46,25 @@ pub fn keys(u: &Unit) -> Vec<String> {
         bad
     };
     (0..real.len()).into_par_iter().flat_map(check).collect()
+}
+
+/// The caps also clear the housing of another make, 0.2 wider on all sides and 0.3 higher.
+pub fn housings(u: &Unit) -> Vec<String> {
+    let collar = block(-3.5, 3.5, -2.9, 2.9, mx::PLATE, 20.);
+    let housing = &mx::upper([0.2, 0.3]) - &collar;
+    let check = |(k, (id, cap)): (_, &(String, M))| {
+        let k: &keyboard::keys::Key = k;
+        let q = housing
+            .rotate(0., 0., k.turn.into())
+            .translate(k.stem[0], k.stem[1], TRAVEL);
+        hit(
+            &format!("cap {id} pressed and a larger housing"),
+            cap,
+            &q,
+            0.06,
+        )
+    };
+    u.site.real().zip(&u.caps).filter_map(check).collect()
 }
 
 /// Caps lean on their stems by 1.5 degrees to eight sides.
@@ -90,6 +112,7 @@ pub fn unit(u: &Unit) -> Vec<String> {
         "switches",
         "sockets",
         "stabilisers",
+        "wire arms",
         "outlet",
         "parts",
         "power switch",

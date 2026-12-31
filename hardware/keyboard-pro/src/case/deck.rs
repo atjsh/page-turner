@@ -65,6 +65,10 @@ fn stand(site: &Site, k: &Key) -> Vec<M> {
         q.push(b(x, [-8.2, 10.5], BOARD + 2.4 + g));
         q.push(b(x, [-6.3, 8.3], BOARD + 3.5 + 0.1));
         q.push(b(x, [-5.5, 5.5], 20.));
+        // The arm of the wire, highest while the key is up.
+        let arm = 1.15 + site.stretch(x);
+        q.push(block(x - arm, x + arm, y, y + 6.4, DEEP, 20.));
+        q.push(block(x - arm, x + arm, y, y + 6.9, DEEP, BOARD + 4.0));
     }
     let wire = block(
         at[0] - 1.2,
@@ -175,9 +179,9 @@ fn no_thin(site: &Site, deck: &mut M) {
     let (end, thick) = site.ends();
     let (w, inner) = (site.case.width, SET + RIM_WALL);
     for [z, at, top] in [
-        [WEB - 0.01, WEB + 0.6, NECK - 0.01],
-        [NECK + 0.01, NECK + 0.14, PLATE - 1.51],
-        [PLATE - 1.49, PLATE - 0.7, PLATE - 0.01],
+        [WEB - 0.01, WEB + 0.6, NECK],
+        [NECK, NECK + 0.14, PLATE - 1.5],
+        [PLATE - 1.5, PLATE - 0.7, PLATE],
     ] {
         let q = C::from_polygons(&deck.slice_at_z(at));
         let open = offset(&offset(&q, -0.47, 24), 0.53, 24);
@@ -239,6 +243,20 @@ pub fn deck(site: &Site) -> M {
         }
     }
     no_thin(site, &mut deck);
+    // The stabilisers of the front row have no screw in front: the deck holds the foot, whose top is at 2.25.
+    for k in site.real().filter(|k| k.stem[1] < 15.) {
+        for x in k.stabiliser.into_iter().flatten() {
+            let y = k.stem[1];
+            deck.add(&block(
+                x - 1.5,
+                x + 1.5,
+                y - 8.0,
+                y - 6.75,
+                BOARD + 2.50,
+                1.,
+            ));
+        }
+    }
     for &x in design.hooks {
         let round = fittings::rounding(x);
         deck.add(&(&(&round - &rooms) - &rooms.translate(0., 2.5, 0.)));

@@ -89,5 +89,5 @@ pub const DESIGN: Design = Design {
     names: &[("L01", -3.6), ("L41", 2.0)],
     heading: 92.0,
     extra: &[],
-    thin: [[380, 0, 5530], [142, 96, 841]],
+    thin: [[380, 0, 5530], [142, 96, 21]],
 };

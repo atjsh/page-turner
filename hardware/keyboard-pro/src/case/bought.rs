@@ -26,15 +26,17 @@ pub fn board(site: &Site) -> M {
 /// All bought parts, and the stems of the keys.
 pub fn bought(site: &Site) -> (Parts, Vec<M>) {
     let (design, bays) = (site.design, &site.bays);
-    let (mut housings, mut below, mut stems, mut stands) = (vec![], vec![], vec![], vec![]);
+    let (mut housings, mut below, mut stems) = (vec![], vec![], vec![]);
+    let (mut stands, mut arms) = (vec![], vec![]);
     for k in site.real() {
         let [x, y] = k.stem;
         let [housing, mut stem, low] = switch(k.turn).map(|q| q.translate(x, y, 0.));
         housings.push(housing);
         below.push(low);
         if let Some(at) = k.stabiliser {
-            let [fixed, up] = stabiliser(at, y);
+            let [fixed, up, arm] = stabiliser(at, y);
             stands.push(fixed);
+            arms.push(arm);
             stem.add(&up);
         }
         stems.push(stem);
@@ -53,6 +55,7 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
             ("switches", union(&housings)),
             ("sockets", union(&below)),
             ("stabilisers", union(&stands)),
+            ("wire arms", union(&arms)),
             ("screws", union(&bolts)),
             ("nuts", union(&nuts)),
             ("holders", of(|b| &b.holder)),
