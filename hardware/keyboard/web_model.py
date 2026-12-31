@@ -1,8 +1,8 @@
 """Website model of a keyboard. Build the Page Turner web palette first. From the repository root run, for example
 
-cargo run --release -p split-keyboard-cad -- guide
-cargo run --release -p split-keyboard-cad -- web
-blender -b -P hardware/keyboard/web_model.py -- split-keyboard [output-directory]
+cargo run --release -p split-keyboard-air-cad -- guide
+cargo run --release -p split-keyboard-air-cad -- web
+blender -b -P hardware/keyboard/web_model.py -- split-keyboard-air [output-directory]
 """
 
 import csv

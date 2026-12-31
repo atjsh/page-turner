@@ -1,4 +1,4 @@
-//! Supply and days of the Solid Keyboard: two CR2032, one XIAO nRF52840 Plus. Run power solid.
+//! Supply and days of the Solid Keyboard Air: two CR2032, one XIAO nRF52840 Plus. Run power solid.
 use crate::{
     battery,
     parts::{U6, half, step},

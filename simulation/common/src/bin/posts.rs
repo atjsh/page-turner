@@ -43,7 +43,7 @@ const CAPS: [Cap; 2] = [
         z: 8.55,
     },
     Cap {
-        product: "Split Keyboard",
+        product: "Split Keyboard Air",
         corner: 0.,
         seat: 6.10,
         z: 8.62,

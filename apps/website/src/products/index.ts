@@ -1,10 +1,10 @@
 import type { Product } from '../sequence';
 import pageTurner from './page-turner';
-import solidKeyboard from './solid-keyboard';
-import splitKeyboard from './split-keyboard';
+import solidKeyboardAir from './solid-keyboard-air';
+import splitKeyboardAir from './split-keyboard-air';
 
 // All products, in the order of the menu and the home page.
-export const products: Product[] = [pageTurner, splitKeyboard, solidKeyboard];
+export const products: Product[] = [pageTurner, splitKeyboardAir, solidKeyboardAir];
 
 /** All have the same pages: how to use the product, and how to build it. */
 export const manuals = ['guide', 'assembly'] as const;

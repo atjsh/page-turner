@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "부품 불투명", "colours": "전선 색", "progress": { "guide": "3D 진행률", "assembly": "조립 단계 진행률" }, "step": "{{number}}단계", "play": "3D로 재생", "hold": "{{seconds}}초" },
-  "home": "페이지 터너, 스플릿 키보드, 솔리드 키보드.",
+  "home": "페이지 터너, 스플릿 키보드 에어, 솔리드 키보드 에어.",
   "language": "언어 선택하기 (Choose your language)",
   "pages": { "overview": "개요", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양" },
   "titles": { "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양" },
@@ -16,7 +16,7 @@
   },
   "license": {
     "title": "라이선스",
-    "scope": "페이지 터너, 스플릿 키보드, 솔리드 키보드의 설계 파일, 펌웨어, 설명서와 이 웹사이트에 적용됩니다."
+    "scope": "페이지 터너, 스플릿 키보드 에어, 솔리드 키보드 에어의 설계 파일, 펌웨어, 설명서와 이 웹사이트에 적용됩니다."
   },
   "openSource": {
     "title": "오픈 소스 소프트웨어",
@@ -106,7 +106,7 @@
         "foot": "접착식, {{length}}\u00a0×\u00a0{{width}}\u00a0×\u00a0{{height}}\u00a0mm"
       }
     },
-    "split-keyboard": {
+    "split-keyboard-air": {
       "prints": ["그림", "출력물", "파일", "개수"],
       "parts": ["그림", "부품", "규격", "왼쪽", "오른쪽"],
       "names": {
@@ -138,7 +138,7 @@
         "capacitor-pillow": "{{type}}, 극성 없음"
       }
     },
-    "solid-keyboard": {
+    "solid-keyboard-air": {
       "prints": ["그림", "출력물", "파일", "개수"],
       "parts": ["그림", "부품", "규격", "개수"]
     }
@@ -176,12 +176,12 @@
       "Rear screw": ["뒤 나사", "M1.6"]
     }
   },
-  "split-keyboard": {
-    "name": "스플릿 키보드",
+  "split-keyboard-air": {
+    "name": "스플릿 키보드 에어",
     "line": "좌우로 나뉜 62키 무선 키보드",
     "description": "좌우로 나뉜 62키 무선 키보드. 두 쪽은 서로 블루투스로 이어집니다.",
     "photos": {
-      "white": { "shows": "앞에서 본 흰색 스플릿 키보드의 왼쪽과 오른쪽" },
+      "white": { "shows": "앞에서 본 흰색 스플릿 키보드 에어의 왼쪽과 오른쪽" },
       "left": { "name": "왼쪽", "shows": "앞에서 본 왼쪽 절반" },
       "right": { "name": "오른쪽", "shows": "앞에서 본 오른쪽 절반" }
     },
@@ -209,12 +209,12 @@
       "Door nut": ["배터리 문 너트", "M1.6"]
     }
   },
-  "solid-keyboard": {
-    "name": "솔리드 키보드",
+  "solid-keyboard-air": {
+    "name": "솔리드 키보드 에어",
     "line": "60키 무선 키보드",
     "description": "60키 무선 키보드. 컴퓨터와 블루투스나 USB-C로 연결합니다.",
     "photos": {
-      "white": { "shows": "앞에서 본 흰색 솔리드 키보드" }
+      "white": { "shows": "앞에서 본 흰색 솔리드 키보드 에어" }
     },
     "usage": "키보드의 키를 누르면 같은 키캡이 눌립니다. 화살표 키로 돌리고 기울입니다.",
     "steps": ["닫힘", "키캡과 덮개 빼기", "스위치 빼기", "배터리 꺼내기", "상판 들기", "모두 펼치기"],

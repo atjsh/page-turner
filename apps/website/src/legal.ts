@@ -9,5 +9,5 @@ export const license = text.trim().split(/\n{2,}/).map(paragraph => paragraph.re
 /** The legal notice of a product, or of the pages about none, in sentences. */
 export function notice(language: Language, product?: string) {
   const { marks, magsafe, other, site, product: own } = i18next.getResource(language.code, 'translation', 'legal') as typeof en.legal;
-  return [...marks, ...(product === 'split-keyboard' ? [magsafe] : []), other, ...(product ? own : [site])];
+  return [...marks, ...(product === 'split-keyboard-air' ? [magsafe] : []), other, ...(product ? own : [site])];
 }

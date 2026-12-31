@@ -1,5 +1,5 @@
 //! Checks the images of all products for the XIAO: address range, UF2 family and that both files hold the same bytes.
-//! Its tests also compare the keys of Split Keyboard with hardware/split-keyboard/enclosure/keys.csv.
+//! Its tests also compare the keys of Split Keyboard Air with hardware/split-keyboard-air/enclosure/keys.csv.
 use anyhow::{Context, Result, bail, ensure};
 use ihex::{Reader, Record};
 use std::collections::BTreeMap;
@@ -194,11 +194,11 @@ mod tests {
 
     // The snapshot is what ZMK typed for the presses in native_sim.keymap: every key alone, then with Fn held.
     #[test]
-    fn split_keyboard_types_its_key_table() {
+    fn split_keyboard_air_types_its_key_table() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let read = |file: &str| fs::read_to_string(root.join(file)).unwrap();
         let keys =
-            key_table::read(&root.join("hardware/split-keyboard/enclosure/keys.csv")).unwrap();
+            key_table::read(&root.join("hardware/split-keyboard-air/enclosure/keys.csv")).unwrap();
 
         let numbers = |text: &str, from: &str| -> Vec<String> {
             text.split(from)
@@ -206,14 +206,15 @@ mod tests {
                 .map(|t| t.split(')').next().unwrap().replace(' ', ""))
                 .collect()
         };
-        let tests = "firmware/split-keyboard/tests/keys/";
+        let tests = "firmware/split-keyboard-air/tests/keys/";
         let pressed = numbers(&read(&format!("{tests}native_sim.keymap")), " TAP(");
         let table: Vec<_> = keys
             .iter()
             .map(|k| format!("{},{}", k.matrix_row, k.matrix_col))
             .collect();
         assert_eq!(pressed[..62], table);
-        let layout = "firmware/split-keyboard/boards/split_keyboard/split_keyboard.dtsi";
+        let layout =
+            "firmware/split-keyboard-air/boards/split_keyboard_air/split_keyboard_air.dtsi";
         assert_eq!(numbers(&read(layout), " RC(")[..62], table);
 
         let snapshot = read(&format!("{tests}keycode_events.snapshot"));

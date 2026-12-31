@@ -1,0 +1,5 @@
+// Solid Keyboard Air in the radio simulation, see simulation/radio/sim.sh. Real keymap and key positions, pressed keys
+// from <stage>.overlay. A program that ends stands for a keyboard that switched itself off. Started again with the
+// same flash file, it is the keyboard after its first key press.
+#include "../../boards/solid_keyboard_air/solid_keyboard_air.dtsi"
+#include "../../boards/solid_keyboard_air/solid_keyboard_air.keymap"

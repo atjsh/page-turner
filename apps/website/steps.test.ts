@@ -5,7 +5,7 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 const read = (path: string) => readFileSync(new URL(`src/manual/${path}`, import.meta.url), 'utf8');
-const products = ['page-turner', 'split-keyboard', 'solid-keyboard'];
+const products = ['page-turner', 'split-keyboard-air', 'solid-keyboard-air'];
 
 /** A guide with the steps that it takes from other files. */
 function guide(path: string) {

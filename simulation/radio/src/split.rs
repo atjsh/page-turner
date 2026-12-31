@@ -11,7 +11,7 @@ pub struct Recording {
     pub sleep_ms: f64,
 }
 
-/// The 59 keys of Solid Keyboard that send something without Fn, in the order of their positions.
+/// The 59 keys of Solid Keyboard Air that send something without Fn, in the order of their positions.
 const SOLID: [u16; 59] = [
     0x29, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x2d, 0x2e, 0x31,
     0x4c, // Esc to Del
@@ -86,7 +86,7 @@ fn ready(log: &str, pattern: &str) -> Result<f64> {
         .0)
 }
 
-/// For Solid Keyboard, halves_ms is host_ms and sleep_ms is when the computer loses the keyboard.
+/// For Solid Keyboard Air, halves_ms is host_ms and sleep_ms is when the computer loses the keyboard.
 pub fn read(dir: &Path, solid: bool) -> Result<Recording> {
     let ([r, l, h], lanes) = three(dir, solid)?;
     let [central, peripheral, computer] = lanes.each_ref().map(|lane| heard(lane));

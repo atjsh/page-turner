@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # sim.sh build split_host split_{,pause_,order_,level_}{right,left} split_forget, then sim.sh split 1
 # After firmware/common/prepare.sh apply central.patch to ZMK, copy host.h next to central.h.
-# Solid Keyboard: sim.sh build split_host solid_{pair,pause,order,level,forget}, then sim.sh solid 1
-# Mount firmware as /firmware for Split and Solid Keyboard builds.
+# Solid Keyboard Air: sim.sh build split_host solid_{pair,pause,order,level,forget}, then sim.sh solid 1
+# Mount firmware as /firmware for Split and Solid Keyboard Air builds.
 # Inside a container. /work is the patched workspace copy, /ble is simulation/radio.
 #   sim.sh build <name>...            in zmk-dev-arm (arm64) with /cross mounted
 #   sim.sh run <list> <seed>...      in zmk-build-arm (amd64)
@@ -52,8 +52,8 @@ build)
         cross=(-DCMAKE_USER_MAKE_RULES_OVERRIDE=/host.cmake)
     fi
     west zephyr-export > /dev/null
-    split=${FIRMWARE:-/firmware}/split-keyboard
-    solid=${FIRMWARE:-/firmware}/solid-keyboard
+    split=${FIRMWARE:-/firmware}/split-keyboard-air
+    solid=${FIRMWARE:-/firmware}/solid-keyboard-air
     for name in "${@:2}"; do
         out=build/ble/$name
         extra=()
@@ -75,7 +75,7 @@ build)
             board=nrf52_bsim//zmk_test_mock; src=.; exe=zmk.exe
             config=$solid/tests/radio
             # The radio settings of the board itself. The simulator has no USB.
-            grep -v '^CONFIG_ZMK_USB=' "$solid/boards/solid_keyboard/solid_keyboard_defconfig" > /tmp/solid.conf
+            grep -v '^CONFIG_ZMK_USB=' "$solid/boards/solid_keyboard_air/solid_keyboard_air_defconfig" > /tmp/solid.conf
             extra=(-DEXTRA_DTC_OVERLAY_FILE="$config/${name#solid_}.overlay" \
                 -DEXTRA_CONF_FILE="$solid/../common/keyboard.conf;$solid/battery.conf;/tmp/solid.conf;$split/tests/radio/nrf52_bsim.conf") ;;
         *) echo "Unknown build $name"; exit 2 ;;
@@ -101,8 +101,8 @@ run)
     done < "$2"
     ;;
 split)
-    # Split Keyboard. Wake is a new process with the same persistent flash for each device. Loses 10 % of the packets with
-    # PHY="-defmodem=Magic -argsdefmodem -PER=0.1".
+    # Split Keyboard Air. Wake is a new process with the same persistent flash for each device. Loses 10 % of the
+    # packets with PHY="-defmodem=Magic -argsdefmodem -PER=0.1".
     cd "$BSIM_OUT_PATH/bin"
     logs=(0 1 2)
     for seed in "${@:2}"; do
@@ -130,7 +130,7 @@ split)
     done
     ;;
 solid)
-    # Solid Keyboard: the stages of split without late, with one keyboard and the computer. PHY as above.
+    # Solid Keyboard Air: the stages of split without late, with one keyboard and the computer. PHY as above.
     cd "$BSIM_OUT_PATH/bin"
     logs=(0 2)
     for seed in "${@:2}"; do

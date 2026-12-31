@@ -27,8 +27,8 @@ fn main() -> Result<()> {
             let public = root.join("apps/website/public");
             for (slug, cases) in [
                 ("page-turner", &[][..]),
-                ("split-keyboard", &["L", "R"]),
-                ("solid-keyboard", &["S"]),
+                ("split-keyboard-air", &["L", "R"]),
+                ("solid-keyboard-air", &["S"]),
             ] {
                 let enclosure = root.join(format!("hardware/{slug}/enclosure"));
                 let dims = model::check_files(

@@ -25,10 +25,10 @@ enum Command {
     Judge {
         results: PathBuf,
         prefixes: Vec<String>,
-        /// Require all Split Keyboard stages for this random seed.
+        /// Require all Split Keyboard Air stages for this random seed.
         #[arg(long, conflicts_with = "prefixes")]
         split: Option<u32>,
-        /// Require all Solid Keyboard stages for this random seed.
+        /// Require all Solid Keyboard Air stages for this random seed.
         #[arg(long, conflicts_with_all = ["prefixes", "split"])]
         solid: Option<u32>,
     },
@@ -39,14 +39,14 @@ enum Command {
         /// Read one of the three devices in a split run.
         #[arg(long)]
         device: Option<judge::Role>,
-        /// Start of the window in an individual Split Keyboard run, in ms.
+        /// Start of the window in an individual Split Keyboard Air run, in ms.
         #[arg(long, default_value_t = 0.)]
         offset: f64,
     },
     /// Judge split-pause or split-order runs, all of one kind: keys, delays and radio events.
     Pause {
         runs: Vec<PathBuf>,
-        /// Runs of Solid Keyboard: one keyboard, no left half.
+        /// Runs of Solid Keyboard Air: one keyboard, no left half.
         #[arg(long)]
         solid: bool,
     },

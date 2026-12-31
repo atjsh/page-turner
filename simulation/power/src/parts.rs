@@ -96,9 +96,9 @@ pub fn half(weak: bool, loss_ohm: f64, leak: f64) -> Board {
     let mut board = if weak { TH_HIGH } else { TH_TYPICAL };
     // TH leakage limits belong to Page Turner. Report simulated terminal currents for the pair.
     board.name = if weak {
-        "Split Keyboard, high threshold"
+        "Split Keyboard Air, high threshold"
     } else {
-        "Split Keyboard, typical"
+        "Split Keyboard Air, typical"
     };
     board.pair = Some(sim_core::supply::Pair { weak, loss_ohm });
     if let Blocker::Lp0701 {

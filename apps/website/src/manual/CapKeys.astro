@@ -8,6 +8,6 @@ const { language, product, cap: { keys } } = Astro.props;
 const t = speak(language, 'caps');
 const names = (half?: string) => keys.filter(key => !half || key.half === half).map(({ name }) => name);
 ---
-{product === 'solid-keyboard'
+{product === 'solid-keyboard-air'
   ? <Keys names={names()} />
   : (['L', 'R'] as const).filter(half => names(half).length).map(half => <div>{t(`halves.${half}`)}: <Keys names={names(half)} /></div>)}

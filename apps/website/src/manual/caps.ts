@@ -2,11 +2,11 @@
 import type { ImageMetadata } from 'astro';
 import names from '../../../../hardware/keyboard/key-names.json';
 import cad from '../../../../hardware/keycaps/src/lib.rs?raw';
-import solid from '../../../../hardware/solid-keyboard/enclosure/keys.csv?raw';
-import split from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
+import solid from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
+import split from '../../../../hardware/split-keyboard-air/enclosure/keys.csv?raw';
 import { rows } from './keymap';
 
-export type Keyboard = 'split-keyboard' | 'solid-keyboard';
+export type Keyboard = 'split-keyboard-air' | 'solid-keyboard-air';
 export type Half = 'L' | 'R';
 export const PITCH = 19.05, HEIGHT = 5 * PITCH;
 /** The gap around a key in the drawings. */
@@ -22,7 +22,7 @@ export type Key = {
 
 /** The keys as drawn from above, in mm. Without a half the whole keyboard. A keyboard in one piece is cut through Space. */
 export function plan(product: Keyboard, half?: Half) {
-  const whole = product === 'solid-keyboard';
+  const whole = product === 'solid-keyboard-air';
   const table = rows(whole ? solid : split);
   const start = (key: typeof table[number]) => Number(key.x_start);
   const end = (key: typeof table[number]) => start(key) + Number(key.span_u) * PITCH;
@@ -52,7 +52,7 @@ const shapes = [...cad.matchAll(/^\s+s\("([^"]+)",\s+([\d.]+),\s+"\w*",.*?\b(Dis
 
 /** The keycaps of a keyboard with their keys, by width and number of dots. */
 export function caps(product: Keyboard): Cap[] {
-  const keys = product === 'solid-keyboard' ? plan(product).keys : (['L', 'R'] as const).flatMap(half => plan(product, half).keys);
+  const keys = product === 'solid-keyboard-air' ? plan(product).keys : (['L', 'R'] as const).flatMap(half => plan(product, half).keys);
   const found = shapes.map(shape => {
     const own = keys.filter(({ cap }) => cap === shape.cap);
     return { ...shape, keys: own, long: [...new Map(own.map(({ long }) => [long.join(), long])).values()] };
@@ -63,7 +63,7 @@ export function caps(product: Keyboard): Cap[] {
 /** Without the lips. */
 export const across = ({ units }: Cap) => `${(units * PITCH - 1.05 + 1e-9).toFixed(1)} mm`;
 
-const drawings = import.meta.glob<ImageMetadata>(['./split-keyboard/cap-*.svg', './solid-keyboard/cap-*.svg'], { eager: true, import: 'default' });
+const drawings = import.meta.glob<ImageMetadata>(['./split-keyboard-air/cap-*.svg', './solid-keyboard-air/cap-*.svg'], { eager: true, import: 'default' });
 export function picture({ cap }: Cap, side: 'top' | 'under') {
   const path = Object.keys(drawings).find(path => path.endsWith(`/cap-${cap}-${side}.svg`));
   if (!path) throw Error(`No drawing of cap-${cap}`);

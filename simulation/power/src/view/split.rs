@@ -122,7 +122,7 @@ fn header(a: &Area, title: &str, detail: &str, stage: &str) -> Result<()> {
     a.fill(&PAPER)?;
     text(
         a,
-        "Split Keyboard    /    전원 시뮬레이션",
+        "Split Keyboard Air    /    전원 시뮬레이션",
         52,
         42,
         24,

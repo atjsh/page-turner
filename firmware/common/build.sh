@@ -2,11 +2,12 @@
 # Builds all images of the three products inside a ZMK container: build.sh <workspace from prepare.sh> <output> [image...]
 #   page_turner                                      Page Turner
 #   sleep_test_rule_on, sleep_test_rule_off          sleep current of a bare XIAO, see page-turner/sleep_test
-#   split_keyboard_left, split_keyboard_right        Split Keyboard, one image per half
-#   split_keyboard_left_reset, split_keyboard_right_reset
+#   split_keyboard_air_left, split_keyboard_air_right
+#                                                    Split Keyboard Air, one image per half
+#   split_keyboard_air_left_reset, split_keyboard_air_right_reset
 #                                                    forget all pairings. Always both halves: flash both of these,
 #                                                    then both images above. After one alone they never connect again
-#   solid_keyboard, solid_keyboard_reset             Solid Keyboard, and the image that forgets its computer
+#   solid_keyboard_air, solid_keyboard_air_reset     Solid Keyboard Air, and the image that forgets its computer
 set -euo pipefail
 
 if [ $# -lt 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
@@ -19,7 +20,7 @@ work=$(CDPATH= cd -- "$1" && pwd)
 mkdir -p -- "$2"
 out=$(CDPATH= cd -- "$2" && pwd)
 shift 2
-[ $# -gt 0 ] || set -- page_turner sleep_test_rule_{on,off} split_keyboard_{left,right}{,_reset} solid_keyboard{,_reset}
+[ $# -gt 0 ] || set -- page_turner sleep_test_rule_{on,off} split_keyboard_air_{left,right}{,_reset} solid_keyboard_air{,_reset}
 
 # The checkout may belong to another user than the container's.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
@@ -35,7 +36,7 @@ image() {
     # Without the version Zephyr writes a text into the image that depends on the tags of its checkout.
     west build -p always -d "$work/build/$name" -b "$board" "$@" -DBUILD_VERSION="$(git -C ../zephyr rev-parse --short=12 HEAD)"
 }
-split=$root/split-keyboard/boards/split_keyboard
+split=$root/split-keyboard-air/boards/split_keyboard_air
 both="$root/common/xiao.conf;$root/common/keyboard.conf"
 
 for name; do
@@ -56,20 +57,20 @@ for name; do
         [ "$name" = sleep_test_rule_off ] || rule=1
         image "$name" xiao_ble/nrf52840 "$root/page-turner/sleep_test" -- -DRULE=$rule
         ;;
-    split_keyboard_*_reset)
-        image "$name" "${name%_reset}" -- -DBOARD_ROOT="$root/split-keyboard" \
+    split_keyboard_air_*_reset)
+        image "$name" "${name%_reset}" -- -DBOARD_ROOT="$root/split-keyboard-air" \
             -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
         ;;
-    split_keyboard_*)
-        image "$name" "$name" -- -DBOARD_ROOT="$root/split-keyboard" -DKEYMAP_FILE="$split/split_keyboard.keymap" \
-            -DEXTRA_CONF_FILE="$both;$root/split-keyboard/${name#split_keyboard_}.conf"
+    split_keyboard_air_*)
+        image "$name" "$name" -- -DBOARD_ROOT="$root/split-keyboard-air" -DKEYMAP_FILE="$split/split_keyboard_air.keymap" \
+            -DEXTRA_CONF_FILE="$both;$root/split-keyboard-air/${name#split_keyboard_air_}.conf"
         ;;
-    solid_keyboard_reset)
-        image "$name" solid_keyboard -- -DBOARD_ROOT="$root/solid-keyboard" -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
+    solid_keyboard_air_reset)
+        image "$name" solid_keyboard_air -- -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
         ;;
-    solid_keyboard)
-        image "$name" "$name" -- -DBOARD_ROOT="$root/solid-keyboard" -DEXTRA_CONF_FILE="$both;$root/solid-keyboard/battery.conf" \
-            -DKEYMAP_FILE="$root/solid-keyboard/boards/solid_keyboard/solid_keyboard.keymap"
+    solid_keyboard_air)
+        image "$name" "$name" -- -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$both;$root/solid-keyboard-air/battery.conf" \
+            -DKEYMAP_FILE="$root/solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air.keymap"
         ;;
     *)
         echo "Unknown image $name" >&2

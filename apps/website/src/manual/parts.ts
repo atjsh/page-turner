@@ -2,16 +2,16 @@
 // What to print is in hardware/<product>/enclosure/stl, the shared prints in the key table. Here are only the rows: their order, pictures and what belongs in each.
 import type { ImageMetadata } from 'astro';
 import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
-import left from '../../../../hardware/split-keyboard/pcb/left/left.kicad_sch?raw';
-import right from '../../../../hardware/split-keyboard/pcb/right/right.kicad_sch?raw';
-import solid from '../../../../hardware/solid-keyboard/pcb/solid/solid.kicad_sch?raw';
+import left from '../../../../hardware/split-keyboard-air/pcb/left/left.kicad_sch?raw';
+import right from '../../../../hardware/split-keyboard-air/pcb/right/right.kicad_sch?raw';
+import solid from '../../../../hardware/solid-keyboard-air/pcb/solid/solid.kicad_sch?raw';
 import board from '../../../../hardware/keyboard/pcb/board/board.kicad_sch?raw';
 import layout from '../../../../hardware/keyboard/pcb/board/board.kicad_pcb?raw';
 import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
-import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
-import solidItems from '../../../../hardware/solid-keyboard/manual/parts.json';
-import solidKeys from '../../../../hardware/solid-keyboard/enclosure/keys.csv?raw';
-import splitKeys from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
+import splitItems from '../../../../hardware/split-keyboard-air/manual/parts.json';
+import solidItems from '../../../../hardware/solid-keyboard-air/manual/parts.json';
+import solidKeys from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
+import splitKeys from '../../../../hardware/split-keyboard-air/enclosure/keys.csv?raw';
 import { speak, type Language } from '../i18n';
 import { products } from '../products';
 import { parts, size } from './kicad';
@@ -65,7 +65,7 @@ const lists: Record<string, List> = {
       { picture: 'foot' },
     ]],
   },
-  'split-keyboard': {
+  'split-keyboard-air': {
     columns: ['left', 'right'],
     parts: [...on('left', 'left', left), ...on('right', 'right', right), ...fitted('left'), ...fitted('right', true)],
     items: splitItems,
@@ -106,7 +106,7 @@ const lists: Record<string, List> = {
       { picture: 'f1', of: / F1$/ },
     ]],
   },
-  'solid-keyboard': {
+  'solid-keyboard-air': {
     columns: ['count'],
     parts: [...on('solid', 'count', solid), ...fitted('count')],
     items: solidItems,
@@ -150,9 +150,9 @@ for (const { slug, viewer } of products) {
 }
 
 // A new part or print must not be missed.
-const keys: Record<string, string> = { 'split-keyboard': splitKeys, 'solid-keyboard': solidKeys };
+const keys: Record<string, string> = { 'split-keyboard-air': splitKeys, 'solid-keyboard-air': solidKeys };
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'solid-keyboard': 'split-keyboard' };
+const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],

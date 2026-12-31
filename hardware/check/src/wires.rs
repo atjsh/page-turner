@@ -6,10 +6,10 @@ use key_table::{Diode, Key, WireRow};
 use roxmltree::Document;
 use std::{collections::BTreeMap, fs, path::Path};
 
-#[path = "../../split-keyboard/cad/src/places.rs"]
+#[path = "../../split-keyboard-air/cad/src/places.rs"]
 mod places;
 
-#[path = "../../solid-keyboard/cad/src/places.rs"]
+#[path = "../../solid-keyboard-air/cad/src/places.rs"]
 mod solid;
 
 pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Key]) -> Result<()> {
@@ -369,8 +369,8 @@ L,S1,1,XIAO D1,C,2.65 87.55 -7.77; 3 2 3,2.65 102.142 6.4; 3 2 3
     }
     #[test]
     fn exchanged_battery_routes_and_supply_labels() {
-        let split = include_str!("../../split-keyboard/manual/wires.csv");
-        let solid = include_str!("../../solid-keyboard/manual/wires.csv");
+        let split = include_str!("../../split-keyboard-air/manual/wires.csv");
+        let solid = include_str!("../../solid-keyboard-air/manual/wires.csv");
         for (side, csv) in [
             (Side::Left, split),
             (Side::Right, split),

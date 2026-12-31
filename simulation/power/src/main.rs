@@ -45,7 +45,7 @@ struct Cli {
 
 #[derive(clap::Subcommand)]
 enum Command {
-    /// What each half of the Split Keyboard reads at every charge of its cells.
+    /// What each half of the Split Keyboard Air reads at every charge of its cells.
     Level,
     /// Exercise component models and compare against reference values.
     Check { product: Option<Product> },
@@ -72,7 +72,7 @@ enum Command {
         #[arg(long, value_delimiter = ',', default_value = "0,0.55")]
         leak: Vec<f64>,
     },
-    /// Days of cell life. The options are for the Split Keyboard, by default its present firmware.
+    /// Days of cell life. The options are for the Split Keyboard Air, by default its present firmware.
     Life {
         product: Option<Product>,
         #[command(flatten)]
@@ -80,7 +80,7 @@ enum Command {
     },
     /// What the right half reads on its inner outlet for every kind of cable.
     Port,
-    /// Solid Keyboard: the supply from its two cells, and their days.
+    /// Solid Keyboard Air: the supply from its two cells, and their days.
     Solid,
     /// Attach the second half and measure the dip at the first.
     Plug {
@@ -239,7 +239,7 @@ fn run(cli: Cli) -> Result<bool> {
                 sim_core::draw::folder("power", fault.is_some()).join(match product {
                     Prod2Sm => "prod2-sm",
                     Prod2Th => "prod2-th",
-                    _ => "split-keyboard",
+                    _ => "split-keyboard-air",
                 })
             });
             match product {

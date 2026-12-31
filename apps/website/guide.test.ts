@@ -11,8 +11,8 @@ const guides = (product: string) => ['ko', 'en'].map(language => manual(`${langu
 const says = (product: string, ...words: string[]) => guides(product).forEach((text, i) => assert.ok(text.includes(words[i] ?? words[0]), words[i] ?? words[0]));
 const minutes = (file: string) => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=(\d+)$/m)![1]) / 60000;
 
-// Both keyboards have the same keymap, only the Split Keyboard has some keys twice.
-for (const [product, count, again] of [['split-keyboard', 62, true], ['solid-keyboard', 60, false]] as const) test(`${product}: the keymap names the keys as the keycaps do`, () => {
+// Both keyboards have the same keymap, only the Split Keyboard Air has some keys twice.
+for (const [product, count, again] of [['split-keyboard-air', 62, true], ['solid-keyboard-air', 60, false]] as const) test(`${product}: the keymap names the keys as the keycaps do`, () => {
   const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), again);
   const short = JSON.parse(read('hardware/keyboard/key-names.json'));
   const keys = rows(read(`hardware/${product}/enclosure/keys.csv`)).filter(({ key }) => key !== 'cover');
@@ -24,38 +24,38 @@ test('the keys that are held', () => {
   const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), true);
   const held = fn.flatMap(({ seconds }, i) => seconds ? [`${plain[i].name} ${seconds}`] : []);
   assert.deepEqual([...new Set(held)].sort(), ['B 3', 'N 3']);
-  for (const product of ['split-keyboard', 'solid-keyboard']) says(product, 'N을 3초 동안', 'press N for 3 seconds');
-  says('split-keyboard', 'B를 3초 동안', 'B of that half for 3 seconds');
-  says('solid-keyboard', 'B를 3초 동안', 'press B for 3 seconds');
+  for (const product of ['split-keyboard-air', 'solid-keyboard-air']) says(product, 'N을 3초 동안', 'press N for 3 seconds');
+  says('split-keyboard-air', 'B를 3초 동안', 'B of that half for 3 seconds');
+  says('solid-keyboard-air', 'B를 3초 동안', 'press B for 3 seconds');
 });
 
 test('the times of the automatic switch-off', () => {
   const page = minutes('firmware/page-turner/boards/page_turner/page_turner_defconfig');
   const keyboard = minutes('firmware/common/keyboard.conf');
   says('page-turner', `${page}분 동안`, `after ${page} minutes`);
-  for (const product of ['split-keyboard', 'solid-keyboard']) says(product, `${keyboard}분 동안`, `after ${keyboard} minutes`);
+  for (const product of ['split-keyboard-air', 'solid-keyboard-air']) says(product, `${keyboard}분 동안`, `after ${keyboard} minutes`);
 });
 
 test('the names in the list of Bluetooth devices', () => {
-  for (const [product, file] of [['page-turner', 'firmware/page-turner/boards/page_turner/page_turner_defconfig'], ['split-keyboard', 'firmware/split-keyboard/right.conf'],
-    ['solid-keyboard', 'firmware/solid-keyboard/boards/solid_keyboard/solid_keyboard_defconfig']])
+  for (const [product, file] of [['page-turner', 'firmware/page-turner/boards/page_turner/page_turner_defconfig'], ['split-keyboard-air', 'firmware/split-keyboard-air/right.conf'],
+    ['solid-keyboard-air', 'firmware/solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air_defconfig']])
     says(product, `\`${read(file).match(/^CONFIG_ZMK_KEYBOARD_NAME="(.+)"$/m)![1]}\``);
 });
 
 test('the place of the ring', () => {
   // case.rs counts from the left on both halves, and from a corner 0.725 mm outside the case.
   const pairs = (text: string) => [...text.matchAll(/\[([\d.]+), ([\d.]+)\]/g)].map(([, x, y]) => [Number(x), Number(y)]);
-  const width = Number(read('hardware/split-keyboard/enclosure/dimensions.csv').match(/^base-R,([\d.]+)/m)![1]);
-  const [left, right] = pairs(read('hardware/split-keyboard/cad/src/case.rs').match(/^pub const RING: .*$/m)![0]);
+  const width = Number(read('hardware/split-keyboard-air/enclosure/dimensions.csv').match(/^base-R,([\d.]+)/m)![1]);
+  const [left, right] = pairs(read('hardware/split-keyboard-air/cad/src/case.rs').match(/^pub const RING: .*$/m)![0]);
   const places = [[left[0] - 0.725, left[1]], [width + 0.725 - right[0], right[1]]].map(([side, front]) => [Math.round(side), Math.round(front - 0.725)]);
-  const [korean, english] = ['ko', 'en'].map(language => read(`apps/website/src/manual/${language}/split-keyboard.mdx`));
+  const [korean, english] = ['ko', 'en'].map(language => read(`apps/website/src/manual/${language}/split-keyboard-air.mdx`));
   for (const [i, [side, front]] of places.entries()) {
     assert.ok(korean.includes(`${side} mm, 앞면에서 ${front} mm`) || i && korean.includes(`${side} mm와 ${front} mm`), `ko ${side} ${front}`);
     assert.ok(english.includes(`${side} mm from the outer side and ${front} mm from the front`) || i && english.includes(`${side} mm and ${front} mm`), `en ${side} ${front}`);
   }
 });
 
-for (const [product, sides] of [['split-keyboard', ['R', 'L']], ['solid-keyboard', ['LR']]] as const) test(`${product}: the table of the diode shapes`, () => {
+for (const [product, sides] of [['split-keyboard-air', ['R', 'L']], ['solid-keyboard-air', ['LR']]] as const) test(`${product}: the table of the diode shapes`, () => {
   const folder = `hardware/${product}`;
   const short = JSON.parse(read('hardware/keyboard/key-names.json'));
   const names = Object.fromEntries(rows(read(`${folder}/enclosure/keys.csv`)).map(({ id, key }) => [id, short[key] ?? key]));
@@ -80,7 +80,7 @@ for (const [product, sides] of [['split-keyboard', ['R', 'L']], ['solid-keyboard
     ends[half && `${half}${to}` || to] = point;
   }
   const twice = ['Shift', 'Option', 'Command'];
-  const places = Object.fromEntries(rows(read(`${folder}/enclosure/keys.csv`)).map(({ id, key }) => [id, ends[product === 'split-keyboard' || twice.includes(key) ? id[0] + key : key]]));
+  const places = Object.fromEntries(rows(read(`${folder}/enclosure/keys.csv`)).map(({ id, key }) => [id, ends[product === 'split-keyboard-air' || twice.includes(key) ? id[0] + key : key]]));
   for (const { key, shape, way_x, way_y, tab_x, tab_y } of diodes) {
     const angle = Math.atan2(Number(way_y), Number(way_x)) - Math.atan2(Number(tab_y) - places[key][1], Number(tab_x) - places[key][0]);
     assert.equal(Math.round((angle * 180 / Math.PI + 720) % 360 / 10) * 10, ({ 1: 280, 2: 100, 3: 190 } as Record<string, number>)[shape], key);

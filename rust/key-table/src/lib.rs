@@ -1,4 +1,5 @@
-//! Keys of the Split and Solid Keyboard in firmware order and assembly wiring tables. Run cargo test -p tools split_keyboard.
+//! Keys of the Split and Solid Keyboard Air in firmware order and assembly wiring tables.
+//! Run cargo test -p tools split_keyboard_air.
 use anyhow::{Result, bail, ensure};
 use serde::Deserialize;
 use std::{

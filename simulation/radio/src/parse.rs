@@ -169,8 +169,8 @@ impl Device {
         Ok(uses)
     }
 }
-/// Logs and radio use of the right half, the left half and the host. Solid Keyboard is one keyboard with the log and the
-/// radio of the first of two devices, so its left half is empty.
+/// Logs and radio use of the right half, the left half and the host. Solid Keyboard Air is one keyboard with the log
+/// and the radio of the first of two devices, so its left half is empty.
 pub fn three(dir: &Path, solid: bool) -> Result<([String; 3], [Vec<RadioUse>; 3])> {
     let [right, left, host] = Device::SPLIT;
     let [keyboard, computer] = Device::PAGE;

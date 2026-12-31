@@ -76,7 +76,7 @@ struct Reading {
 enum Load {
     Left,
     Right,
-    /// Solid Keyboard: only the link to the computer.
+    /// Solid Keyboard Air: only the link to the computer.
     Alone,
     /// High forward drop on both battery diodes. Keep the MOSFET and capacitors typical.
     RightHighVf,
@@ -165,7 +165,7 @@ pub fn run() -> Result<bool> {
     let (right, left) = (solve(Load::Right)?, solve(Load::Left)?);
     let (weak, more) = (solve(Load::RightHighVf)?, solve(Load::RightExtraCharge)?);
     let alone = solve(Load::Alone)?;
-    println!("Solid Keyboard less right half, mV at rest and at a start");
+    println!("Solid Keyboard Air less right half, mV at rest and at a start");
     for (k, percent) in POINTS.iter().enumerate() {
         println!(
             "{percent:3} % {:5.0} {:5.0}",
@@ -238,7 +238,7 @@ pub fn run() -> Result<bool> {
 mod tests {
     use super::*;
     /// pair.h has {2775, 5} for the 10 % that are left here, takes 25 mV off the left half's reading, 20 mV off that
-    /// of Solid Keyboard, and adds 80 mV to the first one after a start with good cells.
+    /// of Solid Keyboard Air, and adds 80 mV to the first one after a start with good cells.
     #[test]
     fn keyboards_read_what_pair_h_expects() {
         let right = reading(Load::Right, 10.).unwrap();

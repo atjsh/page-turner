@@ -18,7 +18,7 @@ use indexmap::IndexMap;
 use key_table::Diode;
 use rayon::prelude::*;
 
-/// The case, what lies in it and where. The Split Keyboard has two of them.
+/// The case, what lies in it and where. The Split Keyboard Air has two of them.
 pub struct Unit<'a> {
     /// First part of the names.
     pub tag: &'static str,

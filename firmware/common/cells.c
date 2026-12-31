@@ -1,6 +1,6 @@
-// Battery level for the computer. Split Keyboard: the lower one of both halves, since most computers show only one. Each
-// half reads its own cells, as Solid Keyboard does, because ZMK only knows lithium-ion cells. The left half sends its
-// level along with every key, which costs no radio event. Copied into ZMK by firmware/common/prepare.sh.
+// Battery level for the computer. Split Keyboard Air: the lower one of both halves, since most computers show only one.
+// Each half reads its own cells, as Solid Keyboard Air does, because ZMK only knows lithium-ion cells. The left half
+// sends its level along with every key, which costs no radio event. Copied into ZMK by firmware/common/prepare.sh.
 #include <zephyr/devicetree.h>
 #if DT_HAS_COMPAT_STATUS_OKAY(atjsh_cell_pair) && IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
 #include <zephyr/bluetooth/services/bas.h>
@@ -18,7 +18,7 @@
 #include <zmk/workqueue.h>
 #include "pair.h"
 
-// Which keyboard this is. Without a split link it is Solid Keyboard, which has one pair of cells.
+// Which keyboard this is. Without a split link it is Solid Keyboard Air, which has one pair of cells.
 #define ALONE !IS_ENABLED(CONFIG_ZMK_SPLIT)
 #define RIGHT IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 enum { LESS_LOAD_MV = ALONE ? ALONE_MV : RIGHT ? 0 : LEFT_MV };

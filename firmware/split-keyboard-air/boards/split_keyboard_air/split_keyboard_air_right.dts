@@ -1,0 +1,44 @@
+/dts-v1/;
+#include "../../../common/xiao.dtsi"
+#include "../../../common/cell.dtsi"
+#include <common/nordic/nrf52840_uf2_boot_mode.dtsi>
+#include "split_keyboard_air.dtsi"
+
+// Right half: XIAO nRF52840 Plus, rows on D0 to D3, D13 and D17, columns on D6 to D11, diodes towards the rows.
+/ {
+    model = "Split Keyboard Air, right";
+    compatible = "atjsh,split-keyboard-air", "atjsh,xiao-on-cells";
+    chosen { zmk,kscan = &keys; };
+    keys: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        wakeup-source;
+        diode-direction = "col2row";
+        row-gpios = <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 28 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio1 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio1 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+        col-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>, <&gpio1 12 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 13 GPIO_ACTIVE_HIGH>, <&gpio1 14 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 15 GPIO_ACTIVE_HIGH>, <&gpio0 15 GPIO_ACTIVE_HIGH>;
+    };
+};
+&positions { col-offset = <6>; };
+// The two CC contacts of the inner outlet, as shares of the supply. D4 and D5, see port.c.
+&adc {
+    cc1: channel@2 {
+        reg = <2>;
+        zephyr,gain = "ADC_GAIN_1_4";
+        zephyr,reference = "ADC_REF_VDD_1_4";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 10)>;
+        zephyr,input-positive = <NRF_SAADC_AIN2>;
+    };
+    cc2: channel@3 {
+        reg = <3>;
+        zephyr,gain = "ADC_GAIN_1_4";
+        zephyr,reference = "ADC_REF_VDD_1_4";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_MICROSECONDS, 10)>;
+        zephyr,input-positive = <NRF_SAADC_AIN3>;
+    };
+};

@@ -36,10 +36,25 @@ index 811baf8..8e93e40 100644
          default:
              break;
 diff --git a/app/src/ble.c b/app/src/ble.c
-index 51b172b..719afa3 100644
+index 51b172b..e42e018 100644
 --- a/app/src/ble.c
 +++ b/app/src/ble.c
-@@ -529,6 +529,12 @@ static void connected(struct bt_conn *conn, uint8_t err) {
+@@ -72,9 +72,14 @@ BUILD_ASSERT(
+ static struct bt_data zmk_ble_ad[] = {
+     BT_DATA_BYTES(BT_DATA_GAP_APPEARANCE, BT_BYTES_LIST_LE16(CONFIG_BT_DEVICE_APPEARANCE)),
+     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
++#if CONFIG_BT_DEVICE_NAME_MAX > 16
++    // A packet has 31 bytes. A name of 18 fits without the battery service, which computers find after connecting.
++    BT_DATA_BYTES(BT_DATA_UUID16_SOME, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL)),
++#else
+     BT_DATA_BYTES(BT_DATA_UUID16_SOME, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL), /* HID Service */
+                   BT_UUID_16_ENCODE(BT_UUID_BAS_VAL)                        /* Battery Service */
+                   ),
++#endif
+ };
+ 
+ #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+@@ -529,6 +534,12 @@ static void connected(struct bt_conn *conn, uint8_t err) {
  }
  
  static void disconnected(struct bt_conn *conn, uint8_t reason) {
@@ -152,7 +167,7 @@ index ba21ae3..18a1fcd 100644
 +#endif
 +#endif
 +
-+// Right half of Split Keyboard, see rest.c
++// Right half of Split Keyboard Air, see rest.c
 +#define REST (IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
 +#if REST
 +extern bool rest_holds_key(uint32_t at);

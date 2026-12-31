@@ -1,4 +1,4 @@
-//! Days of cell life of the Split Keyboard. Run power life split-pair.
+//! Days of cell life of the Split Keyboard Air. Run power life split-pair.
 //! A day is a list of key presses. It decides how long each half is on, how fast the link runs and when it rests.
 use crate::cells::{START_MC, mean_volt, usable};
 use anyhow::{Context, Result, ensure};
@@ -310,7 +310,7 @@ pub fn life(product: Product, firmware: &Firmware) -> Result<()> {
         "choose one half and a recording per pace"
     );
     println!(
-        "Split Keyboard | 2 x CR2032 per half, {:.0} mAh usable of each | days per change: 1 in 10 below, median, 1 in 10 above",
+        "Split Keyboard Air | 2 x CR2032 per half, {:.0} mAh usable of each | days per change: 1 in 10 below, median, 1 in 10 above",
         usable(1.9)
     );
     for (name, pattern) in [
@@ -375,7 +375,7 @@ fn alone(pattern: Pattern, off_after: f64, days: u32, dice: &mut Dice) -> [f64; 
     }
     sum.map(|s| s / f64::from(days))
 }
-/// Days of the Solid Keyboard: the right half without its link to the left one.
+/// Days of the Solid Keyboard Air: the right half without its link to the left one.
 pub fn solid(name: &str) -> Result<()> {
     const NAMES: [&str; 5] = [
         "link",

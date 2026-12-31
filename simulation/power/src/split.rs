@@ -1,4 +1,5 @@
-// Split Keyboard supply checks. Run power visit split-left, or power usb split-pair. Days of cell life are in battery.rs.
+// Split Keyboard Air supply checks. Run power visit split-left, or power usb split-pair. Days of cell life are in
+// battery.rs.
 use crate::{
     link::{COLD, EMPTY, END, FAST, FIRST, FRESH, Link, PC, Pulse, Wave},
     parts::{U6, half, step},
@@ -101,7 +102,7 @@ pub fn single(
         .map(|&cell| trace(right, cell, hard, usb, air))
         .collect();
     println!(
-        "Split Keyboard {} | replace both cells together | matched CR2032 | BAT85S {}",
+        "Split Keyboard Air {} | replace both cells together | matched CR2032 | BAT85S {}",
         if right { "right" } else { "left" },
         if hard { "high VF" } else { "typical" }
     );

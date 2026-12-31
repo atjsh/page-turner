@@ -43,7 +43,8 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
   </template>
   <article class="manual" data-product={slug} data-progress={t(`guide.progress.${manual}`)} data-pause={language.code === 'ko' ? '일시 정지' : 'Pause'}>
     <a class="save" href={address(language, `/${slug}/${manual}.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
-    <h1>{title}</h1>
+    {/* The last two words, like "user guide", stay on one line. */}
+    <h1>{title.replace(/ (\S+)$/, '\u00a0$1')}</h1>
     <p class="line">{t(`${slug}.line`)}</p>
     <Image class="hero" src={hero} alt={t(`${slug}.photos.white.shows`)} loading="eager" />
     <nav aria-label={t('contents')}>

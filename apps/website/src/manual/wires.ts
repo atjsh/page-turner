@@ -1,6 +1,6 @@
 // Build the assembly tables from the same routes as the drawings. Run pnpm --filter website build.
-import solid from '../../../../hardware/solid-keyboard/manual/wires.csv?raw';
-import split from '../../../../hardware/split-keyboard/manual/wires.csv?raw';
+import solid from '../../../../hardware/solid-keyboard-air/manual/wires.csv?raw';
+import split from '../../../../hardware/split-keyboard-air/manual/wires.csv?raw';
 import names from '../../../../hardware/keyboard/key-names.json';
 import { speak, type Language } from '../i18n';
 
@@ -41,7 +41,7 @@ function section(line: string) {
   if (bench && join < 0) throw Error(`${side} ${wire} does not meet its bench route`);
   return { side, wire, step, from, to, closed: length(path), open: bench ? length(open.concat(path.slice(join + 1))) : 0 };
 }
-const products: Record<string, Section[]> = { 'split-keyboard': read(split), 'solid-keyboard': read(solid) };
+const products: Record<string, Section[]> = { 'split-keyboard-air': read(split), 'solid-keyboard-air': read(solid) };
 
 type Section = ReturnType<typeof section>;
 const matrix = (s: Section) => /^[SC]\d$/.test(s.wire);
@@ -69,7 +69,7 @@ function measure(sections: Section[], first: Section) {
 }
 
 // The guide cuts the four 4396 leads together, as long as the longest.
-const outlet = products['split-keyboard'].filter(s => s.wire.startsWith('outlet ')).map(s => Number.parseInt(measure(products['split-keyboard'], s).cut));
+const outlet = products['split-keyboard-air'].filter(s => s.wire.startsWith('outlet ')).map(s => Number.parseInt(measure(products['split-keyboard-air'], s).cut));
 if (outlet.length !== 4) throw Error('Expected four 4396 wires');
 export const outletCut = mm(Math.max(...outlet));
 

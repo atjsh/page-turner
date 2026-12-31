@@ -21,7 +21,14 @@ fn x(t: f64) -> i32 {
 
 fn timeline(a: &Area, r: &Recording, name: &str) -> Result<()> {
     a.fill(&WHITE)?;
-    put(a, "Split Keyboard   /   Bluetooth", (52, 59), 46, INK, Left)?;
+    put(
+        a,
+        "Split Keyboard Air   /   Bluetooth",
+        (52, 59),
+        46,
+        INK,
+        Left,
+    )?;
     put(a, name, (1380, 59), 30, SUB, Right)?;
     let summary = format!(
         "Subscribed     host {:.1} ms      halves {:.1} ms      left disconnected {:.1} ms",

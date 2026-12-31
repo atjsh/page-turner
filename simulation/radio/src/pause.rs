@@ -47,7 +47,7 @@ fn events(log: &str, left: bool, solid: bool) -> Result<Vec<Switch>> {
         .map(|(ms, text)| {
             let n: Vec<usize> = text.split(' ').filter_map(|x| x.parse().ok()).collect();
             let usage = match (left, n[0], n[1]) {
-                // The keys of the Solid overlays, see solid-keyboard/tests/radio.
+                // The keys of the Solid overlays, see solid-keyboard-air/tests/radio.
                 (_, 6, 0) if solid => None,
                 (_, 1, c @ 1..=5) if solid => Some([0x26, 0x27, 0x2d, 0x2e, 0x31][c - 1]),
                 (_, 2, c @ 1..=5) if solid => Some([0x14, 0x1a, 0x08, 0x15, 0x17][c - 1]),

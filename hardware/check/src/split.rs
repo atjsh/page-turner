@@ -1,4 +1,4 @@
-//! Check the parts and connections of the Split and Solid Keyboard against the key table and ZMK.
+//! Check the parts and connections of the Split and Solid Keyboard Air against the key table and ZMK.
 //! Run with `cargo run -p pcb-check`.
 use super::{Nets, Side, connect};
 use anyhow::{Context, Result, ensure};
@@ -284,7 +284,7 @@ fn key_pins(map: &mut Nets, id: &str, position: usize, r: usize, c: usize) {
     connect(map, &format!("S{r}"), &format!("D{n}.1"));
 }
 
-/// Name of a key in the schematic and in wires.csv. The Solid Keyboard has both keys of these pairs.
+/// Name of a key in the schematic and in wires.csv. The Solid Keyboard Air has both keys of these pairs.
 pub fn label(side: Side, key: &Key) -> String {
     match key.name.as_str() {
         name @ ("Shift" | "Option" | "Command") if side == Side::Whole => key.side.clone() + name,
@@ -305,14 +305,16 @@ pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
     let (text, positions, matrix) = if side == Side::Whole {
         // Its two pads for NFC and two more stay free.
         connect(&mut map, "NC", "A1.D13 A1.D14 A1.D15 A1.D16");
-        let board = firmware.join("solid-keyboard/boards/solid_keyboard/solid_keyboard");
+        let board =
+            firmware.join("solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air");
         (board.with_extension("dts"), board, side.matrix())
     } else {
-        let board = firmware.join("split-keyboard/boards/split_keyboard/split_keyboard");
-        let half = board.with_file_name(format!("split_keyboard_{}.dts", side.name()));
+        let board =
+            firmware.join("split-keyboard-air/boards/split_keyboard_air/split_keyboard_air");
+        let half = board.with_file_name(format!("split_keyboard_air_{}.dts", side.name()));
         (half, board, [6, 12])
     };
-    let outlet = source(&firmware.join("split-keyboard/port.c"))?;
+    let outlet = source(&firmware.join("split-keyboard-air/port.c"))?;
     module(doc, &source(&text)?, &outlet, side, &mut map)?;
     let rc = transform(&source(&positions.with_extension("dtsi"))?, matrix)?;
     let keys = key_table::read(&root.join("enclosure/keys.csv"))?;
@@ -398,8 +400,10 @@ mod tests {
             .collect();
         let xml = format!(r#"<libpart part="XIAO_nRF52840_Plus_Wired">{pins}</libpart>"#);
         let doc = Document::parse(&xml).unwrap();
-        let firmware = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../firmware/split-keyboard");
-        let dts = source(&firmware.join("boards/split_keyboard/split_keyboard_right.dts")).unwrap();
+        let firmware =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../firmware/split-keyboard-air");
+        let dts = source(&firmware.join("boards/split_keyboard_air/split_keyboard_air_right.dts"))
+            .unwrap();
         let outlet = source(&firmware.join("port.c")).unwrap();
         let scan = |text: &str, outlet: &str| {
             let mut map = Nets::new();

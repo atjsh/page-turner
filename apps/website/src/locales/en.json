@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
-  "home": "Page Turner, Split Keyboard and Solid Keyboard.",
+  "home": "Page Turner, Split Keyboard Air and Solid Keyboard Air.",
   "language": "Choose your language",
   "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
   "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
@@ -16,7 +16,7 @@
   },
   "license": {
     "title": "License",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard and the Solid Keyboard, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard Air and the Solid Keyboard Air, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -106,7 +106,7 @@
         "foot": "Self-adhesive, {{length}}\u00a0×\u00a0{{width}}\u00a0×\u00a0{{height}}\u00a0mm"
       }
     },
-    "split-keyboard": {
+    "split-keyboard-air": {
       "prints": ["Picture", "Printed part", "File", "Quantity"],
       "parts": ["Picture", "Part", "Type", "Left", "Right"],
       "names": {
@@ -138,7 +138,7 @@
         "capacitor-pillow": "{{type}}, not polarised"
       }
     },
-    "solid-keyboard": {
+    "solid-keyboard-air": {
       "prints": ["Picture", "Printed part", "File", "Quantity"],
       "parts": ["Picture", "Part", "Type", "Quantity"]
     }
@@ -176,12 +176,12 @@
       "Rear screw": ["Rear screw", "M1.6"]
     }
   },
-  "split-keyboard": {
-    "name": "Split Keyboard",
+  "split-keyboard-air": {
+    "name": "Split Keyboard Air",
     "line": "A 62-key wireless keyboard in two halves",
     "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth.",
     "photos": {
-      "white": { "shows": "The left and right halves of the white Split Keyboard, from the front" },
+      "white": { "shows": "The left and right halves of the white Split Keyboard Air, from the front" },
       "left": { "name": "Left", "shows": "The left half from the front" },
       "right": { "name": "Right", "shows": "The right half from the front" }
     },
@@ -216,12 +216,12 @@
       "Door nut": ["Battery door nuts", "M1.6"]
     }
   },
-  "solid-keyboard": {
-    "name": "Solid Keyboard",
+  "solid-keyboard-air": {
+    "name": "Solid Keyboard Air",
     "line": "A 60-key wireless keyboard",
     "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C.",
     "photos": {
-      "white": { "shows": "The white Solid Keyboard from the front" }
+      "white": { "shows": "The white Solid Keyboard Air from the front" }
     },
     "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
     "steps": ["Closed", "Take off the keycaps and covers", "Take out the switches", "Take out the batteries", "Lift the deck", "Spread apart"],

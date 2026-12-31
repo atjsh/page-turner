@@ -11,7 +11,7 @@ const mac = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli';
 const cli = process.env.KICAD_CLI ?? (existsSync(mac) ? mac : 'kicad-cli');
 const fields = ['Reference', 'Value', 'MPN', 'Holder', 'Socket', 'Fit'];
 
-for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].map(name => `split-keyboard/pcb/${name}/${name}`), 'solid-keyboard/pcb/solid/solid', 'keyboard/pcb/board/board']) {
+for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].map(name => `split-keyboard-air/pcb/${name}/${name}`), 'solid-keyboard-air/pcb/solid/solid', 'keyboard/pcb/board/board']) {
   test(board, () => {
     const file = `${hardware}${board}.kicad_sch`;
     const options = ['--fields', fields, '--labels', fields, '--group-by', '', '--exclude-dnp', '--field-delimiter', '\t', '--string-delimiter', ''];
@@ -22,7 +22,7 @@ for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].m
 }
 
 /** A part of a case ends in the letter of the case, and a stabiliser in its key, by the hand. */
-for (const [product, columns] of [['split-keyboard', { left: 'L', right: 'R' }], ['solid-keyboard', { count: '[SLR]' }]]) test(`${product}: screws, nuts and stabilisers`, () => {
+for (const [product, columns] of [['split-keyboard-air', { left: 'L', right: 'R' }], ['solid-keyboard-air', { count: '[SLR]' }]]) test(`${product}: screws, nuts and stabilisers`, () => {
   const items: Record<string, Record<string, number>> = JSON.parse(readFileSync(`${hardware}${product}/manual/parts.json`, 'utf8'));
   const placed = readFileSync(`${hardware}${product}/enclosure/dimensions.csv`, 'utf8');
   for (const [name, item] of Object.entries(items)) for (const [column, side] of Object.entries(columns)) {

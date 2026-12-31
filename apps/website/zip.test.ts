@@ -9,11 +9,11 @@ process.chdir(import.meta.dirname);
 const files = (name: string) => downloads.find(download => download.name === name)!.files() as Record<string, Uint8Array>;
 const stl = (slug: string, name: string) => readFileSync(`../../hardware/${slug}/enclosure/stl/${name}.stl`);
 const triangles = (file: Uint8Array) => Buffer.from(file).readUInt32LE(80);
-const common = (slug: string) => slug.endsWith('-keyboard')
+const common = (slug: string) => slug.endsWith('-keyboard-air')
   ? shared(slug, readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8'))
   : [];
 
-for (const [slug, doors] of [['page-turner', 0], ['split-keyboard', 3], ['solid-keyboard', 2]] as const) {
+for (const [slug, doors] of [['page-turner', 0], ['split-keyboard-air', 3], ['solid-keyboard-air', 2]] as const) {
   test(`${slug}: every way of printing has the same parts`, () => {
     const names = Object.keys(files(`${slug}-sls`));
     assert.equal(names.filter(name => /^(\w+-)?door/.test(name)).length, doors, 'battery doors');
@@ -26,22 +26,22 @@ for (const [slug, doors] of [['page-turner', 0], ['split-keyboard', 3], ['solid-
 test('the parts that differ from one way of printing to another', () => {
   for (const half of ['left', 'right']) {
     for (const [way, deck, base] of [['sls', '', ''], ['mjf', '-flex', ''], ['fdm', '-flex', '-flat'], ['resin', '-flex', '']]) {
-      const all = files(`split-keyboard-${way}`);
-      assert.equal(triangles(all[`${half}-deck.stl`]), triangles(stl('split-keyboard', `${half}-deck${deck}`)), `${way} deck`);
-      assert.equal(triangles(all[`${half}-base.stl`]), triangles(stl('split-keyboard', `${half}-base${base}`)), `${way} base`);
+      const all = files(`split-keyboard-air-${way}`);
+      assert.equal(triangles(all[`${half}-deck.stl`]), triangles(stl('split-keyboard-air', `${half}-deck${deck}`)), `${way} deck`);
+      assert.equal(triangles(all[`${half}-base.stl`]), triangles(stl('split-keyboard-air', `${half}-base${base}`)), `${way} base`);
     }
-    assert.notEqual(triangles(stl('split-keyboard', `${half}-base`)), triangles(stl('split-keyboard', `${half}-base-flat`)));
-    assert.notEqual(triangles(stl('split-keyboard', `${half}-deck`)), triangles(stl('split-keyboard', `${half}-deck-flex`)));
+    assert.notEqual(triangles(stl('split-keyboard-air', `${half}-base`)), triangles(stl('split-keyboard-air', `${half}-base-flat`)));
+    assert.notEqual(triangles(stl('split-keyboard-air', `${half}-deck`)), triangles(stl('split-keyboard-air', `${half}-deck-flex`)));
   }
   for (const [way, deck] of [['sls', ''], ['mjf', '-flex'], ['fdm', '-flex'], ['resin', '-flex']]) {
-    const all = files(`solid-keyboard-${way}`);
-    assert.equal(triangles(all['deck.stl']), triangles(stl('solid-keyboard', `deck${deck}`)), `${way} deck`);
-    assert.equal(triangles(all['base.stl']), triangles(stl('solid-keyboard', 'base')), `${way} base`);
+    const all = files(`solid-keyboard-air-${way}`);
+    assert.equal(triangles(all['deck.stl']), triangles(stl('solid-keyboard-air', `deck${deck}`)), `${way} deck`);
+    assert.equal(triangles(all['base.stl']), triangles(stl('solid-keyboard-air', 'base')), `${way} base`);
   }
-  assert.notEqual(triangles(stl('solid-keyboard', 'deck')), triangles(stl('solid-keyboard', 'deck-flex')));
+  assert.notEqual(triangles(stl('solid-keyboard-air', 'deck')), triangles(stl('solid-keyboard-air', 'deck-flex')));
 });
 
-for (const slug of ['split-keyboard', 'solid-keyboard']) test(`${slug}: the prints that keyboards share`, () => {
+for (const slug of ['split-keyboard-air', 'solid-keyboard-air']) test(`${slug}: the prints that keyboards share`, () => {
   const all = files(`${slug}-sls`);
   const used = common(slug).map(({ name, file }) => {
     assert.deepEqual(Buffer.from(all[`${name}.stl`]), readFileSync(`../../${file}.stl`), name);
@@ -51,7 +51,7 @@ for (const slug of ['split-keyboard', 'solid-keyboard']) test(`${slug}: the prin
 });
 
 test('how the shared prints lie on the bed for FDM', () => {
-  const all = files('split-keyboard-fdm');
+  const all = files('split-keyboard-air-fdm');
   /** What rests on the bed, in mm², and the height. */
   const lying = (name: string) => {
     const file = Buffer.from(all[name]);

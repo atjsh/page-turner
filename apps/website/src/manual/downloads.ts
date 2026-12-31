@@ -8,8 +8,8 @@ import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import sharedBed from '../../../../hardware/keyboard/bed.json' with { type: 'json' };
 import keycapBed from '../../../../hardware/keycaps/bed.json' with { type: 'json' };
 import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with { type: 'json' };
-import solidBed from '../../../../hardware/solid-keyboard/enclosure/bed.json' with { type: 'json' };
-import splitBed from '../../../../hardware/split-keyboard/enclosure/bed.json' with { type: 'json' };
+import solidBed from '../../../../hardware/solid-keyboard-air/enclosure/bed.json' with { type: 'json' };
+import splitBed from '../../../../hardware/split-keyboard-air/enclosure/bed.json' with { type: 'json' };
 import { shared } from './shared.ts';
 
 type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
@@ -23,18 +23,18 @@ const products: Record<string, Product> = {
     // Some ways need another shape of some parts. Their files end in these.
     special: { resin: ['-resin'] },
   },
-  'split-keyboard': {
+  'split-keyboard-air': {
     bed: splitBed,
-    keys: 'hardware/split-keyboard/enclosure/keys.csv',
+    keys: 'hardware/split-keyboard-air/enclosure/keys.csv',
     board: 'keyboard/pcb/board',
-    firmware: ['split_keyboard_left', 'split_keyboard_right'],
+    firmware: ['split_keyboard_air_left', 'split_keyboard_air_right'],
     special: { mjf: ['-flex'], fdm: ['-flex', '-flat'], resin: ['-flex'] },
   },
-  'solid-keyboard': {
+  'solid-keyboard-air': {
     bed: solidBed,
-    keys: 'hardware/solid-keyboard/enclosure/keys.csv',
+    keys: 'hardware/solid-keyboard-air/enclosure/keys.csv',
     board: 'keyboard/pcb/board',
-    firmware: ['solid_keyboard'],
+    firmware: ['solid_keyboard_air'],
     special: { mjf: ['-flex'], fdm: ['-flex'], resin: ['-flex'] },
   },
 };

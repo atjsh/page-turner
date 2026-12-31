@@ -9,9 +9,9 @@ import { layers } from './keymap';
 interface Props { language: Language; product: Keyboard; half: Half }
 const { language, product, half } = Astro.props;
 const t = speak(language);
-const [plain, fn] = layers(keymap, product === 'split-keyboard');
+const [plain, fn] = layers(keymap, product === 'split-keyboard-air');
 // On paper there is room for all of a keyboard in one piece, so that has one more map, and its halves are for the screen.
-const whole = product === 'solid-keyboard';
+const whole = product === 'solid-keyboard-air';
 const maps = [...(whole && half === 'L' ? [{ part: 'paper', ...plan(product) }] : []), { part: whole && 'cut', ...plan(product, half) }].map(({ keys: places, ...map }) => {
   const keys = places.map(({ position, ...key }) => {
     const { name = '', seconds } = fn[position];

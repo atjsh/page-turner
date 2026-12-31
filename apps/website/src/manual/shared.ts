@@ -9,7 +9,7 @@ type Shared = {
 };
 
 /** One for each case. */
-const sliders: Record<string, number> = { 'split-keyboard': 2, 'solid-keyboard': 1 };
+const sliders: Record<string, number> = { 'split-keyboard-air': 2, 'solid-keyboard-air': 1 };
 
 /** What a product takes of them, by its key table. */
 export function shared(slug: string, table: string): Shared[] {

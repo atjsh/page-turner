@@ -1,9 +1,0 @@
-boards:
-  - name: split_keyboard_left
-    vendor: others
-    socs:
-      - name: nrf52840
-  - name: split_keyboard_right
-    vendor: others
-    socs:
-      - name: nrf52840

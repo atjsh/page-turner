@@ -1,8 +1,8 @@
 //! What the right half reads on the CC contacts of its inner outlet, and whether it gives 5 V. Run power port.
-//! Limits and counts are those of the firmware, firmware/split-keyboard/port.h.
+//! Limits and counts are those of the firmware, firmware/split-keyboard-air/port.h.
 use anyhow::{Context, Result, ensure};
 
-const HEADER: &str = include_str!("../../../firmware/split-keyboard/port.h");
+const HEADER: &str = include_str!("../../../firmware/split-keyboard-air/port.h");
 
 /// A number from the enum of port.h.
 fn firmware(name: &str) -> Result<f64> {

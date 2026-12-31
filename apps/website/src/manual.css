@@ -660,6 +660,13 @@
   white-space: nowrap;
 }
 
+/* The name of a download with the word after it can be wider than the smallest phones. It breaks at a hyphen there. */
+@media (max-width: 22rem) {
+  .step a code {
+    white-space: normal;
+  }
+}
+
 /* The same circle as in the drawings. */
 .step > ol > li::before {
   content: counter(step);
@@ -836,7 +843,7 @@
   /* The cover. */
   .manual h1 {
     margin-top: 24mm;
-    font-size: 30pt;
+    font-size: 28pt;
   }
 
   .manual .line {

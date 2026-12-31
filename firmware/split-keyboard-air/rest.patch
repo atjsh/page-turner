@@ -1,0 +1,69 @@
+diff --git a/subsys/bluetooth/controller/ll_sw/ull_conn.c b/subsys/bluetooth/controller/ll_sw/ull_conn.c
+index 5a66468..51e4e0a 100644
+--- a/subsys/bluetooth/controller/ll_sw/ull_conn.c
++++ b/subsys/bluetooth/controller/ll_sw/ull_conn.c
+@@ -975,6 +975,47 @@ int ull_conn_llcp(struct ll_conn *conn, uint32_t ticks_at_expire,
+ 	return 0;
+ }
+ 
++/* Split Keyboard Air, see rest.c there. Called after each event with the number of the next one.
++ * Returns how many events apart a Central uses them, a power of two.
++ */
++__weak uint16_t ull_split_event(uint8_t role, uint16_t next)
++{
++	return 1U;
++}
++
++#if defined(CONFIG_BT_CENTRAL)
++/* Number of events that the Central skips before it uses the next one. */
++static uint16_t central_latency_get(struct ll_conn *conn, struct node_rx_event_done *done,
++				    uint16_t next, uint16_t stride)
++{
++	struct lll_conn *lll = &conn->lll;
++
++	/* Skip none with data in the controller, a control procedure under way, after a damaged
++	 * packet, or when the Peripheral has been silent for half of the supervision timeout.
++	 */
++	if (llcp_lr_peek(conn) || llcp_rr_peek(conn) || ull_tx_q_peek(&conn->tx_q) ||
++	    memq_peek(lll->memq_tx.head, lll->memq_tx.tail, NULL) ||
++	    (done->extra.trx_cnt && !done->extra.crc_valid) ||
++	    (conn->supervision_expire &&
++	     conn->supervision_expire * lll->interval * CONN_INT_UNIT_US <
++	     conn->supervision_timeout * 5U * USEC_PER_MSEC)) {
++		return 0U;
++	}
++
++	return -next & (stride - 1U);
++}
++
++/* From a thread, when the stride became 1: do not wait for the end of the current skip. */
++void ull_split_wake(uint16_t handle)
++{
++	if (ll_connected_get(handle)) {
++		(void)ticker_update(TICKER_INSTANCE_ID_CTLR, TICKER_USER_ID_THREAD,
++				    TICKER_ID_CONN_BASE + handle, 0U, 0U, 0U, 0U, 1U, 0U,
++				    NULL, NULL);
++	}
++}
++#endif /* CONFIG_BT_CENTRAL */
++
+ void ull_conn_done(struct node_rx_event_done *done)
+ {
+ 	uint32_t ticks_drift_minus;
+@@ -1294,6 +1335,16 @@ void ull_conn_done(struct node_rx_event_done *done)
+ 	}
+ #endif /* CONFIG_BT_CTLR_CONN_RSSI_EVENT */
+ 
++	const uint16_t next = lll->event_counter + lll->latency_prepare;
++	const uint16_t stride = ull_split_event(lll->role, next);
++#if defined(CONFIG_BT_CENTRAL)
++	if (lll->role == BT_HCI_ROLE_CENTRAL) {
++		lll->latency_event = central_latency_get(conn, done, next, stride);
++	}
++#else
++	ARG_UNUSED(stride);
++#endif /* CONFIG_BT_CENTRAL */
++
+ 	/* check if latency needs update */
+ 	lazy = 0U;
+ 	if ((force) || (latency_event != lll->latency_event)) {

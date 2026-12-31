@@ -1,4 +1,4 @@
-// Split Keyboard USB-C outlet and two independently powered XIAOs. Run power plug split-pair.
+// Split Keyboard Air USB-C outlet and two independently powered XIAOs. Run power plug split-pair.
 use crate::parts::{Charger, U6, half, xiao_supply};
 use crate::port::Rule;
 use anyhow::{Context, Result, ensure};
@@ -304,7 +304,7 @@ impl Link {
         );
         let (halfr, halfl) = (self.half("r"), self.half("l"));
         format!(
-            "Split Keyboard
+            "Split Keyboard Air
 .temp {temp}
 .options method=gear maxord=2 reltol=0.00015 {limits} itl4=300 gmin=1e-13 tnom=25
 .param bulk={bulk} ga={ga} gb={gb} ca={ca} cb={cb}

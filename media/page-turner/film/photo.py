@@ -25,7 +25,7 @@ WHITE = 5.78 * 2 ** (-0.05 - EXPOSURE)  # the paper stays #fafafa at any exposur
 # Camera height in degrees, width of the picture and what it looks at, in millimetres.
 PHOTOS = {
     "white": (14, 68, (0, 0, 0.35)),
-    # For the home page: small, and on the ground line of the Split Keyboard beside it.
+    # For the home page: small, and on the ground line of the Split Keyboard Air beside it.
     "tile": (14, 130.6, (0, 0, -4.8)),
     "assembled": (22, 82, (0, 0, -0.56)),
 }

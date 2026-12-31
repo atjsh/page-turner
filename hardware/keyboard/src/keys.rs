@@ -102,7 +102,7 @@ mod tests {
     fn table_of_split() {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../split-keyboard/enclosure/keys.csv"
+            "/../split-keyboard-air/enclosure/keys.csv"
         );
         let keys = super::keys(path).unwrap();
         assert_eq!(keys.iter().filter(|k| !k.cover()).count(), 62);

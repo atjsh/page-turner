@@ -1,10 +1,10 @@
-Licences of the software in page_turner.uf2, split_keyboard_left.uf2, split_keyboard_right.uf2 and solid_keyboard.uf2
+Licences of the software in page_turner.uf2, split_keyboard_air_left.uf2, split_keyboard_air_right.uf2 and solid_keyboard_air.uf2
 
   Our own code                     MIT                 https://github.com/atjsh/things
   ZMK, zmk-studio-messages         MIT                 https://github.com/zmkfirmware, with changes of our own,
                                                        see firmware/common/zmk.patch
   Zephyr 4.1                       Apache-2.0          https://github.com/zmkfirmware/zephyr, with changes
-                                                       of our own, see firmware/split-keyboard/rest.patch
+                                                       of our own, see firmware/split-keyboard-air/rest.patch
   USB device code of Zephyr        BSD-3-Clause        parts by Bertrik Sikken, Intel and PHYTEC
   nrfx                             BSD-3-Clause        Nordic Semiconductor
   CMSIS                            Apache-2.0          Arm
@@ -14,7 +14,7 @@ Licences of the software in page_turner.uf2, split_keyboard_left.uf2, split_keyb
   libgcc                           GPL-3.0 with the GCC Runtime Library Exception, which lets it be part of any program
 
 ================================================================================
-Page Turner, Split Keyboard and Solid Keyboard
+Page Turner, Split Keyboard Air and Solid Keyboard Air
 ================================================================================
 
 MIT License

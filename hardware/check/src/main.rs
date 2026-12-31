@@ -213,7 +213,7 @@ enum Board {
 enum Side {
     Left,
     Right,
-    /// The Solid Keyboard is not divided.
+    /// The Solid Keyboard Air is not divided.
     Whole,
 }
 
@@ -258,8 +258,8 @@ impl Project {
             Self::Layout(Board::PageTurner(Mount::Surface)) => ("page-turner", "prod2-sm"),
             Self::Layout(Board::PageTurner(Mount::ThroughHole)) => ("page-turner", "prod2-th"),
             Self::Layout(Board::Port) => ("keyboard", "board"),
-            Self::Wiring(Side::Whole) => ("solid-keyboard", "solid"),
-            Self::Wiring(side) => ("split-keyboard", side.name()),
+            Self::Wiring(Side::Whole) => ("solid-keyboard-air", "solid"),
+            Self::Wiring(side) => ("split-keyboard-air", side.name()),
         }
     }
 }
