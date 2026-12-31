@@ -4,6 +4,7 @@
   "language": "Choose your language",
   "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
   "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
+  "menu": "Menu",
   "related": "Related pages",
   "contents": "Contents",
   "save": "Download as PDF",

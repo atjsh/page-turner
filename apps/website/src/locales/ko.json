@@ -4,6 +4,7 @@
   "language": "언어 선택하기",
   "pages": { "overview": "개요", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양" },
   "titles": { "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양" },
+  "menu": "메뉴",
   "related": "관련 페이지",
   "contents": "목차",
   "save": "PDF로 다운로드",

@@ -9,7 +9,7 @@
   --heading: 1.5rem;
   --small: 0.8em;
   --grey: #767676;
-  /* Bar and content share the same left and right edge, at most 60rem apart. */
+  /* Bar, menu and content share the same left and right edge, at most 60rem apart. */
   --gutter: 1rem;
   --edge: max(var(--gutter), calc(50% - 30rem));
 }
@@ -71,7 +71,7 @@ p {
   margin: 0.75rem 0 1.5rem;
 }
 
-p, footer {
+p, footer, #menu [aria-current] {
   color: var(--grey);
 }
 
@@ -94,8 +94,10 @@ a:hover {
   text-decoration: underline;
 }
 
-/* The way home, at the top of every page. */
+/* The top of every page: the way home, and the menu that unfolds over the whole screen. */
 .bar {
+  position: relative;
+  z-index: 3;
   height: 3rem;
   padding: 0 1rem;
   padding: 0 var(--edge);
@@ -107,10 +109,144 @@ a:hover {
   font-weight: 500;
   line-height: 3rem;
   text-decoration: none;
+  transition: opacity 0.24s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-.home:hover, .tiles a:hover {
+.home:hover, #menu a:hover, .tiles a:hover {
   text-decoration: none;
+}
+
+#menu-toggle, #toggle {
+  float: right;
+  width: 3rem;
+  height: 3rem;
+  margin-right: -15px;
+  padding: 0;
+  background: none;
+  outline-offset: -7px;
+}
+
+#menu-toggle {
+  position: relative;
+  z-index: 1;
+}
+
+/* Two lines that meet in the middle, then cross. */
+#menu-toggle path {
+  --away: translateY(-3.5px);
+  --turned: rotate(45deg);
+  transform-origin: 9px 9px;
+  transform: var(--away);
+  animation: 0.24s linear;
+}
+
+#menu-toggle path + path {
+  --away: translateY(3.5px);
+  --turned: rotate(-45deg);
+}
+
+/* Only after a click: a page that has just loaded shows the two lines at once. */
+.menu-closed #menu-toggle path {
+  animation-name: uncross;
+}
+
+.menu-open #menu-toggle path {
+  transform: var(--turned);
+  animation-name: cross;
+}
+
+@keyframes cross {
+  0% { transform: var(--away); animation-timing-function: ease-in; }
+  50% { transform: none; animation-timing-function: ease-out; }
+}
+
+@keyframes uncross {
+  0% { transform: var(--turned); animation-timing-function: ease-in; }
+  50% { transform: none; animation-timing-function: ease-out; }
+}
+
+/* Closing: the links go first, then the sheet folds up. */
+#menu {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 4rem 1rem 2rem;
+  padding: 4rem var(--edge) 2rem;
+  overflow: hidden;
+  background: #fafafc;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.36s cubic-bezier(0.4, 0, 0.6, 1) 0.1s, visibility 0s 0.46s;
+}
+
+.menu-open #menu {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.4s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s;
+}
+
+#menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#menu a {
+  display: inline-block;
+  padding: 0.375rem 0;
+  font-size: var(--heading);
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), transform 0.2s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+#menu .globe {
+  margin: 0.75rem -0.625rem;
+  padding: 0.625rem;
+}
+
+.menu-open #menu a {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.2s;
+  transition-duration: 0.32s;
+}
+
+.menu-open #menu li + li a {
+  transition-delay: 0.26s;
+}
+
+.menu-open #menu li + li + li a {
+  transition-delay: 0.32s;
+}
+
+.menu-open #menu li .globe {
+  transition-delay: 0.38s;
+}
+
+.menu-open {
+  overflow: hidden;
+}
+
+/* The bar comes fully into sight, should the page be scrolled a little. */
+.menu-open .bar {
+  position: fixed;
+  top: 0;
+  right: var(--scrollbar, 0);
+  left: 0;
+}
+
+.menu-open body {
+  padding-top: 3rem;
+  padding-right: var(--scrollbar, 0);
+}
+
+.menu-open .home {
+  opacity: 0;
 }
 
 /* The bar of a product on the pages below its own. It stays in sight, and grows over the page to show the others. */
@@ -140,22 +276,12 @@ a:hover {
   line-height: 3rem;
 }
 
-#toggle {
-  float: right;
-  width: 3rem;
-  height: 3rem;
-  margin-right: -15px;
-  padding: 0;
-  background: none;
-  outline-offset: -7px;
-}
-
 #toggle path {
   transform-origin: 9px 9px;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-[aria-expanded="true"] path {
+#toggle[aria-expanded="true"] path {
   transform: scaleY(-1);
 }
 
@@ -197,9 +323,29 @@ a:hover {
   color: var(--grey);
 }
 
+/* Without scripts the links stand open and there are no buttons. */
 @media (scripting: none) {
-  #toggle {
+  #toggle, #menu-toggle {
     display: none;
+  }
+
+  .bar {
+    height: auto;
+    overflow: hidden;
+  }
+
+  #menu {
+    position: static;
+    clear: both;
+    padding: 0;
+    background: none;
+    visibility: visible;
+    clip-path: none;
+  }
+
+  #menu a {
+    opacity: 1;
+    transform: none;
   }
 
   #related {
@@ -214,8 +360,12 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #toggle path, #related {
+  #toggle path, #related, .home, #menu, .menu-open #menu, #menu a, .menu-open #menu li a, .menu-open #menu li + li a, .menu-open #menu li + li + li a, .menu-open #menu li .globe {
     transition: none;
+  }
+
+  #menu-toggle path {
+    animation: none;
   }
 }
 
@@ -338,12 +488,12 @@ main.wide {
   outline-offset: -7px;
 }
 
-#toggle svg, #film svg {
+#menu-toggle svg, #toggle svg, #film svg {
   display: block;
   margin: auto;
 }
 
-#toggle svg, #film svg, footer svg {
+#menu svg, #menu-toggle svg, #toggle svg, #film svg, footer svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.2;

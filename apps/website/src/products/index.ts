@@ -3,7 +3,7 @@ import pageTurner from './page-turner';
 import solidKeyboard from './solid-keyboard';
 import splitKeyboard from './split-keyboard';
 
-// All products, in the order of the home page.
+// All products, in the order of the menu and the home page.
 export const products: Product[] = [pageTurner, splitKeyboard, solidKeyboard];
 
 /** All have the same pages: how to use the product, and how to build it. */
