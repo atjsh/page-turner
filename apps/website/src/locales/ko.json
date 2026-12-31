@@ -32,6 +32,7 @@
   "contents": "목차",
   "save": "PDF로 다운로드",
   "film": { "watch": "영상 보기", "title": "{{name}} 영상", "shows": "키 동작 영상, 20초", "close": "닫기" },
+  "space": { "view": "내 공간에서 보기", "phone": "휴대폰으로 이 페이지를 열어 보세요.", "code": "이 페이지의 QR 코드", "hint": "책상을 비춘 다음 화면을 누르세요." },
   "viewer": {
     "title": "3D 모델",
     "isolate": "단독",

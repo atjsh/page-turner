@@ -32,6 +32,7 @@
   "contents": "Contents",
   "save": "Download as PDF",
   "film": { "watch": "Watch the film", "title": "{{name}} film", "shows": "Key presses, 20 seconds", "close": "Close" },
+  "space": { "view": "View in your space", "phone": "Open this page on a phone.", "code": "QR code of this page", "hint": "Point at a desk, then tap." },
   "viewer": {
     "title": "3D model",
     "isolate": "Isolate",

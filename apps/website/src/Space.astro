@@ -1,0 +1,70 @@
+---
+// The link to see the product on the visitor's own desk, in real size: on iPhone and iPad in the viewer of the system, on Android on
+// this page. A computer shows a QR code that opens the page on a phone. Where there is no AR on a phone, there is no link.
+// The codes are drawn with https://doodle.niran.dev/ and hold the address of the page.
+import Close from './Close.astro';
+import { code } from './gallery';
+import { speak, type Language } from './i18n';
+interface Props { language: Language; slug: string }
+const { language, slug } = Astro.props;
+const t = speak(language);
+const picture = code(slug, language.code);
+const file = `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${slug}`;
+---
+<li id="space">
+  <a href={picture} data-file={file}>{t('space.view')}</a>
+  <dialog id="code" class="over" aria-label={t('space.view')}>
+    <Close label={t('film.close')} />
+    <div>
+      <img src={picture} width="320" height="320" loading="lazy" alt={t('space.code')} />
+      <p>{t('space.phone')}</p>
+    </div>
+  </dialog>
+  <div id="placing" hidden>
+    <p>{t('space.hint')}</p>
+    <button type="button">{t('film.close')}</button>
+  </div>
+</li>
+
+<script>
+  import { here, over } from './over';
+
+  const space = document.querySelector<HTMLElement>('#space')!;
+  const link = space.querySelector('a')!;
+  const file = link.dataset.file!;
+  const { userAgent, maxTouchPoints, xr } = navigator;
+  // An iPad says that it is a Mac.
+  const apple = /iP(hone|ad|od)/.test(userAgent) || /Macintosh/.test(userAgent) && maxTouchPoints > 1;
+  // Browsers inside other apps say that they can do it too, but cannot. They do not call themselves Safari.
+  const safari = link.relList.supports('ar') && /Safari\//.test(userAgent);
+  if (apple && (safari || /CriOS|FxiOS|EdgiOS|DuckDuckGo/.test(userAgent))) {
+    link.rel = 'ar';
+    link.href = `${file}.usdz#allowsContentScaling=0`;
+    // Safari takes it for AR only if the link begins with a picture.
+    link.prepend(document.createElement('picture'));
+  } else if (apple) space.hidden = true;
+  else if (await xr?.isSessionSupported('immersive-ar').catch(() => false)) {
+    link.addEventListener('click', async event => {
+      event.preventDefault();
+      const root = document.querySelector<HTMLElement>('#placing')!;
+      try {
+        // Right at the tap, as the browser wants it. The visitor may say no to the camera, and then nothing happens.
+        const session = await xr!.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root } });
+        await (await import('./space')).show(session, file, root);
+      } catch (error) {
+        console.warn(error);
+      }
+    });
+  } else if (/Android/.test(userAgent)) space.hidden = true;
+  else {
+    const code = document.querySelector<HTMLDialogElement>('#code')!;
+    if ('showModal' in code) {
+      const open = over(code);
+      link.addEventListener('click', event => {
+        if (!here(event)) return;
+        event.preventDefault();
+        open();
+      });
+    }
+  }
+</script>

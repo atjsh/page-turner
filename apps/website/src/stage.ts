@@ -27,7 +27,7 @@ export const photo = ({ width, middle, elevation }: { width: number; middle: num
 });
 
 /** A soft photo studio: a light tent with a large box above, two at the sides and a dark horizon. */
-function studio() {
+export function studio() {
   const width = 128, height = 64;
   const data = new Uint8Array(width * height * 4);
   const soft = (x: number, edge: number) => 1 / (1 + Math.exp(x / edge));

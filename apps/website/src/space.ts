@@ -1,0 +1,79 @@
+import { DirectionalLight, Group, Mesh, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, WebGLRenderer, type BufferGeometry, type Material } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { outside } from './outside';
+import { loadModel, studio } from './stage';
+
+// "View in your space" on Android: the product stands on the desk that the camera sees, in real size.
+
+/** What has the same material is drawn in one go. */
+function joined(model: Group) {
+  const shapes = new Map<Material, BufferGeometry[]>();
+  for (const { geometry, material, position } of model.children as Mesh<BufferGeometry, Material>[]) {
+    shapes.set(material, [...shapes.get(material) ?? [], geometry.clone().translate(position.x, position.y, position.z)]);
+  }
+  return [...shapes].map(([material, all]) => Object.assign(new Mesh(mergeGeometries(all), material), { castShadow: true, receiveShadow: true }));
+}
+
+/** Shows the product until the visitor leaves. A tap puts it down, and the next one takes it along again. The overlay lies over the
+ * picture of the camera: a line of text, and a button that ends it. */
+export async function show(session: XRSession, file: string, overlay: HTMLElement) {
+  // Chrome 156 for Android does not draw the newer kind of layer (crbug.com/577162402). Headsets need it, phones do not.
+  if (/Android.*Mobile/.test(navigator.userAgent) && !/OculusBrowser/.test(navigator.userAgent)) {
+    delete (window as { XRWebGLBinding?: { prototype: { createProjectionLayer?: unknown } } }).XRWebGLBinding?.prototype.createProjectionLayer;
+  }
+  const close = overlay.querySelector('button')!;
+  close.onclick = () => session.end();
+  close.addEventListener('beforexrselect', event => event.preventDefault());
+  overlay.hidden = false;
+  const ended = new Promise(done => session.addEventListener('end', done, { once: true }));
+  const renderer = new WebGLRenderer({ alpha: true, antialias: true });
+  try {
+    renderer.toneMapping = NeutralToneMapping;
+    renderer.shadowMap.enabled = true;
+    renderer.xr.enabled = true;
+    renderer.xr.setReferenceSpaceType('local');
+    const scene = new Scene();
+    const generator = new PMREMGenerator(renderer);
+    scene.environment = generator.fromEquirectangular(studio()).texture;
+    generator.dispose();
+    const light = new DirectionalLight(0xffffff, 1.35);
+    light.position.set(-0.2, 0.6, 0.2);
+    light.castShadow = true;
+    light.shadow.mapSize.setScalar(2048);
+    light.shadow.normalBias = 0.0003;
+    Object.assign(light.shadow.camera, { left: -0.2, right: 0.2, top: 0.2, bottom: -0.2, near: 0.1, far: 1 });
+    const desk = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.3 }));
+    desk.receiveShadow = true;
+    const place = new Group().add(light, light.target, desk);
+    place.visible = false;
+    scene.add(place);
+    await renderer.xr.setSession(session);
+
+    const [model, parts, eye] = await Promise.all([
+      loadModel(`${file}.glb`), fetch(`${file}.json`).then(response => response.json()), session.requestReferenceSpace('viewer'),
+    ]);
+    place.add(...joined(outside(model, parts)));
+    const ray = await session.requestHitTestSource!({ space: eye });
+    let carried = true;
+    session.addEventListener('select', () => { if (place.visible) carried = !carried; });
+    const camera = new PerspectiveCamera(50, 1, 0.02, 20);
+    renderer.setAnimationLoop((_, frame?: XRFrame) => {
+      const hit = carried && frame?.getHitTestResults(ray!)[0]?.getPose(renderer.xr.getReferenceSpace()!)?.transform;
+      // Only what lies flat: there the "up" of the surface is up.
+      if (hit && hit.matrix[5] > 0.9) {
+        const { x, y, z } = hit.position;
+        const from = renderer.xr.getCamera().position;
+        place.position.set(x, y, z);
+        place.rotation.y = Math.atan2(from.x - x, from.z - z);
+        place.visible = true;
+      }
+      renderer.render(scene, camera);
+    });
+    await ended;
+  } finally {
+    overlay.hidden = true;
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+    await session.end().catch(() => {});
+  }
+}

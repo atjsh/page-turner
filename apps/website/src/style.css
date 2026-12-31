@@ -460,8 +460,8 @@ main.wide {
   height: 100%;
 }
 
-/* The film has the whole screen for itself, and its white goes on around it. */
-#film {
+/* The film or the QR code has the whole screen for itself, and the white of the film goes on around it. */
+.over {
   width: 100%;
   height: 100%;
   max-width: none;
@@ -471,7 +471,7 @@ main.wide {
   background: white;
 }
 
-#film::backdrop {
+.over::backdrop {
   background: none;
 }
 
@@ -487,7 +487,7 @@ main.wide {
 }
 
 /* In line with the right edge of the page. */
-#film button {
+.over > button {
   position: absolute;
   top: 0;
   right: var(--edge);
@@ -500,20 +500,63 @@ main.wide {
   outline-offset: -7px;
 }
 
-#menu-toggle svg, #toggle svg, #film svg {
+#menu-toggle svg, #toggle svg, .over svg {
   display: block;
   margin: auto;
 }
 
-#menu svg, #menu-toggle svg, #toggle svg, #film svg, footer svg {
+#menu svg, #menu-toggle svg, #toggle svg, .over svg, footer svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.2;
   stroke-linecap: round;
 }
 
-.film-open {
+.covered {
   overflow: hidden;
+}
+
+/* The QR code in the middle. */
+#code div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+}
+
+#code img {
+  max-width: 80vmin;
+  height: auto;
+}
+
+/* Over the picture of the camera. */
+#placing {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+#placing p {
+  position: absolute;
+  right: 1rem;
+  bottom: 2rem;
+  left: 1rem;
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  border-radius: 0.7rem;
+  color: black;
+  background: white;
+  text-align: center;
+}
+
+#placing button {
+  position: absolute;
+  top: 2rem;
+  right: 1rem;
 }
 
 /* The legal notice, and below a line the copyright and the links. */
