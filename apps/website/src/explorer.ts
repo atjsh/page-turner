@@ -2,6 +2,7 @@ import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } fro
 import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
 import { cancel, request } from '@things/assembly-guide/frames';
+import { createShade } from './shadow';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
 // The 3D viewer of a product page: loads the model, plays the opening sequence, finds parts, presses keys.
@@ -11,13 +12,18 @@ const element = (id: string) => document.getElementById(id)!;
 export async function mount(product: Product, words: Words, weak: boolean, lost: (gone: boolean) => void) {
   const { viewer } = product;
   const file = import.meta.env.BASE_URL.replace(/\/?$/, '/') + product.slug;
-  const [model, parts] = await Promise.all([
+  const answer = async (kind: string) => {
+    const response = await fetch(file + kind);
+    if (!response.ok) throw new Error(product.slug + kind + ': ' + response.status);
+    return response;
+  };
+  const [model, parts, shades] = await Promise.all([
     loadModel(file + '.glb'),
-    fetch(file + '.json').then((response): Promise<Part[]> => {
-      if (!response.ok) throw new Error(product.slug + '.json: ' + response.status);
-      return response.json();
-    }),
+    answer('.json').then((response): Promise<Part[]> => response.json()),
+    answer('.shade').then(response => response.arrayBuffer()),
   ]);
+  model.updateMatrixWorld(true);
+  const shade = createShade(new Uint8Array(shades), model, parts, viewer.still);
   const canvas = element('model') as HTMLCanvasElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
@@ -56,6 +62,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       const [first] = sources;
       const material = first.material.clone();
       const veiled = Object.assign(material.clone(), { colorWrite: false, transparent: true });
+      for (const skin of [material, veiled]) shade.dress(name, skin, first.geometry);
       let mesh: Surface = first;
       let veil: Surface;
       if (sources.length > 1) {
@@ -92,7 +99,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     return { all: kinds.filter(({ name }) => name === kind.name || belongs[name] === kind.name) as Kind[], button, title, size, terms: `${title} ${others}`.toLowerCase() };
   });
   type Entry = typeof entries[number];
-  const stage = createStage(canvas, model, weak, lost);
+  const stage = createStage(canvas, model, viewer.still, weak, lost);
+  model.add(shade.paper);
   const { controls } = stage;
   panel.replaceChildren(...entries.map(entry => entry.button));
 
@@ -115,6 +123,9 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   /** Every part keeps its own colours. What stands in front of the lock, or of a selected part, turns see-through. */
   function paint() {
     const lock = selected ? 0 : fade(at);
+    // The shade is made for the closed product.
+    const closed = single ? 0 : 1 - smooth(Math.min(1, at / 0.4));
+    shade.set(closed);
     for (const kind of kinds) {
       const active = selected?.all.includes(kind);
       for (const { object } of kind.pieces) object.visible = !single || !!active;
@@ -128,12 +139,14 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
         material.transparent = transparent;
         material.depthWrite = !transparent;
         veil.visible = opacity === 1 && ghost > 0;
+        // The model's own shade is that of the parts apart.
+        material.aoMapIntensity = 1 - closed;
         mesh.renderOrder = ghost > 0 ? 2 : 0;
         mesh.castShadow = mesh.receiveShadow = opacity === 1 && ghost < 0.5;
       }
     }
     // The case stops casting its shadow halfway, so the shadow is gone just then.
-    stage.shadow(Math.abs(1 - 2 * lock));
+    stage.shadow(Math.abs(1 - 2 * lock), 1 - closed);
   }
 
   function measure() {
@@ -150,19 +163,22 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   let placing = false;
   let turn = 0; // how far the closed product has turned by itself, in degrees
   let turning = false;
+  function stopTurn() {
+    turning = false;
+    stage.slow(false);
+  }
   const present = (): Camera => ({
     ...angles(stage.camera.position.clone().sub(controls.target)),
     distance: controls.getDistance(), target: controls.target.clone(),
   });
   function guided(): Camera {
-    const { angle, elevation, target, ...shot } = view(viewer.views, at);
-    const [times, ...shift] = viewer.room ?? [1, 0, 0, 0];
+    const { still, views, flat, room: [times, ...shift] = [1, 0, 0, 0] } = viewer;
+    const { radius, ...next } = view(views, at);
+    const guide = mix(photo(still), { ...next, distance: stage.reach(radius, flat) }, smooth(Math.min(1, at / views[0][0])));
     const cabled = plugged(Math.max(0, ...cables.map(({ amount }) => amount)));
-    const radius = shot.radius * (1 + (times - 1) * cabled);
-    target.addScaledVector(toModel(shift), cabled);
-    // Turned sideways, a wide product is taller on the screen.
-    const flat = viewer.flat && viewer.flat * (1 + 0.28 * Math.sin(turn * Math.PI / 180) ** 2);
-    const guide = { angle: angle + turn, elevation, target, distance: stage.reach(radius, flat) };
+    guide.angle += turn;
+    guide.distance *= 1 + (times - 1) * cabled;
+    guide.target.addScaledVector(toModel(shift), cabled);
     if (!free) return guide;
     const keep = Math.max(0, 1 - Math.abs(at - free.at) / 0.2);
     return {
@@ -239,24 +255,22 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   }
 
   /** Play from here to a stop, or jump there when less motion is wanted. A new stop may come halfway. */
-  function go(stop: number, opening?: Camera) {
+  function go(stop: number) {
     clear();
-    turning = false;
+    stopTurn();
     turn = 0;
     goal = stop;
     bar.value = String(stop);
     bar.setAttribute('aria-valuetext', words.steps[stop]);
     const from = at;
-    const first = opening ?? present();
-    // The still picture fades out first, over a view that stands still.
-    const wait = opening ? 350 : 0;
-    const length = wait + Math.min(5500, 700 + 1600 * Math.abs(stop - from));
+    const first = present();
+    const length = Math.min(5500, 700 + 1600 * Math.abs(stop - from));
     free = undefined;
     tween('opening', motion(length), t => {
       at = from + (stop - from) * smooth(t);
       place();
       stage.move();
-      shoot(free ? guided() : mix(first, guided(), smooth(Math.min(1, Math.max(0, t * length - wait) / 700))));
+      shoot(free ? guided() : mix(first, guided(), smooth(Math.min(1, t * length / 700))));
     });
   }
   bar.oninput = () => go(Number(bar.value));
@@ -280,18 +294,20 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     const ROUND = 24_000, ROUNDS = 2, EASE = 1500;
     const end = ROUND * ROUNDS;
     let [clock, before, way, seen] = [0, performance.now(), 0, false];
+    // The still picture fades out first, over a view that stands still.
+    const start = before + 400;
     turning = !still.matches;
-    const stop = () => { turning = false; };
+    stage.slow(turning);
     const box = canvas.parentElement!;
-    box.addEventListener('pointerdown', stop);
-    box.addEventListener('keydown', event => { if (event.key !== 'Tab') stop(); });
-    controls.addEventListener('start', stop);
+    box.addEventListener('pointerdown', stopTurn);
+    box.addEventListener('keydown', event => { if (event.key !== 'Tab') stopTurn(); });
+    controls.addEventListener('start', stopTurn);
     // It waits while it is out of sight.
     const sight = new IntersectionObserver(([{ isIntersecting }]) => { seen = isIntersecting; }, { threshold: 0.3 });
     sight.observe(canvas);
     const frame = (time: number) => {
       const over = goal > 0 || clock >= end;
-      if (seen && !running.get('opening')) clock += Math.min(100, Math.max(0, time - before));
+      if (seen && time > start && !running.get('opening')) clock += Math.min(100, Math.max(0, time - before));
       before = time;
       const next = over ? 0 : Math.floor(clock / ROUND * ways.length) % ways.length;
       if (next !== way) connect(ways[way = next]);
@@ -302,7 +318,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
         shoot(guided());
       }
       if (over) {
-        stop();
+        stopTurn();
         sight.disconnect();
       } else request(frame);
     };
@@ -533,7 +549,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     resize();
     if (!single) shoot(guided());
   }).observe(canvas);
-  // Begin exactly on the placeholder picture, then turn to the first view.
-  go(0, photo(viewer.still));
+  bar.value = '0';
+  bar.setAttribute('aria-valuetext', words.steps[0]);
+  shoot(guided());
   if (viewer.connections) tour(viewer.connections);
 }

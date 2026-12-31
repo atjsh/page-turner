@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { Texture, type Group } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { Still } from './light.ts';
 import { outside } from './outside.ts';
-import { shaded } from './shade.ts';
+import { shaded, shades } from './shade.ts';
 
-/** The outside of a product. */
-export async function shell(slug: string) {
+async function load(slug: string) {
   const file = readFileSync(`public/${slug}.glb`);
   // Node cannot read pictures. The only one there is a soft shade, which shade.ts makes for all products.
   const size = file.readUInt32LE(12);
@@ -18,8 +18,14 @@ export async function shell(slug: string) {
   }
   file.write(JSON.stringify(rest).padEnd(size), 20);
   const { scene } = await new GLTFLoader().parseAsync(new Uint8Array(file).buffer, '');
-  return outside(scene as Group, JSON.parse(readFileSync(`public/${slug}.json`, 'utf8')));
+  return [scene as Group, JSON.parse(readFileSync(`public/${slug}.json`, 'utf8'))] as const;
 }
+
+/** The outside of a product. */
+export const shell = async (slug: string) => outside(...await load(slug));
+
+/** The shade of a closed product, for the website. */
+export const shade = async (slug: string, still: Still) => shades(...await load(slug), still);
 
 /** The strip from black to white, dressed up as the canvas that the exporter would draw a picture on: Node has none. */
 class Strip {

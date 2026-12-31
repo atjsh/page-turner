@@ -1,4 +1,5 @@
-"""Render the case pictures for the gallery into media/page-turner/out/stills.
+"""Render the case pictures for the gallery into media/page-turner/out/stills. The camera and the lamps of white.png go
+into media/stills.json, from where the 3D model on the website has them.
 
 blender -b --factory-startup --python-exit-code 1 -P media/page-turner/film/photo.py
 """
@@ -8,6 +9,7 @@ import sys
 sys.dont_write_bytecode = True  # new files inside Blender.app break its signature
 
 import csv
+import json
 from math import cos, pi, radians, sin
 from pathlib import Path
 
@@ -22,6 +24,7 @@ MODEL = here.parents[2] / "hardware/page-turner/enclosure"
 RIGS = here / "rigs"
 EXPOSURE = 0.75
 WHITE = 5.78 * 2 ** (-0.05 - EXPOSURE)  # the paper stays #fafafa at any exposure
+CONTACT = 3.95  # how far the shadow on the paper goes, in mm
 # Camera height in degrees, width of the picture and what it looks at, in millimetres.
 PHOTOS = {
     "white": (14, 68, (0, 0, 0.35)),
@@ -94,7 +97,7 @@ def ground(s, reach):
                 socket.default_value = value
         return n
 
-    ao = add("AmbientOcclusion", None, 3.95, samples=8).outputs["AO"]
+    ao = add("AmbientOcclusion", None, CONTACT, samples=8).outputs["AO"]
     ao = add("Math", ao, 2.45, operation="POWER").outputs[0]
     ao = add("Math", ao, 0.966, 0.034, operation="MULTIPLY_ADD").outputs[0]
     where = add("NewGeometry").outputs["Position"]
@@ -128,18 +131,48 @@ def camera(s, height, width, target):
     lens.dof.use_dof, lens.clip_start, lens.clip_end = False, 0.04, 4500
 
 
+def record(s, product, scale, height, width, target):
+    """Camera and lamps in mm of the real product. The brightness is that on the film."""
+    file = here.parents[1] / "stills.json"
+    known = json.loads(file.read_text()) if file.exists() else {}
+    exposed = 2**EXPOSURE
+    lamps = []
+    for o in sorted((o for o in s.objects if o.type == "LIGHT"), key=lambda o: o.name):
+        lamp, round_ = o.data, o.data.shape == "ELLIPSE"
+        sizes = lamp.size, lamp.size_y
+        area = sizes[0] * sizes[1] * (pi / 4 if round_ else 1)
+        across, up = (o.matrix_world.to_3x3().col[i].normalized() * sizes[i] / 2 / scale for i in (0, 1))
+        middle = o.matrix_world.translation / scale
+        lamps.append({
+            "name": o.name, "round": round_, "light": round(exposed * lamp.energy / (pi * area), 3),
+            **{key: [round(n, 2) for n in v] for key, v in (("middle", middle), ("across", across), ("up", up))},
+        })
+    sky = s.world.node_tree.nodes["Background"].inputs
+    known[product] = {
+        "width": round(width / scale, 1), "middle": round(target[2] / scale, 2), "elevation": height,
+        "contact": round(CONTACT / scale, 2), "desk": round(s.objects["Backdrop"].location.z / scale, 2),
+        "sky": round(exposed * sky["Color"].default_value[0] * sky["Strength"].default_value, 3), "lamps": lamps,
+    }
+    file.write_text(json.dumps(known, sort_keys=True) + "\n")
+
+
 def page_turner(s):
     model(s)
     lights(s)
+    return 1
 
 
-def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023):
+def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023, product=None):
+    """The scene says how large it is beside the real product, whose name keeps the camera and the lamps."""
     bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
     s = bpy.context.scene
     nylon(s)
-    scene(s)
+    scale = scene(s)
     ground(s, reach)
     camera(s, height, width, target)
+    bpy.context.view_layer.update()
+    if product:
+        record(s, product, scale, height, width, target)
     r, c = s.render, s.cycles
     r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1280, 100
     r.image_settings.file_format = "PNG"
@@ -158,4 +191,4 @@ def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023)
 
 if __name__ == "__main__":
     for name, view in PHOTOS.items():
-        shoot(here.parent / f"out/stills/{name}.png", page_turner, *view)
+        shoot(here.parent / f"out/stills/{name}.png", page_turner, *view, product="page-turner" if name == "white" else None)

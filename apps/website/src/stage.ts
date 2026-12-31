@@ -1,11 +1,14 @@
 import {
-  Box2, Box3, DataTexture, DirectionalLight, EquirectangularReflectionMapping, Group, LinearFilter,
-  MathUtils, NeutralToneMapping, Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Spherical,
+  Box2, Box3, CustomToneMapping, DataTexture, DataUtils, DirectionalLight, EquirectangularReflectionMapping, Group, HalfFloatType,
+  LinearFilter, MathUtils, Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, RGBAFormat, Scene, ShaderChunk, Spherical,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { paint, rapid } from '@things/assembly-guide/frames';
+import { bounce, filmShader, rays, type Still } from './light';
+
+ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', filmShader);
 
 export const loadModel = async (url: string) => (await new GLTFLoader().loadAsync(url)).scene as Group;
 
@@ -22,53 +25,52 @@ export function angles(from: Vector3) {
 }
 
 /** The camera of the still pictures: 94 mm lens on a 36 mm frame, 3:2, from the front. */
-export const photo = ({ width, middle, elevation }: { width: number; middle: number; elevation: number }) => ({
+export const photo = ({ width, middle, elevation }: Still) => ({
   angle: 180, elevation, distance: 0.001 * width * 94 / 36, target: new Vector3(0, 0.001 * middle, 0),
 });
 
-/** A soft photo studio: a light tent with a large box above, two at the sides and a dim horizon. */
-export function studio() {
+/** The studio of the still picture, for light from all sides. One lamp leaves a share of its light to the one with the shadows. */
+function studio(still: Still, key: string, share: number) {
   const width = 128, height = 64;
-  const data = new Uint8Array(width * height * 4);
-  const soft = (x: number, edge: number) => 1 / (1 + Math.exp(x / edge));
-  for (let row = 0; row < height; row++) {
-    for (let column = 0; column < width; column++) {
-      const up = Math.sin(Math.PI * ((row + 0.5) / height - 0.5));
-      const turn = 2 * Math.PI * (column + 0.5) / width;
-      const side = Math.abs(Math.cos(turn));
-      let light = up > 0 ? 0.32 + 0.12 * up : 0.32 - 0.6 * up * (0.5 + 0.5 * Math.cos(turn - 0.8));
-      light += 0.5 * soft(0.75 - up, 0.06);
-      light += 0.42 * soft(0.72 - side, 0.05) * soft(Math.abs(up - 0.3) - 0.22, 0.04);
-      const value = Math.round(255 * Math.min(1, light));
-      data.set([value, value, value, 255], 4 * (row * width + column));
-    }
+  const data = new Float32Array(width * height).fill(bounce(still)).fill(still.sky, width * height / 2);
+  for (const { name, from, light } of rays(still)) {
+    const { x, y, z } = from.normalize();
+    const row = Math.floor(height * (Math.asin(y) / Math.PI + 0.5));
+    const column = Math.floor(width * (Math.atan2(z, x) / (2 * Math.PI) + 0.5)) % width;
+    const size = 2 * Math.PI ** 2 / (width * height) * Math.cos(Math.PI * ((row + 0.5) / height - 0.5));
+    data[row * width + column] += light * (name === key ? 1 - share : 1) / size;
   }
-  const texture = new DataTexture(data, width, height);
+  const colors = Uint16Array.from({ length: 4 * data.length }, (_, i) => DataUtils.toHalfFloat(i % 4 < 3 ? data[i >> 2] : 1));
+  const texture = new DataTexture(colors, width, height, RGBAFormat, HalfFloatType);
   texture.mapping = EquirectangularReflectionMapping;
   texture.magFilter = texture.minFilter = LinearFilter;
   texture.needsUpdate = true;
   return texture;
 }
 
-export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boolean, lost: (gone: boolean) => void) {
+/** The lamp that casts the shadows of the parts on each other, and how much of its light does so. */
+const KEY = 'Silk', SHARE = 0.3;
+
+export function createStage(canvas: HTMLCanvasElement, model: Group, still: Still, weak: boolean, lost: (gone: boolean) => void) {
   const surface = rapid ? canvas.transferControlToOffscreen() : canvas;
   const renderer = new WebGLRenderer({ canvas: surface, antialias: !weak, alpha: true });
   const sharp = Math.min(window.devicePixelRatio, weak ? 1.25 : 2);
-  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMapping = CustomToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   const scene = new Scene();
-  scene.environmentIntensity = 1.35;
   function lightRoom() {
-    const room = studio();
+    const room = studio(still, KEY, SHARE);
     const generator = new PMREMGenerator(renderer);
     scene.environment = generator.fromEquirectangular(room).texture;
     room.dispose();
     generator.dispose();
   }
   lightRoom();
-  const light = new DirectionalLight(0xffffff, 0.9);
+  const side = new Vector3();
+  for (const { name, from, light } of rays(still)) if (name === KEY) side.addScaledVector(from.normalize(), light);
+  const light = new DirectionalLight(0xffffff, 0);
   light.castShadow = true;
   light.shadow.mapSize.setScalar(weak ? 1024 : 2048);
   light.shadow.radius = 4;
@@ -82,9 +84,10 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
   let turned = 0;
   let settling = 0;
   let steps = 0;
+  let crisp = true;
   function render() {
-    // Half the resolution in motion, so that more frames are ready in time. What stands still is sharp, and so is a single jump.
-    const ratio = settling && steps++ ? Math.max(1, sharp / 2) : sharp;
+    // Half the resolution in motion, so that more frames are ready in time. What stands still is sharp, and so are a single jump and a slow turn.
+    const ratio = settling && steps++ && (weak || !crisp) ? Math.max(1, sharp / 2) : sharp;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     // Small turns do not show, and the shadow is the costly part.
     if (Math.abs(controls.getAzimuthalAngle() - turned) > 0.03) shade();
@@ -107,6 +110,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     draw();
   }
   controls.addEventListener('change', move);
+  controls.addEventListener('start', () => { crisp = false; });
 
   function shade() {
     // The studio turns with the visitor, as if the model stood on a turntable. The shadow camera
@@ -114,7 +118,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     turned = controls.getAzimuthalAngle();
     scene.environmentRotation.y = turned;
     bounds.getCenter(light.target.position);
-    light.position.set(-0.5, 1.1, 0.55).applyAxisAngle(new Vector3(0, 1, 0), turned)
+    light.position.copy(side).applyAxisAngle(new Vector3(0, 1, 0), turned)
       .setLength(radius * 2).add(light.target.position);
     const area = light.shadow.camera;
     area.left = area.bottom = -radius;
@@ -134,8 +138,16 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     draw();
   }
 
-  /** Strength of the shadow, 0 to 1. */
-  const shadow = (strength: number) => { light.shadow.intensity = strength; };
+  /** Whether it moves so slowly that a softer picture would show. */
+  const slow = (on: boolean) => { crisp = on; };
+
+  /** Strength of the shadow, 0 to 1, and how far the product is open. Without the shade of the closed one, more light has to come
+   * from one side. */
+  function shadow(strength: number, open: number) {
+    light.shadow.intensity = strength;
+    light.intensity = SHARE * side.length() * (1 + 1.4 * open);
+    scene.environmentIntensity = 1 - 0.4 * open;
+  }
 
   /** Distance at which a ball of this size fills the view, or a flatter shape of the same width. */
   const reach = (size: number, flat = 1) => size / Math.sin(MathUtils.degToRad(camera.fov / 2)) * Math.max(flat, 1 / camera.aspect);
@@ -199,5 +211,5 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, weak: boole
     area.expandByVector(new Vector2(2 * pixels / canvas.clientWidth, 2 * pixels / canvas.clientHeight));
     return area.containsPoint(pointer(x, y));
   }
-  return { camera, controls, move, measure, shadow, reach, aim, pick, near, draw, render, resize };
+  return { camera, controls, move, measure, slow, shadow, reach, aim, pick, near, draw, render, resize };
 }

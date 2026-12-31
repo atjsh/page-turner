@@ -1,4 +1,5 @@
 import table from '../../../../hardware/split-keyboard-air/enclosure/keys.csv?raw';
+import stills from '../../../../media/stills.json';
 import type { Cable, Point, Product } from '../sequence';
 import { codes, viewer } from './keyboard';
 
@@ -38,7 +39,6 @@ const product: Product = {
   viewer: {
     ...viewer,
     views: [
-      [0, -180, 48, 170, 0, 0, 9],
       [1, -180, 42, 178, 0, 0, 24],
       [2, -168, 32, 178, 0, 0, 30],
       [2.4, -160, -14, 172, 0, 0, 14],
@@ -49,7 +49,7 @@ const product: Product = {
     connections: [[], ['computer right'], ['computer right', 'halves'], ['computer right', 'computer left']],
     cables,
     room: [1.14, 0, 26, 0],
-    still: { width: 367.5, middle: 17.3, elevation: 24 },
+    still: stills['split-keyboard-air'],
     codes: codes(table),
   },
 };

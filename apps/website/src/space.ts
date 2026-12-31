@@ -1,9 +1,33 @@
-import { DirectionalLight, Group, Mesh, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, WebGLRenderer, type BufferGeometry, type Material } from 'three';
+import { DataTexture, DirectionalLight, EquirectangularReflectionMapping, Group, LinearFilter, Mesh, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, WebGLRenderer, type BufferGeometry, type Material } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { outside } from './outside';
-import { loadModel, studio } from './stage';
+import { loadModel } from './stage';
 
 // "View in your space" on Android: the product stands on the desk that the camera sees, in real size.
+
+/** A soft photo studio: a light tent with a large box above, two at the sides and a dim horizon. */
+function studio() {
+  const width = 128, height = 64;
+  const data = new Uint8Array(width * height * 4);
+  const soft = (x: number, edge: number) => 1 / (1 + Math.exp(x / edge));
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      const up = Math.sin(Math.PI * ((row + 0.5) / height - 0.5));
+      const turn = 2 * Math.PI * (column + 0.5) / width;
+      const side = Math.abs(Math.cos(turn));
+      let light = up > 0 ? 0.32 + 0.12 * up : 0.32 - 0.6 * up * (0.5 + 0.5 * Math.cos(turn - 0.8));
+      light += 0.5 * soft(0.75 - up, 0.06);
+      light += 0.42 * soft(0.72 - side, 0.05) * soft(Math.abs(up - 0.3) - 0.22, 0.04);
+      const value = Math.round(255 * Math.min(1, light));
+      data.set([value, value, value, 255], 4 * (row * width + column));
+    }
+  }
+  const texture = new DataTexture(data, width, height);
+  texture.mapping = EquirectangularReflectionMapping;
+  texture.magFilter = texture.minFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
 
 /** What has the same material is drawn in one go. */
 function joined(model: Group) {

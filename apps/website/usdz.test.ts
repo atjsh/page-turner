@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { Box3, Texture, Vector3, type BufferGeometry, type Mesh, type MeshStandardMaterial } from 'three';
-import { boards, inner } from './src/outside.ts';
+import { boards, DESK, inner } from './src/outside.ts';
 import { shaded } from './src/shade.ts';
-import { shell } from './src/usdz.ts';
+import { shade, shell } from './src/usdz.ts';
 
 process.chdir(import.meta.dirname);
 const products = ['page-turner', 'split-keyboard-air', 'solid-keyboard-air'];
@@ -31,4 +31,15 @@ test('the shade: dark between the keys, light on top of them', async () => {
   });
   assert.ok(Math.min(...new Set(shades)) < 0.65 && Math.max(...new Set(shades)) > 0.99);
   assert.equal(new Box3().setFromObject(model).min.y.toFixed(6), '0.000000');
+});
+
+test('the website: a camera and lamps for every product, and a shade that is dark below and light on top', async () => {
+  const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
+  assert.deepEqual(Object.keys(stills).sort(), [...products].sort());
+  const bytes = await shade('page-turner', stills['page-turner']);
+  const [columns, rows] = DESK;
+  const desk = bytes.subarray(0, columns * rows);
+  assert.equal(desk[0], 0);
+  assert.ok(desk[(rows / 2 + 0.5) * columns] > 100);
+  assert.equal(Math.max(...bytes.subarray(columns * rows)), 255);
 });

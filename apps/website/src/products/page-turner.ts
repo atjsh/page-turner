@@ -1,5 +1,6 @@
 import type { Product, Track, View } from '../sequence';
 import paths from '../../../../hardware/page-turner/manual/tracks.json';
+import stills from '../../../../media/stills.json';
 
 // The assembly guide follows these same tracks in reverse.
 const tracks: Record<string, Track> = paths as unknown as Record<string, Track>;
@@ -7,7 +8,6 @@ const tracks: Record<string, Track> = paths as unknown as Record<string, Track>;
 // Camera: place, degrees from the USB side (180 is the front), degrees above the desk, radius in view,
 // point in view. It stays on the front side and goes round to the back only for the screw.
 const views: View[] = [
-  [0, -180, 14, 27.5, 0, 0, 0.35],
   [0.4, -152, 14, 9.5, -10.4, 16.5, -7.2],
   [1, -152, 14, 9.5, -10.4, 16.5, -7.2],
   [1.5, -35, 12, 27, -2, 6, -3],
@@ -53,7 +53,7 @@ const product: Product = {
     small: goal => ['Slider', 'Rear screw', ...goal > 2 ? ['CR2032'] : []],
     track: ({ name }) => tracks[name],
     views,
-    still: { width: 68, middle: 0.35, elevation: 14 },
+    still: stills['page-turner'],
     caps: ['Left keycap', 'Right keycap'],
     switches: ['Left switch', 'Right switch'],
     travel: 2.8,

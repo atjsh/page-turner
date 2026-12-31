@@ -3,12 +3,13 @@
   visibility: hidden;
 }
 
-/* Nothing tells of the loading: the picture stands there, and the controls come softly once they work. */
-[data-3d]:not(canvas) {
+/* Nothing tells of the loading: the picture stands there, and the controls come softly once they work. The model comes as fast
+   as the picture goes. Both are ink on the stage, so together they are always as dark as one. */
+[data-3d] {
   transition: opacity 0.35s;
 }
 
-.loading [data-3d]:not(canvas) {
+.loading [data-3d] {
   opacity: 0;
 }
 
@@ -26,7 +27,7 @@
 .live #still, .loading #still {
   height: calc(100% - 3.25rem);
   object-fit: contain;
-  /* The stage shows through the paper of the picture, and the product comes out as light as the model that follows. */
+  /* The stage shows through the paper of the picture. */
   filter: url(#ink);
   transition: opacity 0.35s;
 }
@@ -163,7 +164,7 @@ canvas:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live #still, .loading #still {
+  .live #still, .loading #still, canvas {
     transition: none;
   }
 }

@@ -1,4 +1,5 @@
 import { between, place, smooth, type Point, type Track } from '@things/assembly-guide/motion';
+import type { Still } from './light';
 export { between, place, pose, smooth, type Key, type Point, type Track } from '@things/assembly-guide/motion';
 
 // What a product file in products/ says about its page and its viewer, and the arithmetic of the opening
@@ -56,8 +57,8 @@ export type Viewer = {
   cables?: Record<string, Cable>;
   /** How far the camera steps back for a cable, and the shift of what it looks at, in mm. */
   room?: [times: number, ...shift: Point];
-  /** The camera of the still picture: width at the model, height of its middle, both in mm, and degrees above the desk. */
-  still: { width: number; middle: number; elevation: number };
+  /** The still picture. The closed product looks the same, and the first of the views is where the camera arrives from there. */
+  still: Still;
   /** Keycaps, the switches below them, how far they go, and from which stop on they are off. */
   caps: string[];
   switches: string[];

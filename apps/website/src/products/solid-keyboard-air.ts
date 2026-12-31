@@ -1,4 +1,5 @@
 import table from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
+import stills from '../../../../media/stills.json';
 import type { Product } from '../sequence';
 import { codes, viewer } from './keyboard';
 
@@ -19,7 +20,6 @@ const product: Product = {
   viewer: {
     ...viewer,
     views: [
-      [0, -180, 48, 160, 0, 0, 9],
       [1, -180, 42, 168, 0, 0, 24],
       [2, -168, 32, 168, 0, 0, 30],
       [2.4, -160, -14, 162, 0, 0, 14],
@@ -31,7 +31,7 @@ const product: Product = {
     connections: [[], ['computer']],
     cables: { computer: { ports: [[0, 47.2, 4.33]], by: [[0, 200, 4.33]] } },
     room: [1.14, 0, 26, 0],
-    still: { width: 338.9, middle: 16, elevation: 24 },
+    still: stills['solid-keyboard-air'],
     codes: codes(table),
   },
 };

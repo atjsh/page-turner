@@ -72,11 +72,12 @@ def model(s, halves, widest):
         flat = o.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
         flat.keep_sharp, flat.weight = True, 100
     s.objects["Backdrop"].location.z = -0.01
+    return scale
 
 
 def scene(s, halves, widest):
     """Page Turner's lamps, further away and smaller, so that the small steps of the caps show."""
-    model(s, halves, widest)
+    scale = model(s, halves, widest)
     photo.lights(s)
     bpy.context.view_layer.update()
     for name, power in LAMPS.items():
@@ -86,9 +87,11 @@ def scene(s, halves, widest):
         lamp.data.size /= 2
         if lamp.data.shape in ("RECTANGLE", "ELLIPSE"):
             lamp.data.size_y /= 2
+    return scale
 
 
 # Small keys need a cleaner picture than two large ones.
 for name, (halves, widest) in PHOTOS.items():
     view = HEIGHT, FRAME, (0, 0, MIDDLE)
-    photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01)
+    photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01,
+                product=product if name == "white" else None)
