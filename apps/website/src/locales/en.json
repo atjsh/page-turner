@@ -12,7 +12,6 @@
     "title": "3D model",
     "isolate": "Isolate",
     "inside": "Inside",
-    "connection": "Connection",
     "find": "Find a part",
     "parts": "Parts",
     "empty": "No matches",
@@ -121,8 +120,7 @@
       "CR2032": ["Battery", "CR2032 coin cell"],
       "Base": ["Base", "case feet rubber nut hook"],
       "Rear screw": ["Rear screw", "M1.6"]
-    },
-    "connections": []
+    }
   },
   "split-keyboard": {
     "name": "Split Keyboard",
@@ -162,12 +160,6 @@
       "Nut": ["Case nuts", "M1.6"],
       "Door screw": ["Battery door screws", "M1.6"],
       "Door nut": ["Battery door nuts", "M1.6"]
-    },
-    "connections": [
-      { "name": "Fully wireless", "text": "Both halves run on batteries and connect to the computer by Bluetooth." },
-      { "name": "USB on the right", "text": "The right half connects to the computer by USB. The left half runs on batteries." },
-      { "name": "Shared power", "text": "The right half shares its USB power with the left. They still talk wirelessly." },
-      { "name": "USB on both", "text": "Each half has its own USB power. They still talk wirelessly." }
-    ]
+    }
   }
 }

@@ -148,6 +148,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   type Camera = { angle: number; elevation: number; distance: number; target: Vector3 };
   let free: Camera & { at: number } | undefined;
   let placing = false;
+  let turn = 0; // how far the closed product has turned by itself, in degrees
+  let turning = false;
   const present = (): Camera => ({
     ...angles(stage.camera.position.clone().sub(controls.target)),
     distance: controls.getDistance(), target: controls.target.clone(),
@@ -158,7 +160,9 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     const cabled = plugged(Math.max(0, ...cables.map(({ amount }) => amount)));
     const radius = shot.radius * (1 + (times - 1) * cabled);
     target.addScaledVector(toModel(shift), cabled);
-    const guide = { angle, elevation, target, distance: stage.reach(radius, viewer.flat) };
+    // Turned sideways, a wide product is taller on the screen.
+    const flat = viewer.flat && viewer.flat * (1 + 0.28 * Math.sin(turn * Math.PI / 180) ** 2);
+    const guide = { angle: angle + turn, elevation, target, distance: stage.reach(radius, flat) };
     if (!free) return guide;
     const keep = Math.max(0, 1 - Math.abs(at - free.at) / 0.2);
     return {
@@ -237,6 +241,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   /** Play from here to a stop, or jump there when less motion is wanted. A new stop may come halfway. */
   function go(stop: number, opening?: Camera) {
     clear();
+    turning = false;
+    turn = 0;
     goal = stop;
     bar.value = String(stop);
     bar.setAttribute('aria-valuetext', words.steps[stop]);
@@ -255,14 +261,9 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   }
   bar.oninput = () => go(Number(bar.value));
 
-  /** Plug in the cables of one way to connect it, and pull out the others. */
-  const ways = [...document.querySelectorAll('#connections button')];
-  function connect(chosen: number) {
-    const used = viewer.connections![chosen];
-    ways.forEach((button, i) => button.setAttribute('aria-pressed', String(i === chosen)));
-    element('connection').textContent = words.connections[chosen].text;
+  /** Plug in these cables and pull out the others. */
+  function connect(used: string[]) {
     const from = cables.map(({ amount }) => amount);
-    if (goal || single) go(0);
     tween('cables', motion(900), t => {
       cables.forEach((cable, i) => { cable.amount = from[i] + (Number(used.includes(cable.name)) - from[i]) * smooth(t); });
       place();
@@ -270,7 +271,43 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       if (!running.get('opening')) shoot(guided());
     });
   }
-  ways.forEach((button, i) => button.addEventListener('click', () => connect(i)));
+
+  /**
+   * The closed product turns slowly and shows every way to connect it once in each round. After the last round it rests
+   * without cables, as at the start. A touch stops the turn only, and taking it apart ends all of it.
+   */
+  function tour(ways: string[][]) {
+    const ROUND = 24_000, ROUNDS = 2, EASE = 1500;
+    const end = ROUND * ROUNDS;
+    let [clock, before, way, seen] = [0, performance.now(), 0, false];
+    turning = !still.matches;
+    const stop = () => { turning = false; };
+    const box = canvas.parentElement!;
+    box.addEventListener('pointerdown', stop);
+    box.addEventListener('keydown', event => { if (event.key !== 'Tab') stop(); });
+    controls.addEventListener('start', stop);
+    // It waits while it is out of sight.
+    const sight = new IntersectionObserver(([{ isIntersecting }]) => { seen = isIntersecting; }, { threshold: 0.3 });
+    sight.observe(canvas);
+    const frame = (time: number) => {
+      const over = goal > 0 || clock >= end;
+      if (seen && !running.get('opening')) clock += Math.min(100, Math.max(0, time - before));
+      before = time;
+      const next = over ? 0 : Math.floor(clock / ROUND * ways.length) % ways.length;
+      if (next !== way) connect(ways[way = next]);
+      if (turning) {
+        // Starts and stops softly.
+        const [first, rest] = [Math.min(clock, EASE), Math.max(0, clock - end + EASE)];
+        turn = over ? 0 : 360 * ROUNDS * (clock - first + first ** 2 / (2 * EASE) - rest ** 2 / (2 * EASE)) / (end - EASE);
+        shoot(guided());
+      }
+      if (over) {
+        stop();
+        sight.disconnect();
+      } else request(frame);
+    };
+    request(frame);
+  }
 
   function clear() {
     if (!selected) return;
@@ -498,4 +535,5 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   }).observe(canvas);
   // Begin exactly on the placeholder picture, then turn to the first view.
   go(0, photo(viewer.still));
+  if (viewer.connections) tour(viewer.connections);
 }

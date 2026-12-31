@@ -28,8 +28,6 @@ export type Words = {
   steps: string[];
   /** In the order of the list: name, and words that also find it. */
   parts: Record<string, [title: string, words: string]>;
-  /** The ways to connect the product, to choose below the viewer. */
-  connections: { name: string; text: string }[];
   /** How many there are of a part, with "#" for the number. */
   pieces: string;
 };
@@ -53,7 +51,7 @@ export type Viewer = {
   views: View[];
   /** Height to width of the parts on the screen. A flat product comes closer in a wide window. */
   flat?: number;
-  /** The cables of each way to connect it, the first without any. Only the closed product shows them. */
+  /** The cables of each way to connect it, the first without any. The closed product shows them in turn. */
   connections?: string[][];
   cables?: Record<string, Cable>;
   /** How far the camera steps back for a cable, and the shift of what it looks at, in mm. */

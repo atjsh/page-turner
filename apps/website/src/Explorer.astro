@@ -9,9 +9,9 @@ const { language, product } = Astro.props as { language: Language; product: Prod
 const t = speak(language, 'viewer');
 const about = speak(language, product.slug as 'page-turner');
 const words: Words = {
-  steps: about('steps'), parts: about('parts'), connections: about('connections'), pieces: t('pieces', { number: '#' }),
+  steps: about('steps'), parts: about('parts'), pieces: t('pieces', { number: '#' }),
 };
-const { steps, connections } = words;
+const { steps } = words;
 ---
 <!-- Without scripts or WebGL 2 this stays a picture. The script below reveals everything marked data-3d. -->
 <section id="explorer" data-product={product.slug} data-words={JSON.stringify(words)} data-long={Object.keys(words.parts).length > 12 || undefined} aria-labelledby="explorer-title">
@@ -36,14 +36,6 @@ const { steps, connections } = words;
           </datalist>
         </div>
       </div>
-      {connections.length > 0 && (
-        <div class="connect" data-3d hidden>
-          <div id="connections" role="group" aria-label={t('connection')}>
-            {connections.map(({ name }, i) => <button type="button" aria-pressed={String(!i)}>{name}</button>)}
-          </div>
-          <p id="connection" role="status">{connections[0].text}</p>
-        </div>
-      )}
     </div>
     {/* Out of sight for now: the list and its search. "data-3d hidden" instead brings the list back, and then the search needs no "hidden". */}
     <div class="browser" hidden>

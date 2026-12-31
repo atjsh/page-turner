@@ -102,39 +102,6 @@ canvas:active {
   cursor: pointer;
 }
 
-/* The ways to connect it: blue like links, and the chosen one is plain text. */
-#connections {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0.5rem -1rem 0 0;
-}
-
-#connections button {
-  min-height: 2rem;
-  margin-right: 1.5rem;
-  padding: 0.25rem 0;
-  color: #0000ee;
-  background: none;
-  text-align: left;
-  text-decoration: underline;
-}
-
-#connections button[aria-pressed="true"] {
-  color: inherit;
-  text-decoration: none;
-}
-
-#connection {
-  min-height: 2.5em;
-  margin: 0.5rem 0 0;
-}
-
-@media (min-width: 48rem) {
-  #connection {
-    min-height: 1.25em;
-  }
-}
-
 #find {
   border: 1px solid #ccc;
   border-radius: 0.65rem;
