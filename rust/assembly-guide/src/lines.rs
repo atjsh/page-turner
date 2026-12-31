@@ -49,8 +49,8 @@ pub(super) fn simple(line: &[P2], slack: f64) -> Vec<P2> {
     line.simplify(&slack).0.iter().map(|p| [p.x, p.y]).collect()
 }
 
-/// Edges worth a line: sharp ones, open ones, and those between a face that is seen and one that is not.
-pub(super) fn edges(points: &[V3], faces: &[[usize; 3]], bend: f64) -> Vec<[V3; 2]> {
+/// The directions of the faces at each edge.
+fn sides(points: &[V3], faces: &[[usize; 3]]) -> HashMap<(usize, usize), Vec<V3>> {
     let mut sides: HashMap<(usize, usize), Vec<V3>> = HashMap::new();
     for f in faces {
         let n = normal(f.map(|i| points[i]));
@@ -62,8 +62,32 @@ pub(super) fn edges(points: &[V3], faces: &[[usize; 3]], bend: f64) -> Vec<[V3; 
             sides.entry((a.min(b), a.max(b))).or_default().push(unit(n));
         }
     }
+    sides
+}
+
+/// The middle between the bends of a part that get a line and those that do not. Packing turns narrow faces by some
+/// degrees, so the player needs the limit that is farthest from both.
+pub(super) fn limit(points: &[V3], faces: &[[usize; 3]]) -> f64 {
+    let bends = sides(points, faces)
+        .into_values()
+        .filter_map(|n| match n[..] {
+            [a, b] => Some(dot(a, b).clamp(-1., 1.).acos().to_degrees()),
+            _ => None,
+        });
+    let (low, high) = bends.fold((0_f64, 90_f64), |(low, high), bend| {
+        if bend > BEND {
+            (low, high.min(bend))
+        } else {
+            (low.max(bend), high)
+        }
+    });
+    (low + high) / 2.
+}
+
+/// Edges worth a line: sharp ones, open ones, and those between a face that is seen and one that is not.
+pub(super) fn edges(points: &[V3], faces: &[[usize; 3]], bend: f64) -> Vec<[V3; 2]> {
     let sharp = bend.to_radians().cos();
-    let mut list: Vec<_> = sides
+    let mut list: Vec<_> = sides(points, faces)
         .into_iter()
         .filter(|(_, n)| match n[..] {
             [a, b] => dot(a, b) < sharp || (a[2] > 1e-6) != (b[2] > 1e-6),
@@ -84,7 +108,7 @@ pub(super) fn round_edges(points: &[V3], faces: &[[usize; 3]]) -> Vec<[V3; 2]> {
     for (i, f) in faces.iter().enumerate() {
         f.iter().for_each(|&c| at[c].push(i));
     }
-    let sharp = 32f64.to_radians().cos();
+    let sharp = BEND.to_radians().cos();
     let mut list = Vec::new();
     for (i, f) in faces.iter().enumerate() {
         let lean = f.map(|c| {

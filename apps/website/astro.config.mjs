@@ -26,12 +26,16 @@ const headingLinks = {
 // The assembly guides number them. The chapters of a user guide are separate tasks, so it does not.
 const words = { en: en.guide, ko: ko.guide };
 const element = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
-/** How large a drawing must be on paper, in mm, for lettering of 2 mm. Nothing if it has none. */
-function paper(file) {
-  const drawing = readFileSync(file, 'utf8');
-  if (!drawing.includes('<text')) return [0, 0];
+/** How large a drawing must be on paper, in mm, for lettering of 2 mm. Nothing if it has none. A square one says how much of it is
+ * enough, and fills a frame of the given width or more. */
+function paper(drawing, width) {
+  const enough = drawing.match(/data-paper="([^"]+)"/)?.[1].split(' ').map(Number);
+  const page = drawing.match(/viewBox="([^"]+)"/)[1].split(' ').slice(2).map(Number);
+  const high = across => enough ? Math.ceil(across * enough[1] / page[1]) : 0;
+  if (!drawing.includes('<text')) return [0, high(width)];
   const lettering = Math.min(...[...drawing.matchAll(/ font-size="([\d.]+)"/g)].map(([, size]) => size));
-  return drawing.match(/viewBox="([^"]+)"/)[1].split(' ').slice(2).map(side => Math.ceil(2.05 * side / lettering));
+  const [w, h] = (enough ?? page).map(side => Math.ceil(2.05 * side / lettering));
+  return [w, Math.max(h, high(Math.max(w, width)))];
 }
 const steps = {
   name: 'steps',
@@ -45,11 +49,13 @@ const steps = {
       if (drawings.some(({ tagName }) => tagName !== 'img')) return;
       const [, language, product, use] = context.fileURL.pathname.match(/([^/]+)\/([^/]+?)(-guide)?\.mdx$/);
       const { step, play } = words[language];
-      const images = drawings.map(({ properties: { src, alt } }) => ({ src, alt }));
-      const sizes = images.map(({ src }) => paper(new URL(src, context.fileURL)));
+      const pages = drawings.map(({ properties: { src } }) => readFileSync(new URL(src, context.fileURL), 'utf8'));
+      const images = drawings.map(({ properties: { src, alt } }, i) => ({ src, alt, ...(pages[i].includes('data-paper') && { className: ['full'] }) }));
+      const sizes = pages.map((page, i) => paper(page, i ? 40 : 72));
       // On paper the first drawing is beside the text, in a frame of 72 by 62 mm or as much larger as its lettering needs. One that
       // would leave too little for the text and the other drawings gets the whole width.
-      const frame = [Math.max(72, sizes[0][0] + 7), Math.max(62, sizes[0][1] + 7)];
+      const rim = images[0].className ? 0 : 7;
+      const frame = [Math.max(72, sizes[0][0] + rim), Math.max(62, sizes[0][1] + rim)];
       const wide = frame[0] > 92 || sizes.slice(1).some(([width]) => frame[0] + width > 158);
       const buttons = images.map((image, i) => element('button', { type: 'button', ariaPressed: String(!i), style: `--width: ${sizes[i][0]}mm; --height: ${sizes[i][1]}mm` }, [element('img', image)]));
       const playable = new URL(`src/manual/${product}/steps.json`, import.meta.url);

@@ -44,8 +44,12 @@ const GREY: &str = "#878787";
 /// Shadows, light enough for pale lines to be read on them.
 const SHADE: &str = "#e4e4e4";
 const TEXT: f64 = 13.;
+/// The smallest bend in degrees that gets a line. Round parts have facets of 30 with some scatter. The player has the same limit.
+const BEND: f64 = 34.;
 /// Radius of the circle round a number.
 const MARK: f64 = 8.5;
+/// Free space round what matters in a square, as a share of its side.
+const RIM: f64 = 0.034;
 /// What the pictures for the lists of parts have in common.
 const TABLE: &str = "view = [25, 35, 0]\nsize = [88, 56]\nthin = ['*']";
 
@@ -56,6 +60,9 @@ struct Book {
     wire: Vec<String>,
     #[serde(default)]
     joint: Vec<String>,
+    /// Solder of earlier steps, which is there before a wire is laid to it. All other solder comes with its wire.
+    #[serde(default)]
+    made: Vec<String>,
     /// Parts whose rounded edges get a thin line, in all figures.
     #[serde(default)]
     round: Vec<String>,
@@ -93,13 +100,15 @@ struct Figure {
     /// Parts that give the scale, by default all shown ones. Those of another figure give both the same view.
     #[serde(default)]
     frame: Vec<String>,
-    /// The smallest bend in degrees that gets a line, by default 32.
+    /// The smallest bend in degrees that gets a line, by default `BEND`.
     bend: Option<f64>,
     /// Left, top, right and bottom edge of the page in units of the drawing. Pictures of one step with the same view, size and
     /// frame stay in place from one to the next. Without it the page is as large as what is drawn.
     page: Option<[f64; 4]>,
-    /// Space around the frame in mm that is still drawn. Everything beyond is cut off.
+    /// Space around the frame in mm that is still drawn. A square goes on to its edges, everything beyond is cut off.
     crop: Option<f64>,
+    /// Whether it fills a square, the frame of a step. By default a crop and a movement do.
+    square: Option<bool>,
     /// The parts that matter, by default all. The others get light lines, and grey areas instead of black ones.
     #[serde(default)]
     focus: Vec<String>,
@@ -126,6 +135,12 @@ struct Figure {
     /// The wires in the order they are laid, each with the names of its legs.
     #[serde(default)]
     lay: Vec<Vec<String>>,
+    /// Solder of those wires that only the player lays.
+    #[serde(default)]
+    drops: Vec<String>,
+    /// Solder of earlier steps, besides that of the whole book.
+    #[serde(default)]
+    made: Vec<String>,
     /// The drawing shows the end of the movement. The player still starts at its beginning.
     #[serde(default)]
     landed: bool,
@@ -407,10 +422,14 @@ fn main() -> Result<()> {
     // A few at a time, for each takes up to 100 MB.
     for some in jobs.chunks(4) {
         std::thread::scope(|scope| -> Result<()> {
-            let (parts, book) = (&parts, &list);
+            let (parts, book, tracks) = (&parts, &list, &tracks);
             let running: Vec<_> = (some.iter())
                 .map(|(file, f, words)| {
-                    (file, f, scope.spawn(move || figure(parts, f, book, words)))
+                    (
+                        file,
+                        f,
+                        scope.spawn(move || figure(parts, f, book, words, tracks)),
+                    )
                 })
                 .collect();
             for (file, f, job) in running {

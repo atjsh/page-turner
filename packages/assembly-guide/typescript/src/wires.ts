@@ -1,7 +1,7 @@
 // Reveal joint-to-joint routes by length. Run pnpm --filter @things/assembly-guide test.
 import {
   Color, DepthTexture, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, ShaderMaterial,
-  Vector2,
+  Vector2, Vector3,
 } from 'three';
 import { place, smooth, type Point } from './motion.ts';
 
@@ -10,7 +10,7 @@ export type Wire = { name: string; colour: number; laid?: boolean };
 
 // Saturated lines against white. The order and weight also identify the active wire.
 export const palette = [
-  '#002050', '#d82058', '#205830', '#682898', '#b85800',
+  '#002050', '#d82058', '#205830',
   '#0080a0', '#600830', '#485008',
 ];
 
@@ -49,8 +49,21 @@ export function segments(wires: Leg[][], names?: Wire[]) {
   return { start, end, span, diameter, done, length, begins, rgb };
 }
 
+/** When the wires reach a place, as a length from the first joint. */
+export function arrival({ start, end, span }: Pick<ReturnType<typeof segments>, 'start' | 'end' | 'span'>, place: Vector3) {
+  let near = Infinity, at = 0;
+  for (let i = 0; i < span.length / 2; i++) {
+    for (const [points, k] of [[start, 0], [end, 1]] as const) {
+      const distance = place.distanceTo(new Vector3().fromArray(points, 3 * i));
+      if (distance < near) [near, at] = [distance, span[2 * i + k]];
+    }
+  }
+  return at;
+}
+
 export function lay(wires: Leg[][], names: Wire[], depth: DepthTexture, pixel: { value: Vector2 }, scale: { value: number }) {
-  const { start, end, span, diameter, done, length, begins, rgb } = segments(wires, names);
+  const route = segments(wires, names);
+  const { start, end, span, diameter, done, length, begins, rgb } = route;
   const geometry = new InstancedBufferGeometry();
   geometry.setIndex([0, 1, 2, 2, 1, 3]);
   geometry.setAttribute('position', new Float32BufferAttribute([0,-1,0, 1,-1,0, 0,1,0, 1,1,0], 3));
@@ -124,5 +137,5 @@ export function lay(wires: Leg[][], names: Wire[], depth: DepthTexture, pixel: {
   const mesh = new Mesh(geometry, material);
   mesh.frustumCulled = false;
   mesh.addEventListener('removed', () => { geometry.dispose(); material.dispose(); });
-  return { mesh, opaque, colours, begins, length, reach };
+  return { mesh, opaque, colours, begins, length, reach, at: (place: Vector3) => arrival(route, place) };
 }

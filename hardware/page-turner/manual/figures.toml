@@ -2,7 +2,7 @@
 # a thick line goes round the part in hand, and black is what is soldered or touched now.
 # cargo run --release -p assembly-guide -- page-turner
 
-round = ["* keycap"]
+round = ["* keycap", "Nut"]
 joint = ["*Joint*"]
 wire = ["Lanyard *"]
 
@@ -40,6 +40,7 @@ show = ["* keycap", "Frame", "Base"]
 # How to read the drawings, shown before all others.
 [[figure]]
 name = "legend"
+square = false
 view = [-14, -58, 180]
 size = [620, 260]
 show = ["Board/PCB", "Board/fine/Pad *", "Board/fine/Letters", "Board/*SW1*"]
@@ -139,11 +140,11 @@ crop = 10
 thin = ["Board/fine/*"]
 hand = ["Board/R1 *", "Board/fine/R1 bands", "Board/Q1 *"]
 black = ["Board/fine/Letters", "Board/fine/Pad R1 *", "Board/fine/Pad Q1 *"]
-# Q1 starts lower and both come down together, so that both stay in sight.
+# Q1 starts lower, so that both stay in sight.
 seconds = 2.0
 move = [
-  { parts = ["Board/R1 *", "Board/fine/R1 bands"], play = ["Part down", 0, 1], by = [0, 0, -14], during = [0, 0.85] },
-  { parts = ["Board/Q1 *"], play = ["Part down", 0.513158, 1], by = [0, 0, -5], during = [0.15, 1] },
+  { parts = ["Board/R1 *", "Board/fine/R1 bands"], play = ["Part down", 0, 1], by = [0, 0, -14], during = [0, 0.75] },
+  { parts = ["Board/Q1 *"], play = ["Part down", 0.513158, 1], by = [0, 0, -5], during = [0.35, 1] },
 ]
 arrow = [
   { from = [6.2, -8.4, -16], to = [6.2, -8.4, -7] },
@@ -192,11 +193,11 @@ crop = 15
 thin = ["Board/fine/*"]
 hand = ["Board/C1 *", "Board/C2 *"]
 black = ["Board/fine/Letters", "Board/fine/Pad C*"]
-# C2 starts lower and both come down together, so that both stay in sight.
+# C2 starts lower, so that both stay in sight.
 seconds = 2.0
 move = [
-  { parts = ["Board/C1 *"], play = ["Part down", 0, 1], by = [0, 0, -14], during = [0, 0.85] },
-  { parts = ["Board/C2 *"], play = ["Part down", 0.45614, 1], by = [0, 0, -6], during = [0.15, 1] },
+  { parts = ["Board/C1 *"], play = ["Part down", 0, 1], by = [0, 0, -14], during = [0, 0.75] },
+  { parts = ["Board/C2 *"], play = ["Part down", 0.45614, 1], by = [0, 0, -6], during = [0.35, 1] },
 ]
 arrow = [
   { from = [-19.5, 13, -17], to = [-19.5, 13, -8] },
@@ -300,7 +301,7 @@ thin = ["Board/fine/*"]
 hand = ["Board/Holder", "Board/fine/Holder contacts"]
 black = ["Board/fine/Letters", "Board/fine/Pad BT1 *"]
 move = [{ parts = ["Board/Holder", "Board/fine/Holder contacts"], play = ["Part down", 0, 1], by = [0, 0, -14] }]
-arrow = [{ from = [-21, -12, -20], to = [-21, -12, -10] }]
+arrow = [{ from = [-21, -12, -26], to = [-21, -12, -16] }]
 
 [[figure]]
 name = "holder"
@@ -364,7 +365,7 @@ size = [400, 300]
 show = ["Base", "Nut", "Screw"]
 focus = ["Nut", "Screw"]
 frame = ["Nut", "Screw"]
-crop = 16
+crop = 10
 hand = ["Nut"]
 thin = ["Screw"]
 # The modelled threads touch. Limit in cubic mm.

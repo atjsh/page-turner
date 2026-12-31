@@ -6,7 +6,7 @@
 //! Names begin with L/, R/, Port/ (right board), Power/ (left board), Outlet/ (Adafruit 4396) or Under/ (4396 turned
 //! over). The other groups lie elsewhere: Bare/ one socket for each diode shape, Loose/ parts for the lists at the
 //! start, Tab/ the holders on the bench with the wires at their tabs, each of which leaves the way it goes on in the
-//! case, Reach/ and Reach left/ the XIAO on the bench, Use/ what the user guide shows around the finished keyboard.
+//! case, Reach/ and Reach left/ the XIAO on the bench, Bench/ the holders of the left half behind its board, Use/ what the user guide shows around the finished keyboard.
 //! In both halves, Open/ are the wires while the deck stands up behind the base, Back/ is the open base behind the
 //! deck, and Name/ marks each key.
 //! wires.csv holds the routes and diodes.csv the diodes, both in the key frame.
@@ -104,7 +104,9 @@ impl Guide {
         Ok(())
     }
     fn course(&mut self, name: &str, points: &[DVec3], diameter: f64) {
-        let left = ["L/", "Reach left/"].iter().any(|s| name.starts_with(s));
+        let left = ["L/", "Reach left/", "Bench/"]
+            .iter()
+            .any(|s| name.starts_with(s));
         let by = dvec3(if left { 0. } else { RIGHT }, 0., 0.);
         let points = points.iter().map(|&p| rounded4(p + by)).collect();
         self.routes.insert(name.into(), Route { points, diameter });
@@ -568,6 +570,7 @@ pub fn write() -> Result<()> {
     g.routes.extend(right.routes);
     board::port(&mut g, &kit, &wires)?;
     board::power_wires(&mut g, &kit, &wires)?;
+    board::bench(&mut g, &kit)?;
     loose::behind(&mut g, 0);
     loose::behind(&mut g, 1);
     loose::bare(&mut g, &diodes)?;

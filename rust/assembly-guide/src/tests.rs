@@ -32,9 +32,15 @@ fn cube(x: f64) -> Part {
 
 fn render(parts: &[Part], spec: &str) -> String {
     let book: Book = toml::from_str(spec).unwrap();
-    figure(parts, &book.figure[0], &book, &Words::new())
-        .unwrap()
-        .0
+    figure(
+        parts,
+        &book.figure[0],
+        &book,
+        &Words::new(),
+        &motion::Tracks::new(),
+    )
+    .unwrap()
+    .0
 }
 
 /// What hides behind a cube adds no line, also not where the drawing is cut off.
@@ -128,4 +134,81 @@ fn contact_volume_and_a_crossing_between_clear_endpoints() {
     f.contact
         .push((fixed.name.clone(), loose.name.clone(), 0.65));
     check::validate(&f, &actors).unwrap();
+}
+
+/// A square leaves a rim round what matters, and room for the names and settings of wires.
+#[test]
+fn a_square_holds_what_matters() {
+    for [w, h] in [[300., 100.], [100., 300.], [200., 200.]] {
+        for wires in [false, true] {
+            let page = diagram::square(AABB::from_corners([10., 20.], [10. + w, 20. + h]), wires);
+            let ([x0, y0], [x1, y1]) = (page.lower(), page.upper());
+            let side = x1 - x0;
+            assert!((side - (y1 - y0)).abs() < 1e-9);
+            let [above, below] = if wires { [0.085, 0.135] } else { [RIM; 2] };
+            let free = [10. - x0, x1 - 10. - w, 20. - y0, y1 - 20. - h];
+            for (free, share) in free.into_iter().zip([RIM, RIM, above, below]) {
+                assert!(free > share * side - 1e-6, "{w} {h} {wires}: {free}");
+            }
+        }
+    }
+}
+
+/// The frame of a step holds all of a movement, not only its beginning.
+#[test]
+fn a_movement_stays_in_the_frame() {
+    let spec = "[[figure]]\nname='a'\nview=[0,0,0]\nsize=[100,100]\nshow=['*']\nhand=['cube 0']\nmove=[{parts=['cube 0'],by=[0,0,0],play=['far',0,1]}]";
+    let book: Book = toml::from_str(spec).unwrap();
+    let mut tracks = motion::Tracks::new();
+    let draw = |tracks: &motion::Tracks| {
+        let (_, [w, h, scale, ..]) =
+            figure(&[cube(0.)], &book.figure[0], &book, &Words::new(), tracks).unwrap();
+        assert_eq!(w, h);
+        w / scale
+    };
+    let track = |z: f64| motion::Track {
+        pivot: [0.; 3],
+        axis: [0., 0., 1.],
+        keys: vec![[0., 0., 0., 0., 0.], [1., 0., 0., 0., z]],
+    };
+    tracks.insert("far".into(), track(0.));
+    assert!(draw(&tracks) < 1.2);
+    tracks.insert("far".into(), track(9.));
+    assert!(draw(&tracks) > 10.);
+}
+
+/// A wire may go from piece to piece, but both ends have to be at a part.
+#[test]
+fn a_wire_ends_at_parts() {
+    let leg = |a: V3, b: V3| serde_json::json!({"points": [a, b], "diameter": 0.9});
+    let parts = [cube(0.), cube(20.)];
+    let parts: Vec<&Part> = parts.iter().collect();
+    let first = leg([1., 0.5, 0.5], [10., 5., 5.]);
+    let (tight, short) = (
+        leg([10., 5., 5.], [20., 0.5, 0.5]),
+        leg([10., 5., 5.], [17., 0.5, 0.5]),
+    );
+    assert_eq!(steps::loose(&[&first, &tight], &parts).unwrap(), None);
+    let end = steps::loose(&[&first, &short], &parts).unwrap();
+    assert_eq!(end, Some([17., 0.5, 0.5]));
+}
+
+/// The player gets its limit between the bends with and without a line, as packing turns small faces.
+#[test]
+fn the_limit_lies_between_the_bends() {
+    // A cube has bends of 0 and 90 degrees only.
+    let part = cube(0.);
+    assert_eq!(limit(&part.points, &part.faces), 45.);
+}
+
+#[test]
+fn solder_at_the_end_of_a_wire_is_found() {
+    let leg = serde_json::json!({"points": [[0.5, 0.5, 0.5], [5., 0.5, 3.], [9., 0.5, 0.5]]});
+    let (near, next, under) = (cube(8.8), cube(2.), cube(4.5));
+    // The wire only passes over the others.
+    assert_eq!(steps::soldered(&[&leg], [&next, &under]).unwrap(), None);
+    assert_eq!(
+        steps::soldered(&[&leg], [&next, &near]).unwrap(),
+        Some("cube 8.8")
+    );
 }

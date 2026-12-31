@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Color } from 'three';
-import { palette, segments, tiltProgress } from '../src/wires.ts';
+import { place } from '../src/motion.ts';
+import { arrival, palette, segments, tiltProgress } from '../src/wires.ts';
 
 test('follow the bends, with no flight from one wire to the next', () => {
   const { start, end, span, diameter, done, length } = segments([
@@ -27,13 +28,24 @@ test('reject a route without length', () => {
 test('previously connected wires have colour but take no time', () => {
   const legs = [{ points: [[0,0,0], [3,0,0]], diameter: .9 }];
   const route = segments([legs, legs, legs], [
-    { name: 'V', colour: 1, laid: true }, { name: 'B5', colour: 6 }, { name: 'G', colour: 0 },
+    { name: 'V', colour: 1, laid: true }, { name: 'B5', colour: 4 }, { name: 'G', colour: 0 },
   ]);
   assert.deepEqual(route.begins, [0,0,3]);
   assert.deepEqual(route.done, [-1,3,6]);
   assert.deepEqual(route.span, [-3,0,0,3,3,6]);
   assert.equal(route.length, 6);
   assert.notDeepEqual(route.rgb.slice(0,3), route.rgb.slice(3,6));
+});
+
+test('solder appears when its wire arrives', () => {
+  const route = segments([
+    [{ points: [[0,0,0], [3,0,0], [3,0,4]], diameter: .9 }],
+    [{ points: [[20,0,0], [20,5,0]], diameter: .55 }],
+  ]);
+  const at = [[0,0,0], [3,0,4.3], [20,0,0], [20,5,0]].map(p => arrival(route, place(p as [number, number, number])));
+  // The last one comes at the very end, so the player has to show it there.
+  assert.deepEqual(at, [0, 7, 7, 12]);
+  assert.equal(route.length, 12);
 });
 
 test('wire legend colours contrast with white', () => {

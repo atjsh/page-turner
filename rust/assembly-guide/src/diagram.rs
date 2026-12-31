@@ -30,6 +30,60 @@ impl Figure {
     pub(super) fn aside(&self, name: &str) -> bool {
         !self.focus.is_empty() && !listed(&self.focus, name)
     }
+
+    /// In hand, or moving together with what is. All of it has one outline.
+    pub(super) fn held(&self, name: &str, all: &[&str]) -> bool {
+        let with = |m: &Move| {
+            listed(&m.parts, name)
+                && (all.iter()).any(|n| listed(&m.parts, n) && listed(&self.hand, n))
+        };
+        listed(&self.hand, name) || self.moves.iter().any(with)
+    }
+
+    pub(super) fn plays(&self) -> bool {
+        !self.lay.is_empty() || self.moves.iter().any(|m| m.play.is_some())
+    }
+
+    /// Drawn to the edges of a square, the frame of a step. The 3D view shows exactly the same.
+    fn square(&self) -> bool {
+        (self.square).unwrap_or_else(|| self.crop.is_some() || self.plays())
+    }
+}
+
+/// A square round what matters, with a rim. Above and below wires there is room for their names and settings.
+pub(super) fn square(inner: AABB<P2>, wires: bool) -> AABB<P2> {
+    let (low, high) = (inner.lower(), inner.upper());
+    let [above, below] = if wires { [0.085, 0.135] } else { [RIM; 2] };
+    let [w, h] = [high[0] - low[0], high[1] - low[1]];
+    let side = (w / (1. - 2. * RIM)).max(h / (1. - above - below)).ceil();
+    let top = ((low[1] + high[1] - side) / 2.)
+        .min(low[1] - above * side)
+        .max(high[1] - (1. - below) * side);
+    let left = (low[0] + high[0] - side) / 2.;
+    AABB::from_corners([left, top], [left + side, top + side])
+}
+
+/// The place that all movements take on the page. Wires may lead out of it.
+fn sweep(
+    parts: &[Part],
+    f: &Figure,
+    (book, tracks): (&Book, &motion::Tracks),
+    camera: &Camera,
+) -> Result<AABB<P2>> {
+    let mut area = AABB::new_empty();
+    for m in f.moves.iter().filter(|m| m.play.is_some()) {
+        let way = motion::path(m, tracks)?;
+        let moving = |p: &&Part| {
+            f.shows(&p.name) && listed(&m.parts, &p.name) && !listed(&book.wire, &p.name)
+        };
+        for p in parts.iter().filter(moving) {
+            for i in 0..=40 {
+                let at = |&q: &V3| AABB::from_point(camera.flat(way.point(q, f64::from(i) / 40.)));
+                p.points.iter().for_each(|q| area.merge(&at(q)));
+            }
+        }
+    }
+    Ok(area)
 }
 
 struct Svg {
@@ -38,7 +92,22 @@ struct Svg {
     bounds: AABB<P2>,
 }
 
+impl Mark {
+    /// From its place to its circle.
+    fn ends(&self, at: P2) -> (P2, P2) {
+        (at, [at[0] + self.to[0], at[1] + self.to[1]])
+    }
+}
+
 impl Svg {
+    fn new(bounds: AABB<P2>) -> Self {
+        Self {
+            paths: String::new(),
+            texts: String::new(),
+            bounds,
+        }
+    }
+
     fn arrow(&mut self, a: &Arrow, figure: &str, camera: &Camera) -> Result<()> {
         let line: Vec<P2> = match (a.to, a.around) {
             (Some(to), None) => vec![camera.flat(a.from), camera.flat(to)],
@@ -216,10 +285,18 @@ impl Svg {
         Ok(())
     }
 
-    fn finish(self, camera: &Camera) -> (String, [f64; 5]) {
+    /// A square comes with the width and height that are enough of it on paper.
+    fn finish(self, camera: &Camera, paper: Option<P2>) -> (String, [f64; 5]) {
         let ([x0, y0], [x1, y1]) = (self.bounds.lower(), self.bounds.upper());
-        let (x0, y0) = (x0 - 3., y0 - 3.);
-        let (w, h) = ((x1 - x0 + 3.).ceil(), (y1 - y0 + 3.).ceil());
+        let rim = if paper.is_some() { 0. } else { 3. };
+        let (x0, y0) = (x0 - rim, y0 - rim);
+        let [mut w, mut h] = [x1 - x0, y1 - y0].map(|v| (v + rim - 1e-6).ceil());
+        if paper.is_some() {
+            (w, h) = (w.max(h), w.max(h));
+        }
+        let paper = paper.map_or(String::new(), |[w, h]| {
+            format!(r#" data-paper="{} {}""#, w.ceil(), h.ceil())
+        });
         let viewport = [
             w,
             h,
@@ -229,7 +306,7 @@ impl Svg {
         ];
         let doc = format!(
             concat!(
-                r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="{} {} {} {}">"##,
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="{} {} {} {}"{}>"##,
                 r##"<g fill="none" stroke-width="{}" stroke-linecap="round" stroke-linejoin="round">{}</g>"##,
                 r##"<g font-family="-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif" "##,
                 r##"font-size="{}">{}</g></svg>"##,
@@ -241,6 +318,7 @@ impl Svg {
             number(y0),
             w,
             h,
+            paper,
             FULL,
             self.paths,
             TEXT,
@@ -304,7 +382,7 @@ fn visible_lines(
         } else {
             LINE
         };
-        let all = (edges(&s.points, s.faces, f.bend.unwrap_or(32.))
+        let all = (edges(&s.points, s.faces, f.bend.unwrap_or(BEND))
             .into_iter()
             .map(|e| (width, e)))
         .chain(s.rounds.iter().map(|&e| (THIN, e)));
@@ -342,6 +420,7 @@ pub(super) fn figure(
     f: &Figure,
     book: &Book,
     words: &Words,
+    tracks: &motion::Tracks,
 ) -> Result<(String, [f64; 5])> {
     let say = |text| words.get(text).unwrap_or(text);
     let mut shown: Vec<Shown> = Vec::new();
@@ -419,7 +498,49 @@ pub(super) fn figure(
         Ok([0, 1, 2].map(|i| low[i] + (high[i] - low[i]) * share[i]))
     };
 
-    let (camera, [w, h]) = frame_camera(parts, &shown, f)?;
+    let notes = |svg: &mut Svg, camera: &Camera| -> Result<()> {
+        for a in &f.arrow {
+            svg.arrow(a, &f.name, camera)?;
+        }
+        for l in &f.label {
+            let flat = (l.at.iter())
+                .map(|p| Ok(camera.flat(place(p)?)))
+                .collect::<Result<Vec<_>>>()?;
+            svg.label(l, &flat, say(&l.text))?;
+        }
+        for m in &f.measure {
+            let ends = [camera.flat(place(&m.from)?), camera.flat(place(&m.to)?)];
+            svg.measure(m, ends, camera.scale, &f.name)?;
+        }
+        for m in &f.mark {
+            let joint = matches!(&m.at, Place::Part(name) if listed(&book.joint, name));
+            svg.mark(m, m.ends(camera.flat(place(&m.at)?)), joint)?;
+        }
+        Ok(())
+    };
+
+    let (mut camera, [mut w, mut h]) = frame_camera(parts, &shown, f)?;
+    let page = (f.page).map(|[x0, y0, x1, y1]| AABB::from_corners([x0, y0], [x1, y1]));
+    let mut paper = None;
+    if f.square() {
+        ensure!(f.measure.is_empty(), "{}: no measures in a square", f.name);
+        let mut svg = Svg::new(page.unwrap_or(AABB::from_corners([0., 0.], [w, h])));
+        notes(&mut svg, &camera)?;
+        svg.bounds.merge(&sweep(parts, f, (book, tracks), &camera)?);
+        let page = square(svg.bounds, !f.lay.is_empty());
+        let side = page.upper()[0] - page.lower()[0];
+        let enough = |i: usize| {
+            let long = svg.bounds.upper()[i] - svg.bounds.lower()[i];
+            (long + 2. * RIM * side).min(side)
+        };
+        paper = Some(if enough(0) < enough(1) {
+            [enough(0), side]
+        } else {
+            [side, enough(1)]
+        });
+        camera.origin = [0, 1].map(|i| camera.origin[i] + page.lower()[i]);
+        [w, h] = [side; 2];
+    }
     for s in &mut shown {
         s.points.iter_mut().for_each(|p| *p = camera.see(*p));
         for line in &mut s.rounds {
@@ -435,16 +556,12 @@ pub(super) fn figure(
     }
     let mut lines = visible_lines(&shown, f, &book.wire, &buffer, camera.scale, [w, h]);
 
-    // Where a crop shows nothing, no space stays empty.
+    // Where the crop of a drawing that is no square shows nothing, no space stays empty.
     let mut whole = AABB::from_points(lines.values().flatten().flatten());
-    if f.crop.is_none() || whole == AABB::new_empty() {
+    if f.crop.is_none() || paper.is_some() || whole == AABB::new_empty() {
         whole.merge(&AABB::from_corners([0., 0.], [w, h]));
     }
-    let mut svg = Svg {
-        paths: String::new(),
-        texts: String::new(),
-        bounds: whole,
-    };
+    let mut svg = Svg::new(whole);
     for s in &f.shade {
         let rings = shadow(s, &shown, &camera, &buffer);
         ensure!(!rings.is_empty(), "{}: a shadow is not seen", f.name);
@@ -452,10 +569,10 @@ pub(super) fn figure(
         write!(svg.paths, r#"<path fill="{SHADE}" stroke="none" d="{d}"/>"#)?;
     }
     // Areas, the grey ones of the surroundings first.
-    let area = |list: &[String], apart: Option<bool>| {
+    let area = |list: &[String], aside: bool| {
         buffer.rings(|i| {
             (shown.get(i as usize))
-                .is_some_and(|s| listed(list, s.name) && apart.is_none_or(|a| f.aside(s.name) == a))
+                .is_some_and(|s| listed(list, s.name) && f.aside(s.name) == aside)
         })
     };
     // Those that lie there already are as light as the lines of the surroundings.
@@ -472,7 +589,7 @@ pub(super) fn figure(
         .collect();
     for (fill, stroke, list, aside) in [(GREY, PALE, &grey, true), (BLACK, BLACK, &f.black, false)]
     {
-        let rings = area(list, Some(aside));
+        let rings = area(list, aside);
         if !rings.is_empty() {
             let d = path(&rings, true);
             write!(svg.paths, r#"<path fill="{fill}" stroke="none" d="{d}"/>"#)?;
@@ -501,31 +618,25 @@ pub(super) fn figure(
     }
 
     let mut hand = AABB::new_empty();
-    for s in shown.iter().filter(|s| listed(&f.hand, s.name)) {
+    let all: Vec<_> = shown.iter().map(|s| s.name).collect();
+    let held: Vec<_> = all.iter().map(|n| f.held(n, &all)).collect();
+    for (s, _) in shown.iter().zip(&held).filter(|(_, held)| **held) {
         for p in &s.points {
             hand.merge(&AABB::from_point([p[0], p[1]]));
         }
     }
     if hand != AABB::new_empty() {
-        let d = path(&outlines(area(&f.hand, None), hand, [w, h]), false);
+        let rings = buffer.rings(|i| held.get(i as usize) == Some(&true));
+        let d = path(&outlines(rings, hand, [w, h]), false);
         write!(
             svg.paths,
             r#"<path stroke="{BLACK}" stroke-width="{THICK}" d="{d}"/>"#
         )?;
     }
-    for a in &f.arrow {
-        svg.arrow(a, &f.name, &camera)?;
-    }
-
-    let marks = f
-        .mark
-        .iter()
-        .map(|m| {
-            let p = camera.flat(place(&m.at)?);
-            Ok((p, [p[0] + m.to[0], p[1] + m.to[1]]))
-        })
-        .collect::<Result<Vec<_>>>()?;
     if !names.is_empty() {
+        let marks = (f.mark.iter())
+            .map(|m| Ok(m.ends(camera.flat(place(&m.at)?))))
+            .collect::<Result<Vec<_>>>()?;
         let mut ways: Vec<P2> = (-15..=15)
             .flat_map(|i| (-12..=12).map(move |j| [f64::from(i) * 2., f64::from(j) * 2.]))
             .collect();
@@ -575,23 +686,8 @@ pub(super) fn figure(
             )?;
         }
     }
-    for l in &f.label {
-        let flat =
-            l.at.iter()
-                .map(|p| Ok(camera.flat(place(p)?)))
-                .collect::<Result<Vec<_>>>()?;
-        svg.label(l, &flat, say(&l.text))?;
-    }
-    for m in &f.measure {
-        let ends = [camera.flat(place(&m.from)?), camera.flat(place(&m.to)?)];
-        svg.measure(m, ends, camera.scale, &f.name)?;
-    }
-    for (m, ends) in f.mark.iter().zip(marks) {
-        let joint = matches!(&m.at, Place::Part(name) if listed(&book.joint, name));
-        svg.mark(m, ends, joint)?;
-    }
-    if let Some([x0, y0, x1, y1]) = f.page {
-        let page = AABB::from_corners([x0, y0], [x1, y1]);
+    notes(&mut svg, &camera)?;
+    if let (Some(page), None) = (page, paper) {
         ensure!(
             page.contains_envelope(&svg.bounds),
             "{}: the page has to hold {:?}",
@@ -600,5 +696,5 @@ pub(super) fn figure(
         );
         svg.bounds = page;
     }
-    Ok(svg.finish(&camera))
+    Ok(svg.finish(&camera, paper))
 }

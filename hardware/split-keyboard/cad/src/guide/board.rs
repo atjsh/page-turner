@@ -457,15 +457,18 @@ pub fn power_wires(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
                     .find(|v| v.length() > 0.25)
                     .context("short wire")?;
                 let way = way / way.length();
-                g.floor(
-                    format!("{group}/Stub/{name}/Copper"),
-                    &cyl(x, y, 0.13, top - 1.5, top + 0.4),
-                );
-                let bent = dvec3(x + 5. * way.x, y + 5. * way.y, top + 30.);
-                g.wire(
-                    format!("{group}/Stub/{name}/Insulation"),
-                    &[end, dvec3(x, y, top + 5.), bent],
-                );
+                // One drawing shows how these two go in.
+                if group == "Power" && ["B1", "G2"].contains(&name) {
+                    g.floor(
+                        format!("{group}/Stub/{name}/Copper"),
+                        &cyl(x, y, 0.13, top - 1.5, top + 0.4),
+                    );
+                    let bent = dvec3(x + 13. * way.x, y + 13. * way.y, top + 70.);
+                    g.wire(
+                        format!("{group}/Stub/{name}/Insulation"),
+                        &[end, dvec3(x, y, top + 5.), bent],
+                    );
+                }
                 if let Some(i) = ["5V", "G", "3V3"].iter().position(|n| *n == name) {
                     let [rx, ry] = reach();
                     let rx = if r == 1 { rx } else { 37. };
@@ -485,5 +488,34 @@ pub fn power_wires(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
         dvec3(37., reach()[1], 2.72),
         false,
     );
+    Ok(())
+}
+
+/// The two battery holders of the left half behind its board, solder side up, with their wires into the board.
+pub fn bench(g: &mut Guide, kit: &Kit) -> Result<()> {
+    for (i, x) in [(1, 40.), (2, 80.)] {
+        let at = dvec3(x, 116., 6.);
+        for (part, q) in &kit.holder {
+            g.floor(format!("Bench/Holder/{i}/{part}"), placed(q, at, 180.));
+        }
+        for (name, foot, id, pad) in [
+            (format!("B{i}"), -13.3, "J3", i - 1),
+            (format!("G{}", i + 1), 10.7, "J4", i + 1),
+        ] {
+            let tab = at + dvec3(foot, 0., 0.13);
+            let joint = M::sphere(1., 64).scale(1.1, 0.75, 0.45);
+            g.floor(
+                format!("Bench/Solder/{name}"),
+                &joint.translate(tab.x, tab.y, tab.z),
+            );
+            let p = &PCB.parts[id].pads[pad];
+            let hole = dvec3(p.x + shift(0)[0], p.y, top() + 0.4);
+            // From the left to B1, not over B2.
+            let side = if name == "B1" { -13. } else { 0. };
+            let way = bend(tab, dvec3(0., -14., 9.), dvec3(side, 12., 16.), hole);
+            let joint = format!("Power/Joint/{id} {}", p.number);
+            g.long_wire(format!("Bench/Wire/{name}"), &way, &joint)?;
+        }
+    }
     Ok(())
 }

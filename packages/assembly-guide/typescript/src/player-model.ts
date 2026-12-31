@@ -9,6 +9,8 @@ import type { Leg, Wire } from './wires.ts';
 export type Step = {
   lay?: Leg[][];
   wires?: Wire[];
+  /** Solder that appears when its wire arrives. */
+  joints?: string[];
   seconds: number;
   view: Point;
   frame: [width: number, height: number, scale: number, x: number, y: number];
@@ -16,18 +18,41 @@ export type Step = {
   parts: Record<string, [number | null, boolean, number, boolean, boolean, number | null]>;
   paths: Track[];
 };
+/** The cosine of the smallest bend that gets a line, 34 degrees as in the drawings. The file may name another one for a part. */
+const SHARP = .8290376;
+
 // Keep one quad per edge. The GPU discards smooth edges unless the adjacent
 // triangles face opposite ways, with the signs changing as the part turns.
-function surface(points: Vector3[], indices: Uint16Array | Uint32Array | Uint8Array, round: boolean) {
+export function surface(points: Vector3[], indices: Uint16Array | Uint32Array | Uint8Array, round: boolean) {
   const body = new BufferGeometry().setFromPoints(points);
   body.setIndex(new BufferAttribute(indices, 1));
   const edges = new Map<number, number>();
   const start: number[] = [], end: number[] = [], front: number[] = [], back: number[] = [];
-  for (let i = 0; i < indices.length; i += 3) {
-    const a = points[indices[i]], b = points[indices[i + 1]], c = points[indices[i + 2]];
-    const normal = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+  const flat: Vector3[] = [], up: Vector3[] = [];
+  // Rounding to the grid of the file turns thin slivers any way. They count as a piece of the face at their long side.
+  const later: number[] = [];
+  for (let i = 0; i < indices.length || later.length; i += 3) {
+    const slim = i >= indices.length;
+    const f = slim ? later.shift()! : i;
+    const corners = [indices[f], indices[f + 1], indices[f + 2]];
+    const [a, b, c] = corners.map(k => points[k]);
+    let normal: Vector3;
+    if (slim) {
+      const sides = [a.distanceTo(b), b.distanceTo(c), c.distanceTo(a)];
+      const k = sides.indexOf(Math.max(...sides));
+      const beside = edges.get(corners[(k + 1) % 3] * points.length + corners[k]);
+      if (beside === undefined && i < 2 * indices.length) { later.push(f); continue; }
+      normal = beside === undefined ? flat[f / 3].clone().normalize() : new Vector3().fromArray(front, beside);
+    } else {
+      normal = b.clone().sub(a).cross(c.clone().sub(a));
+      flat.push(normal);
+      const long = Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a));
+      if (normal.length() < 3e-6 * long) { later.push(f); continue; }
+      normal = normal.clone().normalize();
+    }
+    up[f / 3] = normal;
     for (let k = 0; k < 3; k++) {
-      const u = indices[i + k], v = indices[i + (k + 1) % 3];
+      const u = corners[k], v = corners[(k + 1) % 3];
       const prev = edges.get(v * points.length + u);
       if (prev === undefined) {
         edges.set(u * points.length + v, start.length);
@@ -40,22 +65,22 @@ function surface(points: Vector3[], indices: Uint16Array | Uint32Array | Uint8Ar
       }
     }
   }
-  // Match the drawing's fine line halfway around a rolled shoulder.
+  // Match the drawing's fine line halfway around a rolled shoulder. Faces across a sharp edge do not count.
   if (round) {
-    body.computeVertexNormals();
-    const normals = body.getAttribute('normal');
-    for (let i = 0; i < indices.length; i += 3) {
+    const at: number[][] = points.map(() => []);
+    indices.forEach((c, i) => at[c].push(Math.floor(i / 3)));
+    for (let i = 0; i < flat.length; i++) {
+      const corners = [0, 1, 2].map(k => indices[3 * i + k]);
+      const lean = corners.map(c => at[c].reduce((sum, n) => up[n].dot(up[i]) > SHARP ? sum.add(flat[n]) : sum, new Vector3()).normalize().y - .7);
       const cut: Vector3[] = [];
       for (let k = 0; k < 3; k++) {
-        const a = indices[i + k], b = indices[i + (k + 1) % 3];
-        const x = normals.getY(a) - .7, y = normals.getY(b) - .7;
-        if ((x > 0) !== (y > 0)) cut.push(points[a].clone().lerp(points[b], x / (x - y)));
+        const x = lean[k], y = lean[(k + 1) % 3];
+        if ((x > 0) !== (y > 0)) cut.push(points[corners[k]].clone().lerp(points[corners[(k + 1) % 3]], x / (x - y)));
       }
       if (cut.length === 2) {
-        const [a, b, c] = [points[indices[i]], points[indices[i + 1]], points[indices[i + 2]]];
         cut[0].toArray(start, start.length);
         cut[1].toArray(end, end.length);
-        b.clone().sub(a).cross(c.clone().sub(a)).normalize().toArray(front, front.length);
+        up[i].toArray(front, front.length);
         back.push(0, 0, 0);
       }
     }
@@ -93,8 +118,10 @@ async function read(url: string) {
   const { scene } = await loader.parseAsync(bytes.buffer as ArrayBuffer, '');
   scene.updateMatrixWorld();
   const steps: Record<string, Step> = scene.userData.steps;
+  const bends: Record<string, number> = scene.userData.bends;
   const views = Object.values(steps);
   const rounded = new Set(views.flatMap(s => s.round));
+  const solder = new Set(views.flatMap(s => s.joints ?? []));
   // Beyond 128 parts, individual draw calls and fitting every vertex miss the frame budget.
   const batch = views.some(s => Object.keys(s.parts).length > 128);
   const groups = new Map<string, { name: string; meshes: Mesh[] }>();
@@ -105,7 +132,7 @@ async function read(url: string) {
     if (!name) throw new Error('Unnamed part');
     // Join only pieces with the same motion and ink in every view. A landing mark needs its own outline.
     const styles = views.map(s => s.parts[name]);
-    const key = batch && styles.every(s => s?.[5] == null) ? JSON.stringify([rounded.has(name), styles]) : name;
+    const key = batch && styles.every(s => s?.[5] == null) && !solder.has(name) ? JSON.stringify([rounded.has(name), bends[name], styles]) : name;
     if (!groups.has(key)) groups.set(key, { name, meshes: [] });
     groups.get(key)!.meshes.push(child);
   });
@@ -113,7 +140,8 @@ async function read(url: string) {
   const built: ReturnType<typeof surface>[] = [];
   const parts = Array.from(groups.values(), ({ name, meshes }) => {
     let geometry: ReturnType<typeof surface>;
-    return { name, geometry() {
+    const sharp = name in bends ? Math.cos(bends[name] * Math.PI / 180) : SHARP;
+    return { name, sharp, geometry() {
       if (geometry) return geometry;
       const corners: Vector3[] = [], points: Vector3[] = [];
       const indices = new Uint32Array(meshes.reduce((n, m) => n + m.geometry.index!.count, 0));
