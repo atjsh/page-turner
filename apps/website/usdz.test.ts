@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Box3, Vector3 } from 'three';
+import { Box3, Texture, Vector3, type BufferGeometry, type Mesh, type MeshStandardMaterial } from 'three';
 import { boards, inner } from './src/outside.ts';
+import { shaded } from './src/shade.ts';
 import { shell } from './src/usdz.ts';
 
 process.chdir(import.meta.dirname);
@@ -19,4 +20,15 @@ for (const [slug, ...size] of [['page-turner', 44, 22.9], ['split-keyboard', 308
   const { x, y } = box.getSize(new Vector3());
   assert.deepEqual([x, y].map(side => Math.round(side * 10_000) / 10), size);
   assert.ok(Math.abs(box.min.y) < 1e-6);
+});
+
+test('the shade: dark between the keys, light on top of them', async () => {
+  const strip = new Texture();
+  const model = shaded(await shell('page-turner'), strip);
+  const shades = model.children.flatMap(mesh => {
+    const { geometry, material } = mesh as Mesh<BufferGeometry, MeshStandardMaterial>;
+    return material.map === strip ? Array.from({ length: geometry.attributes.uv.count }, (_, i) => geometry.attributes.uv.getX(i)) : [];
+  });
+  assert.ok(Math.min(...new Set(shades)) < 0.65 && Math.max(...new Set(shades)) > 0.99);
+  assert.equal(new Box3().setFromObject(model).min.y.toFixed(6), '0.000000');
 });
