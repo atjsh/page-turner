@@ -2213,32 +2213,32 @@ part-door = { show = ["R/Door/1"] }
 part-covers = { show = ["Loose/Covers/*"] }
 part-caps = { show = ["Loose/Caps/*"] }
 # The two sides of each kind of keycap, all at one scale
-cap-l01-top = { show = ["L/Cap/1"], view = [-25, 40, 0], size = [77, 200] }
-cap-l01-under = { show = ["L/Cap/1"], view = [-25, -50, 180], size = [77, 200] }
-cap-l24-top = { show = ["L/Cap/F"], view = [-25, 40, 0], size = [77, 200] }
-cap-l24-under = { show = ["L/Cap/F"], view = [-25, -50, 180], size = [77, 200] }
-cap-l00-top = { show = ["L/Cap/Esc"], view = [-25, 40, 0], size = [77, 200] }
-cap-l00-under = { show = ["L/Cap/Esc", "L/Cap dots/Esc"], black = ["L/Cap dots/Esc"], view = [-25, -50, 180], size = [77, 200] }
-cap-r08-top = { show = ["R/Cap/Del"], view = [-25, 40, 0], size = [77, 200] }
-cap-r08-under = { show = ["R/Cap/Del", "R/Cap dots/Del"], black = ["R/Cap dots/Del"], view = [-25, -50, 180], size = [77, 200] }
-cap-l35-top = { show = ["L/Cap/B"], view = [-25, 40, 0], size = [77, 200] }
-cap-l35-under = { show = ["L/Cap/B", "L/Cap dots/B"], black = ["L/Cap dots/B"], view = [-25, -50, 180], size = [77, 200] }
-cap-r30-top = { show = ["R/Cap/B"], view = [-25, 40, 0], size = [77, 200] }
-cap-r30-under = { show = ["R/Cap/B", "R/Cap dots/B"], black = ["R/Cap dots/B"], view = [-25, -50, 180], size = [77, 200] }
-cap-l10-top = { show = ["L/Cap/Tab"], view = [-25, 40, 0], size = [104, 200] }
-cap-l10-under = { show = ["L/Cap/Tab"], view = [-25, -50, 180], size = [104, 200] }
-cap-l42-top = { show = ["L/Cap/Command"], view = [-25, 40, 0], size = [104, 200] }
-cap-l42-under = { show = ["L/Cap/Command", "L/Cap dots/Command"], black = ["L/Cap dots/Command"], view = [-25, -50, 180], size = [104, 200] }
-cap-l44-top = { show = ["L/Cap/Space"], view = [-25, 40, 0], size = [118, 200] }
-cap-l44-under = { show = ["L/Cap/Space"], view = [-25, -50, 180], size = [118, 200] }
-cap-l20-top = { show = ["L/Cap/Control"], view = [-25, 40, 0], size = [118, 200] }
-cap-l20-under = { show = ["L/Cap/Control", "L/Cap dots/Control"], black = ["L/Cap dots/Control"], view = [-25, -50, 180], size = [118, 200] }
-cap-r36-top = { show = ["R/Cap/Shift"], view = [-25, 40, 0], size = [118, 200] }
-cap-r36-under = { show = ["R/Cap/Shift", "R/Cap dots/Shift"], black = ["R/Cap dots/Shift"], view = [-25, -50, 180], size = [118, 200] }
-cap-l30-top = { show = ["L/Cap/Shift"], view = [-25, 40, 0], size = [146, 200] }
-cap-l30-under = { show = ["L/Cap/Shift"], view = [-25, -50, 180], size = [146, 200] }
-cap-r40-top = { show = ["R/Cap/Space"], view = [-25, 40, 0], size = [146, 200] }
-cap-r40-under = { show = ["R/Cap/Space"], view = [-25, -50, 180], size = [146, 200] }
+cap-1u-top = { show = ["L/Cap/1"], view = [-25, 40, 0], size = [77, 200] }
+cap-1u-under = { show = ["L/Cap/1"], view = [-25, -50, 180], size = [77, 200] }
+cap-1u-bar-top = { show = ["L/Cap/F"], view = [-25, 40, 0], size = [77, 200] }
+cap-1u-bar-under = { show = ["L/Cap/F"], view = [-25, -50, 180], size = [77, 200] }
+cap-1u-corner-left-top = { show = ["L/Cap/Esc"], view = [-25, 40, 0], size = [77, 200] }
+cap-1u-corner-left-under = { show = ["L/Cap/Esc", "L/Cap dots/Esc"], black = ["L/Cap dots/Esc"], view = [-25, -50, 180], size = [77, 200] }
+cap-1u-corner-right-top = { show = ["R/Cap/Del"], view = [-25, 40, 0], size = [77, 200] }
+cap-1u-corner-right-under = { show = ["R/Cap/Del", "R/Cap dots/Del"], black = ["R/Cap dots/Del"], view = [-25, -50, 180], size = [77, 200] }
+cap-1u-right-top = { show = ["L/Cap/B"], view = [-25, 40, 0], size = [77, 200] }
+cap-1u-right-under = { show = ["L/Cap/B", "L/Cap dots/B"], black = ["L/Cap dots/B"], view = [-25, -50, 180], size = [77, 200] }
+cap-1u-left-top = { show = ["R/Cap/B"], view = [-25, 40, 0], size = [77, 200] }
+cap-1u-left-under = { show = ["R/Cap/B", "R/Cap dots/B"], black = ["R/Cap dots/B"], view = [-25, -50, 180], size = [77, 200] }
+"cap-1.5u-side-top" = { show = ["L/Cap/Tab"], view = [-25, 40, 0], size = [104, 200] }
+"cap-1.5u-side-under" = { show = ["L/Cap/Tab"], view = [-25, -50, 180], size = [104, 200] }
+"cap-1.5u-front-top" = { show = ["L/Cap/Command"], view = [-25, 40, 0], size = [104, 200] }
+"cap-1.5u-front-under" = { show = ["L/Cap/Command", "L/Cap dots/Command"], black = ["L/Cap dots/Command"], view = [-25, -50, 180], size = [104, 200] }
+"cap-3.25u-top" = { show = ["L/Cap/Space"], view = [-25, 40, 0], size = [118, 200] }
+"cap-3.25u-under" = { show = ["L/Cap/Space"], view = [-25, -50, 180], size = [118, 200] }
+"cap-1.75u-side-top" = { show = ["L/Cap/Control"], view = [-25, 40, 0], size = [118, 200] }
+"cap-1.75u-side-under" = { show = ["L/Cap/Control", "L/Cap dots/Control"], black = ["L/Cap dots/Control"], view = [-25, -50, 180], size = [118, 200] }
+"cap-1.75u-top" = { show = ["R/Cap/Shift"], view = [-25, 40, 0], size = [118, 200] }
+"cap-1.75u-under" = { show = ["R/Cap/Shift", "R/Cap dots/Shift"], black = ["R/Cap dots/Shift"], view = [-25, -50, 180], size = [118, 200] }
+"cap-2.25u-top" = { show = ["L/Cap/Shift"], view = [-25, 40, 0], size = [146, 200] }
+"cap-2.25u-under" = { show = ["L/Cap/Shift"], view = [-25, -50, 180], size = [146, 200] }
+"cap-4.75u-top" = { show = ["R/Cap/Space"], view = [-25, 40, 0], size = [146, 200] }
+"cap-4.75u-under" = { show = ["R/Cap/Space"], view = [-25, -50, 180], size = [146, 200] }
 part-xiao = { show = ["Loose/XIAO/*"] }
 part-xiao-plus = { show = ["Loose/XIAO Plus/*"] }
 part-4396 = { show = ["Loose/4396/*"] }

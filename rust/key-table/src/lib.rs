@@ -12,6 +12,8 @@ pub struct Key {
     pub side: String,
     #[serde(rename = "key")]
     pub name: String,
+    /// The print of its keycap, hardware/keycaps/stl/cap-<cap>.stl.
+    pub cap: String,
     position: String,
     // Covers have no stem.
     pub stem_x: Option<f64>,

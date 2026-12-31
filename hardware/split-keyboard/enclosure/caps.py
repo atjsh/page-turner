@@ -1,4 +1,4 @@
-"""Split Keyboard keycaps. Run python caps.py to write the standard, tight and wide STLs.
+"""Split Keyboard keycaps, for the guide and the website model. The prints are in hardware/keycaps.
 
 Centred at the cap in the switch plane, millimetres. Translate to cap_x, cap_y
 before applying the enclosure's desk transform. Only switches rotate with turn.
@@ -16,13 +16,12 @@ sys.dont_write_bytecode = True
 import manifold3d as m
 
 from covers import prism
-from geometry import BEHIND, HERE, KEYS, U, box, loft, rr, stems, union, write
+from geometry import BEHIND, KEYS, U, box, loft, rr, stems, union
 
 M = m.Manifold
 SKIRT, SHOULDER, SEAT = 4.30, 9.20, 8.62
-# Only the switch grip varies. The neck and the sockets of the stabilisers keep their slots.
-SLOTS = {"": 1.20, "-tight": 1.10, "-wide": 1.30}
-GRIP, RELIEF = SLOTS[""] / 2, 0.17
+SLOT = 1.20  # of the switch grip
+GRIP, RELIEF = SLOT / 2, 0.17
 PINCH = 0.60  # between the springs on an arm of the stabiliser, 1.00 wide
 CAPS = [row for row in KEYS if row["key"] != "cover"]
 
@@ -78,17 +77,6 @@ def _groups():
 
 
 GROUPS = _groups()
-
-
-def print_name(row):
-    """STL stem. The first matching ID identifies the blank, xN its quantity."""
-    ids = GROUPS[blank(row)]
-    return f"cap-{ids[0].lower()}-x{len(ids)}"
-
-
-def name(row):
-    """Web mesh key. Different installed orientations have separate instances."""
-    return print_name(row) + ("-180" if rotation(row) else "")
 
 
 def _round(radius, z, top):
@@ -174,12 +162,12 @@ def _roots(seat, x0, y0, outer):
 
 
 @cache
-def _stem(slot):
+def _stem():
     # Four square posts grip only at the ends. The disc bears on the switch ring.
     pieces = [_round(3.05, SEAT, 9.93), _roots(SEAT, GRIP + RELIEF, GRIP + RELIEF, 1.815)]
     for x in (-1, 1):
         for y in (-1, 1):
-            for a, z, end in ((slot / 2, 6.30, 7.10), (GRIP + RELIEF, 7.10, 8.65)):
+            for a, z, end in ((SLOT / 2, 6.30, 7.10), (GRIP + RELIEF, 7.10, 8.65)):
                 pieces.append(
                     box(
                         *sorted((a * x, 1.815 * x)), *sorted((a * y, 1.815 * y)), z, end
@@ -374,7 +362,7 @@ def lips(k):
 
 
 @cache
-def _build(k, slot=SLOTS[""]):
+def _build(k):
     half = k.half
     q = _outside(half, k.edges, k.top == "flat") ^ _rails(k)
 
@@ -390,7 +378,7 @@ def _build(k, slot=SLOTS[""]):
     q -= _guard(_pocket().translate((k.dx, k.dy, 0)), half)
     if "f" in k.edges and k.units > 1:
         q -= _end_relief(k)
-    q += _stem(slot).translate((k.dx, k.dy, 0))
+    q += _stem().translate((k.dx, k.dy, 0))
     if k.top == "bar":
         q += box(-2.45, 2.45, -5, -4.35, 10.8, 11.32)
     q = q.simplify(0.00001)
@@ -411,27 +399,6 @@ def cap(row, light=False):
     return build(blank(row)).rotate((0, 0, rotation(row)))
 
 
-def parts(light=False):
-    """One local solid per distinct printable shape, keyed by filename stem."""
-    if light:
-        return {print_name(row): _light(blank(row)) for row in CAPS}
-    return {
-        print_name(row) + suffix: _build(blank(row), slot)
-        for row in CAPS
-        for suffix, slot in SLOTS.items()
-    }
-
-
-if __name__ == "__main__":
-    out = HERE / "stl"
-    out.mkdir(exist_ok=True)
-    for part, q in parts().items():
-        if q.status() != m.Error.NoError or len(q.decompose()) != 1:
-            raise ValueError(f"{part} is not one closed solid")
-        write(out / f"{part}.stl", q)
-        ids = [
-            row["id"] + (" (180°)" if rotation(row) else "")
-            for row in CAPS
-            if part.startswith(print_name(row) + "-") or part == print_name(row)
-        ]
-        print(f"{part:16} {q.volume():8.2f} mm³  {', '.join(ids)}")
+def parts():
+    """One light solid per print, keyed by its name."""
+    return {"cap-" + row["cap"]: _light(blank(row)) for row in CAPS}

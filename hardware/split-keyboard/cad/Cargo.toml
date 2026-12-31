@@ -1,0 +1,14 @@
+[package]
+name = "split-keyboard-cad"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+csv.workspace = true
+rayon.workspace = true
+serde.workspace = true
+cad.workspace = true
+keycaps.workspace = true

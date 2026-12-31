@@ -3,6 +3,7 @@
 pub mod bought;
 pub mod glb;
 pub mod leaded;
+pub mod stabiliser;
 pub mod sweep;
 pub mod switch;
 pub mod tools;

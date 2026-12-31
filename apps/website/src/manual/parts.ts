@@ -1,15 +1,17 @@
 // The lists of parts in the guides. What to buy is in the schematics and, for the rest, in hardware/<product>/manual/parts.json.
-// What to print is in hardware/<product>/enclosure/stl. Here are only the rows: their order, pictures and what belongs in each.
+// What to print is in hardware/<product>/enclosure/stl, the shared keycaps in the key table. Here are only the rows: their order, pictures and what belongs in each.
 import type { ImageMetadata } from 'astro';
 import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
 import left from '../../../../hardware/split-keyboard/pcb/left/left.kicad_sch?raw';
 import right from '../../../../hardware/split-keyboard/pcb/right/right.kicad_sch?raw';
-import board from '../../../../hardware/split-keyboard/pcb/board/board.kicad_sch?raw';
-import layout from '../../../../hardware/split-keyboard/pcb/board/board.kicad_pcb?raw';
+import board from '../../../../hardware/keyboard/pcb/board/board.kicad_sch?raw';
+import layout from '../../../../hardware/keyboard/pcb/board/board.kicad_pcb?raw';
 import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
 import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
+import splitKeys from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
 import { speak, type Language } from '../i18n';
 import { products } from '../products';
+import { caps } from './caps';
 import { parts, size } from './kicad';
 
 const pictures = import.meta.glob<ImageMetadata>(['./*/part-*.svg', './common/*.svg'], { eager: true, import: 'default' });
@@ -65,8 +67,8 @@ const lists: Record<string, List> = {
     columns: ['left', 'right'],
     parts: [...on('left', 'left', left), ...on('right', 'right', right), ...shared],
     items: splitItems,
-    // Decks and bases for other ways of printing and keycaps for a tighter or wider fit.
-    spare: /-deck-flex$|-base-flat$|-(tight|wide)$/,
+    // Decks and bases for other ways of printing.
+    spare: /-deck-flex$|-base-flat$/,
     prints: [
       { picture: 'deck', of: /-deck$/ },
       { picture: 'base', of: /-base$/ },
@@ -113,7 +115,11 @@ for (const { slug, viewer } of products) {
 }
 
 // A new part or print must not be missed.
-const files = (slug: string) => prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)).sort();
+const keycaps: Record<string, string> = { 'split-keyboard': splitKeys };
+const files = (slug: string) => [
+  ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
+  ...caps(keycaps[slug] ?? '').map(([name, count]) => `${name}-x${count}`),
+].sort();
 for (const [slug, list] of Object.entries(lists)) {
   const all = [...list.parts.map(part => part.at as string), ...files(slug)];
   const missed = all.filter(name => ![{ of: list.spare }, ...list.prints, ...list.tables.flat()].some(({ of }) => of?.test(name)));

@@ -740,6 +740,7 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown",
+ "rayon",
 ]
 
 [[package]]
@@ -785,6 +786,18 @@ dependencies = [
  "anyhow",
  "csv",
  "serde",
+]
+
+[[package]]
+name = "keycaps"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "glam",
+ "indexmap",
+ "rayon",
 ]
 
 [[package]]
@@ -1311,6 +1324,19 @@ name = "smallvec"
 version = "1.16.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
+
+[[package]]
+name = "split-keyboard-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "csv",
+ "keycaps",
+ "rayon",
+ "serde",
+]
 
 [[package]]
 name = "stable_deref_trait"

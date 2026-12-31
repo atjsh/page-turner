@@ -11,7 +11,7 @@ const mac = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli';
 const cli = process.env.KICAD_CLI ?? (existsSync(mac) ? mac : 'kicad-cli');
 const fields = ['Reference', 'Value', 'MPN', 'Holder', 'Socket', 'Fit'];
 
-for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right', 'board'].map(name => `split-keyboard/pcb/${name}/${name}`)]) {
+for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].map(name => `split-keyboard/pcb/${name}/${name}`), 'keyboard/pcb/board/board']) {
   test(board, () => {
     const file = `${hardware}${board}.kicad_sch`;
     const options = ['--fields', fields, '--labels', fields, '--group-by', '', '--exclude-dnp', '--field-delimiter', '\t', '--string-delimiter', ''];

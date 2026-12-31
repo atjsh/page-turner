@@ -2,6 +2,7 @@
 
 use crate::model::Dims;
 use anyhow::{Context, Result, ensure};
+use key_table::Key;
 use std::{fs, path::Path};
 
 /// The model is simplified a little for the website.
@@ -19,25 +20,15 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
             .and_then(|s| s.to_str())
             .context("file name")?;
         let part = part(stem).with_context(|| format!("no part for {stem}"))?;
-        let print = size(&fs::read(&path)?).with_context(|| stem.to_string())?;
         // Decks and covers lie level in the print and tilted in the table, so only their width compares.
         let axes = if ["deck", "cover"].iter().any(|p| part.starts_with(p)) {
             1
         } else {
             3
         };
-        let other = (stem == "left-door-2-x2").then_some("door-R0");
-        for id in std::iter::once(part.as_str()).chain(other) {
-            let model = dims
-                .get(id)
-                .with_context(|| format!("{id} is not in the model"))?;
-            for axis in 0..axes {
-                let (m, p) = (model[axis], print[axis]);
-                ensure!(
-                    (m - p).abs() < TOLERANCE,
-                    "{id} is {m:.3} mm in the model and {p:.3} mm in {stem}.stl (axis {axis}). Run web_model.py again."
-                );
-            }
+        compare(&path, &part, axes, dims)?;
+        if stem == "left-door-2-x2" {
+            compare(&path, "door-R0", axes, dims)?;
         }
         count += 1;
     }
@@ -46,13 +37,45 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
-/// "left-door-1" is door-L0, a cap file uses the first key ID, and "cover-L07" is itself.
+/// Compares the shared keycaps, in every slot, with each key of the table that takes them.
+pub fn check_caps(folder: &Path, keys: &[Key], dims: &Dims) -> Result<()> {
+    ensure!(!keys.is_empty(), "no keys");
+    for key in keys {
+        for fit in ["", "-tight", "-wide"] {
+            let path = folder.join(format!("cap-{}{fit}.stl", key.cap));
+            compare(&path, &format!("keycap-{}", key.id), 3, dims)?;
+        }
+    }
+    println!(
+        "{} keycaps match their prints within {TOLERANCE} mm",
+        keys.len()
+    );
+    Ok(())
+}
+
+fn compare(path: &Path, id: &str, axes: usize, dims: &Dims) -> Result<()> {
+    let file = path.display();
+    let bytes = fs::read(path).with_context(|| file.to_string())?;
+    let print = size(&bytes).with_context(|| file.to_string())?;
+    let model = dims
+        .get(id)
+        .with_context(|| format!("{id} is not in the model"))?;
+    for axis in 0..axes {
+        let (m, p) = (model[axis], print[axis]);
+        ensure!(
+            (m - p).abs() < TOLERANCE,
+            "{id} is {m:.3} mm in the model and {p:.3} mm in {file} (axis {axis}). Run web_model.py again."
+        );
+    }
+    Ok(())
+}
+
+/// "left-door-1" is door-L0 and "cover-L07" is itself.
 fn part(stem: &str) -> Option<String> {
     let (first, rest) = stem.split_once('-')?;
     let side = match first {
         "left" => 'L',
         "right" => 'R',
-        "cap" => return Some(format!("keycap-{}", rest.split('-').next()?.to_uppercase())),
         _ => return Some(stem.into()),
     };
     // The viewer shows one deck and one base for every way of printing.
@@ -102,11 +125,8 @@ mod tests {
             ("right-base-flat", "base-R"),
             ("left-deck-flex", "deck-L"),
             ("right-deck-flex", "deck-R"),
-            ("cap-l01-x45-tight", "keycap-L01"),
-            ("cap-r40-x1-wide", "keycap-R40"),
             ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
-            ("cap-l01-x45", "keycap-L01"),
             ("cover-R44", "cover-R44"),
         ] {
             assert_eq!(part(stem).as_deref(), Some(name));

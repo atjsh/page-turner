@@ -263,7 +263,7 @@ def prepare():
 
     cradle = {"Brown PPA": invert(holder - tabs).simplify(0.05), "Nickel": invert(tabs)}
     cell = {"Nickel": cyl(0, 0, 10.0, 0, 3.20)}
-    blanks = caps.parts(light=True)
+    blanks = caps.parts()
     gap = 6
     left = -(16 * U - 2.10 + gap) / 2 - 0.525
     for r, side in enumerate("LR"):
@@ -292,8 +292,8 @@ def prepare():
             add(
                 "Keycap",
                 "keycap-" + key,
-                caps.print_name(k),
-                {NYLON: blanks[caps.print_name(k)]},
+                "cap-" + k["cap"],
+                {NYLON: blanks["cap-" + k["cap"]]},
                 (float(k["cap_x"]), float(k["cap_y"]), 0),
                 turn=caps.rotation(k),
                 key=key,

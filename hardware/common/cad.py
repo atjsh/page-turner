@@ -95,8 +95,8 @@ class Part(namedtuple("Part", "kind x y turn side pads fab props")):
 class Board:
     """Product mm. Pad u,v are footprint local, x,y and turn are absolute."""
 
-    def __init__(self, here, name, origin):
-        self.path = here.parent / "pcb" / name / f"{name}.kicad_pcb"
+    def __init__(self, product, name, origin):
+        self.path = product / "pcb" / name / f"{name}.kicad_pcb"
         board = tree(self.path.read_text())
         self.thickness, = numbers(find(board, "general")[0], "thickness")
         self.origin = origin

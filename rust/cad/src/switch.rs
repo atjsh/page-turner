@@ -54,6 +54,11 @@ fn cover(clips: &M) -> M {
     let hollow = &shell - &block(-6.05, 6.05, -5.85, 5.85, 2., 4.45);
     &(&hollow - &disc(3.38, 4., 6.)) + clips
 }
+/// Above the socket tray, turned by `turn` degrees. The peg and terminals below it are left out.
+pub fn housing(turn: f64) -> M {
+    let arms = clips();
+    (&skirt(&arms) + &cover(&arms)).rotate(0., 0., turn)
+}
 pub fn wall() -> M {
     &disc(3.25, 5., HEIGHT) - &disc(2.85, 4.9, HEIGHT + 0.1)
 }

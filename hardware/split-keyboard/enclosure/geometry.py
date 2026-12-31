@@ -1,4 +1,4 @@
-"""Shared Split Keyboard shapes in millimetres. Run via case.py or caps.py."""
+"""Shared Split Keyboard shapes in millimetres. Run via case.py."""
 
 import csv
 import math

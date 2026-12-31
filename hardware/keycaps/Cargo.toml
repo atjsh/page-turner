@@ -1,0 +1,13 @@
+[package]
+name = "keycaps"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+indexmap = { workspace = true, features = ["rayon"] }
+rayon.workspace = true
+cad.workspace = true
+glam.workspace = true

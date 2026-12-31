@@ -239,7 +239,7 @@ impl Project {
         match self {
             Self::Layout(Board::PageTurner(Mount::Surface)) => ("page-turner", "prod2-sm"),
             Self::Layout(Board::PageTurner(Mount::ThroughHole)) => ("page-turner", "prod2-th"),
-            Self::Layout(Board::Port) => ("split-keyboard", "board"),
+            Self::Layout(Board::Port) => ("keyboard", "board"),
             Self::Wiring(side) => ("split-keyboard", side.name()),
         }
     }
@@ -473,7 +473,7 @@ mod tests {
 
     #[test]
     fn swapped_legends_on_either_face_are_rejected() -> Result<()> {
-        let board = include_str!("../../split-keyboard/pcb/board/board.kicad_pcb");
+        let board = include_str!("../../keyboard/pcb/board/board.kicad_pcb");
         let dir = tempfile::tempdir()?;
         let pcb = dir.path().join("test.kicad_pcb");
         let xml = dir.path().join("test.xml");

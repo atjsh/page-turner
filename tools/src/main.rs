@@ -35,6 +35,8 @@ fn main() -> Result<()> {
                 // Page Turner's web_model.py compares its prints itself.
                 if slug == "split-keyboard" {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
+                    let keys = key_table::read(&enclosure.join("keys.csv"))?;
+                    prints::check_caps(&root.join("hardware/keycaps/stl"), &keys, &dims)?;
                 }
             }
             Ok(())

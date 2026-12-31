@@ -10,7 +10,7 @@ from geometry import HERE, F, box, union
 from common.cad import Board
 from common import components
 
-PCB = Board(HERE, "board", (39, 172.9))
+PCB = Board(HERE.parents[1] / "keyboard", "board", (39, 172.9))
 REAR = max(y for x, y in PCB.edge)
 FRONT = min(y for x, y in PCB.edge if x == max(PCB.edge)[0])
 SWITCH = PCB.parts["SW1"]

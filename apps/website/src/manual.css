@@ -464,10 +464,6 @@
   border-bottom: 0;
 }
 
-.manual table:has(th:nth-child(8)) code {
-  white-space: nowrap;
-}
-
 .manual table:has(th:nth-child(8)) th {
   white-space: normal;
 }
@@ -782,6 +778,10 @@
 
   .manual td:first-child, .manual td code {
     white-space: nowrap;
+  }
+
+  .manual table:has(th:nth-child(8)) code {
+    white-space: normal;
   }
 
   /* A drawing and its table: side by side, below a wide drawing. */
