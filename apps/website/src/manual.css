@@ -809,6 +809,15 @@
     display: block;
   }
 
+  /* The legal notice and the licence have a page of their own. */
+  .manual section.paper {
+    break-before: page;
+  }
+
+  .manual section.paper h2 {
+    margin-top: 0;
+  }
+
   .bar, .local, footer, .manual .anchor, .manual .save {
     display: none;
   }
@@ -907,6 +916,14 @@
     break-inside: avoid;
   }
 
+  .manual .keys.paper {
+    width: 100%;
+  }
+
+  .manual .keys.cut {
+    display: none;
+  }
+
   .manual .capmap {
     margin: 3mm 0;
   }
@@ -939,6 +956,11 @@
 
   .manual .caps td:last-child {
     padding-right: 0;
+  }
+
+  /* A little smaller, so that all keycaps fit on a page. */
+  .manual table.caps {
+    zoom: 0.86;
   }
 
   .manual .caps img {
@@ -1084,6 +1106,11 @@
     margin: 0 0 1.5mm;
   }
 
+  /* Many drawings are a little smaller, so that the words stay on their page. */
+  .manual .step.wide .row:has(button:nth-child(6)) {
+    zoom: 0.92;
+  }
+
   /* With small lettering: its picture over the whole width, and the words below. */
   .manual .step.wide {
     display: block;
@@ -1156,7 +1183,7 @@
 
   /* What belongs together stays on one page. */
   .manual h2, .manual h3, .manual h4, .manual h2 + p:has(+ .part, + .step),
-  .manual p:not(:has(img)):has(+ p > img, + ol, + ul, + table, + .pair), .manual :is(h2, h2 + p) + table:has(+ .step:not(:has(button:nth-child(4)))), .manual .step:not(.wide):has(+ table) {
+  .manual p:not(:has(img)):has(+ p > img, + ol, + ul, + table, + .pair), .manual :is(h2, h2 + p) + table:has(+ .step:not(:has(button:nth-child(4)))), .manual .step:not(.wide, :has(.row)):has(+ table), .manual .step:has(+ .capmap) {
     break-after: avoid;
   }
 

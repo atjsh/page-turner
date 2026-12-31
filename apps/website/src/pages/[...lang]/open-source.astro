@@ -1,5 +1,5 @@
 ---
-// The work of others in the website, the firmware and the film, with its licences.
+// The work of others in the website, the firmware, the boards and the film, with its licences.
 import { outDir } from 'astro:config/server';
 import { readFile } from 'node:fs/promises';
 import Layout from '../../Layout.astro';
@@ -52,6 +52,15 @@ const firmware = [
       <summary>{t('openSource.text')}</summary>
       <pre lang="en">{firmwareTexts}</pre>
     </details>
+
+    <h2>{t('openSource.hardware')}</h2>
+    <ul>
+      <li>
+        <a href="https://gitlab.com/kicad/libraries/kicad-footprints">KiCad Footprint Libraries</a> (SW_SPDT_PCM12)<br />
+        KiCad Library Team. <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> with <a href="https://www.kicad.org/libraries/license/">KiCad Library Exception</a>
+      </li>
+    </ul>
+    <p>{t('openSource.redrawn')}</p>
 
     <h2>{t('openSource.music')}</h2>
     <ul>

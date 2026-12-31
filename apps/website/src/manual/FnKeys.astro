@@ -10,21 +10,26 @@ interface Props { language: Language; product: Keyboard; half: Half }
 const { language, product, half } = Astro.props;
 const t = speak(language);
 const [plain, fn] = layers(keymap, product === 'split-keyboard');
-const { width, view, right, keys: places } = plan(product, half);
-const keys = places.map(({ position, ...key }) => {
-  const { name = '', seconds } = fn[position];
-  return { ...key, base: plain[position].name!, name: seconds ? t('guide.hold', { seconds }) : name };
+// On paper there is room for all of a keyboard in one piece, so that has one more map, and its halves are for the screen.
+const whole = product === 'solid-keyboard';
+const maps = [...(whole && half === 'L' ? [{ part: 'paper', ...plan(product) }] : []), { part: whole && 'cut', ...plan(product, half) }].map(({ keys: places, ...map }) => {
+  const keys = places.map(({ position, ...key }) => {
+    const { name = '', seconds } = fn[position];
+    return { ...key, base: plain[position].name!, name: seconds ? t('guide.hold', { seconds }) : name };
+  });
+  return { ...map, keys, shows: keys.filter(({ name }) => name).map(({ base, name }) => `${base}: ${name}`).join(', ') };
 });
-const shows = keys.filter(({ name }) => name).map(({ base, name }) => `${base}: ${name}`).join(', ');
 ---
-<svg class="keys" style={`--width: ${width}`} viewBox={view} role="img" aria-label={`Fn. ${shows}`}>
-  <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
-  {keys.map(({ x, y, width, middle, base, name }) => (
-    <g class:list={{ held: base === 'Fn', other: name }}>
-      <rect {x} {y} {width} height={KEY} rx="2" />
-      {base === 'Fn' || !name
-        ? <text x={middle} y={y + 10.4}>{base}</text>
-        : <><text x={middle} y={y + 6.4}>{base}</text><text class="does" x={middle} y={y + 13.8}>{name}</text></>}
-    </g>
-  ))}
-</svg>
+{maps.map(({ part, keys, shows, right, width, view }) => (
+  <svg class:list={['keys', part]} style={`--width: ${width}`} viewBox={view} role="img" aria-label={`Fn. ${shows}`}>
+    <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
+    {keys.map(({ x, y, width, middle, base, name }) => (
+      <g class:list={{ held: base === 'Fn', other: name }}>
+        <rect {x} {y} {width} height={KEY} rx="2" />
+        {base === 'Fn' || !name
+          ? <text x={middle} y={y + 10.4}>{base}</text>
+          : <><text x={middle} y={y + 6.4}>{base}</text><text class="does" x={middle} y={y + 13.8}>{name}</text></>}
+      </g>
+    ))}
+  </svg>
+))}

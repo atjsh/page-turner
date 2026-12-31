@@ -1,0 +1,7 @@
+SW_SPDT_Q is a changed copy of SW_SPDT_PCM12 from the KiCad footprint library
+(https://gitlab.com/kicad/libraries/kicad-footprints) by the KiCad Library Team: other name, outline and 3D model,
+no silkscreen. It stays under the licence of that library, CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/legalcode) with the exception for designs that use it
+(https://www.kicad.org/libraries/license/).
+
+All other files are our own, under the MIT License of this repository.

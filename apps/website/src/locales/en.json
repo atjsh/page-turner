@@ -22,6 +22,8 @@
     "title": "Open source software",
     "website": "Website",
     "firmware": "Firmware",
+    "hardware": "Board part library",
+    "redrawn": "The name, the outline and the 3D model were changed, and the silkscreen was removed.",
     "music": "Music of the Page Turner film",
     "text": "Full license texts",
     "changed": "The samples were edited and mixed."
