@@ -207,6 +207,15 @@ a:hover {
 #menu .globe {
   margin: 0.75rem -0.625rem;
   padding: 0.625rem;
+  color: #0000ee;
+}
+
+/* Underlined like a link; a picture has no text to underline. */
+.globe svg {
+  display: block;
+  box-sizing: content-box;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid;
 }
 
 .menu-open #menu a {
