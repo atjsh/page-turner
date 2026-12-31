@@ -109,6 +109,9 @@ a:hover {
   font-weight: 500;
   line-height: 3rem;
   text-decoration: none;
+}
+
+.menu-open .home, .menu-closed .home {
   transition: opacity 0.24s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
@@ -137,7 +140,6 @@ a:hover {
   --turned: rotate(45deg);
   transform-origin: 9px 9px;
   transform: var(--away);
-  animation: 0.24s linear;
 }
 
 #menu-toggle path + path {
@@ -145,14 +147,15 @@ a:hover {
   --turned: rotate(-45deg);
 }
 
-/* Only after a click: a page that has just loaded shows the two lines at once. */
+/* Things move only after a click, never when a page loads or comes back: it has neither class then.
+   The name stands with the time, as the build makes an animation without a name "none". */
 .menu-closed #menu-toggle path {
-  animation-name: uncross;
+  animation: uncross 0.24s linear;
 }
 
 .menu-open #menu-toggle path {
   transform: var(--turned);
-  animation-name: cross;
+  animation: cross 0.24s linear;
 }
 
 @keyframes cross {
@@ -178,6 +181,9 @@ a:hover {
   background: #fafafc;
   visibility: hidden;
   clip-path: inset(0 0 100% 0);
+}
+
+.menu-closed #menu {
   transition: clip-path 0.36s cubic-bezier(0.4, 0, 0.6, 1) 0.1s, visibility 0s 0.46s;
 }
 
@@ -201,6 +207,9 @@ a:hover {
   text-decoration: none;
   opacity: 0;
   transform: translateY(-8px);
+}
+
+.menu-open #menu a, .menu-closed #menu a {
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), transform 0.2s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
@@ -210,12 +219,8 @@ a:hover {
   color: #0000ee;
 }
 
-/* Underlined like a link; a picture has no text to underline. */
 .globe svg {
   display: block;
-  box-sizing: content-box;
-  padding-bottom: 3px;
-  border-bottom: 1.5px solid;
 }
 
 .menu-open #menu a {
@@ -287,6 +292,9 @@ a:hover {
 
 #toggle path {
   transform-origin: 9px 9px;
+}
+
+.moves path {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
@@ -299,6 +307,9 @@ a:hover {
   grid-template-rows: 0fr;
   clear: both;
   visibility: hidden;
+}
+
+.moves + #related {
   transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.6, 1), visibility 0.3s;
 }
 
@@ -369,12 +380,9 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #toggle path, #related, .home, #menu, .menu-open #menu, #menu a, .menu-open #menu li a, .menu-open #menu li + li a, .menu-open #menu li + li + li a, .menu-open #menu li .globe {
-    transition: none;
-  }
-
-  #menu-toggle path {
-    animation: none;
+  .moves path, .moves + #related, .bar *, #menu-toggle path {
+    transition: none !important;
+    animation: none !important;
   }
 }
 

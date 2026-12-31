@@ -12,7 +12,9 @@ interface Props { language: Language; path: string; title: string; description: 
 const { language, path, title, description, picture, wide, product } = Astro.props;
 const t = speak(language);
 // The way to the other languages, in the menu and the footer.
-const choose = path !== '/language/' && `${address(language, '/language/')}?next=${path}`;
+const choosing = path === '/language/';
+// There the address stays as it is, with the page to go on to.
+const choose = choosing ? '' : `${address(language, '/language/')}?next=${path}`;
 const globe = 'M16 9A7 7 0 1 1 2 9a7 7 0 1 1 14 0zM12 9c0 3.9-1.3 7-3 7s-3-3.1-3-7 1.3-7 3-7 3 3.1 3 7zM2.5 6.5h13M2.5 11.5h13';
 const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quality: 90 });
 ---
@@ -40,13 +42,11 @@ const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quali
           {products.map(({ slug }) => (
             <li><a href={address(language, `/${slug}/`)} aria-current={path === `/${slug}/` ? 'page' : undefined}>{t(`${slug}.name`)}</a></li>
           ))}
-          {choose && (
-            <li>
-              <a class="globe" href={choose} aria-label={t('language')}>
-                <svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true"><path d={globe} /></svg>
-              </a>
-            </li>
-          )}
+          <li>
+            <a class="globe" href={choose} aria-label={t('language')} aria-current={choosing ? 'page' : undefined}>
+              <svg width="24" height="24" viewBox="0 0 18 18" aria-hidden="true"><path d={globe} /></svg>
+            </a>
+          </li>
         </ul>
       </nav>
     </div>
@@ -87,8 +87,11 @@ const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quali
       });
       // Older iPhones scroll the page behind in spite of the style.
       menu.addEventListener('touchmove', event => { if (event.touches.length === 1) event.preventDefault(); }, { passive: false });
-      // Back from another page: the browser may have kept this one as it was, with the menu open.
-      addEventListener('pageshow', event => { if (event.persisted && isOpen()) set(false); });
+      // Whoever comes back to the page finds it closed, and nothing moves.
+      addEventListener('pagehide', () => {
+        set(false);
+        root.classList.remove('menu-closed');
+      });
     </script>
     {product && (
       <nav class="local" aria-label={t(`${product.slug}.name`)}>
@@ -111,15 +114,21 @@ const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quali
         const toggle = document.getElementById('toggle')!;
         const set = (open: boolean) => toggle.setAttribute('aria-expanded', String(open));
         const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
-        toggle.onclick = () => set(!isOpen());
+        toggle.onclick = () => {
+          toggle.classList.add('moves');
+          set(!isOpen());
+        };
         addEventListener('pointerdown', event => { if (!(event.target as Element).closest('.local')) set(false); });
         addEventListener('keydown', event => {
           if (event.key !== 'Escape' || !isOpen()) return;
           set(false);
           toggle.focus();
         });
-        // Whoever comes back to the page finds it closed.
-        addEventListener('pagehide', () => set(false));
+        // Whoever comes back to the page finds it closed, and nothing moves.
+        addEventListener('pagehide', () => {
+          toggle.classList.remove('moves');
+          set(false);
+        });
       </script>
     )}
     <main class:list={{ wide }}>
@@ -127,12 +136,10 @@ const preview = await getImage({ src: picture, format: 'jpg', width: 1200, quali
     </main>
     <footer>
       <span>© {new Date().getFullYear()} <a href="https://atj.sh">atjsh</a></span>
-      {choose && (
-        <a href={choose}>
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={globe} /></svg>
-          {t('language')}
-        </a>
-      )}
+      <a href={choose} aria-current={choosing ? 'page' : undefined}>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d={globe} /></svg>
+        {t('language')}
+      </a>
     </footer>
   </body>
 </html>
