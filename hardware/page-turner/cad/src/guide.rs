@@ -261,7 +261,7 @@ pub fn assembly() -> Result<Meshes> {
         solids.insert(name.into(), read(here().join(format!("stl/{file}.stl")))?);
     }
     // A toothpick at the gap between the nut and the wall of its slot.
-    let (tip, way) = (dvec3(0.1, 16.9, -5.2), dvec3(0.5, -0.35, 0.79));
+    let (tip, way) = (dvec3(1.7, 16.9, -5.2), dvec3(0.5, -0.35, 0.79));
     let stick = &tapered(tip, tip + way * 5., 0.3, 1.8, 24)
         + &between(tip + way * 5., tip + way * 55., 1.8, 20);
     solids.insert("Toothpick".into(), stick);

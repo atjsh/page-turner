@@ -88,9 +88,9 @@ const USB_Z: [f64; 2] = [-8.845, -4.625]; // opening
 const GAP: f64 = 0.50;
 const LEAD: f64 = 2.70;
 const END_GAP: f64 = 0.492;
-// Rear screw, between USB port and slider.
-const SCREW_X: f64 = 1.60;
-const SCREW_Z: f64 = -6.75;
+// Rear screw in the middle, half way between the USB port and the slider.
+const SCREW_X: f64 = 0.;
+const SCREW_Z: f64 = -6.92;
 pub const NUT_FACE: f64 = HALF - 2.20 - 1.50;
 pub const NUT_SLOT: f64 = 3.56;
 /// Post for the lanyard: its axis, the round at its inside and the middle of the openings.
@@ -418,7 +418,10 @@ fn frame(pcb: &Board) -> M {
         FLOOR,
         -4.25,
     );
-    body.add(&(&boss ^ &within));
+    // Room for the round corner of the XIAO.
+    let r = 1.905;
+    let corner = rod(-a1().x - a - r, a1().y + rear - r, 2. * r + 0.8, FLOOR, 0.);
+    body.add(&(&(&boss ^ &within) - &corner));
     body.cut(&bar(2.28, HALF - 3., HALF + 1.));
     body.cut(&taper(2.28, HALF - 0.72, HALF - 0.36, 3.00));
     body.cut(&bar(3.44, HALF - 0.36, HALF + 1.));
@@ -522,8 +525,8 @@ fn base(hook_gap: f64) -> M {
     let mut post = block(a, SCREW_X + 2.82, end - 1.10, NUT_FACE, FLOOR - 0.1, -5.72);
     post.add(&block(a, SCREW_X + 2.54, NUT_FACE, y, FLOOR - 0.1, -5.72));
     post.add(&block(
-        SCREW_X - 1.15,
-        SCREW_X + 1.90,
+        SCREW_X + 0.35,
+        SCREW_X + 2.54,
         NUT_FACE,
         y,
         -5.82,
@@ -538,6 +541,10 @@ fn base(hook_gap: f64) -> M {
         -5.,
     ));
     post.cut(&bar(2.12, 14., HALF));
+    // Both walls are open above the screw, where they would be thin.
+    for (x, from, to) in [(1.06, 14., end), (0.35, NUT_FACE, y)] {
+        post.cut(&block(SCREW_X - 1.06, SCREW_X + x, from, to, SCREW_Z, -5.));
+    }
     post.cut(&nut(end, NUT_FACE, NUT_SLOT));
     s.add(&post);
 

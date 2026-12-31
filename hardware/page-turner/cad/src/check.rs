@@ -113,7 +113,7 @@ fn check_base(base: &M, frames: &[&M], expected: f64) -> Result<()> {
         [-13.9, 2.8],
         [16., -4.25],
         [-16., 15.75],
-        [-1.6, 18.],
+        [-1.4, 18.],
     ];
     for [x, y] in supports {
         let tip = base ^ &block(x - 0.5, x + 0.5, y - 0.4, y + 0.4, FLOOR, board());
@@ -485,16 +485,18 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
     }));
     let mut pads = pick(e, |k| starts(k, &["SW2.", "SW3."]));
     pads.sort_keys();
-    for (pad, q) in &pads {
-        // Sweep each pad backwards relative to the base for the full straight slide.
+    let pads = pads.iter().map(|(pad, q)| ("base", &lid, pad.as_str(), q));
+    let xiao = ["XIAO.board", "XIAO.solder"].map(|k| ("nut", &e["Nut"], k, &e[k]));
+    for (part, lid, near, q) in pads.chain(xiao) {
+        // Sweep it backwards relative to the base for the full straight slide.
         let slide = lid.min_gap(&(q + &q.translate(0., SLIDE, 0.)).hull(), REACH);
         let gaps = way
             .par_iter()
-            .map(|&pose| swing(&lid, pose).min_gap(q, REACH));
+            .map(|&pose| swing(lid, pose).min_gap(q, REACH));
         let gap = gaps.reduce(|| slide, f64::min);
-        notes.push(format!("base to {pad} solder along opening {gap:.3} mm"));
+        notes.push(format!("{part} to {near} along opening {gap:.3} mm"));
         if gap < 0.30 {
-            faults.push(format!("base too close to {pad} solder"));
+            faults.push(format!("{part} too close to {near} on the way off"));
         }
     }
     let cell = rod(10., 0., 20., 0., 3.2);
@@ -528,10 +530,12 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
         "XIAO.usb",
         "XIAO.board",
         "XIAO.shield",
+        "XIAO.small parts",
         "XIAO.solder",
         "Cell",
     ];
-    for (a, b) in by_frame.into_iter().chain(by_base.map(|b| ("base", b))) {
+    let by_base = ["base", "Nut"].map(|a| by_base.map(|b| (a, b)));
+    for (a, b) in by_frame.into_iter().chain(by_base.into_iter().flatten()) {
         let gap = everything[a].min_gap(&everything[b], REACH);
         notes.push(format!("{a} to {b} {gap:.2} mm"));
         if gap < 0.30 {
@@ -702,6 +706,23 @@ mod tests {
         let found = faults(&with("base", ON.stl("base") + &post));
         finds(&found, "closed: base and XIAO.shield overlap 12.0000 mm3");
         finds(&found, "base to XIAO.shield is too close");
+    }
+
+    #[test]
+    fn nut_or_post_too_high() {
+        // By the error of a print, under the thicker XIAO.
+        let faults = |on: &Things| handling(on, "prod2-sm", "base", 1.60).unwrap().faults;
+        let mut on = ON.clone();
+        for (_, _, e) in &mut on.fitted {
+            let nut = e["Nut"].translate(0., 0., 0.3);
+            e.insert("Nut".into(), nut);
+        }
+        let found = faults(&on);
+        finds(&found, "Nut to XIAO.board is too close");
+        finds(&found, "nut too close to XIAO.board on the way off");
+        let post = block(1.8, 2.8, 14.6, NUT_FACE, -5.8, -5.42);
+        let found = faults(&with("base", ON.stl("base") + &post));
+        finds(&found, "base to XIAO.board is too close");
     }
 
     #[test]
