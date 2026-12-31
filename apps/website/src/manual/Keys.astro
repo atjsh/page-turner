@@ -1,0 +1,6 @@
+---
+// Several keys by their names, "Tab Q W", or with something else between them.
+interface Props { names: string | string[]; between?: string }
+const { names, between = ' ' } = Astro.props;
+---
+{[names].flat().flatMap(name => between === ' ' ? name.split(' ') : name).map((name, i) => <>{i ? between : ''}<kbd>{name}</kbd></>)}

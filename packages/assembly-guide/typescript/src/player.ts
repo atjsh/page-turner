@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { cancel, request } from './frames.ts';
 import { arrowStep, startsTurn } from './input.ts';
-import { load, type Step } from './player-model.ts';
+import { load, loadPrint, type Step } from './player-model.ts';
 import { DOT, mark, PALE, RING } from './marks.ts';
 import { place, pose } from './motion.ts';
 import { around } from './outline.ts';
@@ -139,7 +139,7 @@ const page = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
 }));
 page.frustumCulled = false;
 
-type Model = Awaited<ReturnType<typeof load>>;
+type Model = Pick<Awaited<ReturnType<typeof load>>, 'parts'>;
 let renderer: WebGLRenderer | undefined;
 let motions: ((t: number) => void)[] = [];
 const keyframes = new Map<Mesh, Matrix4[]>();
@@ -443,7 +443,7 @@ canvas.onpointermove = e => {
   if (!frame) draw();
 };
 canvas.onpointerup = e => {
-  if (drag?.id === e.pointerId && !drag.turning) toggle();
+  if (drag?.id === e.pointerId && !drag.turning && slider.isConnected) toggle();
 };
 canvas.onlostpointercapture = e => { if (e.pointerId === drag?.id) drag = undefined; };
 slider.onpointerdown = pause;
@@ -473,16 +473,44 @@ export function stop() {
   motions = [];
 }
 
+function start() {
+  if (renderer) return;
+  const context = canvas.getContext('webgl2');
+  if (!context) throw new WebGLUnavailable('WebGL is unavailable');
+  renderer = new WebGLRenderer({ canvas, context });
+  // Three restores its resources first. A paused frame has no scheduled redraw.
+  canvas.addEventListener('webglcontextrestored', draw);
+}
+
+/** A printed part alone, that the reader can turn. Like the drawings of its underside at first. */
+export async function showPrint(host: HTMLElement, url: string, label: string) {
+  stop();
+  const token = current;
+  start();
+  const part = await loadPrint(url);
+  const { body, lines } = part.geometry();
+  if (token !== current) return false;
+  const view: Step['view'] = [-25, -50, 180];
+  arrange({ parts: [part] }, { seconds: 1, view, frame: [1, 1, 1, 0, 0], round: [], parts: { print: [null, false, 0.9, false, false, null] }, paths: [] });
+  for (const geometry of [body, lines]) scene.children[0].addEventListener('removed', () => geometry.dispose());
+  body.computeBoundingBox();
+  body.boundingBox!.getCenter(centre);
+  aim(view);
+  closeUp = false;
+  const [width, high] = fit().map(side => side * 1000);
+  canvas.setAttribute('aria-label', label);
+  host.append(canvas);
+  const { width: w, height: h } = canvas.getBoundingClientRect();
+  drawing = [w, h, Math.min(w / width, h / high) / 1.1, 0, 0];
+  resize.observe(canvas);
+  draw();
+  return true;
+}
+
 export async function show(host: HTMLElement, step: string, url: string, label = step, description = step, changed = (_running: boolean) => {}, options?: HTMLElement) {
   stop();
   const token = current;
-  if (!renderer) {
-    const context = canvas.getContext('webgl2');
-    if (!context) throw new WebGLUnavailable('WebGL is unavailable');
-    renderer = new WebGLRenderer({ canvas, context });
-    // Three restores its resources first. A paused frame has no scheduled redraw.
-    canvas.addEventListener('webglcontextrestored', draw);
-  }
+  start();
   const data = await load(url);
   if (token !== current) return;
   if (!Object.hasOwn(data.steps, step)) throw new Error('Unknown assembly step');

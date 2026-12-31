@@ -2,45 +2,26 @@
 // One half from above with the names of its keys, and in bold what they do together with Fn. A keyboard in one piece is cut
 // between the hands, through Space.
 import keymap from '../../../../firmware/common/keyboard.keymap?raw';
-import solid from '../../../../hardware/solid-keyboard/enclosure/keys.csv?raw';
-import split from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
 import { speak, type Language } from '../i18n';
-import { layers, rows } from './keymap';
+import { HEIGHT, KEY, plan, type Half, type Keyboard } from './caps';
+import { layers } from './keymap';
 
-interface Props { language: Language; product: 'split-keyboard' | 'solid-keyboard'; half: 'L' | 'R' }
+interface Props { language: Language; product: Keyboard; half: Half }
 const { language, product, half } = Astro.props;
 const t = speak(language);
-const whole = product === 'solid-keyboard';
-const [plain, fn] = layers(keymap, !whole);
-const PITCH = 19.05, HEIGHT = 5 * PITCH;
-const table = rows(whole ? solid : split);
-const start = (key: typeof table[number]) => Number(key.x_start);
-const end = (key: typeof table[number]) => start(key) + Number(key.span_u) * PITCH;
-const cut = ({ key }: typeof table[number]) => whole && key === 'Space';
-const places = table.filter(key => key.id[0] === half || cut(key));
-const full = places.filter(key => !cut(key));
-const [from, to] = [whole && half === 'R' ? Math.min(...full.map(start)) : 0, Math.max(...full.map(end))];
-const keys = places.filter(({ key }) => key !== 'cover').map(key => {
-  const at = Number(key.position);
-  const { name = '', seconds } = fn[at];
-  const x = start(key) + 0.9, width = Number(key.span_u) * PITCH - 1.8;
-  return {
-    x, y: HEIGHT - Number(key.cap_y) - PITCH / 2 + 0.9, width,
-    middle: cut(key) ? (Math.max(start(key), from) + Math.min(end(key), to)) / 2 : x + width / 2,
-    base: plain[at].name!, name: seconds ? t('guide.hold', { seconds }) : name,
-  };
+const [plain, fn] = layers(keymap, product === 'split-keyboard');
+const { width, view, right, keys: places } = plan(product, half);
+const keys = places.map(({ position, ...key }) => {
+  const { name = '', seconds } = fn[position];
+  return { ...key, base: plain[position].name!, name: seconds ? t('guide.hold', { seconds }) : name };
 });
-const width = to - from;
-const right = Math.max(...table.filter(key => whole || key.side === half).map(end));
 const shows = keys.filter(({ name }) => name).map(({ base, name }) => `${base}: ${name}`).join(', ');
-// The side that is cut has no edge.
-const [before, after] = [from ? 0 : 1, to < right ? 0 : 1];
 ---
-<svg class="keys" style={`--width: ${width}`} viewBox={`${from - before} -1 ${width + before + after} ${HEIGHT + 2}`} role="img" aria-label={`Fn. ${shows}`}>
+<svg class="keys" style={`--width: ${width}`} viewBox={view} role="img" aria-label={`Fn. ${shows}`}>
   <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
   {keys.map(({ x, y, width, middle, base, name }) => (
     <g class:list={{ held: base === 'Fn', other: name }}>
-      <rect {x} {y} {width} height={PITCH - 1.8} rx="2" />
+      <rect {x} {y} {width} height={KEY} rx="2" />
       {base === 'Fn' || !name
         ? <text x={middle} y={y + 10.4}>{base}</text>
         : <><text x={middle} y={y + 6.4}>{base}</text><text class="does" x={middle} y={y + 13.8}>{name}</text></>}

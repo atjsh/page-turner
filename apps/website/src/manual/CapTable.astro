@@ -1,0 +1,25 @@
+---
+// All keycaps of a keyboard, for paper and for browsers without scripts. On the screen the map shows them one by one.
+import { speak, type Language } from '../i18n';
+import CapFacts from './CapFacts.astro';
+import CapKeys from './CapKeys.astro';
+import { across, caps, picture, type Keyboard } from './caps';
+interface Props { language: Language; product: Keyboard }
+const { language, product } = Astro.props;
+const t = speak(language, 'caps');
+---
+<table class="caps">
+  <thead><tr>{(['above', 'under', 'width', 'tell', 'where', 'file'] as const).map(name => <th>{t(name)}</th>)}</tr></thead>
+  <tbody>
+    {caps(product).map(cap => (
+      <tr>
+        <td><img src={picture(cap, 'top')} alt="" /></td>
+        <td><img src={picture(cap, 'under')} alt="" /></td>
+        <td>{across(cap)}</td>
+        <td><CapFacts language={language} cap={cap} /></td>
+        <td><CapKeys language={language} product={product} cap={cap} /></td>
+        <td><code>cap-{cap.cap}</code> × {cap.keys.length}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

@@ -1,10 +1,11 @@
 ---
 // One wiring table in a guide. Run pnpm --filter website build.
+import Keys from './Keys.astro';
 import { wireTable } from './wires';
 const { language, product, kind, half } = Astro.props;
 const [head, ...rows] = wireTable(language, product, kind, half);
 ---
 <table>
   <thead><tr>{head.map(label => <th>{label}</th>)}</tr></thead>
-  <tbody>{rows.map(row => <tr>{row.map(value => <td>{value}</td>)}</tr>)}</tbody>
+  <tbody>{rows.map(row => <tr>{row.map(value => <td>{Array.isArray(value) ? <Keys names={value} between=" → " /> : value}</td>)}</tr>)}</tbody>
 </table>

@@ -1,0 +1,67 @@
+---
+// The keys from above, each with the dots of its keycap and a thick line where its lip is longer. A press on a key shows its
+// keycap and leaves the keys with the same one, on a phone below the map, else beside it, where the first plain key stands
+// before that. cap-map.ts does that.
+import { speak, type Language } from '../i18n';
+import CapFacts from './CapFacts.astro';
+import CapKeys from './CapKeys.astro';
+import { across, caps, HEIGHT, KEY, picture, plan, print, type Half, type Key, type Keyboard } from './caps';
+
+interface Props { language: Language; product: Keyboard; half?: Half }
+const { language, product, half } = Astro.props;
+const t = speak(language, 'caps');
+const all = caps(product);
+const shape = Object.fromEntries(all.map(cap => [cap.cap, cap]));
+const used = all.filter(cap => cap.keys.some(key => !half || key.half === half));
+// A keyboard in one piece is too wide for a phone, so that gets its halves instead.
+const maps = half ? [{ part: 'only', ...plan(product, half) }]
+  : [{ part: 'whole', ...plan(product) }, { part: 'half', ...plan(product, 'L') }, { part: 'half', ...plan(product, 'R') }];
+const first = maps[0].keys.find(({ cap }) => cap === '1u')!;
+const sides = ({ long }: Key) => long.map(side => t(`sides.${side}`)).join(', ') || t('none');
+const line = ({ long, x, y, width }: Key) => {
+  const [l, r, b, f] = [x + 1.5, x + width - 1.5, y + 1.5, y + KEY - 1.5];
+  return long.map(side => side === 'b' ? `M${l + 0.9} ${b}H${r - 0.9}` : side === 'f' ? `M${l + 0.9} ${f}H${r - 0.9}` : `M${side === 'l' ? l : r} ${b + 0.9}V${f - 0.9}`).join('');
+};
+---
+<div class:list={['capmap', { wide: !half }]}>
+  <div class="maps">
+    {maps.map(({ part, keys, right, width, view }) => (
+      <svg class:list={['keys', part]} style={`--width: ${width}`} viewBox={view} role="group" aria-label={t('map')}>
+        <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
+        {keys.map(key => {
+          const { dots, top } = shape[key.cap];
+          const low = key.y + 13;
+          return (
+            <g class:list={{ first: key.id === first.id }} role="button" tabindex="0" aria-pressed="false" aria-label={key.name} data-cap={key.cap} data-long={sides(key)}>
+              <rect x={key.x} y={key.y} width={key.width} height={KEY} rx="2" />
+              <path d={line(key)} />
+              <text class:list={{ small: key.name.length > 6 }} x={key.middle} y={key.y + (dots || top === 'Bar' ? 9 : 10.6)}>{key.name}</text>
+              {Array.from({ length: dots }, (_, i) => <circle cx={key.middle + (i - (dots - 1) / 2) * 2.7} cy={low - 0.6} r="0.95" />)}
+              {top === 'Bar' && <path class="bar-mark" d={`M${key.middle - 2} ${low - 1}h4`} />}
+            </g>
+          );
+        })}
+      </svg>
+    ))}
+    <p class="ask">{t('ask')}</p>
+  </div>
+  <div class="cap-panel">
+    {used.map(cap => (
+      <section data-cap={cap.cap} hidden={cap.cap !== first.cap}>
+        <h4><kbd>{cap.cap === first.cap && first.name}</kbd></h4>
+        <button type="button" class="shut" aria-label={t('close')}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" /></svg>
+        </button>
+        <div class="cap-model" data-print={print(cap)} data-label={`cap-${cap.cap}`}><img src={picture(cap, 'under')} alt="" loading="lazy" /></div>
+        <dl>
+          <dt>{t('width')}</dt><dd>{across(cap)}</dd>
+          <dt>{t('tell')}</dt><dd><CapFacts language={language} cap={cap.cap === first.cap ? { ...cap, long: [first.long] } : cap} /></dd>
+        </dl>
+        <dl class="more">
+          <dt>{t('where')}</dt><dd><CapKeys language={language} product={product} cap={cap} /></dd>
+          <dt>{t('file')}</dt><dd><code>cap-{cap.cap}</code> × {cap.keys.length}</dd>
+        </dl>
+      </section>
+    ))}
+  </div>
+</div>

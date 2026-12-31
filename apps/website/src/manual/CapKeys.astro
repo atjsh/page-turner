@@ -1,0 +1,13 @@
+---
+// All keys of one keycap. Where the keyboard has two halves, by half.
+import { speak, type Language } from '../i18n';
+import type { Cap, Keyboard } from './caps';
+import Keys from './Keys.astro';
+interface Props { language: Language; product: Keyboard; cap: Cap }
+const { language, product, cap: { keys } } = Astro.props;
+const t = speak(language, 'caps');
+const names = (half?: string) => keys.filter(key => !half || key.half === half).map(({ name }) => name);
+---
+{product === 'solid-keyboard'
+  ? <Keys names={names()} />
+  : (['L', 'R'] as const).filter(half => names(half).length).map(half => <div>{t(`halves.${half}`)}: <Keys names={names(half)} /></div>)}

@@ -2004,13 +2004,6 @@ arrow = [
 ]
 
 [[figure]]
-name = "caps-right"
-view = [0, 90, 0]
-size = [503, 296]
-show = ["R/Cap/*", "R/Cover/*", "R/Deck", "R/Cap name/*"]
-names = ["R/Cap name/*"]
-
-[[figure]]
 name = "caps-on-left"
 file = "left"
 view = [-20, 44, 0]
@@ -2031,13 +2024,6 @@ arrow = [
   { from = [116, 0, 20], to = [116, 0, 9] },
   { from = [145, 60, 24], to = [145, 60, 13] },
 ]
-
-[[figure]]
-name = "caps-left"
-view = [0, 90, 0]
-size = [480, 330]
-show = ["L/Cap/*", "L/Cover/*", "L/Deck", "L/Cap name/*"]
-names = ["L/Cap name/*"]
 
 [[figure]]
 name = "cell"

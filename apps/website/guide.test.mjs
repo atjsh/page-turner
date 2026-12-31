@@ -5,7 +5,9 @@ import test from 'node:test';
 import { layers, rows } from './src/manual/keymap.ts';
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const guides = product => ['ko', 'en'].map(language => read(`apps/website/src/manual/${language}/${product}-guide.mdx`));
+// The text without the tags around the names of keys.
+const manual = path => read(`apps/website/src/manual/${path}.mdx`).replace(/<\/?kbd>/g, '');
+const guides = product => ['ko', 'en'].map(language => manual(`${language}/${product}-guide`));
 const says = (product, ...words) => guides(product).forEach((text, i) => assert.ok(text.includes(words[i] ?? words[0]), words[i] ?? words[0]));
 const minutes = file => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=(\d+)$/m)[1]) / 60000;
 
@@ -59,7 +61,7 @@ for (const [product, sides] of [['split-keyboard', ['R', 'L']], ['solid-keyboard
   const names = Object.fromEntries(rows(read(`${folder}/enclosure/keys.csv`)).map(({ id, key }) => [id, short[key] ?? key]));
   const diodes = rows(read(`${folder}/manual/diodes.csv`));
   for (const language of ['ko', 'en']) {
-    const text = read(`apps/website/src/manual/${language}/${product}.mdx`);
+    const text = manual(`${language}/${product}`);
     for (const shape of ['1', '2', '3']) {
       const cells = text.match(new RegExp(`^\\| ${shape} \\| (.+) \\|$`, 'm'))[1].split(' | ');
       for (const [i, side] of sides.entries()) {

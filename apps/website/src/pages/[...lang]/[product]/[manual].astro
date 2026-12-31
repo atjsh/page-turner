@@ -55,6 +55,8 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 <script>
   // The pictures of a step. The page opens with the drawings. Once the reader plays one in 3D, every step that comes to the
   // middle of the screen plays by itself, until they press a drawing again. Only then is the 3D part loaded at all.
+  import { capMaps } from '../../../manual/cap-map';
+
   const guide = document.querySelector<HTMLElement>('.manual')!;
   const host = document.createElement('div');
   host.className = 'live';
@@ -75,7 +77,29 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
     press(step, step.querySelectorAll('.row button:not(.play)')[at]);
   };
 
+  let model: HTMLElement | undefined;
+  const closeMap = capMaps(guide, async box => {
+    model?.classList.remove('live-model');
+    model = box;
+    if (playing) {
+      playing = false;
+      host.remove();
+      rest(current);
+      current = undefined;
+    }
+    // Its drawing stays where 3D does not work.
+    try {
+      player ??= await import('@things/assembly-guide');
+      if (model === box && await player.showPrint(box, box.dataset.print!, box.dataset.label!)) box.classList.add('live-model');
+    } catch { /* the drawing */ }
+  }, () => {
+    model?.classList.remove('live-model');
+    model = undefined;
+    player?.stop();
+  });
+
   async function play(step: Element) {
+    closeMap();
     if (step !== current) rest(current);
     player?.stop();
     current = step;

@@ -62,8 +62,7 @@ function measure(sections: Section[], first: Section) {
   const handling = (from.startsWith('XIAO ') ? 25 : 0) + (from.startsWith('holder ') ? 15 : 0);
   const cut = scan ? up((closed + tail) * 1.1 + extra + 8, 10) : up(closed * 1.1 + handling + 6);
   return {
-    // Match the apostrophe Satteri prints in the other key tables.
-    order: chain.map(s => keyName(s.to)).join(' → ').replaceAll("'", '’'),
+    order: chain.map(s => keyName(s.to)),
     spans: chain.map((s, i) => i ? Math.round(s.closed) : span).join(', '),
     cut: mm(open ? Math.max(cut, up(span + tail + 10)) : cut),
   };
@@ -79,7 +78,7 @@ const pads = [...edge, ...Array.from({ length: 11 }, (_, i) => `D${i}`), '3V3', 
 const ends = ['holder 1 +', 'holder 1 -', 'holder 2 +', 'holder 2 -'];
 
 /** Of one half, or of the whole product with half ''. */
-export function wireTable(language: Language, product: string, kind: 'S' | 'C' | 'pads' | 'power', half = ''): string[][] {
+export function wireTable(language: Language, product: string, kind: 'S' | 'C' | 'pads' | 'power', half = ''): (string | string[])[][] {
   const sections = products[product];
   const measured = (s: Section) => measure(sections, s);
   const t = speak(language, 'wires');

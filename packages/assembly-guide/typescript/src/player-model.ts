@@ -100,6 +100,24 @@ export function surface(points: Vector3[], indices: Uint16Array | Uint32Array | 
   return { body, lines };
 }
 
+/** One printed part from its STL file, as the guide has it. */
+export async function loadPrint(url: string) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error('Print unavailable');
+  const data = new DataView(await response.arrayBuffer());
+  const points: Vector3[] = [], at = new Map<string, number>();
+  const indices = new Uint32Array(3 * data.getUint32(80, true));
+  for (let i = 0; i < indices.length; i++) {
+    const start = 96 + 50 * Math.floor(i / 3) + 12 * (i % 3);
+    const [x, y, z] = [0, 4, 8].map(k => data.getFloat32(start + k, true));
+    const key = `${x} ${y} ${z}`;
+    if (!at.has(key)) at.set(key, points.push(new Vector3(x, z, -y).multiplyScalar(.001)) - 1);
+    indices[i] = at.get(key)!;
+  }
+  const geometry = surface(points, indices, false);
+  return { name: 'print', sharp: SHARP, geometry: () => geometry };
+}
+
 let source: string;
 let model: ReturnType<typeof read> | undefined;
 export function load(url: string) {

@@ -171,6 +171,297 @@
   font-weight: 600;
 }
 
+/* The map of the keycaps. The one that is chosen lies over the lower edge of a phone, or beside the map. */
+.manual .capmap {
+  margin: -1.5rem 0 3.5rem;
+}
+
+.manual .capmap .keys {
+  width: min(100%, 34rem);
+  margin: 0 0 1rem;
+}
+
+.capmap .case {
+  fill: #f4f4f4;
+}
+
+.capmap .whole {
+  display: none;
+}
+
+.capmap g {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s;
+}
+
+/* As the parts in the 3D model that are not looked at. */
+.capmap .other {
+  opacity: 0.16;
+}
+
+.capmap g rect, .capmap g path {
+  stroke: black;
+  stroke-width: 0.45;
+}
+
+.capmap g path {
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.capmap g .bar-mark {
+  stroke-width: 0.8;
+}
+
+.capmap g text {
+  fill: black;
+  font-size: 5.4px;
+}
+
+.capmap g .small {
+  font-size: 4px;
+}
+
+.capmap g[aria-pressed="true"] rect {
+  stroke-width: 1.1;
+}
+
+.capmap g:focus-visible rect {
+  stroke: #005a9c;
+  stroke-width: 1.1;
+}
+
+@media (hover: hover) {
+  .capmap g:hover rect {
+    fill: #f4f4f4;
+  }
+}
+
+.manual .ask {
+  margin: 0;
+  color: var(--grey);
+  font-size: 0.9375rem;
+}
+
+.cap-panel section {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.75rem 1rem;
+}
+
+.manual .cap-panel h4 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.cap-panel .shut {
+  position: absolute;
+  top: -0.625rem;
+  right: -0.625rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: none;
+}
+
+.shut svg {
+  display: block;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.cap-model {
+  position: relative;
+  height: 8.5rem;
+  border: 1px solid #d4d4d4;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.manual .cap-model img {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.5rem;
+  object-fit: contain;
+}
+
+.cap-model canvas {
+  position: absolute;
+  inset: 0;
+  background: white;
+}
+
+.manual .cap-panel dl {
+  display: block;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.manual .cap-panel dt {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--grey);
+}
+
+.manual .cap-panel dd {
+  margin: 0 0 0.375rem;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.cap-panel .more {
+  grid-column: 1 / -1;
+}
+
+.cap-panel ul, .manual .caps ul {
+  margin: 0;
+  padding-left: 1.125rem;
+}
+
+.cap-panel li, .manual .caps li {
+  margin: 0;
+  padding: 0;
+}
+
+.manual dd kbd, .manual .caps kbd {
+  margin: 0.0625rem 0;
+}
+
+@media screen and (max-width: 49.99rem) {
+  .capmap:not(.open) .cap-panel {
+    display: none;
+  }
+
+  .open .cap-panel {
+    position: fixed;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    z-index: 3;
+    max-height: 62vh;
+    padding: 1rem;
+    overflow: auto;
+    border: 1px solid #d4d4d4;
+    border-radius: 1.25rem;
+    background: white;
+    box-shadow: 0 0.25rem 1.5rem #0002;
+  }
+}
+
+@media screen and (min-width: 50rem) {
+  .manual .capmap {
+    margin-right: calc(-1 * min(10rem, 50vw - 22rem));
+  }
+
+  /* The keycap beside the map, its many keys below that. */
+  .capmap:not(.wide) {
+    display: grid;
+    grid-template: auto auto 1fr auto / minmax(0, 1fr) 17.5rem;
+    column-gap: 2.5rem;
+  }
+
+  .capmap:not(.wide) .maps {
+    grid-area: 1 / 1 / 4;
+  }
+
+  .capmap:not(.wide) :is(.cap-panel, section:not([hidden])) {
+    display: contents;
+  }
+
+  .capmap:not(.wide) :is(h4, .cap-model, dl) {
+    grid-column: 2;
+  }
+
+  .capmap:not(.wide) h4 + .shut + .cap-model + dl {
+    grid-row: 3 / 5;
+  }
+
+  .manual .capmap:not(.wide) .more {
+    grid-area: 4 / 1;
+    margin-top: 1rem;
+  }
+
+  .capmap:not(.open) .first rect {
+    stroke-width: 1.1;
+  }
+
+  .manual .capmap .keys {
+    width: 100%;
+  }
+
+  .manual .capmap .whole {
+    display: block;
+  }
+
+  .capmap .half, .capmap .shut {
+    display: none;
+  }
+
+  .capmap:not(.wide) .cap-model {
+    height: 11rem;
+    margin: 0.75rem 0;
+  }
+
+  .wide .cap-panel {
+    margin-top: 1rem;
+  }
+
+  .wide .cap-panel section {
+    grid-template-columns: 15rem 14rem minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .wide .cap-model {
+    height: 11rem;
+  }
+
+  .cap-panel .more {
+    grid-column: auto;
+  }
+}
+
+/* The map shows them one by one. */
+@media screen {
+  .manual .caps {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .capmap .ask, .capmap .cap-panel {
+    display: none !important;
+  }
+
+  .manual .caps {
+    display: block;
+  }
+}
+
+/* The name of a key, as a small keycap. */
+.manual kbd {
+  display: inline-block;
+  min-width: 1.75em;
+  padding: 0 0.375em;
+  border: 1px solid #b5b5b5;
+  border-bottom-width: 2px;
+  border-radius: 0.3em;
+  font: inherit;
+  font-size: 0.85em;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
 /* A step: a large picture, a row of small ones to choose from, and what to do. */
 .step {
   margin: 3.5rem 0;
@@ -642,6 +933,48 @@
     width: calc(var(--width) * 0.75mm);
     margin: 3mm 0;
     break-inside: avoid;
+  }
+
+  .manual .capmap {
+    margin: 3mm 0;
+  }
+
+  .manual .capmap .keys {
+    width: calc(var(--width) * 0.75mm);
+    margin: 0;
+  }
+
+  .manual .capmap .whole {
+    display: block;
+    width: 100%;
+  }
+
+  .capmap .half, .ask, .cap-panel {
+    display: none;
+  }
+
+  .manual .caps tr {
+    break-inside: avoid;
+  }
+
+  .manual .caps :is(li, code), .manual .caps td:nth-child(-n + 3) {
+    white-space: nowrap;
+  }
+
+  .manual .caps :is(th, td) {
+    padding: 0.6mm 4mm 0.6mm 0;
+  }
+
+  .manual .caps td:last-child {
+    padding-right: 0;
+  }
+
+  .manual .caps img {
+    zoom: 0.55;
+  }
+
+  .manual .caps li {
+    line-height: 1.35;
   }
 
   .manual :is([width^="5"], [width^="6"]) {

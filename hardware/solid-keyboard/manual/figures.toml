@@ -1278,13 +1278,6 @@ arrow = [
   { from = [293, 60, 24], to = [293, 60, 13] },
 ]
 
-[[figure]]
-name = "caps"
-view = [0, 90, 0]
-size = [640, 330]
-show = ["S/Cap/*", "S/Cover/*", "S/Deck", "S/Cap name/*"]
-names = ["S/Cap name/L/*", "S/Cap name/R/*"]
-
 # Batteries and power
 
 [[figure]]

@@ -2,6 +2,8 @@
 description: How to solder and assemble a wireless keyboard in two halves by hand. Drawings show the parts, the wire routes and the checks.
 ---
 
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
 import WireTable from '../WireTable.astro';
 import BoardSteps from './keyboard/board.mdx';
@@ -217,8 +219,8 @@ Every switch socket gets one diode (1N4148). The right half has 34, the left hal
 | Shape | Right | Left |
 |---|---|---|
 | 1 | The other 30 | The other 24 |
-| 2 | -, =, Fn, Space | 1, Tab, Space |
-| 3 | None | Esc |
+| 2 | <kbd>-</kbd>, <kbd>=</kbd>, <kbd>Fn</kbd>, <kbd>Space</kbd> | <kbd>1</kbd>, <kbd>Tab</kbd>, <kbd>Space</kbd> |
+| 3 | None | <kbd>Esc</kbd> |
 
 <DiodeCut />
 
@@ -356,8 +358,8 @@ The drawings show the right half. On the left half the XIAO goes into the left c
 
 ![Pushing two stabilisers into the right deck, which is upside down](../split-keyboard/stabiliser.svg)
 
-1. Turn the deck over and push the stabilisers in until they click. The wire of the one for Enter is on the side of the front edge, that of the others on the side of the rear edge.
-2. The long one goes to the right Space, short ones go to Enter, the left Shift and the left Space. Two short ones are left over.
+1. Turn the deck over and push the stabilisers in until they click. The wire of the one for <kbd>Enter</kbd> is on the side of the front edge, that of the others on the side of the rear edge.
+2. The long one goes to the right <kbd>Space</kbd>, short ones go to <kbd>Enter</kbd>, the left <kbd>Shift</kbd> and the left <kbd>Space</kbd>. Two short ones are left over.
 
 ### Insert the switches
 
@@ -370,7 +372,7 @@ The drawings show the right half. On the left half the XIAO goes into the left c
 ![Pushing the sockets with their diodes onto the pins of the switches](../split-keyboard/fit-sockets.svg) ![Tape folded over the edge of the diode tab of Fn, next to the free tab of Enter](../split-keyboard/fn-tape.svg)
 
 1. Turn the deck over.
-2. On the right half, the free tab of Enter comes very close to the diode tab of Fn. Before you insert Fn, fold a thin strip of polyimide tape over the edge of its diode tab that faces Enter.
+2. On the right half, the free tab of <kbd>Enter</kbd> comes very close to the diode tab of <kbd>Fn</kbd>. Before you insert <kbd>Fn</kbd>, fold a thin strip of polyimide tape over the edge of its diode tab that faces <kbd>Enter</kbd>.
 3. Hold each switch from below and push its socket straight onto the two pins. Each socket must sit flat.
 
    **Important:** A socket also fits when it is turned by half a turn. Check that the diodes are on the same side as in the drawings of the S wires for the [right](#right-solder-the-s-wires) and the [left](#left-solder-the-s-wires).
@@ -556,7 +558,7 @@ First check in continuity mode that there is no beep between 5V, 3V3 and GND on 
 
 ![A screw above its hole between the switches](../split-keyboard/case-screw.svg) ![The right half without keycaps and covers, with two screws above their holes](../split-keyboard/case-screws-right.svg) ![The left half without keycaps and covers, with three screws above their holes](../split-keyboard/case-screws-left.svg)
 
-1. Put the screws in from above and tighten them until the heads touch. On the right they go under Backspace and `R20`, on the left under Tab, `L16` and `L26`.
+1. Put the screws in from above and tighten them until the heads touch. On the right they go under <kbd>Backspace</kbd> and `R20`, on the left under <kbd>Tab</kbd>, `L16` and `L26`.
 
 ### Close the battery doors
 
@@ -566,7 +568,7 @@ First check in continuity mode that there is no beep between 5V, 3V3 and GND on 
 2. Hook in both battery doors at the rear first and close the front.
 3. Put in one screw each. Turn it only until the head touches. These screws also hold the front of the case.
 
-*Note:* To open the case later, first take off these keycaps and then the covers. Left: Tab, 6 and B, then `L07`, `L16` and `L26`. Right: Backspace and B, then `R20`. Then take out the batteries, leave the doors off, and undo the case screws.
+*Note:* To open the case later, first take off these keycaps and then the covers. Left: <kbd>Tab</kbd>, <kbd>6</kbd> and <kbd>B</kbd>, then `L07`, `L16` and `L26`. Right: <kbd>Backspace</kbd> and <kbd>B</kbd>, then `R20`. Then take out the batteries, leave the doors off, and undo the case screws.
 
 ## Check the keys
 
@@ -577,7 +579,7 @@ First check in continuity mode that there is no beep between 5V, 3V3 and GND on 
 1. Connect the outer USB-C port of the right half to a computer. For the left half, power it by USB, then turn on the finished right half and connect that to the computer. Do not press any key while you plug in the cable.
 2. Press every switch and check that it types. If one does not, unplug the cable, undo the screws, open the case and check its socket and joints. If another key types along with it, look for wires that touch.
 
-   *Note:* For keys that type no character, use a key test web page. Hold Fn and press 7, and check that F7 appears.
+   *Note:* For keys that type no character, use a key test web page. Hold <kbd>Fn</kbd> and press <kbd>7</kbd>, and check that <kbd>F7</kbd> appears.
 
 3. Unplug the USB cable.
 
@@ -599,35 +601,23 @@ Fit the covers first. Only `R20` and `R44` have a dot inside. `L07`, `R00`, `L40
 
 ### Press on the right keycaps
 
-![The keycaps above the switches on the right](../split-keyboard/caps-on-right.svg) ![The places and names of the keycaps on the right](../split-keyboard/caps-right.svg)
+![The keycaps above the switches on the right](../split-keyboard/caps-on-right.svg)
 
-1. Press the keycaps onto their places as in the drawing and the table.
-2. Press Enter and Space down once more, firmly, in the middle and at both ends.
+1. Press the keycaps onto their places as in the map.
+2. Press <kbd>Enter</kbd> and <kbd>Space</kbd> down once more, firmly, in the middle and at both ends.
+
+<CapMap language={props.language} product="split-keyboard" half="R" />
 
 ### Press on the left keycaps
 
-![The keycaps above the switches on the left](../split-keyboard/caps-on-left.svg) ![The places and names of the keycaps on the left](../split-keyboard/caps-left.svg)
+![The keycaps above the switches on the left](../split-keyboard/caps-on-left.svg)
 
-1. Press the keycaps onto their places as in the drawing and the table.
-2. Press Shift and Space down once more, firmly, in the middle and at both ends.
+1. Press the keycaps onto their places as in the map.
+2. Press <kbd>Shift</kbd> and <kbd>Space</kbd> down once more, firmly, in the middle and at both ends.
 
-| Width without lip | From above | Underside | How to tell | Left | Right | File | Quantity |
-|---|---|---|---|---|---|---|---|
-| 18.0 mm | ![](../split-keyboard/cap-1u-top.svg) | ![](../split-keyboard/cap-1u-under.svg) | No dot | 1 2 3 4 5 6 Q W E R T A S D G Z X C V Opt | 7 8 9 0 - = \\ Y U I O P [ ] H K L ; ' N M , . / Opt | `cap-1u` | 45 |
-|  | ![](../split-keyboard/cap-1u-bar-top.svg) | ![](../split-keyboard/cap-1u-bar-under.svg) | Bar on top | F | J | `cap-1u-bar` | 2 |
-|  | ![](../split-keyboard/cap-1u-corner-left-top.svg) | ![](../split-keyboard/cap-1u-corner-left-under.svg) | ● | Esc |  | `cap-1u-corner-left` | 1 |
-|  | ![](../split-keyboard/cap-1u-corner-right-top.svg) | ![](../split-keyboard/cap-1u-corner-right-under.svg) | ●● |  | Del | `cap-1u-corner-right` | 1 |
-|  | ![](../split-keyboard/cap-1u-right-top.svg) | ![](../split-keyboard/cap-1u-right-under.svg) | ●●● | B | Fn | `cap-1u-right` | 2 |
-|  | ![](../split-keyboard/cap-1u-left-top.svg) | ![](../split-keyboard/cap-1u-left-under.svg) | ●●●● |  | B | `cap-1u-left` | 1 |
-| 27.5 mm | ![](../split-keyboard/cap-1.5u-side-top.svg) | ![](../split-keyboard/cap-1.5u-side-under.svg) | No dot | Tab | Backspace | `cap-1.5u-side` | 2 |
-|  | ![](../split-keyboard/cap-1.5u-front-top.svg) | ![](../split-keyboard/cap-1.5u-front-under.svg) | ● | Cmd | Cmd | `cap-1.5u-front` | 2 |
-| 32.3 mm | ![](../split-keyboard/cap-1.75u-side-top.svg) | ![](../split-keyboard/cap-1.75u-side-under.svg) | ● | Ctrl |  | `cap-1.75u-side` | 1 |
-|  | ![](../split-keyboard/cap-1.75u-top.svg) | ![](../split-keyboard/cap-1.75u-under.svg) | ●● |  | Shift | `cap-1.75u` | 1 |
-| 41.8 mm | ![](../split-keyboard/cap-2.25u-top.svg) | ![](../split-keyboard/cap-2.25u-under.svg) | No dot | Shift | Enter | `cap-2.25u` | 2 |
-| 60.9 mm | ![](../split-keyboard/cap-3.25u-top.svg) | ![](../split-keyboard/cap-3.25u-under.svg) | Flat top | Space |  | `cap-3.25u` | 1 |
-| 89.4 mm | ![](../split-keyboard/cap-4.75u-top.svg) | ![](../split-keyboard/cap-4.75u-under.svg) | Flat top |  | Space | `cap-4.75u` | 1 |
+<CapMap language={props.language} product="split-keyboard" half="L" />
 
-*Note:* On `cap-1u`, point the long side to the rear in the number row and to the front in all other rows. On `cap-1.5u-side` and `cap-2.25u` it faces outwards.
+<CapTable language={props.language} product="split-keyboard" />
 
 ## Insert the batteries
 
