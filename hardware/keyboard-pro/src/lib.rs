@@ -11,7 +11,7 @@ pub mod prints;
 pub mod seat;
 pub mod web;
 use anyhow::Result;
-use board::foot::Foot;
+use board::{circuit::Nets, foot::Foot};
 use keyboard::keys::{self, Key};
 use std::path::{Path, PathBuf};
 
@@ -53,23 +53,19 @@ pub struct Module {
     pub model: &'static str,
     pub columns: &'static [Column],
     /// Net of each pin besides the supply.
-    pub pins: &'static [(&'static str, &'static str)],
+    pub pins: Nets,
     /// No copper over its antenna, x from its middle.
     pub antenna: P,
     /// Slot of the board for the post of the deck that holds it down, x from and to.
     pub slot: P,
 }
 
-/// A part that only one board has.
+/// A part of the USB outlet, which only one board has.
 pub struct Extra {
     pub id: &'static str,
-    pub value: &'static str,
     pub foot: fn() -> Foot,
     /// x, y and turn.
     pub at: [f64; 3],
-    pub nets: &'static [(&'static str, &'static str)],
-    /// Number of a part that is fitted by hand.
-    pub mpn: &'static str,
 }
 
 /// One board with its case.

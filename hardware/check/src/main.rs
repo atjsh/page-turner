@@ -10,6 +10,7 @@ use anyhow::{Context, Result, ensure};
 use geo::{BoundingRect, Coord, LineString};
 use gerber::{LAYERS, check_fills, check_gerbers};
 use pcb_check::kicad;
+use pro::Line;
 use roxmltree::{Document, Node};
 use std::collections::BTreeMap;
 use std::fs;
@@ -152,7 +153,8 @@ impl Side {
 enum Project {
     Layout(Board),
     Wiring(Side),
-    Pro(Side),
+    /// One board with all parts on it.
+    Whole(Line, Side),
 }
 
 impl Project {
@@ -163,8 +165,10 @@ impl Project {
             Self::Layout(Board::Port) => ("keyboard", "board"),
             Self::Wiring(Side::Whole) => ("solid-keyboard-air", "solid"),
             Self::Wiring(side) => ("split-keyboard-air", side.name()),
-            Self::Pro(Side::Whole) => ("solid-keyboard-pro", "solid"),
-            Self::Pro(side) => ("split-keyboard-pro", side.name()),
+            Self::Whole(Line::Pro, Side::Whole) => ("solid-keyboard-pro", "solid"),
+            Self::Whole(Line::Pro, side) => ("split-keyboard-pro", side.name()),
+            Self::Whole(Line::Dome, Side::Whole) => ("solid-keyboard-120", "solid"),
+            Self::Whole(Line::Dome, side) => ("split-keyboard-120", side.name()),
         }
     }
 }
@@ -331,8 +335,8 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
-        Project::Pro(side) => {
-            let target = pro::nets(&doc, &root, side)?;
+        Project::Whole(line, side) => {
+            let target = pro::nets(&doc, &root, line, side)?;
             compare("schematic", &schematic(&doc)?, &target)?;
             // The small parts are soldered at the factory, so there is a stencil too.
             check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste"))?;
@@ -389,9 +393,12 @@ fn main() -> Result<()> {
         Project::Wiring(Side::Left),
         Project::Wiring(Side::Right),
         Project::Wiring(Side::Whole),
-        Project::Pro(Side::Left),
-        Project::Pro(Side::Right),
-        Project::Pro(Side::Whole),
+        Project::Whole(Line::Pro, Side::Left),
+        Project::Whole(Line::Pro, Side::Right),
+        Project::Whole(Line::Pro, Side::Whole),
+        Project::Whole(Line::Dome, Side::Left),
+        Project::Whole(Line::Dome, Side::Right),
+        Project::Whole(Line::Dome, Side::Whole),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

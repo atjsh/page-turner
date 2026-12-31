@@ -1,5 +1,5 @@
 //! Tracks: from the board file, from a session file of the router Freerouting, and the file for it.
-use super::{Board, foot::Kind, pcb::frame};
+use super::{Board, foot::Kind};
 use crate::P;
 use anyhow::{Result, ensure};
 use lexpr::Value;
@@ -24,8 +24,8 @@ const POWER: [&str; 12] = [
     "BUF", "GND", "3V3", "5V", "VSW", "CELL+", "B1", "B2", "OUT", "FUSED", "A", "D12",
 ];
 
-/// The tracks of a board file.
-pub fn stored(path: &Path) -> Result<Tracks> {
+/// The tracks of a board file. `frame` leads from the sheet to the board.
+pub fn stored(path: &Path, frame: fn(P) -> P) -> Result<Tracks> {
     let doc = lexpr::from_str(&fs::read_to_string(path)?)?;
     let point = |v: &Value, key: &'static str| -> Result<P> {
         let p = field(v, key)?;

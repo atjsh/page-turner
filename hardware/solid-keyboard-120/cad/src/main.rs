@@ -1,0 +1,63 @@
+//! cargo run --release -p solid-keyboard-120-cad -- prints | check | boards | check-boards
+use keyboard_120::{Cell, Design};
+use keyboard_pro::board::circuit;
+
+const WIDTH: f64 = 285.75;
+
+const DESIGN: Design = Design {
+    root: concat!(env!("CARGO_MANIFEST_DIR"), "/.."),
+    // The keys are those of Solid Keyboard Air.
+    table: concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../solid-keyboard-air/enclosure/keys.csv"
+    ),
+    name: "solid",
+    prefix: "",
+    title: "Solid Keyboard 120",
+    side: "",
+    units: 15.0,
+    column: 0,
+    module: WIDTH / 2.,
+    symbol: "XIAO_Solid",
+    pins: circuit::SOLID,
+    outlet: None,
+    switch: 19.95,
+    supply: 45.0,
+    cells: [
+        Cell {
+            x: 15.8,
+            side: -1.,
+            cut: [0., 31.0],
+            wires: 33.2,
+        },
+        Cell {
+            x: WIDTH - 15.8,
+            side: 1.,
+            cut: [254.75, WIDTH],
+            wires: 252.4,
+        },
+    ],
+    screws: &[
+        [28.575, 66.675],
+        [104.775, 66.675],
+        [180.975, 66.675],
+        [257.175, 66.675],
+        [42.8625, 28.575],
+        [119.0625, 28.575],
+        [195.2625, 28.575],
+        [266.7, 28.575],
+    ],
+    hold: [[119.0625, 28.575], [266.7, 28.575]],
+    hooks: &[38.1, 76.2, 114.3, 171.45, 209.55, 247.65],
+    space: 142.875,
+    blades: &[129.9, 155.9],
+    tooling: [[14.75, 86.0], [271.75, 88.25], [7.0, 27.5]],
+    diodes: &[("R01", [158.0, 76.4])],
+    single: &[
+        "L20", "L41", "L42", "L44", "R42", "R43", "R40", "R07", "R08", "R36", "R37", "R30",
+    ],
+};
+
+fn main() -> anyhow::Result<()> {
+    keyboard_120::cli::run(&[DESIGN])
+}

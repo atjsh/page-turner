@@ -1,13 +1,10 @@
 //! The schematic: power at the left, the matrix at the right.
-use super::{
-    Board, Part,
-    text::{expression, n, uuid},
-};
+use super::text::{expression, n, uuid};
 use crate::P;
 use anyhow::{Context, Result};
 use std::{collections::BTreeMap, fs};
 
-/// Symbols of every board in Pro.kicad_sym. Its XIAO comes on top, and the parts of a USB outlet.
+/// Symbols of every board in Pro.kicad_sym. Its XIAO comes on top, and the parts of a USB outlet beside its socket.
 const USED: [&str; 8] = [
     "R",
     "C",
@@ -18,7 +15,43 @@ const USED: [&str; 8] = [
     "SW_SPDT",
     "Q_PMOS_GSD",
 ];
-const OUTLET: [&str; 3] = ["USB_C_4396", "Polyfuse", "AQY211EH"];
+const OUTLET: [&str; 2] = ["Polyfuse", "AQY211EH"];
+
+/// What the sheet of a board shows.
+pub struct Drawing<'a> {
+    pub name: &'a str,
+    pub title: &'a str,
+    /// Symbols of the XIAO, of the diode of a key and of the USB socket for the left half, this one with its name.
+    pub xiao: &'static str,
+    pub diode: &'static str,
+    pub outlet: Option<[&'static str; 2]>,
+    /// Library of the footprints.
+    pub feet: &'static str,
+    pub parts: Vec<Item<'a>>,
+    pub keys: Vec<Spot<'a>>,
+}
+/// A part of the circuit.
+pub struct Item<'a> {
+    pub id: &'a str,
+    pub value: &'a str,
+    pub foot: &'a str,
+    pub mpn: &'a str,
+    pub lcsc: &'a str,
+    pub nets: &'a BTreeMap<&'static str, String>,
+}
+/// A key in the matrix. Its switch and diode have the same number.
+pub struct Spot<'a> {
+    pub id: &'a str,
+    pub number: usize,
+    pub row: usize,
+    pub col: usize,
+}
+impl Drawing<'_> {
+    fn part(&self, id: &str) -> Result<&Item<'_>> {
+        let part = self.parts.iter().find(|p| p.id == id);
+        part.with_context(|| format!("no part {id}"))
+    }
+}
 
 /// Pins of a symbol: number to place and direction into the body.
 fn pins(symbol: &str) -> Result<BTreeMap<String, [f64; 3]>> {
@@ -46,7 +79,7 @@ pub fn symbol_id(board: &str, id: &str) -> String {
 }
 
 struct Sheet<'a> {
-    b: &'a Board<'a>,
+    b: &'a Drawing<'a>,
     symbols: BTreeMap<&'static str, String>,
     s: String,
     count: usize,
@@ -55,7 +88,7 @@ struct Sheet<'a> {
 impl Sheet<'_> {
     fn id(&mut self) -> String {
         self.count += 1;
-        uuid(&format!("{}/item/{}", self.b.design.name, self.count))
+        uuid(&format!("{}/item/{}", self.b.name, self.count))
     }
     fn wire(&mut self, a: P, b: P) {
         let id = self.id();
@@ -85,15 +118,15 @@ impl Sheet<'_> {
             "  (text \"{text}\" (exclude_from_sim no) (at {x} {y} 0) (effects (font (size {size} {size})) (justify left)) (uuid \"{id}\"))\n"
         );
     }
-    fn symbol(&mut self, kind: &str, part: &Part, at: P, turn: f64, words: [P; 2]) {
-        let name = self.b.design.name;
-        let foot = format!("Pro:{}", part.foot.name);
+    fn symbol(&mut self, kind: &str, part: &Item, at: P, turn: f64, words: [P; 2]) {
+        let name = self.b.name;
+        let foot = format!("{}:{}", self.b.feet, part.foot);
         // Upright text also beside a turned symbol.
         let upright = if turn == 90. { "90" } else { "0" };
         let hide = " (hide yes)";
         let props = [
-            ("Reference", &part.id[..], words[0], ""),
-            ("Value", &part.value, words[1], ""),
+            ("Reference", part.id, words[0], ""),
+            ("Value", part.value, words[1], ""),
             ("Footprint", &foot, [0., 0.], hide),
             ("Datasheet", "", [0., 0.], hide),
             ("Description", "", [0., 0.], hide),
@@ -104,7 +137,7 @@ impl Sheet<'_> {
             let [x, y] = [at[0] + x, at[1] + y].map(n);
             format!(" (property \"{key}\" \"{value}\" (at {x} {y} {upright}){hide} (effects (font (size 1.27 1.27))))")
         });
-        let (id, sheet, props) = (symbol_id(name, &part.id), uuid(name), props.concat());
+        let (id, sheet, props) = (symbol_id(name, part.id), uuid(name), props.concat());
         let [x, y, turn] = [at[0], at[1], turn].map(n);
         self.s += &format!(
             "  (symbol (lib_id \"Pro:{kind}\") (at {x} {y} {turn}) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid \"{id}\"){props} (instances (project \"{name}\" (path \"/{sheet}\" (reference \"{}\") (unit 1)))))\n",
@@ -114,7 +147,7 @@ impl Sheet<'_> {
     /// A symbol whose pins get a short wire and the name of their net.
     fn named(&mut self, kind: &'static str, id: &str, at: P, words: [P; 2]) -> Result<()> {
         let b = self.b;
-        let part = b.part(id).with_context(|| format!("no part {id}"))?;
+        let part = b.part(id)?;
         self.symbol(kind, part, at, 0., words);
         for (number, [x, y, turn]) in pins(&self.symbols[kind])? {
             let p = [at[0] + x, at[1] - y];
@@ -136,7 +169,7 @@ impl Sheet<'_> {
         let above = [[0., -5.08], [0., 5.08]];
         let right = [[5.08, -1.27], [6.35, 1.27]];
         let further = [[6.35, -1.27], [7.62, 1.27]];
-        self.text(self.b.design.title, [20.32, 17.78], 3.);
+        self.text(self.b.title, [20.32, 17.78], 3.);
         self.text(
             "Circuit as in the Air keyboards with surface-mounted parts. The cells and USB feed the 3V3 pin of the XIAO.",
             [20.32, 24.13],
@@ -163,17 +196,12 @@ impl Sheet<'_> {
         ] {
             self.named(kind, id, at, words)?;
         }
-        if self.b.design.outlet.is_none() {
+        let Some([socket, outlet]) = self.b.outlet else {
             return Ok(());
-        }
+        };
         self.text("USB outlet for the left half", [20.32, 180.34], 2.);
         for (kind, id, at, words) in [
-            (
-                "USB_C_4396",
-                "J2",
-                [48.26, 200.66],
-                [[0., -11.43], [0., 11.43]],
-            ),
+            (socket, outlet, [48.26, 200.66], [[0., -11.43], [0., 11.43]]),
             (
                 "Polyfuse",
                 "F1",
@@ -200,41 +228,37 @@ impl Sheet<'_> {
     fn matrix(&mut self) -> Result<()> {
         let b = self.b;
         let (x0, y0, dx, dy) = (152.4, 38.1, 27.94, 25.4);
+        let last = |of: fn(&Spot) -> usize| b.keys.iter().map(of).max().unwrap_or(0);
+        let (rows, cols) = (last(|k| k.row), last(|k| k.col));
         let has = |col: usize, row: usize| b.keys.iter().any(|k| k.col == col && k.row == row);
-        for c in 0..b.cols {
+        for c in 0..=cols {
             let x = x0 + dx * c as f64;
             self.wire([x, y0 - 10.16], [x, y0]);
             self.label(&format!("C{c}"), [x, y0 - 10.16], 0.);
             let mut from = y0;
-            for r in (1..b.rows).filter(|&r| has(c, r)) {
+            for r in (1..=rows).filter(|&r| has(c, r)) {
                 let to = y0 + dy * r as f64;
                 self.wire([x, from], [x, to]);
                 from = to;
             }
         }
-        for r in 0..b.rows {
+        for r in 0..=rows {
             let y = y0 + dy * r as f64 + 7.62;
             let mut from = x0 - 12.7;
             self.label(&format!("S{r}"), [from, y], 0.);
-            for c in (0..b.cols).filter(|&c| has(c, r)) {
+            for c in (0..=cols).filter(|&c| has(c, r)) {
                 let to = x0 + dx * c as f64 + 10.16;
                 self.wire([from, y], [to, y]);
                 from = to;
             }
         }
-        for (k, i) in b.keys.iter().zip(101..) {
+        for k in &b.keys {
             let (x, y) = (x0 + dx * k.col as f64, y0 + dy * k.row as f64);
-            let part = |id: String| b.part(&id).with_context(|| format!("no part {id}"));
+            let part = |kind: &str| b.part(&format!("{kind}{}", k.number));
             let above = [[0., -6.35], [0., -3.81]];
             let beside = [[3.0, 0.], [5.5, 0.]];
-            self.symbol("SW_Push", part(format!("SW{i}"))?, [x + 5.08, y], 0., above);
-            self.symbol(
-                "D",
-                part(format!("D{i}"))?,
-                [x + 10.16, y + 3.81],
-                90.,
-                beside,
-            );
+            self.symbol("SW_Push", part("SW")?, [x + 5.08, y], 0., above);
+            self.symbol(b.diode, part("D")?, [x + 10.16, y + 3.81], 90., beside);
             self.label(&format!("K_{}", k.id), [x + 10.16, y], 0.);
             if b.keys.iter().any(|q| q.col == k.col && q.row > k.row) || k.row > 0 {
                 self.dot([x, y]);
@@ -247,17 +271,17 @@ impl Sheet<'_> {
     }
 }
 
-pub fn schematic(b: &Board) -> Result<String> {
-    let (name, xiao) = (b.design.name, b.design.module.symbol);
+pub fn schematic(b: &Drawing) -> Result<String> {
+    let (name, xiao) = (b.name, b.xiao);
     let library = fs::read_to_string(super::library().join("Pro.kicad_sym"))?;
-    let outlet = b.design.outlet.map_or(&[][..], |_| &OUTLET);
+    let outlet = b.outlet.map(|[socket, _]| [socket, OUTLET[0], OUTLET[1]]);
     let mut symbols = BTreeMap::new();
     let mut lib = String::new();
     for word in USED
         .iter()
         .copied()
         .chain([xiao])
-        .chain(outlet.iter().copied())
+        .chain(outlet.into_iter().flatten())
     {
         let head = format!("(symbol \"{word}\"");
         let symbol = expression(&library, &head).with_context(|| format!("no symbol {word}"))?;
@@ -276,7 +300,7 @@ pub fn schematic(b: &Board) -> Result<String> {
     Ok(format!(
         "(kicad_sch\n  (version 20251024)\n  (generator \"eeschema\")\n  (uuid \"{}\")\n  (paper \"A3\")\n  (title_block (title \"{}\"))\n  (lib_symbols\n{lib}  )\n{}  (sheet_instances (path \"/\" (page \"1\")))\n  (embedded_fonts no)\n)\n",
         uuid(name),
-        b.design.title,
+        b.title,
         sheet.s
     ))
 }

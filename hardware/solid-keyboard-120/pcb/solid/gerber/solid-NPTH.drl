@@ -1,0 +1,36 @@
+M48
+; FORMAT={-:-/ absolute / metric / decimal}
+; #@! TF.FileFunction,NonPlated,1,2,NPTH
+FMAT,2
+METRIC
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T1C0.900
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T2C1.152
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T3C1.800
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T4C2.200
+%
+G90
+G05
+T1
+X38.45Y-29.57
+X41.45Y-29.57
+T2
+X27.0Y-92.5
+X34.75Y-34.0
+X291.75Y-31.75
+T3
+X139.062Y-91.425
+T4
+X48.575Y-53.325
+X62.862Y-91.425
+X124.775Y-53.325
+X200.975Y-53.325
+X215.262Y-91.425
+X277.175Y-53.325
+T3
+X286.3Y-91.425G85X287.1Y-91.425
+G05
+M30

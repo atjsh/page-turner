@@ -810,6 +810,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "keyboard-120"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "csv",
+ "key-table",
+ "keyboard",
+ "keyboard-pro",
+ "rayon",
+]
+
+[[package]]
 name = "keyboard-pro"
 version = "0.1.0"
 dependencies = [
@@ -1365,6 +1379,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
+name = "solid-keyboard-120-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "keyboard-120",
+ "keyboard-pro",
+]
+
+[[package]]
 name = "solid-keyboard-air-cad"
 version = "0.1.0"
 dependencies = [
@@ -1385,6 +1408,15 @@ name = "solid-keyboard-pro-cad"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "keyboard-pro",
+]
+
+[[package]]
+name = "split-keyboard-120-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "keyboard-120",
  "keyboard-pro",
 ]
 

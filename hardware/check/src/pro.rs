@@ -1,4 +1,4 @@
-//! The circuit of the Split and Solid Keyboard Pro against the key table and ZMK. They use the pins of the Air keyboards.
+//! The circuit of the Pro and 120 keyboards against the key table and ZMK. They use the pins of the Air keyboards.
 use super::{
     Nets, Side, connect,
     split::{Pads, Parts, field, key_pins, module, source, transform, xiao},
@@ -7,6 +7,14 @@ use anyhow::{Context, Result, ensure};
 use pcb_check::{all, text};
 use roxmltree::Document;
 use std::{fs, path::Path};
+
+/// The two lines of keyboards with everything on one board.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Line {
+    Pro,
+    /// Contact fields under rubber domes, with the keys of Air and the numbers of its switches.
+    Dome,
+}
 
 /// The pins of a XIAO in the library, which carry the names of the GPIOs.
 fn pads(root: &Path, side: Side) -> Result<Pads> {
@@ -24,7 +32,7 @@ fn pads(root: &Path, side: Side) -> Result<Pads> {
 }
 
 /// Checks the parts of the schematic, and gives the net of every pin.
-pub fn nets(doc: &Document, root: &Path, side: Side) -> Result<Nets> {
+pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets> {
     let mut parts = Parts::read(doc);
     let mut map = Nets::new();
     let mut fitted = vec![
@@ -54,8 +62,13 @@ pub fn nets(doc: &Document, root: &Path, side: Side) -> Result<Nets> {
         connect(&mut map, net, pins);
     }
     if side == Side::Right {
+        // The bought outlet has wires, the socket of a 120 is placed.
+        let (socket, value, lcsc) = match line {
+            Line::Pro => ("J2", "Adafruit 4396", ""),
+            Line::Dome => ("A3", "GT-USB-7040C", "C5447091"),
+        };
         fitted.extend([
-            ("J2", "Adafruit 4396", ""),
+            (socket, value, lcsc),
             ("F1", "0.16A 30V", "C369156"),
             ("K1", "AQY211EHAX", "C129282"),
             ("R2", "10k", "C17414"),
@@ -75,7 +88,7 @@ pub fn nets(doc: &Document, root: &Path, side: Side) -> Result<Nets> {
             ("D5", "D22.2"),
             ("CC2", "J2.CC2 D22.1"),
         ] {
-            connect(&mut map, net, pins);
+            connect(&mut map, net, &pins.replace("J2", socket));
         }
     }
     for (id, value, lcsc) in fitted {
@@ -114,11 +127,21 @@ pub fn nets(doc: &Document, root: &Path, side: Side) -> Result<Nets> {
     }
 
     let rc = transform(&source(&board.with_extension("dtsi"))?, matrix)?;
-    let keys = key_table::read(&root.join("enclosure/keys.csv"))?;
+    let table = match line {
+        Line::Pro => root.join("enclosure/keys.csv"),
+        Line::Dome => root.join(format!("../{product}-keyboard-air/enclosure/keys.csv")),
+    };
+    let keys = key_table::read(&table)?;
     ensure!(rc.len() == keys.len(), "Unexpected firmware positions");
-    // The parts of a board are counted along the rows, the left side first.
     let mut order: Vec<_> = keys.iter().zip(rc).collect();
-    order.sort_by_key(|(key, _)| &key.side);
+    if line == Line::Pro {
+        // The parts of a board are counted along the rows, the left side first.
+        order.sort_by_key(|(key, _)| &key.side);
+    }
+    let (switch, diode) = match line {
+        Line::Pro => ("C41430893", ["1N4148W", "C81598"]),
+        Line::Dome => ("", ["BAT54W", "C7502705"]),
+    };
     let mut n = 0;
     for (key, place) in order {
         let id = &key.id;
@@ -128,12 +151,19 @@ pub fn nets(doc: &Document, root: &Path, side: Side) -> Result<Nets> {
             "{id} differs from its place in the firmware"
         );
         if !side.holds(key) {
+            n += usize::from(line == Line::Dome);
             continue;
         }
-        let switch = parts.take(&format!("SW{}", 101 + n), &key.name)?;
-        field(switch, "LCSC", "C41430893")?;
-        let diode = parts.take(&format!("D{}", 101 + n), "1N4148W")?;
-        field(diode, "LCSC", "C81598")?;
+        field(
+            parts.take(&format!("SW{}", 101 + n), &key.name)?,
+            "LCSC",
+            switch,
+        )?;
+        field(
+            parts.take(&format!("D{}", 101 + n), diode[0])?,
+            "LCSC",
+            diode[1],
+        )?;
         key_pins(&mut map, id, n, r, c - first);
         n += 1;
     }

@@ -1,5 +1,5 @@
 [workspace]
-members = ["rust/cad", "hardware/page-turner/cad", "hardware/keycaps", "hardware/keyboard", "hardware/split-keyboard-air/cad", "hardware/solid-keyboard-air/cad", "hardware/keyboard-pro", "hardware/split-keyboard-pro/cad", "hardware/solid-keyboard-pro/cad", "rust/assembly-guide", "rust/key-table", "hardware/check", "simulation/common", "simulation/power", "simulation/radio", "tools"]
+members = ["rust/cad", "hardware/page-turner/cad", "hardware/keycaps", "hardware/keyboard", "hardware/split-keyboard-air/cad", "hardware/solid-keyboard-air/cad", "hardware/keyboard-pro", "hardware/split-keyboard-pro/cad", "hardware/solid-keyboard-pro/cad", "hardware/keyboard-120", "hardware/split-keyboard-120/cad", "hardware/solid-keyboard-120/cad", "rust/assembly-guide", "rust/key-table", "hardware/check", "simulation/common", "simulation/power", "simulation/radio", "tools"]
 resolver = "3"
 
 [workspace.package]
@@ -20,6 +20,7 @@ serde = { version = "1", features = ["derive"] }
 cad = { path = "rust/cad" }
 keycaps = { path = "hardware/keycaps" }
 keyboard = { path = "hardware/keyboard" }
+keyboard-120 = { path = "hardware/keyboard-120" }
 keyboard-pro = { path = "hardware/keyboard-pro" }
 indexmap = "2"
 glam = { version = "0.34", default-features = false, features = ["std", "f64"] }

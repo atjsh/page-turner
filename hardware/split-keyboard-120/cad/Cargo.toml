@@ -1,0 +1,10 @@
+[package]
+name = "split-keyboard-120-cad"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+keyboard-120.workspace = true
+keyboard-pro.workspace = true

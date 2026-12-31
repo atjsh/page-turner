@@ -1,0 +1,144 @@
+//! The case of a keyboard or half in the key frame: deck with the guides, neck and blank blocks in one piece, base
+//! and doors. The outer walls and the hooks are those of the Air keyboards.
+mod arms;
+mod base;
+mod bought;
+mod cell;
+mod deck;
+use crate::{
+    Design, P,
+    caps::{self, Cap},
+    key,
+    stack::*,
+};
+use anyhow::Result;
+pub use arms::wire;
+pub use bought::slider;
+use cad::*;
+use cell::Bay;
+use keyboard::{Case, D, U, Y, keys::Key, shell};
+
+/// Bearing face of a case screw and the lower face of its nut.
+const HEAD: f64 = -0.12;
+const NUT: f64 = HEAD - 5.03;
+/// The deck begins this far inside the outline of the keys.
+const INSET: f64 = 2.55;
+/// Top of the lip of the base between wall and deck, and the lower end of the band of the deck behind the rim.
+const LIP_TOP: f64 = RIM - 0.32;
+const BAND: f64 = LIP_TOP + 0.12;
+/// Axis of the port of the XIAO under the board.
+const PORT: f64 = 2.9;
+
+/// What the parts of the case are drawn from.
+pub struct Site<'a> {
+    pub design: &'a Design,
+    pub board: crate::board::Board<'a>,
+    pub keys: Vec<Key>,
+    pub case: Case,
+    bays: [Bay; 2],
+}
+impl<'a> Site<'a> {
+    pub fn new(design: &'a Design) -> Result<Self> {
+        let (case, keys) = (design.case(), design.keys()?);
+        Ok(Self {
+            design,
+            board: crate::board::Board::new(design, &keys)?,
+            bays: design
+                .cells
+                .each_ref()
+                .map(|c| cell::bay(&case, c.x, c.side)),
+            keys,
+            case,
+        })
+    }
+    /// Keys without the blank blocks.
+    pub fn real(&self) -> impl Iterator<Item = &Key> {
+        self.keys.iter().filter(|k| !k.cover())
+    }
+    pub fn cap(&self, k: &Key) -> Cap {
+        Cap::of(k, self.design.dome(k)[0], self.design.blades)
+    }
+    /// The cap of a key at its place. Over a cell it is cut free for the whole stroke; the second is true then.
+    pub fn placed(&self, k: &Key) -> (M, bool) {
+        let whole = caps::build(&self.cap(k), &fit(&k.edges)).translate(k.x, k.y, 0.);
+        let mut q = whole.clone();
+        for (c, b) in self.design.cells.iter().zip(&self.bays) {
+            if (c.x - k.x).abs() < 18. + k.span * U / 2. && k.y < 2. * U {
+                q.cut(&b.clear);
+                q.cut(&b.clear.translate(0., 0., STROKE));
+            }
+        }
+        if (whole.volume() - q.volume()).abs() < TOUCH {
+            return (whole, false);
+        }
+        // What a cut leaves without a hold is not printed.
+        let pieces = q.decompose().into_iter();
+        let largest = pieces.max_by(|a, b| a.volume().total_cmp(&b.volume()));
+        (largest.unwrap_or(q), true)
+    }
+}
+
+pub struct Unit<'a> {
+    pub site: Site<'a>,
+    pub deck: M,
+    pub base: M,
+    pub doors: [M; 2],
+    /// Bought parts by name, and the printed slider.
+    pub others: Parts,
+    /// The caps in the order of the keys, and whether a cell changes them.
+    pub caps: Vec<(String, M, bool)>,
+}
+
+pub fn build(design: &Design) -> Result<Unit<'_>> {
+    let site = Site::new(design)?;
+    let caps = site.real().map(|k| {
+        let (q, own) = site.placed(k);
+        (k.id.clone(), q, own)
+    });
+    Ok(Unit {
+        caps: caps.collect(),
+        deck: deck::deck(&site),
+        base: base::base(&site),
+        doors: site.bays.each_ref().map(|b| b.door.clone()),
+        others: bought::bought(&site),
+        site,
+    })
+}
+/// The door of a cell at x = 0 with its screw at the side `s`.
+pub fn door(s: f64) -> M {
+    let case = Case {
+        frame: crate::frame(),
+        width: 0.,
+    };
+    cell::bay(&case, 0., s).door
+}
+
+/// Rim and band meet in a slope of 45 degrees, so that the rim has no thin edge. What lies inside it, `out` wider.
+fn joint(case: &Case, out: f64, z: f64) -> M {
+    let at = |z: f64| {
+        let inset = caps::APRON - out + (RIM - z);
+        shell::ring(case, inset, z - 0.001, z, 1.2 + out)
+    };
+    (&at(RIM) + &at(z)).hull()
+}
+/// Room of a cap and its legs through the whole stroke, for neck and lip.
+fn swept(site: &Site, k: &Key, z: f64) -> M {
+    let ([x, y], r) = (site.design.dome(k), key::SLEEVE + key::ROOM);
+    // The wall of the band stays before a key at an edge of the case.
+    let e = caps::APRON + caps::WALL;
+    let low = |a: f64| if a < 3.5 { e } else { a };
+    let high = |a: f64, end: f64| if a > end - 3.5 { end - e } else { a };
+    let w = site.case.width;
+    block(
+        low(x - r),
+        high(x + r, w),
+        low(y - r),
+        high(y + r, D),
+        z,
+        20.,
+    )
+}
+/// All of these, for the real keys.
+fn all_swept(site: &Site) -> M {
+    union(&site.real().map(|k| swept(site, k, -9.)).collect::<Vec<_>>())
+}

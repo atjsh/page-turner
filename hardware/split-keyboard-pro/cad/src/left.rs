@@ -1,5 +1,5 @@
 //! The left half.
-use keyboard_pro::{Cell, Column, Design, Module};
+use keyboard_pro::{Cell, Column, Design, Module, board::circuit};
 
 pub const DESIGN: Design = Design {
     root: crate::ROOT,
@@ -37,11 +37,7 @@ pub const DESIGN: Design = Design {
                 pins: &["10", "9", "8"],
             },
         ],
-        #[rustfmt::skip]
-        pins: &[
-            ("1", "S0"), ("2", "S1"), ("3", "S2"), ("4", "S3"), ("5", "S4"),
-            ("6", "C0"), ("7", "C1"), ("8", "C2"), ("9", "C3"), ("10", "C4"), ("11", "C5"),
-        ],
+        pins: circuit::LEFT,
         antenna: [-4.6, 4.6],
         slot: [8.12, 14.12],
     },

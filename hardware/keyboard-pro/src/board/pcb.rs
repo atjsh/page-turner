@@ -335,9 +335,9 @@ pub fn project(name: &str) -> String {
     s
 }
 
-/// Table with our library.
-pub fn table(kind: &str, file: &str) -> String {
+/// Table with one of our libraries.
+pub fn table(kind: &str, name: &str, file: &str) -> String {
     format!(
-        "({kind}\n  (version 7)\n  (lib (name \"Pro\") (type \"KiCad\") (uri \"${{KIPRJMOD}}/../../../library/{file}\") (options \"\") (descr \"\"))\n)\n"
+        "({kind}\n  (version 7)\n  (lib (name \"{name}\") (type \"KiCad\") (uri \"${{KIPRJMOD}}/../../../library/{file}\") (options \"\") (descr \"\"))\n)\n"
     )
 }

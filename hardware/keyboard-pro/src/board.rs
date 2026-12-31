@@ -1,4 +1,5 @@
 //! Which part stands where on a board of the Pro line, with its nets. Key frame: x from the left, y from the front.
+pub mod circuit;
 pub mod foot;
 pub mod jlc;
 mod models;
@@ -6,8 +7,8 @@ pub mod names;
 pub mod pcb;
 mod room;
 pub mod router;
-mod sch;
-mod text;
+pub mod sch;
+pub mod text;
 use crate::{Design, P};
 use anyhow::{Context, Result};
 use foot::{Foot, Socket};
@@ -32,21 +33,6 @@ pub struct Part {
     pub lcsc: &'static str,
 }
 
-/// What JLCPCB places: our value, part, number at LCSC.
-const PLACED: [(&str, &str, &str); 12] = [
-    ("1N4148W", "1N4148W", "C81598"),
-    ("BAT54W", "BAT54W", "C7502705"),
-    ("SI2301CDS", "SI2301CDS-T1-GE3", "C10487"),
-    ("270R", "0805W8F2700T5E", "C17590"),
-    ("10R", "0805W8F100JT5E", "C17415"),
-    ("330R", "0805W8F3300T5E", "C17630"),
-    ("10k", "0805W8F1002T5E", "C17414"),
-    ("100u 6.3V", "CL31A107MQHNNNE", "C15008"),
-    ("4.7u 25V", "CL21A475KAQNNNE", "C1779"),
-    ("0.16A 30V", "JK-nSMD016-30", "C369156"),
-    ("AQY211EHAX", "AQY211EHAX", "C129282"),
-    ("SSSS811101", "SSSS811101", "C109335"),
-];
 /// The socket of a switch. Its value is the name of the key.
 const SOCKET: (&str, &str) = ("CPG151101S11-16", "C41430893");
 
@@ -192,7 +178,7 @@ fn outline(design: &Design, keys: &[Key], ear: bool) -> Vec<P> {
     p
 }
 
-fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Vec<Part> {
+fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Result<Vec<Part>> {
     let mut parts = vec![];
     let mut add = |id: &str,
                    value: &str,
@@ -200,8 +186,7 @@ fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Vec<Part> {
                    [x, y, turn]: [f64; 3],
                    nets: &[(&'static str, &str)],
                    mpn| {
-        let placed = PLACED.iter().find(|p| p.0 == value).map(|p| (p.1, p.2));
-        let placed = placed.or(foot.name.starts_with("MX").then_some(SOCKET));
+        let placed = circuit::placed(value).or(foot.name.starts_with("MX").then_some(SOCKET));
         let (mpn, lcsc) = placed.unwrap_or((mpn, ""));
         parts.push(Part {
             id: id.into(),
@@ -279,14 +264,7 @@ fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Vec<Part> {
     }
 
     let module = &design.module;
-    let mut nets = module.pins.to_vec();
-    nets.extend([("12", "3V3"), ("13", "GND"), ("14", "5V")]);
-    // Only the Plus has pads beside its two rows.
-    let (value, mpn) = if module.pins.iter().any(|p| p.0.starts_with('D')) {
-        ("XIAO nRF52840 Plus", "102010672")
-    } else {
-        ("XIAO nRF52840", "102010448")
-    };
+    let (value, mpn, nets) = circuit::xiao(module.pins);
     add(
         "A1",
         value,
@@ -296,67 +274,42 @@ fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Vec<Part> {
         mpn,
     );
 
-    // The circuit of the Air keyboards, in the free band between the two rear rows.
+    // The supply in the free band between the two rear rows.
     let at = |x: f64, turn: f64| [design.supply + x, SUPPLY, turn];
-    let nets = [("1", "VSW"), ("2", "CELL+")];
-    add(
-        "SW1",
-        "SSSS811101",
-        foot::slide(),
-        [design.switch, SWITCH, 0.],
-        &nets,
-        "",
-    );
-    let nets = [("1", "CELL+"), ("2", "B1")];
-    add("D1", "BAT54W", foot::diode(), at(0., 180.), &nets, "");
-    let nets = [("1", "CELL+"), ("2", "B2")];
-    add("D2", "BAT54W", foot::diode(), at(6.5, 180.), &nets, "");
-    // Without R4 the ceramics lift 3V3 so fast through Q1 that the regulator of the XIAO locks and drains the cells.
-    add(
-        "R4",
-        "10R",
-        foot::r0805(),
-        at(11.5, 0.),
-        &[("1", "CELL+"), ("2", "BUF")],
-        "",
-    );
-    let nets = [("1", "BUF"), ("2", "GND")];
-    add("C1", "100u 6.3V", foot::c1206(), at(16.2, 0.), &nets, "");
-    add("C3", "100u 6.3V", foot::c1206(), at(21.7, 0.), &nets, "");
-    let nets = [("1", "5V"), ("2", "3V3"), ("3", "VSW")];
-    add("Q1", "SI2301CDS", foot::mosfet(), at(27., 180.), &nets, "");
-    add(
-        "R1",
-        "270R",
-        foot::r0805(),
-        at(32., 0.),
-        &[("1", "5V"), ("2", "GND")],
-        "",
-    );
-    add(
-        "C2",
-        "4.7u 25V",
-        foot::c0805(),
-        at(36.5, 0.),
-        &[("1", "3V3"), ("2", "GND")],
-        "",
-    );
-    for (c, [id, plus]) in design.cells.iter().zip([["BT1", "B1"], ["BT2", "B2"]]) {
+    let mut known = |id: &str, foot: Foot, at: [f64; 3], mpn| {
+        let (value, nets) = circuit::part(id)?;
+        add(id, value, foot, at, nets, mpn);
+        Ok::<_, anyhow::Error>(())
+    };
+    known("SW1", foot::slide(), [design.switch, SWITCH, 0.], "")?;
+    known("D1", foot::diode(), at(0., 180.), "")?;
+    known("D2", foot::diode(), at(6.5, 180.), "")?;
+    known("R4", foot::r0805(), at(11.5, 0.), "")?;
+    known("C1", foot::c1206(), at(16.2, 0.), "")?;
+    known("C3", foot::c1206(), at(21.7, 0.), "")?;
+    known("Q1", foot::mosfet(), at(27., 180.), "")?;
+    known("R1", foot::r0805(), at(32., 0.), "")?;
+    known("C2", foot::c0805(), at(36.5, 0.), "")?;
+    for (c, id) in design.cells.iter().zip(["BT1", "BT2"]) {
         let [x, y] = c.wires;
-        let nets = [("1", plus), ("2", "GND")];
+        known(id, foot::cell_wires(c.turned), [x, y, 0.], "BS-08-B2AA016")?;
+    }
+    if let Some(x) = design.outlet {
+        let nets = circuit::part("USB")?.1;
         add(
-            id,
-            "CR2032",
-            foot::cell_wires(c.turned),
-            [x, y, 0.],
-            &nets,
-            "BS-08-B2AA016",
+            "J2",
+            "Adafruit 4396",
+            foot::outlet(),
+            [x, 76.6, 0.],
+            nets,
+            "4396",
         );
     }
     for e in design.extra {
-        add(e.id, e.value, (e.foot)(), e.at, e.nets, e.mpn);
+        let (value, nets) = circuit::part(e.id)?;
+        add(e.id, value, (e.foot)(), e.at, nets, "");
     }
-    parts
+    Ok(parts)
 }
 
 impl<'a> Board<'a> {
@@ -391,7 +344,7 @@ impl<'a> Board<'a> {
             design,
             edge: outline(design, &keys, ear),
             ear,
-            parts: parts(design, &keys, &turns),
+            parts: parts(design, &keys, &turns)?,
             rows: 1 + keys.iter().map(|k| k.row).max().context("no keys")?,
             cols: 1 + keys.iter().map(|k| k.col).max().context("no keys")?,
             keys,
@@ -401,10 +354,6 @@ impl<'a> Board<'a> {
             ],
             slots: vec![slot],
         })
-    }
-
-    fn part(&self, id: &str) -> Option<&Part> {
-        self.parts.iter().find(|p| p.id == id)
     }
 
     /// Room of the small parts under the board with their pads and print: x, x, y, y, height.
@@ -439,16 +388,16 @@ impl<'a> Board<'a> {
     pub fn files(&self, tracks: &Tracks) -> Result<Vec<(PathBuf, String)>> {
         let name = self.design.name;
         let own = [
-            (format!("{name}.kicad_sch"), sch::schematic(self)?),
+            (format!("{name}.kicad_sch"), self.sheet()?),
             (format!("{name}.kicad_pcb"), pcb::pcb(self, tracks)),
             (format!("{name}.kicad_pro"), pcb::project(name)),
             (
                 "fp-lib-table".into(),
-                pcb::table("fp_lib_table", "Pro.pretty"),
+                pcb::table("fp_lib_table", "Pro", "Pro.pretty"),
             ),
             (
                 "sym-lib-table".into(),
-                pcb::table("sym_lib_table", "Pro.kicad_sym"),
+                pcb::table("sym_lib_table", "Pro", "Pro.kicad_sym"),
             ),
             (format!("{name}-bom.csv"), jlc::bom(self)),
             (format!("{name}-positions.csv"), jlc::positions(self)),
@@ -467,9 +416,41 @@ impl<'a> Board<'a> {
         Ok(own.into_iter().chain(feet).chain(models).collect())
     }
 
+    fn sheet(&self) -> Result<String> {
+        fn item(p: &Part) -> sch::Item<'_> {
+            sch::Item {
+                id: &p.id,
+                value: &p.value,
+                foot: p.foot.name,
+                mpn: p.mpn,
+                lcsc: p.lcsc,
+                nets: &p.nets,
+            }
+        }
+        let keys = (101..).zip(&self.keys).map(|(number, k)| sch::Spot {
+            id: &k.id,
+            number,
+            row: k.row,
+            col: k.col,
+        });
+        sch::schematic(&sch::Drawing {
+            name: self.design.name,
+            title: self.design.title,
+            xiao: self.design.module.symbol,
+            diode: "D",
+            outlet: self.design.outlet.map(|_| ["USB_C_4396", "J2"]),
+            feet: "Pro",
+            parts: self.parts.iter().map(item).collect(),
+            keys: keys.collect(),
+        })
+    }
+
     /// Its tracks as they are in the board file.
     pub fn tracks(&self) -> Result<Tracks> {
-        router::stored(&self.design.file(&format!("{}.kicad_pcb", self.design.name)))
+        {
+            let file = self.design.file(&format!("{}.kicad_pcb", self.design.name));
+            router::stored(&file, pcb::frame)
+        }
     }
 }
 

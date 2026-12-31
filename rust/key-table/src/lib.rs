@@ -15,7 +15,7 @@ pub struct Key {
     pub name: String,
     /// The print of its keycap, hardware/keycaps/stl/cap-<cap>.stl. For a cover see `shared_covers`.
     pub cap: String,
-    position: String,
+    pub position: String,
     // Covers have no stem.
     pub stem_x: Option<f64>,
     pub stem_y: Option<f64>,

@@ -12,14 +12,18 @@ fn file(p: P) -> P {
 /// Turn at JLCPCB: anticlockwise, seen on the upper side of the part, here from below. Found from the pins by number,
 /// so that polarity counts. Returns the turn and the largest distance of a pin from its pad.
 fn turn(p: &Part) -> (f64, f64) {
-    let zero = p.foot.zero;
     let mid = p.place(p.foot.middle);
+    nearest(p.foot.zero, |n| {
+        let pad = p.foot.pads.iter().find(|q| q.n == n).expect("a pad");
+        let at = p.place([pad.x, pad.y]);
+        [mid[0] - at[0], at[1] - mid[1]]
+    })
+}
+/// The turn that brings the pins of the library to their pads, given from the middle of the part.
+pub fn nearest(zero: &[(&str, f64, f64)], pad: impl Fn(&str) -> P) -> (f64, f64) {
     let far = |r: f64| {
         let far = zero.iter().map(|&(n, x, y)| {
-            let pad = p.foot.pads.iter().find(|q| q.n == n).expect("a pad");
-            let at = p.place([pad.x, pad.y]);
-            let real = [mid[0] - at[0], at[1] - mid[1]];
-            let lib = turned([x, y], r);
+            let (real, lib) = (pad(n), turned([x, y], r));
             // Chips have a unit pitch in the table, only their direction counts.
             let k = match zero.len() {
                 2 => real[0].hypot(real[1]) / x.hypot(y),
@@ -39,13 +43,18 @@ fn placed<'a>(b: &'a Board) -> impl Iterator<Item = &'a Part> {
 }
 
 pub fn bom(b: &Board) -> String {
-    let mut kinds: BTreeMap<&str, Vec<&Part>> = BTreeMap::new();
-    placed(b).for_each(|p| kinds.entry(p.lcsc).or_default().push(p));
+    let foot = |p: &Part| p.foot.name.trim_end_matches("_under");
+    list(placed(b).map(|p| [&p.id, p.mpn, foot(p), p.lcsc]))
+}
+
+/// A part list out of name, part, footprint and number at LCSC of each part.
+pub fn list<'a>(parts: impl Iterator<Item = [&'a str; 4]>) -> String {
+    let mut kinds: BTreeMap<&str, Vec<[&str; 4]>> = BTreeMap::new();
+    parts.for_each(|p| kinds.entry(p[3]).or_default().push(p));
     let mut s = String::from("Comment,Designator,Footprint,JLCPCB Part #\n");
     for (lcsc, parts) in &kinds {
-        let names: Vec<_> = parts.iter().map(|p| &p.id[..]).collect();
-        let (mpn, foot) = (parts[0].mpn, parts[0].foot.name);
-        let foot = foot.trim_end_matches("_under");
+        let names: Vec<_> = parts.iter().map(|p| p[0]).collect();
+        let [_, mpn, foot, _] = parts[0];
         s += &format!("{mpn},\"{}\",{foot},{lcsc}\n", names.join(","));
     }
     s

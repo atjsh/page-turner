@@ -1,5 +1,5 @@
 //! cargo run --release -p solid-keyboard-pro-cad -- prints | check | boards | check-boards | web
-use keyboard_pro::{Cell, Column, Design, Module};
+use keyboard_pro::{Cell, Column, Design, Module, board::circuit};
 
 const WIDTH: f64 = 285.75;
 
@@ -46,11 +46,7 @@ const DESIGN: Design = Design {
                 pins: &["10", "D18", "9", "D17", "8"],
             },
         ],
-        #[rustfmt::skip]
-        pins: &[
-            ("1", "S0"), ("D11", "S1"), ("2", "S2"), ("D12", "S3"), ("3", "S4"), ("4", "S5"), ("5", "S6"), ("6", "S7"),
-            ("7", "C0"), ("8", "C1"), ("D17", "C2"), ("9", "C3"), ("D18", "C4"), ("10", "C5"), ("D19", "C6"), ("11", "C7"),
-        ],
+        pins: circuit::SOLID,
         antenna: [-4.6, 4.6],
         slot: [WIDTH / 2. - 3., WIDTH / 2. + 3.],
     },
