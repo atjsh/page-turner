@@ -110,7 +110,8 @@ export function load(url: string) {
 }
 
 async function read(url: string) {
-  const response = await fetch(url);
+  // Ask the server whether a kept file is still right: a new player cannot read an old one.
+  const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw new Error('Assembly model unavailable');
   let bytes: Uint8Array = new Uint8Array(await response.arrayBuffer());
   if (bytes[0] === 31 && bytes[1] === 139) bytes = gunzipSync(bytes);

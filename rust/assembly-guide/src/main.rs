@@ -44,7 +44,8 @@ const GREY: &str = "#878787";
 /// Shadows, light enough for pale lines to be read on them.
 const SHADE: &str = "#e4e4e4";
 const TEXT: f64 = 13.;
-/// The smallest bend in degrees that gets a line. Round parts have facets of 30 with some scatter. The player has the same limit.
+/// The smallest bend in degrees that gets a line. Round parts have facets of 30 with some scatter. The player has the same limit,
+/// but for parts whose facets bend more after packing.
 const BEND: f64 = 34.;
 /// Radius of the circle round a number.
 const MARK: f64 = 8.5;
