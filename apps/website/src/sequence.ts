@@ -7,11 +7,13 @@ export { between, place, pose, smooth, type Key, type Point, type Track } from '
 // All words are in locales/, under the slug of the product.
 /** Camera: place, degrees from the rear (180 is the front), degrees above the desk, radius in view, point in view. */
 export type View = [at: number, angle: number, elevation: number, radius: number, ...target: Point];
-/** One entry of the parts list that comes with a model. */
-export type Part = { id: string; name: string; size: Point; bare?: Point; key?: string; out?: Point };
+/** One entry of the parts list that comes with a model. The hinge of a wire under a wide key is its place in the deck, seen from the
+ * bar that hangs in the cap. */
+export type Part = { id: string; name: string; size: Point; bare?: Point; key?: string; out?: Point; hinge?: [back: number, up: number] };
 
-/** The openings of the ports it is plugged into, one or two, and the corners on its way between them, or its far end. */
-export type Cable = { ports: Point[]; by: Point[] };
+/** The openings of the ports it is plugged into, one or two, the corners on its way between them, or its far end, and how many
+ * degrees the ports look up. */
+export type Cable = { ports: Point[]; by: Point[]; tilt?: number };
 export type Product = {
   slug: string;
   /** One table, or one for each half, below a picture of it from the gallery. */
@@ -59,7 +61,7 @@ export type Viewer = {
   room?: [times: number, ...shift: Point];
   /** The still picture. The closed product looks the same, and the first of the views is where the camera arrives from there. */
   still: Still;
-  /** Keycaps, the switches below them, how far they go, and from which stop on they are off. */
+  /** Keycaps, the switches or wires below them, how far they go, and from which stop on they are off. */
   caps: string[];
   switches: string[];
   travel: number;

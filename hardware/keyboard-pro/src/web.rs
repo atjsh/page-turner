@@ -19,16 +19,14 @@ use keyboard::{
         Pieces, STEEL,
         board::flat,
         level,
-        model::{Holder, Model, NYLON, part, pieces, tilted, usb},
+        model::{Holder, Model, NUT, NYLON, beside, part, pieces, tilted, usb},
     },
 };
 use std::fs;
 
-/// Between the caps of the halves.
-const GAP: f64 = 6.;
 /// Lower side of the board.
 const LOW: f64 = BOARD - THICK;
-const SOLDER: &str = "Solder finish";
+pub const SOLDER: &str = "Solder finish";
 const PLASTIC: &str = "Socket plastic";
 
 /// Bodies of a part on the underside, from z 0 down.
@@ -61,6 +59,27 @@ fn socket() -> Pieces {
     pieces([(PLASTIC, bodies(&under)), ("Nickel", bodies(&tabs))])
 }
 
+fn colour(id: &str) -> &'static str {
+    match id.as_bytes()[0] {
+        b'C' => "Ceramic",
+        b'K' => "Silkscreen",
+        _ => "Package",
+    }
+}
+/// The ends and the rest of a small part on the underside, whose largest body goes from a to b in x and c to d in y.
+pub fn soldered(id: &str, whole: &M, [a, b, c, d]: [f64; 4]) -> [(&'static str, M); 2] {
+    let end = 0.22 * (b - a).min(4.);
+    let body = whole ^ &block(a + end, b - end, c, d, -9., 0.);
+    // The legs are lower than the body where it is a moulded one.
+    let low = if id.starts_with(['D', 'Q', 'K']) {
+        -0.6
+    } else {
+        -9.
+    };
+    let ends = &(whole - &body) ^ &block(a, b, c + 0.1, d - 0.1, low, 0.);
+    [(SOLDER, ends), (colour(id), body)]
+}
+
 /// The pads of a part and, if it is a small one, its body between two soldered ends.
 fn fitted(p: &Part) -> [(&'static str, M); 2] {
     let up = |q: M| q.rotate(0., 0., p.turn).translate(p.at[0], p.at[1], LOW);
@@ -87,45 +106,31 @@ fn fitted(p: &Part) -> [(&'static str, M); 2] {
         Some(q)
     });
     let mut metal: Vec<_> = pads.collect();
-    let mut body = M::empty();
+    let mut body = (colour(&p.id), M::empty());
     if p.foot.small() {
-        let whole = bodies(&p.foot.under);
         let [a, b, c, d, _] = p.foot.under[0];
-        let end = 0.22 * (b - a).min(4.);
-        body = &whole ^ &block(a + end, b - end, c, d, -9., 0.);
-        // The legs are lower than the body where it is a moulded one.
-        let low = if p.id.starts_with(['D', 'Q', 'K']) {
-            -0.6
-        } else {
-            -9.
-        };
-        metal.push(&(&whole - &body) ^ &block(a, b, c + 0.1, d - 0.1, low, 0.));
+        let [ends, rest] = soldered(&p.id, &bodies(&p.foot.under), [a, b, c, d]);
+        metal.push(ends.1);
+        body = rest;
     }
-    let colour = match p.id.as_bytes()[0] {
-        b'C' => "Ceramic",
-        b'K' => "Silkscreen",
-        _ => "Package",
-    };
-    [(SOLDER, up(union(&metal))), (colour, up(body))]
+    [(SOLDER, up(union(&metal))), (body.0, up(body.1))]
 }
 
-/// The board with its small parts and its white print.
-fn board(unit: &Unit) -> Result<Pieces> {
-    let site = &unit.site;
-    let path = site.design.file(&format!("{}.kicad_pcb", site.design.name));
-    let origin = board::pcb::sheet([0.; 2]);
-    let drawing = pcb_check::Board::read(&path, origin)?;
-    let mut all = vec![("Green resist", drawing.drilled(LOW, 12))];
-    let own = site.board.parts.iter();
-    // Sockets, module, switch and outlet are parts of their own, the pads of the module are lands for wires.
-    for (material, q) in own.flat_map(fitted).filter(|(_, q)| !q.is_empty()) {
+/// A board, its lower side at `low`, with these solids and its white print.
+pub fn printed(
+    drawing: &cad::Board,
+    low: f64,
+    solids: impl Iterator<Item = (&'static str, M)>,
+) -> Result<Pieces> {
+    let mut all = vec![("Green resist", drawing.drilled(low, 12))];
+    for (material, q) in solids.filter(|(_, q)| !q.is_empty()) {
         match all.iter_mut().find(|(known, _)| *known == material) {
             Some((_, sum)) => *sum = &*sum + &q,
             None => all.push((material, q)),
         }
     }
     let mut out: Pieces = all.iter().map(|(name, q)| (*name, q.into())).collect();
-    for (print, front) in artwork(&drawing, LOW, "silkscreen")?
+    for (print, front) in artwork(drawing, low, "silkscreen")?
         .iter()
         .zip([true, false])
     {
@@ -138,6 +143,14 @@ fn board(unit: &Unit) -> Result<Pieces> {
         }
     }
     Ok(out)
+}
+
+fn board(unit: &Unit) -> Result<Pieces> {
+    let site = &unit.site;
+    let path = site.design.file(&format!("{}.kicad_pcb", site.design.name));
+    let drawing = pcb_check::Board::read(&path, board::pcb::sheet([0.; 2]))?;
+    // Sockets, module, switch and outlet are parts of their own, the pads of the module are lands for wires.
+    printed(&drawing, LOW, site.board.parts.iter().flat_map(fitted))
 }
 
 fn key(model: &mut Model, k: &Key) -> Result<()> {
@@ -260,8 +273,9 @@ fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
             back: case::BACK,
             door: design.doors[i].unwrap_or(twin),
             solder: &[-10.6, 13.2].map(|x| dvec3(x * cell.side, 0., 0.)),
+            nut: NUT,
         };
-        model.bay(i, bay, &holder);
+        model.bay(i, &bay.door, bay.xy, &holder);
     }
     controller(model, unit);
     let at = tilted([design.switch, SWITCH, LOW], 0.);
@@ -299,13 +313,12 @@ pub fn write(designs: &[Design]) -> Result<()> {
     // The caps end 0.525 inside the pitch and stand out by the growth of the case.
     let edge = 0.525 - GROW;
     let width = |d: &Design| d.width() - 2. * edge;
-    let gaps = GAP * (designs.len() - 1) as f64;
-    let mut left = -(designs.iter().map(width).sum::<f64>() + gaps) / 2.;
-    let mut model = Model::new(tag(first), case::frame(), left - edge);
-    for design in designs {
+    let widths: Vec<_> = designs.iter().map(width).collect();
+    let lefts = beside(&widths);
+    let mut model = Model::new(tag(first), case::frame(), lefts[0] - edge);
+    for (design, left) in designs.iter().zip(lefts) {
         model.next(tag(design), case::frame(), left - edge);
         unit(&mut model, &case::build(design)?, twin)?;
-        left += width(design) + GAP;
     }
     model.write(&product)
 }

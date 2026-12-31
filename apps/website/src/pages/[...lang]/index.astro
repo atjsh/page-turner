@@ -15,7 +15,7 @@ const t = speak(language);
   <div class="tiles">
     {products.map(({ slug }) => (
       <a href={address(language, `/${slug}/`)}>
-        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 30rem, (min-width: 46rem) 50vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
+        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 25vw, (min-width: 46rem) 33vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
         <span class="name">{t(`${slug}.name`)} <span aria-hidden="true">→</span></span>
       </a>
     ))}

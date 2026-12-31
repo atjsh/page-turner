@@ -76,6 +76,30 @@ pub fn check_caps(folder: &Path, keys: &[Key], dims: &Dims) -> Result<()> {
     Ok(())
 }
 
+/// Each keycap and door of the model has the size of a print in one of the folders. The shared keycaps of the 120 line
+/// are named by their place in a case, not by their key.
+pub fn check_alike(folders: [&Path; 2], dims: &Dims) -> Result<()> {
+    let mut prints = vec![];
+    for folder in folders {
+        for entry in fs::read_dir(folder).with_context(|| folder.display().to_string())? {
+            let path = entry?.path();
+            prints.push(size(&fs::read(&path)?).with_context(|| path.display().to_string())?);
+        }
+    }
+    let door = |id: &str| id.starts_with("door-") && id.len() == "door-L0".len();
+    let parts = dims
+        .iter()
+        .filter(|(id, _)| id.starts_with("keycap-") || door(id));
+    let mut count = 0;
+    for (id, model) in parts {
+        let same = |p: &[f64; 3]| (0..3).all(|axis| (model[axis] - p[axis]).abs() < TOLERANCE);
+        ensure!(prints.iter().any(same), "no print has the size of {id}");
+        count += 1;
+    }
+    println!("{count} keycaps and doors match a print within {TOLERANCE} mm");
+    Ok(())
+}
+
 fn compare(path: &Path, id: &str, axes: usize, dims: &Dims) -> Result<()> {
     let file = path.display();
     let bytes = fs::read(path).with_context(|| file.to_string())?;
@@ -93,7 +117,8 @@ fn compare(path: &Path, id: &str, axes: usize, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
-/// "left-door-1" is door-L0, "door-1" of a keyboard in one piece is door-S0 and "cover-L07" is itself.
+/// "left-door-1" is door-L0, "door-1" of a keyboard in one piece is door-S0, "left-cap-L30" is keycap-L30 and "cover-L07"
+/// is itself.
 fn part(stem: &str) -> Option<String> {
     let (side, rest) = match stem.split_once('-') {
         Some(("left", rest)) => ('L', rest),
@@ -101,6 +126,9 @@ fn part(stem: &str) -> Option<String> {
         Some(("cover", _)) => return Some(stem.into()),
         _ => ('S', stem),
     };
+    if let Some(key) = rest.strip_prefix("cap-") {
+        return Some(format!("keycap-{key}"));
+    }
     // The viewer shows one deck and one base for every way of printing.
     let rest = match rest {
         "base-flat" => "base",
@@ -154,6 +182,7 @@ mod tests {
             ("base", "base-S"),
             ("deck-flex", "deck-S"),
             ("door-2", "door-S1"),
+            ("left-cap-L30", "keycap-L30"),
         ] {
             assert_eq!(part(stem).as_deref(), Some(name));
         }

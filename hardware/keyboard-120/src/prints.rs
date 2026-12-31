@@ -34,7 +34,7 @@ fn shared(name: &str) -> PathBuf {
 }
 
 /// Name of the print of a cap that all keyboards share. The usual one has its lip in front.
-fn cap(c: &Cap) -> Option<String> {
+pub fn cap(c: &Cap) -> Option<String> {
     let place = match &c.edges[..] {
         "f" => "",
         "b" => "-rear",

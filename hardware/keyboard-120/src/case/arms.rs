@@ -3,7 +3,7 @@ use super::*;
 use crate::caps::wire::{RAIL, Wire, lug};
 
 /// Hole of the lug of a wire, in y and z from the middle of its key: for every thickness where one of 1.2 has it.
-fn hinge(w: &Wire, space: bool) -> P {
+pub fn hinge(w: &Wire, space: bool) -> P {
     let z = w.bar(space)[1] + w.r() - 0.6;
     [lug(space)[0], z - if space { 4.6 } else { 2.2 }]
 }

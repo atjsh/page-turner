@@ -49,8 +49,11 @@ pub fn slider(x: f64) -> M {
     &q - &slot
 }
 
-/// Foil with its spacer, and the sheet over them without the feet of its domes: cut along the edge of the board.
-fn layers(site: &Site) -> [(&'static str, M); 2] {
+/// Holes of the sheet for its domes.
+pub const HOLE: f64 = FOOT.mm - 0.5;
+/// Foil with its spacer, `air` over the board, and the sheet over them without the feet of its domes: cut along the
+/// edge of the board.
+pub fn layers(site: &Site, air: f64) -> [(&'static str, M); 2] {
     let foil = BOARD_TOP + FOIL.mm;
     let layer = |low: f64, top: f64| {
         let mut q = site.board.solid(low, top);
@@ -71,10 +74,10 @@ fn layers(site: &Site) -> [(&'static str, M); 2] {
     };
     let feet = site.real().map(|k| {
         let [x, y] = site.design.dome(k);
-        rod(x, y, FOOT.mm - 0.5, -9., 9.)
+        rod(x, y, HOLE, -9., 9.)
     });
     let sheet = &layer(foil, SHEET_TOP) - &union(&feet.collect::<Vec<_>>());
-    [("foil", layer(BOARD_TOP, foil)), ("sheet", sheet)]
+    [("foil", layer(BOARD_TOP + air, foil)), ("sheet", sheet)]
 }
 
 pub fn bought(site: &Site) -> Parts {
@@ -84,7 +87,7 @@ pub fn bought(site: &Site) -> Parts {
         others.insert(n, q);
     };
     put("board".into(), site.board.solid(BOARD_LOW, BOARD_TOP));
-    for (n, q) in layers(site) {
+    for (n, q) in layers(site, 0.) {
         put(n.into(), q);
     }
     for (i, b) in site.bays.iter().enumerate() {

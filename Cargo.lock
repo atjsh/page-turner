@@ -817,9 +817,11 @@ dependencies = [
  "cad",
  "clap",
  "csv",
+ "glam",
  "key-table",
  "keyboard",
  "keyboard-pro",
+ "pcb-check",
  "rayon",
 ]
 

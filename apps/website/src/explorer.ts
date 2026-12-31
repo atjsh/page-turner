@@ -38,7 +38,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     const meshes: Surface[] = [];
     object.traverse(mesh => { if (mesh instanceof Mesh) meshes.push(mesh); });
     return {
-      name: part.name, size: part.bare ?? part.size, key: viewer.key(part), track: viewer.track(part), object, meshes,
+      name: part.name, size: part.bare ?? part.size, key: viewer.key(part), track: viewer.track(part), hinge: part.hinge, object, meshes,
       rest: {
         position: object.position.clone(), quaternion: object.quaternion.clone(),
         middle: new Box3().setFromObject(object).getCenter(new Vector3()),
@@ -253,6 +253,11 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       const way = 0.001 * viewer.travel * depth;
       cap.object.position.sub(new Vector3(0, way, 0).applyQuaternion(cap.object.quaternion));
       if (stem && below) stem.position.y = -way / below.object.scale.y;
+      if (below?.hinge) {
+        const [back, up] = below.hinge;
+        below.object.position.sub(new Vector3(0, way, 0).applyQuaternion(below.object.quaternion));
+        below.object.rotateX(Math.atan2(up + 1000 * way, back) - Math.atan2(up, back));
+      }
     }
     shade.press(keys);
     for (const { show, amount } of cables) show(plugged(amount));

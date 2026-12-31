@@ -1,6 +1,6 @@
 //! The shapes of a website model, where they stand, and the parts that all keyboards have.
 use crate::{
-    bay::{self, Bay, DOOR_HEAD, DOOR_NUT},
+    bay::{self, DOOR_HEAD, DOOR_NUT},
     fasteners,
     guide::folder,
     *,
@@ -27,6 +27,9 @@ pub struct Part {
     size: [f64; 3],
     #[serde(skip_serializing_if = "Option::is_none")]
     key: Option<String>,
+    /// Where the wire of a wide key turns in the deck, to the rear and up from its bar.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hinge: Option<[f64; 2]>,
     /// The way out of a cover.
     #[serde(skip_serializing_if = "Option::is_none")]
     out: Option<[f64; 3]>,
@@ -39,6 +42,10 @@ impl Part {
     pub fn of(self, key: &str) -> Self {
         let key = Some(key.to_owned());
         Self { key, ..self }
+    }
+    pub fn turns(self, at: [f64; 2]) -> Self {
+        let hinge = Some(at);
+        Self { hinge, ..self }
     }
     pub fn out(self, way: [f64; 3]) -> Self {
         let out = Some(way);
@@ -133,6 +140,18 @@ pub struct Holder<'a> {
     pub door: &'a str,
     /// Solder on its tabs, from its middle.
     pub solder: &'a [DVec3],
+    /// Height and turn of the nut of the door.
+    pub nut: [f64; 2],
+}
+/// The usual one.
+pub const NUT: [f64; 2] = [DOOR_NUT, 30.];
+
+/// Left ends of cases of these widths side by side round the middle.
+pub fn beside(widths: &[f64]) -> Vec<f64> {
+    const GAP: f64 = 6.;
+    let all = widths.iter().sum::<f64>() + GAP * (widths.len() - 1) as f64;
+    let before = |i: usize| widths[..i].iter().map(|w| w + GAP).sum::<f64>();
+    (0..widths.len()).map(|i| before(i) - all / 2.).collect()
 }
 
 pub struct Model {
@@ -266,8 +285,8 @@ impl Model {
         self.add("Nut", id, "nut", tilted(nut_at, turn), nut());
     }
 
-    /// The holder of a cell with its door, screw and nut.
-    pub fn bay(&mut self, i: usize, bay: &Bay, holder: &Holder) {
+    /// The holder of a cell with its door, whose screw stands at `screw`, and its nut.
+    pub fn bay(&mut self, i: usize, door: &M, screw: [f64; 2], holder: &Holder) {
         let frame = self.frame;
         let slope = (PI / 60.).sin() / (PI / 60.).cos();
         let (x, tag) = (holder.x, format!("{}{i}", self.side));
@@ -300,7 +319,7 @@ impl Model {
             level([x, y, BACK - 4.35], 0.),
             cell,
         );
-        let door = pieces([(NYLON, frame.to_floor(&bay.door).translate(-x, 0., 0.))]);
+        let door = pieces([(NYLON, frame.to_floor(door).translate(-x, 0., 0.))]);
         self.add(
             "Battery door",
             format!("door-{tag}"),
@@ -308,19 +327,19 @@ impl Model {
             level([x, 0., 0.], 0.),
             door,
         );
-        let [x, y] = [bay.xy[0], bay.xy[1] + frame.height() * slope];
+        let [x, y] = [screw[0], screw[1] + frame.height() * slope];
         self.add(
             "Door screw",
             format!("door-screw-{tag}"),
             "screw",
             level([x, y, DOOR_HEAD], 0.),
-            pieces([(STEEL, screw())]),
+            pieces([(STEEL, self::screw())]),
         );
         self.add(
             "Door nut",
             format!("door-nut-{tag}"),
             "nut",
-            level([x, y, DOOR_NUT], 30.),
+            level([x, y, holder.nut[0]], holder.nut[1]),
             nut(),
         );
     }

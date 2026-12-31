@@ -1,4 +1,4 @@
-//! cargo run --release -p solid-keyboard-120-cad -- prints | check | boards | check-boards
+//! cargo run --release -p solid-keyboard-120-cad -- prints | check | boards | check-boards | web
 use keyboard_120::{Cell, Design};
 use keyboard_pro::board::circuit;
 

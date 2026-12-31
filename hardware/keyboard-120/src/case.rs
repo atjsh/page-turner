@@ -3,7 +3,7 @@
 mod arms;
 mod base;
 mod bought;
-mod cell;
+pub(crate) mod cell;
 mod deck;
 use crate::{
     Design, P,
@@ -12,22 +12,22 @@ use crate::{
     stack::*,
 };
 use anyhow::Result;
-pub use arms::wire;
-pub use bought::slider;
+pub use arms::{hinge, wire};
+pub use bought::{HOLE, layers, slider};
 use cad::*;
 use cell::Bay;
 use keyboard::{Case, D, U, Y, keys::Key, shell};
 
 /// Bearing face of a case screw and the lower face of its nut.
-const HEAD: f64 = -0.12;
-const NUT: f64 = HEAD - 5.03;
+pub(crate) const HEAD: f64 = -0.12;
+pub(crate) const NUT: f64 = HEAD - 5.03;
 /// The deck begins this far inside the outline of the keys.
 const INSET: f64 = 2.55;
 /// Top of the lip of the base between wall and deck, and the lower end of the band of the deck behind the rim.
 const LIP_TOP: f64 = RIM - 0.32;
 const BAND: f64 = LIP_TOP + 0.12;
 /// Axis of the port of the XIAO under the board.
-const PORT: f64 = 2.9;
+pub(crate) const PORT: f64 = 2.9;
 
 /// What the parts of the case are drawn from.
 pub struct Site<'a> {
@@ -35,7 +35,7 @@ pub struct Site<'a> {
     pub board: crate::board::Board<'a>,
     pub keys: Vec<Key>,
     pub case: Case,
-    bays: [Bay; 2],
+    pub(crate) bays: [Bay; 2],
 }
 impl<'a> Site<'a> {
     pub fn new(design: &'a Design) -> Result<Self> {

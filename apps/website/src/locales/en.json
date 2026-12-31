@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
-  "home": "Page Turner, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and Solid Keyboard Pro.",
+  "home": "Page Turner, Split Keyboard 120, Solid Keyboard 120, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and Solid Keyboard Pro.",
   "language": "Choose your language",
   "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
   "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
@@ -16,7 +16,7 @@
   },
   "license": {
     "title": "License",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -156,6 +156,7 @@
     "switches": "Switches",
     "angle": "Typing angle",
     "mx": "MX, hot-swap",
+    "domes": "Rubber domes. These and the contact foil are taken out of a Logitech K120.",
     "nylon": "White nylon"
   },
   "page-turner": {
@@ -176,6 +177,67 @@
       "CR2032": ["Battery", "CR2032 coin cell"],
       "Base": ["Base", "case feet rubber nut hook"],
       "Rear screw": ["Rear screw", "M1.6"]
+    }
+  },
+  "split-keyboard-120": {
+    "name": "Split Keyboard 120",
+    "line": "A 62-key wireless keyboard in two halves, with rubber domes",
+    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth. Its keys stand on rubber domes.",
+    "photos": {
+      "white": { "shows": "The left and right halves of the white Split Keyboard 120, from the front" },
+      "left": { "name": "Left", "shows": "The left half from the front" },
+      "right": { "name": "Right", "shows": "The right half from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the batteries", "Lift the deck", "Lift the rubber domes and the foil", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Wire": ["Key wires", "space shift steel stabiliser"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Rubber sheet": ["Rubber dome sheets", "dome key membrane"],
+      "Contact foil": ["Contact foils", "membrane film"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
+      "Main board": ["Boards", "PCB main circuit"],
+      "USB-C outlet": ["Inner USB-C port", "5 V power left"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
+      "Power knob": ["Power sliders", "on off knob"],
+      "Battery holder": ["Battery holders", "CR2032"],
+      "Battery": ["Batteries", "CR2032 coin cell"],
+      "Battery door": ["Battery doors", "lid nylon"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"],
+      "Door screw": ["Battery door screws", "M1.6"],
+      "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "solid-keyboard-120": {
+    "name": "Solid Keyboard 120",
+    "line": "A 60-key wireless keyboard with rubber domes",
+    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C. Its keys stand on rubber domes.",
+    "photos": {
+      "white": { "shows": "The white Solid Keyboard 120 from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the batteries", "Lift the deck", "Lift the rubber domes and the foil", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Wire": ["Key wires", "space shift steel stabiliser"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Rubber sheet": ["Rubber dome sheets", "dome key membrane"],
+      "Contact foil": ["Contact foils", "membrane film"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Controller": ["XIAO", "nRF52840 controller board USB-C Bluetooth"],
+      "Main board": ["Boards", "PCB main circuit"],
+      "Power switch": ["Power switches", "SSSS811101 on off"],
+      "Power knob": ["Power sliders", "on off knob"],
+      "Battery holder": ["Battery holders", "CR2032"],
+      "Battery": ["Batteries", "CR2032 coin cell"],
+      "Battery door": ["Battery doors", "lid nylon"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"],
+      "Door screw": ["Battery door screws", "M1.6"],
+      "Door nut": ["Battery door nuts", "M1.6"]
     }
   },
   "split-keyboard-air": {

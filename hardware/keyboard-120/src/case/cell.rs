@@ -4,9 +4,11 @@ use super::*;
 use keyboard::{bay, cyl, fasteners};
 
 /// Middle of the cells in y, between the neck and the guides of the row behind.
-const YC: f64 = 13.0;
+pub const YC: f64 = 13.0;
 /// The same in `keyboard::bay`.
-const AIR_Y: f64 = 13.30;
+pub const AIR_Y: f64 = 13.30;
+/// Height of the door nut.
+pub const DOOR_NUT: f64 = bay::DOOR_NUT - 0.4;
 
 pub struct Bay {
     pub door: M,
@@ -22,6 +24,8 @@ pub struct Bay {
     pub slot: M,
     pub ledge: M,
     pub bought: [(&'static str, M); 4],
+    /// Place of the door screw.
+    pub screw: P,
 }
 
 /// Two x beside `x`, `a` and `b` towards the side `s`, in order.
@@ -98,7 +102,7 @@ pub fn bay(case: &Case, x: f64, s: f64) -> Bay {
     door.cut(&round(0.15, 1.05, 9.));
     let opening = &pad(0.35, -1., 1.25) + &cyl(sx, sy, 3.35, -1., 3.);
 
-    let nut = bay::DOOR_NUT - 0.4;
+    let nut = DOOR_NUT;
     let post = cyl(sx, sy, 2.9, 2.85, nut + 2.9);
     let way = |a: f64, z: f64, top: f64| {
         let [a, b] = away(sx, -s, a, 5.);
@@ -120,6 +124,7 @@ pub fn bay(case: &Case, x: f64, s: f64) -> Bay {
         post: low(&post),
         slot: low(&slot),
         ledge: low(&union(&ledge)),
+        screw: [sx, sy],
         bought: [
             ("holder", low(&holder)),
             ("cell", low(&coin)),

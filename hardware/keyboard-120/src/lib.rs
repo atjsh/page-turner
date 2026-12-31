@@ -11,6 +11,7 @@ pub mod key;
 pub mod measured;
 pub mod prints;
 pub mod stack;
+pub mod web;
 use anyhow::Result;
 use keyboard::{
     Case, Frame,

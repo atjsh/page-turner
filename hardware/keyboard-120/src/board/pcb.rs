@@ -20,7 +20,7 @@ pub const VIA: P = [0.6, 0.3];
 const CORNER: f64 = 1.0;
 
 /// From the key frame to the sheet.
-fn sheet([x, y]: P) -> P {
+pub fn sheet([x, y]: P) -> P {
     [x + 20., 120. - y]
 }
 /// And back.

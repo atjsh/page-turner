@@ -27,8 +27,11 @@ fn main() -> Result<()> {
             let public = root.join("apps/website/public");
             // The ends of the names of the parts of each case, and where its keycaps and its slider are.
             let (air, pro) = (["keycaps", "keyboard"], ["keyboard-pro"; 2]);
+            let low = ["keyboard-120"; 2];
             for (slug, cases, [caps, slider]) in [
                 ("page-turner", &[][..], air),
+                ("split-keyboard-120", &["L", "R"], low),
+                ("solid-keyboard-120", &["S"], low),
                 ("split-keyboard-air", &["L", "R"], air),
                 ("solid-keyboard-air", &["S"], air),
                 ("split-keyboard-pro", &["L", "R"], pro),
@@ -44,7 +47,7 @@ fn main() -> Result<()> {
                 if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
                     let table = enclosure.join("keys.csv");
-                    // The blank blocks of a Pro are part of its deck.
+                    // The blank blocks of the others are part of their deck.
                     let covers = match slider {
                         "keyboard" => key_table::shared_covers(&table)?,
                         _ => vec![],
@@ -55,8 +58,12 @@ fn main() -> Result<()> {
                         &covers,
                         &dims,
                     )?;
-                    let keys = key_table::read(&table)?;
-                    prints::check_caps(&root.join(format!("hardware/{caps}/stl")), &keys, &dims)?;
+                    let caps = root.join(format!("hardware/{caps}/stl"));
+                    if slider == "keyboard-120" {
+                        prints::check_alike([&caps, &enclosure.join("stl")], &dims)?;
+                    } else {
+                        prints::check_caps(&caps, &key_table::read(&table)?, &dims)?;
+                    }
                 }
             }
             Ok(())

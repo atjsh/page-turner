@@ -8,8 +8,10 @@ publish.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 csv.workspace = true
+glam.workspace = true
 rayon.workspace = true
 cad.workspace = true
 key-table.workspace = true
 keyboard.workspace = true
 keyboard-pro.workspace = true
+pcb-check = { path = "../check" }

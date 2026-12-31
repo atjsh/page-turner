@@ -2,7 +2,7 @@
 use crate::{
     Design,
     board::{self, Board, router},
-    case, check, cut, prints,
+    case, check, cut, prints, web,
 };
 use anyhow::{Result, ensure};
 use clap::{Parser, Subcommand};
@@ -37,6 +37,8 @@ enum Job {
     },
     /// Check that the board files are current, and the room on the boards.
     CheckBoards,
+    /// Prepare the website model for hardware/keyboard/web_model.py.
+    Web,
 }
 
 fn boards(board: &Board, tracks: Option<PathBuf>, router: Option<PathBuf>) -> Result<()> {
@@ -70,6 +72,9 @@ pub fn run(designs: &[Design]) -> Result<()> {
             .num_threads(n.get())
             .build_global()?;
     }
+    if matches!(args.job, Job::Web) {
+        return web::write(designs);
+    }
     // The drawings need all boards of a keyboard.
     let whole = args.only.is_none();
     match args.job {
@@ -88,6 +93,7 @@ pub fn run(designs: &[Design]) -> Result<()> {
                 boards(&Board::read(design)?, tracks.clone(), router.clone())?
             }
             Job::CheckBoards => board::check::board(&Board::read(design)?)?,
+            Job::Web => {}
         }
     }
     Ok(())

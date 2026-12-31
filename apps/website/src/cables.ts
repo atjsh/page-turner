@@ -1,4 +1,4 @@
-import { BufferAttribute, CubicBezierCurve3, CurvePath, CylinderGeometry, Group, LineCurve3, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three';
+import { BufferAttribute, CubicBezierCurve3, CurvePath, CylinderGeometry, Group, LineCurve3, MathUtils, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { place, type Cable } from './sequence';
 
@@ -26,7 +26,7 @@ function route(points: Vector3[]) {
 }
 
 /** A cable between two ports, or from one port into the distance, where it fades. */
-export function createCable({ ports, by }: Cable) {
+export function createCable({ ports, by, tilt = 0 }: Cable) {
   const rubber = new MeshStandardMaterial({ color: 0x33363b, roughness: 0.62 });
   const metal = new MeshStandardMaterial({ color: 0xb9bcc2, metalness: 1, roughness: 0.35 });
   const line = rubber.clone();
@@ -35,22 +35,26 @@ export function createCable({ ports, by }: Cable) {
   for (const material of materials) material.transparent = true;
 
   const cable = new Group();
-  const add = (geometry: Mesh['geometry'], material: MeshStandardMaterial, at?: Cable['by'][number]) => {
+  const add = (geometry: Mesh['geometry'], material: MeshStandardMaterial, to = cable, back = 0) => {
     const mesh = new Mesh(geometry, material);
-    if (at) mesh.position.copy(place(at));
+    mesh.position.copy(place([0, back, 0]));
     mesh.castShadow = mesh.receiveShadow = true;
-    cable.add(mesh);
+    to.add(mesh);
   };
   const box = ([width, height, depth]: number[], corner: number) =>
     new RoundedBoxGeometry(width / 1000, height / 1000, depth / 1000, 4, corner / 1000);
-  for (const [x, y, z] of ports) {
-    add(box(GRIP, 2.6), rubber, [x, y + GRIP[2] / 2, z]);
-    add(box(NOSE, 1.2), metal, [x, y - NOSE[2] / 2 + 1, z]);
+  const [first, second] = ports.map(port => {
+    const plug = new Group();
+    plug.position.copy(place(port));
+    plug.rotation.x = MathUtils.degToRad(tilt);
+    add(box(GRIP, 2.6), rubber, plug, GRIP[2] / 2);
+    add(box(NOSE, 1.2), metal, plug, 1 - NOSE[2] / 2);
     const sleeve = new CylinderGeometry(0.0019, 0.0025, SLEEVE / 1000, 20);
-    add(sleeve.rotateX(-Math.PI / 2), rubber, [x, y + GRIP[2] + SLEEVE / 2 - 0.5, z]);
-  }
-  const [first, second] = ports.map(([x, y, z]): Cable['by'][number] => [x, y + GRIP[2] + SLEEVE / 2, z]);
-  const way = route([first, ...by, ...second ? [second] : []].map(place));
+    add(sleeve.rotateX(-Math.PI / 2), rubber, plug, GRIP[2] + SLEEVE / 2 - 0.5);
+    cable.add(plug);
+    return place([0, GRIP[2] + SLEEVE / 2, 0]).applyEuler(plug.rotation).add(plug.position);
+  });
+  const way = route([first, ...by.map(place), ...second ? [second] : []]);
   const tube = new TubeGeometry(way, 200, RADIUS / 1000, 14);
   const along = tube.getAttribute('uv');
   const colours = new Float32Array(along.count * 4).fill(1);

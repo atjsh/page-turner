@@ -4,7 +4,7 @@ cargo run --release -p split-keyboard-air-cad -- guide
 cargo run --release -p split-keyboard-air-cad -- web
 blender -b -P hardware/keyboard/web_model.py -- split-keyboard-air [output-directory]
 
-The Pro keyboards need no guide:
+The Pro keyboards and those of the 120 line need no guide:
 
 cargo run --release -p split-keyboard-pro-cad -- web
 blender -b -P hardware/keyboard/web_model.py -- split-keyboard-pro
@@ -56,6 +56,8 @@ def publish(product, dest):
         "Fuse": [0.82, 0.47, 0.018],
         "Switch top": [0.42, 0.68, 0.88],
         "Pink stem": [0.84, 0.47, 0.52],
+        "Rubber": [0.72, 0.69, 0.62],
+        "Foil": [0.42, 0.46, 0.5],
     }.items():
         colour = dict(
             baseColorFactor=np.array([*tint, 1], dtype="f").tolist(),
@@ -128,7 +130,7 @@ def publish(product, dest):
     assert len(doc["meshes"]) == len(layout)
     triangles = sum(len(meshes[node["shape"]].polygons) for node in nodes)
     print(len(layout), "distinct meshes,", triangles, "drawn triangles")
-    assert triangles <= 290000 and path.stat().st_size <= 4400000
+    assert triangles <= 290000 and path.stat().st_size <= 5500000
     # A trial export keeps its table to itself.
     table = ROOT / "hardware" / product / "enclosure"
     if dest.resolve() != PUBLIC.resolve():

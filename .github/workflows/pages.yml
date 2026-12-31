@@ -12,6 +12,7 @@ on:
       - hardware/*/pcb/**
       - hardware/keyboard/stl/**
       - hardware/keyboard/bed.json
+      - hardware/keyboard-120/stl/**
       - hardware/keyboard-pro/stl/**
       - hardware/keycaps/stl/**
       - hardware/keycaps/bed.json

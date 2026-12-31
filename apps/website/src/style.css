@@ -425,9 +425,23 @@ main.wide {
     padding-top: 82%;
   }
 
+  /* Page Turner stands beside the lines, one row for each: both forms side by side. */
+  .tiles a:first-child {
+    grid-row: span 3;
+    padding-top: 0;
+  }
+}
+
+/* On a wide screen a line is a column, so that all products are in view. */
+@media (min-width: 64rem) {
+  .tiles {
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+  }
+
   .tiles a:first-child {
     grid-row: span 2;
-    padding-top: 0;
   }
 }
 

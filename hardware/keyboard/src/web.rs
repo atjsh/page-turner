@@ -209,8 +209,9 @@ impl<'a> Scene<'a> {
             back: 0.,
             door: self.unit.doors[i],
             solder: &solder,
+            nut: model::NUT,
         };
-        self.model.bay(i, bay, &holder);
+        self.model.bay(i, &bay.door, bay.xy, &holder);
     }
 
     /// Controller, power switch and the shared board.
