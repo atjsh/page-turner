@@ -34,7 +34,7 @@ fn cell(percent: f64) -> (f64, f64) {
 }
 
 /// Radio of one half: ms and uC. Five keys a second until LAST, half of them on each side.
-fn radio(right: bool, more: f64) -> Vec<(f64, f64)> {
+fn radio(load: Load, more: f64) -> Vec<(f64, f64)> {
     let uc = |e: Event| e.charge() * event::at(2.7) * more;
     let end = READ[READ.len() - 1] + 300.;
     let mut out = Vec::new();
@@ -42,7 +42,10 @@ fn radio(right: bool, more: f64) -> Vec<(f64, f64)> {
         let n = ((to - from) / ms) as u32;
         out.extend((0..n).map(|i| (from + f64::from(i) * ms, uc)));
     };
-    if right {
+    if load == Load::Alone {
+        every(TYPING, LAST, 45., (uc(COMPUTER_KEY) + uc(answer(15.))) / 2.);
+        every(LAST + 67.5, end, 465., uc(answer(465.)));
+    } else if load != Load::Left {
         every(TYPING, REST, 15., uc(UNANSWERED));
         every(REST, end, 120., uc(UNANSWERED));
         every(
@@ -73,6 +76,8 @@ struct Reading {
 enum Load {
     Left,
     Right,
+    /// Solid Keyboard: only the link to the computer.
+    Alone,
     /// High forward drop on both battery diodes. Keep the MOSFET and capacitors typical.
     RightHighVf,
     /// Charge per radio event at 1.5 times the datasheet sum.
@@ -80,7 +85,7 @@ enum Load {
 }
 
 fn reading(load: Load, percent: f64) -> Result<Reading> {
-    let right = load != Load::Left;
+    let right = !matches!(load, Load::Left | Load::Alone);
     let (volt, ohm) = cell(percent);
     let mut board = half(false, 3e6, 0.1);
     board.pair.as_mut().unwrap().weak = load == Load::RightHighVf;
@@ -103,7 +108,7 @@ fn reading(load: Load, percent: f64) -> Result<Reading> {
     } else {
         1.
     };
-    let events = radio(right, factor);
+    let events = radio(load, factor);
     let radio = replay(&mut deck, &events)?;
     // Scanning takes 0.365 mA while a key is held, 116 ms of every 400.
     let cycles = ((LAST - TYPING) / 400.).round();
@@ -159,6 +164,15 @@ pub fn run() -> Result<bool> {
     };
     let (right, left) = (solve(Load::Right)?, solve(Load::Left)?);
     let (weak, more) = (solve(Load::RightHighVf)?, solve(Load::RightExtraCharge)?);
+    let alone = solve(Load::Alone)?;
+    println!("Solid Keyboard less right half, mV at rest and at a start");
+    for (k, percent) in POINTS.iter().enumerate() {
+        println!(
+            "{percent:3} % {:5.0} {:5.0}",
+            alone[k].rest[3] - right[k].rest[3],
+            alone[k].start - right[k].start
+        );
+    }
     println!("3V3 in mV by charge left until a start fails");
     println!(
         "       cell at rest        start  +10 ms | right typing, 2, 3, 5 and 10 s after a key | left"
@@ -223,15 +237,21 @@ pub fn run() -> Result<bool> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// pair.h has {2775, 5} for the 10 % that are left here, takes 25 mV off the left half's reading and adds 80 mV
-    /// to the first one after a start with good cells.
+    /// pair.h has {2775, 5} for the 10 % that are left here, takes 25 mV off the left half's reading, 20 mV off that
+    /// of Solid Keyboard, and adds 80 mV to the first one after a start with good cells.
     #[test]
-    fn both_halves_read_what_pair_h_expects() {
+    fn keyboards_read_what_pair_h_expects() {
         let right = reading(Load::Right, 10.).unwrap();
         let left = reading(Load::Left, 10.).unwrap();
+        let alone = reading(Load::Alone, 10.).unwrap();
         let good = reading(Load::Right, 50.).unwrap();
         assert!((right.rest[3] - 2775.).abs() < 3., "{}", right.rest[3]);
         assert!((left.rest[3] - 25. - 2775.).abs() < 3., "{}", left.rest[3]);
+        assert!(
+            (alone.rest[3] - 20. - 2775.).abs() < 3.,
+            "{}",
+            alone.rest[3]
+        );
         assert!((good.first - NO_RADIO_MV - good.rest[3]).abs() < 10.);
         // The capacitors have settled long before, and typing would read far lower.
         assert!((right.rest[3] - right.rest[0]).abs() < 5. && right.typing < right.rest[0] - 50.);

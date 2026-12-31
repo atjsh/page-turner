@@ -169,6 +169,30 @@ impl Device {
         Ok(uses)
     }
 }
+/// Logs and radio use of the right half, the left half and the host. Solid Keyboard is one keyboard with the log and the
+/// radio of the first of two devices, so its left half is empty.
+pub fn three(dir: &Path, solid: bool) -> Result<([String; 3], [Vec<RadioUse>; 3])> {
+    let [right, left, host] = Device::SPLIT;
+    let [keyboard, computer] = Device::PAGE;
+    let (right, left, host) = if solid {
+        (keyboard, None, computer)
+    } else {
+        (right, Some(left), host)
+    };
+    Ok((
+        [
+            right.log(dir)?,
+            left.map_or(Ok(String::new()), |d| d.log(dir))?,
+            host.log(dir)?,
+        ],
+        [
+            right.uses(dir)?,
+            left.map_or(Ok(Vec::new()), |d| d.uses(dir))?,
+            host.uses(dir)?,
+        ],
+    ))
+}
+
 pub fn load_run(dir: &Path) -> Result<RunData> {
     let [keyboard, computer] = Device::PAGE;
     let host = computer.log(dir)?;

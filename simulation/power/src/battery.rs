@@ -355,5 +355,94 @@ pub fn life(product: Product, firmware: &Firmware) -> Result<()> {
     Ok(())
 }
 
+/// One person at one keyboard with both hands: seconds on, starts and keys per day.
+fn alone(pattern: Pattern, off_after: f64, days: u32, dice: &mut Dice) -> [f64; 3] {
+    let off = off_after * 60.;
+    let mut sum = [0.; 3];
+    for _ in 0..days {
+        let (mut until, mut last) = (0., 0.);
+        for (t, _) in day::day(pattern, 0., off, dice) {
+            sum[0] += f64::min(until, t) - f64::min(until, last);
+            // The press that switches the keyboard on is not sent.
+            if until > t {
+                sum[2] += 1.
+            } else {
+                sum[1] += 1.
+            }
+            (until, last) = (t + off, t);
+        }
+        sum[0] += off;
+    }
+    sum.map(|s| s / f64::from(days))
+}
+/// Days of the Solid Keyboard: the right half without its link to the left one.
+pub fn solid(name: &str) -> Result<()> {
+    const NAMES: [&str; 5] = [
+        "link",
+        "starts",
+        "keys",
+        "clock and memory",
+        "supply losses",
+    ];
+    let answer_ms = 465.;
+    let one = |w: &World, [on, starts, keys]: [f64; 3], answer_ms: f64| {
+        let mah = usable(w[LOWEST]);
+        let more = event::at(mean_volt(mah));
+        let again = 1. + w[LOST];
+        let uc = |e: Event| e.charge() * w[EVENT] * more * again;
+        let used = [
+            on * uc(answer(answer_ms)) / answer_ms,
+            starts * START_MC,
+            keys * (2. * uc(COMPUTER_KEY)
+                + 2. * uc(answer(15.))
+                + (w[PRESS] + REPORTS_MS * event::CPU) * more)
+                / 1e3,
+            (on * w[AWAKE] + (86_400. - on) * w[OFF]) / 1e3,
+            86.4 * w[SUPPLY],
+        ]
+        .map(|mc| mc / 3600.);
+        (days(w, &used), used, mah)
+    };
+    let (_, _, mah) = one(&typical(), [0.; 3], answer_ms);
+    println!(
+        "{name}: {mah:.0} mAh usable of each cell | days: 1 in 10 below, median, 1 in 10 above"
+    );
+    for (label, pattern) in [
+        ("light", Pattern::Light),
+        ("office", Pattern::Office),
+        ("heavy", Pattern::Heavy),
+    ] {
+        let mut dice = Dice(0x9e37_79b9_7f4a_7c15);
+        let mut all: Vec<f64> = (0..500)
+            .map(|_| {
+                let w = dice.world();
+                let l = alone(pattern, 15., 2, &mut dice);
+                one(&w, l, answer_ms).0
+            })
+            .collect();
+        all.sort_by(f64::total_cmp);
+        let l = alone(pattern, 15., 60, &mut Dice(7));
+        let (days, used, _) = one(&typical(), l, answer_ms);
+        println!(
+            "  {label:6} {:4.0} {:4.0} {:4.0} days | all typical {days:4.0}, no skipping {:4.0}, all bad {:4.0} | {:.1} h on, {:.1} starts, {:.0} keys | {}",
+            all[50],
+            all[250],
+            all[450],
+            one(&typical(), l, 15.).0,
+            one(&worst(), l, answer_ms).0,
+            l[0] / 3600.,
+            l[1],
+            l[2],
+            NAMES
+                .iter()
+                .zip(used)
+                .map(|(n, u)| format!("{n} {u:.2}"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        );
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests;

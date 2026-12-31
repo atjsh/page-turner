@@ -1,0 +1,65 @@
+// Keys of Split Keyboard and Solid Keyboard. AGAIN(key) is a key that only the right half of the Split Keyboard has a
+// second time: B and Space. Each row lists the left side first, then the right one.
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/keys.h>
+/ {
+    // Held for 3 seconds together with Fn. A shorter press types the letter.
+    macros {
+        forget: forget_computer {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&bt BT_CLR>;
+        };
+    };
+    behaviors {
+        new_pc: hold_for_new_computer {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <3000>;
+            bindings = <&forget>, <&kp>;
+        };
+        update: hold_for_bootloader {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <3000>;
+            bindings = <&bootloader>, <&kp>;
+        };
+    };
+    keymap {
+        compatible = "zmk,keymap";
+        base {
+            display-name = "Base";
+            bindings = <
+                &kp ESC &kp N1 &kp N2 &kp N3 &kp N4 &kp N5 &kp N6
+                    &kp N7 &kp N8 &kp N9 &kp N0 &kp MINUS &kp EQUAL &kp BSLH &kp DEL
+                &kp TAB &kp Q &kp W &kp E &kp R &kp T
+                    &kp Y &kp U &kp I &kp O &kp P &kp LBKT &kp RBKT &kp BSPC
+                &kp LCTRL &kp A &kp S &kp D &kp F &kp G
+                    &kp H &kp J &kp K &kp L &kp SEMI &kp SQT &kp ENTER
+                &kp LSHIFT &kp Z &kp X &kp C &kp V &kp B
+                    AGAIN(&kp B) &kp N &kp M &kp COMMA &kp DOT &kp FSLH &kp RSHIFT &mo 1
+                &kp LALT &kp LGUI &kp SPACE
+                    AGAIN(&kp SPACE) &kp RGUI &kp RALT
+            >;
+        };
+        // Fn and N forgets the paired computer. Fn and B puts the keyboard, or the half with that B, into its bootloader.
+        fn {
+            display-name = "Fn";
+            bindings = <
+                &kp GRAVE &kp F1 &kp F2 &kp F3 &kp F4 &kp F5 &kp F6
+                    &kp F7 &kp F8 &kp F9 &kp F10 &kp F11 &kp F12 &trans &kp INS
+                &kp CAPS &trans &trans &trans &trans &trans
+                    &trans &trans &kp PSCRN &kp SLCK &kp PAUSE_BREAK &kp UP &trans &kp DEL
+                &trans &trans &trans &trans &trans &trans
+                    &trans &trans &kp HOME &kp PG_UP &kp LEFT &kp RIGHT &trans
+                &trans &kp K_APP &trans &trans &trans &update 0 B
+                    AGAIN(&update 0 B) &new_pc 0 N &trans &kp END &kp PG_DN &kp DOWN &trans &trans
+                &trans &trans &trans
+                    AGAIN(&trans) &trans &trans
+            >;
+        };
+    };
+};

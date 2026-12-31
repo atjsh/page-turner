@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes a ZMK checkout ready for the firmware of both products: prepare.sh <workspace>
+# Makes a ZMK checkout ready for the firmware of all products: prepare.sh <workspace>
 # <workspace>/zmk is a git checkout of the revision below. Run it once per checkout.
 set -euo pipefail
 
@@ -22,8 +22,8 @@ if [ -e "$zmk/app/src/page.c" ] || ! git -C "$zmk" apply --check "$root/common/z
     exit 1
 fi
 
-cp -- "$root/common/"{xiao.h,xiao.c,cell.h,vdd.h} "$zmk/app/src/"
-cp -- "$root/split-keyboard/"{pair.h,cells.c,rest.c,computer.c,port.h,port.c,tests/test_cells.h} "$zmk/app/src/"
+cp -- "$root/common/"{xiao.h,xiao.c,cell.h,vdd.h,pair.h,cells.c,computer.c,tests/test_cells.h} "$zmk/app/src/"
+cp -- "$root/split-keyboard/"{rest.c,port.h,port.c} "$zmk/app/src/"
 cp -- "$root/page-turner/"{coin.h,keys.h,page.c,tests/test_sensor.h} "$zmk/app/src/"
 cp -- "$root/page-turner/tests/central.h" "$zmk/app/tests/ble/central/src/central.h"
 git -C "$zmk" apply "$root/common/zmk.patch"

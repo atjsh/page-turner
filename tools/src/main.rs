@@ -1,4 +1,4 @@
-//! Checks of the firmware images and the website models, for both products.
+//! Checks of the firmware images and the website models, for all products.
 //!
 //! cargo run -p tools -- model            the models in apps/website/public against the CAD sizes and prints
 //! cargo run -p tools -- images <folder>  the hex and uf2 files in a folder

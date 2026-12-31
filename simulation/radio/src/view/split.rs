@@ -95,7 +95,7 @@ fn cursor(a: &Area, r: &Recording, time: Option<f64>) -> Result<()> {
 }
 
 pub(super) fn draw(run: &Path, out: &Path, name: &str, fault: Option<FaultKind>) -> Result<()> {
-    let mut r = read(run)?;
+    let mut r = read(run, false)?;
     ensure!(!r.reports.is_empty(), "no HID reports");
     let mid = r.reports.len() / 2;
     match fault {

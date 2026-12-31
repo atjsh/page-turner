@@ -20,7 +20,7 @@ export type Action = { name?: string; seconds?: number };
 
 /** The two layers, each with all keys in the order of their positions. */
 export function layers(keymap: string): Action[][] {
-  const text = keymap.replace(/\/\/.*/g, '');
+  const text = keymap.replace(/\/\/.*/g, '').replace(/AGAIN\((.*?)\)/g, '$1');
   const holds = Object.fromEntries([...text.matchAll(/(\w+): \w+ \{[^}]*?tapping-term-ms = <(\d+)>/g)].map(([, label, ms]) => [label, Number(ms) / 1000]));
   const lists = [...text.slice(text.indexOf('"zmk,keymap"')).matchAll(/bindings = <([^>]*)>/g)];
   return lists.map(([, list]) => list.trim().split(/\s*&/).slice(1).map(binding => {

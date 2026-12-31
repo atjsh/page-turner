@@ -11,6 +11,7 @@ mod parts;
 mod port;
 mod restart;
 mod scenes;
+mod solid;
 mod split;
 mod usb;
 mod view;
@@ -31,7 +32,7 @@ use std::{ffi::OsString, process::ExitCode};
 #[derive(Parser)]
 #[command(
     name = "power",
-    about = "Coin cell and USB supply of both products",
+    about = "Coin cell and USB supply of all three products",
     after_help = "Short sweeps on two CPUs (use every index from 1 through the total)\n  power restart prod2-th --part 1/48\n  power usb prod2-th --part 1/12\n  power visit prod2-th --part 1/5\n  power usb split-pair --part 1/6\n  power view prod2-sm --part 2/10\n\nReplay one half\n  radio air split-wake.1 again 900 --offset 17800 --device right > events.txt\n  power visit split-right --air events.txt"
 )]
 struct Cli {
@@ -79,6 +80,8 @@ enum Command {
     },
     /// What the right half reads on its inner outlet for every kind of cable.
     Port,
+    /// Solid Keyboard: the supply from its two cells, and their days.
+    Solid,
     /// Attach the second half and measure the dip at the first.
     Plug {
         #[arg(default_value = "split-pair")]
@@ -170,6 +173,7 @@ fn run(cli: Cli) -> Result<bool> {
     match cli.command {
         Command::Level => level::run(),
         Command::Port => port::run(),
+        Command::Solid => solid::run(),
         Command::Check { product } => {
             if matches!(product, Some(SplitPair | SplitLeft | SplitRight)) {
                 split::check()
@@ -255,7 +259,7 @@ fn run(cli: Cli) -> Result<bool> {
 fn unused(command: &Command) -> &'static [&'static str] {
     let split = |p: &Option<Product>| matches!(p, Some(SplitPair | SplitLeft | SplitRight));
     match command {
-        Command::Level | Command::Port | Command::Check { .. } => &["part"],
+        Command::Level | Command::Port | Command::Solid | Command::Check { .. } => &["part"],
         Command::Life { product, .. } if split(product) => &["part"],
         Command::Life { .. } => &["part", "halves", "computer", "off_after", "event", "air"],
         Command::View { product, .. } if split(&Some(*product)) => &["part"],
@@ -305,6 +309,7 @@ mod tests {
         for line in [
             "power level --part 1/2",
             "power --part 1/2 port",
+            "power solid --part 1/2",
             "power check prod2-th --part 1/2",
             "power life split-pair --part 1/2",
             "power life --off-after 10",

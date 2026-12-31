@@ -1,0 +1,17 @@
+// solid-pause and solid-refuse: the rhythm of the Split Keyboard. Two keys of one keyboard cannot overtake each other on
+// a second link, so here the second key comes while the first is still down.
+#include "../../../split-keyboard/tests/radio/pauses.dtsi"
+// Q, gap ms later J, both released again.
+#define ROLL(pause, gap) ZMK_MOCK_PRESS(2,1,gap) ZMK_MOCK_PRESS(5,0,15) ZMK_MOCK_RELEASE(2,1,15) ZMK_MOCK_RELEASE(5,0,pause)
+#define ROLLS(gap) ROLL(2997, gap) ROLL(3117, gap) ROLL(3237, gap) ROLL(3357, gap) \
+    ROLL(3477, gap) ROLL(3597, gap) ROLL(3717, gap) ROLL(3822, gap)
+&kscan {
+    rows = <8>;
+    columns = <8>;
+    events = <
+        // The press that wakes the keyboard: A. Typing starts at 10 s
+        TAP(4,1,60,9880) TYPING(0)
+        ROLLS(25) ROLLS(50) ROLLS(90) ROLLS(130) ROLLS(25) ROLLS(50) ROLLS(90) ROLLS(130)
+        LONG_PAUSES
+    >;
+};

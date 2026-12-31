@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - name: Check startup, input policy, leakage and cell readings
         run: |
-          for test in page-turner/tests/keys page-turner/tests/leak split-keyboard/tests/pair split-keyboard/tests/port; do
+          for test in page-turner/tests/keys page-turner/tests/leak common/tests/pair split-keyboard/tests/port; do
             cc -std=c11 -Wall -Wextra -Werror -Ifirmware/common firmware/$test.c -o /tmp/check
             /tmp/check
           done
@@ -28,7 +28,7 @@ jobs:
           west update --fetch-opt=--filter=tree:0
           cd ..
           bash firmware/common/prepare.sh .
-      - name: Build the images of both products
+      - name: Build the images of all products
         run: bash firmware/common/build.sh . out
       - name: Compare with the images for readers
         run: for image in firmware/images/*.uf2; do cmp "$image" "out/${image##*/}"; done
@@ -39,11 +39,12 @@ jobs:
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
           "$HOME/.cargo/bin/cargo" test --locked -p tools
           "$HOME/.cargo/bin/cargo" run --locked -p tools -- images out
-      - name: Check the keys of both products
+      - name: Check the keys of all products
         working-directory: zmk/app
         run: |
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner/tests/arrows"
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/split-keyboard/tests/keys"
+          ./run-test.sh "$GITHUB_WORKSPACE/firmware/solid-keyboard/tests/keys"
       - name: Build BabbleSim
         working-directory: zmk/tools/bsim
         run: make everything
@@ -68,3 +69,12 @@ jobs:
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause results/split-refuse.1
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- search results/split-late.1
           "$HOME/.cargo/bin/cargo" run --locked -p radio -- level results/split-level.1
+      - name: The same for Solid Keyboard, one keyboard and a host
+        run: |
+          bash /ble/sim.sh build solid_pair solid_pause solid_order solid_level solid_forget
+          bash /ble/sim.sh solid 1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- judge results --solid 1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause --solid results/solid-pause.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause --solid results/solid-order.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- pause --solid results/solid-refuse.1
+          "$HOME/.cargo/bin/cargo" run --locked -p radio -- level results/solid-level.1

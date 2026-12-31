@@ -1,0 +1,5 @@
+board:
+  name: solid_keyboard
+  vendor: others
+  socs:
+    - name: nrf52840

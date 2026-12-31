@@ -1,0 +1,16 @@
+// solid-forget: the keyboard forgets its computer and pairs with a new one.
+#include <dt-bindings/zmk/kscan_mock.h>
+// The key goes down, comes up after hold ms, and the next event follows after next ms.
+#define TAP(row, col, hold, next) ZMK_MOCK_PRESS(row, col, hold) ZMK_MOCK_RELEASE(row, col, next)
+&kscan {
+    rows = <8>;
+    columns = <8>;
+    events = <
+        // The press that wakes the keyboard: A
+        TAP(4,1,60,9880)
+        // 10 s: Fn and N held for more than 3 seconds
+        ZMK_MOCK_PRESS(7,6,100) TAP(7,0,3500,100) ZMK_MOCK_RELEASE(7,6,14300)
+        // 28 s: J K L, for the new computer
+        TAP(5,0,40,160) TAP(5,1,40,160) TAP(5,2,40,160)
+    >;
+};

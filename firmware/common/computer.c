@@ -1,8 +1,10 @@
-// Asks the computer again for skipped radio events. Without them the right half must answer every 15 ms, which takes
-// more than everything else it does. The computer decides, and ZMK asks only once, 5 s after connecting.
+// Asks the computer again for skipped radio events. Without them the keyboard must answer every 15 ms, which
+// takes more than everything else it does. The computer decides, and ZMK asks only once, 5 s after connecting.
 // Copied into ZMK by firmware/common/prepare.sh.
+#include <zephyr/devicetree.h>
 #include <zephyr/kernel.h>
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if DT_HAS_COMPAT_STATUS_OKAY(atjsh_cell_pair) && IS_ENABLED(CONFIG_ZMK_BLE) &&                                       \
+    (!IS_ENABLED(CONFIG_ZMK_SPLIT) || IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL))
 #include <zephyr/bluetooth/conn.h>
 
 enum { FIRST_S = 20, LONGEST_S = 1280, ENOUGH_MS = 100 };

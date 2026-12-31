@@ -4,6 +4,7 @@
 //   8 %  the right half, full at rest but limited by its start. The left one has 32 %.
 //   5 %  the left half, from 50 s on. It is on USB from 60 to 90 s and switches off at 98 s.
 //   0 %  the right half, from 130 s on. It is on USB from 200 to 240 s.
+// In solid-level the one keyboard reads the cells of the left half: 79 % is the last level, then 37 and 7 %.
 #include <hal/nrf_radio.h>
 
 static bool usb_power(void) {
@@ -25,4 +26,5 @@ static bool read_quiet_vdd(int *mv) {
 static void init_vdd(void) {
     NRF_POWER->GPREGRET2 = (uint8_t) ~(RIGHT ? 3 : 79);
     if (RIGHT) printk("CELLS expect 3 8 5 0\n");
+    if (ALONE) printk("CELLS expect 79 37 7\n");
 }

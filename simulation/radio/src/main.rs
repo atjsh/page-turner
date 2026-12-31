@@ -1,4 +1,4 @@
-//! Analyse BabbleSim packets. Run radio judge <results> --split 1 for all three Split Keyboard stages.
+//! Analyse BabbleSim packets. Run radio judge <results> --split 1 or --solid 1 for the pair, wake and forget stages.
 //! For Page Turner use radio judge <results> stock-. Use radio air and radio view for one run.
 mod judge;
 mod parse;
@@ -28,6 +28,9 @@ enum Command {
         /// Require all Split Keyboard stages for this random seed.
         #[arg(long, conflicts_with = "prefixes")]
         split: Option<u32>,
+        /// Require all Solid Keyboard stages for this random seed.
+        #[arg(long, conflicts_with_all = ["prefixes", "split"])]
+        solid: Option<u32>,
     },
     Air {
         run: PathBuf,
@@ -41,10 +44,15 @@ enum Command {
         offset: f64,
     },
     /// Judge split-pause or split-order runs, all of one kind: keys, delays and radio events.
-    Pause { runs: Vec<PathBuf> },
+    Pause {
+        runs: Vec<PathBuf>,
+        /// Runs of Solid Keyboard: one keyboard, no left half.
+        #[arg(long)]
+        solid: bool,
+    },
     /// Time to reconnect when the left half wakes later than the right one, in split-late runs.
     Search { runs: Vec<PathBuf> },
-    /// Battery levels that the computer sees in split-level runs.
+    /// Battery levels that the computer sees in split-level and solid-level runs.
     Level { runs: Vec<PathBuf> },
     View {
         run: PathBuf,
@@ -61,15 +69,18 @@ fn main() -> Result<ExitCode> {
             results,
             split: Some(seed),
             ..
-        } => Ok(sim_core::cli::finish(split::judge(&results, seed))),
+        } => Ok(sim_core::cli::finish(split::judge(&results, seed, false))),
         Command::Judge {
             results,
-            prefixes,
-            split: None,
+            solid: Some(seed),
+            ..
+        } => Ok(sim_core::cli::finish(split::judge(&results, seed, true))),
+        Command::Judge {
+            results, prefixes, ..
         } => judge::run_judge(&results, &prefixes),
         Command::Level { runs } => Ok(sim_core::cli::finish(pause::level(&runs))),
         Command::Search { runs } => Ok(sim_core::cli::finish(pause::search(&runs))),
-        Command::Pause { runs } => Ok(sim_core::cli::finish(pause::run(&runs))),
+        Command::Pause { runs, solid } => Ok(sim_core::cli::finish(pause::run(&runs, solid))),
         Command::Air {
             run,
             part,

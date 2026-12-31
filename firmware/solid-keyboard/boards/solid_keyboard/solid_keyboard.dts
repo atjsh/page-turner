@@ -1,0 +1,35 @@
+/dts-v1/;
+#include "../../../common/xiao.dtsi"
+#include "../../../common/cell.dtsi"
+#include <common/nordic/nrf52840_uf2_boot_mode.dtsi>
+#include "solid_keyboard.dtsi"
+
+// XIAO nRF52840 Plus, diodes towards the rows.
+// Rows S0 to S7 on its left edge from the USB socket on: D0, D11, D1, D12, D2, D3, D4, D5.
+// Columns C0 to C7 around the other end and back: D6, D7, D17, D8, D18, D9, D19, D10.
+/ {
+    model = "Solid Keyboard";
+    compatible = "atjsh,solid-keyboard", "atjsh,xiao-on-cells";
+    chosen { zmk,kscan = &keys; };
+    keys: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        wakeup-source;
+        diode-direction = "col2row";
+        row-gpios = <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 19 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 28 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 29 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+        col-gpios = <&gpio1 11 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 12 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 3 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 13 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 5 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 14 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 7 GPIO_ACTIVE_HIGH>,
+                    <&gpio1 15 GPIO_ACTIVE_HIGH>;
+    };
+};

@@ -1,0 +1,21 @@
+// solid-order: after each pause of 3 s two keys 10 to 150 ms apart. Q then J, Shift then J, J then Q, 8 times per gap.
+// A round takes 3257 ms, so that the rounds move against the events of a resting link.
+#include <dt-bindings/zmk/kscan_mock.h>
+#define ROUND(r1, c1, r2, c2, gap) ZMK_MOCK_PRESS(r1,c1,gap) ZMK_MOCK_PRESS(r2,c2,40) \
+    ZMK_MOCK_RELEASE(r2,c2,10) ZMK_MOCK_RELEASE(r1,c1,(3207 - (gap)))
+#define LEFT_FIRST(gap) ROUND(2,1, 5,0, gap)
+#define SHIFT_FIRST(gap) ROUND(6,0, 5,0, gap)
+#define RIGHT_FIRST(gap) ROUND(5,0, 2,1, gap)
+#define EIGHT(round, gap) round(gap) round(gap) round(gap) round(gap) round(gap) round(gap) round(gap) round(gap)
+#define STEPS(round) EIGHT(round,10) EIGHT(round,20) EIGHT(round,30) EIGHT(round,40) EIGHT(round,50) \
+    EIGHT(round,60) EIGHT(round,70) EIGHT(round,80) EIGHT(round,90) EIGHT(round,100) EIGHT(round,110) \
+    EIGHT(round,120) EIGHT(round,130) EIGHT(round,140) EIGHT(round,150)
+&kscan {
+    rows = <8>;
+    columns = <8>;
+    events = <
+        // The press that wakes the keyboard: A
+        ZMK_MOCK_PRESS(4,1,60) ZMK_MOCK_RELEASE(4,1,9880)
+        STEPS(LEFT_FIRST) STEPS(SHIFT_FIRST) STEPS(RIGHT_FIRST)
+    >;
+};

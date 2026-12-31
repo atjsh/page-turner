@@ -1,12 +1,13 @@
 #pragma once
-// Charge of the two CR2032 of a half, from the supply behind their diodes 10 s after the last key, while the radio
-// links rest. Simulated values: cargo run -p power -- level. Above 20 % the level is a rough guess, since the voltage
-// hardly changes there. Zero is 5 % of the charge, when a start still works.
+// Charge of the two CR2032 of a half of Split Keyboard, or of Solid Keyboard, from the supply behind their diodes
+// 10 s after the last key, while the radio links rest. Simulated values: cargo run -p power -- level. Above 20 % the
+// level is a rough guess, since the voltage hardly changes there. Zero is 5 % of the charge, when a start still works.
 #include "cell.h"
 
 enum {
     PAUSE_S = 10,
     LEFT_MV = -25, // The left half has less to do, so its supply is higher at the same charge.
+    ALONE_MV = -20, // Solid Keyboard, which has no second half to listen to.
     START_MV = 80, // Right after a load the supply is lower than at rest. This fits cells that are not low.
     LOAD_US = 50000,
     UNKNOWN = 255,

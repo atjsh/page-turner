@@ -1,4 +1,4 @@
-//! Checks the images of both products for the XIAO: address range, UF2 family and that both files hold the same bytes.
+//! Checks the images of all products for the XIAO: address range, UF2 family and that both files hold the same bytes.
 //! Its tests also compare the keys of Split Keyboard with hardware/split-keyboard/enclosure/keys.csv.
 use anyhow::{Context, Result, bail, ensure};
 use ihex::{Reader, Record};

@@ -1,7 +1,7 @@
-//! Typing after pauses on the Split Keyboard. Run radio pause <results>/split-pause.* or split-order.*, all of one kind.
-//! Expected keys come from the key events in the logs of both halves, in the order of their time.
+//! Typing after pauses. Run radio pause <results>/split-pause.* or split-order.*, all of one kind, and with --solid for
+//! solid-pause.* and solid-order.*. Expected keys come from the key events in the logs, in the order of their time.
 use crate::parse::{
-    ADVERTISING, Device, HOST_HID, RadioEvent, group_events, heard, hid_bytes, scan,
+    ADVERTISING, Device, HOST_HID, RadioEvent, group_events, heard, hid_bytes, scan, three,
 };
 use anyhow::{Context, Result, bail, ensure};
 use std::{
@@ -40,13 +40,19 @@ struct Switch {
     left: bool,
 }
 
-fn events(log: &str, left: bool) -> Result<Vec<Switch>> {
+fn events(log: &str, left: bool, solid: bool) -> Result<Vec<Switch>> {
     scan(log, r"@(\S+).*?ev \d+ (row \d+ column \d+ state \d)")?
         .into_iter()
         .filter(|(ms, _)| *ms > AWAKE)
         .map(|(ms, text)| {
             let n: Vec<usize> = text.split(' ').filter_map(|x| x.parse().ok()).collect();
             let usage = match (left, n[0], n[1]) {
+                // The keys of the Solid overlays, see solid-keyboard/tests/radio.
+                (_, 6, 0) if solid => None,
+                (_, 1, c @ 1..=5) if solid => Some([0x26, 0x27, 0x2d, 0x2e, 0x31][c - 1]),
+                (_, 2, c @ 1..=5) if solid => Some([0x14, 0x1a, 0x08, 0x15, 0x17][c - 1]),
+                (_, 5, 0) if solid => Some(0x0d),
+                _ if solid => bail!("no key at {text}"),
                 (true, 3, 0) => None,
                 (true, 1, c @ 1..=5) => Some([0x14, 0x1a, 0x08, 0x15, 0x17][c - 1]),
                 (true, 2, c @ 1..=5) => Some([0x04, 0x16, 0x07, 0x09, 0x0a][c - 1]),
@@ -138,7 +144,7 @@ const WRONG: [(Wrong, &str); 5] = [
     (Wrong::Stuck, "stuck"),
 ];
 const TIMES: [&str; 4] = [
-    "typing 10 keys/s",
+    "typing",
     "1.5 s after a key",
     "pause 1.7 to 30 s",
     "pause over 30.5 s",
@@ -181,10 +187,8 @@ fn quantiles(ms: &mut [f64]) -> [f64; 3] {
     })
 }
 
-fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
-    let [right, left, host] = Device::SPLIT;
-    let logs = [right.log(dir)?, left.log(dir)?, host.log(dir)?];
-    let uses = [right.uses(dir)?, left.uses(dir)?, host.uses(dir)?];
+fn read(dir: &Path, sum: &mut Sum, solid: bool) -> Result<()> {
+    let (logs, uses) = three(dir, solid)?;
     let addresses = uses.each_ref().map(|lane| heard(lane));
     let link = |a: usize, b: usize| {
         let on: Vec<_> = uses[a]
@@ -198,17 +202,25 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
         group_events(&on)
     };
     let links = [link(0, 1), link(1, 0), link(0, 2)];
+    // The computer of a refuse stage must have ended with the second choice, see computer.c.
+    if dir.to_string_lossy().contains("-refuse.") {
+        let settings = scan(&logs[2], r"@(\S+).*?HOST params (.+)")?;
+        let last = &settings.last().context("no radio setting")?.1;
+        ensure!(last.starts_with("36 latency 4 "), "nothing refused: {last}");
+    }
     // With packet loss the first attempts to connect may fail. That is before the first key.
-    sum.dropped += scan(
-        &logs[0],
-        r"@(\S+).*split_central_disconnected: Disconnected",
-    )?
-    .iter()
-    .filter(|x| x.0 > 9000.)
-    .count();
+    let (log, lost) = if solid {
+        (&logs[2], r"@(\S+).*\(reason ")
+    } else {
+        (
+            &logs[0],
+            r"@(\S+).*split_central_disconnected: Disconnected",
+        )
+    };
+    sum.dropped += scan(log, lost)?.iter().filter(|x| x.0 > 9000.).count();
 
-    let mut all = events(&logs[0], false)?;
-    all.extend(events(&logs[1], true)?);
+    let mut all = events(&logs[0], false, solid)?;
+    all.extend(events(&logs[1], true, solid)?);
     all.sort_by(|a, b| a.ms.total_cmp(&b.ms));
     ensure!(!all.is_empty(), "no keys");
     let (got, empty) = typed(&logs[2])?;
@@ -248,11 +260,13 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
         if part.len() == 4 {
             // One key of each half
             let first = part[0];
-            let second = part
+            let second = part[1..]
                 .iter()
-                .find(|e| e.left != first.left && e.down)
+                .find(|e| (solid || e.left != first.left) && e.down)
                 .context("second key")?;
             let kind = match first {
+                Switch { usage: None, .. } if solid => "Shift, then a letter",
+                _ if solid => "a letter, then a letter",
                 Switch { usage: None, .. } => "left Shift, then right",
                 Switch { left: true, .. } => "left, then right",
                 _ => "right, then left",
@@ -265,14 +279,18 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
         if wrong.is_none() {
             let pause = last.map_or(0., |l| from - l);
             for (n, (w, h)) in want.iter().zip(&have).enumerate() {
-                let half = if w.left { "left" } else { "right" };
+                let half = match (solid, w.left) {
+                    (true, _) => "",
+                    (false, true) => ", left",
+                    (false, false) => ", right",
+                };
                 let name = match n {
                     0 if pause > 0. && part[0].usage.is_some() => {
                         let secs = if pause > 3e4 { 31 } else { 3 };
-                        format!("first key after {secs} s, {half}")
+                        format!("first key after {secs} s{half}")
                     }
                     0 => continue,
-                    _ => format!("later keys, {half}"),
+                    _ => format!("later keys{half}"),
                 };
                 match sum.delays.iter_mut().find(|x| x.0 == name) {
                     Some(x) => x.1.push(h.ms - w.ms),
@@ -292,15 +310,20 @@ fn read(dir: &Path, sum: &mut Sum) -> Result<()> {
     Ok(())
 }
 
-pub fn run(dirs: &[PathBuf]) -> Result<bool> {
+pub fn run(dirs: &[PathBuf], solid: bool) -> Result<bool> {
     let mut sum = Sum::default();
     for dir in dirs {
-        read(dir, &mut sum).with_context(|| dir.display().to_string())?;
+        read(dir, &mut sum, solid).with_context(|| dir.display().to_string())?;
     }
     println!(
-        "{} runs, {} times typing after a pause, link between the halves lost {} times",
+        "{} runs, {} times typing after a pause, link {} lost {} times",
         dirs.len(),
         sum.rounds,
+        if solid {
+            "to the computer"
+        } else {
+            "between the halves"
+        },
         sum.dropped
     );
     for (kind, name) in WRONG {
@@ -323,7 +346,12 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
         );
     }
     println!(
-        "radio events per second and ms on air per second | time | right to left | left to right | right to computer"
+        "radio events per second and ms on air per second | time | {}",
+        if solid {
+            "keyboard to computer"
+        } else {
+            "right to left | left to right | right to computer"
+        }
     );
     for (name, air) in TIMES.iter().zip(&sum.air).filter(|x| x.1.seconds > 0.) {
         let part = |i: usize| {
@@ -333,12 +361,12 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
                 air.on_ms[i] / air.seconds
             )
         };
+        let links: &[usize] = if solid { &[2] } else { &[0, 1, 2] };
+        let links: Vec<_> = links.iter().map(|&i| part(i)).collect();
         println!(
-            "  {name:18} | {:7.1} s | {} | {} | {}",
+            "  {name:18} | {:7.1} s | {}",
             air.seconds,
-            part(0),
-            part(1),
-            part(2)
+            links.join(" | ")
         );
     }
     let mut broken = false;
@@ -360,14 +388,20 @@ pub fn run(dirs: &[PathBuf]) -> Result<bool> {
         }
     }
     for (name, ms) in &sum.delays {
-        if name == "first key after 3 s, right" {
+        let first = if solid {
+            "first key after 3 s"
+        } else {
+            "first key after 3 s, right"
+        };
+        if name == first {
             limit(name, ms[ms.len() / 2], MOST_DELAY);
         }
     }
+    // One keyboard has no second link on which a key could overtake another one.
     let close: usize = sum
         .by_gap
         .values()
-        .flat_map(|gaps| gaps.range(..CLOSE))
+        .flat_map(|gaps| gaps.range(..if solid { 0 } else { CLOSE }))
         .map(|(_, (_, bad))| *bad)
         .sum();
     Ok(broken || sum.wrong.iter().sum::<usize>() - close + sum.dropped > 0)
@@ -421,7 +455,7 @@ pub fn search(dirs: &[PathBuf]) -> Result<bool> {
     Ok(missing > 0 || on / seconds / 10. > MOST_SEARCH)
 }
 
-/// The battery levels that the computer sees in split-level, see test_cells.h. Run radio level <results>/split-level.*
+/// The battery levels that the computer sees, see test_cells.h. Run radio level <results>/split-level.* or solid-level.*
 pub fn level(dirs: &[PathBuf]) -> Result<bool> {
     let mut failed = false;
     for dir in dirs {

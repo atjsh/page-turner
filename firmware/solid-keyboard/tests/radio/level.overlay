@@ -1,0 +1,14 @@
+// solid-level: a key every 20 s from 10 s on. See firmware/common/tests/test_cells.h.
+#include <dt-bindings/zmk/kscan_mock.h>
+// The key goes down, comes up after hold ms, and the next event follows after next ms.
+#define TAP(row, col, hold, next) ZMK_MOCK_PRESS(row, col, hold) ZMK_MOCK_RELEASE(row, col, next)
+#define FOUR TAP(2,1,40,19960) TAP(2,2,40,19960) TAP(2,3,40,19960) TAP(2,4,40,19960)
+&kscan {
+    rows = <8>;
+    columns = <8>;
+    events = <
+        // The press that wakes the keyboard: A
+        TAP(4,1,60,9940)
+        FOUR FOUR FOUR TAP(2,1,40,100)
+    >;
+};

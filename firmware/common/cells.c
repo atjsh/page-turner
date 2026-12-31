@@ -1,6 +1,6 @@
-// Battery level for the computer: the lower one of both halves, since most computers show only one. Each half reads its
-// own cells, because ZMK only knows lithium-ion cells. The left one sends its level along with every key, which costs
-// no radio event. Copied into ZMK by firmware/common/prepare.sh.
+// Battery level for the computer. Split Keyboard: the lower one of both halves, since most computers show only one. Each
+// half reads its own cells, as Solid Keyboard does, because ZMK only knows lithium-ion cells. The left half sends its
+// level along with every key, which costs no radio event. Copied into ZMK by firmware/common/prepare.sh.
 #include <zephyr/devicetree.h>
 #if DT_HAS_COMPAT_STATUS_OKAY(atjsh_cell_pair) && IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
 #include <zephyr/bluetooth/services/bas.h>
@@ -12,11 +12,16 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/activity_state_changed.h>
 #include <zmk/events/position_state_changed.h>
+#if IS_ENABLED(CONFIG_ZMK_SPLIT)
 #include <zmk/split/bluetooth/peripheral.h>
+#endif
 #include <zmk/workqueue.h>
 #include "pair.h"
 
+// Which keyboard this is. Without a split link it is Solid Keyboard, which has one pair of cells.
+#define ALONE !IS_ENABLED(CONFIG_ZMK_SPLIT)
 #define RIGHT IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+enum { LESS_LOAD_MV = ALONE ? ALONE_MV : RIGHT ? 0 : LEFT_MV };
 
 #if IS_ENABLED(CONFIG_ARCH_POSIX)
 #include "test_cells.h"
@@ -54,7 +59,7 @@ static int read_loaded_vdd(void) {
 
 // While a half is searching, its load is another one than the curve is for.
 static bool connected(void) {
-#if RIGHT
+#if RIGHT || ALONE
     return zmk_ble_active_profile_is_connected();
 #else
     return zmk_split_bt_peripheral_is_connected();
@@ -64,7 +69,7 @@ static bool connected(void) {
 // Always the same moment: a pause in typing. Without one the last level stays, and an hour of typing takes about 0.1 %.
 // Only keys keep a half awake, so this neither wakes it nor delays its switch-off.
 static void read_cells(struct k_work *work) {
-    if (connected()) measure(WINDOW, SAMPLE_GAP_MS, RIGHT ? 0 : LEFT_MV);
+    if (connected()) measure(WINDOW, SAMPLE_GAP_MS, LESS_LOAD_MV);
 }
 static K_WORK_DELAYABLE_DEFINE(read_work, read_cells);
 static int key_changed(const zmk_event_t *event) {
