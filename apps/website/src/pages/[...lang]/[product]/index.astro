@@ -55,11 +55,13 @@ const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quali
       video.controls = false;
       video.currentTime = 0;
       film.showModal();
+      document.documentElement.classList.add('film-open');
       fade(0, 1);
       video.play().catch(controls);
     });
 
     // Nothing but the film until the visitor touches it, or it is over.
+    film.addEventListener('close', () => document.documentElement.classList.remove('film-open'));
     film.addEventListener('pointerdown', controls);
     film.addEventListener('keydown', controls);
     video.addEventListener('ended', controls);

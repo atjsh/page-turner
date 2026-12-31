@@ -121,14 +121,14 @@
 }
 
 /* Two steps of one joint stand side by side. */
-.manual p:has(img + img) {
+.manual .drawings {
   display: flex;
   flex-wrap: wrap;
   gap: 1.75rem 2rem;
   margin: 1.75rem 0;
 }
 
-.manual p > img + img, .manual p > img:has(+ img) {
+.manual .drawings > img {
   margin: 0;
 }
 
@@ -624,7 +624,7 @@
   margin: 0;
 }
 
-.row button:has(.full) {
+.row .edge {
   padding: 0;
   overflow: hidden;
 }
@@ -752,7 +752,7 @@
   margin: 0;
 }
 
-.manual tr:has(img) td {
+.manual .pictured td {
   vertical-align: middle;
 }
 
@@ -764,58 +764,16 @@
 
 /* On a phone these lists shrink, so that the quantities stay in sight. */
 @media screen and (max-width: 39.99rem) {
-  .manual table:has(img) {
+  .manual .pictured {
     font-size: 0.875rem;
   }
 
-  .manual table:has(img) :is(th, td) {
+  .manual .pictured :is(th, td) {
     padding-right: 0.5rem;
   }
 
   .manual td img {
     zoom: 0.66;
-  }
-}
-
-/* The table of the keycaps, with eight columns: each width stands for all rows down to the next line. */
-.manual tr:has(+ tr > :first-child:empty) > :first-child {
-  border-bottom: 0;
-}
-
-.manual table:has(th:nth-child(8)) th {
-  white-space: normal;
-}
-
-@media screen {
-  .manual table:has(th:nth-child(8)) {
-    font-size: 0.8125rem;
-  }
-
-  .manual table:has(th:nth-child(8)) :is(th, td) {
-    padding-right: 0.5rem;
-  }
-
-  .manual table:has(th:nth-child(8)) img {
-    zoom: 0.7;
-  }
-}
-
-/* On a phone without the pictures from above and the quantities. */
-@media screen and (max-width: 39.99rem) {
-  .manual table:has(th:nth-child(8)) {
-    font-size: 0.75rem;
-  }
-
-  .manual table:has(th:nth-child(8)) :is(th, td) {
-    padding-right: 0.375rem;
-  }
-
-  .manual table:has(th:nth-child(8)) :is(:nth-child(2), :nth-child(8)):is(th, td) {
-    display: none;
-  }
-
-  .manual table:has(th:nth-child(8)) img {
-    zoom: 0.5;
   }
 }
 
@@ -836,7 +794,21 @@
   }
 }
 
+/* The footer is not on paper, so the PDF has the legal notice and the licence as a chapter. */
+.manual .paper {
+  display: none;
+}
+
 @media print {
+  body {
+    display: block;
+    min-height: 0;
+  }
+
+  .manual .paper {
+    display: block;
+  }
+
   .bar, .local, footer, .manual .anchor, .manual .save {
     display: none;
   }
@@ -1084,7 +1056,7 @@
     zoom: 1;
   }
 
-  .manual .row button:has(.full) {
+  .manual .row .edge {
     padding: 0;
   }
 
@@ -1166,10 +1138,6 @@
 
   .manual td:first-child, .manual td code {
     white-space: nowrap;
-  }
-
-  .manual table:has(th:nth-child(8)) code {
-    white-space: normal;
   }
 
   /* A drawing and its table: side by side, below a wide drawing. */

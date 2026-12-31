@@ -6,6 +6,7 @@ import { Image } from 'astro:assets';
 import Layout from '../../../Layout.astro';
 import Numbered from '../../../Numbered.astro';
 import { still } from '../../../gallery';
+import { license, notice } from '../../../legal';
 import { address, languages, speak, type Language } from '../../../i18n';
 import { manuals, products } from '../../../products';
 import type { Product } from '../../../sequence';
@@ -46,9 +47,17 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
     <p class="line">{t(`${slug}.line`)}</p>
     <Image class="hero" src={hero} alt={t(`${slug}.photos.white.shows`)} loading="eager" />
     <nav aria-label={t('contents')}>
-      <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}</ol>
+      <ol>{chapters.map(({ slug: id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}<li class="paper"><a href="#legal">{t('legal.title')}</a></li></ol>
     </nav>
     <Numbered><Content language={language} /></Numbered>
+    <section class="paper">
+      <h2 id="legal">{t('legal.title')}</h2>
+      <p set:html={[...notice(language, slug), t('legal.license', { license: address(language, '/license/') })].join('<br>')} />
+      <div lang="en">
+        <h3>{license[0]}</h3>
+        {license.slice(1).map(paragraph => <p>{paragraph}</p>)}
+      </div>
+    </section>
   </article>
 </Layout>
 

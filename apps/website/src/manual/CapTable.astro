@@ -8,7 +8,7 @@ interface Props { language: Language; product: Keyboard }
 const { language, product } = Astro.props;
 const t = speak(language, 'caps');
 ---
-<table class="caps">
+<table class="caps pictured">
   <thead><tr>{(['above', 'under', 'width', 'tell', 'where', 'file'] as const).map(name => <th>{t(name)}</th>)}</tr></thead>
   <tbody>
     {caps(product).map(cap => (

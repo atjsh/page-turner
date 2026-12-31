@@ -57,7 +57,7 @@ const steps = {
       const rim = images[0].className ? 0 : 7;
       const frame = [Math.max(72, sizes[0][0] + rim), Math.max(62, sizes[0][1] + rim)];
       const wide = frame[0] > 92 || sizes.slice(1).some(([width]) => frame[0] + width > 158);
-      const buttons = images.map((image, i) => element('button', { type: 'button', ariaPressed: String(!i), style: `--width: ${sizes[i][0]}mm; --height: ${sizes[i][1]}mm` }, [element('img', image)]));
+      const buttons = images.map((image, i) => element('button', { type: 'button', ...(image.className && { className: ['edge'] }), ariaPressed: String(!i), style: `--width: ${sizes[i][0]}mm; --height: ${sizes[i][1]}mm` }, [element('img', image)]));
       // Products share some steps, so the 3D pictures are where the drawings are from.
       const product = images[0].src.split('/').at(-2);
       const playable = new URL(`src/manual/${product}/steps.json`, import.meta.url);
@@ -67,7 +67,7 @@ const steps = {
       const moving = images.find(image => Object.hasOwn(files, name(image)));
       if (moving) {
         const mark = element('svg', { viewBox: '0 0 24 24', ariaHidden: 'true' }, [element('path', { d: 'M9 7v10l8-5z' })]);
-        buttons.unshift(element('button', { type: 'button', className: ['play'], dataFigure: name(moving), dataFile: [product, files[name(moving)]].filter(Boolean).join('.'), ariaLabel: play, ariaPressed: 'false' },
+        buttons.unshift(element('button', { type: 'button', className: moving.className ? ['play', 'edge'] : ['play'], dataFigure: name(moving), dataFile: [product, files[name(moving)]].filter(Boolean).join('.'), ariaLabel: play, ariaPressed: 'false' },
           [element('img', { ...moving, alt: '' }), mark]));
       }
       const count = [];
@@ -86,13 +86,36 @@ const steps = {
   },
 };
 
+// three.js brings copies of other projects, which the list of licences cannot see. Their own packages are used instead.
+const copies = {
+  name: 'copies',
+  generateBundle(_, files) {
+    const copy = Object.values(files).flatMap(file => file.moduleIds ?? []).find(id => id.includes('/three/examples/jsm/libs/'));
+    if (copy) this.error(`Import this from its own package, so that its licence is listed: ${copy}`);
+  },
+};
+
+// Classes for what the style would need ":has" for, which the oldest browsers above do not know.
+const classes = {
+  name: 'classes',
+  element: {
+    filter: ['p', 'table'],
+    visit(node, context) {
+      const images = parent => parent.children.reduce((sum, child) => sum + (child.tagName === 'img') + (child.children ? images(child) : 0), 0);
+      if (node.tagName === 'p' && images(node) > 1) context.setProperty(node, 'className', ['drawings']);
+      if (node.tagName === 'table' && images(node)) context.setProperty(node, 'className', ['pictured']);
+    },
+  },
+};
+
 export default defineConfig({
   site: 'https://atjsh.github.io',
   base: '/things',
   integrations: [mdx(), pdf],
-  markdown: { processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingLinks, steps] }) },
+  markdown: { processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingLinks, steps, classes] }) },
   vite: {
-    build: { target: browsers, cssTarget: browsers },
+    plugins: [copies],
+    build: { target: browsers, cssTarget: browsers, license: { fileName: 'licenses.json' } },
     server: { fs: { allow: ['../..'] } },
   },
 });

@@ -1,10 +1,31 @@
 {
   "guide": { "opaque": "부품 불투명", "colours": "전선 색", "progress": { "guide": "3D 진행률", "assembly": "조립 단계 진행률" }, "step": "{{number}}단계", "play": "3D로 재생", "hold": "{{seconds}}초" },
   "home": "페이지 터너, 스플릿 키보드, 솔리드 키보드.",
-  "language": "언어 선택하기",
+  "language": "언어 선택하기 (Choose your language)",
   "pages": { "overview": "개요", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양" },
   "titles": { "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양" },
   "menu": "메뉴",
+  "legal": {
+    "title": "법적 고지",
+    "marks": ["Bluetooth는 Bluetooth SIG, Inc.의 등록 상표입니다.", "USB-C는 USB Implementers Forum, Inc.의 등록 상표입니다."],
+    "magsafe": "MagSafe는 Apple Inc.의 상표입니다.",
+    "other": "그 밖의 회사명과 제품명은 각 소유자의 상표일 수 있습니다.",
+    "site": "이 사이트는 해당 소유자와 관련이 없습니다.",
+    "product": ["이 키보드는 해당 소유자의 제휴, 후원, 승인을 받지 않았습니다.", "KC, FCC, CE, USB-IF, Bluetooth 인증을 받지 않았습니다."],
+    "license": "설계 파일, 펌웨어, 설명서는 <a href='{{license}}'>MIT 라이선스</a>로 제공됩니다."
+  },
+  "license": {
+    "title": "라이선스",
+    "scope": "페이지 터너, 스플릿 키보드, 솔리드 키보드의 설계 파일, 펌웨어, 설명서와 이 웹사이트에 적용됩니다."
+  },
+  "openSource": {
+    "title": "오픈 소스 소프트웨어",
+    "website": "웹사이트",
+    "firmware": "펌웨어",
+    "music": "페이지 터너 영상의 음악",
+    "text": "라이선스 전문",
+    "changed": "샘플을 편집하고 믹싱했습니다."
+  },
   "related": "관련 페이지",
   "contents": "목차",
   "save": "PDF로 다운로드",

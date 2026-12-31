@@ -8,7 +8,7 @@ import { pages, products } from '../../products';
 export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
 const { language } = Astro.props as { language: Language };
 const t = speak(language);
-const paths = products.flatMap(({ slug }) => pages.map(({ path }) => `/${slug}/${path}`));
+const paths = products.flatMap(({ slug }) => pages.map(({ path }) => `/${slug}/${path}`)).concat('/license/', '/open-source/');
 ---
 <Layout language={language} path="/language/" title={t('language')} description={t('home')} picture={still(products[0].slug)}>
   <h1>{t('language')}</h1>

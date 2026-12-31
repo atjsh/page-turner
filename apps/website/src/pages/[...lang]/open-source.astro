@@ -1,0 +1,73 @@
+---
+// The work of others in the website, the firmware and the film, with its licences.
+import { outDir } from 'astro:config/server';
+import { readFile } from 'node:fs/promises';
+import Layout from '../../Layout.astro';
+import firmwareTexts from '../../../../../firmware/images/LICENSES.txt?raw';
+import { still } from '../../gallery';
+import { languages, speak, type Language } from '../../i18n';
+import { license } from '../../legal';
+import { products } from '../../products';
+
+export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
+const { language } = Astro.props as { language: Language };
+const t = speak(language);
+
+// Vite lists the packages in the scripts of the website when it builds them, which is before it makes this page.
+type Package = { name: string; identifier: string; text: string };
+const website: Package[] = import.meta.env.PROD ? JSON.parse(await readFile(new URL('licenses.json', outDir), 'utf8')) : [];
+// A small helper of Vite itself is in them too, but is no package.
+website.push({ name: 'vite', identifier: 'MIT', text: [license[0], 'Copyright (c) 2019-present, VoidZero Inc. and Vite contributors', ...license.slice(2)].join('\n\n') });
+const copyright = ({ name, text }: Package) => {
+  const line = text?.match(/^copyright.*/im)?.[0];
+  if (!line) throw new Error(`No licence text with a copyright line in ${name}`);
+  return line;
+};
+const firmware = [
+  ['ZMK', 'https://github.com/zmkfirmware/zmk', 'MIT'],
+  ['zmk-studio-messages', 'https://github.com/zmkfirmware/zmk-studio-messages', 'MIT'],
+  ['Zephyr', 'https://github.com/zmkfirmware/zephyr', 'Apache-2.0, BSD-3-Clause'],
+  ['nrfx', 'https://github.com/NordicSemiconductor/nrfx', 'BSD-3-Clause'],
+  ['CMSIS', 'https://github.com/ARM-software/CMSIS_6', 'Apache-2.0'],
+  ['Mbed TLS', 'https://github.com/Mbed-TLS/mbedtls', 'Apache-2.0'],
+  ['nanopb', 'https://github.com/nanopb/nanopb', 'zlib'],
+  ['picolibc', 'https://github.com/picolibc/picolibc', 'BSD'],
+  ['libgcc', 'https://gcc.gnu.org/onlinedocs/gccint/Libgcc.html', 'GPL-3.0 with GCC Runtime Library Exception'],
+];
+---
+<Layout language={language} path="/open-source/" title={t('openSource.title')} description={t('openSource.title')} picture={still(products[0].slug)}>
+  <article class="text">
+    <h1>{t('openSource.title')}</h1>
+
+    <h2>{t('openSource.website')}</h2>
+    <ul>{website.map(item => <li><a href={`https://www.npmjs.com/package/${item.name}`}>{item.name}</a><br />{item.identifier}, {copyright(item)}</li>)}</ul>
+    <details>
+      <summary>{t('openSource.text')}</summary>
+      <pre lang="en">{website.map(({ name, text }) => `${name}\n\n${text}`).join('\n\n\n')}</pre>
+    </details>
+
+    <h2>{t('openSource.firmware')}</h2>
+    <ul>{firmware.map(([name, url, kind]) => <li><a href={url}>{name}</a><br />{kind}</li>)}</ul>
+    <details>
+      <summary>{t('openSource.text')}</summary>
+      <pre lang="en">{firmwareTexts}</pre>
+    </details>
+
+    <h2>{t('openSource.music')}</h2>
+    <ul>
+      <li>
+        <a href="https://github.com/sfzinstruments/SalamanderGrandPiano/tree/3382bf9496bba2486f5ab0de55a264d1dfc38404">Salamander Grand Piano v3</a><br />
+        Alexander Holm, FLAC edition by kinwie. <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>
+      </li>
+      <li>
+        <a href="https://github.com/sfzinstruments/DrumGizmo.DRSKit/tree/b01448990a31f722542f1812e56159a97a6a2a82">DrumGizmo DRSKit v1.0</a><br />
+        Lars Muldjord, Bent Bisballe Nyeng, Jes Eiler (DRSDrums), SFZ conversion by kinwie. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+      </li>
+      <li>
+        <a href="https://github.com/sfzinstruments/karoryfer.growlybass/tree/4f483268fc66b5a6d5781d421c0d11b8d08d3fc6">Growlybass</a><br />
+        Karoryfer Lecolds. <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>
+      </li>
+    </ul>
+    <p>{t('openSource.changed')}</p>
+  </article>
+</Layout>

@@ -5,7 +5,7 @@ import { partTable } from './parts';
 const { language, product, table } = Astro.props;
 const { head, rows } = partTable(language, product, table);
 ---
-<table>
+<table class="pictured">
   <thead><tr>{head.map(label => <th>{label}</th>)}</tr></thead>
   <tbody>{rows.map(({ picture, cells }) => <tr><td><Image src={picture} alt="" /></td>{cells.map(cell => <td set:html={cell} />)}</tr>)}</tbody>
 </table>

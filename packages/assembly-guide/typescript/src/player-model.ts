@@ -1,8 +1,8 @@
 // Read the mesh file made by the assembly-guide crate. The guide uses millimetres with Z up.
 import { Box3, Mesh, BufferAttribute, BufferGeometry, Float32BufferAttribute, InstancedBufferAttribute, InstancedBufferGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { gunzipSync } from 'three/addons/libs/fflate.module.js';
+import { MeshoptDecoder } from 'meshoptimizer/decoder';
+import { gunzipSync } from 'fflate';
 import type { Point, Track } from './motion.ts';
 import type { Room } from './marks.ts';
 import type { Leg, Wire } from './wires.ts';

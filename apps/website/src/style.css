@@ -39,7 +39,13 @@
   white-space: nowrap;
 }
 
+/* The frame of every page: bar, bar of the product, main and footer below each other. The footer ends at the lower edge of the
+   screen when a page is short, and below the text when it is long. */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
   word-break: keep-all;
 }
@@ -77,17 +83,6 @@ p, footer, #menu [aria-current] {
 
 a {
   color: inherit;
-}
-
-footer a {
-  display: inline-block;
-  margin: -0.75rem -0.5rem;
-  padding: 0.75rem 0.5rem;
-}
-
-footer svg {
-  margin-right: 0.25rem;
-  vertical-align: -0.2em;
 }
 
 a:hover {
@@ -517,33 +512,96 @@ main.wide {
   stroke-linecap: round;
 }
 
-html:has(#film[open]) {
+.film-open {
   overflow: hidden;
 }
 
+/* The legal notice, and below a line the copyright and the links. */
 footer {
+  margin: auto 1rem 0;
+  margin: auto var(--edge) 0;
+  padding: 4rem 0 2rem;
+  font-size: var(--small);
+  line-height: 1.6;
+}
+
+footer p {
+  max-width: 44rem;
+  margin: 0;
+}
+
+footer ul {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  margin: 3rem 0 2.25rem;
-  text-align: center;
+  gap: 0 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid #d2d2d7;
+  list-style: none;
 }
 
-footer > span {
-  margin: 0 1rem;
+footer li {
+  padding: 0.375rem 0;
 }
 
-footer > a {
-  margin: -0.75rem 0.5rem;
+footer li > a {
+  margin: -0.375rem 0;
+  padding: 0.375rem 0;
+}
+
+footer .language {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+footer svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+@media (max-width: 39.99rem) {
+  footer li:nth-child(-n + 2) {
+    width: 100%;
+  }
+}
+
+/* The licences: a narrow column like the guides. */
+.text {
+  max-width: 40rem;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.text h2 {
+  margin-top: 3rem;
+}
+
+.text p {
+  color: inherit;
+}
+
+.text li {
+  margin: 0.75rem 0;
+}
+
+.text a {
+  color: #0000ee;
+}
+
+.text summary {
+  cursor: pointer;
+}
+
+.text pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--small);
 }
 
 @media (min-width: 40rem) {
   main {
     padding-top: 3rem;
-  }
-
-  footer {
-    margin-bottom: 4rem;
   }
 }
 

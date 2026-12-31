@@ -1,6 +1,6 @@
-Licences of the software in page_turner.uf2, split_keyboard_left.uf2 and split_keyboard_right.uf2
+Licences of the software in page_turner.uf2, split_keyboard_left.uf2, split_keyboard_right.uf2 and solid_keyboard.uf2
 
-  Page Turner and Split Keyboard   MIT                 https://github.com/atjsh/things
+  Our own code                     MIT                 https://github.com/atjsh/things
   ZMK, zmk-studio-messages         MIT                 https://github.com/zmkfirmware, with changes of our own,
                                                        see firmware/common/zmk.patch
   Zephyr 4.1                       Apache-2.0          https://github.com/zmkfirmware/zephyr, with changes
@@ -14,7 +14,7 @@ Licences of the software in page_turner.uf2, split_keyboard_left.uf2 and split_k
   libgcc                           GPL-3.0 with the GCC Runtime Library Exception, which lets it be part of any program
 
 ================================================================================
-Page Turner and Split Keyboard
+Page Turner, Split Keyboard and Solid Keyboard
 ================================================================================
 
 MIT License

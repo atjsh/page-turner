@@ -5,6 +5,27 @@
   "pages": { "overview": "Overview", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
   "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
   "menu": "Menu",
+  "legal": {
+    "title": "Legal notice",
+    "marks": ["Bluetooth is a registered trademark of Bluetooth SIG, Inc.", "USB-C is a registered trademark of USB Implementers Forum, Inc."],
+    "magsafe": "MagSafe is a trademark of Apple Inc.",
+    "other": "Other company and product names may be trademarks of their owners.",
+    "site": "This site is not affiliated with them.",
+    "product": ["This keyboard is not affiliated with, sponsored by or approved by any of them.", "It has no KC, FCC, CE or USB-IF certification and has not completed the Bluetooth Qualification Process."],
+    "license": "The design files, firmware and guides are provided under the <a href='{{license}}'>MIT License</a>."
+  },
+  "license": {
+    "title": "License",
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard and the Solid Keyboard, and this website."
+  },
+  "openSource": {
+    "title": "Open source software",
+    "website": "Website",
+    "firmware": "Firmware",
+    "music": "Music of the Page Turner film",
+    "text": "Full license texts",
+    "changed": "The samples were edited and mixed."
+  },
   "related": "Related pages",
   "contents": "Contents",
   "save": "Download as PDF",
