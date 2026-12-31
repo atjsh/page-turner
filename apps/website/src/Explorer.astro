@@ -21,6 +21,12 @@ const { steps } = words;
   <div class="workspace">
     <div class="view">
       <div class="stage">
+        <!-- Leaves of the picture only its darkness, as black ink on nothing. The paper is brighter than white here, so it vanishes. -->
+        <svg class="unseen" aria-hidden="true">
+          <filter id="ink" color-interpolation-filters="sRGB">
+            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.23 -0.772 -0.078 1 0" />
+          </filter>
+        </svg>
         <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" fetchpriority="high" alt={about('photos.white.shows')} />
         <canvas id="model" tabindex="0" role="application" aria-label={t('title')} aria-describedby="keys" data-3d hidden></canvas>
         <p id="keys" class="unseen" data-3d hidden>{about('usage')}</p>
