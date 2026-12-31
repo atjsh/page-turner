@@ -29,6 +29,8 @@ pub struct Place {
     pub x: f64,
     /// Side of the positive tab: -1 to the left, 1 to the right.
     pub side: f64,
+    /// The holder and the disc of its door lie this much further to the rear.
+    pub back: f64,
     /// x of the door screw.
     pub screw: f64,
     /// At an end of the case.
@@ -93,6 +95,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
     let &Place {
         x,
         side: pos,
+        back,
         screw: sx,
         end,
         play,
@@ -106,7 +109,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
         if pos < 0. {
             q = q.rotate(0., 0., 180.);
         }
-        low(&q.translate(x, 13.30, 6.86))
+        low(&q.translate(x, 13.30 + back, 6.86))
     };
 
     let high = inverted(holder(x, TALL));
@@ -134,7 +137,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
     }
     // A disc under the cell stiffens the door against a thumb. It ends 0.40 before the lugs of the holder and
     // stays whole beside the ring, where the stress is highest.
-    door.add(&cyl(x, YC, 8.70, 0.5, 1.50));
+    door.add(&cyl(x, YC + back, 8.70, 0.5, 1.50));
     let lips: Vec<_> = [-7., 7.]
         .into_iter()
         .map(|a| {

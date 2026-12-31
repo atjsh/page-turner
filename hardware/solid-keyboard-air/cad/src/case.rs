@@ -369,6 +369,7 @@ pub fn build(lift: f64, beam: f64) -> Result<Solid> {
         };
         let place = Place {
             x,
+            back: 0.,
             side,
             screw: if side < 0. { 29. } else { W - 29. },
             end: true,

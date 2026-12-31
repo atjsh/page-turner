@@ -1,0 +1,118 @@
+//! Board and bought parts in the case, and the printed slider of the power switch.
+use super::*;
+use crate::board::{SWITCH, foot::Kind};
+use cad::{C, Shape as _, knob, loft, prism, rr, union};
+use keyboard::{PORT_Z, cyl, xiao};
+
+/// The bare board.
+pub fn board(site: &Site) -> M {
+    let mut edge = site.board.edge.clone();
+    edge.reverse(); // anticlockwise
+    let mut q = prism(&C::from_simple_polygon(&edge), LOW, BOARD);
+    let holes = site.board.parts.iter().flat_map(|p| {
+        let bare = p.foot.pads.iter().filter(|q| q.kind == Kind::Bare);
+        bare.map(|q| (p.place([q.x, q.y]), q.w / 2.))
+    });
+    for ([x, y], r) in holes {
+        q.cut(&cyl(x, y, r, -9., 0.));
+    }
+    for &[x, x2, y, y2] in &site.board.slots {
+        let ring = rr(x, x2, y, y2, [0.5; 4]);
+        q.cut(&loft(&[(&ring, -5.), (&ring, 0.)]));
+    }
+    q
+}
+
+/// All bought parts, and the stems of the keys.
+pub fn bought(site: &Site) -> (Parts, Vec<M>) {
+    let (design, bays) = (site.design, &site.bays);
+    let (mut housings, mut below, mut stems, mut stands) = (vec![], vec![], vec![], vec![]);
+    for k in site.real() {
+        let [x, y] = k.stem;
+        let [housing, mut stem, low] = switch(k.turn).map(|q| q.translate(x, y, 0.));
+        housings.push(housing);
+        below.push(low);
+        if let Some(at) = k.stabiliser {
+            let [fixed, up] = stabiliser(at, y);
+            stands.push(fixed);
+            stem.add(&up);
+        }
+        stems.push(stem);
+    }
+    let screws: Vec<_> = design
+        .screws
+        .iter()
+        .map(|&p| fittings::screw(site, p))
+        .collect();
+    let bolts: Vec<_> = screws.iter().map(|s| s.bolt.clone()).collect();
+    let nuts: Vec<_> = screws.iter().map(|s| s.nut.clone()).collect();
+    let of = |part: fn(&Bay) -> &M| union(&bays.each_ref().map(|b| part(b).clone()));
+    let mut bought: Parts = xiao::xiao(&site.case, design.module.x);
+    bought.extend(
+        [
+            ("switches", union(&housings)),
+            ("sockets", union(&below)),
+            ("stabilisers", union(&stands)),
+            ("screws", union(&bolts)),
+            ("nuts", union(&nuts)),
+            ("holders", of(|b| &b.holder)),
+            ("cells", of(|b| &b.coin)),
+            ("door screws", of(|b| &b.screw)),
+            ("door nuts", of(|b| &b.nut)),
+        ]
+        .map(|(n, q)| (n.to_owned(), q)),
+    );
+    let under = site.board.under().into_iter();
+    let under = under.map(|[x, x2, y, y2, high]| block(x, x2, y, y2, LOW - high, LOW));
+    bought.insert("parts".into(), union(&under.collect::<Vec<_>>()));
+    // With its lever at ON.
+    let power = [
+        ([-3.35, 3.35, -0.97, 1.63], 1.4),
+        ([-1.4, -0.1, 1.65, 3.13], 1.2),
+    ];
+    let power = power.map(|([a, b, c, d], h)| {
+        let (x, y) = (design.switch, SWITCH);
+        block(x + a, x + b, y + c, y + d, LOW - h, LOW)
+    });
+    bought.insert("power switch".into(), union(&power));
+    if let Some(p) = design.outlet {
+        let f = site.case.frame.rear();
+        let board = &block(p - 7.8, p + 7.8, f - 17., f - 2., 3.525, 5.125)
+            + &block(p - 5.26, p + 5.26, f - 12.85, f - 8.5, 2.95, 5.70);
+        let shell = site.case.frame.axis(p, 9.0, 3.20, -10.25, 0., 1.35);
+        bought.insert(
+            "outlet".into(),
+            &shell + &site.case.frame.from_floor(&board),
+        );
+    }
+    (bought, stems)
+}
+
+/// The slider hangs behind the board: it takes the lever above and carries the knob below.
+/// It is drawn in the floor frame with the lever at ON.
+pub fn slider(frame: &Frame, switch: f64) -> M {
+    let (c, s) = slope();
+    let f = frame.rear();
+    let y = f - 3.05;
+    let x = switch - 0.75;
+    let up = HEIGHT + (LOW - PLATE) * c + SWITCH * s - 7.856;
+    let mut q = block(x - 5.2, x + 5.2, y + 0.15, y + 1.4, 1.9, 7.75 + up);
+    q.add(&block(
+        x - 2.1,
+        x + 2.1,
+        y - 0.75,
+        y + 0.5,
+        6.3 + up,
+        7.70 + up,
+    ));
+    q.cut(&block(
+        x - 0.98,
+        x + 0.98,
+        y - 2.,
+        y + 0.7,
+        6.5 + up,
+        9. + up,
+    ));
+    q.add(&knob::knob(x, PORT_Z, y + 1.4, f + 1.20));
+    frame.from_floor(&q)
+}

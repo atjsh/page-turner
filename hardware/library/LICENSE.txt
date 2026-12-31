@@ -4,4 +4,7 @@ no silkscreen. It stays under the licence of that library, CC BY-SA 4.0
 (https://creativecommons.org/licenses/by-sa/4.0/legalcode) with the exception for designs that use it
 (https://www.kicad.org/libraries/license/).
 
+The symbols R, C, D, D_Schottky, Polyfuse, Battery_Cell, SW_Push, SW_SPDT and Q_PMOS_GSD in Pro.kicad_sym come from the KiCad
+symbol library (https://gitlab.com/kicad/libraries/kicad-symbols) by the KiCad Library Team, under the same licence and exception.
+
 All other files are our own, under the MIT License of this repository.

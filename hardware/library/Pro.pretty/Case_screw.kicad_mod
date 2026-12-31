@@ -1,0 +1,13 @@
+  (footprint "Case_screw"
+    (version 20260206)
+    (generator "gen")
+    (layer "F.Cu")
+    (descr "M1.6 of the case")
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "3d361d23-81de-53fd-81c1-bd3c060dec98") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "Case_screw" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "dd8c5062-e400-50f1-82ea-30d6746839f0") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "e384bf2d-fa37-54db-8555-c5398f15cc16") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "14c7e994-9f1e-5a16-8510-76493cb9a953") (effects (font (size 1 1) (thickness 0.15))))
+    (attr board_only exclude_from_pos_files exclude_from_bom)
+    (pad "" np_thru_hole circle (at 0 0 0) (size 2 2) (drill 2) (layers "*.Cu" "*.Mask") (uuid "c259657c-5e68-53b7-827e-84eb8243beec"))
+    (embedded_fonts no)
+  )

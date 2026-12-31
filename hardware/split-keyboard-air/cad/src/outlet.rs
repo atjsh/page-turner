@@ -22,7 +22,7 @@ pub fn breakout(case: &Case) -> Breakout {
     for (u, v) in [(-1., -1.), (-1., 1.), (1., -1.), (1., 1.)] {
         for (s, c) in (0..25).map(|j| (j as f64 * PI / 48.).sin_cos()) {
             let (y, z) = (u * (w / 2. - r + r * c), v * (h / 2. - r + r * s));
-            points.extend([0., 10.25].map(|d| [x + y, f - d, 4.325 + z]));
+            points.extend([0., 10.25].map(|d| [x + y, f - d, keyboard::PORT_Z + z]));
         }
     }
     let shell = M::hull_pts(&points);

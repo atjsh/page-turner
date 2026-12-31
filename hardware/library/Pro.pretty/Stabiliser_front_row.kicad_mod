@@ -1,0 +1,13 @@
+  (footprint "Stabiliser_front_row"
+    (version 20260206)
+    (generator "gen")
+    (layer "F.Cu")
+    (descr "One end of a Cherry stabiliser screwed into the board, wire to the rear")
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "4da3129e-591a-5fcb-80ad-fb3d0261ae52") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "Stabiliser_front_row" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "c13532ab-afb3-5a0f-8900-b2339145f342") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "58919119-158c-57d9-84cd-72cdb0903ed8") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Description" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "a1f9fe1b-98de-513c-82b3-1ebbbbb8906d") (effects (font (size 1 1) (thickness 0.15))))
+    (attr board_only exclude_from_pos_files exclude_from_bom)
+    (pad "" np_thru_hole circle (at 0 -8.255 0) (size 4 4) (drill 4) (layers "*.Cu" "*.Mask") (uuid "a528177b-641b-5205-842b-3802b95f4016"))
+    (embedded_fonts no)
+  )

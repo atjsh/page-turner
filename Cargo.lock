@@ -810,6 +810,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "keyboard-pro"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "csv",
+ "glam",
+ "key-table",
+ "keyboard",
+ "keycaps",
+ "lexpr",
+ "pcb-check",
+ "rayon",
+ "serde",
+]
+
+[[package]]
 name = "keycaps"
 version = "0.1.0"
 dependencies = [
@@ -1363,6 +1381,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "solid-keyboard-pro-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "keyboard-pro",
+]
+
+[[package]]
 name = "split-keyboard-air-cad"
 version = "0.1.0"
 dependencies = [
@@ -1381,6 +1407,14 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "split-keyboard-pro-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "keyboard-pro",
 ]
 
 [[package]]

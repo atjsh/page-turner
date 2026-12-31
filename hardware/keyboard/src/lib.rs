@@ -23,6 +23,8 @@ pub const U: f64 = switch::PITCH;
 pub const D: f64 = 95.25;
 /// Rear end of the outside of the case.
 pub const Y: f64 = 94.525;
+/// Height of the middle of the USB port and of the power knob over the floor frame.
+pub const PORT_Z: f64 = 4.325;
 
 /// Where the keys lie in the case. They slope three degrees, the floor and the rear openings are level.
 #[derive(Clone, Copy)]
@@ -51,7 +53,7 @@ impl Frame {
     /// y of the outside of the rear wall in the floor frame.
     pub fn rear(&self) -> f64 {
         let (c, s) = slope();
-        Y / c + (self.height() - 4.325) * s / c
+        Y / c + (self.height() - PORT_Z) * s / c
     }
     /// Key frame to floor frame.
     pub fn to_floor(&self, q: &M) -> M {
@@ -91,7 +93,7 @@ impl Frame {
         );
         let points: Vec<_> = section
             .iter()
-            .flat_map(|&[i, z]| [f + from, f + to].map(|j| [i, j, z + 4.325]))
+            .flat_map(|&[i, z]| [f + from, f + to].map(|j| [i, j, z + PORT_Z]))
             .collect();
         self.from_floor(&M::hull_pts(&points))
     }

@@ -206,6 +206,7 @@ pub fn place(case: &Case, x: f64) -> Place {
     let [first, last] = [CELLS[0][0], CELLS[1][1]];
     Place {
         x,
+        back: 0.,
         side: if x == first { -1. } else { 1. },
         screw: match x {
             _ if x == first => 29.00,

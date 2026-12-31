@@ -8,9 +8,9 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 // Check values as well as connectivity. KiCad parity alone allows a changed
 // component to pass when the same change is made on both sides.
-struct Parts<'a>(BTreeMap<&'a str, Node<'a, 'a>>);
+pub struct Parts<'a>(BTreeMap<&'a str, Node<'a, 'a>>);
 impl<'a> Parts<'a> {
-    fn read(doc: &'a Document) -> Self {
+    pub fn read(doc: &'a Document) -> Self {
         Self(
             doc.descendants()
                 .filter(|n| n.has_tag_name("comp"))
@@ -18,7 +18,7 @@ impl<'a> Parts<'a> {
                 .collect(),
         )
     }
-    fn take(&mut self, reference: &str, value: &str) -> Result<Node<'a, 'a>> {
+    pub fn take(&mut self, reference: &str, value: &str) -> Result<Node<'a, 'a>> {
         let node = self
             .0
             .remove(reference)
@@ -33,13 +33,13 @@ impl<'a> Parts<'a> {
         );
         Ok(node)
     }
-    fn finish(self) -> Result<()> {
+    pub fn finish(self) -> Result<()> {
         ensure!(self.0.is_empty(), "Unexpected parts: {:?}", self.0.keys());
         Ok(())
     }
 }
 
-fn field(part: Node, key: &str, value: &str) -> Result<()> {
+pub fn field(part: Node, key: &str, value: &str) -> Result<()> {
     let f = part
         .children()
         .find(|n| n.has_tag_name("property") && n.attribute("name") == Some(key));
@@ -154,14 +154,14 @@ fn property<'a>(source: &'a str, key: &str) -> Result<&'a str> {
     ensure!(found.next().is_none(), "Ambiguous property {key}");
     Ok(result)
 }
-fn source(path: &Path) -> Result<String> {
+pub fn source(path: &Path) -> Result<String> {
     Ok(fs::read_to_string(path)?
         .lines()
         .map(|s| s.split("//").next().unwrap())
         .collect::<Vec<_>>()
         .join("\n"))
 }
-fn transform(text: &str, [rows, columns]: [usize; 2]) -> Result<Vec<(usize, usize)>> {
+pub fn transform(text: &str, [rows, columns]: [usize; 2]) -> Result<Vec<(usize, usize)>> {
     ensure!(
         property(text, "rows")? == format!("<{rows}>")
             && property(text, "columns")? == format!("<{columns}>"),
@@ -182,7 +182,28 @@ fn transform(text: &str, [rows, columns]: [usize; 2]) -> Result<Vec<(usize, usiz
     Ok(rc)
 }
 
-fn module(doc: &Document, text: &str, outlet: &str, side: Side, map: &mut Nets) -> Result<()> {
+/// Name and module pad of every pin of the XIAO. The names in the symbol have the GPIO.
+pub type Pads = Vec<(String, String)>;
+fn pads(doc: &Document, side: Side) -> Result<Pads> {
+    let pins = doc
+        .descendants()
+        .find(|x| x.has_tag_name("libpart") && x.attribute("part") == Some(xiao(side)))
+        .context("Wrong XIAO symbol")?;
+    let pins = pins.descendants().filter(|p| p.has_tag_name("pin"));
+    let pad = |p: Node| Some((p.attribute("name")?.into(), p.attribute("num")?.into()));
+    Ok(pins.filter_map(pad).collect())
+}
+
+/// Symbol of its XIAO in Carrier.kicad_sym.
+pub fn xiao(side: Side) -> &'static str {
+    match side {
+        Side::Left => "XIAO_nRF52840_Standard_Wired",
+        Side::Right => "XIAO_nRF52840_Plus_Wired",
+        Side::Whole => "XIAO_nRF52840_Plus_All",
+    }
+}
+
+pub fn module(pads: &Pads, text: &str, outlet: &str, side: Side, map: &mut Nets) -> Result<()> {
     ensure!(
         property(text, "diode-direction")? == "\"col2row\"",
         "Diode direction must be col2row"
@@ -198,23 +219,13 @@ fn module(doc: &Document, text: &str, outlet: &str, side: Side, map: &mut Nets) 
             "Its columns must start at zero"
         );
     }
-    let module = match side {
-        Side::Left => "XIAO_nRF52840_Standard_Wired",
-        Side::Right => "XIAO_nRF52840_Plus_Wired",
-        Side::Whole => "XIAO_nRF52840_Plus_All",
-    };
-    let pins = doc
-        .descendants()
-        .find(|x| x.has_tag_name("libpart") && x.attribute("part") == Some(module))
-        .context("Wrong XIAO symbol")?;
-    // The names in the symbol give the module pad of every GPIO.
     let pad = |port: u8, bit: u8| -> Result<&str> {
-        let gpio = format!("_/_P{port}.{bit:02}");
-        pins.descendants()
-            .find(|p| {
-                p.has_tag_name("pin") && p.attribute("name").is_some_and(|n| n.ends_with(&gpio))
-            })
-            .and_then(|p| p.attribute("num"))
+        let gpio = format!("/_P{port}.{bit:02}");
+        let found = pads
+            .iter()
+            .find(|p| p.0.replace(' ', "_").replace("__", "_").ends_with(&gpio));
+        found
+            .map(|p| p.1.as_str())
             .with_context(|| format!("No module pad for P{port}.{bit:02}"))
     };
     let [rows, columns] = side.matrix();
@@ -277,7 +288,7 @@ fn module(doc: &Document, text: &str, outlet: &str, side: Side, map: &mut Nets) 
     Ok(())
 }
 
-fn key_pins(map: &mut Nets, id: &str, position: usize, r: usize, c: usize) {
+pub fn key_pins(map: &mut Nets, id: &str, position: usize, r: usize, c: usize) {
     let n = position + 101;
     connect(map, &format!("C{c}"), &format!("SW{n}.1"));
     connect(map, &format!("K_{id}"), &format!("SW{n}.2 D{n}.2"));
@@ -315,7 +326,7 @@ pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
         (half, board, [6, 12])
     };
     let outlet = source(&firmware.join("split-keyboard-air/port.c"))?;
-    module(doc, &source(&text)?, &outlet, side, &mut map)?;
+    module(&pads(doc, side)?, &source(&text)?, &outlet, side, &mut map)?;
     let rc = transform(&source(&positions.with_extension("dtsi"))?, matrix)?;
     let keys = key_table::read(&root.join("enclosure/keys.csv"))?;
     ensure!(rc.len() == keys.len(), "Unexpected firmware positions");
@@ -407,7 +418,14 @@ mod tests {
         let outlet = source(&firmware.join("port.c")).unwrap();
         let scan = |text: &str, outlet: &str| {
             let mut map = Nets::new();
-            module(&doc, text, outlet, Side::Right, &mut map).map(|()| map)
+            module(
+                &pads(&doc, Side::Right).unwrap(),
+                text,
+                outlet,
+                Side::Right,
+                &mut map,
+            )
+            .map(|()| map)
         };
         let good = scan(&dts, &outlet).unwrap();
         assert_eq!(
