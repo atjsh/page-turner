@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { Box3, Texture, Vector3, type BufferGeometry, type Mesh, type MeshStandardMaterial } from 'three';
 import { boards, DESK, inner } from './src/outside.ts';
 import { shaded } from './src/shade.ts';
@@ -36,10 +37,13 @@ test('the shade: dark between the keys, light on top of them', async () => {
 test('the website: a camera and lamps for every product, and a shade that is dark below and light on top', async () => {
   const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
   assert.deepEqual(Object.keys(stills).sort(), [...products].sort());
-  const bytes = await shade('page-turner', stills['page-turner']);
+  const bytes = gunzipSync(await shade('page-turner', stills['page-turner']));
   const [columns, rows] = DESK;
   const desk = bytes.subarray(0, columns * rows);
   assert.equal(desk[0], 0);
   assert.ok(desk[(rows / 2 + 0.5) * columns] > 100);
-  assert.equal(Math.max(...bytes.subarray(columns * rows)), 255);
+  // The air above it is free, and little light gets between the keys.
+  const air = bytes.subarray(columns * rows);
+  assert.equal(air.at(-1), 255);
+  assert.ok(air.some(open => open < 60));
 });

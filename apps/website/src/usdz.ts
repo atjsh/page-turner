@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { Texture, type Group } from 'three';
 import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { shades } from './air.ts';
 import type { Still } from './light.ts';
 import { outside } from './outside.ts';
-import { shaded, shades } from './shade.ts';
+import { shaded } from './shade.ts';
 
 async function load(slug: string) {
   const file = readFileSync(`public/${slug}.glb`);

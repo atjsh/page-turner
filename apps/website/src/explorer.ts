@@ -1,7 +1,9 @@
+import { gunzipSync } from 'fflate';
 import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
 import { cancel, request } from '@things/assembly-guide/frames';
+import { inner } from './outside';
 import { createShade } from './shadow';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
@@ -23,7 +25,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     answer('.shade').then(response => response.arrayBuffer()),
   ]);
   model.updateMatrixWorld(true);
-  const shade = createShade(new Uint8Array(shades), model, parts, viewer.still);
+  const shade = createShade(gunzipSync(new Uint8Array(shades)), model, parts, viewer.still);
   const canvas = element('model') as HTMLCanvasElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
@@ -62,7 +64,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       const [first] = sources;
       const material = first.material.clone();
       const veiled = Object.assign(material.clone(), { colorWrite: false, transparent: true });
-      for (const skin of [material, veiled]) shade.dress(name, skin, first.geometry);
+      const dark = { value: 1 };
+      shade.dress(material, dark, inner.includes(name) || viewer.switches.includes(name));
       let mesh: Surface = first;
       let veil: Surface;
       if (sources.length > 1) {
@@ -79,7 +82,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       }
       Object.assign(veil, { renderOrder: 1, visible: false, raycast: () => {} });
       mesh.add(veil);
-      return { mesh, material, veil, sources, opacity: material.opacity };
+      return { mesh, material, dark, veil, sources, opacity: material.opacity };
     });
     return { name, pieces: own, skins };
   });
@@ -120,20 +123,29 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   const { inside } = viewer;
   const fade = (at: number) => inside ? between(inside.fade, at, smooth)[0] : 0;
 
+  /** How far the case or the caps have moved off, in metres. */
+  const APART = 0.012;
+  const large = pieces.filter(({ name }) => name === 'Base' || viewer.caps.includes(name));
+  const apart = () => Math.max(...large.map(({ rest, track }) => pose(track, rest, at).position.distanceTo(rest.position)));
+
   /** Every part keeps its own colours. What stands in front of the lock, or of a selected part, turns see-through. */
   function paint() {
     const lock = selected ? 0 : fade(at);
     // The shade is made for the closed product.
-    const closed = single ? 0 : 1 - smooth(Math.min(1, at / 0.4));
-    shade.set(closed);
+    const closed = single ? 0 : 1 - smooth(Math.min(1, apart() / APART));
+    // The shadow on the desk would show through what is see-through.
+    shade.paper.material.opacity = selected ? 0 : closed * (1 - lock) ** 3;
+    shade.paper.visible = shade.paper.material.opacity > 0;
     for (const kind of kinds) {
       const active = selected?.all.includes(kind);
       for (const { object } of kind.pieces) object.visible = !single || !!active;
-      for (const { mesh, material, veil, opacity } of kind.skins) {
+      for (const { mesh, material, dark, veil, opacity } of kind.skins) {
         const shown = !inside || inside.materials.includes(material.name) || inside.parts.includes(kind.name);
         const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : lock * (inside.half[kind.name] ?? 1);
+        // What shows through the others has light.
+        dark.value = active ? 0 : closed * (shown ? 1 - lock : 1);
         if (mesh instanceof InstancedMesh) mesh.visible = !single || !!active;
-        material.opacity = opacity * (1 - 0.84 * ghost);
+        material.opacity = material.blendAlpha = opacity * (1 - 0.84 * ghost);
         const transparent = material.opacity < 1;
         if (material.transparent !== transparent) material.needsUpdate = true;
         material.transparent = transparent;
@@ -146,7 +158,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       }
     }
     // The case stops casting its shadow halfway, so the shadow is gone just then.
-    stage.shadow(Math.abs(1 - 2 * lock), 1 - closed);
+    stage.shadow(Math.abs(1 - 2 * lock), smooth(Math.max(0, 2 * lock - 1)));
   }
 
   function measure() {
@@ -163,10 +175,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   let placing = false;
   let turn = 0; // how far the closed product has turned by itself, in degrees
   let turning = false;
-  function stopTurn() {
-    turning = false;
-    stage.slow(false);
-  }
+  const stopTurn = () => { turning = false; };
   const present = (): Camera => ({
     ...angles(stage.camera.position.clone().sub(controls.target)),
     distance: controls.getDistance(), target: controls.target.clone(),
@@ -297,7 +306,6 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     // The still picture fades out first, over a view that stands still.
     const start = before + 400;
     turning = !still.matches;
-    stage.slow(turning);
     const box = canvas.parentElement!;
     box.addEventListener('pointerdown', stopTurn);
     box.addEventListener('keydown', event => { if (event.key !== 'Tab') stopTurn(); });

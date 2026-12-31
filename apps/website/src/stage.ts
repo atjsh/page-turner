@@ -1,6 +1,6 @@
 import {
   Box2, Box3, CustomToneMapping, DataTexture, DataUtils, DirectionalLight, EquirectangularReflectionMapping, Group, HalfFloatType,
-  LinearFilter, MathUtils, Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, RGBAFormat, Scene, ShaderChunk, Spherical,
+  LinearFilter, MathUtils, Object3D, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Ray, Raycaster, RGBAFormat, Scene, ShaderChunk, Spherical,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -70,7 +70,7 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, still: Stil
   lightRoom();
   const side = new Vector3();
   for (const { name, from, light } of rays(still)) if (name === KEY) side.addScaledVector(from.normalize(), light);
-  const light = new DirectionalLight(0xffffff, 0);
+  const light = new DirectionalLight();
   light.castShadow = true;
   light.shadow.mapSize.setScalar(weak ? 1024 : 2048);
   light.shadow.radius = 4;
@@ -84,13 +84,15 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, still: Stil
   let turned = 0;
   let settling = 0;
   let steps = 0;
-  let crisp = true;
   function render() {
-    // Half the resolution in motion, so that more frames are ready in time. What stands still is sharp, and so are a single jump and a slow turn.
-    const ratio = settling && steps++ && (weak || !crisp) ? Math.max(1, sharp / 2) : sharp;
+    // A weak device draws half the resolution in motion, so that more frames are ready in time. What stands still is sharp, and so is a single jump.
+    const ratio = weak && settling && steps++ ? Math.max(1, sharp / 2) : sharp;
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
     // Small turns do not show, and the shadow is the costly part.
     if (Math.abs(controls.getAzimuthalAngle() - turned) > 0.03) shade();
+    // Nobody gets inside by zooming.
+    const nearest = new Ray(controls.target, camera.position.clone().sub(controls.target).normalize()).intersectBox(bounds, new Vector3());
+    controls.minDistance = Math.min(controls.getDistance(), nearest ? nearest.distanceTo(controls.target) + radius / 20 : reach(0.0035));
     const distance = camera.position.distanceTo(bounds.getCenter(new Vector3()));
     camera.near = Math.max(distance - radius * 1.1, radius / 40);
     camera.far = distance + radius * 1.1;
@@ -110,7 +112,6 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, still: Stil
     draw();
   }
   controls.addEventListener('change', move);
-  controls.addEventListener('start', () => { crisp = false; });
 
   function shade() {
     // The studio turns with the visitor, as if the model stood on a turntable. The shadow camera
@@ -138,15 +139,12 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, still: Stil
     draw();
   }
 
-  /** Whether it moves so slowly that a softer picture would show. */
-  const slow = (on: boolean) => { crisp = on; };
-
-  /** Strength of the shadow, 0 to 1, and how far the product is open. Without the shade of the closed one, more light has to come
-   * from one side. */
-  function shadow(strength: number, open: number) {
+  /** Strength of the shadow, 0 to 1, and how much more light comes from one side: the lock is small and white all over, and shows
+   * its shape only then. */
+  function shadow(strength: number, more: number) {
     light.shadow.intensity = strength;
-    light.intensity = SHARE * side.length() * (1 + 1.4 * open);
-    scene.environmentIntensity = 1 - 0.4 * open;
+    light.intensity = SHARE * side.length() * (1 + 1.4 * more);
+    scene.environmentIntensity = 1 - 0.4 * more;
   }
 
   /** Distance at which a ball of this size fills the view, or a flatter shape of the same width. */
@@ -211,5 +209,5 @@ export function createStage(canvas: HTMLCanvasElement, model: Group, still: Stil
     area.expandByVector(new Vector2(2 * pixels / canvas.clientWidth, 2 * pixels / canvas.clientHeight));
     return area.containsPoint(pointer(x, y));
   }
-  return { camera, controls, move, measure, slow, shadow, reach, aim, pick, near, draw, render, resize };
+  return { camera, controls, move, measure, shadow, reach, aim, pick, near, draw, render, resize };
 }

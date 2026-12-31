@@ -10,28 +10,42 @@ export const inner = ['CR2032', 'Switch', 'Socket', 'Stabiliser', 'Nut', 'Door n
 /** Of these only the USB-C port shows, which is made of these materials. */
 export const boards = { parts: ['Board', 'Controller'], port: ['Connector shield', 'Package', 'Gold flash'] };
 
-/** Corners of the desk, and bytes in a row of the picture that holds all the shade. */
+/** Corners of the desk. */
 export const DESK = [128, 64];
-export const ROW = 1024;
+/** So many small cells, in which the light is followed, make one of the shade, to each side. */
+export const AIR = [3, 2, 3];
 
-/** The meshes that show of the closed product and stay as they are, equal shapes together: the order of the shades in shade.ts. */
+/** The meshes that show of the closed product. */
 export function closed(model: Group, parts: Pick<Part, 'id' | 'name'>[]) {
-  const shapes = new Map<BufferGeometry, Mesh[]>();
+  const meshes: Mesh[] = [];
   for (const { id, name } of parts) {
     if (inner.includes(name) || boards.parts.includes(name)) continue;
-    model.getObjectByName(id)!.traverse(mesh => {
-      if (mesh instanceof Mesh) shapes.set(mesh.geometry, [...shapes.get(mesh.geometry) ?? [], mesh]);
-    });
+    model.getObjectByName(id)!.traverse(mesh => { if (mesh instanceof Mesh) meshes.push(mesh); });
   }
-  return shapes;
+  return meshes;
+}
+function around(meshes: Mesh[]) {
+  const box = new Box3();
+  for (const mesh of meshes) box.expandByObject(mesh);
+  return box;
 }
 
 /** The piece of desk under them that their shadow reaches. */
-export function under(shapes: ReturnType<typeof closed>, { desk, contact }: Pick<Still, 'desk' | 'contact'>) {
-  const box = new Box3();
-  for (const mesh of [...shapes.values()].flat()) box.expandByObject(mesh);
+export function under(meshes: Mesh[], { desk, contact }: Pick<Still, 'desk' | 'contact'>) {
+  const box = around(meshes);
   const middle = box.getCenter(new Vector3()).setY(0.001 * desk);
   return { middle, size: box.getSize(new Vector3()).addScalar(0.002 * contact) };
+}
+
+/** The air around them in cells: where it begins, how large they are and how many. */
+export function grid(meshes: Mesh[]) {
+  const box = around(meshes);
+  const size = box.getSize(new Vector3());
+  // The keys of a keyboard are 20 cells apart, so all gaps look the same.
+  const cell = size.x > 0.1 ? [19.05e-3 / 20, 1e-3, 19.05e-3 / 20] : [6e-4, 6e-4, 6e-4];
+  const counts = size.toArray().map((side, axis) => Math.round(side / cell[axis]) + 4);
+  const from = box.getCenter(new Vector3()).sub(new Vector3().fromArray(counts.map((n, axis) => n * cell[axis] / 2)));
+  return { from, cell, counts };
 }
 
 /** The meshes stand on the ground. Their shapes are turned already, and equal ones are shared: viewers add up the boxes of the

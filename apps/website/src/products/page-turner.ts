@@ -62,7 +62,7 @@ const product: Product = {
     codes: { ArrowLeft: ['Left'], ArrowRight: ['Right'] },
     // The case fades so that the lock behind it shows.
     inside: {
-      fade: [[0.05, 0], [0.35, 1], [1.02, 1], [1.3, 0]],
+      fade: [[0.15, 0], [0.5, 1], [1.02, 1], [1.3, 0]],
       parts: ['Slider', 'Switch lever'], materials: ['Base hook'], half: { 'Rear screw': 0.6 }, body: 'Frame',
     },
   },
