@@ -8,6 +8,8 @@ use std::{path::Path, sync::LazyLock};
 pub const BOARD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/pcb/board/board.kicad_pcb");
 /// Height of the lower face of the board in the floor frame.
 pub const BOTTOM: f64 = 1.60;
+/// Rear end of the slider's knob in the frame of the board, 0.80 outside the wall of the Split Keyboard.
+const KNOB: f64 = 95.557;
 
 pub static PCB: LazyLock<Board> = LazyLock::new(|| {
     Board::read(Path::new(BOARD), SPLIT_ORIGIN).unwrap_or_else(|err| panic!("{BOARD}: {err:#}"))
@@ -196,15 +198,35 @@ pub fn power_switch(case: &Case, shift: [f64; 2]) -> [M; 2] {
     switch_floor(shift).map(|q| case.frame.from_floor(&q))
 }
 
+/// Middle, front and lower face of the slider at ON, in the frame of the board.
+fn slider_at() -> [f64; 3] {
+    [PCB.parts["SW1"].x - 0.75, EDGES.arm_rear + 0.35, 1.35]
+}
+
 /// The slider slides between the arm and the wall and closes the opening in both positions. Two prongs above
 /// the board and its solder receive the lever. Their slopes let the board pass.
 pub fn slider(case: &Case, shift: [f64; 2]) -> M {
-    let (top, f, arm_rear) = (top(), case.frame.rear(), EDGES.arm_rear);
-    let x = PCB.parts["SW1"].x + shift[0];
-    let [_, lever] = switch_floor([shift[0], 0.]);
+    let [x, y, z] = slider_at();
+    let q = slider_print().translate(x + shift[0], y + shift[1], z);
+    case.frame.from_floor(&q)
+}
+
+/// The slider as it is printed for every case.
+pub fn slider_print() -> M {
+    let (top, arm_rear) = (top(), EDGES.arm_rear);
+    let [u, front, bottom] = slider_at();
+    let [_, lever] = switch_floor([0.; 2]);
     let tip = lever.bounding_box().expect("lever").max()[1];
-    let (u, front) = (x - 0.75, arm_rear + 0.35);
-    let mut q = block(u - 5.20, u + 5.20, front, tip + 1.42, 1.35, top + 3.75);
+    let mut q = block(u - 5.20, u + 5.20, front, tip + 1.42, bottom, top + 3.75);
+    // Room for the socket of the key above when a deck comes out short.
+    q.cut(&block(
+        u - 6.,
+        u - 4.60,
+        front - 1.,
+        tip + 2.,
+        top + 2.80,
+        top + 4.,
+    ));
     let slope = [[0., 0.40], [0.42, 0.85], [0.42, 1.30], [0., 1.75]];
     let prongs: Vec<_> = [u - 2.10, u + 2.10]
         .iter()
@@ -219,8 +241,8 @@ pub fn slider(case: &Case, shift: [f64; 2]) -> M {
         top - 0.25,
         top + 4.,
     ));
-    q.add(&block(u - 2.90, u + 2.90, tip + 0.42, f + 0.80, 3.37, 5.23));
-    case.frame.from_floor(&q.translate(0., shift[1], 0.))
+    q.add(&block(u - 2.90, u + 2.90, tip + 0.42, KNOB, 3.37, 5.23));
+    q.translate(-u, -front, -bottom)
 }
 
 /// The opening for the knob in the rear wall, to cut, and the guards above and below it, which take knocks in

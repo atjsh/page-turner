@@ -2,15 +2,15 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { caps } from './src/manual/caps.ts';
 import { downloads } from './src/manual/downloads.ts';
+import { shared } from './src/manual/shared.ts';
 
 process.chdir(import.meta.dirname);
 const files = name => downloads.find(download => download.name === name).files();
 const stl = (slug, name) => readFileSync(`../../hardware/${slug}/enclosure/stl/${name}.stl`);
 const triangles = file => Buffer.from(file).readUInt32LE(80);
-const keycaps = slug => slug === 'split-keyboard'
-  ? caps(readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8')).map(([name, count]) => `${name}-x${count}.stl`)
+const common = slug => slug === 'split-keyboard'
+  ? shared(slug, readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8'))
   : [];
 
 for (const slug of ['page-turner', 'split-keyboard']) {
@@ -18,7 +18,7 @@ for (const slug of ['page-turner', 'split-keyboard']) {
     const names = Object.keys(files(`${slug}-sls`));
     for (const way of ['mjf', 'fdm', 'resin']) assert.deepEqual(Object.keys(files(`${slug}-${way}`)), names, way);
     const prints = readdirSync(`../../hardware/${slug}/enclosure/stl`).filter(name => !/^prod2-sm|-(tight|wide|flex|flat|resin)\.stl$/.test(name));
-    assert.deepEqual(names.filter(name => !name.includes('/')).sort(), [...prints.map(name => name.replace('prod2-th-', '')), ...keycaps(slug)].sort());
+    assert.deepEqual(names.filter(name => !name.includes('/')).sort(), [...prints.map(name => name.replace('prod2-th-', '')), ...common(slug).map(({ name }) => `${name}.stl`)].sort());
   });
 }
 
@@ -31,5 +31,34 @@ test('the parts that differ from one way of printing to another', () => {
     }
     assert.notEqual(triangles(stl('split-keyboard', `${half}-base`)), triangles(stl('split-keyboard', `${half}-base-flat`)));
     assert.notEqual(triangles(stl('split-keyboard', `${half}-deck`)), triangles(stl('split-keyboard', `${half}-deck-flex`)));
+  }
+});
+
+test('the prints that keyboards share', () => {
+  const all = files('split-keyboard-sls');
+  const used = common('split-keyboard').map(({ name, file }) => {
+    assert.deepEqual(Buffer.from(all[`${name}.stl`]), readFileSync(`../../${file}.stl`), name);
+    return file.split('/').at(-1);
+  });
+  for (const file of ['power-slider', 'cover-1.5u-left', 'cover-1.5u-right', 'cap-1u']) assert(used.includes(file), file);
+});
+
+test('how the shared prints lie on the bed for FDM', () => {
+  const all = files('split-keyboard-fdm');
+  /** What rests on the bed, in mm², and the height. */
+  const lying = name => {
+    const file = Buffer.from(all[name]);
+    let [rests, height] = [0, 0];
+    for (let at = 84; at < file.length; at += 50) {
+      const [a, b, c] = [12, 24, 36].map(corner => [0, 4, 8].map(axis => file.readFloatLE(at + corner + axis)));
+      height = Math.max(height, a[2], b[2], c[2]);
+      if (Math.max(a[2], b[2], c[2]) < 0.001) rests += Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+    }
+    return { rests, height };
+  };
+  // The slider stands on its lower face, a cover on its top.
+  for (const [name, height, least] of [['power-slider-x2.stl', 5.6, 20], ['cover-L40.stl', 5.95, 400], ['cover-R44.stl', 5.95, 400]]) {
+    const found = lying(name);
+    assert(Math.abs(found.height - height) < 0.001 && found.rests > least, `${name}: ${JSON.stringify(found)}`);
   }
 });

@@ -159,6 +159,22 @@ pub fn pillow() -> M {
     union(&hulls.collect::<Vec<_>>())
 }
 
+/// Lower side of the lugs of the cell holder.
+pub const LUGS: f64 = 4.4;
+/// Two lugs at the minus end of the cell holder grip over the edge of the cell. Their sizes, such as the inner
+/// radius of 9.1, are scaled from the maker's drawing, which prints none for them.
+pub fn lugs() -> C {
+    let sector = |a, b| {
+        let ring: Vec<_> = crate::linspace(a, b, 12)
+            .map(|t| t.to_radians().sin_cos())
+            .collect();
+        let outer = ring.iter().map(|(s, c)| [c * 10.3, s * 10.3]);
+        let inner = ring.iter().rev().map(|(s, c)| [c * 9.1, s * 9.1]);
+        C::from_simple_polygon(&outer.chain(inner).collect::<Vec<_>>())
+    };
+    &sector(142., 161.) + &sector(199., 218.)
+}
+
 /// The cell holder of `bought::holder` in detail, the solder side on z = 0.
 /// Returns the housing and the contacts.
 pub fn cell_holder() -> [M; 2] {
@@ -168,14 +184,6 @@ pub fn cell_holder() -> [M; 2] {
         C::from_simple_polygon(&half.iter().copied().chain(back).collect::<Vec<_>>())
     }
     let bar = |x, end, half: f64, z, top| block(x, end, -half, half, z, top);
-    let sector = |a, b| {
-        let ring: Vec<_> = crate::linspace(a, b, 12)
-            .map(|t| t.to_radians().sin_cos())
-            .collect();
-        let outer = ring.iter().map(|(s, c)| [c * 10.3, s * 10.3]);
-        let inner = ring.iter().rev().map(|(s, c)| [c * 9.1, s * 9.1]);
-        C::from_simple_polygon(&outer.chain(inner).collect::<Vec<_>>())
-    };
     let pin = |d: f64, x: f64| M::cylinder(1., d / 2., d / 2., 24, true).translate(x, 0., 0.);
 
     // A floor between a wall round the minus end and a lower one round the plus end.
@@ -189,12 +197,12 @@ pub fn cell_holder() -> [M; 2] {
     ];
     let plan = &round + &even(&plan);
     let plan = &plan - &even(&[[10., -4.95], [12.17, -4.95], [12.17, -4.46], [13., -4.46]]);
-    let lugs = &sector(142., 161.) + &sector(199., 218.);
+    let lugs = lugs();
     let ends = &block(-12., -6.4, -8., 8., 0., top) + &block(6.4, 13., -8., 8., 0., 4.7);
     let walls = &prism(&plan, 0., top) ^ &ends;
     let body =
         &(&prism(&plan, 0., 1.) + &walls) - &cylinder(5., holder::SEAT, 128).translate(0., 0., 1.);
-    let body = &body + &prism(&lugs, 4.4, top);
+    let body = &body + &prism(&lugs, LUGS, top);
     let openings = [
         prism(&lugs, -1., 1.1),
         bar(-2.1, 5.55, 4., 0.7, 2.),

@@ -2,13 +2,24 @@
 use crate::case::{KEYS, case, enclosure};
 use anyhow::Result;
 use cad::{M, switch};
-use keyboard::shell::{NECK, WALL_TOP};
+use keyboard::{
+    covers, prints,
+    shell::{NECK, WALL_TOP},
+};
 use keycaps::fit::{self, Cover, Item, Key, Keyboard, Neck};
 
 /// A print file of the case in the key frame.
 fn local(name: &str) -> Result<M> {
     let q = cad::read(enclosure().join("stl").join(format!("{name}.stl")))?;
     Ok(case(0).frame.local(&q))
+}
+
+fn cover(key: &keyboard::keys::Key) -> Result<M> {
+    if key.cap.is_empty() {
+        return local(&format!("cover-{}", key.id));
+    }
+    let [x, y, z] = covers::seat(key);
+    Ok(cad::read(prints::path(&prints::cover(key)))?.translate(x, y, z))
 }
 
 pub fn check() -> Result<()> {
@@ -18,7 +29,7 @@ pub fn check() -> Result<()> {
             Item::Cover(Cover {
                 id: key.id.clone(),
                 deck,
-                solid: local(&format!("cover-{}", key.id))?,
+                solid: cover(key)?,
             })
         } else {
             Item::Key(Key {

@@ -7,6 +7,7 @@ pub mod covers;
 pub mod fasteners;
 pub mod keys;
 pub mod moves;
+pub mod prints;
 pub mod seats;
 pub mod shell;
 pub mod xiao;

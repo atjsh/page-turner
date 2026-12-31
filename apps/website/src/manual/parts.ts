@@ -1,5 +1,5 @@
 // The lists of parts in the guides. What to buy is in the schematics and, for the rest, in hardware/<product>/manual/parts.json.
-// What to print is in hardware/<product>/enclosure/stl, the shared keycaps in the key table. Here are only the rows: their order, pictures and what belongs in each.
+// What to print is in hardware/<product>/enclosure/stl, the shared prints in the key table. Here are only the rows: their order, pictures and what belongs in each.
 import type { ImageMetadata } from 'astro';
 import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
 import left from '../../../../hardware/split-keyboard/pcb/left/left.kicad_sch?raw';
@@ -11,8 +11,8 @@ import splitItems from '../../../../hardware/split-keyboard/manual/parts.json';
 import splitKeys from '../../../../hardware/split-keyboard/enclosure/keys.csv?raw';
 import { speak, type Language } from '../i18n';
 import { products } from '../products';
-import { caps } from './caps';
 import { parts, size } from './kicad';
+import { shared as sharedPrints } from './shared';
 
 const pictures = import.meta.glob<ImageMetadata>(['./*/part-*.svg', './common/*.svg'], { eager: true, import: 'default' });
 // Only the names of the files count, so none is loaded.
@@ -72,7 +72,7 @@ const lists: Record<string, List> = {
     prints: [
       { picture: 'deck', of: /-deck$/ },
       { picture: 'base', of: /-base$/ },
-      { picture: 'knob', of: /-knob$/ },
+      { picture: 'knob', of: /^power-slider-/ },
       { picture: 'door', of: /-door-/ },
       { picture: 'covers', of: /^cover-/ },
       { picture: 'caps', of: /^cap-/ },
@@ -115,10 +115,10 @@ for (const { slug, viewer } of products) {
 }
 
 // A new part or print must not be missed.
-const keycaps: Record<string, string> = { 'split-keyboard': splitKeys };
+const keys: Record<string, string> = { 'split-keyboard': splitKeys };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
-  ...caps(keycaps[slug] ?? '').map(([name, count]) => `${name}-x${count}`),
+  ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
 ].sort();
 for (const [slug, list] of Object.entries(lists)) {
   const all = [...list.parts.map(part => part.at as string), ...files(slug)];

@@ -9,7 +9,7 @@ use anyhow::{Context, Result, ensure};
 use cad::sweep::*;
 use cad::*;
 use key_table::Diode;
-use keyboard::{Case, board, covers, fasteners, keys::Key, moves::*};
+use keyboard::{Case, board, covers, fasteners, keys::Key, moves::*, prints};
 use rayon::prelude::*;
 use std::path::PathBuf;
 
@@ -345,11 +345,7 @@ mod tests {
     fn stale_file() {
         let notch = lump(20., 6., -0.1, 0.5);
         let reports = file("left-door-1", |read| &read("left-door-1") - &notch);
-        finds(reports, "left-door-1", "mm³ apart from case.rs");
-        let reports = file("left-knob", |read| {
-            read("left-knob").translate(0., 0., 0.001)
-        });
-        finds(reports, "left-knob", "other bounds");
+        finds(reports, "left-door-1", "mm³ apart from the drawn part");
     }
 
     #[test]
@@ -475,6 +471,25 @@ mod tests {
         finds(closing(&m).unwrap(), "Rear hook swing", "too close");
         let m = left().with("deck", |q| q + &lump(CELLS[0][0], 13., 6., 1.));
         finds(closing(&m).unwrap(), "inverted holders", ": deck");
+    }
+
+    #[test]
+    fn door_too_near_the_holder_or_the_cell() {
+        let mut m = left();
+        let frame = &m.case.frame;
+        let disc = frame.low(&keyboard::cyl(CELLS[0][0], 13.3, 9.4, 0.9, 1.5));
+        m.half.bays[0].door.add(&disc);
+        finds(
+            fit::gaps(&m).unwrap(),
+            "Clearances",
+            "bay 1 max holder to door",
+        );
+        finds(cells(&m).unwrap(), "door 1", "lugs of the holder");
+
+        let mut m = left();
+        let disc = keyboard::cyl(CELLS[0][0], 13.3, 8.7, 0.9, 1.8);
+        m.half.bays[0].door.add(&m.case.frame.low(&disc));
+        finds(fit::gaps(&m).unwrap(), "Clearances", "cell 1 to door");
     }
 
     #[test]

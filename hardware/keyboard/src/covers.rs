@@ -6,6 +6,42 @@ pub const SLIDE: f64 = 3.10;
 /// Beam thickness in mm. The thinner spring offsets the stiffness of PETG, MJF and SLA.
 pub const BEAMS: [(&str, f64); 2] = [("deck", 1.15), ("deck-flex", 1.03)];
 
+/// The covers in the two front corners, for every keyboard: name in the column `cap`, case
+/// edges and a raised mark that tells one from the other.
+pub const SHARED: [(&str, &str, Option<[f64; 2]>); 2] = [
+    ("1.5u-left", "fl", None),
+    ("1.5u-right", "fr", Some([14.2875, 9.525])),
+];
+/// Lowest point of a cover in the key frame.
+const LOW: f64 = 3.25;
+
+fn shared(name: &str) -> (Key, Option<[f64; 2]>) {
+    let found = SHARED.iter().find(|s| s.0 == name);
+    let (_, edges, dot) = found.unwrap_or_else(|| panic!("No cover {name}"));
+    let key = Key {
+        edges: (*edges).into(),
+        span: 1.5,
+        y: U / 2.,
+        ..Key::default()
+    };
+    (key, *dot)
+}
+/// A shared cover as it is printed.
+pub fn print(name: &str) -> M {
+    let (key, dot) = shared(name);
+    lid(&key, dot).translate(0., 0., -LOW)
+}
+/// Where the print of a shared cover lies in the key frame.
+pub fn seat(key: &Key) -> [f64; 3] {
+    [key.start, key.y - U / 2., LOW]
+}
+/// The mark in a shared cover.
+pub fn dot(key: &Key) -> Option<[f64; 2]> {
+    let [x, y, _] = seat(key);
+    let (_, dot) = (!key.cap.is_empty()).then(|| shared(&key.cap))?;
+    dot.map(|[u, v]| [x + u, y + v])
+}
+
 /// Match the skirt and ledge of the surrounding keys at the pitch boundaries.
 fn shell(span: f64, edge: &str) -> M {
     let w = span * U;
@@ -145,7 +181,12 @@ pub fn mark([x, y]: [f64; 2]) -> M {
 }
 
 /// The cover of a row without a key. `dot` is the place of a raised mark inside, to tell it from the others.
+/// A shared cover has its own.
 pub fn lid(key: &Key, dot: Option<[f64; 2]>) -> M {
+    if !key.cap.is_empty() {
+        let [x, y, z] = seat(key);
+        return print(&key.cap).translate(x, y, z);
+    }
     let (e, w) = (key.edges.as_str(), key.span);
     let (x, j, g) = offsets(key);
     let mut q = shell(w, e).translate(key.start, key.y - U / 2., 0.);

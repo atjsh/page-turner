@@ -10,6 +10,8 @@ on:
       - hardware/*/enclosure/**
       - hardware/*/manual/**
       - hardware/*/pcb/**
+      - hardware/keyboard/stl/**
+      - hardware/keyboard/bed.json
       - hardware/keycaps/stl/**
       - hardware/keycaps/bed.json
       - media/*/gallery/**

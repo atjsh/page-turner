@@ -113,10 +113,14 @@ fn back(frame: &Frame) -> f64 {
 /// holder and `side` that of its positive tab. `still` is all the rest, in the floor frame.
 pub fn cell(n: usize, frame: &Frame, bay: &Bay, x: f64, side: f64, still: &Parts) -> [Report; 2] {
     let area = block(x - 18., x + 18., -1., 31., -4., 16.);
-    let near = |holder: &M| {
+    let near = |others: &[(&str, &M)]| {
         let near = still.iter().map(|(name, q)| (name.clone(), q ^ &area));
         let mut near: Parts = near.collect();
-        near.insert("holder".into(), frame.to_floor(holder));
+        near.extend(
+            others
+                .iter()
+                .map(|&(name, q)| (name.into(), frame.to_floor(q))),
+        );
         near
     };
     // Without its screw the door drops a little before its front tips down.
@@ -135,7 +139,11 @@ pub fn cell(n: usize, frame: &Frame, bay: &Bay, x: f64, side: f64, still: &Parts
         &frame.to_floor(&bay.door),
         [0., 25.35 + back(frame), 1.36],
         &steps(&way, 8),
-        near(&bay.high),
+        near(&[
+            ("holder", &bay.holder),
+            ("lugs of the holder", &bay.lugs),
+            ("cell", &bay.coin),
+        ]),
     );
 
     // The negative edge tips down first. Seen from below the middle of the cell stays in the cradle.
@@ -151,13 +159,14 @@ pub fn cell(n: usize, frame: &Frame, bay: &Bay, x: f64, side: f64, still: &Parts
     ];
     let way = steps(&way, 12);
     let mut out = Report::new(format!("cell {n}: {} poses", way.len()));
-    out.faults = Group::new(near(&bay.holder)).sweep(TOUCH, &way, |&[angle, aside, down]| {
-        let (s, c) = angle.to_radians().sin_cos();
-        let shift = 10. * (1. - c) - 1.6 * s + aside;
-        let q = disc.rotate(0., -side * angle, 0.);
-        let q = q.translate(edge[0] - side * shift, edge[1], edge[2] - down - SHORT);
-        (format!("{angle:.1} degrees, {down:.2} down"), q)
-    });
+    out.faults =
+        Group::new(near(&[("holder", &bay.holder)])).sweep(TOUCH, &way, |&[angle, aside, down]| {
+            let (s, c) = angle.to_radians().sin_cos();
+            let shift = 10. * (1. - c) - 1.6 * s + aside;
+            let q = disc.rotate(0., -side * angle, 0.);
+            let q = q.translate(edge[0] - side * shift, edge[1], edge[2] - down - SHORT);
+            (format!("{angle:.1} degrees, {down:.2} down"), q)
+        });
     [door, out]
 }
 

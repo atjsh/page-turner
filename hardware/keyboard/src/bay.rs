@@ -3,6 +3,8 @@ use crate::{fasteners::*, *};
 
 /// Middle of a holder in y.
 const YC: f64 = 13.30;
+/// Largest height of a holder.
+const TALL: f64 = 5.5;
 /// Heights of the bearing face of a door screw and of its nut, and the screw's y.
 pub const DOOR_HEAD: f64 = 1.60;
 pub const DOOR_NUT: f64 = 4.39;
@@ -53,6 +55,8 @@ pub struct Bay {
     pub screw: M,
     /// The bought holder, hollow for the cell.
     pub holder: M,
+    /// Its lugs, which grip over the edge of the cell. The cell passes them by pushing the contact back.
+    pub lugs: M,
     /// Its outline at the largest height.
     pub high: M,
     pub wire: M,
@@ -104,7 +108,9 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
         low(&q.translate(x, 13.30, 6.86))
     };
 
-    let high = inverted(holder(x, 5.5));
+    let high = inverted(holder(x, TALL));
+    let lugs = prism(&leaded::lugs(), leaded::LUGS, TALL).translate(x, YC, 0.);
+    let lugs = inverted(lugs);
     let wire = inverted(
         &block(x - 11.85, x - 10.0, 12.9, 13.7, -0.85, 0.01)
             + &block(x + 12.95, x + 14.25, 12.9, 13.7, -0.85, 0.01),
@@ -125,6 +131,9 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
         flat.add(&block(0., 3.32, -2., 2., 1.0, DOOR_HEAD));
         door.cut(&flat.rotate(0., 0., a).translate(sx, sy, 0.));
     }
+    // A disc under the cell stiffens the door against a thumb. It ends 0.40 before the lugs of the holder and
+    // stays whole beside the ring, where the stress is highest.
+    door.add(&cyl(x, YC, 8.70, 0.5, 1.50));
     let lips: Vec<_> = [-7., 7.]
         .into_iter()
         .map(|a| {
@@ -235,6 +244,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
         socket_cut: low(&socket_cut),
         screw: low(&screw(sx, DOOR_AXIS, DOOR_HEAD)),
         holder: hollow,
+        lugs,
         high,
         wire,
         coin,

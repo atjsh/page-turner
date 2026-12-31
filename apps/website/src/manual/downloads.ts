@@ -5,13 +5,14 @@ import { zipSync, type Zippable } from 'fflate';
 import { Mesh } from 'three';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
+import sharedBed from '../../../../hardware/keyboard/bed.json' with { type: 'json' };
 import keycapBed from '../../../../hardware/keycaps/bed.json' with { type: 'json' };
 import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with { type: 'json' };
 import splitBed from '../../../../hardware/split-keyboard/enclosure/bed.json' with { type: 'json' };
-import { caps } from './caps.ts';
+import { shared } from './shared.ts';
 
 type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
-/** `board` is the folder of the files to order. `keys` is the key table of a product with the shared keycaps. */
+/** `board` is the folder of the files to order. `keys` is the key table of a product with the shared prints. */
 type Product = { bed: Record<string, number[]>; keys?: string; board: string; firmware: string[]; special: Partial<Record<Way, string[]>> };
 const products: Record<string, Product> = {
   'page-turner': {
@@ -22,7 +23,7 @@ const products: Record<string, Product> = {
     special: { resin: ['-resin'] },
   },
   'split-keyboard': {
-    bed: { ...splitBed, ...keycapBed },
+    bed: splitBed,
     keys: 'hardware/split-keyboard/enclosure/keys.csv',
     board: 'keyboard/pcb/board',
     firmware: ['split_keyboard_left', 'split_keyboard_right'],
@@ -34,33 +35,40 @@ const root = '../../';
 const read = (path: string): Uint8Array => readFileSync(root + path);
 const folder = (path: string) => Object.fromEntries(readdirSync(root + path).map(name => [name, read(`${path}/${name}`)]));
 
-/** The print as it lies on the bed, from the angles about x, y and z in bed.json. The longest name there counts. */
-function lay(name: string, stl: Uint8Array, bed: Record<string, number[]>) {
+/** The angles about x, y and z in bed.json for a print. The longest name there counts. */
+function angles(bed: Record<string, number[]>, name: string) {
   const [key] = Object.keys(bed).filter(start => name.startsWith(start)).sort((a, b) => b.length - a.length);
-  const [x, y, z] = (bed[key] ?? [0, 0, 0]).map(angle => angle * Math.PI / 180);
+  return bed[key] ?? [0, 0, 0];
+}
+
+/** The print as it lies on the bed. */
+function lay(stl: Uint8Array, turned: number[]) {
+  const [x, y, z] = turned.map(angle => angle * Math.PI / 180);
   const shape = new STLLoader().parse(new Uint8Array(stl).buffer).rotateX(x).rotateY(y).rotateZ(z);
   shape.computeBoundingBox();
   shape.translate(0, 0, -shape.boundingBox!.min.z);
   return new Uint8Array(new STLExporter().parse(new Mesh(shape), { binary: true }).buffer);
 }
 
-/** The keycaps of a key table under the names they have in a ZIP, with their number. */
-function keycaps(table: string) {
-  return Object.fromEntries(caps(new TextDecoder().decode(read(table))).flatMap(([name, count]) =>
-    ['', '-tight', '-wide'].map(fit => [`${name}-x${count}${fit}.stl`, read(`hardware/keycaps/stl/${name}${fit}.stl`)])));
+/** The shared prints of a product under the names they have in a ZIP, and how they lie on the bed. */
+function common(slug: string, table: string) {
+  const all = shared(slug, new TextDecoder().decode(read(table))).flatMap(({ name, file, fits }) =>
+    ['', ...fits].map(fit => ({ name: `${name}${fit}.stl`, stl: read(`${file}${fit}.stl`), turned: angles({ ...sharedBed, ...keycapBed }, file.split('/').at(-1)!) })));
+  return Object.fromEntries(all.map(({ name, ...print }) => [name, print]));
 }
 
 /** All prints of the product under the same names for every way. Keycaps with another slot are in folders of their own. */
 function prints(slug: string, way: Way) {
   const { bed, keys, special: { [way]: special = [] } } = products[slug];
-  const all = { ...folder(`hardware/${slug}/enclosure/stl`), ...keys && keycaps(keys) };
+  const own = Object.entries(folder(`hardware/${slug}/enclosure/stl`)).map(([name, stl]) => [name, { stl, turned: angles(bed, name) }]);
+  const all: ReturnType<typeof common> = { ...Object.fromEntries(own), ...keys && common(slug, keys) };
   const files: Zippable = {};
   for (const end of special) if (!Object.keys(all).some(name => name.endsWith(`${end}.stl`))) throw Error(`${slug}: no print ends in ${end}`);
   for (const file of Object.keys(all)) {
     const [, name, fit] = file.match(/^(.+?)(?:-(tight|wide))?\.stl$/)!;
     if (/^prod2-sm|-(flex|flat|resin)$/.test(name)) continue;
     const source = special.map(end => `${name}${end}.stl`).find(other => other in all) ?? file;
-    files[`${fit ? `${fit}/` : ''}${name.replace('prod2-th-', '')}.stl`] = way === 'fdm' ? lay(name, all[source], bed) : all[source];
+    files[`${fit ? `${fit}/` : ''}${name.replace('prod2-th-', '')}.stl`] = way === 'fdm' ? lay(all[source].stl, all[file].turned) : all[source].stl;
   }
   return files;
 }

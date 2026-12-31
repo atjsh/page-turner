@@ -4,11 +4,13 @@ use serde::Deserialize;
 use std::path::Path;
 
 /// A key or a cover in place of one.
+#[derive(Default)]
 pub struct Key {
     pub id: String,
     /// "cover" for a cover.
     pub name: String,
-    /// Name of the cap's shape. Empty for covers and in a table without that column.
+    /// Name of the cap's shape. For a cover the name of the print it shares with other
+    /// keyboards. Empty in a table without that column.
     pub cap: String,
     /// The cap lies turned by 180 degrees.
     pub turned: bool,

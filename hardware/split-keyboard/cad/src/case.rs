@@ -39,8 +39,8 @@ pub const BOSSES: [&[[f64; 3]]; 2] = [
 pub const HOOKS: [[f64; 3]; 2] = [[57.15, 95.25, 114.30], [23., 65., 85.725]];
 /// Stops of the board on the right half: x, and whether at its rear edge.
 pub const CARRIER_LANDS: [(f64, bool); 2] = [(105.0, false), (78.0, true)];
-/// The covers with a raised dot, and its place.
-const DOTS: [(&str, [f64; 2]); 2] = [("R20", [5.62, 52.30]), ("R44", [152.40, 9.525])];
+/// The raised dot in R20 tells it from L26. The shared covers have their own.
+const DOT: [f64; 2] = [5.62, 52.30];
 
 pub fn enclosure() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../enclosure")
@@ -461,7 +461,7 @@ pub fn half(r: usize) -> Half {
 }
 
 fn dot(key: &Key) -> Option<[f64; 2]> {
-    DOTS.iter().find(|(id, _)| *id == key.id).map(|d| d.1)
+    (key.id == "R20").then_some(DOT).or(covers::dot(key))
 }
 pub fn lid(key: &Key) -> M {
     covers::lid(key, dot(key))
@@ -471,14 +471,14 @@ pub fn mark(key: &Key) -> Option<M> {
     dot(key).map(covers::mark)
 }
 
-/// The parts of one half to print by file name, where they are in the key frame.
+/// The parts of one half to print by file name, where they are in the key frame. The shared ones are in
+/// `keyboard::prints`.
 pub fn printed(r: usize, half: &Half) -> Parts {
     let side = ["left", "right"][r];
     let mut out = Parts::new();
     let mut put = |name: String, q: M| out.insert(name, q);
     put(format!("{side}-base"), half.base.clone());
     put(format!("{side}-base-flat"), half.flat.clone());
-    put(format!("{side}-knob"), half.parts["button"].clone());
     for (name, beam) in covers::BEAMS {
         put(
             format!("{side}-{name}"),
@@ -490,7 +490,7 @@ pub fn printed(r: usize, half: &Half) -> Parts {
     if r == 0 {
         put("left-door-2-x2".into(), half.bays[1].door.clone());
     }
-    for key in rows(r).filter(|k| k.cover()) {
+    for key in rows(r).filter(|k| k.cover() && k.cap.is_empty()) {
         put(format!("cover-{}", key.id), lid(key));
     }
     out

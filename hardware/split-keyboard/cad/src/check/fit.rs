@@ -1,16 +1,7 @@
 //! The published prints, and what is in the closed case: walls, overlaps, gaps, screws and wires.
 use super::*;
-use cad::walls::{self, Grid};
 use glam::dvec3;
 use keyboard::{D, U, cyl, seats, shell};
-
-/// The walls are measured along the axes of the keys, which slope against the file.
-const WALLS: Grid = Grid {
-    tilt: 3.,
-    step: 0.10,
-    slope: 0.085,
-    least: 0.9999,
-};
 
 /// Every diode with its leads against the bodies, pins and tabs of all sockets, without the joint on its
 /// own tab.
@@ -62,7 +53,7 @@ pub fn diodes(m: &Model) -> Result<Vec<Report>> {
     Ok(vec![report])
 }
 
-/// Each published file is one closed solid without thin walls, the same as case.rs draws it.
+/// Each published file is sound and the same as drawn.
 pub fn files(m: &Model) -> Result<Vec<Report>> {
     let mut drawn = printed(m.r, &m.half);
     if m.r == 1 {
@@ -72,59 +63,27 @@ pub fn files(m: &Model) -> Result<Vec<Report>> {
         drawn.insert("left-door-2-x2".into(), door);
     }
     let drawn: Vec<_> = drawn.iter().collect();
-    drawn
-        .into_par_iter()
-        .map(|(name, q)| file(m, name, q))
-        .collect()
+    let own = drawn.into_par_iter().map(|(name, q)| file(m, name, q));
+    let (own, shared) = rayon::join(
+        || own.collect::<Result<Vec<_>>>(),
+        || prints::check_shared(rows(m.r)),
+    );
+    Ok([own?, shared?].into_iter().flatten().collect())
 }
 
 pub fn file(m: &Model, name: &str, drawn: &M) -> Result<Report> {
     let (frame, path) = (&m.case.frame, m.prints.join(format!("{name}.stl")));
-    let mut report = Report::new(format!("{name}.stl"));
-    match walls::check(&path, &WALLS) {
-        Err(fault) => report.faults.push(fault.to_string()),
-        Ok((shell, _)) => {
-            let [x, y, z] = shell.size;
-            report.what += &format!(
-                ": 1 closed oriented shell, {} triangles, {x:.3} x {y:.3} x {z:.3} mm, {:.5} cm3",
-                shell.count(),
-                shell.volume / 1000.
-            );
-        }
-    }
-    let part = match read(&path) {
-        Ok(part) if part.status().is_ok() && part.decompose().len() == 1 => part,
-        Ok(_) => {
-            report.expect(false, "not one closed solid");
-            return Ok(report);
-        }
-        Err(fault) => {
-            report.expect(false, format!("{fault:#}"));
-            return Ok(report);
-        }
+    // The keys slope against the file, and the walls with them.
+    let (mut report, part) = prints::check(&path, &frame.world(drawn), 3.)?;
+    let Some(part) = part else {
+        return Ok(report);
     };
-    let (from, to) = (low(&part)?, high(&part)?);
+    let from = low(&part)?;
     let kind = name.split_once('-').map_or("", |(_, kind)| kind);
     report.expect(from[2] >= -0.01, format!("{:.3} below the desk", from[2]));
     if starts(kind, &["base", "door"]) {
         report.expect(from[2] < 0.01, format!("{:.3} above the desk", from[2]));
     }
-    // Every print must fit one of the two smallest sizes of the maker.
-    let mut size = [0, 1, 2].map(|k| to[k] - from[k]);
-    size.sort_by(f64::total_cmp);
-    let [w, _, h] = size;
-    report.expect(
-        w >= 5. || (w >= 2. && h >= 10.),
-        format!("too small: {size:.2?}"),
-    );
-    let drawn = frame.world(drawn);
-    let ends = [(from, low(&drawn)?), (to, high(&drawn)?)];
-    let near = ends
-        .iter()
-        .all(|(a, b)| (0..3).all(|k| (a[k] - b[k]).abs() < 2e-5));
-    report.expect(near, "other bounds than in case.rs");
-    let apart = (&drawn - &part).volume().abs() + (&part - &drawn).volume().abs();
-    report.expect(apart < 0.02, format!("{apart:.3} mm³ apart from case.rs"));
 
     if kind == "base" {
         ring_pocket(m, &part, &mut report);
@@ -283,7 +242,6 @@ pub fn gaps(m: &Model) -> Result<Vec<Report>> {
     between("switch", "deck", 0.33);
     between("stab", "base", 0.15);
     between("holder", "deck", 0.30);
-    between("holder", "door", 0.35);
     between("packages", "lids", ERROR);
     between("stab", "socket", 0.30);
     between("stab", "door", 0.34);
@@ -299,7 +257,11 @@ pub fn gaps(m: &Model) -> Result<Vec<Report>> {
             &all["deck"],
             0.30,
         );
-        gap(out, &format!("{what} to door"), &bay.high, &bay.door, 0.35);
+        let holder = &bay.holder + &bay.lugs;
+        gap(out, &format!("{what} to door"), &holder, &bay.door, 0.35);
+        // A thumb pushes the door in by 0.54.
+        let what = format!("cell {} to door", i + 1);
+        gap(out, &what, &bay.coin, &bay.door, 1.0);
     }
     for (name, least) in [
         ("deck", 0.33),

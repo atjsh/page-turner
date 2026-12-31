@@ -12,7 +12,7 @@ pub struct Key {
     pub side: String,
     #[serde(rename = "key")]
     pub name: String,
-    /// The print of its keycap, hardware/keycaps/stl/cap-<cap>.stl.
+    /// The print of its keycap, hardware/keycaps/stl/cap-<cap>.stl. For a cover see `shared_covers`.
     pub cap: String,
     position: String,
     // Covers have no stem.
@@ -46,6 +46,18 @@ pub struct WireRow {
     pub to: String,
     pub route: String,
     pub bench: String,
+}
+
+/// The covers whose print other keyboards use too: ID and name of the print, hardware/keyboard/stl/cover-<name>.stl.
+pub fn shared_covers(path: &Path) -> Result<Vec<(String, String)>> {
+    let mut covers = vec![];
+    for row in csv::Reader::from_path(path)?.deserialize::<Key>() {
+        let key = row?;
+        if key.name == "cover" && !key.cap.is_empty() {
+            covers.push((key.id, key.cap));
+        }
+    }
+    Ok(covers)
 }
 
 /// Each index is a switch position. Covers occupy space but have no pins.

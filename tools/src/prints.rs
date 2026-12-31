@@ -37,6 +37,25 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
+/// Compares the slider and the covers that keyboards share.
+pub fn check_shared(folder: &Path, covers: &[(String, String)], dims: &Dims) -> Result<()> {
+    let slider = folder.join("power-slider.stl");
+    for id in ["knob-L", "knob-R"] {
+        compare(&slider, id, 3, dims)?;
+    }
+    ensure!(!covers.is_empty(), "no shared covers");
+    for (id, name) in covers {
+        // A cover lies level in the print and tilted in the table.
+        let path = folder.join(format!("cover-{name}.stl"));
+        compare(&path, &format!("cover-{id}"), 1, dims)?;
+    }
+    println!(
+        "The shared slider and {} covers match the model within {TOLERANCE} mm",
+        covers.len()
+    );
+    Ok(())
+}
+
 /// Compares the shared keycaps, in every slot, with each key of the table that takes them.
 pub fn check_caps(folder: &Path, keys: &[Key], dims: &Dims) -> Result<()> {
     ensure!(!keys.is_empty(), "no keys");
@@ -127,7 +146,7 @@ mod tests {
             ("right-deck-flex", "deck-R"),
             ("left-door-2-x2", "door-L1"),
             ("right-door-2", "door-R1"),
-            ("cover-R44", "cover-R44"),
+            ("cover-R20", "cover-R20"),
         ] {
             assert_eq!(part(stem).as_deref(), Some(name));
         }
