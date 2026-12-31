@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds all images of the three products inside a ZMK container: build.sh <workspace from prepare.sh> <output> [image...]
+# Builds the images of all products inside a ZMK container: build.sh <workspace from prepare.sh> <output> [image...]
 #   page_turner                                      Page Turner
 #   sleep_test_rule_on, sleep_test_rule_off          sleep current of a bare XIAO, see page-turner/sleep_test
 #   split_keyboard_air_left, split_keyboard_air_right
@@ -8,6 +8,8 @@
 #                                                    forget all pairings. Always both halves: flash both of these,
 #                                                    then both images above. After one alone they never connect again
 #   solid_keyboard_air, solid_keyboard_air_reset     Solid Keyboard Air, and the image that forgets its computer
+#   split_keyboard_pro_left, split_keyboard_pro_right, solid_keyboard_pro
+#                                                    the Pro keyboards: the same with their own Bluetooth name
 set -euo pipefail
 
 if [ $# -lt 2 ] || [ -z "$1" ] || [ -z "$2" ]; then
@@ -20,7 +22,8 @@ work=$(CDPATH= cd -- "$1" && pwd)
 mkdir -p -- "$2"
 out=$(CDPATH= cd -- "$2" && pwd)
 shift 2
-[ $# -gt 0 ] || set -- page_turner sleep_test_rule_{on,off} split_keyboard_air_{left,right}{,_reset} solid_keyboard_air{,_reset}
+[ $# -gt 0 ] || set -- page_turner sleep_test_rule_{on,off} split_keyboard_air_{left,right}{,_reset} solid_keyboard_air{,_reset} \
+    split_keyboard_pro_{left,right} solid_keyboard_pro
 
 # The checkout may belong to another user than the container's.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
@@ -41,6 +44,13 @@ both="$root/common/xiao.conf;$root/common/keyboard.conf"
 
 for name; do
     file=zmk
+    # Circuit and keys of a Pro keyboard are those of the Air one.
+    air=${name/_pro/_air}
+    named=()
+    case $name in
+    split_keyboard_pro_*) named=(-DCONFIG_ZMK_KEYBOARD_NAME='"Split Keyboard Pro"') ;;
+    solid_keyboard_pro) named=(-DCONFIG_ZMK_KEYBOARD_NAME='"Solid Keyboard Pro"') ;;
+    esac
     case $name in
     page_turner)
         image "$name" page_turner -S studio-rpc-usb-uart -- -DBOARD_ROOT="$root/page-turner" \
@@ -61,15 +71,15 @@ for name; do
         image "$name" "${name%_reset}" -- -DBOARD_ROOT="$root/split-keyboard-air" \
             -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
         ;;
-    split_keyboard_air_*)
-        image "$name" "$name" -- -DBOARD_ROOT="$root/split-keyboard-air" -DKEYMAP_FILE="$split/split_keyboard_air.keymap" \
-            -DEXTRA_CONF_FILE="$both;$root/split-keyboard-air/${name#split_keyboard_air_}.conf"
+    split_keyboard_air_* | split_keyboard_pro_*)
+        image "$name" "$air" -- "${named[@]}" -DBOARD_ROOT="$root/split-keyboard-air" -DKEYMAP_FILE="$split/split_keyboard_air.keymap" \
+            -DEXTRA_CONF_FILE="$both;$root/split-keyboard-air/${air#split_keyboard_air_}.conf"
         ;;
     solid_keyboard_air_reset)
         image "$name" solid_keyboard_air -- -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
         ;;
-    solid_keyboard_air)
-        image "$name" "$name" -- -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$both;$root/solid-keyboard-air/battery.conf" \
+    solid_keyboard_air | solid_keyboard_pro)
+        image "$name" "$air" -- "${named[@]}" -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$both;$root/solid-keyboard-air/battery.conf" \
             -DKEYMAP_FILE="$root/solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air.keymap"
         ;;
     *)

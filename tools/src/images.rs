@@ -1,5 +1,5 @@
 //! Checks the images of all products for the XIAO: address range, UF2 family and that both files hold the same bytes.
-//! Its tests also compare the keys of Split Keyboard Air with hardware/split-keyboard-air/enclosure/keys.csv.
+//! Its tests also compare the keys that the firmware types with the key tables.
 use anyhow::{Context, Result, bail, ensure};
 use ihex::{Reader, Record};
 use std::collections::BTreeMap;
@@ -255,6 +255,22 @@ mod tests {
                     .map_or_else(|_| usage(key).unwrap(), |n| 0x39 + n),
             };
             assert_eq!(code, fn_code, "Fn and {}{}", key.side, key.name);
+        }
+    }
+
+    // The Pro keyboards run the same firmware.
+    #[test]
+    fn pro_keyboards_have_the_keys_of_air() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../hardware");
+        let keys = |product: String| {
+            let table = key_table::read(&root.join(product).join("enclosure/keys.csv")).unwrap();
+            let real = table.into_iter().filter(|k| k.name != "cover");
+            real.map(|k| (k.name, k.side, k.matrix_row, k.matrix_col))
+                .collect::<Vec<_>>()
+        };
+        for product in ["split", "solid"] {
+            let [air, pro] = ["air", "pro"].map(|line| keys(format!("{product}-keyboard-{line}")));
+            assert!(air.len() >= 60 && air == pro, "{product}");
         }
     }
 
