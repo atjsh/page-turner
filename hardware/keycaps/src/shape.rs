@@ -3,7 +3,7 @@
 //! Manifold joins shapes still in use as a whole, others by their pieces, which changes the
 //! triangles of the print files.
 use crate::{SEAT, SKIRT, SLOTS, Shape, Top, lips};
-use cad::{C, M, Shape as _, block, stabiliser::BEHIND, union};
+use cad::{C, M, Shape as _, along_y, block, loft, rr, stabiliser::BEHIND, union};
 
 const SHOULDER: f64 = 9.20;
 const GRIP: f64 = SLOTS[0].1 / 2.;
@@ -20,44 +20,8 @@ fn round(radius: f64, z: f64, top: f64) -> M {
     cylinder(top - z, radius, radius, 64).translate(0., 0., z)
 }
 
-/// A rounded rectangle; radii are right rear, left rear, left front, right front.
-fn rr(x0: f64, x1: f64, y0: f64, y1: f64, r: [f64; 4]) -> Outline {
-    let corners = [
-        (r[0], x1 - r[0], y1 - r[0], 0.),
-        (r[1], x0 + r[1], y1 - r[1], 90.),
-        (r[2], x0 + r[2], y0 + r[2], 180.),
-        (r[3], x1 - r[3], y0 + r[3], 270.),
-    ];
-    let points = corners.into_iter().flat_map(|(r, cx, cy, t)| {
-        (0..9).map(move |i| {
-            let a = f64::to_radians(t + 90. * i as f64 / 8.);
-            [cx + r * a.cos(), cy + r * a.sin()]
-        })
-    });
-    points.collect()
-}
 fn square(half: f64, radius: f64) -> Outline {
     rr(-half, half, -half, half, [radius; 4])
-}
-
-/// Hulls each successive pair of (outline, z) rings.
-fn loft(rings: &[(Outline, f64)]) -> M {
-    let hulls = rings.windows(2).map(|pair| {
-        let points: Vec<_> = pair
-            .iter()
-            .flat_map(|(p, z)| p.iter().map(|&[x, y]| [x, y, *z]))
-            .collect();
-        M::hull_pts(&points)
-    });
-    union(&hulls.collect::<Vec<_>>())
-}
-
-/// A polygon in x and z, from y = `v` to `to`.
-pub(crate) fn prism(poly: &[[f64; 2]], v: f64, to: f64) -> M {
-    let section = C::from_simple_polygon(poly);
-    M::extrude(&section, to - v)
-        .rotate(90., 0., 0.)
-        .translate(0., to, 0.)
 }
 
 fn outside(half: f64, edges: &str, flat: bool) -> M {
@@ -130,7 +94,7 @@ fn roots(seat: f64, x0: f64, y0: f64, outer: f64) -> M {
             let points = [x0 - w, outer]
                 .into_iter()
                 .flat_map(|x| [y0 - w, outer].map(|y| [x, y]));
-            (points.collect(), seat - 0.30 * (1. - a.sin()))
+            (points.collect::<Vec<_>>(), seat - 0.30 * (1. - a.sin()))
         })
         .collect();
     let corner = loft(&rings);
@@ -307,7 +271,7 @@ fn sockets(k: &Shape) -> M {
                 [PINCH / 2., 9.00],
                 [PINCH / 2., 6.80],
             ];
-            spring.add(&prism(&pad, 0.96, 2.05).rotate(0., 0., 90.));
+            spring.add(&along_y(&pad, 0.96, 2.05).rotate(0., 0., 90.));
             let lead = C::from_simple_polygon(&[[2.55, 2.31], [2.96, 1.90], [2.96, 2.31]]);
             spring.add(&M::extrude(&lead, 2.55).translate(0., 0., 6.45));
             one.add(&spring.scale(1., j, 1.));

@@ -1,7 +1,6 @@
 //! The extensions of the skirt below the lower sides, which hide the gap to the case.
-use crate::shape::prism;
 use crate::{Shape, Top};
-use cad::{C, M, union};
+use cad::{C, M, along_y, union};
 
 /// The inside of a lip above an offset switch follows the housing taper.
 fn lip(z: f64, radius: f64) -> Vec<[f64; 2]> {
@@ -31,7 +30,7 @@ fn wall(lo: f64, hi: f64, z: f64, half: f64, reach: f64) -> M {
         [-half, 8.89],
         [edge, 7.91],
     ];
-    prism(&outline, lo, hi)
+    along_y(&outline, lo, hi)
 }
 fn mirrored(q: &M) -> M {
     q.mirror([1., 0., 0.])
@@ -44,7 +43,7 @@ pub fn lips(k: &Shape) -> M {
         // cover catches beside G and H.
         let side = wall(-8.40, 2.50, 6.00, 9., 0.18);
         let z = if k.top == Top::Bar { 6.90 } else { 6.18 };
-        let front = prism(&lip(z, 0.60), -8.40, 8.40).rotate(0., 0., 90.);
+        let front = along_y(&lip(z, 0.60), -8.40, 8.40).rotate(0., 0., 90.);
         let q = &(&front + &side) + &mirrored(&side);
         return if has('b') { q } else { q.rotate(0., 0., 180.) };
     }
@@ -52,7 +51,7 @@ pub fn lips(k: &Shape) -> M {
     if k.edges == "bl" || k.edges == "br" {
         // Esc and Del wrap their two inner sides, clear of the neck.
         let profile = lip(6.85, 0.50);
-        let side = prism(&profile, -7.50, 5.90);
+        let side = along_y(&profile, -7.50, 5.90);
         let flipped: Vec<_> = profile.iter().map(|&[x, z]| [-x - 7.50, z]).collect();
         let corner = M::revolve(&C::from_simple_polygon(&flipped), 64, 90.)
             .rotate(0., 0., 180.)
@@ -68,9 +67,9 @@ pub fn lips(k: &Shape) -> M {
     let front = wall(-hi, -lo, if free { 6.32 } else { 6.05 }, 9., 0.16).rotate(0., 0., 90.);
     if k.units == 1. {
         // B and Fn
-        let side = prism(&lip(6.60, 0.60), -8.40, 8.40);
+        let side = along_y(&lip(6.60, 0.60), -8.40, 8.40);
         if k.dx > 0. {
-            let rear = prism(&lip(6.90, 0.60), lo, hi).rotate(0., 0., -90.);
+            let rear = along_y(&lip(6.90, 0.60), lo, hi).rotate(0., 0., -90.);
             return &(&front + &rear) + &mirrored(&side);
         }
         let rear = wall(lo, hi, 6.55, 9., 0.16).rotate(0., 0., -90.);

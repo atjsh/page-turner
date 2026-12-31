@@ -31,6 +31,36 @@ pub fn rect(w: f64, d: f64, x: f64, y: f64, r: f64) -> C {
     let a = if r > 0. { offset(&a, r, 48) } else { a };
     a.translate(x, y)
 }
+/// The points of a rounded rectangle, nine to a corner. Radii: right rear, left rear, left front, right front.
+pub fn rr(x0: f64, x1: f64, y0: f64, y1: f64, r: [f64; 4]) -> Vec<[f64; 2]> {
+    let corners = [
+        (r[0], x1 - r[0], y1 - r[0], 0.),
+        (r[1], x0 + r[1], y1 - r[1], 90.),
+        (r[2], x0 + r[2], y0 + r[2], 180.),
+        (r[3], x1 - r[3], y0 + r[3], 270.),
+    ];
+    let points = corners.into_iter().flat_map(|(r, cx, cy, t)| {
+        (0..9).map(move |i| {
+            let a = f64::to_radians(t + 90. * i as f64 / 8.);
+            [cx + r * a.cos(), cy + r * a.sin()]
+        })
+    });
+    points.collect()
+}
+/// Hulls each successive pair of (outline, z) rings.
+pub fn loft<P: AsRef<[[f64; 2]]>>(rings: &[(P, f64)]) -> M {
+    let hulls: Vec<_> = rings
+        .windows(2)
+        .map(|pair| {
+            let points: Vec<_> = pair
+                .iter()
+                .flat_map(|(p, z)| p.as_ref().iter().map(|&[x, y]| [x, y, *z]))
+                .collect();
+            M::hull_pts(&points)
+        })
+        .collect();
+    union(&hulls)
+}
 /// Working on a solid step by step.
 pub trait Shape {
     fn add(&mut self, q: &M);
@@ -127,10 +157,14 @@ impl Place for Part {
 }
 
 pub trait BoardSolid {
-    fn solid(&self, z: f64) -> M;
+    fn solid(&self, z: f64) -> M {
+        self.drilled(z, 72)
+    }
+    /// The same with `sides` to each hole.
+    fn drilled(&self, z: f64, sides: i32) -> M;
 }
 impl BoardSolid for Board {
-    fn solid(&self, z: f64) -> M {
+    fn drilled(&self, z: f64, sides: i32) -> M {
         let outline = |edge: &[[f64; 2]]| {
             let plan = C::from_simple_polygon(edge);
             if plan.is_empty() {
@@ -149,7 +183,7 @@ impl BoardSolid for Board {
             };
             let d = pad.drill.get(1).copied().unwrap_or(w);
             let r = w.min(d) / 2.;
-            let end = C::circle(r, 72).translate(r - w / 2., r - d / 2.);
+            let end = C::circle(r, sides).translate(r - w / 2., r - d / 2.);
             let hole = if w == d {
                 end
             } else {

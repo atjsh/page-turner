@@ -789,6 +789,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "keyboard"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "csv",
+ "glam",
+ "serde",
+]
+
+[[package]]
 name = "keycaps"
 version = "0.1.0"
 dependencies = [
