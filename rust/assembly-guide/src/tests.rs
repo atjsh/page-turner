@@ -212,3 +212,15 @@ fn solder_at_the_end_of_a_wire_is_found() {
         Some("cube 8.8")
     );
 }
+
+/// Between keys only close neighbours are smaller, on a board with lettering all have one size.
+#[test]
+fn marks_leave_the_next_place_and_lettering_free() {
+    let places = [[0., 0.5, 0.], [4., 0.5, 0.], [24., 0.5, 0.]];
+    assert_eq!(
+        steps::room(&places, &[]),
+        [[2., 99.], [2., 99.], [10., 99.]]
+    );
+    let letters = cube(25.);
+    assert_eq!(steps::room(&places, &[&letters]), [[2., 1.]; 3]);
+}

@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { gunzipSync } from 'three/addons/libs/fflate.module.js';
 import type { Point, Track } from './motion.ts';
+import type { Room } from './marks.ts';
 import type { Leg, Wire } from './wires.ts';
 
 export type Step = {
@@ -11,6 +12,10 @@ export type Step = {
   wires?: Wire[];
   /** Solder that appears when its wire arrives. */
   joints?: string[];
+  /** Where wires are soldered in this step, in mm, and how far each mark may reach: to the next one and to lettering. */
+  marks?: [at: Point, room: Room][];
+  /** Solder that appears when its part has come, with the path of the part. */
+  lands?: Record<string, number>;
   seconds: number;
   view: Point;
   frame: [width: number, height: number, scale: number, x: number, y: number];
@@ -122,7 +127,7 @@ async function read(url: string) {
   const bends: Record<string, number> = scene.userData.bends;
   const views = Object.values(steps);
   const rounded = new Set(views.flatMap(s => s.round));
-  const solder = new Set(views.flatMap(s => s.joints ?? []));
+  const solder = new Set(views.flatMap(s => [...s.joints ?? [], ...Object.keys(s.lands ?? {})]));
   // Beyond 128 parts, individual draw calls and fitting every vertex miss the frame budget.
   const batch = views.some(s => Object.keys(s.parts).length > 128);
   const groups = new Map<string, { name: string; meshes: Mesh[] }>();

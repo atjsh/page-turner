@@ -64,6 +64,9 @@ struct Book {
     /// Solder of earlier steps, which is there before a wire is laid to it. All other solder comes with its wire.
     #[serde(default)]
     made: Vec<String>,
+    /// Figures that only lay wires, because the text solders both ends in other steps.
+    #[serde(default)]
+    elsewhere: Vec<String>,
     /// Parts whose rounded edges get a thin line, in all figures.
     #[serde(default)]
     round: Vec<String>,

@@ -21,7 +21,7 @@ export function tiltProgress(t: number, seconds: number) {
 /** Routed length of each segment and the boundaries between wires. */
 export function segments(wires: Leg[][], names?: Wire[]) {
   const start: number[] = [], end: number[] = [], span: number[] = [], diameter: number[] = [], done: number[] = [];
-  const begins: number[] = [], rgb: number[] = [];
+  const begins: number[] = [], rgb: number[] = [], wire: number[] = [];
   let length = 0;
   for (const [i, legs] of wires.entries()) {
     const name = names?.[i];
@@ -30,8 +30,8 @@ export function segments(wires: Leg[][], names?: Wire[]) {
     for (const leg of legs) {
       const points = leg.points.map(place);
       const first = length;
-      for (let i = 1; i < points.length; i++) {
-        const a = points[i - 1], b = points[i];
+      for (let k = 1; k < points.length; k++) {
+        const a = points[k - 1], b = points[k];
         const mm = 1000 * a.distanceTo(b);
         if (!mm) continue;
         a.toArray(start, start.length);
@@ -39,6 +39,7 @@ export function segments(wires: Leg[][], names?: Wire[]) {
         span.push(name?.laid ? -mm : length, name?.laid ? 0 : length + mm);
         rgb.push(...colour);
         diameter.push(leg.diameter);
+        wire.push(i);
         length += mm;
       }
       if (!(length > first && leg.diameter > 0)) throw new Error('Invalid wire route');
@@ -46,19 +47,19 @@ export function segments(wires: Leg[][], names?: Wire[]) {
     if (name?.laid) length = 0;
     while (done.length < diameter.length) done.push(name?.laid ? -1 : length);
   }
-  return { start, end, span, diameter, done, length, begins, rgb };
+  return { start, end, span, diameter, done, length, begins, rgb, wire };
 }
 
-/** When the wires reach a place, as a length from the first joint. */
-export function arrival({ start, end, span }: Pick<ReturnType<typeof segments>, 'start' | 'end' | 'span'>, place: Vector3) {
-  let near = Infinity, at = 0;
+/** Which wire ends at a place or passes it, and when, as a length from the first joint. */
+export function arrival({ start, end, span, wire }: ReturnType<typeof segments>, place: Vector3) {
+  let near = Infinity, at = 0, owner = 0;
   for (let i = 0; i < span.length / 2; i++) {
     for (const [points, k] of [[start, 0], [end, 1]] as const) {
       const distance = place.distanceTo(new Vector3().fromArray(points, 3 * i));
-      if (distance < near) [near, at] = [distance, span[2 * i + k]];
+      if (distance < near) [near, at, owner] = [distance, span[2 * i + k], wire[i]];
     }
   }
-  return at;
+  return { at, wire: owner };
 }
 
 export function lay(wires: Leg[][], names: Wire[], depth: DepthTexture, pixel: { value: Vector2 }, scale: { value: number }) {

@@ -6,6 +6,7 @@ import {
 import { cancel, request } from './frames.ts';
 import { arrowStep, startsTurn } from './input.ts';
 import { load, type Step } from './player-model.ts';
+import { DOT, mark, PALE, RING } from './marks.ts';
 import { place, pose } from './motion.ts';
 import { around } from './outline.ts';
 import { lay, palette, tiltProgress } from './wires.ts';
@@ -148,6 +149,7 @@ const centre = new Vector3();
 let drawing: Step['frame'];
 let wireWidth = 0, tilt = 0;
 let closeUp = false;
+let marks: ReturnType<typeof mark> | undefined;
 let turned: number[] | undefined;
 
 function aim([yaw, tilt, roll]: Step['view']) {
@@ -207,6 +209,10 @@ function arrange({ parts }: Model, f: Step, options?: HTMLElement) {
     line.frustumCulled = false;
     line.renderOrder = grey ? 2 : 3;
     scene.add(mesh, line);
+    if (f.lands && Object.hasOwn(f.lands, part.name)) {
+      const come = f.paths[f.lands[part.name]].keys.at(-1)![0];
+      motions.push(t => { mesh.visible = line.visible = t >= come; });
+    }
     if (f.joints?.includes(part.name)) {
       geo.body.computeBoundingBox();
       solder.push([geo.body.boundingBox!.getCenter(new Vector3()), mesh, line]);
@@ -262,7 +268,12 @@ function arrange({ parts }: Model, f: Step, options?: HTMLElement) {
     if (names?.length !== f.lay.length) throw new Error('Missing wire names');
     const path = lay(f.lay, names, buffer.depthTexture, pixel, scale);
     page.add(path.mesh);
-    const joints = solder.map(([place, ...meshes]) => [path.at(place), meshes] as const);
+    const joints = solder.map(([place, ...meshes]) => [path.at(place).at, meshes] as const);
+    const places = f.marks?.map(([at]) => place(at)) ?? [];
+    const spots = places.map(path.at);
+    const tints = spots.map(({ wire }) => new Color(palette[names[wire].colour]).convertLinearToSRGB().toArray());
+    const shown = marks = f.marks && mark(places, tints, f.marks.map(([, room]) => room), pixel);
+    if (shown) page.add(shown.mesh);
     controls = options;
     const legend = controls?.querySelector('div');
     const checks = controls?.querySelectorAll('input');
@@ -288,6 +299,10 @@ function arrange({ parts }: Model, f: Step, options?: HTMLElement) {
       solid.value = path.opaque.value = checks?.[0].checked ?? false;
       path.colours.value = checks?.[1].checked ?? true;
       path.reach.value = t * path.length;
+      if (shown) {
+        shown.colours.value = path.colours.value;
+        shown.set(spots.map(({ at, wire }) => t > 0 && path.reach.value > at - .01 ? DOT : path.reach.value < path.begins[wire] ? PALE : RING));
+      }
       if (legend) legend.style.visibility = path.colours.value ? '' : 'hidden';
       namesOnPage.forEach((item, i) => {
         item.classList.toggle('pending', path.reach.value < path.begins[i]);
@@ -347,6 +362,7 @@ function draw() {
   camera.right = height * w / h / 2;
   camera.left = -camera.right;
   camera.updateProjectionMatrix();
+  if (marks) [marks.ratio.value, marks.zoom.value] = [ratio, h / (1000 * height)];
   renderer.setRenderTarget(buffer);
   slack.value = 20 * height / h;
   renderer.setClearColor(empty);
@@ -443,6 +459,7 @@ export function stop() {
   controls?.remove();
   controls = undefined;
   page.clear();
+  marks = undefined;
   slider.remove();
   canvas.remove();
   drag = undefined;

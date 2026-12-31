@@ -4,7 +4,9 @@
 round = ["*/Cap/*"]
 wire = ["*/Wire/*", "*/Base wire/*", "*/Before/*", "*/Lead/*", "*/Stub/*", "*/End/*"]
 joint = ["*Joint*"]
-made = ["*/Back/Joint/XIAO/*", "*/Back/Port/Joint/*"]
+made = ["*/Back/Joint/XIAO/*", "*/Back/Port/Joint/*", "Reach*/Joint/*"]
+# Both ends of these wires are soldered in other steps.
+elsewhere = ["base-right-3v3", "base-left-3v3", "right-holder-1", "left-holder-1"]
 
 # What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
 [korean]
@@ -659,7 +661,7 @@ seconds = 1.5
 lay = [["Reach left/Wire/3V3"]]
 focus = ["Reach left/XIAO/*", "Reach left/Wire/3V3", "Reach left/Joint/3V3", "Power/fine/Letters J3 3 front", "Power/Joint/J3 3"]
 thin = ["Power/fine/*", "Reach left/XIAO/*"]
-black = ["Power/fine/Letters *front", "Reach left/Wire/*", "Reach left/Joint/3V3", "Power/Joint/J3 3"]
+black = ["Power/fine/Letters *front", "Reach left/Wire/*", "Power/Joint/J3 3"]
 
 [[figure]]
 name = "fit-sockets"
@@ -1443,7 +1445,7 @@ seconds = 4.0
 lay = [["Reach/Wire/D12"], ["Reach/Wire/D4"], ["Reach/Wire/D5"], ["Reach/Wire/5V"], ["Reach/Wire/G"]]
 focus = ["Reach/*", "Port/Joint/J1 *", "Port/fine/Letters J1 * front"]
 thin = ["Port/fine/*", "Reach/XIAO/*"]
-black = ["Port/fine/Letters *front", "Reach/Wire/*", "Reach/Joint/*", "Port/Joint/J1 *"]
+black = ["Port/fine/Letters *front", "Reach/Wire/*", "Port/Joint/J1 *"]
 
 [[figure]]
 name = "wire-left"
@@ -1458,7 +1460,7 @@ seconds = 2.6
 lay = [["Reach left/Wire/5V"], ["Reach left/Wire/G"]]
 focus = ["Reach left/*", "Power/fine/Letters J4 1 front", "Power/fine/Letters J4 2 front", "Power/Joint/J4 1", "Power/Joint/J4 2"]
 thin = ["Power/fine/*", "Reach left/XIAO/*"]
-black = ["Power/fine/Letters *front", "Reach left/Wire/*", "Reach left/Joint/*", "Power/Joint/J4 1", "Power/Joint/J4 2"]
+black = ["Power/fine/Letters *front", "Reach left/Wire/*", "Power/Joint/J4 1", "Power/Joint/J4 2"]
 
 [[figure]]
 name = "port-check"

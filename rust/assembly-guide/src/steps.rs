@@ -2,7 +2,7 @@
 use super::motion::{self, Track, Tracks};
 use super::*;
 use flate2::{Compression, write::GzEncoder};
-use rstar::AABB;
+use rstar::{AABB, Envelope};
 use serde_json::json;
 use std::{fs, process::Command};
 
@@ -153,6 +153,40 @@ pub(super) fn loose(legs: &[&serde_json::Value], parts: &[&Part]) -> Result<Opti
     Ok(all.find(|&(i, p)| !held(i, p)).map(|(_, p)| p))
 }
 
+/// The solder that a pad gets: `Board/fine/Pad R1 1` and `Board/Joint R1 1`, `Power/fine/Pad SW1 1` and `Power/Joint/SW1 1`.
+fn joint_of<'a>(pad: &str, parts: &'a [Part]) -> Option<&'a Part> {
+    let (board, place) = pad.split_once("/fine/Pad ")?;
+    parts.iter().find(|p| {
+        let rest = p.name.strip_prefix(board);
+        rest.and_then(|r| r.strip_prefix("/Joint")).map(|r| &r[1..]) == Some(place)
+    })
+}
+
+/// How far the mark at each place may reach: to the middle of the way to the next one, and to lettering.
+/// On a board all are as small as the smallest, because rings of two sizes there look like two kinds.
+pub(super) fn room(places: &[V3], letters: &[&Part]) -> Vec<[f64; 2]> {
+    let flat = |[x, y, _]: V3| [x, y, 0.];
+    let faces: Vec<[V3; 3]> = (letters.iter())
+        .flat_map(|p| p.faces.iter().map(|f| f.map(|c| flat(p.points[c]))))
+        // Upright faces are only lines from above.
+        .filter(|f| cross(sub(f[1], f[0]), sub(f[2], f[0]))[2].abs() > 1e-9)
+        .collect();
+    let least = |all: &mut dyn Iterator<Item = f64>| all.fold(99., f64::min);
+    let room = |(i, &p): (usize, &V3)| {
+        let others = places.iter().enumerate().filter(|(j, _)| *j != i);
+        [
+            least(&mut others.map(|(_, &q)| dot(sub(p, q), sub(p, q)).sqrt() / 2.)),
+            least(&mut faces.iter().map(|&f| distance(flat(p), f))),
+        ]
+    };
+    let mut rooms: Vec<_> = places.iter().enumerate().map(room).collect();
+    if !letters.is_empty() {
+        let all = [0, 1].map(|k| least(&mut rooms.iter().map(|r| r[k])));
+        rooms.fill(all);
+    }
+    rooms
+}
+
 pub(super) fn build(
     root: &Path,
     model: &Path,
@@ -272,6 +306,38 @@ pub(super) fn build(
                 .collect::<Result<Vec<_>>>()?;
             super::check::validate(f, &actors)?;
         }
+        // Where this step solders: at its wires, or on the black pads once a part has come to them.
+        let mut lands = BTreeMap::new();
+        if f.lay.is_empty() {
+            let pads = (shown.iter()).filter(|(_, style)| style.4);
+            for joint in pads.filter_map(|(pad, _)| joint_of(pad, parts)) {
+                let at = AABB::from_points(&joint.points).center();
+                let come = parts.iter().find_map(|p| {
+                    let path = shown.get(&p.name)?.0?;
+                    let reach = AABB::from_points(&p.points);
+                    let (low, high) = (reach.lower(), reach.upper());
+                    let over = (0..2).all(|k| low[k] - NEAR < at[k] && at[k] < high[k] + NEAR);
+                    over.then_some(path)
+                });
+                let come =
+                    come.with_context(|| format!("{}: nothing comes to {}", f.name, joint.name))?;
+                lands.insert(&joint.name, come);
+            }
+            for name in lands.keys() {
+                shown.insert(name, (None, false, 0.6, false, true, None));
+            }
+        }
+        // Here it solders wires.
+        let spots: Vec<&Part> = (parts.iter())
+            .filter(|p| !f.lay.is_empty() && solder.contains(&p.name.as_str()))
+            .collect();
+        let places: Vec<V3> = (spots.iter())
+            .map(|p| AABB::from_points(&p.points).center())
+            .collect();
+        let letters: Vec<_> = (parts.iter())
+            .filter(|p| p.name.contains("Letters") && all.contains(&p.name.as_str()))
+            .collect();
+        let room = room(&places, &letters);
         let seconds = f.seconds.unwrap_or(1.5);
         ensure!(seconds > 0. && seconds <= 4., "invalid duration");
         let mut lay = vec![];
@@ -311,12 +377,26 @@ pub(super) fn build(
             if let Some(name) = soldered(&legs, early)? {
                 bail!("{}: {name} is there before {}", f.name, wire[0]);
             }
+            let here = soldered(&legs, spots.iter().copied())?.is_some();
+            ensure!(
+                here != book.elsewhere.contains(&f.name),
+                "{}: {} is {}soldered here",
+                f.name,
+                wire[0],
+                if here { "" } else { "not " }
+            );
             lay.push(legs);
             // The player draws these itself.
             shown.retain(|name, _| !listed(wire, name));
         }
         let round: Vec<_> = shown.keys().filter(|n| listed(&book.round, n)).collect();
         let mut figure = json!({"seconds":seconds,"frame":views.get(f.name.as_str()),"view":f.view,"parts":shown,"paths":paths,"round":round});
+        if !places.is_empty() {
+            figure["marks"] = json!(places.iter().zip(room).collect::<Vec<_>>());
+        }
+        if !lands.is_empty() {
+            figure["lands"] = json!(lands);
+        }
         if !lay.is_empty() {
             figure["lay"] = json!(lay);
             figure["wires"] = json!(wires);

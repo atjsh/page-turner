@@ -44,7 +44,7 @@ test('solder appears when its wire arrives', () => {
   ]);
   const at = [[0,0,0], [3,0,4.3], [20,0,0], [20,5,0]].map(p => arrival(route, place(p as [number, number, number])));
   // The last one comes at the very end, so the player has to show it there.
-  assert.deepEqual(at, [0, 7, 7, 12]);
+  assert.deepEqual(at, [{ at: 0, wire: 0 }, { at: 7, wire: 0 }, { at: 7, wire: 1 }, { at: 12, wire: 1 }]);
   assert.equal(route.length, 12);
 });
 
