@@ -1,7 +1,8 @@
 //! The board file, the footprints and the rules.
 use super::{
     Board, Part,
-    foot::{Foot, Kind, TOOLING, wires},
+    foot::{Foot, Kind, TOOLING},
+    names,
     router::Tracks,
     sch,
     text::{n, uuid},
@@ -152,40 +153,6 @@ pub fn footprint(f: &Foot, part: Option<&Part>, board: &str) -> String {
     s + "  )\n"
 }
 
-/// Words on the underside: what belongs where, with the place in the frame of the part and the size.
-fn labels(b: &Board, p: &Part) -> Vec<(String, P, f64)> {
-    let named = |words: &[&str], y: f64, size: f64| {
-        let pads = words.iter().zip(&p.foot.pads);
-        pads.map(|(t, q)| (t.to_string(), [q.x, y], size)).collect()
-    };
-    match p.foot.name {
-        t if t.starts_with("MX") => {
-            let key = b.keys.iter().find(|k| k.at == p.at);
-            let other = key.and_then(|k| b.design.names.iter().find(|n| n.0 == k.id));
-            let word = p.value.replace("Bracket", "Br").replace("Backs", "Bs");
-            vec![(word, [other.map_or(3.6, |n| n.1), -3.9], 1.0)]
-        }
-        // The keys' diodes have no name, only their bar.
-        "SOD-123" if p.id.len() > 3 => vec![],
-        "SOD-123" | "R_0805" | "C_0805" | "C_1206" | "F_1206" | "SOT-23_under" => {
-            let y = if p.turn == 180. { -2.4 } else { 2.4 };
-            vec![(p.id.clone(), [0., y], 0.9)]
-        }
-        "SMD-4P_under" => vec![(p.id.clone(), [0., 0.], 1.0)],
-        "Adafruit_4396_wires" => named(&["V", "A5", "B5", "G"], 1.6, 0.8),
-        "Cell_wires_plus_left" | "Cell_wires_minus_left" => named(&["+", "-"], 1.7, 1.0),
-        "SSSS811101_under" => vec![("ON".into(), [-5.6, 1.0], 1.0)],
-        t if t == b.design.module.foot => {
-            let word = |(_, name, [x, y], side): (_, &str, P, f64)| {
-                let out = if name.len() > 1 { 1.5 } else { 1.25 };
-                (name.to_string(), [x + side * out, y], 0.8)
-            };
-            wires(&b.design.module).into_iter().map(word).collect()
-        }
-        _ => vec![],
-    }
-}
-
 const HEAD: &str = r#"(kicad_pcb
   (version 20260206)
   (generator "gen")
@@ -274,17 +241,12 @@ pub fn pcb(b: &Board, tracks: &Tracks) -> String {
     for p in &b.parts {
         s += &footprint(&p.foot, Some(p), name);
     }
-    let words = b.parts.iter().flat_map(|p| {
-        let words = labels(b, p).into_iter();
-        words.map(|(text, at, size)| (text, sheet(p.place(at)).map(n), size))
-    });
-    for (i, (text, [x, y], size)) in words.enumerate() {
-        let (id, thick) = (
-            uuid(&format!("{name}.label{i}")),
-            n((size * 0.16).max(0.13)),
-        );
+    for (i, w) in names::words(b).into_iter().enumerate() {
+        let ([x, y], id) = (sheet(w.at).map(n), uuid(&format!("{name}.label{i}")));
+        let (text, size, thick) = (&w.text, w.size, n(w.thick()));
+        let knockout = if w.strong { " knockout" } else { "" };
         s += &format!(
-            "  (gr_text \"{text}\" (at {x} {y} 0) (layer \"B.SilkS\") (uuid \"{id}\") (effects (font (size {size} {size}) (thickness {thick})) (justify mirror)))\n"
+            "  (gr_text \"{text}\" (at {x} {y} 0) (layer \"B.SilkS\"{knockout}) (uuid \"{id}\") (effects (font (size {size} {size}) (thickness {thick})) (justify mirror)))\n"
         );
     }
     s += &cuts(b);
@@ -340,8 +302,8 @@ pub fn project(name: &str) -> String {
         ("min_through_hole_diameter", 0.3),
         ("min_via_annular_width", 0.13),
         ("min_via_diameter", 0.5),
-        ("min_text_height", 0.8),
-        ("min_text_thickness", 0.12),
+        ("min_text_height", 1.0),
+        ("min_text_thickness", 0.15),
         ("min_silk_clearance", 0.0),
     ];
     let rules = rules

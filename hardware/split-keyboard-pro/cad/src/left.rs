@@ -33,7 +33,7 @@ pub const DESIGN: Design = Design {
                 x: 6.0,
                 y: 75.95,
                 step: 2.1,
-                names: 1.,
+                names: -1.,
                 pins: &["10", "9", "8"],
             },
         ],

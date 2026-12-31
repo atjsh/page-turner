@@ -3,7 +3,7 @@ mod length;
 mod moves;
 use crate::{
     Design,
-    board::{Board, foot::wires, jlc},
+    board::{Board, foot::wires, jlc, names},
     caps,
     case::{self, Unit},
     mx::BOARD,
@@ -243,7 +243,7 @@ pub fn board(b: &Board) -> Result<()> {
         let same = fs::read_to_string(&path).is_ok_and(|old| old == text);
         ensure!(same, "{} is not current", path.display());
     }
-    let faults = [b.conflicts(), jlc::reach(b)].concat();
+    let faults = [b.conflicts(), names::check(b), jlc::reach(b)].concat();
     ensure!(faults.is_empty(), "{name}: {}", faults.join("\n"));
     jlc::check(b)
 }

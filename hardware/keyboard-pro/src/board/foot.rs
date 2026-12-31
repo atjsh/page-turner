@@ -217,9 +217,9 @@ pub fn diode() -> Foot {
     Foot {
         // Open to the anode, a bar at the cathode.
         silk: vec![
-            Line("r0", [1.6, 1.0], [-2.4, 1.0], 0.12),
+            Line("r0", [1.6, 1.0], [-2.4, 1.0], 0.15),
             Line("r1", [-2.4, 1.0], [-2.4, -1.0], 0.25),
-            Line("r2", [-2.4, -1.0], [1.6, -1.0], 0.12),
+            Line("r2", [-2.4, -1.0], [1.6, -1.0], 0.15),
         ],
         ..chip(
             "SOD-123",
@@ -306,10 +306,10 @@ pub fn relay() -> Foot {
         ],
         model: model("relay"),
         zero: &[
-            ("1", -4.15, 1.27),
-            ("2", -4.15, -1.27),
-            ("3", 4.15, -1.27),
-            ("4", 4.15, 1.27),
+            ("1", 1.27, 4.15),
+            ("2", -1.27, 4.15),
+            ("3", -1.27, -4.15),
+            ("4", 1.27, -4.15),
         ],
         ..Foot::default()
     }
@@ -400,6 +400,8 @@ pub fn pin(name: &str) -> P {
         },
     }
 }
+/// Ends of the line between a wire pad and its name, from the middle of the pad.
+pub const TIE: P = [0.75, 1.35];
 /// The wires of the XIAO that lies in the case: pads in two blocks before it, left and right of its antenna.
 pub fn xiao(m: &Module) -> Foot {
     let pad = |(n, _, [x, y], _): (_, _, P, _)| Pad {
@@ -410,10 +412,16 @@ pub fn xiao(m: &Module) -> Foot {
         h: 1.3,
         kind: Kind::Under(0.7),
     };
+    // From each pad to its name.
+    let tie = |(n, _, [x, y], side): (_, _, P, f64)| {
+        let [from, to] = TIE.map(|d| [x + side * d, y]);
+        Line(n, from, to, 0.2)
+    };
     Foot {
         name: m.foot,
         text: "Wires AWG30 to a Seeed XIAO nRF52840 in the case, components up, port to the rear. Names as on the XIAO",
         pads: wires(m).into_iter().map(pad).collect(),
+        silk: wires(m).into_iter().map(tie).collect(),
         room: Some([-9.6, 9.6, -11.0, 11.0]),
         model: model(m.model),
         ..Foot::default()

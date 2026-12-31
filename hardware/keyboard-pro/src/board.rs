@@ -2,6 +2,7 @@
 pub mod foot;
 pub mod jlc;
 mod models;
+pub mod names;
 pub mod pcb;
 mod room;
 pub mod router;
@@ -158,8 +159,10 @@ fn outline(design: &Design, keys: &[Key], ear: bool) -> Vec<P> {
                     [15.0, 24.0],
                     [13.0, 23.3],
                     [11.0, 22.0],
-                    [8.2, 21.8],
-                    [8.0, 20.4],
+                    // Between the holder and the screw hole of the stabiliser of Shift.
+                    [8.51, 21.76],
+                    [7.84, 21.02],
+                    [7.7, 20.4],
                     [l, 20.4],
                 ];
             }
