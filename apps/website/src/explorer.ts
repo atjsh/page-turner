@@ -1,5 +1,5 @@
 import { gunzipSync } from 'fflate';
-import { Box3, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
+import { Box3, BufferGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, Vector3 } from 'three';
 import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
 import { cancel, request } from '@things/assembly-guide/frames';
@@ -25,7 +25,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     answer('.shade').then(response => response.arrayBuffer()),
   ]);
   model.updateMatrixWorld(true);
-  const shade = createShade(gunzipSync(new Uint8Array(shades)), model, parts, viewer.still);
+  const shade = createShade(gunzipSync(new Uint8Array(shades)), model, parts, viewer.still, 0.001 * viewer.travel);
   const canvas = element('model') as HTMLCanvasElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
@@ -62,6 +62,9 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     // surfaces, fills in depth only: just the nearest one shows, at any strength.
     const skins = [...equal.values()].map(sources => {
       const [first] = sources;
+      const rest = new InstancedBufferAttribute(new Float32Array(sources.flatMap(({ matrixWorld }) => matrixWorld.elements)), 16);
+      const { index, attributes } = first.geometry;
+      const shape = Object.assign(new BufferGeometry(), { index, attributes: { ...attributes, rest } });
       const material = first.material.clone();
       const veiled = Object.assign(material.clone(), { colorWrite: false, transparent: true });
       const dark = { value: 1 };
@@ -69,16 +72,16 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       let mesh: Surface = first;
       let veil: Surface;
       if (sources.length > 1) {
-        const all = new InstancedMesh(first.geometry, material, sources.length);
-        const under = new InstancedMesh(first.geometry, veiled, sources.length);
+        const all = new InstancedMesh(shape, material, sources.length);
+        const under = new InstancedMesh(shape, veiled, sources.length);
         under.instanceMatrix = all.instanceMatrix;
         all.frustumCulled = under.frustumCulled = false;
         for (const source of sources) source.layers.set(1);
         model.add(all);
         [mesh, veil] = [all, under];
       } else {
-        first.material = material;
-        veil = new Mesh(first.geometry, veiled);
+        Object.assign(first, { geometry: shape, material });
+        veil = new Mesh(shape, veiled);
       }
       Object.assign(veil, { renderOrder: 1, visible: false, raycast: () => {} });
       mesh.add(veil);
@@ -123,27 +126,27 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   const { inside } = viewer;
   const fade = (at: number) => inside ? between(inside.fade, at, smooth)[0] : 0;
 
-  /** How far the case or the caps have moved off, in metres. */
-  const APART = 0.012;
+  /** From 1 to 0 while a part moves off, over 12 mm. */
+  const near = ({ rest, track }: Piece) => 1 - smooth(Math.min(1, pose(track, rest, at).position.distanceTo(rest.position) / 0.012));
   const large = pieces.filter(({ name }) => name === 'Base' || viewer.caps.includes(name));
-  const apart = () => Math.max(...large.map(({ rest, track }) => pose(track, rest, at).position.distanceTo(rest.position)));
 
   /** Every part keeps its own colours. What stands in front of the lock, or of a selected part, turns see-through. */
   function paint() {
     const lock = selected ? 0 : fade(at);
     // The shade is made for the closed product.
-    const closed = single ? 0 : 1 - smooth(Math.min(1, apart() / APART));
+    const closed = single ? 0 : Math.min(...large.map(near));
     // The shadow on the desk would show through what is see-through.
     shade.paper.material.opacity = selected ? 0 : closed * (1 - lock) ** 3;
     shade.paper.visible = shade.paper.material.opacity > 0;
     for (const kind of kinds) {
       const active = selected?.all.includes(kind);
+      const dim = closed && closed * near(kind.pieces[0]);
       for (const { object } of kind.pieces) object.visible = !single || !!active;
       for (const { mesh, material, dark, veil, opacity } of kind.skins) {
         const shown = !inside || inside.materials.includes(material.name) || inside.parts.includes(kind.name);
         const ghost = single ? 0 : selected ? Number(!active) : shown ? 0 : lock * (inside.half[kind.name] ?? 1);
         // What shows through the others has light.
-        dark.value = active ? 0 : closed * (shown ? 1 - lock : 1);
+        dark.value = active ? 0 : dim * (shown ? 1 - lock : 1);
         if (mesh instanceof InstancedMesh) mesh.visible = !single || !!active;
         material.opacity = material.blendAlpha = opacity * (1 - 0.84 * ghost);
         const transparent = material.opacity < 1;
@@ -227,7 +230,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   // Each key: its cap, the stem of the switch below, and how far it is down, from 0 to 1.
   const keys = pieces.filter(({ name }) => viewer.caps.includes(name)).map(cap => {
     const below = pieces.find(({ name, key }) => key === cap.key && viewer.switches.includes(name));
-    return { id: cap.key!, cap, below, stem: below?.meshes.find(({ material }) => material.name === 'Switch stem'), depth: 0 };
+    return { id: cap.key!, cap, box: new Box3().setFromObject(cap.object), below, stem: below?.meshes.find(({ material }) => material.name === 'Switch stem'), depth: 0 };
   });
   type Button = typeof keys[number];
   // Pulling at a part that is still held: the parts that hold it, and how hard. Some hold by taking the
@@ -251,6 +254,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       cap.object.position.sub(new Vector3(0, way, 0).applyQuaternion(cap.object.quaternion));
       if (stem && below) stem.position.y = -way / below.object.scale.y;
     }
+    shade.press(keys);
     for (const { show, amount } of cables) show(plugged(amount));
     model.updateMatrixWorld();
     const back = spot.copy(model.matrixWorld).invert();
@@ -424,7 +428,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   }
   function release(button: Button) {
     held.delete(button);
-    if (button.depth < 1) return;
+    // On its way down it comes back by itself.
+    if (!button.depth || running.get('key ' + button.id)) return;
     tween('key ' + button.id, motion(150), t => {
       button.depth = (1 - t) ** 3;
       place();
@@ -478,18 +483,31 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     clearTimeout(touch.wait);
     if (touch.holds) release(touch.button!);
   }
+  /** No finger is left. The browser does not always say so of each one, and a key would stay down. */
+  function letGo() {
+    touches.forEach(drop);
+    touches.clear();
+    keys.forEach(release);
+  }
+  const lifted = (event: TouchEvent) => { if (!event.touches.length) letGo(); };
+  canvas.addEventListener('touchend', lifted);
+  canvas.addEventListener('touchcancel', lifted);
+  addEventListener('blur', letGo);
+  document.addEventListener('visibilitychange', letGo);
   canvas.addEventListener('pointerdown', event => {
     // three.js aims a pinch with page coordinates, which are wrong once the page has scrolled.
     controls.zoomToCursor = event.pointerType !== 'touch';
     if (event.button) return;
+    if (event.isPrimary) letGo();
     const { clientX: x, clientY: y } = event;
     const piece = under(x, y);
     const button = keyOf(piece);
     const touch: Touch = { x, y, time: event.timeStamp, piece, button, wait: 0, holds: false, tap: true, turns: false };
     touches.set(event.pointerId, touch);
-    if (!button) return;
-    // Wait a moment: it may be the start of a drag.
-    touch.wait = window.setTimeout(() => {
+    // Two fingers turn and zoom, and press nothing.
+    if (touches.size > 1) touches.forEach(drop);
+    else if (button) touch.wait = window.setTimeout(() => {
+      // Not at once: it may be the start of a drag.
       touch.holds = true;
       hold(button);
     }, 90);
