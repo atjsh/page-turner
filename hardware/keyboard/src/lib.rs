@@ -14,7 +14,7 @@ pub mod xiao;
 use cad::*;
 use std::f64::consts::PI;
 
-pub const U: f64 = 19.05;
+pub const U: f64 = switch::PITCH;
 /// Depth of the case.
 pub const D: f64 = 95.25;
 /// Rear end of the outside of the case.

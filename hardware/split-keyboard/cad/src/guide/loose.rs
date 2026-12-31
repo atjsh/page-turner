@@ -382,7 +382,7 @@ pub fn behind(g: &mut Guide, r: usize) {
         if !kept.iter().any(|k| name.starts_with(k)) || left_out.iter().any(|k| name.contains(k)) {
             continue;
         }
-        let turned = |[x, y, z]: [f64; 3]| [x - [0., RIGHT][r], 189.977 - y, 9.5 - z];
+        let turned = |[x, y, z]: [f64; 3]| [x - [0., RIGHT][r], BENCH[0] - y, BENCH[1] - z];
         let points = points.into_iter().map(turned).collect();
         let rest = name
             .strip_prefix(&format!("{half}/"))

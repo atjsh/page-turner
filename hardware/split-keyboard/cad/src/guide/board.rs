@@ -15,7 +15,7 @@ use keyboard::{
 use pcb_check as kicad;
 
 /// The wires of J1 and J2 by pad.
-const J1: [&str; 5] = ["D12", "D4", "D5", "5V", "G"];
+pub const J1: [&str; 5] = ["D12", "D4", "D5", "5V", "G"];
 const J2: [&str; 4] = ["A5", "V", "B5", "G"];
 
 /// The XIAO behind J1 on the bench.

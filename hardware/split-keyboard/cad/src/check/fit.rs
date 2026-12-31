@@ -1,5 +1,6 @@
 //! The published prints, and what is in the closed case: walls, overlaps, gaps, screws and wires.
 use super::*;
+use crate::guide::board::J1;
 use glam::dvec3;
 use keyboard::{D, U, cyl, seats, shell};
 
@@ -334,8 +335,6 @@ fn wire(m: &Model, name: &str, step: usize) -> Result<M> {
 }
 
 /// The wires that leave the board to the front at J1. Only the right half has them.
-const J1: [&str; 5] = ["D12", "D4", "D5", "5V", "G"];
-
 pub fn board_wires(m: &Model) -> Result<M> {
     let names = if m.r == 1 { &J1[..] } else { &[] };
     let wires = names.iter().map(|pin| wire(m, &format!("board {pin}"), 1));

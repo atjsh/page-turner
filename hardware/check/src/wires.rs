@@ -4,7 +4,10 @@ use crate::geometry::{WIRE_END, drill};
 use anyhow::{Context, Result, bail, ensure};
 use key_table::{Diode, Key, WireRow};
 use roxmltree::Document;
-use std::{collections::BTreeMap, fs, path::Path, sync::LazyLock};
+use std::{collections::BTreeMap, fs, path::Path};
+
+#[path = "../../split-keyboard/cad/src/places.rs"]
+mod places;
 
 pub fn check(doc: &Document, root: &Path, side: Side, mut pins: Nets, keys: &[Key]) -> Result<()> {
     // The switch/diode joints and the unused pin were checked in split::wiring.
@@ -77,15 +80,8 @@ fn point(s: &str) -> Result<Point> {
 
 // The deck rises 3 degrees. The controller, J1 and J2 are level, in the floor frame of the case.
 fn floor([x, y, z]: Point) -> Point {
-    static DEPTH: LazyLock<f64> = LazyLock::new(|| {
-        include_str!("../../split-keyboard/cad/src/case.rs")
-            .lines()
-            .find_map(|line| line.strip_prefix("pub const DEPTH: f64 = "))
-            .and_then(|s| s.trim_end_matches(';').parse().ok())
-            .expect("Expected a numeric DEPTH in case.rs")
-    });
     let (s, c) = 3_f64.to_radians().sin_cos();
-    [x, c * y - s * z, s * (y + 1.2) + c * (z + *DEPTH)]
+    [x, c * y - s * z, s * (y + 1.2) + c * (z + places::DEPTH)]
 }
 
 fn near(a: Point, b: Point) -> bool {
@@ -95,9 +91,9 @@ fn near(a: Point, b: Point) -> bool {
 // D0 and 5V share the rear row. The four Plus pads sit halfway between rows.
 fn xiao(pin: &str, side: Side) -> Result<Point> {
     let cx = if side == Side::Right {
-        8.75 * 19.05 - 10.85
+        places::WIDTH[1] * 19.05 - places::PORT
     } else {
-        10.85
+        places::PORT
     };
     let (x, i) = match pin {
         "D11" => (-8.9, 0.5),
@@ -124,11 +120,10 @@ fn route(row: &WireRow) -> Result<(Point, Point)> {
     let (a, b) = (point(start)?, point(end)?);
     let holder = row.from.starts_with("holder ");
     if holder || row.from.starts_with("XIAO ") && !row.to.starts_with("board ") {
-        // The open base faces the deck across a 2 mm gap (cad/src/guide.rs).
         let [x, y, z] = floor(if holder { b } else { a });
         let (pad, join) = endpoints(&row.bench).context("Missing open route")?;
         ensure!(
-            near(point(pad)?, [x, 189.977 - y, 9.5 - z]),
+            near(point(pad)?, [x, places::BENCH[0] - y, places::BENCH[1] - z]),
             "Wrong starting pad on bench"
         );
         ensure!(
@@ -242,7 +237,7 @@ fn verify(csv: &str, side: Side, mut labels: Nets, mut pins: Nets, mut ends: Poi
                     near(
                         floor(contact),
                         [
-                            hole.x() + if side == Side::Left { 5.8 } else { 0. },
+                            hole.x() + places::BOARD_X[usize::from(side == Side::Right)],
                             hole.y(),
                             WIRE_END
                         ]

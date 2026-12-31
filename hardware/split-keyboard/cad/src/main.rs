@@ -4,6 +4,7 @@ mod case;
 mod check;
 mod guide;
 mod outlet;
+mod places;
 mod postures;
 mod web;
 use anyhow::Result;

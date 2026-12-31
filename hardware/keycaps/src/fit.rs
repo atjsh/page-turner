@@ -3,13 +3,11 @@
 use crate::check::{CONTACT, Minima, bounds};
 use crate::{SEAT, SKIRT, SLOTS, Shape, dots, lips, shape, stl, turn};
 use anyhow::{Context, Result, ensure};
-use cad::{M, block, stabiliser::stab, switch};
+use cad::{M, block, stabiliser::stab, sweep::ERROR, switch};
 use indexmap::IndexMap;
 use rayon::prelude::*;
 use std::f64::consts::PI;
 
-/// The print allowance is one relative error, including between printed parts.
-const ERROR: f64 = 0.30;
 const ACTUATION: f64 = 1.60; // Islet 1.30 ± 0.30
 const NORMAL: f64 = 2.80;
 const STROKE: f64 = 3.05; // Islet 2.80 ± 0.25

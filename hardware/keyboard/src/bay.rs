@@ -1,5 +1,6 @@
 //! The bay of a coin cell in the base and the plate: holder, door with its screw and the post of its nut.
 use crate::{fasteners::*, *};
+use bought::holder::{DEPTH, END, RADIUS, SEAT, SHELF};
 
 /// Middle of a holder in y.
 const YC: f64 = 13.30;
@@ -72,14 +73,14 @@ pub fn tabs(x: f64) -> M {
         + &block(x + 11.0, x + 14.25, YC - 1.40, YC + 1.40, 0., 0.2)
 }
 
-/// MY-CP-0076 (BS-08-B2AA016) lying on its back, `height` high. PPA outline bounded by r11.15 arc and
-/// 15.70 stock depth, merging into the positive shoulder and its 13.00-wide contact shelf.
+/// The bought holder lying on its back, `height` high.
 pub fn holder(x: f64, height: f64) -> M {
-    let arc = M::cylinder(height, 11.15, 11.15, 128, false).translate(x, YC, 0.);
-    let mut middle = &arc ^ &block(x - 12., x + 12., YC - 7.85, YC + 7.85, -1., height + 1.);
-    // The positive tab has a 9.20 mm shoulder at full 15.70 depth.
-    middle.add(&block(x, x + 9.20, YC - 7.85, YC + 7.85, 0., height));
-    let shelf = block(x, x + 12.95, YC - 6.5, YC + 6.5, 0., height);
+    let (half, shelf) = (DEPTH / 2., SHELF / 2.);
+    let arc = M::cylinder(height, RADIUS, RADIUS, 128, false).translate(x, YC, 0.);
+    let mut middle = &arc ^ &block(x - 12., x + 12., YC - half, YC + half, -1., height + 1.);
+    // The shoulder at the positive tab has the full depth.
+    middle.add(&block(x, x + 9.20, YC - half, YC + half, 0., height));
+    let shelf = block(x, x + END, YC - shelf, YC + shelf, 0., height);
     &(&middle + &shelf) + &tabs(x)
 }
 
@@ -116,8 +117,8 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
             + &block(x + 12.95, x + 14.25, 12.9, 13.7, -0.85, 0.01),
     );
     let coin = inverted(cyl(x, 13.3, 10.0, 1.15, 4.35));
-    let hollow = &high - &inverted(cyl(x, 13.3, 10.15, 1.15, 7.0));
-    // The smaller screw sits 0.32 forward in the original head recess.
+    let hollow = &high - &inverted(cyl(x, 13.3, SEAT / 2., 1.15, 7.0));
+    // The screw stands 0.32 in front of the middle of its head recess.
     let mut door =
         &pad(x, 23.20, 2.22, 24.60, -pocket, 1.0, 1.3) + &cyl(sx, sy, 3.32, -pocket, 2.60);
     door.cut(

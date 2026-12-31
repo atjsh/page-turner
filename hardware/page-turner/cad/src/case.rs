@@ -64,7 +64,7 @@ pub fn bt1() -> &'static Part {
 fn power_x() -> f64 {
     -BOARDS["prod2-th"].parts["SW1"].x
 }
-/// Switch centre in the original slider drawing.
+/// Where x = 0 of the slider's own frame lies.
 fn knob() -> f64 {
     power_x() - 11.82
 }
@@ -199,13 +199,13 @@ fn recesses(board: &Board) -> (f64, f64, [[f64; 4]; 2]) {
         };
         let (mut a, mut b) = (a.min(b), a.max(b));
         let mut reach = board.edge.iter().map(|p| -side * p[0]).fold(0., f64::max);
-        // Preserve the original holder recess, including its sub-micron offsets.
+        // Far below what a printer does. They keep the published prints the same byte for byte.
         if side == 1. {
             (a, b, reach) = (a - 0.000150, b + 0.000003, reach + 0.000086)
         }
         [side, a - LEAD, b + GAP, reach + GAP]
     };
-    // Preserve the order of the triangles.
+    // This order too keeps the files the same.
     let sides = if board.name == "prod2-sm" {
         [-1., 1.]
     } else {

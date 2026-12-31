@@ -12,7 +12,7 @@ pub use lips::lips;
 pub use shape::{build, dots};
 
 /// Pitch of one unit.
-pub const U: f64 = 19.05;
+pub const U: f64 = cad::switch::PITCH;
 pub const SKIRT: f64 = 4.30;
 /// The face that bears on the switch.
 pub const SEAT: f64 = 8.62;

@@ -3,6 +3,9 @@ use crate::{M, Parts, block, linspace, overlap, union};
 use anyhow::{Context, Result};
 use rayon::prelude::*;
 
+/// One relative displacement of two parts by the errors of a print, not a sum of several.
+pub const ERROR: f64 = 0.30;
+
 pub fn low(q: &M) -> Result<[f64; 3]> {
     Ok(q.bounding_box().context("empty solid")?.min())
 }

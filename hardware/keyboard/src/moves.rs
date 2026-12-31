@@ -4,8 +4,6 @@ use crate::{bay::*, covers, fasteners::*, keys::Key, *};
 use cad::{stabiliser::stab, sweep::*};
 use rayon::prelude::*;
 
-/// One relative displacement of two parts by the errors of a print, not a sum of several.
-pub const ERROR: f64 = 0.30;
 /// Parts stop just short of the faces they bear on.
 pub const SHORT: f64 = 0.002;
 /// Where a plate turns down on its rear edge.

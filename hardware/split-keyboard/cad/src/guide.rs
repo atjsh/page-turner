@@ -10,7 +10,7 @@
 //! In both halves, Open/ are the wires while the deck stands up behind the base, Back/ is the open base behind the
 //! deck, and Name/ marks each key.
 //! wires.csv holds the routes and diodes.csv the diodes, both in the key frame.
-mod board;
+pub mod board;
 mod loose;
 pub mod wires;
 

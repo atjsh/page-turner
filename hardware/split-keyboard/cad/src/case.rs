@@ -1,4 +1,5 @@
 //! The case of the Split Keyboard. `half` draws one half with everything in it, `prints` the parts to print.
+pub use crate::places::*;
 use anyhow::Result;
 use cad::*;
 use keyboard::{
@@ -18,10 +19,6 @@ use std::{
     sync::LazyLock,
 };
 
-/// Height of the switch plane at the front above the floor. hardware/check/src/wires.rs reads this line.
-pub const DEPTH: f64 = 6.22;
-/// x of the port on the left half and of the outlet on the right one.
-pub const PORT: f64 = 10.85;
 /// The middle of the place for a magnet ring in the bottom of each half.
 pub const RING: [[f64; 2]; 2] = [[67.725, 56.702], [86.9625, 57.702]];
 /// The battery holders.
@@ -55,7 +52,7 @@ pub fn case(r: usize) -> Case {
             depth: DEPTH,
             pocket: 0.50,
         },
-        width: [7.25, 8.75][r] * U,
+        width: WIDTH[r] * U,
     }
 }
 pub fn rows(r: usize) -> impl Iterator<Item = &'static Key> {
@@ -63,7 +60,7 @@ pub fn rows(r: usize) -> impl Iterator<Item = &'static Key> {
 }
 /// Place of the shared board in the floor frame.
 pub fn shift(r: usize) -> [f64; 2] {
-    [[5.80, 0.], [0., 0.]][r]
+    [BOARD_X[r], 0.]
 }
 /// x of the controller.
 pub fn controller(r: usize) -> f64 {
@@ -156,9 +153,9 @@ fn deck(case: &Case, r: usize) -> Deck {
     }
     // Trunk channels only where the harness approaches the underside: y and x from, to.
     let channels: [&[[f64; 3]]; 2] = [
-        &[[19.05, 4.6, 103.0], [38.1, 129., w - 4.6]],
+        &[[U, 4.6, 103.0], [38.1, 129., w - 4.6]],
         &[
-            [19.05, 52., w - 4.6],
+            [U, 52., w - 4.6],
             [38.1, 4.6, 12.],
             [38.1, 74., 113.],
             [57.15, 108., w - 38.],
@@ -170,13 +167,13 @@ fn deck(case: &Case, r: usize) -> Deck {
             // Leave room for the wires between rows.
             q.cut(&block(0., w, y + 0.05, y + 2., -0.12, 1.));
             if r == 1 {
-                let from = if y == 19.05 { 62. } else { 0. };
+                let from = if y == U { 62. } else { 0. };
                 q.cut(&block(from, w, y + 0.05, y + 2., -0.70, 1.));
-            } else if y == 19.05 {
+            } else if y == U {
                 q.cut(&block(33., 74.8, y + 0.05, y + 2., -0.4, 1.));
             }
         }
-        if r == 1 && y == 19.05 {
+        if r == 1 && y == U {
             // Keep the Option pin beside the wire channel.
             q.cut(&cyl(124.7875, 15.715, 2.73, -2., 1.));
         }

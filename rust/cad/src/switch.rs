@@ -3,10 +3,12 @@ use crate::*;
 use anyhow::ensure;
 use std::sync::LazyLock;
 
+/// From key to key.
+pub const PITCH: f64 = 19.05;
 pub const SEAT: f64 = 2.20;
 pub const HEIGHT: f64 = 8.60;
 pub const PINS: [[f64; 2]; 2] = [[-3.80, 5.00], [-5.90, 0.]];
-pub const PEG: f64 = 2.4;
+const PEG: f64 = 2.4;
 const SIDES: i32 = 16;
 
 fn disc(r: f64, z: f64, end: f64) -> M {
