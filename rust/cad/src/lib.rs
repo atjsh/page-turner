@@ -9,7 +9,9 @@ pub mod switch;
 pub mod tools;
 pub mod walls;
 use anyhow::{Context, Result};
-pub use manifold3d::{CrossSection as C, JoinType, Manifold as M};
+pub use manifold3d::{
+    CrossSection as C, JoinType, Manifold as M, triangulation::triangulate_polygons,
+};
 pub use pcb_check::{Board, PAGE_ORIGIN, Pad, Part, SPLIT_ORIGIN};
 use std::{fs::File, path::Path};
 use stl_io::{Normal, Triangle, Vertex};

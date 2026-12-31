@@ -741,6 +741,8 @@ dependencies = [
  "equivalent",
  "hashbrown",
  "rayon",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -796,6 +798,7 @@ dependencies = [
  "cad",
  "csv",
  "glam",
+ "rayon",
  "serde",
 ]
 
@@ -1344,9 +1347,17 @@ dependencies = [
  "cad",
  "clap",
  "csv",
+ "glam",
+ "indexmap",
+ "key-table",
+ "keyboard",
  "keycaps",
+ "lexpr",
+ "pcb-check",
  "rayon",
  "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

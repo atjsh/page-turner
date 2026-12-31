@@ -35,6 +35,7 @@ pub struct Place {
     pub post: Post,
 }
 
+#[derive(Clone)]
 pub struct Bay {
     /// Door with its screw seat.
     pub door: M,
@@ -61,7 +62,8 @@ pub struct Bay {
     pub xy: [f64; 2],
 }
 
-fn tabs(x: f64) -> M {
+/// Contacts of a holder at x.
+pub fn tabs(x: f64) -> M {
     &block(x - 11.85, x - 8.0, YC - 0.90, YC + 0.90, 0., 0.2)
         + &block(x + 11.0, x + 14.25, YC - 1.40, YC + 1.40, 0., 0.2)
 }

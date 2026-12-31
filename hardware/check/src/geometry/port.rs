@@ -1,5 +1,5 @@
 //! Match the shared board outline, drills and retaining lands to the enclosure.
-//! Run `cargo run -p pcb-check`. All coordinates here are mm in the floor frame of enclosure/geometry.py.
+//! Run `cargo run -p pcb-check`. All coordinates here are mm in the floor frame of the case (hardware/keyboard).
 use super::{Copper, Shape, attr, min_gap, rect};
 use anyhow::{Context, Result, bail, ensure};
 use geo::{BoundingRect, Euclidean, Length, MultiLineString, Point, Rect};

@@ -46,14 +46,14 @@ fn shell(span: f64, edge: &str) -> M {
 }
 
 /// Where a cover lies. Local u follows the insertion, v points in from the case edge.
-struct Axes {
-    origin: [f64; 2],
-    u: [f64; 2],
-    v: [f64; 2],
-    length: f64,
+pub(crate) struct Axes {
+    pub origin: [f64; 2],
+    pub u: [f64; 2],
+    pub v: [f64; 2],
+    pub length: f64,
 }
 
-fn axes(key: &Key) -> Axes {
+pub(crate) fn axes(key: &Key) -> Axes {
     let e = key.edges.as_str();
     let (a, b) = (key.start, key.y - 0.5 * U);
     let w = U * key.span;
@@ -88,7 +88,7 @@ pub fn way(key: &Key) -> [f64; 2] {
     axes(key).u
 }
 
-fn placed(key: &Key, q: &M) -> M {
+pub(crate) fn placed(key: &Key, q: &M) -> M {
     let Axes {
         origin: [x, y],
         u: [a, b],
@@ -99,7 +99,7 @@ fn placed(key: &Key, q: &M) -> M {
 }
 
 /// u of the nose, of the separate rigid toe and of the anti-roll guide, all along the same edge.
-fn offsets(key: &Key) -> (f64, Option<f64>, Option<f64>) {
+pub(crate) fn offsets(key: &Key) -> (f64, Option<f64>, Option<f64>) {
     if axes(key).length < 20. {
         (3.50, None, None)
     } else {
@@ -137,6 +137,11 @@ pub fn hook(key: &Key, lift: f64, beam: f64) -> M {
         );
     }
     placed(key, &q.translate(0., 0., 0.25))
+}
+
+/// A raised mark inside a cover, 1.10 exposed and 0.15 embedded in the roof.
+pub fn mark([x, y]: [f64; 2]) -> M {
+    M::cylinder(1.25, 1.10, 1.10, 64, false).translate(x, y, 6.90)
 }
 
 /// The cover of a row without a key. `dot` is the place of a raised mark inside, to tell it from the others.
@@ -198,8 +203,7 @@ pub fn lid(key: &Key, dot: Option<[f64; 2]>) -> M {
     }
     q.add(&placed(key, &shoe.translate(0., 0., 0.25)));
     match dot {
-        // 1.10 exposed, 0.15 embedded in the roof.
-        Some([x, y]) => &q + &M::cylinder(1.25, 1.10, 1.10, 64, false).translate(x, y, 6.90),
+        Some(at) => &q + &mark(at),
         None => q,
     }
 }

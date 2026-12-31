@@ -117,13 +117,15 @@ pub fn plate(case: &Case, cuts: &[M], fills: &[M]) -> M {
 
 const SET: f64 = 2.05;
 const INNER: f64 = 3.05;
-const WALL_TOP: f64 = 4.50;
+/// Lower and upper end of the wall round the keys.
+pub const NECK: f64 = 0.42;
+pub const WALL_TOP: f64 = 4.50;
 
 /// The wall round the keys, on top of the plate.
 pub fn wall(case: &Case) -> M {
     let w = case.width;
     let cut = rr(SET, w - SET, SET, D - SET, [0.95; 4]);
-    &loft(&[(&cut, 0.42), (&cut, WALL_TOP)]) - &block(INNER, w - INNER, INNER, D - INNER, 0.0, 6.0)
+    &loft(&[(&cut, NECK), (&cut, WALL_TOP)]) - &block(INNER, w - INNER, INNER, D - INNER, 0.0, 6.0)
 }
 
 /// Air beside a long skirt.

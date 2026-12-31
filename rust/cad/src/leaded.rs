@@ -66,6 +66,13 @@ pub fn axial(a: DVec3, b: DVec3, [length, d]: [f64; 2], lead: f64, deep: f64) ->
     ]
 }
 
+/// The cathode ring of a diode drawn by `axial`, `from` the end of its body near a. It stands a little proud.
+pub fn ring(a: DVec3, b: DVec3, [length, d]: [f64; 2], from: f64) -> M {
+    let way = (b - a) / (b - a).length();
+    let at = (a + b) / 2. + dvec3(0., 0., d / 2.) - way * (length / 2. - from);
+    between(at, at + way * 0.45, d + 0.04, 32)
+}
+
 /// An electrolytic capacitor that lies on the board: middle of its lead side, and direction to its top.
 pub fn can(base: DVec3, way: DVec3, d: f64, length: f64) -> M {
     let way = way / way.length();
@@ -87,7 +94,10 @@ pub fn to92() -> M {
 
 /// A wire as one skin, so that its bends draw no lines.
 pub fn tube(p: &[DVec3], d: f64) -> Mesh {
-    const SIDES: usize = 12;
+    skin(p, d, 12)
+}
+/// The same with another number of sides.
+pub fn skin(p: &[DVec3], d: f64, sides: usize) -> Mesh {
     let n = p.len();
     let ways = (0..n).map(|k| match k {
         0 => p[1] - p[0],
@@ -108,15 +118,15 @@ pub fn tube(p: &[DVec3], d: f64) -> Mesh {
         let from = from - way * from.dot(way);
         let from = from / from.length();
         let up = way.cross(from);
-        mesh.points.extend((0..SIDES).map(|i| {
-            let (s, c) = (i as f64 * (TAU / SIDES as f64)).sin_cos();
+        mesh.points.extend((0..sides).map(|i| {
+            let (s, c) = (i as f64 * (TAU / sides as f64)).sin_cos();
             (at + (from * c + up * s) * d / 2.).to_array()
         }));
         side = Some(from);
     }
-    mesh.faces = crate::sides(SIDES, n).collect();
-    let last = ((n - 1) * SIDES) as u32;
-    for i in 1..SIDES as u32 - 1 {
+    mesh.faces = crate::sides(sides, n).collect();
+    let last = ((n - 1) * sides) as u32;
+    for i in 1..sides as u32 - 1 {
         mesh.faces
             .extend([[0, i + 1, i], [last, last + i, last + i + 1]])
     }

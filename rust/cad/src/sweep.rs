@@ -27,6 +27,16 @@ pub fn along<const N: usize>(way: &[[f64; N]], n: usize) -> Vec<[f64; N]> {
         .collect()
 }
 
+/// `n` points from each corner of a way up to the next one, then its end.
+pub fn steps<const N: usize>(way: &[[f64; N]], n: usize) -> Vec<[f64; N]> {
+    let leg = |p: &[[f64; N]]| {
+        let (a, b) = (p[0], p[1]);
+        (0..n).map(move |i| between(a, b, i as f64 / n as f64))
+    };
+    let points = way.windows(2).flat_map(leg);
+    points.chain(way.last().copied()).collect()
+}
+
 pub fn pick(from: &Parts, keep: impl Fn(&str) -> bool) -> Parts {
     let some = from.iter().filter(|(name, _)| keep(name));
     some.map(|(name, q)| (name.clone(), q.clone())).collect()
@@ -100,6 +110,21 @@ pub struct Report {
 }
 
 impl Report {
+    pub fn new(what: impl Into<String>) -> Self {
+        Self {
+            what: what.into(),
+            faults: vec![],
+            notes: vec![],
+        }
+    }
+
+    /// Notes the fault unless `ok`.
+    pub fn expect(&mut self, ok: bool, fault: impl Into<String>) {
+        if !ok {
+            self.faults.push(fault.into());
+        }
+    }
+
     pub fn print(&self) {
         println!("{} {}", word(self.faults.is_empty()), self.what);
         for line in self.notes.iter().chain(&self.faults) {
@@ -111,6 +136,12 @@ impl Report {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn steps_have_each_corner_once() {
+        let way = steps(&[[0., 0.], [1., 0.], [1., 4.]], 2);
+        assert_eq!(way, [[0., 0.], [0.5, 0.], [1., 0.], [1., 2.], [1., 4.]]);
+    }
 
     #[test]
     fn a_sweep_names_pose_and_part() {

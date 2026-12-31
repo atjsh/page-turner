@@ -19,6 +19,7 @@ plotters = { version = "0.3", default-features = false, features = ["bitmap_back
 serde = { version = "1", features = ["derive"] }
 cad = { path = "rust/cad" }
 keycaps = { path = "hardware/keycaps" }
+keyboard = { path = "hardware/keyboard" }
 indexmap = "2"
 glam = { version = "0.34", default-features = false, features = ["std", "f64"] }
 serde_json = "1"

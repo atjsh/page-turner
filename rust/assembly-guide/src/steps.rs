@@ -103,7 +103,7 @@ pub(super) fn build(
         if book.figure.iter().any(|f| !f.lay.is_empty()) {
             serde_json::from_slice(
                 &fs::read(model.with_extension("routes.json"))
-                    .context("regenerate the wire routes with parts.py")?,
+                    .context("regenerate the wire routes with split-keyboard-cad guide")?,
             )?
         } else {
             BTreeMap::new()

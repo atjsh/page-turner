@@ -38,12 +38,11 @@ test('the names in the list of Bluetooth devices', () => {
 });
 
 test('the place of the ring', () => {
-  // case.py counts from the left on both halves, and from a corner 0.725 mm outside the case.
-  const pairs = text => [...text.matchAll(/\(([\d.]+), ([\d.]+)\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  // case.rs counts from the left on both halves, and from a corner 0.725 mm outside the case.
+  const pairs = text => [...text.matchAll(/\[([\d.]+), ([\d.]+)\]/g)].map(([, x, y]) => [Number(x), Number(y)]);
   const width = Number(read('hardware/split-keyboard/enclosure/dimensions.csv').match(/^base-R,([\d.]+)/m)[1]);
-  const [left, right] = pairs(read('hardware/split-keyboard/enclosure/case.py').match(/^RING = .*$/m)[0]);
+  const [left, right] = pairs(read('hardware/split-keyboard/cad/src/case.rs').match(/^pub const RING: .*$/m)[0]);
   const places = [[left[0] - 0.725, left[1]], [width + 0.725 - right[0], right[1]]].map(([side, front]) => [Math.round(side), Math.round(front - 0.725)]);
-  assert.deepEqual(pairs(read('hardware/split-keyboard/manual/postures.py').match(/^RINGS = .*$/m)[0].replace('((', '(')), places);
   const [korean, english] = ['ko', 'en'].map(language => read(`apps/website/src/manual/${language}/split-keyboard.mdx`));
   for (const [i, [side, front]] of places.entries()) {
     assert.ok(korean.includes(`${side} mm, 앞면에서 ${front} mm`) || i && korean.includes(`${side} mm와 ${front} mm`), `ko ${side} ${front}`);

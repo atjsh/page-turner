@@ -75,14 +75,14 @@ fn point(s: &str) -> Result<Point> {
     Ok([xyz[0], xyz[1], xyz[2]])
 }
 
-// The deck rises 3 degrees. The controller, J1 and J2 are level, in the floor frame of geometry.py.
+// The deck rises 3 degrees. The controller, J1 and J2 are level, in the floor frame of the case.
 fn floor([x, y, z]: Point) -> Point {
     static DEPTH: LazyLock<f64> = LazyLock::new(|| {
-        include_str!("../../split-keyboard/enclosure/geometry.py")
+        include_str!("../../split-keyboard/cad/src/case.rs")
             .lines()
-            .find_map(|line| line.strip_prefix("DEPTH = "))
-            .and_then(|s| s.split_whitespace().next()?.parse().ok())
-            .expect("Expected a numeric DEPTH in geometry.py")
+            .find_map(|line| line.strip_prefix("pub const DEPTH: f64 = "))
+            .and_then(|s| s.trim_end_matches(';').parse().ok())
+            .expect("Expected a numeric DEPTH in case.rs")
     });
     let (s, c) = 3_f64.to_radians().sin_cos();
     [x, c * y - s * z, s * (y + 1.2) + c * (z + *DEPTH)]
@@ -124,7 +124,7 @@ fn route(row: &WireRow) -> Result<(Point, Point)> {
     let (a, b) = (point(start)?, point(end)?);
     let holder = row.from.starts_with("holder ");
     if holder || row.from.starts_with("XIAO ") && !row.to.starts_with("board ") {
-        // The open base faces the deck across a 2 mm gap (manual/parts.py).
+        // The open base faces the deck across a 2 mm gap (cad/src/guide.rs).
         let [x, y, z] = floor(if holder { b } else { a });
         let (pad, join) = endpoints(&row.bench).context("Missing open route")?;
         ensure!(
@@ -143,7 +143,7 @@ fn route(row: &WireRow) -> Result<(Point, Point)> {
 
 fn board_contacts(side: Side, labels: &mut Nets, ends: &mut Points) {
     // Solder points in the key frame, in mm. Keep these independent of the routes
-    // that manual/parts.py uses to draw the leads. Only the first left holder turns.
+    // that cad/src/guide.rs uses to draw the leads. Only the first left holder turns.
     let tab = |x| [x, 13.672, 0.466];
     for (label, pin, left, right) in [
         ("holder 1 +", "BT1.1", tab(3.83), tab(73.78)),

@@ -6,6 +6,7 @@ pub mod board;
 pub mod covers;
 pub mod fasteners;
 pub mod keys;
+pub mod moves;
 pub mod seats;
 pub mod shell;
 pub mod xiao;
@@ -27,7 +28,7 @@ pub struct Frame {
 }
 
 /// Cosine and sine of the slope.
-fn slope() -> (f64, f64) {
+pub fn slope() -> (f64, f64) {
     let a = PI / 60.;
     (a.cos(), a.sin())
 }

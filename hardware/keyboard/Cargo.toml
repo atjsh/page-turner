@@ -10,3 +10,4 @@ csv.workspace = true
 serde.workspace = true
 cad.workspace = true
 glam.workspace = true
+rayon.workspace = true

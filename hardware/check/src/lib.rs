@@ -80,16 +80,16 @@ pub struct Board {
 pub const PAGE_ORIGIN: [f64; 2] = [120., 90.];
 pub const SPLIT_ORIGIN: [f64; 2] = [39., 172.9];
 
-fn all<'a>(v: &'a Value, name: &'a str) -> impl Iterator<Item = &'a Value> {
+pub fn all<'a>(v: &'a Value, name: &'a str) -> impl Iterator<Item = &'a Value> {
     v.list_iter()
         .into_iter()
         .flatten()
         .filter(move |x| x.get(0).and_then(Value::as_symbol) == Some(name))
 }
-fn field<'a>(v: &'a Value, key: &'static str) -> Result<&'a Value> {
+pub fn field<'a>(v: &'a Value, key: &'static str) -> Result<&'a Value> {
     all(v, key).next().with_context(|| format!("Missing {key}"))
 }
-fn text(v: &Value, i: usize) -> Result<&str> {
+pub fn text(v: &Value, i: usize) -> Result<&str> {
     v.get(i)
         .and_then(|v| v.as_str().or_else(|| v.as_symbol()))
         .context("Expected text")
@@ -103,7 +103,7 @@ fn xy(v: &Value, key: &'static str) -> Result<[f64; 2]> {
     let p = field(v, key)?;
     Ok([num(p, 1)?, num(p, 2)?])
 }
-fn at(v: &Value) -> Result<[f64; 3]> {
+pub fn at(v: &Value) -> Result<[f64; 3]> {
     let t = field(v, "at")?;
     Ok([
         num(t, 1)?,

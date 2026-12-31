@@ -1,4 +1,4 @@
-# Drawings of the assembly guide and the user guide. The parts come from parts.py.
+# Drawings of the assembly guide and the user guide. The parts come from cad/src/guide.rs.
 # cargo run --release -p assembly-guide -- split-keyboard
 
 round = ["*/Cap/*"]

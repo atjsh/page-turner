@@ -33,7 +33,8 @@ pub struct Seat {
     pub peg: M,
 }
 
-fn socket(x: f64, y: f64, turn: i32, lift: f64) -> M {
+/// Room round the body and the pins of a switch under the plate.
+pub fn socket(x: f64, y: f64, turn: i32, lift: f64) -> M {
     let mut parts: Vec<_> = rects(turn)
         .iter()
         .enumerate()

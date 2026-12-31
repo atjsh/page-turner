@@ -25,6 +25,17 @@ impl From<&M> for Mesh {
     }
 }
 impl Mesh {
+    /// Several meshes as one.
+    pub fn joined(meshes: impl IntoIterator<Item = Self>) -> Self {
+        let mut all = Self::default();
+        for q in meshes {
+            let first = all.points.len() as u32;
+            all.points.extend(q.points);
+            all.faces
+                .extend(q.faces.iter().map(|f| f.map(|i| i + first)));
+        }
+        all
+    }
     pub fn bounds(&self) -> [[f64; 3]; 2] {
         let (mut low, mut high) = ([f64::INFINITY; 3], [f64::NEG_INFINITY; 3]);
         for p in &self.points {
