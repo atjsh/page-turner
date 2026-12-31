@@ -4,11 +4,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
-const read = path => readFileSync(new URL(`src/manual/${path}`, import.meta.url), 'utf8');
+const read = (path: string) => readFileSync(new URL(`src/manual/${path}`, import.meta.url), 'utf8');
 const products = ['page-turner', 'split-keyboard', 'solid-keyboard'];
 
 /** A guide with the steps that it takes from other files. */
-function guide(path) {
+function guide(path: string) {
   const text = read(path);
   const files = Object.fromEntries([...text.matchAll(/^import (\w+) from '\.\/(.+\.mdx)';$/gm)].map(([, name, file]) => [name, file]));
   return text.replace(/^<(\w+)[^\n]*\/>$/gm, (tag, name) => files[name] ? read(`${path.split('/')[0]}/${files[name]}`) : tag);
@@ -20,16 +20,16 @@ for (const product of products) test(`${product}: every step that moves has a sq
   for (const name of steps) for (const language of ['en', 'ko']) {
     let drawing;
     try { drawing = read(`${product}/${name}.svg`); } catch { drawing = read(`${product}/${name}.${language}.svg`); }
-    const [w, h] = drawing.match(/viewBox="([^"]+)"/)[1].split(' ').slice(2);
+    const [w, h] = drawing.match(/viewBox="([^"]+)"/)![1].split(' ').slice(2);
     assert.equal(w, h, name);
     assert.ok(drawing.includes('data-paper="'), name);
   }
 });
 
 /** The steps in a file with meshes, from the first chunk of the GLB. */
-function stepsOf(file) {
+function stepsOf(file: string): Record<string, { marks?: unknown; lands?: unknown }> {
   const glb = gunzipSync(readFileSync(new URL(`public/${file}`, import.meta.url)));
-  return JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12))).scenes[0].extras.steps;
+  return JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).scenes[0].extras.steps;
 }
 
 /** All of them by the product with the drawing and its name, as the guides give them. */

@@ -23,10 +23,10 @@ for (const board of ['page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].m
 
 /** A part of a case ends in the letter of the case, and a stabiliser in its key, by the hand. */
 for (const [product, columns] of [['split-keyboard', { left: 'L', right: 'R' }], ['solid-keyboard', { count: '[SLR]' }]]) test(`${product}: screws, nuts and stabilisers`, () => {
-  const items = JSON.parse(readFileSync(`${hardware}${product}/manual/parts.json`, 'utf8'));
+  const items: Record<string, Record<string, number>> = JSON.parse(readFileSync(`${hardware}${product}/manual/parts.json`, 'utf8'));
   const placed = readFileSync(`${hardware}${product}/enclosure/dimensions.csv`, 'utf8');
   for (const [name, item] of Object.entries(items)) for (const [column, side] of Object.entries(columns)) {
-    assert.equal(item[column], placed.match(new RegExp(`^(door-)?${name}-${side}`, 'gm')).length, `${name}, ${column}`);
+    assert.equal(item[column], placed.match(new RegExp(`^(door-)?${name}-${side}`, 'gm'))?.length, `${name}, ${column}`);
   }
 });
 

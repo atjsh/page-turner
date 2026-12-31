@@ -6,14 +6,14 @@ import { downloads } from './src/manual/downloads.ts';
 import { shared } from './src/manual/shared.ts';
 
 process.chdir(import.meta.dirname);
-const files = name => downloads.find(download => download.name === name).files();
-const stl = (slug, name) => readFileSync(`../../hardware/${slug}/enclosure/stl/${name}.stl`);
-const triangles = file => Buffer.from(file).readUInt32LE(80);
-const common = slug => slug.endsWith('-keyboard')
+const files = (name: string) => downloads.find(download => download.name === name)!.files() as Record<string, Uint8Array>;
+const stl = (slug: string, name: string) => readFileSync(`../../hardware/${slug}/enclosure/stl/${name}.stl`);
+const triangles = (file: Uint8Array) => Buffer.from(file).readUInt32LE(80);
+const common = (slug: string) => slug.endsWith('-keyboard')
   ? shared(slug, readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8'))
   : [];
 
-for (const [slug, doors] of [['page-turner', 0], ['split-keyboard', 3], ['solid-keyboard', 2]]) {
+for (const [slug, doors] of [['page-turner', 0], ['split-keyboard', 3], ['solid-keyboard', 2]] as const) {
   test(`${slug}: every way of printing has the same parts`, () => {
     const names = Object.keys(files(`${slug}-sls`));
     assert.equal(names.filter(name => /^(\w+-)?door/.test(name)).length, doors, 'battery doors');
@@ -53,7 +53,7 @@ for (const slug of ['split-keyboard', 'solid-keyboard']) test(`${slug}: the prin
 test('how the shared prints lie on the bed for FDM', () => {
   const all = files('split-keyboard-fdm');
   /** What rests on the bed, in mm², and the height. */
-  const lying = name => {
+  const lying = (name: string) => {
     const file = Buffer.from(all[name]);
     let [rests, height] = [0, 0];
     for (let at = 84; at < file.length; at += 50) {
@@ -64,7 +64,7 @@ test('how the shared prints lie on the bed for FDM', () => {
     return { rests, height };
   };
   // The slider stands on its lower face, a cover on its top.
-  for (const [name, height, least] of [['power-slider-x2.stl', 5.6, 20], ['cover-L40.stl', 5.95, 400], ['cover-R44.stl', 5.95, 400]]) {
+  for (const [name, height, least] of [['power-slider-x2.stl', 5.6, 20], ['cover-L40.stl', 5.95, 400], ['cover-R44.stl', 5.95, 400]] as const) {
     const found = lying(name);
     assert(Math.abs(found.height - height) < 0.001 && found.rests > least, `${name}: ${JSON.stringify(found)}`);
   }

@@ -777,7 +777,7 @@
   }
 }
 
-/* On paper, and in the PDF that pdf.mjs makes of it: a manual on A4 with a cover, the contents and numbered pages. */
+/* On paper, and in the PDF that pdf.ts makes of it: a manual on A4 with a cover, the contents and numbered pages. */
 @page {
   size: A4;
   margin: 15mm 20mm 20mm;
@@ -850,7 +850,7 @@
     zoom: 1;
   }
 
-  /* The contents, with the page numbers that pdf.mjs finds out. */
+  /* The contents, with the page numbers that pdf.ts finds out. */
   .manual nav {
     break-before: page;
   }

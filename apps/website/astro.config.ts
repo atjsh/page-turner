@@ -1,16 +1,22 @@
-import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri';
+import { satteri, satteriHeadingIdsPlugin, type SatteriProcessorOptions } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
+import type { AstroUserConfig } from 'astro';
 import { defineConfig } from 'astro/config';
 import { existsSync, readFileSync } from 'node:fs';
-import pdf from './pdf.mjs';
+import pdf from './pdf.ts';
 import en from './src/locales/en.json';
 import ko from './src/locales/ko.json';
 
 // The oldest browsers that get the 3D viewer. Older ones still show the page, with a picture instead.
 const browsers = ['chrome109', 'edge109', 'firefox113', 'safari15.4'];
 
+type Plugin = Exclude<Extract<NonNullable<SatteriProcessorOptions['hastPlugins']>[number], { name: string }>, Function>;
+type Element = Parameters<Extract<NonNullable<Plugin['element']>, { filter: string[] }>['visit']>[0];
+type Child = Element['children'][number];
+const isElement = (node: Child): node is Extract<Child, { type: 'element' }> => node.type === 'element';
+
 // Every heading of a guide ends in a link to itself. The sign "#" comes from the style, so the contents stay without it.
-const headingLinks = {
+const headingLinks: Plugin = {
   name: 'heading-links',
   element: {
     filter: ['h2', 'h3', 'h4'],
@@ -25,32 +31,32 @@ const headingLinks = {
 // a row of buttons, first the one for the 3D picture, if steps.json beside the drawings has one of them.
 // The assembly guides number them. The chapters of a user guide are separate tasks, so it does not.
 const words = { en: en.guide, ko: ko.guide };
-const element = (tagName, properties, children = []) => ({ type: 'element', tagName, properties, children });
+const element = (tagName: string, properties: Element['properties'], children: Child[] = []) => ({ type: 'element' as const, tagName, properties, children });
 /** How large a drawing must be on paper, in mm, for lettering of 2 mm. Nothing if it has none. A square one says how much of it is
  * enough, and fills a frame of the given width or more. */
-function paper(drawing, width) {
+function paper(drawing: string, width: number) {
   const enough = drawing.match(/data-paper="([^"]+)"/)?.[1].split(' ').map(Number);
-  const page = drawing.match(/viewBox="([^"]+)"/)[1].split(' ').slice(2).map(Number);
-  const high = across => enough ? Math.ceil(across * enough[1] / page[1]) : 0;
+  const page = drawing.match(/viewBox="([^"]+)"/)![1].split(' ').slice(2).map(Number);
+  const high = (across: number) => enough ? Math.ceil(across * enough[1] / page[1]) : 0;
   if (!drawing.includes('<text')) return [0, high(width)];
-  const lettering = Math.min(...[...drawing.matchAll(/ font-size="([\d.]+)"/g)].map(([, size]) => size));
+  const lettering = Math.min(...[...drawing.matchAll(/ font-size="([\d.]+)"/g)].map(([, size]) => Number(size)));
   const [w, h] = (enough ?? page).map(side => Math.ceil(2.05 * side / lettering));
   return [w, Math.max(h, high(Math.max(w, width)))];
 }
-const steps = {
+const steps: Plugin = {
   name: 'steps',
   element: {
     filter: ['h3'],
     visit(heading, context) {
-      const below = context.parent(heading).children.slice(context.indexOf(heading) + 1).filter(({ type }) => type === 'element');
+      const below = (context.parent(heading).children as Child[]).slice(context.indexOf(heading)! + 1).filter(isElement);
       const [paragraph, list] = below;
       if (paragraph?.tagName !== 'p' || list?.tagName !== 'ol') return;
-      const drawings = paragraph.children.filter(({ type, value }) => type !== 'text' || value.trim());
-      if (drawings.some(({ tagName }) => tagName !== 'img')) return;
-      const [, language, use] = context.fileURL.pathname.match(/manual\/(\w+)\/.+?(-guide)?\.mdx$/);
-      const { step, play } = words[language];
-      const pages = drawings.map(({ properties: { src } }) => readFileSync(new URL(src, context.fileURL), 'utf8'));
-      const images = drawings.map(({ properties: { src, alt } }, i) => ({ src, alt, ...(pages[i].includes('data-paper') && { className: ['full'] }) }));
+      const drawings = paragraph.children.filter(child => child.type !== 'text' || child.value.trim()).map(child => isElement(child) && child.tagName === 'img' && child.properties);
+      if (!drawings.every(drawing => !!drawing)) return;
+      const [, language, use] = context.fileURL!.pathname.match(/manual\/(\w+)\/.+?(-guide)?\.mdx$/)!;
+      const { step, play } = words[language as keyof typeof words];
+      const pages = drawings.map(({ src }) => readFileSync(new URL(String(src), context.fileURL), 'utf8'));
+      const images = drawings.map(({ src, alt }, i) => ({ src: String(src), alt, ...(pages[i].includes('data-paper') && { className: ['full'] }) }));
       const sizes = pages.map((page, i) => paper(page, i ? 40 : 72));
       // On paper the first drawing is beside the text, in a frame of 72 by 62 mm or as much larger as its lettering needs. One that
       // would leave too little for the text and the other drawings gets the whole width.
@@ -62,15 +68,15 @@ const steps = {
       const product = images[0].src.split('/').at(-2);
       const playable = new URL(`src/manual/${product}/steps.json`, import.meta.url);
       const figures = existsSync(playable) ? JSON.parse(readFileSync(playable, 'utf8')) : [];
-      const name = ({ src }) => src.match(/([^/]+?)(?:\.(?:en|ko))?\.svg$/)[1];
-      const files = Array.isArray(figures) ? Object.fromEntries(figures.map(id => [id, ''])) : figures;
+      const name = ({ src }: { src: string }) => src.match(/([^/]+?)(?:\.(?:en|ko))?\.svg$/)![1];
+      const files: Record<string, string> = Array.isArray(figures) ? Object.fromEntries(figures.map(id => [id, ''])) : figures;
       const moving = images.find(image => Object.hasOwn(files, name(image)));
       if (moving) {
         const mark = element('svg', { viewBox: '0 0 24 24', ariaHidden: 'true' }, [element('path', { d: 'M9 7v10l8-5z' })]);
         buttons.unshift(element('button', { type: 'button', className: moving.className ? ['play', 'edge'] : ['play'], dataFigure: name(moving), dataFile: [product, files[name(moving)]].filter(Boolean).join('.'), ariaLabel: play, ariaPressed: 'false' },
           [element('img', { ...moving, alt: '' }), mark]));
       }
-      const count = [];
+      const count: Child[] = [];
       if (!use) {
         // Numbered.astro counts them, as a guide can consist of several files.
         count.push(element('span', {}, [{ type: 'text', value: step }]), { type: 'text', value: ' ' });
@@ -87,21 +93,21 @@ const steps = {
 };
 
 // three.js brings copies of other projects, which the list of licences cannot see. Their own packages are used instead.
-const copies = {
+const copies: NonNullable<NonNullable<AstroUserConfig['vite']>['plugins']>[number] = {
   name: 'copies',
   generateBundle(_, files) {
-    const copy = Object.values(files).flatMap(file => file.moduleIds ?? []).find(id => id.includes('/three/examples/jsm/libs/'));
+    const copy = Object.values(files).flatMap(file => file.type === 'chunk' ? file.moduleIds : []).find(id => id.includes('/three/examples/jsm/libs/'));
     if (copy) this.error(`Import this from its own package, so that its licence is listed: ${copy}`);
   },
 };
 
 // Classes for what the style would need ":has" for, which the oldest browsers above do not know.
-const classes = {
+const classes: Plugin = {
   name: 'classes',
   element: {
     filter: ['p', 'table'],
     visit(node, context) {
-      const images = parent => parent.children.reduce((sum, child) => sum + (child.tagName === 'img') + (child.children ? images(child) : 0), 0);
+      const images = (parent: Element): number => parent.children.filter(isElement).reduce((sum, child) => sum + Number(child.tagName === 'img') + images(child), 0);
       if (node.tagName === 'p' && images(node) > 1) context.setProperty(node, 'className', ['drawings']);
       if (node.tagName === 'table' && images(node)) context.setProperty(node, 'className', ['pictured']);
     },

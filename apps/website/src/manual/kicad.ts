@@ -1,4 +1,4 @@
-// Read KiCad files without KiCad. bom.test.mjs compares the parts with KiCad's own list.
+// Read KiCad files without KiCad. bom.test.ts compares the parts with KiCad's own list.
 type Node = (string | Node)[];
 
 /** A file as nested lists: (at 1 2) is ['at', '1', '2']. */
