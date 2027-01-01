@@ -3,7 +3,7 @@
 import { Picture } from 'astro:assets';
 import Layout from '../../../Layout.astro';
 import { light, lines, rows } from '../../../compare';
-import { still, tile } from '../../../gallery';
+import { tile } from '../../../gallery';
 import { address, languages, speak, type Language } from '../../../i18n';
 import { families } from '../../../products';
 
@@ -14,7 +14,7 @@ const { language, family, family: { slug, products } } = Astro.props as { langua
 const t = speak(language);
 const title = t(`${slug}.compare`);
 ---
-<Layout language={language} path={`/${slug}/compare/`} title={title} description={t(`${slug}.description`)} picture={still(products[0].slug)} product={family}>
+<Layout language={language} path={`/${slug}/compare/`} title={title} description={t('families.comparison', { name: t(`${slug}.name`) })} product={family}>
   <h1>{title}</h1>
   <table class="compare">
     <thead>

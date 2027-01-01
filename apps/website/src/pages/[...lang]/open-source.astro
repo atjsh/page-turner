@@ -4,10 +4,8 @@ import { outDir } from 'astro:config/server';
 import { readFile } from 'node:fs/promises';
 import Layout from '../../Layout.astro';
 import firmwareTexts from '../../../../../firmware/images/LICENSES.txt?raw';
-import { still } from '../../gallery';
 import { languages, speak, type Language } from '../../i18n';
 import { license } from '../../legal';
-import { products } from '../../products';
 
 export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
 const { language } = Astro.props as { language: Language };
@@ -35,7 +33,7 @@ const firmware = [
   ['libgcc', 'https://gcc.gnu.org/onlinedocs/gccint/Libgcc.html', 'GPL-3.0 with GCC Runtime Library Exception'],
 ];
 ---
-<Layout language={language} path="/open-source/" title={t('openSource.title')} description={t('openSource.title')} picture={still(products[0].slug)}>
+<Layout language={language} path="/open-source/" title={t('openSource.title')} description={t('openSource.description')}>
   <article class="text">
     <h1>{t('openSource.title')}</h1>
 

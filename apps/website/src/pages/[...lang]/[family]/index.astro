@@ -3,7 +3,7 @@
 import { Picture } from 'astro:assets';
 import Layout from '../../../Layout.astro';
 import { line } from '../../../compare';
-import { still, tile } from '../../../gallery';
+import { tile } from '../../../gallery';
 import { address, languages, speak, type Language } from '../../../i18n';
 import { families } from '../../../products';
 
@@ -14,7 +14,7 @@ const { language, family: { slug, products } } = Astro.props as { language: Lang
 const t = speak(language);
 const name = t(`${slug}.name`);
 ---
-<Layout language={language} path={`/${slug}/`} title={name} description={t(`${slug}.description`)} picture={still(products[0].slug)}>
+<Layout language={language} path={`/${slug}/`} title={name} description={t(`${slug}.description`)}>
   <h1>{name}</h1>
   <p>{t(`${slug}.line`)}</p>
   <ul class="family">

@@ -5,7 +5,7 @@ import Close from '../../../Close.astro';
 import Explorer from '../../../Explorer.astro';
 import Layout from '../../../Layout.astro';
 import Space from '../../../Space.astro';
-import { film, still } from '../../../gallery';
+import { film } from '../../../gallery';
 import { address, languages, speak, type Language } from '../../../i18n';
 import { pages, products } from '../../../products';
 import type { Product } from '../../../sequence';
@@ -20,7 +20,7 @@ const name = t(`${slug}.name`);
 const movie = film(slug);
 const poster = movie && await getImage({ src: movie.poster, format: 'jpg', quality: 92 });
 ---
-<Layout language={language} path={`/${slug}/`} title={name} description={t(`${slug}.description`)} picture={still(slug)}>
+<Layout language={language} path={`/${slug}/`} title={name} description={t(`${slug}.description`)}>
   <h1>{name}</h1>
   <p>{t(`${slug}.line`)}</p>
 

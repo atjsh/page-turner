@@ -1,16 +1,14 @@
 ---
 // The licence of this project.
 import Layout from '../../Layout.astro';
-import { still } from '../../gallery';
 import { languages, speak, type Language } from '../../i18n';
 import { license } from '../../legal';
-import { products } from '../../products';
 
 export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
 const { language } = Astro.props as { language: Language };
 const t = speak(language);
 ---
-<Layout language={language} path="/license/" title={t('license.title')} description={t('license.scope')} picture={still(products[0].slug)}>
+<Layout language={language} path="/license/" title={`MIT ${t('license.title')}`} description={t('license.description')}>
   <article class="text">
     <h1>{t('license.title')}</h1>
     <p>{t('license.scope')}</p>

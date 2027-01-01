@@ -5,7 +5,6 @@ import type { ImageMetadata, MarkdownInstance } from 'astro';
 import { Image } from 'astro:assets';
 import Layout from '../../../Layout.astro';
 import Numbered from '../../../Numbered.astro';
-import { still } from '../../../gallery';
 import { license, notice } from '../../../legal';
 import { address, languages, speak, type Language } from '../../../i18n';
 import { has, manuals, products, text } from '../../../products';
@@ -32,7 +31,7 @@ const title = t(`titles.${manual}`, { name: t(`${slug}.name`) });
 const { Content, frontmatter } = guide;
 const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 ---
-<Layout language={language} path={`/${slug}/${manual}/`} title={title} description={frontmatter.description} picture={still(slug)} product={product}>
+<Layout language={language} path={`/${slug}/${manual}/`} title={title} description={frontmatter.description} product={product}>
   <style is:inline set:html={`@page { @bottom-left { content: "${title}"; } } @page :first { @bottom-left { content: none; } }`}></style>
   <template id="wire-options">
     <div class="wire-tools">

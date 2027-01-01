@@ -1,9 +1,10 @@
 {
   "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
-  "home": "Page Turner, Split Keyboard 120, Solid Keyboard 120, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and Solid Keyboard Pro.",
+  "home": "Page Turner, wireless keyboards and more",
   "language": "Choose your language",
+  "languageDescription": "Read the product pages and guides in English or Korean.",
   "pages": { "overview": "Overview", "compare": "Compare", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications" },
-  "titles": { "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
+  "titles": { "language": "Choose your language", "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications" },
   "menu": "Menu",
   "back": "Back",
   "legal": {
@@ -18,10 +19,12 @@
   },
   "license": {
     "title": "License",
+    "description": "The MIT License covers the design files, firmware, guides and this website.",
     "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
+    "description": "The credits list the licenses for the website, firmware, board library and music in the Page Turner film.",
     "website": "Website",
     "firmware": "Firmware",
     "hardware": "Board part library",
@@ -160,6 +163,7 @@
     }
   },
   "specs": {
+    "description": "The {{name}} specifications include size, weight, switches, connections and battery type.",
     "layout": "Key layout",
     "held": { "N": "forgets the connected computer and waits for a new one.", "B": "gets the keyboard ready for new firmware.", "M": "unlocks ZMK Studio over USB." },
     "remap": "You can change the keys in ZMK Studio over USB.",
@@ -192,6 +196,7 @@
     "nylon": "White nylon"
   },
   "families": {
+    "comparison": "Compare the switches, size and weight of the {{name}} 120, Air and Pro.",
     "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches" },
     "line": "{{kind}}, {{height}}\u00a0high",
     "each": "{{value}} in each half",
@@ -203,21 +208,23 @@
   "split-keyboard": {
     "name": "Split Keyboard",
     "line": "A 62-key wireless keyboard in two halves",
-    "description": "A 62-key wireless keyboard in two halves: Split Keyboard 120, Air and Pro.",
+    "description": "Split Keyboard 120, Air and Pro each have 62 keys in two halves connected by Bluetooth.",
+    "photos": { "white": { "shows": "Split Keyboard 120, Air and Pro from top to bottom, each in two halves" } },
     "all": "Explore all Split Keyboards",
     "compare": "Compare Split Keyboards"
   },
   "solid-keyboard": {
     "name": "Solid Keyboard",
     "line": "A 60-key wireless keyboard",
-    "description": "A 60-key wireless keyboard: Solid Keyboard 120, Air and Pro.",
+    "description": "Solid Keyboard 120, Air and Pro each have 60 keys and connect by Bluetooth or USB-C.",
+    "photos": { "white": { "shows": "Solid Keyboard 120, Air and Pro from top to bottom" } },
     "all": "Explore all Solid Keyboards",
     "compare": "Compare Solid Keyboards"
   },
   "page-turner": {
     "name": "Page Turner",
     "line": "A two-key keyboard for e-readers",
-    "description": "A two-key keyboard for e-readers. The left and right arrow keys turn the pages. Connects by Bluetooth LE or USB-C.",
+    "description": "Two arrow keys turn pages on an e-reader over Bluetooth LE or USB-C.",
     "photos": { "white": { "shows": "The white Page Turner with its two keys, from the front" } },
     "usage": "The left and right arrow keys press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.",
     "steps": ["Closed", "Power off", "Undo the screw", "Open the base", "Take out the battery", "Spread apart"],
@@ -237,7 +244,7 @@
   "split-keyboard-120": {
     "name": "Split Keyboard 120",
     "line": "A 62-key wireless keyboard in two halves, with rubber domes",
-    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth. Its keys stand on rubber domes.",
+    "description": "This 62-key wireless keyboard has rubber domes and two halves linked by Bluetooth.",
     "photos": {
       "white": { "shows": "The left and right halves of the white Split Keyboard 120, from the front" },
       "left": { "name": "Left", "shows": "The left half from the front" },
@@ -269,7 +276,7 @@
   "solid-keyboard-120": {
     "name": "Solid Keyboard 120",
     "line": "A 60-key wireless keyboard with rubber domes",
-    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C. Its keys stand on rubber domes.",
+    "description": "This 60-key wireless keyboard uses rubber domes and connects by Bluetooth or USB-C.",
     "photos": {
       "white": { "shows": "The white Solid Keyboard 120 from the front" }
     },
@@ -298,7 +305,7 @@
   "split-keyboard-air": {
     "name": "Split Keyboard Air",
     "line": "A 62-key wireless keyboard in two halves, with low-profile switches",
-    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth. Its low-profile switches can be swapped without soldering.",
+    "description": "This 62-key wireless keyboard has two halves and low-profile switches you can replace without soldering.",
     "photos": {
       "white": { "shows": "The left and right halves of the white Split Keyboard Air, from the front" },
       "left": { "name": "Left", "shows": "The left half from the front" },
@@ -338,7 +345,7 @@
   "solid-keyboard-air": {
     "name": "Solid Keyboard Air",
     "line": "A 60-key wireless keyboard with low-profile switches",
-    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C. Its low-profile switches can be swapped without soldering.",
+    "description": "This 60-key wireless keyboard has low-profile switches you can replace without soldering.",
     "photos": {
       "white": { "shows": "The white Solid Keyboard Air from the front" }
     },
@@ -368,7 +375,7 @@
   "split-keyboard-pro": {
     "name": "Split Keyboard Pro",
     "line": "A 62-key wireless keyboard in two halves, with MX switches",
-    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth. Its MX switches can be swapped without soldering.",
+    "description": "This 62-key wireless keyboard has two halves and MX switches you can replace without soldering.",
     "photos": {
       "white": { "shows": "The left and right halves of the white Split Keyboard Pro, from the front" },
       "left": { "name": "Left", "shows": "The left half from the front" },
@@ -400,7 +407,7 @@
   "solid-keyboard-pro": {
     "name": "Solid Keyboard Pro",
     "line": "A 60-key wireless keyboard with MX switches",
-    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C. Its MX switches can be swapped without soldering.",
+    "description": "This 60-key wireless keyboard has MX switches you can replace without soldering.",
     "photos": {
       "white": { "shows": "The white Solid Keyboard Pro from the front" }
     },

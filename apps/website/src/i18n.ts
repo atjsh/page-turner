@@ -5,8 +5,8 @@ import ko from './locales/ko.json';
 // The languages of the site. English is at its root, Korean below "kr". Everything a page says is in locales/, and the
 // text of the guides in manual/. The pages are put into words when the site is built, so no visitor loads i18next.
 export const languages = [
-  { code: 'en', folder: undefined, name: 'English' },
-  { code: 'ko', folder: 'kr', name: '한국어' },
+  { code: 'en', locale: 'en_US', folder: undefined, name: 'English' },
+  { code: 'ko', locale: 'ko_KR', folder: 'kr', name: '한국어' },
 ] as const;
 export type Language = typeof languages[number];
 
