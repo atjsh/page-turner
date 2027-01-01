@@ -76,7 +76,7 @@ export async function show(session: XRSession, file: string, overlay: HTMLElemen
     const [model, parts, eye] = await Promise.all([
       loadModel(`${file}.glb`), fetch(`${file}.json`).then(response => response.json()), session.requestReferenceSpace('viewer'),
     ]);
-    place.add(...joined(outside(model, parts)));
+    place.add(...joined(outside(model, parts, file.split('/').at(-1)!)));
     const ray = await session.requestHitTestSource!({ space: eye });
     let carried = true;
     session.addEventListener('select', () => { if (place.visible) carried = !carried; });

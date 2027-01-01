@@ -1,8 +1,9 @@
 ---
-// Home: one large picture for each product.
-import { Picture } from 'astro:assets';
+// Home: a shared view of each line on wide screens, individual pictures elsewhere.
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
 import Layout from '../../Layout.astro';
-import { still, tile } from '../../gallery';
+import { photo, still, tile } from '../../gallery';
 import { address, languages, speak, type Language } from '../../i18n';
 import { families, single } from '../../products';
 
@@ -10,15 +11,22 @@ export const getStaticPaths = () => languages.map(language => ({ params: { lang:
 const { language } = Astro.props as { language: Language };
 const t = speak(language);
 const lines = [single, ...families[0].products.map((_, i) => families.map(family => family.products[i]))];
+const widths = [800, 1200, 1920];
+const sizes = '(min-width: 64rem) 17.775rem, (min-width: 46rem) 33vw, 100vw';
+const webp = async (src: ImageMetadata) => (await getImage({ src, widths, format: 'webp', quality: 88 })).srcSet.attribute;
 ---
 <Layout language={language} path="/" title="atjsh" description={t('home')} picture={still(single[0].slug)} wide>
   <h1 class="unseen">atjsh</h1>
   <div class="tiles">
     {lines.map(line => (
       <div>
-        {line.map(({ slug }) => (
+        {line.map(async ({ slug }, i) => (
           <a href={address(language, `/${slug}/`)}>
-            <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 29.625rem, (min-width: 46rem) 33vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
+            <picture>
+              {line.length > 1 && i === 0 && <source media="(min-width: 64rem)" srcset={await webp(photo(slug, 'pair'))} sizes="29.125rem" type="image/webp" />}
+              <source srcset={await webp(tile(slug))} sizes={sizes} type="image/webp" />
+              <Image src={tile(slug)} widths={widths} sizes={sizes} format="jpg" quality={88} loading={i ? 'lazy' : 'eager'} alt="" />
+            </picture>
             <span class="name">{t(`${slug}.name`)} <span aria-hidden="true">→</span></span>
           </a>
         ))}

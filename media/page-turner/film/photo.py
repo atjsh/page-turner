@@ -153,6 +153,8 @@ def record(s, product, scale, height, width, target):
         "contact": round(CONTACT / scale, 2), "desk": round(s.objects["Backdrop"].location.z / scale, 2),
         "sky": round(exposed * sky["Color"].default_value[0] * sky["Strength"].default_value, 3), "lamps": lamps,
     }
+    if "split" in s:
+        known[product]["split"] = s["split"].to_dict()
     file.write_text(json.dumps(known, sort_keys=True) + "\n")
 
 

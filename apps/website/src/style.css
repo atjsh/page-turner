@@ -538,24 +538,41 @@ main.wide {
 
   .tiles > div {
     display: flex;
-    flex-direction: column;
-    aspect-ratio: 100 / 82;
+    isolation: isolate;
+    aspect-ratio: 3 / 2;
     background: #fafafa;
   }
 
   .tiles a {
     flex: 1;
     padding-top: 0;
+    overflow: visible;
     background: none;
   }
 
-  .tiles a:focus-visible {
-    z-index: 1;
+  /* The first picture spans both links. Each link keeps its half of the field. */
+  .tiles a + a picture {
+    display: none;
   }
 
-  .tiles a:not(:only-child) img {
-    object-fit: cover;
-    object-position: center 60%;
+  .tiles picture {
+    position: absolute;
+    inset: 0 0.25rem 2.25rem;
+    width: calc(200% - 0.5rem);
+    overflow: hidden;
+    z-index: -1;
+  }
+
+  .tiles a:only-child picture {
+    top: 0.75rem;
+    width: 60%;
+    margin: auto;
+  }
+
+  .tiles picture img {
+    top: 50%;
+    height: auto;
+    transform: translateY(-50%);
   }
 }
 

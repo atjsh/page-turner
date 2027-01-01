@@ -2,6 +2,7 @@
 light and with the lens of Page Turner's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
+Add --pair before the Split Keyboard name for the home page, with its Solid Keyboard to the right.
 """
 
 import sys
@@ -16,6 +17,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 product = sys.argv[-1]
+pair = "--pair" in sys.argv
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "media/page-turner/film"))
 import photo
@@ -25,17 +27,29 @@ FILL = 0.84  # how much of the width it takes
 HEIGHT = 24  # camera height in degrees, above Page Turner's 14, as this one is so flat
 LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 0.83}
 MIDDLE = 3.2  # what it looks at, in mm above the ground
+TURN = 7  # degrees per half, about the inner rear corners
+REAR_GAP = 18  # mm, enough open sky to keep the table light between the cases
+PAIR_WIDTH = 740  # width in real mm, the same for all three lines
+GAP = 54  # mm between keyboards, wider than the opening at the front of the Split
+PAIR_HEIGHT = 42
 # The halves in the picture, and what fills the width. Both halves alone have the same scale.
 PHOTOS = {
     "split": {"white": ("LR", "LR"), "left": ("L", "R"), "right": ("R", "R")},
     "solid": {"white": ("SLR", "SLR")},  # its keycaps have the names of a Split Keyboard's
 }[product.split("-")[0]]
+if pair:
+    if not product.startswith("split-keyboard-"):
+        raise ValueError("Use --pair with a Split Keyboard")
+    photo.CONTACT /= 2  # Keep the shadow close to each case when two keyboards share the frame.
+    PHOTOS = {"pair": ("LR", "LR")}
 
 
 def model(s, halves, widest):
     known = set(bpy.data.materials)
-    bpy.ops.import_scene.gltf(filepath=str(root / f"apps/website/public/{product}.glb"), merge_vertices=True)
-    every = [o for o in bpy.context.selected_objects if o.type == "MESH"]
+
+    def load(slug):
+        bpy.ops.import_scene.gltf(filepath=str(root / f"apps/website/public/{slug}.glb"), merge_vertices=True)
+        return [o for o in bpy.context.selected_objects if o.type == "MESH"]
 
     def of(names):
         return [o for o in every if any(f"-{half}" in o.name for half in names)]
@@ -43,6 +57,27 @@ def model(s, halves, widest):
     def box(objects):
         corners = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
         return Vector(map(min, zip(*corners))), Vector(map(max, zip(*corners)))
+
+    every = load(product)
+    if halves == "LR":
+        # Only the assembled keyboard turns. Record the placement for the closed 3D view and AR.
+        left, right = of("L"), of("R")
+        a, b = box(left)[1], box(right)[0]
+        b.y = box(right)[1].y
+        a.z = b.z = 0
+        apart = (REAR_GAP - (b.x - a.x)) / 2
+        for objects, pivot, side in ((left, a, -1), (right, b, 1)):
+            move = Matrix.Translation(pivot + Vector((side * apart, 0, 0)))
+            move @= Matrix.Rotation(radians(side * TURN), 4, "Z") @ Matrix.Translation(-pivot)
+            for o in objects:
+                o.matrix_world = move @ o.matrix_world
+        bpy.context.view_layer.update()
+        first, last = box(every)
+        shift = -(first.y + last.y) / 2
+        for o in every:
+            o.location.y += shift
+        bpy.context.view_layer.update()
+        s["split"] = {"angle": TURN, "left": list(a.xy), "right": list(b.xy), "apart": apart, "shift": shift}
 
     low, high = box(of(widest))
     scale = FRAME * FILL / (high.x - low.x)
@@ -53,6 +88,19 @@ def model(s, halves, widest):
     for o in every:
         if o not in parts:
             bpy.data.objects.remove(o)
+    if pair:
+        # Centre the combined width. Align the front edge of the Solid with the front of the Split.
+        solid = load(product.replace("split-", "solid-"))
+        left, right = box(solid)
+        half = (high.x - low.x + GAP + right.x - left.x) / 2
+        for o in parts:
+            o.location.x -= half + low.x
+        for o in solid:
+            o.location.x += half - right.x
+            o.location.y += low.y - left.y
+        parts += solid
+        bpy.context.view_layer.update()
+        scale = FRAME / PAIR_WIDTH
     place = Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
     for o in parts:
         o.matrix_world = place @ o.matrix_world
@@ -92,6 +140,6 @@ def scene(s, halves, widest):
 
 # Small keys need a cleaner picture than two large ones.
 for name, (halves, widest) in PHOTOS.items():
-    view = HEIGHT, FRAME, (0, 0, MIDDLE)
+    view = (PAIR_HEIGHT, FRAME, (0, 0, 1.5)) if pair else (HEIGHT, FRAME, (0, 0, MIDDLE))
     photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01,
                 product=product if name == "white" else None)

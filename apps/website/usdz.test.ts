@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { Box3, Texture, Vector3, type BufferGeometry, type Mesh, type MeshStandardMaterial } from 'three';
-import { boards, DESK, inner } from './src/outside.ts';
+import { Box3, Group, Texture, Vector3, type BufferGeometry, type Mesh, type MeshStandardMaterial } from 'three';
+import { boards, DESK, halves, inner } from './src/outside.ts';
 import { shaded } from './src/shade.ts';
 import { shade, shell } from './src/usdz.ts';
 
@@ -18,7 +18,30 @@ test('the parts that are left out have these names', () => {
   for (const name of [...inner, ...boards.parts]) assert.ok(names.includes(name), name);
 });
 
-for (const [slug, ...size] of [['page-turner', 44, 22.9], ['split-keyboard-120', 308.7, 19.6], ['solid-keyboard-120', 284.7, 19.6], ['split-keyboard-air', 308.7, 23.2], ['solid-keyboard-air', 284.7, 21.3], ['split-keyboard-pro', 311.5, 27.2], ['solid-keyboard-pro', 286.1, 27.2]] as const) test(`${slug}: real size, and it stands on the ground`, async () => {
+test('the halves turn out at the front and their plugs follow them', () => {
+  const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
+  for (const slug of products.filter(slug => slug.startsWith('split-'))) {
+    const { split } = stills[slug];
+    const pose = halves(split)!;
+    const model = new Group();
+    const corners = [split.left, split.right].map(([x, y], i) => {
+      const part = new Group();
+      part.name = i ? 'base-R' : 'base-L';
+      part.position.set(x, 0, -y).multiplyScalar(0.001);
+      model.add(part);
+      return part;
+    });
+    const port = corners[1].position.clone();
+    pose.port(port);
+    pose.place(model);
+    assert.ok(port.distanceTo(corners[1].position) < 1e-8);
+    assert.ok(Math.abs(corners[1].position.x - corners[0].position.x - 0.018) < 1e-6);
+    assert.deepEqual(corners.map(o => Math.round(o.rotation.y * 180 / Math.PI)), [-7, 7]);
+    assert.equal(halves(split, 0), undefined);
+  }
+});
+
+for (const [slug, ...size] of [['page-turner', 44, 22.9], ['split-keyboard-120', 341.3, 19.6], ['solid-keyboard-120', 284.7, 19.6], ['split-keyboard-air', 341.3, 23.2], ['solid-keyboard-air', 284.7, 21.3], ['split-keyboard-pro', 344.1, 27.2], ['solid-keyboard-pro', 286.1, 27.2]] as const) test(`${slug}: real size, and it stands on the ground`, async () => {
   const box = new Box3().setFromObject(await shell(slug));
   const { x, y } = box.getSize(new Vector3());
   assert.deepEqual([x, y].map(side => Math.round(side * 10_000) / 10), size);

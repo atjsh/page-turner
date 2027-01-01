@@ -3,7 +3,7 @@ import { Box3, BufferGeometry, InstancedBufferAttribute, InstancedMesh, Matrix4,
 import { between, place as toModel, pose, smooth, view, type Part, type Product, type Words } from './sequence';
 import { createCable } from './cables';
 import { cancel, request } from '@things/assembly-guide/frames';
-import { inner } from './outside';
+import { halves, inner } from './outside';
 import { createShade } from './shadow';
 import { angles, createStage, direction, loadModel, photo } from './stage';
 
@@ -25,7 +25,6 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     answer('.shade').then(response => response.arrayBuffer()),
   ]);
   model.updateMatrixWorld(true);
-  const shade = createShade(gunzipSync(new Uint8Array(shades)), model, parts, viewer.still, 0.001 * viewer.travel);
   const canvas = element('model') as HTMLCanvasElement;
   const search = element('find') as HTMLInputElement;
   const panel = element('parts');
@@ -46,6 +45,12 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     };
   });
   type Piece = typeof pieces[number];
+
+  // The opening tracks start straight. The shadow and key boxes start in the photographed pose.
+  const split = halves(viewer.still.split);
+  split?.place(model);
+  model.updateMatrixWorld(true);
+  const shade = createShade(gunzipSync(new Uint8Array(shades)), model, parts, viewer.still, 0.001 * viewer.travel);
 
   // Parts with the same name fade and hide together. Equal ones among them are drawn in one go: the
   // model's own meshes then only say where they are and what a tap hits, on a layer the camera does not see.
@@ -119,15 +124,18 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   let single = false;
 
   // Cables show at the closed product only: whoever opens it has unplugged it.
-  const cables = Object.entries(viewer.cables ?? {}).map(([name, cable]) => ({ name, ...createCable(cable), amount: 0 }));
+  const cables = Object.entries(viewer.cables ?? {}).map(([name, cable]) => ({ name, ...createCable(cable, split), amount: 0 }));
   for (const { object } of cables) model.add(object);
-  const plugged = (amount: number) => single ? 0 : amount * smooth(Math.max(0, 1 - at / 0.3));
+  const plugged = (amount: number) => single ? 0 : amount * smooth(Math.max(0, 1 - at / (split ? 0.1 : 0.3)));
+  // Unplug, bring the halves together, then lift the caps. Stops after the first stay unchanged.
+  const opening = () => split && at < 1 ? Math.max(0, (at - 0.3) / 0.7) : at;
+  const spread = () => 1 - smooth(Math.min(1, Math.max(0, (at - 0.1) / 0.2)));
 
   const { inside } = viewer;
   const fade = (at: number) => inside ? between(inside.fade, at, smooth)[0] : 0;
 
   /** From 1 to 0 while a part moves off, over 12 mm. */
-  const near = ({ rest, track }: Piece) => 1 - smooth(Math.min(1, pose(track, rest, at).position.distanceTo(rest.position) / 0.012));
+  const near = ({ rest, track }: Piece) => 1 - smooth(Math.min(1, pose(track, rest, opening()).position.distanceTo(rest.position) / 0.012));
   const large = pieces.filter(({ name }) => name === 'Base' || viewer.caps.includes(name));
 
   /** Every part keeps its own colours. What stands in front of the lock, or of a selected part, turns see-through. */
@@ -136,7 +144,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     // The shade is made for the closed product.
     const closed = single ? 0 : Math.min(...large.map(near));
     // The shadow on the desk would show through what is see-through.
-    shade.paper.material.opacity = selected ? 0 : closed * (1 - lock) ** 3;
+    shade.paper.material.opacity = selected ? 0 : closed * (1 - lock) ** 3 * (split ? spread() ** 3 : 1);
     shade.paper.visible = shade.paper.material.opacity > 0;
     for (const kind of kinds) {
       const active = selected?.all.includes(kind);
@@ -242,13 +250,15 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   /** Put every part where it belongs now. */
   const spot = new Matrix4();
   function place() {
+    const step = opening();
     for (const { object, name, track, rest } of pieces) {
       const nudge = budge && at === goal && holders.includes(name) && viewer.nudges[name];
-      const { position, quaternion } = pose(track, rest, nudge ? nudge[0] + (nudge[1] - nudge[0]) * budge : at);
+      const { position, quaternion } = pose(track, rest, nudge ? nudge[0] + (nudge[1] - nudge[0]) * budge : step);
       object.position.copy(position);
       object.position.y -= 0.001 * tug * budge;
       object.quaternion.copy(quaternion);
     }
+    if (split) (at === 0 ? split : halves(viewer.still.split, spread()))?.place(model);
     for (const { cap, below, stem, depth } of keys) {
       const way = 0.001 * viewer.travel * depth;
       cap.object.position.sub(new Vector3(0, way, 0).applyQuaternion(cap.object.quaternion));

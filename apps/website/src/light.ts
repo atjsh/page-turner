@@ -5,6 +5,8 @@ import { Vector3 } from 'three';
 type Triple = number[];
 /** Camera and lamps of a still picture, as photo.py writes them into media/stills.json: mm, x to the right, y to the rear, z up. */
 export type Still = {
+  /** Placement of a closed Split Keyboard, about the two inner rear corners in mm. */
+  split?: { angle: number; left: number[]; right: number[]; apart: number; shift: number };
   /** Width of the picture at the model, the height that it looks at, and degrees above the desk. */
   width: number; middle: number; elevation: number;
   /** Height of the desk, and how far the shadow on it goes. */

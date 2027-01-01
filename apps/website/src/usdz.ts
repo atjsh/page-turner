@@ -23,7 +23,7 @@ async function load(slug: string) {
 }
 
 /** The outside of a product. */
-export const shell = async (slug: string) => outside(...await load(slug));
+export const shell = async (slug: string) => outside(...await load(slug), slug);
 
 /** The shade of a closed product, for the website. */
 export const shade = async (slug: string, still: Still) => shades(...await load(slug), still);

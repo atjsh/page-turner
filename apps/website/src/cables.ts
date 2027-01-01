@@ -1,6 +1,7 @@
 import { BufferAttribute, CubicBezierCurve3, CurvePath, CylinderGeometry, Group, LineCurve3, MathUtils, Mesh, MeshStandardMaterial, TubeGeometry, Vector3 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { place, type Cable } from './sequence';
+import type { halves } from './outside';
 
 // USB-C cables for the closed product. Every port is at the rear, so every plug goes in from there.
 // Plug and cable in mm: the grip of the plug, its metal nose, the sleeve behind it, and the radius of the cable.
@@ -26,7 +27,7 @@ function route(points: Vector3[]) {
 }
 
 /** A cable between two ports, or from one port into the distance, where it fades. */
-export function createCable({ ports, by, tilt = 0 }: Cable) {
+export function createCable({ ports, by, tilt = 0 }: Cable, split?: ReturnType<typeof halves>) {
   const rubber = new MeshStandardMaterial({ color: 0x33363b, roughness: 0.62 });
   const metal = new MeshStandardMaterial({ color: 0xb9bcc2, metalness: 1, roughness: 0.35 });
   const line = rubber.clone();
@@ -47,6 +48,7 @@ export function createCable({ ports, by, tilt = 0 }: Cable) {
     const plug = new Group();
     plug.position.copy(place(port));
     plug.rotation.x = MathUtils.degToRad(tilt);
+    split?.port(plug.position, plug.quaternion);
     add(box(GRIP, 2.6), rubber, plug, GRIP[2] / 2);
     add(box(NOSE, 1.2), metal, plug, 1 - NOSE[2] / 2);
     const sleeve = new CylinderGeometry(0.0019, 0.0025, SLEEVE / 1000, 20);
@@ -54,7 +56,9 @@ export function createCable({ ports, by, tilt = 0 }: Cable) {
     cable.add(plug);
     return place([0, GRIP[2] + SLEEVE / 2, 0]).applyEuler(plug.rotation).add(plug.position);
   });
-  const way = route([first, ...by.map(place), ...second ? [second] : []]);
+  const corners = by.map(place);
+  for (const point of corners) split?.port(point);
+  const way = route([first, ...corners, ...second ? [second] : []]);
   const tube = new TubeGeometry(way, 200, RADIUS / 1000, 14);
   const along = tube.getAttribute('uv');
   const colours = new Float32Array(along.count * 4).fill(1);

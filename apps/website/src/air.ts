@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { BufferAttribute, BufferGeometry, Mesh, Vector3, type Group, type Material } from 'three';
 import { ink, type Still } from './light.ts';
-import { AIR, boards, closed, DESK, grid, under } from './outside.ts';
+import { AIR, boards, closed, DESK, grid, halves, under } from './outside.ts';
 import type { Part } from './sequence.ts';
 import { around, lit, look } from './shade.ts';
 
@@ -107,6 +107,7 @@ function gather(free: Float32Array, full: Float32Array, fine: number[], counts: 
 
 /** A byte each, packed: first of the desk below it, as black ink, then of the air around it. */
 export function shades(model: Group, parts: Pick<Part, 'id' | 'name'>[], still: Still) {
+  halves(still.split)?.place(model);
   model.updateMatrixWorld(true);
   const apart = (mesh: Mesh) => new BufferGeometry().setIndex(mesh.geometry.index).setAttribute('position', (mesh.geometry.attributes.position as BufferAttribute).clone()).applyMatrix4(mesh.matrixWorld);
   const outer = closed(model, parts);

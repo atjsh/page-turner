@@ -1,4 +1,5 @@
-import { Box3, Group, Matrix4, Mesh, Vector3, type BufferGeometry, type MeshStandardMaterial } from 'three';
+import { Box3, Group, MathUtils, Matrix4, Mesh, Quaternion, Vector3, type BufferGeometry, type MeshStandardMaterial } from 'three';
+import stills from '../../../media/stills.json' with { type: 'json' };
 import type { Still } from './light';
 import type { Part } from './sequence';
 
@@ -14,6 +15,35 @@ export const boards = { parts: ['Board', 'Controller'], port: ['Connector shield
 export const DESK = [128, 64];
 /** So many small cells, in which the light is followed, make one of the shade, to each side. */
 export const AIR = [3, 2, 3];
+
+/** The same placement as in the still, in the model's metres with Y up. */
+export function halves(split: Still['split'], amount = 1) {
+  if (!split || !amount) return;
+  const { angle, left, right, apart, shift } = split;
+  const half = ([x, y]: number[], side: number) => {
+    const pivot = new Vector3(x, 0, -y).multiplyScalar(0.001);
+    const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), MathUtils.degToRad(angle * side * amount));
+    const move = new Vector3(side * apart, 0, -shift).multiplyScalar(0.001 * amount).add(pivot);
+    return (position: Vector3, quaternion?: Quaternion) => {
+      position.sub(pivot).applyQuaternion(turn).add(move);
+      quaternion?.premultiply(turn);
+    };
+  };
+  const L = half(left, -1), R = half(right, 1);
+  return {
+    place(model: Group) {
+      for (const part of model.children) {
+        if (part.name.includes('-L')) L(part.position, part.quaternion);
+        if (part.name.includes('-R')) R(part.position, part.quaternion);
+      }
+    },
+    port(position: Vector3, quaternion?: Quaternion) {
+      // The inner socket of the right half is just left of the model origin.
+      const move = position.x < 0.001 * left[0] ? L : R;
+      move(position, quaternion);
+    },
+  };
+}
 
 /** The meshes that show of the closed product. */
 export function closed(model: Group, parts: Pick<Part, 'id' | 'name'>[]) {
@@ -50,9 +80,11 @@ export function grid(meshes: Mesh[]) {
 
 /** The meshes stand on the ground. Their shapes are turned already, and equal ones are shared: viewers add up the boxes of the
  * shapes, and with tilted ones the product would float 2 mm above the desk. */
-export function outside(model: Group, parts: Pick<Part, 'id' | 'name'>[]) {
+export function outside(model: Group, parts: Pick<Part, 'id' | 'name'>[], slug: string) {
   const all = new Group();
   const shapes = new Map<string, BufferGeometry>();
+  const views: Record<string, Still> = stills;
+  halves(views[slug].split)?.place(model);
   model.updateMatrixWorld(true);
   for (const { id, name } of parts) {
     if (inner.includes(name)) continue;
