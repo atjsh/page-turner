@@ -20,6 +20,10 @@ const PRESS: f64 = 0.05;
 const INSIDE: f64 = 4.5;
 /// The narrowest tooth.
 const LEAST: f64 = 1.5;
+/// Under a blank block at the right end the wall ends square, this far from the outline and up to this height, below
+/// the lip of the block. The tooth beside it bends the wall most at its end.
+const SQUARE: f64 = 1.5;
+const SQUARE_TOP: f64 = 2.5;
 /// Room over wall and teeth in the blank blocks, for the way in.
 const OVER: f64 = caps::NECK_TOP + 0.35;
 
@@ -61,7 +65,22 @@ pub fn wall(site: &Site) -> M {
         ];
         along_y(&side, -b, -a).rotate(0., 0., 90.)
     };
-    &wall + &union(&teeth(site).into_iter().map(tooth).collect::<Vec<_>>())
+    let mut wall = &wall + &union(&teeth(site).into_iter().map(tooth).collect::<Vec<_>>());
+    let blank = |k: &&Key| k.y > 4. * U && k.cover() && k.edges.contains('r');
+    if site.keys.iter().any(|k| blank(&k)) {
+        let end = |out: f64, top: f64| {
+            let q = rr(
+                w - SQUARE - 2.1,
+                w - SQUARE + out.min(0.35),
+                D - WALL,
+                D - caps::APRON + out,
+                [0.3; 4],
+            );
+            loft(&[(&q, -0.5), (&q, top)])
+        };
+        wall = &wall + &(&end(0., SQUARE_TOP) + &end(0.4, SHOULDER));
+    }
+    wall
 }
 
 /// The deck as the teeth press it, also a little beside its place.
