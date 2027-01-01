@@ -510,30 +510,12 @@ main.wide {
   text-decoration: underline;
 }
 
-@media (min-width: 46rem) {
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-gap: 0.75rem;
-  }
-
-  .tiles a {
-    height: auto;
-    margin: 0;
-    padding-top: 82%;
-  }
-
-  /* Page Turner stands beside the lines, one row for each: both forms side by side. */
-  .tiles a:only-child {
-    grid-row: span 3;
-    padding-top: 0;
-  }
-}
-
 /* A field for Page Turner and one for each pair of keyboards. */
 @media (min-width: 64rem) {
   .tiles {
+    display: grid;
     grid-template-columns: repeat(2, 1fr);
+    grid-gap: 0.75rem;
   }
 
   .tiles > div {
@@ -545,6 +527,8 @@ main.wide {
 
   .tiles a {
     flex: 1;
+    height: auto;
+    margin: 0;
     padding-top: 0;
     overflow: visible;
     background: none;

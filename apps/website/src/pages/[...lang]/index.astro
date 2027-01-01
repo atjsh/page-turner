@@ -12,7 +12,7 @@ const { language } = Astro.props as { language: Language };
 const t = speak(language);
 const lines = [single, ...families[0].products.map((_, i) => families.map(family => family.products[i]))];
 const widths = [800, 1200, 1920];
-const sizes = '(min-width: 64rem) 17.775rem, (min-width: 46rem) 33vw, 100vw';
+const sizes = '(min-width: 64rem) 17.775rem, 100vw';
 const webp = async (src: ImageMetadata) => (await getImage({ src, widths, format: 'webp', quality: 88 })).srcSet.attribute;
 ---
 <Layout language={language} path="/" title="atjsh" description={t('home')} wide>
