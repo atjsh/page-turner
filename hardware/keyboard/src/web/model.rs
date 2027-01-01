@@ -393,6 +393,22 @@ impl Model {
         );
     }
 
+    /// Place the website parts in the floor frame for the guide, keeping materials separate.
+    pub fn draw(&self, guide: &mut guide::Guide) {
+        let offset = [0., D * slope().0 / 2., -self.frame.pocket];
+        for node in &self.nodes {
+            for material in &self.layout[&node.shape] {
+                let mut mesh = self.meshes[&format!("{}/{material}", node.shape)].clone();
+                for point in &mut mesh.points {
+                    let p = DVec3::from(*point);
+                    *point = [0, 1, 2]
+                        .map(|i| p.dot(node.rotation[i].into()) + node.position[i] + offset[i]);
+                }
+                guide.floor(format!("{}/{material}", node.part.id), mesh);
+            }
+        }
+    }
+
     /// Writes var/manual/<product>-web.glb and the places of its shapes beside it.
     pub fn write(&self, product: &str) -> Result<()> {
         let mut ids = IndexSet::new();

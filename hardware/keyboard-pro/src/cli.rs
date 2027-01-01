@@ -38,6 +38,8 @@ enum Job {
     CheckBoards,
     /// Prepare the website model for hardware/keyboard/web_model.py.
     Web,
+    /// Parts of the guide for assembly-guide.
+    Guide,
 }
 
 pub fn run(designs: &[Design]) -> Result<()> {
@@ -47,8 +49,8 @@ pub fn run(designs: &[Design]) -> Result<()> {
             .num_threads(n.get())
             .build_global()?;
     }
-    if matches!(args.job, Job::Web) {
-        return web::write(designs);
+    if matches!(args.job, Job::Web | Job::Guide) {
+        return web::write(designs, matches!(args.job, Job::Guide));
     }
     let wanted = |d: &&Design| args.only.as_deref().is_none_or(|name| name == d.name);
     let designs: Vec<_> = designs.iter().filter(wanted).collect();
@@ -83,7 +85,7 @@ pub fn run(designs: &[Design]) -> Result<()> {
                 );
             }
             Job::CheckBoards => check::board(&board()?)?,
-            Job::Web => {}
+            Job::Web | Job::Guide => {}
         }
     }
     Ok(())

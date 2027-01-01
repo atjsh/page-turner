@@ -1,0 +1,69 @@
+---
+description: How to turn the Solid Keyboard Pro on, connect it, use its Fn key, and change its batteries and firmware. With drawings.
+---
+
+import Coin from './keyboard/coin.mdx';
+import Fn from './keyboard/fn.mdx';
+import Battery from './keyboard/pro-battery-guide.mdx';
+
+## Warning
+
+<Coin />
+
+## Part names
+
+![The keyboard from the front. The Fn key is at the right end of the second row from the front](../solid-keyboard-pro/front.svg)
+
+![The keyboard from the rear. The USB-C port is in the middle, and the power slider is near one end](../solid-keyboard-pro/rear.en.svg)
+
+## Turn it on and off
+
+### Turn on the keyboard
+
+![Seen from the rear, pushing the power slider towards the near end of the keyboard](../solid-keyboard-pro/power.svg)
+
+1. Push the power slider towards the near end of the keyboard. Push it the other way to turn the power off.
+
+### Automatic switch-off
+
+The keyboard turns itself off after 15 minutes without a key press. Any key turns it on again. On USB power it stays on.
+
+## Connect it
+
+### Connect by Bluetooth
+
+Turn on the keyboard, and choose `Solid Keyboard Pro` in the Bluetooth settings of the computer.
+
+### Connect by USB-C
+
+![The USB-C port of the keyboard joined to a laptop with a cable](../solid-keyboard-pro/usb.svg)
+
+1. Connect the USB-C port to the computer.
+
+### Connect another computer
+
+![Pressing Fn and N together](../solid-keyboard-pro/fn-n.svg)
+
+1. Hold <kbd>Fn</kbd> and press <kbd>N</kbd> for 3 seconds. The keyboard forgets the previous computer.
+2. Delete `Solid Keyboard Pro` from the Bluetooth list of the previous computer.
+3. In the Bluetooth settings of the new computer, choose `Solid Keyboard Pro`.
+
+## The <kbd>Fn</kbd> key
+
+<Fn language={props.language} product="solid-keyboard-pro" />
+
+## Change the batteries
+
+Change both batteries together. First push the power slider towards the middle of the keyboard to turn the power off.
+
+<Battery />
+
+## Update the firmware
+
+### Copy the new firmware
+
+![Pressing Fn and B together](../solid-keyboard-pro/fn-b.svg)
+
+1. Connect the keyboard to a computer with the USB cable.
+2. Hold <kbd>Fn</kbd> and press <kbd>B</kbd> for 3 seconds. A drive called `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+3. From [`solid-keyboard-pro-firmware.zip`](../solid-keyboard-pro-firmware.zip), copy `solid_keyboard_pro.uf2` to the drive. The drive disappears by itself when the copy is done. A copy error or a message that the drive was not ejected is fine.

@@ -50,13 +50,16 @@ fn switch() -> Pieces {
     ])
 }
 
+pub(super) fn socket_body() -> M {
+    bodies(&foot::mx(Socket::Usual).under[..3])
+}
+
 fn socket() -> Pieces {
-    let mut under = foot::mx(Socket::Usual).under;
-    let mut tabs = under.split_off(3);
+    let mut tabs = foot::mx(Socket::Usual).under.split_off(3);
     for tab in &mut tabs {
         tab[4] = 0.3;
     }
-    pieces([(PLASTIC, bodies(&under)), ("Nickel", bodies(&tabs))])
+    pieces([(PLASTIC, socket_body()), ("Nickel", bodies(&tabs))])
 }
 
 fn colour(id: &str) -> &'static str {
@@ -253,7 +256,7 @@ fn outlet(model: &mut Model, unit: &Unit, x: f64) {
     model.add("USB-C outlet", id, "outlet", level([x, 0., 0.], 0.), solids);
 }
 
-fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
+pub(super) fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
     let (site, design) = (&unit.site, unit.site.design);
     let frame = site.case.frame;
     let here = || tilted([0.; 3], 0.);
@@ -295,7 +298,7 @@ fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
 }
 
 /// Name of a case in the names of its parts.
-fn tag(design: &Design) -> &'static str {
+pub(super) fn tag(design: &Design) -> &'static str {
     if design.side.is_empty() {
         "S"
     } else {
@@ -303,7 +306,7 @@ fn tag(design: &Design) -> &'static str {
     }
 }
 
-pub fn write(designs: &[Design]) -> Result<()> {
+pub fn write(designs: &[Design], guide: bool) -> Result<()> {
     let first = designs.first().context("no case")?;
     let folder = fs::canonicalize(first.root)?;
     let product = folder.file_name().context("no folder")?.to_string_lossy();
@@ -315,6 +318,9 @@ pub fn write(designs: &[Design]) -> Result<()> {
     let width = |d: &Design| d.width() - 2. * edge;
     let widths: Vec<_> = designs.iter().map(width).collect();
     let lefts = beside(&widths);
+    if guide {
+        return crate::guide::write(designs, &product, twin);
+    }
     let mut model = Model::new(tag(first), case::frame(), lefts[0] - edge);
     for (design, left) in designs.iter().zip(lefts) {
         model.next(tag(design), case::frame(), left - edge);

@@ -66,6 +66,8 @@
     "halves": { "L": "왼쪽", "R": "오른쪽" }
   },
   "wires": {
+    "cuts": ["부품", "길이", "개수"],
+    "leads": { "S": "XIAO", "L": "왼쪽 XIAO", "R": "오른쪽 XIAO", "USB": "USB-C 단자", "near": "홀더의 가까운 탭", "far": "홀더의 먼 탭" },
     "matrix": ["전선", "순서", "구간 (mm)"],
     "pads": ["패드", "전선", "길이"],
     "power": ["전선이 시작하는 곳", "기판의 구멍", "오른쪽", "왼쪽"],
@@ -136,6 +138,13 @@
         "screw": "{{thread}} × {{length}}\u00a0mm 둥근머리",
         "nut": "{{thread}}",
         "capacitor-pillow": "{{type}}, 극성 없음"
+      }
+    },
+    "solid-keyboard-pro": {
+      "types": {
+        "board": "JLCPCB 부품 실장",
+        "switch": "Wingtree Bubble, 40 g, 5핀",
+        "stabiliser": "{{type}} 나사 고정식, {{size}}"
       }
     },
     "solid-keyboard-air": {

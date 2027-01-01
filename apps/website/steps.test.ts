@@ -5,7 +5,8 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 
 const read = (path: string) => readFileSync(new URL(`src/manual/${path}`, import.meta.url), 'utf8');
-const products = ['page-turner', 'split-keyboard-air', 'solid-keyboard-air'];
+const products = readdirSync(new URL('src/manual/en/', import.meta.url))
+  .filter(name => name.endsWith('.mdx') && !name.endsWith('-guide.mdx')).map(name => name.slice(0, -4));
 
 /** A guide with the steps that it takes from other files. */
 function guide(path: string) {
@@ -16,7 +17,7 @@ function guide(path: string) {
 
 for (const product of products) test(`${product}: every step that moves has a square drawing`, () => {
   const steps = Object.keys(JSON.parse(read(`${product}/steps.json`)));
-  assert.ok(steps.length > 20);
+  assert.ok(steps.length > (product.endsWith('-120') ? 0 : 20));
   for (const name of steps) for (const language of ['en', 'ko']) {
     let drawing;
     try { drawing = read(`${product}/${name}.svg`); } catch { drawing = read(`${product}/${name}.${language}.svg`); }
@@ -27,7 +28,7 @@ for (const product of products) test(`${product}: every step that moves has a sq
 });
 
 /** The steps in a file with meshes, from the first chunk of the GLB. */
-function stepsOf(file: string): Record<string, { marks?: unknown; lands?: unknown }> {
+function stepsOf(file: string): Record<string, { marks?: unknown; lands?: unknown; joints?: string[]; parts: Record<string, unknown[]> }> {
   const glb = gunzipSync(readFileSync(new URL(`public/${file}`, import.meta.url)));
   return JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).scenes[0].extras.steps;
 }
@@ -52,5 +53,29 @@ for (const product of products) test(`${product}: 3D steps mark what the text so
     assert.equal(marks, /solder/i.test(text), names.join());
     if (marks) marked++;
   }
-  assert.ok(marked >= 5);
+  assert.ok(marked >= (product.endsWith('-120') ? 1 : 5));
+});
+
+for (const slug of products.filter(name => name.endsWith('-pro'))) test(`${slug}: each cut lead is soldered once`, () => {
+  const file = new URL(`../../hardware/${slug}/manual/wires.csv`, import.meta.url);
+  const cuts = readFileSync(file, 'utf8').trim().split('\n').slice(1).map(line => {
+    const [part, wire, length] = line.split(',');
+    assert.ok(Number(length) > 0);
+    return `${part}/Joint/${wire}`;
+  });
+  const joints = Object.entries(steps).filter(([name]) => name.startsWith(slug + '/')).flatMap(([, step]) => step.joints ?? []);
+  assert.equal(new Set(joints).size, joints.length);
+  assert.deepEqual(joints.sort(), cuts.sort());
+});
+
+test('solid-keyboard-pro: the leads soldered earlier stay still, pale and thin', () => {
+  const laid: string[] = [];
+  for (const [, name] of read('en/solid-keyboard-pro.mdx').matchAll(/(solid-keyboard-pro\/join-\d+)\.svg/g)) {
+    const { parts, joints } = steps[name];
+    const previous = Object.keys(parts).filter(part => part.startsWith('S/Before/'));
+    assert.deepEqual(previous.sort(), laid.sort(), name);
+    for (const part of previous) assert.deepEqual(parts[part].slice(0, 3), [null, true, 0.5], part);
+    for (const joint of joints!) laid.push(joint.replace('/Joint/', '/Before/'));
+  }
+  assert.ok(laid.length);
 });

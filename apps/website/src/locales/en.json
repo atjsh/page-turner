@@ -66,6 +66,8 @@
     "halves": { "L": "Left", "R": "Right" }
   },
   "wires": {
+    "cuts": ["Part", "Length", "Quantity"],
+    "leads": { "S": "XIAO", "L": "Left XIAO", "R": "Right XIAO", "USB": "USB-C outlet", "near": "Near tab of each holder", "far": "Far tab of each holder" },
     "matrix": ["Wire", "Order", "Sections (mm)"],
     "pads": ["Pad", "Wire", "Length"],
     "power": ["From", "Hole on the board", "Right", "Left"],
@@ -136,6 +138,13 @@
         "screw": "{{thread}} × {{length}}\u00a0mm, pan head",
         "nut": "{{thread}}",
         "capacitor-pillow": "{{type}}, not polarised"
+      }
+    },
+    "solid-keyboard-pro": {
+      "types": {
+        "board": "Assembled, JLCPCB",
+        "switch": "Wingtree Bubble, 40 g, 5 pins",
+        "stabiliser": "{{type}} screw-in, {{size}}"
       }
     },
     "solid-keyboard-air": {

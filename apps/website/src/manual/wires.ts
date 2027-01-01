@@ -1,6 +1,7 @@
 // Build the assembly tables from the same routes as the drawings. Run pnpm --filter website build.
 import solid from '../../../../hardware/solid-keyboard-air/manual/wires.csv?raw';
 import split from '../../../../hardware/split-keyboard-air/manual/wires.csv?raw';
+import { rows as csvRows } from './keymap';
 import names from '../../../../hardware/keyboard/key-names.json';
 import { speak, type Language } from '../i18n';
 
@@ -77,12 +78,24 @@ const edge = ['D11', 'D12', 'D13', 'D17', 'D18', 'D19'];
 const pads = [...edge, ...Array.from({ length: 11 }, (_, i) => `D${i}`), '3V3', 'GND', '5V'];
 const ends = ['holder 1 +', 'holder 1 -', 'holder 2 +', 'holder 2 -'];
 
+const cuts = import.meta.glob<string>('../../../../hardware/*-keyboard-pro/manual/wires.csv', { eager: true, query: '?raw', import: 'default' });
+
 /** Of one half, or of the whole product with half ''. */
-export function wireTable(language: Language, product: string, kind: 'S' | 'C' | 'pads' | 'power', half = ''): (string | string[])[][] {
+export function wireTable(language: Language, product: string, kind: 'S' | 'C' | 'pads' | 'power' | 'cuts', half = ''): (string | string[])[][] {
   const sections = products[product];
   const measured = (s: Section) => measure(sections, s);
   const t = speak(language, 'wires');
   const head = t(kind === 'S' || kind === 'C' ? 'matrix' : kind, { returnObjects: true }) as string[];
+  if (kind === 'cuts') {
+    const all = csvRows(cuts[`../../../../hardware/${product}/manual/wires.csv`]);
+    const lengths = [...new Set(all.map(wire => Number(wire.mm)))].sort((a, b) => a - b);
+    const rows = ['S', 'R', 'L', 'USB', 'holder'].flatMap(id => lengths.flatMap(length => {
+      const found = all.filter(wire => Number(wire.mm) === length && (wire.part.includes('/BT') ? 'holder' : wire.part) === id);
+      const name = id === 'holder' ? length === lengths[0] ? 'near' : 'far' : id;
+      return found.length ? [[t(`leads.${name}`), mm(length), String(found.length)]] : [];
+    }));
+    return [head, ...rows];
+  }
   const wires = sections.filter(s => s.side === half && s.step === '1');
   if (kind === 'S' || kind === 'C') {
     const rows = wires.filter(s => matrix(s) && s.wire.startsWith(kind)).map(s => {

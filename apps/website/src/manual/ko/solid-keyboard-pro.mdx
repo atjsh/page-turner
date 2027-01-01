@@ -1,0 +1,320 @@
+---
+description: 솔리드 키보드 프로의 기판 주문부터 XIAO 배선, 스위치와 키캡 조립까지 그림으로 설명합니다.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import WireTable from '../WireTable.astro';
+import Coin from './keyboard/coin.mdx';
+import Warnings from './keyboard/pro-warnings.mdx';
+import Tools from './keyboard/pro-tools.mdx';
+import Trial from './keyboard/pro-trial.mdx';
+import Assembled from './keyboard/assembled.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import HolderTabs from './keyboard/holder-tabs.mdx';
+
+## 범례
+
+![굵은 윤곽선은 지금 다루는 부품, 화살표는 끼우는 방향, 검은색은 납땜할 곳](../solid-keyboard-pro/legend.ko.svg)
+
+## 경고
+
+<Coin />
+
+<Warnings />
+
+## 각부 명칭
+
+![뒤에서 본 USB-C 단자와 전원 슬라이더](../solid-keyboard-pro/rear.ko.svg)
+
+## 부품과 도구
+
+![키캡, 상판, 기판, 전원 슬라이더, 하판, 배터리 문](../solid-keyboard-pro/case-parts.ko.svg)
+
+<PartTable language={props.language} product="solid-keyboard-pro" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-pro" table={0} />
+
+스위치 소켓과 전원 스위치, 작은 부품은 기판에 붙어 있습니다.
+
+<Tools length="1" />
+
+## 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력물 | [`solid-keyboard-pro-sls.zip`](../../../solid-keyboard-pro/solid-keyboard-pro-sls.zip) |
+| 기판 | [`solid-keyboard-pro-board.zip`](../../../solid-keyboard-pro/solid-keyboard-pro-board.zip) |
+| 펌웨어 | [`solid-keyboard-pro-firmware.zip`](../../../solid-keyboard-pro/solid-keyboard-pro-firmware.zip) |
+
+## 출력하기
+
+흰색 PA12 나일론을 SLS 방식으로 출력하세요. 단위는 mm입니다. 파일 이름 끝에 `x2`처럼 개수가 적혀 있으면 그만큼, 없으면 하나씩 출력하세요. 키캡은 먼저 몇 개만 끼워 보세요.
+
+## 키캡 먼저 끼워 보기
+
+<Trial count="31" />
+
+## 기판 주문하기
+
+<Assembled order="기판 파일" finish="HASL" />
+
+미리보기에서 소켓과 구멍이 일치하고 다이오드의 띠가 기판의 선과 같은 쪽에 있는지 확인하세요.
+
+## 너트 고정하기
+
+너트는 넓고 평평한 면이 위를 향하게 하세요.
+
+### 배터리 문 너트 넣기
+
+![뒤집은 상판의 홈 뒤에 놓인 너트](../solid-keyboard-pro/door-nut.svg) ![앞쪽의 홈 두 곳](../solid-keyboard-pro/door-nuts.svg)
+
+1. 상판을 뒤집으세요. 배터리 구멍 옆의 홈마다 너트를 뒤에서 앞으로 밀어 넣으세요.
+
+### 하판에 너트 끼우기
+
+![기둥 옆에 너트를 내려놓고 홈에 밀어 넣는 그림](../solid-keyboard-pro/case-nut.svg) ![하판의 기둥 옆자리 위에 있는 너트](../solid-keyboard-pro/case-nuts.svg)
+
+1. 하판의 기둥 일곱 개 오른쪽에 너트를 하나씩 내려놓으세요.
+2. 너트를 왼쪽으로 밀어 홈에 끼우세요. 너트 구멍과 기둥 구멍이 일치해야 합니다.
+
+<Epoxy portion="그동안 쓸 만큼만" />
+
+## 펌웨어 넣고 XIAO 확인하기
+
+### 펌웨어 넣기
+
+![USB 단자 왼쪽에 있는 RESET 버튼](../split-keyboard-air/xiao-reset.svg)
+
+1. XIAO를 USB 케이블로 컴퓨터에 연결하고 RESET 버튼을 빠르게 두 번 누르세요. 컴퓨터에 `XIAO-SENSE`나 `XIAO-BOOT` 드라이브가 나타납니다.
+2. [`solid-keyboard-pro-firmware.zip`](../../../solid-keyboard-pro/solid-keyboard-pro-firmware.zip)의 `solid_keyboard_pro.uf2`를 드라이브에 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다. 이때 복사 오류나 드라이브를 꺼내지 않았다는 알림이 나와도 괜찮습니다.
+
+### XIAO 확인하기
+
+![XIAO에서 이을 두 패드](../solid-keyboard-pro/xiao-check.svg)
+
+1. 양 끝의 피복을 벗긴 전선 조각으로 D0과 D7을 이으세요. 컴퓨터에 1이 입력되면 정상입니다.
+2. USB 케이블을 뽑으세요.
+
+## 전선 준비하기
+
+부드러운 AWG30 전선을 아래 길이로 자르세요. 양 끝의 피복을 1.5 mm씩 벗기고 테이프에 전선 이름을 적어 붙이세요.
+
+<WireTable language={props.language} product="solid-keyboard-pro" kind="cuts" />
+
+### XIAO에 전선 납땜하기
+
+![USB-C 단자를 위로 놓고 납땜할 패드](../solid-keyboard-pro/xiao-pads.svg)
+
+1. XIAO의 부품이 위를 향하게 놓으세요. Plus의 가장자리 작은 패드부터 납땜한 다음 양쪽 줄을 납땜하세요. 검은색으로 표시한 패드만 쓰세요. D3, D4, D5는 패드 바깥쪽 끝에 납땜하고 D13과 D16은 비워 두세요.
+2. 전선이 USB-C 단자 반대쪽으로 뻗게 하세요. 옆면과 뒷면에 납이 묻지 않게 하세요.
+3. 멀티미터를 도통 모드로 놓고 이웃한 두 패드 사이에서 소리가 나지 않는지 확인하세요.
+
+## 스태빌라이저와 스위치 끼우기
+
+스태빌라이저 철사 양 끝에 그리스를 조금 바르고 축에 끼우세요. 양쪽 축이 함께 움직여야 합니다.
+
+### 짧은 스태빌라이저 끼우기
+
+![기판 위에 있는 2u 스태빌라이저](../solid-keyboard-pro/stabilisers.svg) ![철사가 뒤쪽을 향한 스태빌라이저](../solid-keyboard-pro/stabilisers-all.svg)
+
+1. 소켓이 아래로 가게 기판을 놓으세요. 왼쪽 <kbd>Shift</kbd>와 <kbd>Enter</kbd>의 큰 구멍에 2u 스태빌라이저의 발을 걸고 철사가 뒤쪽을 향하게 하세요.
+
+### 짧은 스태빌라이저 고정하기
+
+![기판 아래의 스태빌라이저 나사와 와셔](../solid-keyboard-pro/fasteners.svg)
+
+1. 스태빌라이저가 기판에 밀착되게 잡고 아래에서 와셔와 나사 두 개씩으로 고정하세요.
+
+### <kbd>Space</kbd> 스태빌라이저 끼우기
+
+![맨 앞줄 위에 놓인 Space 스태빌라이저](../solid-keyboard-pro/space.svg)
+
+1. 철사가 뒤쪽을 향하게 하고 7u 스태빌라이저의 발을 기판에 거세요.
+2. **<kbd>Space</kbd>에는 나사와 와셔를 끼우지 마세요.** 상판이 발을 눌러 줍니다.
+
+### 상판 얹기
+
+![스태빌라이저 위로 상판을 내리는 그림](../solid-keyboard-pro/deck.svg)
+
+1. 기판에 상판을 얹으세요. 스태빌라이저 축이 구멍에 걸리지 않고 움직여야 합니다.
+
+### 스위치 끼우기
+
+![금속 핀 두 개를 구멍에 맞추는 그림](../solid-keyboard-pro/switch.svg) ![상판 위에 놓인 스위치](../solid-keyboard-pro/switches.svg)
+
+1. 아래에서 소켓을 받치세요. 금속 핀 두 개를 구멍에 맞추고 양쪽 걸쇠가 걸릴 때까지 스위치를 곧게 누르세요.
+2. 잘 들어가지 않으면 빼서 핀을 확인하세요. 키캡은 아직 끼우지 말고 상판을 뒤집으세요.
+
+## 기판에 전선 연결하기
+
+소켓이 위를 향하게 놓으세요. 그림 위쪽이 키보드 뒤쪽이고 좌우가 바뀌어 보입니다. 이 면에서만 납땜하고 전선 끝이 키 쪽으로 튀어나오지 않게 하세요. 전선과 구멍 둘레를 함께 데운 뒤 실납을 대세요.
+
+소켓 위에 XIAO를 놓으세요. 부품은 위로, USB-C 단자는 키보드 앞쪽으로 향하게 하세요. XIAO 가장자리와 가장 가까운 전선 패드 줄 사이를 5 mm 띄우세요.
+
+기판에 적힌 숫자에서 선을 따라가면 연결할 구멍이 나옵니다. 예를 들어 D7은 7에 연결하세요. 가까운 구멍부터 시작하고 남은 구멍을 가리지 마세요.
+
+### D2, D19, D7
+
+![XIAO와 기판을 잇는 전선 D2, D19, D7](../solid-keyboard-pro/join-1.svg)
+
+1. D2, D19, D7 순서로 기판의 2, 19, 7에 각각 납땜하세요.
+
+### D12, D6, D10
+
+![XIAO와 기판을 잇는 전선 D12, D6, D10](../solid-keyboard-pro/join-2.svg)
+
+1. D12, D6, D10 순서로 기판의 12, 6, 10에 각각 납땜하세요.
+
+### D17, D1, D5
+
+![XIAO와 기판을 잇는 전선 D17, D1, D5](../solid-keyboard-pro/join-3.svg)
+
+1. D17, D1, D5 순서로 기판의 17, 1, 5에 각각 납땜하세요.
+
+### D8, D11, D4
+
+![XIAO와 기판을 잇는 전선 D8, D11, D4](../solid-keyboard-pro/join-4.svg)
+
+1. D8, D11, D4 순서로 기판의 8, 11, 4에 각각 납땜하세요.
+
+### D18, D0, D3
+
+![XIAO와 기판을 잇는 전선 D18, D0, D3](../solid-keyboard-pro/join-5.svg)
+
+1. D18, D0, D3 순서로 기판의 18, 0, 3에 각각 납땜하세요.
+
+### D9
+
+![XIAO와 기판을 잇는 전선 D9](../solid-keyboard-pro/join-6.svg)
+
+1. D9 전선을 기판의 9에 납땜하세요.
+
+### 3V3
+
+![XIAO와 기판을 잇는 전선 3V3](../solid-keyboard-pro/join-7.svg)
+
+1. 3V3 전선을 기판의 3V에 납땜하세요.
+
+### GND
+
+![XIAO와 기판을 잇는 전선 GND](../solid-keyboard-pro/join-8.svg)
+
+1. GND 전선을 기판의 G에 납땜하세요.
+
+### 5V
+
+![XIAO와 기판을 잇는 전선 5V](../solid-keyboard-pro/join-9.svg)
+
+1. 5V 전선을 기판의 5V에 납땜하세요. 흰 바탕에 적힌 G와 5V를 다시 확인하세요.
+
+키 쪽에서 보았을 때 왼쪽부터 홀더 1, 2입니다. 기판의 두 구멍에 가까운 탭에는 40 mm, 먼 탭에는 60 mm 전선을 쓰세요. 긴 전선은 홀더 뒤로 돌리세요.
+
+<HolderTabs />
+
+### 배터리 홀더 1
+
+![홀더 1 뒤를 지나는 긴 전선](../solid-keyboard-pro/holder-1.svg)
+
+1. 넓은 탭은 +에, 좁은 탭은 −에 납땜하세요. 긴 전선이 +입니다.
+
+### 배터리 홀더 2
+
+![홀더 2 뒤를 지나는 긴 전선](../solid-keyboard-pro/holder-2.svg)
+
+1. 넓은 탭은 +에, 좁은 탭은 −에 납땜하세요. 긴 전선이 +입니다.
+
+## 기판 확인하기
+
+### 합선 확인하기
+
+![XIAO의 5V, GND, 3V3 패드](../solid-keyboard-pro/probe.svg)
+
+1. USB 케이블과 배터리를 뺀 상태에서 도통 모드로 5V와 GND 사이, 3V3과 GND 사이를 재세요.
+2. 처음에 잠깐 울리는 것은 정상입니다. 계속 울리면 전원을 연결하기 전에 납땜한 곳을 확인하세요.
+
+### 키 확인하기
+
+![키캡을 끼우기 전에 스위치 축을 누르는 그림](../solid-keyboard-pro/keys-press.svg)
+
+1. 키를 누르지 않은 상태에서 XIAO를 컴퓨터에 연결하세요.
+2. 스위치를 하나씩 눌러 각 키가 입력되는지 확인하세요. <kbd>Fn</kbd>을 누른 채 <kbd>7</kbd>을 누르면 <kbd>F7</kbd>이 입력되어야 합니다.
+3. USB 케이블을 뽑으세요. 입력되지 않는 키가 있으면 핀이 휘었는지 살피고 소켓과 XIAO 전선을 확인하세요.
+
+## 하판에 부품 넣기
+
+### 전원 슬라이더 끼우기
+
+![뒤쪽 벽 앞에 슬라이더를 내리는 그림](../solid-keyboard-pro/base-slider.svg)
+
+1. 홈이 위를 향하게 슬라이더를 하판 뒤쪽 벽 안에 내려놓으세요. 뒤로 밀어 구멍에 끼우세요.
+
+키가 위로 오게 상판을 뒤집으세요. 하판 가장자리에서 25 mm 띄워 받치고 전선이 당기지 않게 하세요.
+
+### XIAO 끼우기
+
+![뒤쪽 턱 밑으로 USB-C 단자를 넣는 그림](../solid-keyboard-pro/base-xiao.svg)
+
+1. XIAO의 부품이 위를 향하게 하고 앞쪽을 드세요. USB-C 단자를 뒤쪽 턱 밑에 넣고 앞쪽을 내려 홈에 맞추세요.
+
+### 배터리 홀더 넣기
+
+![배터리 구멍 위에 놓인 홀더](../solid-keyboard-pro/holders.svg)
+
+1. 배터리가 들어가는 쪽을 아래로 해서 홀더를 하판에 넣으세요.
+2. 넓은 탭이 양쪽 바깥을 향하게 하세요.
+
+## 케이스 닫기
+
+### 상판 내리기
+
+![뒤쪽 가장자리를 먼저 끼우고 앞을 내리는 그림](../solid-keyboard-pro/close.svg)
+
+1. 스위치 손잡이와 슬라이더를 같은 쪽으로 미세요. 앞쪽을 든 채 뒤쪽 갈고리를 턱 밑에 끼우고 손잡이를 슬라이더 홈에 맞추세요.
+2. 남는 전선은 기둥과 소켓을 피해 XIAO 앞쪽에 넣고 상판 앞쪽을 내리세요. 틈이 남으면 상판을 들어 전선이 끼었는지 보세요.
+3. 슬라이더를 밀어 스위치가 함께 움직이는지 확인하고 전원을 끄세요.
+
+### 케이스 나사 끼우기
+
+![스위치 사이에 들어가는 나사](../solid-keyboard-pro/case-screws.svg)
+
+1. 위에서 나사를 넣고 머리가 닿을 때까지만 조이세요.
+
+## 키캡 끼우기
+
+### 키캡 누르기
+
+![스위치 위로 키캡을 내리는 그림](../solid-keyboard-pro/caps-on.svg)
+
+1. 키캡의 긴 가장자리를 배치도의 굵은 선에 맞추고 곧게 눌러 끼우세요.
+2. 스태빌라이저가 있는 키는 가운데와 양 끝을 눌러 보세요. 걸리지 않고 올라와야 합니다.
+
+<CapMap language={props.language} product="solid-keyboard-pro" />
+
+<CapTable language={props.language} product="solid-keyboard-pro" />
+
+## 배터리 넣기
+
+### 배터리 끼우기
+
+![+가 보이게 CR2032를 끼우는 그림](../solid-keyboard-pro/cell.svg)
+
+1. 전원을 끄고 키보드를 뒤집어 놓으세요. +가 보이게 배터리를 넓은 접점 반대쪽의 두 턱 밑에 밀어 넣고 넓은 접점 쪽을 누르세요.
+
+### 배터리 문 닫기
+
+![뒤쪽을 걸고 앞쪽에 나사를 끼우는 그림](../solid-keyboard-pro/door.svg)
+
+1. 키 쪽에서 보았을 때 왼쪽은 `door-1`, 오른쪽은 `door-2`입니다. 문 뒤쪽을 먼저 걸고 앞쪽을 내린 다음 나사를 머리가 닿을 때까지만 조이세요.
+
+## 처음 켜기
+
+### 켜고 키 눌러 보기
+
+![뒤에서 본 전원 슬라이더를 키보드의 가까운 끝 쪽으로 미는 그림](../solid-keyboard-pro/power.svg)
+
+1. 전원 슬라이더를 키보드의 가까운 끝 쪽으로 밀어 켜세요.
+2. 컴퓨터의 블루투스 설정에서 `Solid Keyboard Pro`를 고르고 키를 눌러 보세요.
+
+쓰는 방법은 [사용 설명서](../guide/)에 있습니다.

@@ -1,0 +1,320 @@
+---
+description: How to order the assembled board, wire the XIAO and fit the MX switches and keycaps of the Solid Keyboard Pro.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import WireTable from '../WireTable.astro';
+import Coin from './keyboard/coin.mdx';
+import Warnings from './keyboard/pro-warnings.mdx';
+import Tools from './keyboard/pro-tools.mdx';
+import Trial from './keyboard/pro-trial.mdx';
+import Assembled from './keyboard/assembled.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import HolderTabs from './keyboard/holder-tabs.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand, an arrow the direction and black the solder joint](../solid-keyboard-pro/legend.en.svg)
+
+## Warnings
+
+<Coin />
+
+<Warnings />
+
+## Part names
+
+![USB-C ports and power sliders seen from the rear](../solid-keyboard-pro/rear.en.svg)
+
+## Parts and tools
+
+![Keycaps, deck, board, power slider, base and battery doors](../solid-keyboard-pro/case-parts.en.svg)
+
+<PartTable language={props.language} product="solid-keyboard-pro" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-pro" table={0} />
+
+The assembled board includes the switch sockets, the power switch and the small parts.
+
+<Tools length="1" />
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`solid-keyboard-pro-sls.zip`](../solid-keyboard-pro-sls.zip) |
+| Board | [`solid-keyboard-pro-board.zip`](../solid-keyboard-pro-board.zip) |
+| Firmware | [`solid-keyboard-pro-firmware.zip`](../solid-keyboard-pro-firmware.zip) |
+
+## Print the parts
+
+Use white PA12 nylon, SLS. The unit is mm. Print each file once unless its name ends in a count. For example, `x2` means two copies. Try the keycaps first.
+
+## Try a keycap first
+
+<Trial count="31" />
+
+## Order the board
+
+<Assembled order="the board download" finish="HASL" />
+
+In the preview, check that the sockets line up with the holes and the diode stripes with the bars.
+
+## Fix the nuts
+
+The broad flat face of each nut faces up.
+
+### Insert the battery door nuts
+
+![A nut behind the slot in the upside-down deck](../solid-keyboard-pro/door-nut.svg) ![The two slots at the front](../solid-keyboard-pro/door-nuts.svg)
+
+1. Turn the bare deck over. Slide a nut into each slot beside a battery opening, from the rear towards the front.
+
+### Insert the case nuts
+
+![Lowering a nut beside a post and sliding it into the slot](../solid-keyboard-pro/case-nut.svg) ![The nuts above the posts in the base](../solid-keyboard-pro/case-nuts.svg)
+
+1. Lower each of the seven nuts to the right of its post in the base.
+2. Slide it to the left into the slot. The hole in the nut must line up with the hole in the post.
+
+<Epoxy portion="only as much as you can use in that time" />
+
+## Install the firmware and check the XIAO
+
+### Install the firmware
+
+![The RESET button to the left of the USB port](../split-keyboard-air/xiao-reset.svg)
+
+1. Connect the XIAO to a computer with the USB cable and press the RESET button twice quickly. A drive named `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+2. Copy `solid_keyboard_pro.uf2` from [`solid-keyboard-pro-firmware.zip`](../solid-keyboard-pro-firmware.zip) to the drive. The drive disappears by itself when the copy is complete. A message about a copy error or a drive that was not ejected is normal here.
+
+### Check the XIAO
+
+![The two test pads on the XIAO](../solid-keyboard-pro/xiao-check.svg)
+
+1. Join D0 and D7 with a piece of wire stripped at both ends. The computer must receive a 1.
+2. Unplug USB.
+
+## Prepare the wires
+
+Cut flexible AWG30 wire to the lengths below. Strip 1.5 mm at both ends. Label each wire with tape.
+
+<WireTable language={props.language} product="solid-keyboard-pro" kind="cuts" />
+
+### Solder the XIAO wires
+
+![The pads to solder, with the USB-C port at the top](../solid-keyboard-pro/xiao-pads.svg)
+
+1. Lay the XIAO with its components up. Solder the small edge pads of the Plus first, then the pads in the two rows. Use only the pads marked in black. Solder D3, D4 and D5 at the outer ends of the pads. Leave D13 and D16 free.
+2. Run the wires away from the USB-C port. Keep the sides and back clear of solder.
+3. In continuity mode, check that no two neighbouring pads beep.
+
+## Fit the stabilisers and switches
+
+Grease the ends of each stabiliser wire and clip them into the stems. Both stems must move together.
+
+### Fit the short stabilisers
+
+![A 2u stabiliser above the board](../solid-keyboard-pro/stabilisers.svg) ![The stabilisers with the wires at the rear](../solid-keyboard-pro/stabilisers-all.svg)
+
+1. Lay the board with the sockets down. Hook the feet of the 2u stabilisers into the larger holes at the left <kbd>Shift</kbd> and <kbd>Enter</kbd>. The wires face the rear.
+
+### Fasten the short stabilisers
+
+![The stabiliser screws and washers under the board](../solid-keyboard-pro/fasteners.svg)
+
+1. Hold each stabiliser flat against the board and fasten it from below with its two washers and screws.
+
+### Fit <kbd>Space</kbd>
+
+![The Space stabiliser above the front row](../solid-keyboard-pro/space.svg)
+
+1. Hook the 7u stabiliser into the board with the wire at the rear.
+2. **Leave out the screws and washers for <kbd>Space</kbd>.** The deck holds the feet down.
+
+### Fit the deck over the board
+
+![Lowering the deck over the stabilisers](../solid-keyboard-pro/deck.svg)
+
+1. Lower the deck onto the board. Check that the stabiliser stems move freely through the openings.
+
+### Insert the switches
+
+![Lining up the two metal pins with the holes](../solid-keyboard-pro/switch.svg) ![The switches above the deck](../solid-keyboard-pro/switches.svg)
+
+1. Support each socket from below. Line up the two metal pins with their holes and push the switch straight down until both catches click.
+2. If it resists, take it out and check the pins. Leave the keycaps off and turn the deck over.
+
+## Join the wires to the board
+
+Keep the sockets facing up and the rear edge at the top of the drawing. Left and right now look reversed. Solder on this side only. The stripped ends must not stick out on the key side. Heat the wire and the ring around the hole together, then feed in solder.
+
+Lay the XIAO on the sockets, components up, USB-C port towards the front. Leave 5 mm between the edge of the XIAO and the nearest row of wire pads.
+
+Follow the line from each printed number to its hole. D7 goes to 7, for example. Start with the nearest holes and keep the others clear.
+
+### D2, D19, D7
+
+![Wires from the XIAO to the board, D2, D19, D7](../solid-keyboard-pro/join-1.svg)
+
+1. Solder D2, D19, D7 to 2, 19, 7, in that order.
+
+### D12, D6, D10
+
+![Wires from the XIAO to the board, D12, D6, D10](../solid-keyboard-pro/join-2.svg)
+
+1. Solder D12, D6, D10 to 12, 6, 10, in that order.
+
+### D17, D1, D5
+
+![Wires from the XIAO to the board, D17, D1, D5](../solid-keyboard-pro/join-3.svg)
+
+1. Solder D17, D1, D5 to 17, 1, 5, in that order.
+
+### D8, D11, D4
+
+![Wires from the XIAO to the board, D8, D11, D4](../solid-keyboard-pro/join-4.svg)
+
+1. Solder D8, D11, D4 to 8, 11, 4, in that order.
+
+### D18, D0, D3
+
+![Wires from the XIAO to the board, D18, D0, D3](../solid-keyboard-pro/join-5.svg)
+
+1. Solder D18, D0, D3 to 18, 0, 3, in that order.
+
+### D9
+
+![Wires from the XIAO to the board, D9](../solid-keyboard-pro/join-6.svg)
+
+1. Solder D9 to 9.
+
+### 3V3
+
+![Wires from the XIAO to the board, 3V3](../solid-keyboard-pro/join-7.svg)
+
+1. Solder 3V3 to 3V.
+
+### GND
+
+![Wires from the XIAO to the board, GND](../solid-keyboard-pro/join-8.svg)
+
+1. Solder GND to G.
+
+### 5V
+
+![Wires from the XIAO to the board, 5V](../solid-keyboard-pro/join-9.svg)
+
+1. Solder 5V to 5V. Check the two pads with white backgrounds, G and 5V.
+
+Number the holders from the left as seen from the keys. Use 40 mm for the tab nearer its pair of holes and 60 mm for the other. Route the longer wire behind the holder.
+
+<HolderTabs />
+
+### Battery holder 1
+
+![The long wire behind holder 1](../solid-keyboard-pro/holder-1.svg)
+
+1. Solder the wide tab to + and the narrow one to −. The longer wire goes to +.
+
+### Battery holder 2
+
+![The long wire behind holder 2](../solid-keyboard-pro/holder-2.svg)
+
+1. Solder the wide tab to + and the narrow one to −. The longer wire goes to +.
+
+## Check the board
+
+### Check for shorts
+
+![5V, GND and 3V3 on the XIAO](../solid-keyboard-pro/probe.svg)
+
+1. With USB and batteries disconnected, measure between 5V and GND, then 3V3 and GND in continuity mode.
+2. A brief beep at the start is normal. If it continues, check the joints before connecting power.
+
+### Try the keys
+
+![Pressing the bare switch stems](../solid-keyboard-pro/keys-press.svg)
+
+1. Connect the XIAO to a computer without pressing a key.
+2. Press each switch and check its key. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+3. Unplug USB. If a key did not work, check for a bent pin and check its socket and the XIAO wires.
+
+## Put the parts into the base
+
+### Insert the power slider
+
+![Lowering the slider by the rear wall](../solid-keyboard-pro/base-slider.svg)
+
+1. Lower the slider inside the rear wall with its slot up. Slide it back into the opening.
+
+Turn the deck key side up. Hold it 25 mm above the rim of the base. Keep the wires loose.
+
+### Seat the XIAO
+
+![Slipping the port under the rear lip](../solid-keyboard-pro/base-xiao.svg)
+
+1. With the components up, raise the front of the XIAO. Slip the USB-C port under the lip and lower the front into its seat.
+
+### Insert the battery holders
+
+![The battery holders above their openings](../solid-keyboard-pro/holders.svg)
+
+1. Lower the holders into the base with their openings down.
+2. The two wide tabs point outwards.
+
+## Close the case
+
+### Lower the deck into the base
+
+![Fitting the rear edge first and lowering the front](../solid-keyboard-pro/close.svg)
+
+1. Move the switch lever and slider to the same side. Fit the rear hooks under the lip with the front raised. Guide the lever into the slider slot.
+2. Tuck spare wire in front of the XIAO, clear of posts and sockets. Lower the front. If the edges do not meet, lift the deck and check for trapped wires.
+3. Check that the slider moves the switch and turn it off.
+
+### Fit the case screws
+
+![Screws between the switches](../solid-keyboard-pro/case-screws.svg)
+
+1. Insert the screws from above. Tighten each only until its head touches.
+
+## Fit the keycaps
+
+### Press on the keycaps
+
+![Lowering the keycaps onto the switches](../solid-keyboard-pro/caps-on.svg)
+
+1. Match the long sides to the thick lines in the map. Press each cap straight down.
+2. Press each stabilised key in the middle and at both ends. It must come back up freely.
+
+<CapMap language={props.language} product="solid-keyboard-pro" />
+
+<CapTable language={props.language} product="solid-keyboard-pro" />
+
+## Insert the batteries
+
+### Insert each battery
+
+![Inserting a CR2032 with + showing](../solid-keyboard-pro/cell.svg)
+
+1. Turn the power off and lay the keyboard upside down. With + showing, slide the cell under the two lips opposite the wide contact. Press it down at the wide contact.
+
+### Close the battery doors
+
+![Hooking in the back and fastening the front](../solid-keyboard-pro/door.svg)
+
+1. Use `door-1` on the left as seen from the keys and `door-2` on the right. Hook in the rear of each door first. Lower the front and tighten its screw only until the head touches.
+
+## Turn it on for the first time
+
+### Turn it on and try the keys
+
+![Seen from the rear, pushing the power slider towards the near end of the keyboard](../solid-keyboard-pro/power.svg)
+
+1. Push the power slider towards the near end of the keyboard to turn it on.
+2. In the Bluetooth settings of the computer, choose `Solid Keyboard Pro` and press some keys.
+
+How to use it is in the [user guide](../guide/).

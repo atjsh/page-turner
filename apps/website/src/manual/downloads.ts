@@ -1,6 +1,6 @@
 // What the guides offer for download, packed from the repository when the site is built: the prints, one ZIP for each way of
 // printing, the files to order the board and the firmware.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { zipSync, type Zippable } from 'fflate';
 import { Mesh } from 'three';
 import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
@@ -14,7 +14,7 @@ import { shared } from './shared.ts';
 
 type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
 /** `board` is the folder of the files to order. `keys` is the key table of a product with the shared prints. */
-type Product = { bed: Record<string, number[]>; keys?: string; board: string; firmware: string[]; special: Partial<Record<Way, string[]>> };
+type Product = { bed: Record<string, number[]>; keys?: string; board: string | string[]; firmware: string[]; special: Partial<Record<Way, string[]>> };
 const products: Record<string, Product> = {
   'page-turner': {
     bed: turnerBed,
@@ -42,6 +42,26 @@ const products: Record<string, Product> = {
 const root = '../../';
 const read = (path: string): Uint8Array => readFileSync(root + path);
 const folder = (path: string) => Object.fromEntries(readdirSync(root + path).map(name => [name, read(`${path}/${name}`)]));
+
+// A factory-assembled keyboard has a separate order for each board.
+for (const slug of readdirSync(root + 'hardware').filter(name => /^(split|solid)-keyboard-(pro|120)$/.test(name))) {
+  if (!existsSync(`${root}hardware/${slug}/manual/parts.json`)) continue;
+  const board = slug.startsWith('split-') ? ['left', 'right'] : ['solid'];
+  products[slug] = {
+    board, bed: {}, special: {},
+    keys: `hardware/${slug}/${slug.endsWith('-120') ? 'manual/prints.json' : 'enclosure/keys.csv'}`,
+    firmware: board.map(side => slug.replaceAll('-', '_') + (side === 'solid' ? '' : `_${side}`)),
+  };
+}
+
+function order(slug: string, side: string) {
+  const path = `hardware/${slug}/pcb/${side}`;
+  return {
+    [`${side}-gerber.zip`]: pack(folder(`${path}/gerber`)),
+    [`${side}-bom.csv`]: read(`${path}/${side}-bom.csv`),
+    [`${side}-positions.csv`]: read(`${path}/${side}-positions.csv`),
+  };
+}
 
 /** The angles about x, y and z in bed.json for a print. The longest name there counts. */
 function angles(bed: Record<string, number[]>, name: string) {
@@ -83,8 +103,10 @@ function prints(slug: string, way: Way) {
 
 /** The name of every download with what is in it. */
 export const downloads = Object.entries(products).flatMap(([slug, { board, firmware }]) => [
-  ...(['sls', 'mjf', 'fdm', 'resin'] as const).map(way => ({ slug, name: `${slug}-${way}`, files: () => prints(slug, way) })),
-  { slug, name: `${slug}-board`, files: () => folder(`hardware/${board}/gerber`) },
+  ...(Array.isArray(board) ? ['sls'] as const : ['sls', 'mjf', 'fdm', 'resin'] as const).map(way => ({ slug, name: `${slug}-${way}`, files: () => prints(slug, way) })),
+  ...typeof board === 'string' ? [{ slug, name: `${slug}-board`, files: () => folder(`hardware/${board}/gerber`) }]
+    : board.map(side => ({ slug, name: `${slug}${side === 'solid' ? '' : `-${side}`}-board`, files: () => order(slug, side) })),
+  ...slug.endsWith('-120') ? [{ slug, name: `${slug}-cut`, files: () => folder(`hardware/${slug}/cut`) }] : [],
   {
     slug, name: `${slug}-firmware`,
     files: () => Object.fromEntries([...firmware.map(image => `${image}.uf2`), 'LICENSES.txt'].map(name => [name, read(`firmware/images/${name}`)])),

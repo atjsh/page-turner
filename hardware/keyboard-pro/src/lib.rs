@@ -6,6 +6,7 @@ pub mod caps;
 pub mod case;
 pub mod check;
 pub mod cli;
+mod guide;
 pub mod mx;
 pub mod prints;
 pub mod seat;

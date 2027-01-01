@@ -63,8 +63,7 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
 </Layout>
 
 <script>
-  // The pictures of a step. The page opens with the drawings. Once the reader plays one in 3D, every step that comes to the
-  // middle of the screen plays by itself, until they press a drawing again. Only then is the 3D part loaded at all.
+  // The pictures of a step. The player loads on the first press.
   import { capMaps } from '../../../manual/cap-map';
 
   const guide = document.querySelector<HTMLElement>('.manual')!;
@@ -173,7 +172,9 @@ const chapters = (await guide.getHeadings()).filter(({ depth }) => depth === 2);
     const step = entries.find(({ isIntersecting }) => isIntersecting)?.target;
     if (playing && step && step !== current) play(step);
   }, { rootMargin: '-50% 0px' });
-  for (const step of guide.querySelectorAll('.step')) middle.observe(step);
+  if (!/-keyboard-(pro|120)$/.test(guide.dataset.product!)) {
+    for (const step of guide.querySelectorAll('.step')) middle.observe(step);
+  }
 
   // Drawings load as they come into view. Get the rest after that, so that a print has them all.
   addEventListener('load', () => {

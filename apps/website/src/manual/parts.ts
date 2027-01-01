@@ -30,7 +30,7 @@ type List = { columns: string[]; parts: Item[]; items: Record<string, Item>; spa
 const on = (board: string, column: string, schematic: string): Item[] =>
   parts(schematic).map(part => ({ ...part, board, column, at: `${board} ${part.Reference}` }));
 
-/** All keyboards use the same board. The field Fit says whether only the one with the outlet gets a part. */
+/** The Air keyboards use the same board. The field Fit says whether only the one with the outlet gets a part. */
 const fitted = (column: string, outlet = false) => on('board', column, board).filter(({ Fit, at }) => {
   if (!['Both', 'Right', 'Wire'].includes(String(Fit))) throw Error(`${at}: Fit is ${Fit}`);
   return Fit === 'Both' || outlet && Fit === 'Right';
@@ -141,9 +141,58 @@ const lists: Record<string, List> = {
   },
 };
 
+// On assembled boards the parts with an LCSC number come fitted, including the sockets.
+const hardware = '../../../../hardware';
+const orders = import.meta.glob<Record<string, Item>>('../../../../hardware/*-keyboard-{120,pro}/manual/parts.json', { eager: true, import: 'default' });
+const circuits = import.meta.glob<string>('../../../../hardware/*-keyboard-{120,pro}/pcb/*/*.kicad_sch', { eager: true, query: '?raw', import: 'default' });
+const tables = import.meta.glob<string>(['../../../../hardware/*-keyboard-pro/enclosure/keys.csv', '../../../../hardware/*-keyboard-120/manual/prints.json'], { eager: true, query: '?raw', import: 'default' });
+const keys: Record<string, string> = { 'split-keyboard-air': splitKeys, 'solid-keyboard-air': solidKeys };
+
+for (const [path, items] of Object.entries(orders)) {
+  const slug = path.split('/').at(-3)!;
+  const split = slug.startsWith('split-'), pro = slug.endsWith('-pro');
+  const sides = split ? ['left', 'right'] : ['solid'];
+  const columns = split ? sides : ['count'];
+  const all = sides.flatMap((side, i) => on(side, columns[i], circuits[`${hardware}/${slug}/pcb/${side}/${side}.kicad_sch`]));
+  const switches = all.filter(part => /^SW\d{3}$/.test(String(part.Reference)));
+  const counts = Object.fromEntries(columns.map(column => [column, switches.filter(part => part.column === column).length]));
+  const map = pro ? 'enclosure/keys.csv' : 'manual/prints.json';
+  keys[slug] = tables[`${hardware}/${slug}/${map}`];
+  lists[slug] = {
+    columns,
+    parts: all.filter(part => !part.LCSC && !switches.includes(part)),
+    items: { ...items, board: Object.fromEntries(columns.map(column => [column, 1])), switch: counts },
+    spare: /^$/,
+    prints: [
+      { picture: 'deck', of: /(^|-)deck$/ },
+      { picture: 'base', of: /(^|-)base$/ },
+      { picture: 'knob', of: /^power-slider-/ },
+      { picture: 'door', of: /(^|-)door-/ },
+      { picture: 'caps', of: /^cap-/ },
+    ],
+    tables: [[
+      { picture: 'board' },
+      ...split ? [{ picture: 'xiao', of: /^left A1$/, maker: 'Seeed' }] : [],
+      { picture: 'xiao-plus', of: /^(solid|right) A1$/, maker: 'Seeed' },
+      ...split && pro ? [{ picture: '4396', of: / J2$/ }] : [],
+      { picture: 'holder', of: / BT/, show: 'MPN' },
+      ...pro ? [{ picture: 'switch' }, { picture: 'stabiliser' }] : [],
+      { picture: 'screw' },
+      { picture: 'nut' },
+      { picture: 'cell', of: / BT/ },
+    ]],
+  };
+}
+
 // The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner).
 for (const { slug, viewer } of products) {
   if (!lists[slug]) continue;
+  if (/-(pro|120)$/.test(slug)) {
+    const { columns, items } = lists[slug];
+    const total = columns.reduce((sum, side) => sum + Number(items.switch[side]), 0);
+    if (total !== Object.values(viewer.codes).flat().length) throw Error(`${slug}: wrong switch count in the KiCad BOM`);
+    continue;
+  }
   const switches = lists[slug].parts.filter(part => String(part.Reference).startsWith('SW'));
   for (const key of Object.values(viewer.codes).flat()) {
     if (!switches.some(part => (part.ID ?? part.Value) === key.toUpperCase())) throw Error(`${slug}: key ${key} missing from the KiCad BOM`);
@@ -151,9 +200,8 @@ for (const { slug, viewer } of products) {
 }
 
 // A new part or print must not be missed.
-const keys: Record<string, string> = { 'split-keyboard-air': splitKeys, 'solid-keyboard-air': solidKeys };
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air' };
+const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
@@ -175,7 +223,8 @@ function type(part: Item, { show = 'Value', maker }: Row) {
 export function partTable(language: Language, slug: string, table: number | 'prints') {
   const t = speak(language, 'lists');
   const list = lists[slug];
-  const name = ({ picture, name = picture }: Row, refs = '') => t([`${slug}.names.${name}`, `${like[slug]}.names.${name}`], { defaultValue: refs, refs });
+  const words = slug === 'page-turner' ? [slug] : [slug, slug.replace(/^split-/, 'solid-'), 'split-keyboard-air'];
+  const name = ({ picture, name = picture }: Row, refs = '') => t(words.map(id => `${id}.names.${name}`), { defaultValue: refs, refs });
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
   const printed = (row: Row) => {
@@ -197,15 +246,15 @@ export function partTable(language: Language, slug: string, table: number | 'pri
     const item = list.items[row.picture] ?? { type: row.picture === 'board' ? size(layout) : [...types][0] };
     const refs = [...new Set(found.map(part => part.Reference))].join(', ');
     const counts = list.columns.map(column => row.of ? found.filter(part => part.column === column).length : item[column]);
-    return [name(row, refs), t([`${slug}.types.${row.picture}`, `${like[slug]}.types.${row.picture}`], { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
+    return [name(row, refs), t(words.map(id => `${id}.types.${row.picture}`), { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
   };
 
-  const head = t(`${slug}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
+  const head = t(`${slug.replace(/-(pro|120)$/, '-air')}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
   const rows = table === 'prints' ? list.prints : list.tables[table];
   return {
     head,
     rows: rows.map(row => ({
-      picture: pictures[`./${slug}/part-${row.picture}.svg`] ?? pictures[`./${like[slug]}/part-${row.picture}.svg`] ?? pictures[`./common/${row.picture}.svg`],
+      picture: pictures[`./${slug}/part-${row.picture}.svg`] ?? pictures[`./${like[slug]}/part-${row.picture}.svg`] ?? pictures[`./split-keyboard-air/part-${row.picture}.svg`] ?? pictures[`./common/${row.picture}.svg`],
       cells: table === 'prints' ? printed(row) : bought(row),
     })),
   };

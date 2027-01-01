@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { unzipSync } from 'fflate';
 import { downloads } from './src/manual/downloads.ts';
 import { shared } from './src/manual/shared.ts';
 
@@ -68,4 +69,30 @@ test('how the shared prints lie on the bed for FDM', () => {
     const found = lying(name);
     assert(Math.abs(found.height - height) < 0.001 && found.rests > least, `${name}: ${JSON.stringify(found)}`);
   }
+});
+
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|120)$/.test(d.slug))) {
+  test(`${name}: the assembly files and the Gerber ZIP come from one board`, () => {
+    const side = name.match(/-(left|right)-board$/)?.[1] ?? 'solid';
+    const path = `../../hardware/${slug}/pcb/${side}`;
+    const order = files(name);
+    for (const file of [`${side}-bom.csv`, `${side}-positions.csv`]) assert.deepEqual(order[file], readFileSync(`${path}/${file}`));
+    const gerbers = unzipSync(order[`${side}-gerber.zip`]);
+    assert.deepEqual(Object.keys(gerbers).sort(), readdirSync(`${path}/gerber`).sort());
+    for (const [file, data] of Object.entries(gerbers)) assert.deepEqual(Buffer.from(data), readFileSync(`${path}/gerber/${file}`));
+  });
+}
+
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-pro-sls'))) test(`${slug}: one cap per key in each fit`, () => {
+  const all = files(name);
+  const rows = readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8').trim().split('\n').slice(1).filter(line => !line.includes(',cover,'));
+  const caps = rows.map(row => row.split(',').at(-1)!);
+  for (const cap of new Set(caps)) {
+    const count = caps.filter(c => c === cap).length;
+    for (const fit of ['', 'tight', 'wide']) {
+      const source = `../../hardware/keyboard-pro/stl/cap-${cap}${fit && '-' + fit}.stl`;
+      assert.deepEqual(all[`${fit && fit + '/'}cap-${cap}-x${count}.stl`], readFileSync(source));
+    }
+  }
+  assert.ok(Object.keys(all).every(name => !name.startsWith('cover-')));
 });
