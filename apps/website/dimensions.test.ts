@@ -1,0 +1,32 @@
+// The drawings have the sizes that the spec pages say, and their chains of figures add up.
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import type { Plan } from './src/dimensions.ts';
+
+const source = new URL('src/', import.meta.url);
+const slugs = readdirSync(new URL('manual/', source)).filter(slug => existsSync(new URL(`manual/${slug}/dimensions/plan.json`, source)));
+
+for (const slug of slugs) test(slug, () => {
+  const folder = new URL(`manual/${slug}/dimensions/`, source);
+  const plan: Plan = JSON.parse(readFileSync(new URL('plan.json', folder), 'utf8'));
+  // The spec page rounds to one decimal. The widths of two halves stand where the file fills them in.
+  const specs = readFileSync(new URL(`products/${slug}.ts`, source), 'utf8');
+  const round = (mm: number) => String(Number(mm.toFixed(1)));
+  const [, deep, high] = specs.match(/\['size', [`'].*? × ([\d.]+) × ([\d.]+) mm/)!;
+  for (const [x, y, z] of plan.size) {
+    assert.deepEqual([round(y), round(z)], [deep, high]);
+    assert.ok(specs.includes(`'${round(x)}'`) || specs.includes(`'${round(x)} × `), `${round(x)} wide`);
+  }
+  for (const chain of plan.chains) {
+    const sum = chain.slice(0, -1).reduce((all, mm) => all + Math.round(Number(mm) * 100), 0);
+    assert.equal(sum, Math.round(Number(chain.at(-1)) * 100), chain.join(' '));
+  }
+  for (const language of ['en', 'ko']) {
+    const files = [...plan.sheets.map((_, n) => `sheet-${n + 1}`), ...plan.sheets.flatMap(sheet => sheet.figures.map(([name]) => name)).filter(Boolean)];
+    for (const file of files) {
+      const path = new URL(`${file}.${language}.svg`, folder);
+      assert.ok(existsSync(path) && readFileSync(path).length < 300_000, `${file}.${language}.svg`);
+    }
+  }
+});

@@ -26,6 +26,10 @@ export const text = (language: string, slug: string, manual: string) => `../manu
 const written = Object.keys(import.meta.glob('../manual/*/*.mdx'));
 export const has = (slug: string, manual: string) => written.includes(text('en', slug, manual));
 
+const drawn = Object.keys(import.meta.glob('../manual/*/dimensions/plan.json'));
+/** Whether rust/drawings has made the drawings of a product. */
+export const hasDrawings = (slug: string) => drawn.includes(`../manual/${slug}/dimensions/plan.json`);
+
 /** The pages of a product, the first with the 3D model, or those of a family. */
 export const pages = (slug: string) => families.some(family => family.slug === slug) ? [
   { name: 'overview', path: '' },
@@ -34,4 +38,5 @@ export const pages = (slug: string) => families.some(family => family.slug === s
   { name: 'overview', path: '' },
   ...manuals.filter(manual => has(slug, manual)).map(manual => ({ name: manual, path: `${manual}/` })),
   { name: 'specs', path: 'specs/' },
+  ...(hasDrawings(slug) ? [{ name: 'dimensions', path: 'dimensions/' }] : []),
 ];

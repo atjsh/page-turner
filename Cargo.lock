@@ -104,6 +104,112 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
+name = "axiolid-contracts"
+version = "0.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ebfe394f0dea47131c90b5957ab15a47616448a3f5e1ab863ecf6fed327c655"
+dependencies = [
+ "axiolid-core",
+ "axiolid-guarantees",
+ "thiserror",
+]
+
+[[package]]
+name = "axiolid-core"
+version = "0.3.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "95307b3fbb4e33d73bc3c1de078f328242535933ce1f778dfeaed923c3465a56"
+dependencies = [
+ "glam 0.29.3",
+]
+
+[[package]]
+name = "axiolid-exact"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff74bad360849671eae06f69549a05b83f0dec4b43613c96c5699721b35d757a"
+dependencies = [
+ "axiolid-core",
+ "axiolid-guarantees",
+ "num-bigint",
+ "num-integer",
+]
+
+[[package]]
+name = "axiolid-exact-arrangement"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e72d6c40767c28a06f72191a8490e4dab1e54040e598949b633746dedd8fc1b"
+dependencies = [
+ "axiolid-contracts",
+ "axiolid-core",
+ "axiolid-exact",
+ "axiolid-predicates",
+ "num-bigint",
+]
+
+[[package]]
+name = "axiolid-guarantees"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cb144a733e4399040857fbb95f72d9bbc59e6a47b0eca9647a280ba060f46d65"
+
+[[package]]
+name = "axiolid-hidden-lines"
+version = "0.1.13"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8839be6de44a9274b628cd9a380ae28daebd273d02dc4c778972b492c526ac27"
+dependencies = [
+ "axiolid-contracts",
+ "axiolid-core",
+ "axiolid-exact",
+ "axiolid-exact-arrangement",
+ "axiolid-guarantees",
+ "axiolid-mesh",
+ "axiolid-mesh-hidden-lines-contract",
+ "axiolid-spatial",
+]
+
+[[package]]
+name = "axiolid-mesh"
+version = "0.3.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a9625c2d4b29cecddcad9834f8786c893695942e7b7bf228f4779c527cfad67"
+dependencies = [
+ "axiolid-core",
+]
+
+[[package]]
+name = "axiolid-mesh-hidden-lines-contract"
+version = "0.1.14"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "91e3923b8eecd3de3a5fdc08db20af998d2952dc7645356a871c362546f1a369"
+dependencies = [
+ "axiolid-contracts",
+ "axiolid-core",
+ "axiolid-mesh",
+]
+
+[[package]]
+name = "axiolid-predicates"
+version = "0.3.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "45093ccd9c212e21730d45a6561637f81a39020d7168af71e537d6134a3e0af0"
+dependencies = [
+ "axiolid-core",
+ "axiolid-guarantees",
+]
+
+[[package]]
+name = "axiolid-spatial"
+version = "0.3.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e0d2eb1e2c7c5e79af3c6f94003ba84ec343eb85450c2bbfa9b4e6bf312a1d62"
+dependencies = [
+ "axiolid-core",
+]
+
+[[package]]
 name = "bitflags"
 version = "1.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -138,7 +244,7 @@ name = "cad"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "glam",
+ "glam 0.34.4",
  "gltf",
  "indexmap",
  "manifold3d",
@@ -361,6 +467,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab8ecd87370524b461f8557c119c405552c396ed91fc0a8eec68679eab26f94a"
 dependencies = [
  "libloading",
+]
+
+[[package]]
+name = "drawings"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axiolid-contracts",
+ "axiolid-core",
+ "axiolid-hidden-lines",
+ "axiolid-mesh",
+ "axiolid-mesh-hidden-lines-contract",
+ "clap",
+ "gltf",
+ "rstar",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -598,6 +721,12 @@ dependencies = [
 
 [[package]]
 name = "glam"
+version = "0.29.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8babf46d4c1c9d92deac9f7be466f76dfc4482b6452fc5024b5e8daf6ffeb3ee"
+
+[[package]]
+name = "glam"
 version = "0.34.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b93da4f759d49f7398a60c73c09a2a417115ca8056950037a3a7a8fa236ae73c"
@@ -797,7 +926,7 @@ dependencies = [
  "anyhow",
  "cad",
  "csv",
- "glam",
+ "glam 0.34.4",
  "indexmap",
  "key-table",
  "keycaps",
@@ -817,7 +946,7 @@ dependencies = [
  "cad",
  "clap",
  "csv",
- "glam",
+ "glam 0.34.4",
  "key-table",
  "keyboard",
  "keyboard-pro",
@@ -834,7 +963,7 @@ dependencies = [
  "cad",
  "clap",
  "csv",
- "glam",
+ "glam 0.34.4",
  "key-table",
  "keyboard",
  "keycaps",
@@ -851,7 +980,7 @@ dependencies = [
  "anyhow",
  "cad",
  "clap",
- "glam",
+ "glam 0.34.4",
  "indexmap",
  "rayon",
 ]
@@ -972,10 +1101,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "num-bigint"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"
+dependencies = [
+ "num-integer",
+ "num-traits",
+]
+
+[[package]]
 name = "num-complex"
 version = "0.4.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
+name = "num-integer"
+version = "0.1.47"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"
 dependencies = [
  "num-traits",
 ]
@@ -1015,7 +1163,7 @@ dependencies = [
  "anyhow",
  "cad",
  "clap",
- "glam",
+ "glam 0.34.4",
  "indexmap",
  "rayon",
  "serde_json",
@@ -1399,7 +1547,7 @@ dependencies = [
  "cad",
  "clap",
  "csv",
- "glam",
+ "glam 0.34.4",
  "key-table",
  "keyboard",
  "keycaps",
@@ -1432,7 +1580,7 @@ dependencies = [
  "cad",
  "clap",
  "csv",
- "glam",
+ "glam 0.34.4",
  "indexmap",
  "key-table",
  "keyboard",

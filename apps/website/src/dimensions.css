@@ -1,0 +1,123 @@
+/* The dimensional drawings. Letters and lines have the same size on every screen, so a narrow one has drawings of its own. */
+.dimensions h1 {
+  line-height: 1.3;
+}
+
+.dimensions h2 {
+  margin: 3rem 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.dimensions header p {
+  margin: 0.25rem 0;
+  color: var(--grey);
+}
+
+.dimensions header a {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: #0000ee;
+}
+
+.dimensions img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.dimensions figure {
+  margin: 0 0 2.5rem;
+}
+
+.dimensions figcaption {
+  margin-top: 0.75rem;
+}
+
+.dimensions ol {
+  margin: 0 0 2.5rem;
+  padding-left: 1.5rem;
+}
+
+.dimensions .plate, .dimensions > footer {
+  display: none;
+}
+
+.dimensions table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.dimensions th, .dimensions td {
+  padding: 0.25rem 1rem 0.25rem 0;
+  border-bottom: 1px solid #d2d2d7;
+  font-weight: 400;
+  text-align: left;
+}
+
+.dimensions .figure {
+  text-align: right;
+}
+
+/* The sheets, as wide as the window lets them be. */
+@media screen and (min-width: 75rem) {
+  .dimensions .plate {
+    display: block;
+    width: calc(100vw - 4rem);
+    max-width: 401mm;
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .dimensions .plate img {
+    width: 100%;
+  }
+
+  .dimensions .views {
+    display: none;
+  }
+}
+
+/* On paper, and in the PDF that pdf.ts makes of it: each sheet on its page at 1:1. "html" makes these rules count more than
+   those of style.css, which may come later. */
+@media print {
+  @page {
+    size: A3 landscape;
+    margin: 9.5mm;
+  }
+
+  html .bar, html .local, html body > footer, .dimensions > header, .dimensions h2, .dimensions .views, .dimensions .table {
+    display: none;
+  }
+
+  html body {
+    display: block;
+    min-height: 0;
+  }
+
+  html main {
+    padding: 0;
+  }
+
+  .dimensions .plate {
+    display: block;
+  }
+
+  .dimensions .plate img {
+    width: 401mm;
+    max-width: none;
+    height: 266mm;
+  }
+
+  .dimensions section + section {
+    break-before: page;
+  }
+
+  .dimensions > footer {
+    display: block;
+    margin: 0;
+    padding: 2mm 0 0;
+    color: black;
+    font-size: 7.5pt;
+  }
+}

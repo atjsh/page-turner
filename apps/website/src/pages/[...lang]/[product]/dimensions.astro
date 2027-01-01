@@ -1,0 +1,64 @@
+---
+// The dimensional drawings of one product, which rust/drawings makes from its CAD: the sheets for a wide screen and for paper,
+// and each of their drawings on its own for a narrow one.
+import type { ImageMetadata } from 'astro';
+import Layout from '../../../Layout.astro';
+import { address, languages, speak, type Language } from '../../../i18n';
+import { notice } from '../../../legal';
+import { hasDrawings, products } from '../../../products';
+import type { Product } from '../../../sequence';
+import type { Plan } from '../../../dimensions';
+import '../../../dimensions.css';
+
+export const getStaticPaths = () => languages.flatMap(language => products.filter(({ slug }) => hasDrawings(slug)).map(product => (
+  { params: { lang: language.folder, product: product.slug }, props: { language, product } }
+)));
+const { language, product } = Astro.props as { language: Language; product: Product };
+const { slug } = product;
+const plans = import.meta.glob<Plan>('../../../manual/*/dimensions/plan.json', { eager: true, import: 'default' });
+const files = import.meta.glob<ImageMetadata>('../../../manual/*/dimensions/*.svg', { eager: true, import: 'default' });
+const plan = plans[`../../../manual/${slug}/dimensions/plan.json`];
+const drawing = (name: string) => files[`../../../manual/${slug}/dimensions/${name}.${language.code}.svg`];
+
+const t = speak(language);
+const say = (words: [string, string]) => words[language.code === 'ko' ? 1 : 0];
+const title = t('titles.dimensions', { name: t(`${slug}.name`) });
+const sheets = plan.sheets.map((sheet, i) => ({ ...sheet, title: say(sheet.title), file: drawing(`sheet-${i + 1}`) }));
+const figure = (text: string) => /^[\d.]+$/.test(text);
+---
+<Layout language={language} path={`/${slug}/dimensions/`} title={title} description={t('dimensions.description', { name: t(`${slug}.name`) })} product={product}>
+  <article class="dimensions">
+    <header>
+      <h1>{title}</h1>
+      <p>{t('dimensions.unit', { state: plan.state })}</p>
+      <p>{t('dimensions.tolerances')}: {plan.tolerances.map(row => row.join(' ')).join(', ')}</p>
+      <a href={address(language, `/${slug}/dimensions.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
+    </header>
+    {sheets.map(({ title, file, figures }, i) => (
+      <section>
+        <h2>{title}</h2>
+        <a class="plate" href={file.src}><img src={file.src} width={file.width} height={file.height} alt={t('dimensions.sheet', { number: i + 1, title })} loading="lazy" /></a>
+        <div class="views">
+          {figures.map(([name, words]) => name ? (
+            <figure>
+              <img src={drawing(name).src} width={drawing(name).width} height={drawing(name).height} alt="" loading="lazy" />
+              <figcaption>{say(words)}</figcaption>
+            </figure>
+          ) : (
+            <ol>{plan.notes.map(note => <li>{say(note)}</li>)}</ol>
+          ))}
+        </div>
+      </section>
+    ))}
+    {plan.tables.map(table => (
+      <section class="table">
+        <h2>{say(table.title)}</h2>
+        <table>
+          <thead><tr>{table.head.map(cell => <th>{say(cell)}</th>)}</tr></thead>
+          <tbody>{table.rows.map(row => <tr>{row.map((cell, i) => <td class:list={{ figure: i > 0 && figure(cell[0]) }}>{say(cell)}</td>)}</tr>)}</tbody>
+        </table>
+      </section>
+    ))}
+    <footer set:html={[...notice(language, slug), t('legal.license', { license: address(language, '/license/') })].join(' ')} />
+  </article>
+</Layout>

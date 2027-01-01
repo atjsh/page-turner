@@ -10,7 +10,7 @@ const product: Product = {
     photo: 'white',
     rows: [
       ['keys', '60'],
-      ['size', '284.7 × 95.8 × 21.3 mm'],
+      ['size', '284.7 × 95.9 × 21.3 mm'],
       ['weight', '312 g'],
       ['connection', 'Bluetooth LE · USB-C'],
       devices,

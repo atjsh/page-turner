@@ -3,8 +3,8 @@
   "home": "페이지 터너, 무선 키보드 등",
   "language": "언어 선택하기 (Choose your language)",
   "languageDescription": "제품 소개와 설명서를 한국어나 영어로 볼 수 있습니다.",
-  "pages": { "overview": "개요", "compare": "비교하기", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양" },
-  "titles": { "language": "언어 선택하기", "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양" },
+  "pages": { "overview": "개요", "compare": "비교하기", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양", "dimensions": "치수 도면" },
+  "titles": { "language": "언어 선택하기", "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양", "dimensions": "{{name}} 치수 도면" },
   "menu": "메뉴",
   "back": "뒤로",
   "legal": {
@@ -195,6 +195,7 @@
     "domes": "고무 돔",
     "nylon": "흰색 나일론"
   },
+  "dimensions": { "description": "{{name}}의 외형과 세부, 단면, 허용 오차를 mm 단위로 그린 도면입니다.", "unit": "단위: mm, {{state}} 기준", "tolerances": "허용 오차, SLS PA12", "sheet": "도면 {{number}}, {{title}}" },
   "families": {
     "comparison": "{{name}} 120, 에어, 프로의 스위치, 크기와 무게를 비교합니다.",
     "kinds": { "domes": "고무 돔", "islet": "로우 프로파일 스위치", "bubble": "MX 스위치" },
