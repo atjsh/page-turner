@@ -155,7 +155,8 @@
     "lanyard": "Lanyard hole",
     "switches": "Switches",
     "angle": "Typing angle",
-    "mx": "MX, hot-swap",
+    "islet": "Kailh Islet, low-profile, hot-swap",
+    "bubble": "Wingtree Bubble, MX, hot-swap",
     "domes": "Rubber domes. These and the contact foil are taken out of a Logitech K120.",
     "nylon": "White nylon"
   },
@@ -242,8 +243,8 @@
   },
   "split-keyboard-air": {
     "name": "Split Keyboard Air",
-    "line": "A 62-key wireless keyboard in two halves",
-    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth.",
+    "line": "A 62-key wireless keyboard in two halves, with low-profile switches",
+    "description": "A 62-key wireless keyboard in two halves, joined to each other by Bluetooth. Its low-profile switches can be swapped without soldering.",
     "photos": {
       "white": { "shows": "The left and right halves of the white Split Keyboard Air, from the front" },
       "left": { "name": "Left", "shows": "The left half from the front" },
@@ -282,8 +283,8 @@
   },
   "solid-keyboard-air": {
     "name": "Solid Keyboard Air",
-    "line": "A 60-key wireless keyboard",
-    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C.",
+    "line": "A 60-key wireless keyboard with low-profile switches",
+    "description": "A 60-key wireless keyboard. It connects to the computer by Bluetooth or USB-C. Its low-profile switches can be swapped without soldering.",
     "photos": {
       "white": { "shows": "The white Solid Keyboard Air from the front" }
     },

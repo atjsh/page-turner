@@ -14,15 +14,16 @@ const cables: Record<string, Cable> = {
 };
 
 /** The halves differ in these; the rest is the same. */
-const half = (photo: string, keys: string, width: string, ports: string): Product['specs'][number] => ({
+const half = (photo: string, keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
   photo,
   rows: [
     ['keys', keys],
     ['size', `${width} × 96.1 × 27.2 mm`],
+    ['weight', `${weight} g`],
     ['connection', `Bluetooth LE · ${ports}`],
     ['battery', 'CR2032 × 2'],
     ['case', { word: 'nylon' }],
-    ['switches', { word: 'mx' }],
+    ['switches', { word: 'bubble' }],
     ['angle', '3°'],
   ],
 });
@@ -30,10 +31,13 @@ const half = (photo: string, keys: string, width: string, ports: string): Produc
 const product: Product = {
   slug: 'split-keyboard-pro',
   specs: [
-    half('left', '28', '138.5', 'USB-C'),
-    half('right', '34', '167.0', 'USB-C\u00a0×\u00a02'),
+    half('left', '28', '138.5', '170', 'USB-C'),
+    half('right', '34', '167.0', '210', 'USB-C\u00a0×\u00a02'),
   ],
-  whole: [['overallSize', '305.5 × 96.1 × 27.2 mm']],
+  whole: [
+    ['overallSize', '305.5 × 96.1 × 27.2 mm'],
+    ['overallWeight', '380 g'],
+  ],
   viewer: {
     ...viewer,
     views: [

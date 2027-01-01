@@ -11,10 +11,11 @@ const product: Product = {
     rows: [
       ['keys', '60'],
       ['size', '286.1 × 96.1 × 27.2 mm'],
+      ['weight', '350 g'],
       ['connection', 'Bluetooth LE · USB-C'],
       ['battery', 'CR2032 × 2'],
       ['case', { word: 'nylon' }],
-      ['switches', { word: 'mx' }],
+      ['switches', { word: 'bubble' }],
       ['angle', '3°'],
     ],
   }],

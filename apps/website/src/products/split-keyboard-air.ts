@@ -22,7 +22,8 @@ const half = (photo: string, keys: string, width: string, weight: string, ports:
     ['connection', `Bluetooth LE · ${ports}`],
     ['battery', 'CR2032 × 2'],
     ['case', { word: 'nylon' }],
-    ['switches', 'Kailh Islet'],
+    ['switches', { word: 'islet' }],
+    ['angle', '3°'],
   ],
 });
 

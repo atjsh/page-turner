@@ -16,11 +16,12 @@ const cables: Record<string, Cable> = {
 };
 
 /** The halves differ in these; the rest is the same. */
-const half = (photo: string, keys: string, width: string, ports: string): Product['specs'][number] => ({
+const half = (photo: string, keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
   photo,
   rows: [
     ['keys', keys],
     ['size', `${width} × 95.8 × 19.6 mm`],
+    ['weight', `${weight} g`],
     ['connection', `Bluetooth LE · ${ports}`],
     ['battery', 'CR2032 × 2'],
     ['case', { word: 'nylon' }],
@@ -32,10 +33,13 @@ const half = (photo: string, keys: string, width: string, ports: string): Produc
 const product: Product = {
   slug: 'split-keyboard-120',
   specs: [
-    half('left', '28', '137.1', 'USB-C'),
-    half('right', '34', '165.6', 'USB-C\u00a0×\u00a02'),
+    half('left', '28', '137.1', '120', 'USB-C'),
+    half('right', '34', '165.6', '150', 'USB-C\u00a0×\u00a02'),
   ],
-  whole: [['overallSize', '302.7 × 95.8 × 19.6 mm']],
+  whole: [
+    ['overallSize', '302.7 × 95.8 × 19.6 mm'],
+    ['overallWeight', '270 g'],
+  ],
   viewer: {
     ...viewer,
     views: [
