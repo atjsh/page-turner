@@ -5,8 +5,8 @@ import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Box3, BoxGeometry, Group, Mesh, Texture, Vector3, type BufferGeometry, type MeshStandardMaterial } from 'three';
 import { shades } from './src/air.ts';
-import { ink } from './src/light.ts';
-import { boards, DESK, halves, inner } from './src/outside.ts';
+import { ink, share } from './src/light.ts';
+import { boards, halves, inner, pieces } from './src/outside.ts';
 import { shaded } from './src/shade.ts';
 import { shade, shell } from './src/usdz.ts';
 
@@ -61,12 +61,22 @@ test('the shade: dark between the keys, light on top of them', async () => {
   assert.equal(new Box3().setFromObject(model).min.y.toFixed(6), '0.000000');
 });
 
+test('the desk shadow fades towards the middle between the halves only', () => {
+  const still = stills['split-keyboard-air'];
+  const { left, right, clear } = still.split;
+  const at = (mm: number) => share(still, ((left[0] + right[0]) / 2 + mm) / 1000);
+  assert.ok(at(0) < 1e-9 && Math.abs(at(9) - at(-9)) < 1e-9 && at(9) < at(21) && at(21) < 1);
+  assert.deepEqual([at(-clear - 1), at(clear + 1), share(stills['solid-keyboard-air'], 0)], [1, 1, 1]);
+});
+
 test('the desk shadow stays soft across the turned edge of a case', () => {
   const base = new Mesh(new BoxGeometry(0.04, 0.012, 0.025));
   base.name = 'base-R';
   base.position.y = 0.006;
-  const bytes = gunzipSync(shades(new Group().add(base), [{ id: base.name, name: 'Base' }], stills['split-keyboard-air']));
-  const desk = bytes.subarray(0, DESK[0] * DESK[1]);
+  const still = stills['split-keyboard-air'];
+  const bytes = gunzipSync(shades(new Group().add(base), [{ id: base.name, name: 'Base' }], still));
+  const [columns, rows] = pieces(still);
+  const desk = bytes.subarray(0, columns * rows);
   const wall = Math.round(255 * ink(0.5));
   assert.equal(Math.max(...desk), wall);
   assert.ok(desk.some(value => value > 0 && value < wall));
@@ -75,7 +85,7 @@ test('the desk shadow stays soft across the turned edge of a case', () => {
 test('the website: a camera and lamps for every product, and a shade that is dark below and light on top', async () => {
   assert.deepEqual(Object.keys(stills).sort(), [...products].sort());
   const bytes = gunzipSync(await shade('page-turner', stills['page-turner']));
-  const [columns, rows] = DESK;
+  const [columns, rows] = pieces(stills['page-turner']);
   const desk = bytes.subarray(0, columns * rows);
   assert.equal(desk[0], 0);
   assert.ok(desk[(rows / 2 + 0.5) * columns] > 100);

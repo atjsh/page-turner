@@ -1,5 +1,7 @@
-import { DataTexture, DirectionalLight, EquirectangularReflectionMapping, Group, LinearFilter, Mesh, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, WebGLRenderer, type BufferGeometry, type Material } from 'three';
+import { BufferAttribute, DataTexture, DirectionalLight, EquirectangularReflectionMapping, Group, LinearFilter, Mesh, NeutralToneMapping, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, WebGLRenderer, type BufferGeometry, type Material } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import stills from '../../../media/stills.json';
+import { share, type Still } from './light';
 import { outside } from './outside';
 import { loadModel } from './stage';
 
@@ -38,6 +40,19 @@ function joined(model: Group) {
   return [...shapes].map(([material, all]) => Object.assign(new Mesh(mergeGeometries(all), material), { castShadow: true, receiveShadow: true }));
 }
 
+/** The desk below the product, which shows nothing but its shadow. Between two halves it is as faint as in the still picture. */
+export function desk(still: Still) {
+  const shape = new PlaneGeometry(1, 1, 200).rotateX(-Math.PI / 2);
+  const { position } = shape.attributes;
+  shape.setAttribute('share', new BufferAttribute(Float32Array.from({ length: position.count }, (_, i) => share(still, position.getX(i))), 1));
+  const material = new ShadowMaterial({ opacity: 0.3 });
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'attribute float share;\nvarying float part;\nvoid main() {\npart = share;');
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying float part;\nvoid main() {').replace('opacity *', 'part * opacity *');
+  };
+  return Object.assign(new Mesh(shape, material), { receiveShadow: true });
+}
+
 /** Shows the product until the visitor leaves. A tap puts it down, and the next one takes it along again. The overlay lies over the
  * picture of the camera: a line of text, and a button that ends it. */
 export async function show(session: XRSession, file: string, overlay: HTMLElement) {
@@ -66,9 +81,9 @@ export async function show(session: XRSession, file: string, overlay: HTMLElemen
     light.shadow.mapSize.setScalar(2048);
     light.shadow.normalBias = 0.0003;
     Object.assign(light.shadow.camera, { left: -0.2, right: 0.2, top: 0.2, bottom: -0.2, near: 0.1, far: 1 });
-    const desk = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.3 }));
-    desk.receiveShadow = true;
-    const place = new Group().add(light, light.target, desk);
+    const slug = file.split('/').at(-1)!;
+    const views: Record<string, Still> = stills;
+    const place = new Group().add(light, light.target, desk(views[slug]));
     place.visible = false;
     scene.add(place);
     await renderer.xr.setSession(session);
@@ -76,7 +91,7 @@ export async function show(session: XRSession, file: string, overlay: HTMLElemen
     const [model, parts, eye] = await Promise.all([
       loadModel(`${file}.glb`), fetch(`${file}.json`).then(response => response.json()), session.requestReferenceSpace('viewer'),
     ]);
-    place.add(...joined(outside(model, parts, file.split('/').at(-1)!)));
+    place.add(...joined(outside(model, parts, slug)));
     const ray = await session.requestHitTestSource!({ space: eye });
     let carried = true;
     session.addEventListener('select', () => { if (place.visible) carried = !carried; });

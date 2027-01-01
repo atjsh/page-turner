@@ -5,8 +5,9 @@ import { Vector3 } from 'three';
 type Triple = number[];
 /** Camera and lamps of a still picture, as photo.py writes them into media/stills.json: mm, x to the right, y to the rear, z up. */
 export type Still = {
-  /** Placement of a closed Split Keyboard, about the two inner rear corners in mm. */
-  split?: { angle: number; left: number[]; right: number[]; apart: number; shift: number };
+  /** Placement of a closed Split Keyboard, about the two inner rear corners in mm, and how far from the middle between them the
+   * shadow on the desk has all its width. */
+  split?: { angle: number; left: number[]; right: number[]; apart: number; shift: number; clear: number };
   /** Width of the picture at the model, the height that it looks at, and degrees above the desk. */
   width: number; middle: number; elevation: number;
   /** Height of the desk, and how far the shadow on it goes. */
@@ -36,6 +37,11 @@ export const filmShader = `vec3 CustomToneMapping( vec3 color ) {
 
 /** How dark the paper is where so much of the light around reaches it, as black ink on nothing. */
 export const ink = (open: number) => Math.max(0, 1 - film(WHITE * (0.966 * open ** 2.45 + 0.034)));
+
+/** How much of its width the shadow on the desk has at so many metres to the right: less and less towards the middle between two
+ * halves. photo.py does the same for the still pictures. */
+export const share = ({ split }: Pick<Still, 'split'>, x: number) =>
+  split ? Math.min(1, ((1000 * x - (split.left[0] + split.right[0]) / 2) / split.clear) ** 2) : 1;
 
 /** The rays of each lamp: from where they come to the middle, and how much light. */
 export function* rays({ lamps }: Still) {

@@ -97,10 +97,20 @@ def ground(s, reach):
                 socket.default_value = value
         return n
 
-    ao = add("AmbientOcclusion", None, CONTACT, samples=8).outputs["AO"]
+    where = add("NewGeometry").outputs["Position"]
+    far = CONTACT
+    if "gap" in s:
+        # Less and less towards the middle between two halves. share() in light.ts does the same for the 3D model.
+        middle, clear = s["gap"]
+        x = add("SeparateXYZ", where).outputs["X"]
+        far = add("Math", x, middle, operation="SUBTRACT").outputs[0]
+        far = add("Math", far, clear, operation="DIVIDE").outputs[0]
+        far = add("Math", far, far, operation="MULTIPLY").outputs[0]
+        far = add("Math", far, 1, operation="MINIMUM").outputs[0]
+        far = add("Math", far, CONTACT, operation="MULTIPLY").outputs[0]
+    ao = add("AmbientOcclusion", None, far, samples=8).outputs["AO"]
     ao = add("Math", ao, 2.45, operation="POWER").outputs[0]
     ao = add("Math", ao, 0.966, 0.034, operation="MULTIPLY_ADD").outputs[0]
-    where = add("NewGeometry").outputs["Position"]
     away = add("VectorMath", where, operation="LENGTH").outputs["Value"]
     away = add("Math", away, reach, operation="GREATER_THAN").outputs[0]
     clear = add("Math", ao, away, operation="MAXIMUM").outputs[0]

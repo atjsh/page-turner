@@ -28,7 +28,8 @@ HEIGHT = 24  # camera height in degrees, above Page Turner's 14, as this one is 
 LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 0.83}
 MIDDLE = 3.2  # what it looks at, in mm above the ground
 TURN = 7  # degrees per half, about the inner rear corners
-REAR_GAP = 18  # mm, enough open sky to keep the table light between the cases
+REAR_GAP = 18  # mm between the cases at the rear
+CLEAR = 30  # mm from the middle between the halves, where the shadow begins to get narrower
 PAIR_WIDTH = 740  # width in real mm, the same for all three lines
 GAP = 54  # mm between keyboards, wider than the opening at the front of the Split
 PAIR_HEIGHT = 42
@@ -77,7 +78,8 @@ def model(s, halves, widest):
         for o in every:
             o.location.y += shift
         bpy.context.view_layer.update()
-        s["split"] = {"angle": TURN, "left": list(a.xy), "right": list(b.xy), "apart": apart, "shift": shift}
+        s["split"] = {"angle": TURN, "left": list(a.xy), "right": list(b.xy), "apart": apart, "shift": shift, "clear": CLEAR}
+        between = (a.x + b.x) / 2
 
     low, high = box(of(widest))
     scale = FRAME * FILL / (high.x - low.x)
@@ -95,12 +97,15 @@ def model(s, halves, widest):
         half = (high.x - low.x + GAP + right.x - left.x) / 2
         for o in parts:
             o.location.x -= half + low.x
+        between -= half + low.x
         for o in solid:
             o.location.x += half - right.x
             o.location.y += low.y - left.y
         parts += solid
         bpy.context.view_layer.update()
         scale = FRAME / PAIR_WIDTH
+    if halves == "LR":
+        s["gap"] = [between * scale, CLEAR * scale]
     place = Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
     for o in parts:
         o.matrix_world = place @ o.matrix_world

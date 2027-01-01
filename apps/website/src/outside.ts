@@ -11,8 +11,8 @@ export const inner = ['CR2032', 'Switch', 'Socket', 'Stabiliser', 'Wire', 'Dome'
 /** Of these only the USB-C port shows, which is made of these materials. */
 export const boards = { parts: ['Board', 'Controller'], port: ['Connector shield', 'Package', 'Gold flash'] };
 
-/** Corners of the desk. */
-export const DESK = [128, 64];
+/** Pieces of the desk in its shade, to the right and to the front. They are finer where the shadow between two halves is narrow. */
+export const pieces = ({ split }: Pick<Still, 'split'>) => [split ? 512 : 128, 64];
 /** So many small cells, in which the light is followed, make one of the shade, to each side. */
 export const AIR = [3, 2, 3];
 

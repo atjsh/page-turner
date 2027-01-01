@@ -3,14 +3,14 @@ import {
   PlaneGeometry, RedFormat, Vector3, type Box3, type Group, type MeshStandardMaterial,
 } from 'three';
 import type { Still } from './light';
-import { closed, DESK, grid, under } from './outside';
+import { closed, grid, pieces, under } from './outside';
 import type { Part } from './sequence';
 
 // The shade of the closed product: between its parts, and on the desk below it. air.ts makes it when the website is built.
 
 export function createShade(bytes: Uint8Array<ArrayBuffer>, model: Group, parts: Part[], still: Still, travel: number) {
   const meshes = closed(model, parts);
-  const [columns, rows] = DESK;
+  const [columns, rows] = pieces(still);
   const { from, cell, counts } = grid(meshes);
   const air = new Data3DTexture(bytes.subarray(columns * rows), ...counts as [number, number, number]);
   air.format = RedFormat;

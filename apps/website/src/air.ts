@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { BufferAttribute, BufferGeometry, Mesh, Vector3, type Group, type Material } from 'three';
-import { ink, type Still } from './light.ts';
-import { AIR, boards, closed, DESK, grid, halves, under } from './outside.ts';
+import { ink, share, type Still } from './light.ts';
+import { AIR, boards, closed, grid, halves, pieces, under } from './outside.ts';
 import type { Part } from './sequence.ts';
 import { around, lit, look } from './shade.ts';
 
@@ -115,12 +115,13 @@ export function shades(model: Group, parts: Pick<Part, 'id' | 'name'>[], still: 
   const bytes: number[] = [];
 
   const { middle, size } = under(outer, still);
-  const [columns, rows] = DESK;
+  const [columns, rows] = pieces(still);
   const sky = look(shapes);
   const up = new Vector3(0, 1, 0);
   for (let i = 0; i < columns * rows; i++) {
     const [x, z] = [(i % columns + 0.5) / columns - 0.5, 0.5 - (Math.floor(i / columns) + 0.5) / rows];
-    const open = sky(new Vector3(x * size.x, 0, z * size.z).add(middle), up, 0.001 * still.contact, rays, 5e-5);
+    const place = new Vector3(x * size.x, 0, z * size.z).add(middle);
+    const open = sky(place, up, 0.001 * still.contact * share(still, place.x), rays, 5e-5);
     // A vertical wall leaves half the sky. Extend that value under the turned cases so filtering cannot pull black out across the edge.
     bytes.push(255 * ink(still.split ? Math.max(0.5, open) : open));
   }
