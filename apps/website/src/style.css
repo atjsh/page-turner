@@ -715,7 +715,8 @@ dl, dd {
   margin-top: 1.5rem;
 }
 
-/* The names of the keys. The halves of a keyboard in one piece are for phones only. */
+/* The names of the keys. On a narrow screen two halves stand one above the other. A keyboard in one piece gets smaller, and its
+   letters grow a little against the keys. */
 .specs .legends p {
   margin: 0 0 1rem;
   font-size: 0.9375rem;
@@ -734,8 +735,8 @@ dl, dd {
   margin-bottom: 1rem;
 }
 
-.legends .whole {
-  display: none;
+.joined div svg {
+  width: 100%;
 }
 
 .legends .two {
@@ -786,14 +787,23 @@ dl, dd {
   .joined div {
     margin: 0 -7rem;
   }
+}
 
-  .joined .whole {
-    display: block;
-    width: 100%;
+@media (max-width: 40rem) {
+  .joined div {
+    margin: 0 -0.5rem;
   }
 
-  .joined .half {
-    display: none;
+  .joined div text {
+    font-size: 6.2px;
+  }
+
+  .joined div .long {
+    font-size: 4.4px;
+  }
+
+  .joined div .fn {
+    font-size: 4.6px;
   }
 }
 

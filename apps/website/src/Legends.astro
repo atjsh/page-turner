@@ -12,15 +12,12 @@ const hold = (seconds: number) => speak(language)('guide.hold', { seconds });
 /** Of the whole Page Turner. */
 const WIDTH = 44;
 const [left, right] = pageTurner.filter(({ name }) => name.endsWith(' keycap')).map(({ size: [width, height] }) => ({ width, height }));
-// A keyboard in one piece is too wide for a phone, so that gets its halves instead.
-const maps = product === 'page-turner' ? [] : [
-  ...(product.startsWith('solid-') ? [{ part: 'whole', ...legends(product) }] : []),
-  ...(['L', 'R'] as const).map(half => ({ part: 'half', ...legends(product, half) })),
-];
+const solid = product.startsWith('solid-');
+const maps = product === 'page-turner' ? [] : solid ? [legends(product)] : (['L', 'R'] as const).map(half => legends(product, half));
 /** What takes longer, once each. */
 const held = [...new Map(maps.flatMap(({ keys }) => keys).filter(({ seconds }) => seconds).map(key => [key.base, key.seconds!]))];
 ---
-<section class:list={['legends', { joined: maps.length > 2 }]}>
+<section class:list={['legends', { joined: solid }]}>
   <h2>{t('layout')}</h2>
   <p>{product !== 'page-turner' && t('fn')} {t('remap')}</p>
   {product === 'page-turner' ? (
@@ -34,8 +31,8 @@ const held = [...new Map(maps.flatMap(({ keys }) => keys).filter(({ seconds }) =
     </svg>
   ) : (
     <div>
-      {maps.map(({ part, keys, right, width, view }) => (
-        <svg class={part} style={`--width: ${width}`} viewBox={view} role="img" aria-label={keys.map(({ base, name, seconds }) => name && base !== 'Fn' ? `${base} (Fn: ${seconds ? hold(seconds) : name})` : base).join(', ')}>
+      {maps.map(({ keys, right, width, view }) => (
+        <svg style={`--width: ${width}`} viewBox={view} role="img" aria-label={keys.map(({ base, name, seconds }) => name && base !== 'Fn' ? `${base} (Fn: ${seconds ? hold(seconds) : name})` : base).join(', ')}>
           <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
           {keys.map(({ x, y, width, middle, base, name, seconds }) => {
             const second = base !== 'Fn' && (seconds ? hold(seconds) : name);
