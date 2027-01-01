@@ -1,10 +1,15 @@
 import type { Product, Track, View } from '../sequence';
 import { devices } from './shared';
+import { leave } from './cell';
 import paths from '../../../../hardware/page-turner/manual/tracks.json';
 import stills from '../../../../media/stills.json';
 
 // The assembly guide follows these same tracks in reverse.
-const tracks: Record<string, Track> = paths as unknown as Record<string, Track>;
+const tracks: Record<string, Track> = { ...paths as unknown as Record<string, Track> };
+const way = leave(3.25, 3.62, 4.4);
+tracks.CR2032 = { ...tracks.CR2032, own: way.cell };
+tracks['Battery spring'] = { ...tracks.Board, own: way.spring };
+tracks['Battery leaf'] = { ...tracks.Board, own: way.leaf };
 
 // Camera: place, degrees from the USB side (180 is the front), degrees above the desk, radius in view,
 // point in view. It stays on the front side and goes round to the back only for the screw.
@@ -42,8 +47,8 @@ const product: Product = {
     ],
   }],
   viewer: {
-    // The lever of the power switch sits on the board.
-    belongs: { 'Switch lever': 'Board' },
+    // The lever of the power switch and the holder of the cell sit on the board.
+    belongs: { 'Switch lever': 'Board', 'Battery spring': 'Board', 'Battery leaf': 'Board' },
     order,
     // While the case is shut, its body stands for the base.
     stop(name, goal) {

@@ -152,27 +152,11 @@ pub fn cell(n: usize, frame: &Frame, bay: &Bay, x: f64, side: f64, still: &Parts
         ]),
     );
 
-    // The negative edge tips down first. Seen from below the middle of the cell stays in the cradle.
-    let edge = [x + side * 10., 13.30 + back(frame), 6.86 - 4.35];
-    let disc = frame.to_floor(&bay.coin);
-    let disc = disc.translate(-edge[0], -edge[1], -edge[2]);
-    let way = [
-        [0., 0., 0.],
-        [30., 0., 0.],
-        [30., 0., 1.],
-        [30., 0.4, 3.],
-        [30., 1.2, 8.],
-    ];
-    let way = steps(&way, 12);
+    // The way of the cell in the guides, out under the lugs of the holder.
+    let (seat, turn) = (dvec3(x, 13.30 + back(frame), 6.86), 90. - side * 90.);
+    let way = steps(&cad::cell::WAY, 8);
     let mut out = Report::new(format!("cell {n}: {} poses", way.len()));
-    out.faults =
-        Group::new(near(&[("holder", &bay.holder)])).sweep(TOUCH, &way, |&[angle, aside, down]| {
-            let (s, c) = angle.to_radians().sin_cos();
-            let shift = 10. * (1. - c) - 1.6 * s + aside;
-            let q = disc.rotate(0., -side * angle, 0.);
-            let q = q.translate(edge[0] - side * shift, edge[1], edge[2] - down - SHORT);
-            (format!("{angle:.1} degrees, {down:.2} down"), q)
-        });
+    out.faults = Group::new(near(&[])).sweep(TOUCH, &way, cad::cell::out(seat, turn));
     [door, out]
 }
 

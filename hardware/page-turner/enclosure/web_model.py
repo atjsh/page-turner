@@ -10,10 +10,12 @@ import sys
 sys.dont_write_bytecode = True
 
 import csv
+import json
 from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 here = Path(__file__).resolve().parent
 root = here.parents[2]
@@ -32,6 +34,11 @@ assert abs(scene.unit_settings.scale_length - 0.001) < 1e-7
 order = ("Left keycap", "Right keycap", "Left switch", "Right switch", "Frame", "Slider",
          "Board", "CR2032", "Base", "Rear screw", "Switch lever")
 assert {o.users_collection[0].name for o in scene.objects} == set(order)
+# The contacts of the holder move with the cell.
+contacts = {"Holder spring": "Battery spring", "Holder leaf": "Battery leaf"}
+for name in contacts.values():
+    scene.collection.children.link(bpy.data.collections.new(name))
+order += tuple(contacts.values())
 
 # The printed parts in the .blend must be the ones released for printing.
 printed = {
@@ -86,7 +93,7 @@ finish("Violet band", (0.23, 0.016, 0.32))
 finish("Brown band", (0.19, 0.044, 0.008))
 
 
-def add(name, points, faces, material):
+def add(name, points, faces, material, collection="Board"):
     mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(points.tolist(), [], faces.tolist())
     mesh.materials.append(bpy.data.materials[material])
@@ -98,7 +105,7 @@ def add(name, points, faces, material):
     mesh.shade_smooth()
     mesh.set_sharp_from_angle(angle=np.deg2rad(35))
     obj = bpy.data.objects.new(name, mesh)
-    bpy.data.collections["Board"].objects.link(obj)
+    bpy.data.collections[collection].objects.link(obj)
     weight = obj.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
     weight.keep_sharp = True
 
@@ -128,6 +135,9 @@ def populate():
             assert np.array_equal(v, points.ravel()), name
             continue
         label = name.split("/")[-1]
+        if label in contacts:
+            add(name, points, faces, "Gold flash", contacts[label])
+            continue
         if label.startswith(("SW1", "XIAO")):
             purchased[label.replace("XIAO USB-C", "USB-C")] = points
             continue
@@ -150,6 +160,23 @@ def populate():
 purchased = populate()
 bpy.context.view_layer.update()
 parts, rows = [], []
+
+
+def holder():
+    """The place of the holder, for the way of the cell in cell.json: the cell is over its middle, the leaf at +x."""
+
+    def box(name):
+        points = [v.co for ob in bpy.data.collections[name].objects for v in ob.data.vertices]
+        return np.min(points, 0), np.max(points, 0)
+
+    cell, leaf = box("CR2032"), box("Battery leaf")
+    (x, y, _), side = sum(cell) / 2, sum(leaf) / 2
+    height = json.loads((root / "hardware/common/cell.json").read_text())["height"]
+    turn = Matrix.Rotation(np.arctan2(side[1] - y, side[0] - x), 4, "Z")
+    return Matrix.Translation((x, y, leaf[0][2] + height)) @ turn
+
+
+held = holder()
 graph = bpy.context.evaluated_depsgraph_get()
 for index, name in enumerate(order):
     identifier = f"part_{index:03}"
@@ -177,7 +204,14 @@ for index, name in enumerate(order):
     points = np.empty(len(ob.data.vertices) * 3, "f4")
     ob.data.vertices.foreach_get("co", points)
     points = points.reshape(-1, 3).astype(float)
-    size = np.ptp(points, axis=0).round(4).tolist()
+    size = np.ptp(points, axis=0)
+    if name in ("CR2032", *contacts.values()):
+        # Its own axes are those of the holder.
+        ob.data.transform(held.inverted())
+        ob.data.vertices.foreach_get("co", own := np.empty(points.size, "f4"))
+        size = np.ptp(own.reshape(-1, 3), axis=0)
+        ob.location, ob.rotation_euler = held.translation * 0.001, held.to_euler()
+    size = size.round(4).tolist()
     parts.append(dict(id=identifier, name=name, size=size))
     rows.append([name, *size, *points.min(0).round(4), *points.max(0).round(4)])
     ob.scale = (0.001,) * 3

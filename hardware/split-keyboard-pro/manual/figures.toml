@@ -492,8 +492,8 @@ label = [
 name = "holder-right-1"
 view = [180, -87, 0]
 size = [400, 400]
-show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/holder-R0/*", "R/BT1/Wire/+", "R/BT1/Wire/G", "R/BT1/Joint/+", "R/BT1/Joint/G", "R/BT1/Start/+", "R/BT1/Start/G"]
-frame = ["Bench/holder-R0/*", "R/BT1/Joint/+", "R/BT1/Joint/G"]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/holder-R0*", "R/BT1/Wire/+", "R/BT1/Wire/G", "R/BT1/Joint/+", "R/BT1/Joint/G", "R/BT1/Start/+", "R/BT1/Start/G"]
+frame = ["Bench/holder-R0*", "R/BT1/Joint/+", "R/BT1/Joint/G"]
 crop = 3.2
 focus = ["R/BT1/Wire/+", "R/BT1/Wire/G", "R/BT1/Joint/+", "R/BT1/Joint/G", "R/BT1/Start/+", "R/BT1/Start/G"]
 thin = ["board-R/Silkscreen"]
@@ -513,8 +513,8 @@ label = [
 name = "holder-right-2"
 view = [180, -87, 0]
 size = [400, 400]
-show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/holder-R1/*", "R/BT2/Wire/+", "R/BT2/Wire/G", "R/BT2/Joint/+", "R/BT2/Joint/G", "R/BT2/Start/+", "R/BT2/Start/G"]
-frame = ["Bench/holder-R1/*", "R/BT2/Joint/+", "R/BT2/Joint/G"]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/holder-R1*", "R/BT2/Wire/+", "R/BT2/Wire/G", "R/BT2/Joint/+", "R/BT2/Joint/G", "R/BT2/Start/+", "R/BT2/Start/G"]
+frame = ["Bench/holder-R1*", "R/BT2/Joint/+", "R/BT2/Joint/G"]
 crop = 3.2
 focus = ["R/BT2/Wire/+", "R/BT2/Wire/G", "R/BT2/Joint/+", "R/BT2/Joint/G", "R/BT2/Start/+", "R/BT2/Start/G"]
 thin = ["board-R/Silkscreen"]
@@ -599,8 +599,8 @@ file = "case"
 hand = ["holder-R*"]
 focus = ["holder-R*"]
 move = [
-  { parts = ["holder-R0/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
-  { parts = ["holder-R1/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
+  { parts = ["holder-R0*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
+  { parts = ["holder-R1*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
 ]
 seconds = 2.6
 contact = [["holder-R*", "base-R/*", 0.01]]
@@ -888,8 +888,8 @@ label = [
 name = "holder-left-1"
 view = [180, -87, 0]
 size = [400, 400]
-show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/holder-L0/*", "L/BT1/Wire/+", "L/BT1/Wire/G", "L/BT1/Joint/+", "L/BT1/Joint/G", "L/BT1/Start/+", "L/BT1/Start/G"]
-frame = ["Bench/holder-L0/*", "L/BT1/Joint/+", "L/BT1/Joint/G"]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/holder-L0*", "L/BT1/Wire/+", "L/BT1/Wire/G", "L/BT1/Joint/+", "L/BT1/Joint/G", "L/BT1/Start/+", "L/BT1/Start/G"]
+frame = ["Bench/holder-L0*", "L/BT1/Joint/+", "L/BT1/Joint/G"]
 crop = 3.2
 focus = ["L/BT1/Wire/+", "L/BT1/Wire/G", "L/BT1/Joint/+", "L/BT1/Joint/G", "L/BT1/Start/+", "L/BT1/Start/G"]
 thin = ["board-L/Silkscreen"]
@@ -909,8 +909,8 @@ label = [
 name = "holder-left-2"
 view = [180, -87, 0]
 size = [400, 400]
-show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/holder-L1/*", "L/BT2/Wire/+", "L/BT2/Wire/G", "L/BT2/Joint/+", "L/BT2/Joint/G", "L/BT2/Start/+", "L/BT2/Start/G"]
-frame = ["Bench/holder-L1/*", "L/BT2/Joint/+", "L/BT2/Joint/G"]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/holder-L1*", "L/BT2/Wire/+", "L/BT2/Wire/G", "L/BT2/Joint/+", "L/BT2/Joint/G", "L/BT2/Start/+", "L/BT2/Start/G"]
+frame = ["Bench/holder-L1*", "L/BT2/Joint/+", "L/BT2/Joint/G"]
 crop = 3.2
 focus = ["L/BT2/Wire/+", "L/BT2/Wire/G", "L/BT2/Joint/+", "L/BT2/Joint/G", "L/BT2/Start/+", "L/BT2/Start/G"]
 thin = ["board-L/Silkscreen"]
@@ -935,8 +935,8 @@ file = "case"
 hand = ["holder-L*"]
 focus = ["holder-L*"]
 move = [
-  { parts = ["holder-L0/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
-  { parts = ["holder-L1/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
+  { parts = ["holder-L0*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
+  { parts = ["holder-L1*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
 ]
 seconds = 2.6
 contact = [["holder-L*", "base-L/*", 0.01]]

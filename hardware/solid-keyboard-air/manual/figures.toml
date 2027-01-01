@@ -8,6 +8,11 @@ joint = ["*Joint*"]
 made = ["*/Back/Joint/XIAO/*", "*/Back/Port/Joint/*"]
 # Both ends of these wires are soldered in other steps.
 elsewhere = ["base-3v3", "holder-b1", "holder-b2"]
+# The cells, each with the spring under it and the leaf over its edge.
+holder = [
+  ["S/Cell/1/*", "S/Holder/1/fine/Spring", "S/Holder/1/fine/Leaf"],
+  ["S/Cell/2/*", "S/Holder/2/fine/Spring", "S/Holder/2/fine/Leaf"],
+]
 
 # What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
 [korean]
@@ -1283,7 +1288,7 @@ arrow = [
 [[figure]]
 name = "cell"
 move = [
-  { parts = ["S/Cell/2/*"], play = ["Cell 2", 0, 1], turn = [[260.99, 13.55882, 2.51], [0, 1, 0], 14], by = [1.35, 0, -13] },
+  { parts = ["S/Cell/2/*"], play = ["cell", 1, 0] },
 ]
 arrow = [
   { from = [274.95, 0.4, 0], to = [263.95, 0.4, 0] },
@@ -1294,7 +1299,7 @@ size = [440, 320]
 show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Holder/*", "S/Cover/*", "S/Cover dots/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Switch/*", "S/Stab/*", "S/Screw/*", "S/Door/1", "S/Door screw/1", "S/Cell/1/*", "S/Cell/2/*"]
 hand = ["S/Cell/2/*"]
 seconds = 2.1
-contact = [["S/Cell/2/*", "S/Holder/2/fine/Contacts", 3.8], ["S/Cell/2/crimp", "S/Holder/2/Body", 0.085], ["S/Cell/2/*", "S/Holder/2/Body", 0.002]]
+contact = [["S/Cell/2/*", "S/Holder/2/fine/*", 0.05], ["S/Cell/2/*", "S/Holder/2/Body", 0.002]]
 frame = ["S/Holder/2/*"]
 focus = ["S/Cell/2/*", "S/Holder/2/*"]
 thin = ["*/fine/*", "S/Cell/2/gasket", "S/Cell/2/crimp"]
@@ -1406,7 +1411,7 @@ mark = [
 [[figure]]
 name = "cell-out"
 move = [
-  { parts = ["S/Cell/2/*"], play = ["Cell 2", 1, 0] },
+  { parts = ["S/Cell/2/*"], play = ["cell", 0, 1] },
 ]
 arrow = [
   { from = [280.95, 2, 2], to = [280.95, 2, -9] },
@@ -1422,7 +1427,7 @@ size = [440, 320]
 show = ["S/Base", "S/Case nut/*", "S/Deck", "S/Nut/*", "S/Holder/*", "S/Cover/*", "S/Cover dots/*", "S/Socket/*", "S/Diode/*", "S/Joint/D/*", "S/Switch/*", "S/Stab/*", "S/Screw/*", "S/Door/1", "S/Door screw/1", "S/Cell/1/*", "S/Cell/2/*"]
 hand = ["S/Cell/2/*"]
 seconds = 2.1
-contact = [["S/Cell/2/*", "S/Holder/2/fine/Contacts", 3.8], ["S/Cell/2/crimp", "S/Holder/2/Body", 0.085], ["S/Cell/2/*", "S/Holder/2/Body", 0.002]]
+contact = [["S/Cell/2/*", "S/Holder/2/fine/*", 0.05], ["S/Cell/2/*", "S/Holder/2/Body", 0.002]]
 frame = ["S/Holder/2/*"]
 focus = ["S/Cell/2/*", "S/Holder/2/*"]
 thin = ["*/fine/*", "S/Cell/2/gasket", "S/Cell/2/crimp"]

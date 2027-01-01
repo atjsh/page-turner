@@ -76,7 +76,7 @@ pub fn xiao_solder(part: &Part, z: f64) -> M {
 }
 
 /// The CR2032 holder MYOUNG BS-08-B2AA016 after its drawing MY-CP-0076, the middle of the cell at
-/// x = y = 0 and the wide tab at +x. Its drawing for the guides is `leaded::cell_holder`.
+/// x = y = 0 and the wide tab at +x. Its drawing for the guides is `cell::holder`.
 pub mod holder {
     pub const RADIUS: f64 = 11.15; // round the minus end
     pub const DEPTH: f64 = 15.7;

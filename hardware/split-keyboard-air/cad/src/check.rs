@@ -482,7 +482,7 @@ mod tests {
     fn door_too_near_the_holder_or_the_cell() {
         let mut m = left();
         let frame = &m.case.frame;
-        let disc = frame.low(&keyboard::cyl(CELLS[0][0], 13.3, 9.4, 0.9, 1.5));
+        let disc = frame.low(&keyboard::cyl(CELLS[0][0], 13.3, 9.7, 0.9, 1.5));
         m.half.bays[0].door.add(&disc);
         finds(
             fit::gaps(&m).unwrap(),

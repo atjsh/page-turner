@@ -1,6 +1,6 @@
 //! The shapes of a website model, where they stand, and the parts that all keyboards have.
 use crate::{
-    bay::{self, DOOR_HEAD, DOOR_NUT},
+    bay::{DOOR_HEAD, DOOR_NUT},
     fasteners,
     guide::folder,
     *,
@@ -291,34 +291,29 @@ impl Model {
         let slope = (PI / 60.).sin() / (PI / 60.).cos();
         let (x, tag) = (holder.x, format!("{}{i}", self.side));
         let y = 13.30 + holder.back + frame.height() * slope;
-        // The positive shoulder and contacts of the holder face +x.
-        let shape = format!("holder-{tag}");
+        // The holder, its two springs and the cell share one origin, for the way in `cell.json`.
+        let (shape, at) = (format!("holder-{tag}"), || level([x, y, BACK], holder.turn));
+        let down = |q: &M| q.rotate(180., 0., 0.).simplify(0.03);
+        let [body, contacts, spring, leaf] = cad::cell::holder().map(|(_, q)| down(&q));
         self.shape(&shape, || {
-            let invert = |q: &M| q.translate(0., -13.30, 0.).rotate(180., 0., 0.);
-            let tabs = bay::tabs(0.);
-            let body = &bay::holder(0., 5.50) - &cyl(0., 13.3, 10.15, 1.15, 7.0);
             let solder: Vec<_> = holder.solder.iter().map(|&p| bead(p, 0.55)).collect();
             pieces([
-                ("Brown PPA", invert(&(&body - &tabs)).simplify(0.05)),
-                ("Nickel", invert(&tabs)),
+                ("Brown PPA", body.simplify(0.05)),
+                ("Nickel", contacts),
                 ("Solder finish", union(&solder).rotate(0., 0., -holder.turn)),
             ])
         });
         let part = part("Battery holder", shape.clone());
-        self.put(
-            part,
-            &shape,
-            level([x, y, BACK], holder.turn),
-            &["Brown PPA", "Nickel"],
-        );
-        let cell = pieces([("Nickel", cyl(0., 0., 10.0, 0., 3.20))]);
-        self.add(
-            "Battery",
-            format!("cell-{tag}"),
-            "battery",
-            level([x, y, BACK - 4.35], 0.),
-            cell,
-        );
+        self.put(part, &shape, at(), &["Brown PPA", "Nickel"]);
+        for (name, word, q) in [
+            ("Battery spring", "spring", spring),
+            ("Battery leaf", "leaf", leaf),
+        ] {
+            let q = pieces([("Nickel", q)]);
+            self.add(name, format!("{shape}-{word}"), word, at(), q);
+        }
+        let cell = pieces([("Nickel", down(&cad::cell::cell()).simplify(0.06))]);
+        self.add("Battery", format!("cell-{tag}"), "battery", at(), cell);
         let door = pieces([(NYLON, frame.to_floor(door).translate(-x, 0., 0.))]);
         self.add(
             "Battery door",

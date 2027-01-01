@@ -170,9 +170,13 @@ fn leaded_parts(parts: &indexmap::IndexMap<String, Part>, solids: &mut Parts) ->
 
     // Battery holder, its wide + tab on pad 1, with solder over the ends of the tabs that stand
     // out of the housing.
-    let [housing, contacts] = leaded::cell_holder();
-    add("BT1", "Holder", housing);
-    add("BT1", "fine/Holder contacts", contacts);
+    for (part, q) in cell::holder() {
+        let name = match part {
+            "Body" => "Holder".into(),
+            _ => format!("fine/Holder {}", part.to_lowercase()),
+        };
+        add("BT1", &name, q);
+    }
     for (n, shift, width) in [("1", 0.45, 3.3), ("2", -2.25, 1.7)] {
         let p = parts["BT1"]
             .pads

@@ -1,6 +1,7 @@
 //! Shapes, files and KiCad artwork shared by all products. The first build of manifold3d fetches and
 //! compiles the C++ library Manifold, which needs Git, CMake and a C++ compiler. The website does not use it.
 pub mod bought;
+pub mod cell;
 pub mod glb;
 pub mod knob;
 pub mod leaded;

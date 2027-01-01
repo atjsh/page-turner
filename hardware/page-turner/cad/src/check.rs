@@ -546,21 +546,10 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
             faults.push(format!("{part} too close to {near} on the way off"));
         }
     }
-    let cell = rod(10., 0., 20., 0., 3.2);
-    let out = [
-        [0., 0.],
-        [10., 0.],
-        [20., 0.],
-        [30., 0.],
-        [30., 3.],
-        [30., 6.],
-        [30., 10.],
-    ];
-    faults.extend(ring.sweep(TOUCH, &out, |&[a, up]| {
-        let q = cell
-            .rotate(0., a, 0.)
-            .translate(-10., 0., board() - 4.35 - up);
-        (format!("cell out, {a} degrees"), bt1().place(q))
+    let out = cell::out(dvec3(0., 0., board()), 0.);
+    faults.extend(ring.sweep(TOUCH, &steps(&cell::WAY, 8), |pose| {
+        let (what, q) = out(pose);
+        (what, bt1().place(q))
     }));
 
     // Room for a print that is 0.3 mm off.

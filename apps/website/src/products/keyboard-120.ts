@@ -1,10 +1,10 @@
 import type { Key, Track, Viewer } from '../sequence';
-import { tracks as air, viewer as keyboard } from './keyboard';
+import { holders, tracks as air, viewer as keyboard } from './keyboard';
 
 // From the top: caps, wires of the wide keys, deck with the screws, rubber domes, contact foil, board with all that is soldered to
 // it, cells, base, doors. There are no switches, so the doors open one stop earlier than those of the Air keyboards.
 const up = (...ways: [at: number, height: number][]): Track => ({ keys: ways.map(([at, height]): Key => [at, 0, 0, 0, height]) });
-const sooner = ({ keys, ...track }: Track): Track => ({ ...track, keys: keys.map(([at, ...place]): Key => [Math.max(0, at - 1), ...place]) });
+const sooner = ({ keys, own, ...track }: Track): Track => ({ ...track, ...own && { own: sooner(own) }, keys: keys.map(([at, ...place]): Key => [Math.max(0, at - 1), ...place]) });
 const deck = up([2.4, 0], [2.95, 34], [3.1, 34], [3.9, 52], [4.1, 52], [5, 94]);
 const sheet = up([3.1, 0], [3.9, 26], [4.1, 26], [5, 68]);
 const board = up([4.1, 0], [5, 38]);
@@ -17,16 +17,18 @@ const tracks: Record<string, Track> = {
   'Rubber sheet': sheet, Dome: sheet,
   'Contact foil': up([3.1, 0], [3.9, 12], [4.1, 12], [5, 54]),
   'Main board': board, Controller: board, 'USB-C outlet': board, 'Power switch': board,
-  'Battery holder': rest, 'Power knob': rest,
+  'Power knob': rest,
   Base: air.Base, Nut: air.Base,
-  Battery: sooner(air.Battery), 'Battery door': sooner(air['Battery door']), 'Door screw': sooner(air['Door screw']),
+  Battery: { keys: [[1.65, 0, 0, 0, 0], [2, 0, 0, 0, -18], [2.1, 0, 0, 0, -18], [2.6, 0, 0, 0, -38], [5, 0, 0, 0, -38]] },
+  'Battery door': sooner(air['Battery door']), 'Door screw': sooner(air['Door screw']),
 };
+for (const [name, { own }] of Object.entries(holders(rest))) tracks[name] = { ...rest, ...own && { own: sooner(own) } };
 const nudge: [number, number] = [2.4, 2.5];
 
 /** What the viewer does with a keyboard of the 120 line. The camera and the cables are the product's own. */
 export const viewer = {
   ...keyboard,
-  belongs: { Dome: 'Rubber sheet' },
+  belongs: { ...keyboard.belongs, Dome: 'Rubber sheet' },
   order: [['Keycap'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Wire', 'Screw', 'Door nut'], ['Rubber sheet', 'Dome', 'Contact foil']],
   stop: (name, goal) => name === 'Base' && goal < 2 ? 2 : undefined,
   loose: [2],

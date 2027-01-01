@@ -171,7 +171,7 @@ pub struct Kit {
     /// Power switch on the board: body and lever.
     pub power: [(&'static str, Mesh); 2],
     /// Opening down, z from the solder side of the tabs.
-    pub holder: [(&'static str, M); 2],
+    pub holder: [(String, M); 4],
     cell: Vec<(String, Mesh)>,
     /// Every shape of a cap, and its dots.
     caps: BTreeMap<&'static str, [M; 2]>,
@@ -236,7 +236,10 @@ impl Kit {
                 placed(mesh.clone(), dvec3(-x, -y, 3.61), 0.),
             ))
         });
-        let [housing, contacts] = leaded::cell_holder().map(|q| q.rotate(180., 0., 0.));
+        let holder = cell::holder().map(|(part, q)| {
+            let fine = if part == "Body" { "" } else { "fine/" };
+            (format!("{fine}{part}"), q.rotate(180., 0., 0.))
+        });
         let shapes = keycaps::SHAPES.par_iter();
         let names = std::fs::read_to_string(names)?;
         Ok(Self {
@@ -245,7 +248,7 @@ impl Kit {
                 ("Body", over("SW1", by)?),
                 ("Lever", over("SW1 lever", by)?),
             ],
-            holder: [("Body", housing), ("fine/Contacts", contacts)],
+            holder,
             cell: cell.collect(),
             caps: shapes
                 .map(|k| {

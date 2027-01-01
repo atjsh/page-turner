@@ -1,4 +1,5 @@
 import type { Key, Part, Track, Viewer } from '../sequence';
+import { OUT, leave } from './cell';
 
 /** The key table of an enclosure says which key sits where; here it only gets the visitor's own keys. */
 export function codes(table: string) {
@@ -20,6 +21,7 @@ export function codes(table: string) {
 // From the top: caps and covers, switches, case screws, deck, electronics, cells, base, doors, door screws. Each stop lifts
 // what is on top, or lets down what is below, and the last one spreads all layers evenly.
 const DOOR = 12; // half its depth
+const way = leave(2.65, 2.95, 3);
 const tilt = (degrees: number) => DOOR * Math.sin(degrees * Math.PI / 180);
 
 export const tracks: Record<string, Track> = {
@@ -34,7 +36,7 @@ export const tracks: Record<string, Track> = {
     axis: [1, 0, 0],
     keys: [[2.4, 0, 0, 0, 0], [2.55, 10, 0, 0, -tilt(10)], [2.62, 10, 0, -2, -tilt(10) - 0.6], [2.9, 0, 0, 0, -32], [3.1, 0, 0, 0, -32], [3.6, 0, 0, 0, -51], [5, 0, 0, 0, -51]],
   },
-  Battery: { keys: [[2.65, 0, 0, 0, 0], [3, 0, 0, 0, -18], [3.1, 0, 0, 0, -18], [3.6, 0, 0, 0, -38], [5, 0, 0, 0, -38]] },
+  Battery: { own: way.cell, keys: [[2.95, 0, 0, 0, 0], [3, 0, 0, 0, OUT - 18], [3.1, 0, 0, 0, OUT - 18], [3.6, 0, 0, 0, OUT - 38], [5, 0, 0, 0, OUT - 38]] },
   // Those of the case sit under caps and covers. They leave upwards, before the deck.
   Screw: { keys: [[3.05, 0, 0, 0, 0], [3.35, 1080, 0, 0, 14], [3.4, 1080, 0, 0, 14], [3.95, 1080, 0, 0, 44], [4.1, 1080, 0, 0, 44], [5, 1080, 0, 0, 81]] },
 };
@@ -43,7 +45,11 @@ const below = (way: number): Track => ({ keys: tracks.Deck.keys.map(([at, angle,
 tracks.Socket = tracks['Door nut'] = tracks.Deck;
 // They sit in the deck from below. The long wire runs over a battery holder, so that one goes further.
 tracks.Stabiliser = below(13);
-tracks['Battery holder'] = below(26);
+/** The holders of the cells move like this, with their contacts. */
+export const holders = (track: Track): Record<string, Track> => ({
+  'Battery holder': track, 'Battery spring': { ...track, own: way.spring }, 'Battery leaf': { ...track, own: way.leaf },
+});
+Object.assign(tracks, holders(below(26)));
 tracks.Nut = tracks.Base;
 for (const name of ['Controller', 'Power board', 'USB-C outlet', 'Power switch', 'Power knob']) tracks[name] = tracks.Electronics;
 
@@ -55,12 +61,13 @@ function cover({ out: [x, y, z] = [0, 0, 0] }: Part): Track {
 
 /** What the viewer does with a keyboard of this build. The camera and the cables are the product's own. */
 export const viewer = {
-  order: [['Keycap', 'Cover'], ['Switch'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Stabiliser', 'Socket', 'Door nut', 'Battery holder']],
+  belongs: { 'Battery spring': 'Battery holder', 'Battery leaf': 'Battery holder' },
+  order: [['Keycap', 'Cover'], ['Switch'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Stabiliser', 'Socket', 'Door nut', ...Object.keys(holders(tracks.Deck))]],
   // From below, the closed base stands for the doors.
   stop: (name, goal) => name === 'Base' && goal < 3 ? 3 : undefined,
   // The batteries come out from below, whatever is still on top.
   loose: [3],
-  nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Screw: [3.4, 3.5], Stabiliser: [3.4, 3.5], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Door nut': [3.4, 3.5], 'Battery holder': [3.4, 3.5] },
+  nudges: { Keycap: [0.05, 0.12], Switch: [1.15, 1.25], Screw: [3.4, 3.5], Stabiliser: [3.4, 3.5], Deck: [3.4, 3.5], Socket: [3.4, 3.5], 'Door nut': [3.4, 3.5], 'Battery holder': [3.4, 3.5], 'Battery spring': [3.4, 3.5], 'Battery leaf': [3.4, 3.5] },
   track: part => part.name === 'Cover' ? cover(part) : tracks[part.name],
   flat: 0.71,
   caps: ['Keycap'],

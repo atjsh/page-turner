@@ -85,7 +85,7 @@ fn unit(
             g.key(format!("{s}/{part}/{i}"), &u.others[&format!("{part} {i}")]);
         }
         let at = dvec3(c.x, seat, 6.86);
-        for (part, q) in ["Body", "Contacts"].into_iter().zip(leaded::cell_holder()) {
+        for (part, q) in cad::cell::holder() {
             let q = q.rotate(180., 0., 0.);
             g.floor(
                 format!("{s}/Holder/{i}/{part}"),

@@ -9,6 +9,7 @@ use clap::Parser;
 use serde::{Deserialize, Serialize};
 
 mod diagram;
+mod holder;
 mod lines;
 mod projection;
 mod steps;
@@ -70,6 +71,9 @@ struct Book {
     /// Parts whose rounded edges get a thin line, in all figures.
     #[serde(default)]
     round: Vec<String>,
+    /// The cells, each with the spring under it and the leaf over its edge. Their movements are in `cell.json`.
+    #[serde(default)]
+    holder: Vec<[String; 3]>,
     /// The words on the drawings in Korean. A figure with any of them is drawn once for each language.
     #[serde(default)]
     korean: Words,
@@ -400,11 +404,20 @@ fn main() -> Result<()> {
     }
     std::fs::create_dir_all(&folder)?;
     let tracks = manual.join("tracks.json");
-    let tracks = if tracks.exists() {
+    let mut tracks = if tracks.exists() {
         serde_json::from_slice(&std::fs::read(tracks)?)?
     } else {
         motion::Tracks::default()
     };
+    if !list.holder.is_empty() {
+        let own = std::fs::read(root.join("hardware/common/cell.json"))?;
+        holder::fill(
+            &mut list,
+            &parts,
+            &serde_json::from_slice(&own)?,
+            &mut tracks,
+        )?;
+    }
     let file = site.join("public").join(format!("{product}.steps.glb.gz"));
     let mut views = BTreeMap::new();
     let english = Words::new();

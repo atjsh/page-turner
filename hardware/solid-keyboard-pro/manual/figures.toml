@@ -4,6 +4,8 @@
 round = ["keycap-*"]
 wire = ["*/Wire/*", "*/Before/*"]
 joint = ["*/Joint/*"]
+# The cells, each with the spring under it and the leaf over its edge.
+holder = [["cell-S1/*", "holder-S1-spring/*", "holder-S1-leaf/*"]]
 
 [korean]
 "Thick outline: the part in hand" = "굵은 윤곽선: 지금 다루는 부품"
@@ -536,8 +538,8 @@ label = [{ text = "5V", at = ["S/Start/5V"], to = [33, 0] }]
 name = "holder-1"
 view = [180, -87, 0]
 size = [400, 400]
-show = ["board-S/Green resist", "socket-L*", "socket-R*", "power-switch-S/*", "board-S/Package", "board-S/Ceramic", "board-S/Solder finish", "board-S/Silkscreen", "Bench/holder-S0/*", "S/BT1/Wire/+", "S/BT1/Wire/G", "S/BT1/Joint/+", "S/BT1/Joint/G", "S/BT1/Start/+", "S/BT1/Start/G"]
-frame = ["Bench/holder-S0/*", "S/BT1/Joint/+", "S/BT1/Joint/G"]
+show = ["board-S/Green resist", "socket-L*", "socket-R*", "power-switch-S/*", "board-S/Package", "board-S/Ceramic", "board-S/Solder finish", "board-S/Silkscreen", "Bench/holder-S0*", "S/BT1/Wire/+", "S/BT1/Wire/G", "S/BT1/Joint/+", "S/BT1/Joint/G", "S/BT1/Start/+", "S/BT1/Start/G"]
+frame = ["Bench/holder-S0*", "S/BT1/Joint/+", "S/BT1/Joint/G"]
 crop = 3.2
 focus = ["S/BT1/Wire/+", "S/BT1/Wire/G", "S/BT1/Joint/+", "S/BT1/Joint/G", "S/BT1/Start/+", "S/BT1/Start/G"]
 thin = ["board-S/Silkscreen"]
@@ -557,8 +559,8 @@ label = [
 name = "holder-2"
 view = [180, -87, 0]
 size = [400, 400]
-show = ["board-S/Green resist", "socket-L*", "socket-R*", "power-switch-S/*", "board-S/Package", "board-S/Ceramic", "board-S/Solder finish", "board-S/Silkscreen", "Bench/holder-S1/*", "S/BT2/Wire/+", "S/BT2/Wire/G", "S/BT2/Joint/+", "S/BT2/Joint/G", "S/BT2/Start/+", "S/BT2/Start/G"]
-frame = ["Bench/holder-S1/*", "S/BT2/Joint/+", "S/BT2/Joint/G"]
+show = ["board-S/Green resist", "socket-L*", "socket-R*", "power-switch-S/*", "board-S/Package", "board-S/Ceramic", "board-S/Solder finish", "board-S/Silkscreen", "Bench/holder-S1*", "S/BT2/Wire/+", "S/BT2/Wire/G", "S/BT2/Joint/+", "S/BT2/Joint/G", "S/BT2/Start/+", "S/BT2/Start/G"]
+frame = ["Bench/holder-S1*", "S/BT2/Joint/+", "S/BT2/Joint/G"]
 crop = 3.2
 focus = ["S/BT2/Wire/+", "S/BT2/Wire/G", "S/BT2/Joint/+", "S/BT2/Joint/G", "S/BT2/Start/+", "S/BT2/Start/G"]
 thin = ["board-S/Silkscreen"]
@@ -628,8 +630,8 @@ file = "case"
 hand = ["holder-S*"]
 focus = ["holder-S*"]
 move = [
-  { parts = ["holder-S0/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
-  { parts = ["holder-S1/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
+  { parts = ["holder-S0*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
+  { parts = ["holder-S1*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
 ]
 contact = [["holder-S*", "base-S/*", 0.01]]
 seconds = 2.6
@@ -708,14 +710,14 @@ view = [-28, -48, 180]
 size = [500, 360]
 show = ["deck-S/*", "base-S/*", "door-nut-S*", "holder-S*", "door-S0/*", "door-screw-S0/*", "cell-S1/*"]
 file = "case"
-contact = [["cell-S1/*", "holder-S*", 0.15]]
-frame = ["holder-S1/*"]
+contact = [["cell-S1/*", "holder-S1-*", 0.05], ["cell-S1/*", "holder-S1/*", 0.002]]
+frame = ["holder-S1*"]
 crop = 17
 seconds = 2.1
 hand = ["cell-S1/*"]
 focus = ["cell-S1/*"]
 black = ["cell-S1/Plus"]
-move = [{ parts = ["cell-S1/*"], play = ["CellS", 0, 1], by = [1.35, 0, -13], turn = [[258.14, 13.3985, 2.51], [0, 1, 0], 14] }]
+move = [{ parts = ["cell-S1/*"], play = ["cell", 1, 0] }]
 arrow = [{ from = [275.14, 0, 0], to = [263.14, 0, 0] }]
 
 [[figure]]
@@ -728,7 +730,7 @@ seconds = 3.5
 contact = [["door-S1/*", "door-screw-S1/*", 0.02]]
 hand = ["door-S1/*", "door-screw-S1/*"]
 focus = ["door-S1/*", "door-screw-S1/*"]
-frame = ["door-S1/*", "holder-S1/*"]
+frame = ["door-S1/*", "holder-S1*"]
 crop = 20
 move = [
   { parts = ["door-S1/*"], play = ["Door", 0, 1], during = [0, 0.5], by = [0, -2.3, -13], turn = [[0, 25.60882, 1.36], [1, 0, 0], 10] },
@@ -742,14 +744,14 @@ view = [-28, -48, 180]
 size = [500, 360]
 show = ["deck-S/*", "base-S/*", "door-nut-S*", "holder-S*", "door-S0/*", "door-screw-S0/*", "cell-S1/*"]
 file = "case"
-contact = [["cell-S1/*", "holder-S*", 0.15]]
-frame = ["holder-S1/*"]
+contact = [["cell-S1/*", "holder-S1-*", 0.05], ["cell-S1/*", "holder-S1/*", 0.002]]
+frame = ["holder-S1*"]
 crop = 17
 seconds = 2.1
 hand = ["cell-S1/*"]
 focus = ["cell-S1/*"]
 black = ["cell-S1/Plus"]
-move = [{ parts = ["cell-S1/*"], play = ["CellS", 1, 0] }]
+move = [{ parts = ["cell-S1/*"], play = ["cell", 0, 1] }]
 arrow = [{ from = [281.14, 13.3985, 1], to = [281.14, 13.3985, -10] }]
 
 [[figure]]
@@ -762,7 +764,7 @@ seconds = 3.4
 contact = [["door-S1/*", "door-screw-S1/*", 0.02]]
 hand = ["door-S1/*", "door-screw-S1/*"]
 focus = ["door-S1/*", "door-screw-S1/*"]
-frame = ["door-S1/*", "holder-S1/*"]
+frame = ["door-S1/*", "holder-S1*"]
 crop = 20
 move = [
   { parts = ["door-S1/*"], play = ["Door", 1, 0], during = [0.5, 1] },
@@ -830,7 +832,7 @@ thin = ["keycap-*"]
 "part-switch" = { show = ["switch-L21/*"] }
 "part-screw" = { show = ["screw-S0/*"] }
 "part-cell" = { show = ["cell-S0/*"], view = [-25, -46, 180], black = ["cell-S0/Plus"] }
-"part-holder" = { show = ["holder-S0/*"], view = [-25, -46, 180] }
+"part-holder" = { show = ["holder-S0*"], view = [-25, -46, 180] }
 "part-xiao-plus" = { show = ["controller-S/*"], hide = ["controller-S/Solder finish"] }
 "cap-1u-corner-left-top" = { show = ["keycap-L00/White nylon"], view = [-25, 40, 0], size = [24, 110] }
 "cap-1u-corner-left-under" = { show = ["keycap-L00/White nylon"], view = [-25, -50, 180], size = [24, 110] }

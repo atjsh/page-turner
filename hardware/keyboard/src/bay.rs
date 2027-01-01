@@ -113,7 +113,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
     };
 
     let high = inverted(holder(x, TALL));
-    let lugs = prism(&leaded::lugs(), leaded::LUGS, TALL).translate(x, YC, 0.);
+    let lugs = prism(&cell::lugs(), cell::LUGS, TALL).translate(x, YC, 0.);
     let lugs = inverted(lugs);
     let wire = inverted(
         &block(x - 11.85, x - 10.0, 12.9, 13.7, -0.85, 0.01)
@@ -135,7 +135,7 @@ pub fn bay(case: &Case, place: &Place) -> Bay {
         flat.add(&block(0., 3.32, -2., 2., 1.0, DOOR_HEAD));
         door.cut(&flat.rotate(0., 0., a).translate(sx, sy, 0.));
     }
-    // A disc under the cell stiffens the door against a thumb. It ends 0.40 before the lugs of the holder and
+    // A disc under the cell stiffens the door against a thumb. It ends 0.72 before the lugs of the holder and
     // stays whole beside the ring, where the stress is highest.
     door.add(&cyl(x, YC + back, 8.70, 0.5, 1.50));
     let lips: Vec<_> = [-7., 7.]

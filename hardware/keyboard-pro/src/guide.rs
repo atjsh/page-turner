@@ -219,8 +219,8 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
             .unwrap()
             .foot
             .pads;
-        let holder = format!("holder-{s}{i}/");
-        let back = g.parts[&format!("{holder}Brown PPA")].centre()[1];
+        let holder = format!("holder-{s}{i}");
+        let back = g.parts[&format!("{holder}/Brown PPA")].centre()[1];
         let place = |p: DVec3| frame.level(dvec3(p.x, p.y - back + 12., LOW - 2. - p.z));
         bench(g, &holder, place);
         for (pad, (net, tab)) in pads.iter().zip([("+", 13.2), ("G", -10.6)]) {

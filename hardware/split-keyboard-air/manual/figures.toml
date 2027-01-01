@@ -7,6 +7,11 @@ joint = ["*Joint*"]
 made = ["*/Back/Joint/XIAO/*", "*/Back/Port/Joint/*", "Reach*/Joint/*"]
 # Both ends of these wires are soldered in other steps.
 elsewhere = ["base-right-3v3", "base-left-3v3", "right-holder-1", "left-holder-1"]
+# The cells, each with the spring under it and the leaf over its edge.
+holder = [
+  ["R/Cell/1/*", "R/Holder/1/fine/Spring", "R/Holder/1/fine/Leaf"],
+  ["R/Cell/2/*", "R/Holder/2/fine/Spring", "R/Holder/2/fine/Leaf"],
+]
 
 # What the words on the drawings are in Korean. A figure with any of them becomes name.en.svg and name.ko.svg.
 [korean]
@@ -2034,9 +2039,9 @@ show = ["R/Base", "R/Case nut/*", "R/Deck", "R/Nut/*", "R/Holder/*", "R/Cover/*"
 hand = ["R/Cell/2/*"]
 seconds = 2.1
 move = [
-  { parts = ["R/Cell/2/*"], play = ["R cell 2", 0, 1], turn = [[285.04, 13.62882103, 2.51], [0, 1, 0], 14], by = [1.35, 0, -13] },
+  { parts = ["R/Cell/2/*"], play = ["cell", 1, 0] },
 ]
-contact = [["R/Cell/2/*", "R/Holder/2/fine/Contacts", 3.8], ["R/Cell/2/crimp", "R/Holder/2/Body", 0.085], ["R/Cell/2/*", "R/Holder/2/Body", 0.002]]
+contact = [["R/Cell/2/*", "R/Holder/2/fine/*", 0.05], ["R/Cell/2/*", "R/Holder/2/Body", 0.002]]
 frame = ["R/Holder/2/*"]
 focus = ["R/Cell/2/*", "R/Holder/2/*"]
 thin = ["*/fine/*", "R/Cell/2/gasket", "R/Cell/2/crimp"]
@@ -2066,9 +2071,9 @@ show = ["R/Base", "R/Case nut/*", "R/Deck", "R/Nut/*", "R/Holder/*", "R/Cover/*"
 hand = ["R/Cell/2/*"]
 seconds = 2.1
 move = [
-  { parts = ["R/Cell/2/*"], play = ["R cell 2", 1, 0] },
+  { parts = ["R/Cell/2/*"], play = ["cell", 0, 1] },
 ]
-contact = [["R/Cell/2/*", "R/Holder/2/fine/Contacts", 3.8], ["R/Cell/2/crimp", "R/Holder/2/Body", 0.085], ["R/Cell/2/*", "R/Holder/2/Body", 0.002]]
+contact = [["R/Cell/2/*", "R/Holder/2/fine/*", 0.05], ["R/Cell/2/*", "R/Holder/2/Body", 0.002]]
 frame = ["R/Holder/2/*"]
 focus = ["R/Cell/2/*", "R/Holder/2/*"]
 thin = ["*/fine/*", "R/Cell/2/gasket", "R/Cell/2/crimp"]
