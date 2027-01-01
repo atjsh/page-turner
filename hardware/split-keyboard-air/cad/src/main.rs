@@ -35,7 +35,11 @@ enum Job {
     /// Check the keycaps against the published decks and covers.
     Caps,
     /// Prepare the drawings and 3D steps of the guides. Needs kicad-cli.
-    Guide,
+    Guide {
+        /// Only the model, with nothing simplified, for the drawings with dimensions.
+        #[arg(long)]
+        exact: bool,
+    },
     /// Draw the postures of the user guide.
     Postures,
     /// Prepare the website model for hardware/keyboard/web_model.py. Run after guide.
@@ -53,7 +57,12 @@ fn main() -> Result<()> {
         Job::Prints => case::prints(&case::enclosure().join("stl")),
         Job::Check { half } => check::check(&half.map_or(vec![0, 1], |side| vec![side as usize])),
         Job::Caps => caps::check(),
-        Job::Guide => guide::write(),
+        Job::Guide { exact } => {
+            if exact {
+                cad::keep_exact();
+            }
+            guide::write()
+        }
         Job::Postures => postures::write(),
         Job::Web => web::write(),
     }

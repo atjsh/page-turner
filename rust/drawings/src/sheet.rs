@@ -362,7 +362,13 @@ impl Book {
                 for (size, items) in each {
                     let mut d = [0.; 2];
                     d[k] = at;
-                    d[1 - k] = (across - size[1 - k]) / 2.;
+                    // Tables side by side begin at the same height.
+                    let tables = list.iter().all(|a| matches!(a, Area::Table(_)));
+                    d[1 - k] = if tables {
+                        0.
+                    } else {
+                        (across - size[1 - k]) / 2.
+                    };
                     at += size[k] + gap;
                     out.extend(
                         items

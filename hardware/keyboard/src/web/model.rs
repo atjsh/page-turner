@@ -108,10 +108,10 @@ pub fn bead(p: DVec3, radius: f64) -> M {
         .translate(p.x, p.y, p.z)
 }
 fn screw() -> M {
-    fasteners::screw(0., 0., 0.).simplify(0.055)
+    fasteners::screw(0., 0., 0.).light(0.055)
 }
 fn nut() -> Pieces {
-    pieces([(STEEL, fasteners::nut(3.2, 1.30).simplify(0.02))])
+    pieces([(STEEL, fasteners::nut(3.2, 1.30).light(0.02))])
 }
 /// Port of a USB module: shield round an opening, the tongue and its contacts.
 pub fn usb(frame: &Frame, x: f64, body: &M) -> [(&'static str, M); 3] {
@@ -293,12 +293,12 @@ impl Model {
         let y = 13.30 + holder.back + frame.height() * slope;
         // The holder, its two springs and the cell share one origin, for the way in `cell.json`.
         let (shape, at) = (format!("holder-{tag}"), || level([x, y, BACK], holder.turn));
-        let down = |q: &M| q.rotate(180., 0., 0.).simplify(0.03);
+        let down = |q: &M| q.rotate(180., 0., 0.).light(0.03);
         let [body, contacts, spring, leaf] = cad::cell::holder().map(|(_, q)| down(&q));
         self.shape(&shape, || {
             let solder: Vec<_> = holder.solder.iter().map(|&p| bead(p, 0.55)).collect();
             pieces([
-                ("Brown PPA", body.simplify(0.05)),
+                ("Brown PPA", body.light(0.05)),
                 ("Nickel", contacts),
                 ("Solder finish", union(&solder).rotate(0., 0., -holder.turn)),
             ])
@@ -312,7 +312,7 @@ impl Model {
             let q = pieces([("Nickel", q)]);
             self.add(name, format!("{shape}-{word}"), word, at(), q);
         }
-        let cell = pieces([("Nickel", down(&cad::cell::cell()).simplify(0.06))]);
+        let cell = pieces([("Nickel", down(&cad::cell::cell()).light(0.06))]);
         self.add("Battery", format!("cell-{tag}"), "battery", at(), cell);
         let door = pieces([(NYLON, frame.to_floor(door).translate(-x, 0., 0.))]);
         self.add(

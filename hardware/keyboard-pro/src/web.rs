@@ -43,10 +43,10 @@ fn switch() -> Pieces {
     ]);
     let collar = block(-3.5, 3.5, -2.9, 2.9, PLATE + 2., mx::HOUSING + 1.);
     pieces([
-        ("Switch stem", lower.simplify(0.06)),
-        ("Switch top", (&mx::upper([0.; 2]) - &collar).simplify(0.06)),
+        ("Switch stem", lower.light(0.06)),
+        ("Switch top", (&mx::upper([0.; 2]) - &collar).light(0.06)),
         ("Pink stem", mx::stem()),
-        ("Gold flash", mx::pins().simplify(0.06)),
+        ("Gold flash", mx::pins().light(0.06)),
     ])
 }
 
@@ -161,7 +161,7 @@ fn key(model: &mut Model, k: &Key) -> Result<()> {
     let named = |name, word: &str| part(name, format!("{word}-{id}"));
     let (shape, cap) = (format!("cap-{}", k.cap), caps::shape(&k.cap)?);
     model.shape(&shape, || {
-        pieces([(NYLON, caps::build(&cap, SLOTS[0].1).simplify(0.05))])
+        pieces([(NYLON, caps::build(&cap, SLOTS[0].1).light(0.05))])
     });
     let at = tilted([k.x, k.y, 0.], keycaps::turn(k.turned));
     model.put(named("Keycap", "keycap").of(id), &shape, at, &[]);
@@ -189,7 +189,7 @@ fn key(model: &mut Model, k: &Key) -> Result<()> {
             let [stands, wire, stems, arms] = mx::stabiliser([-half, half], y);
             let q = [
                 (PLASTIC, stands),
-                (STEEL, (&wire + &arms).simplify(0.06)),
+                (STEEL, (&wire + &arms).light(0.06)),
                 ("Switch stem", stems),
             ];
             pieces(q.map(|(name, q)| (name, q.translate(0., -y, 0.))))
@@ -260,8 +260,8 @@ pub(super) fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
     let (site, design) = (&unit.site, unit.site.design);
     let frame = site.case.frame;
     let here = || tilted([0.; 3], 0.);
-    model.print("Deck", "deck", here(), unit.deck.simplify(0.035));
-    let base = frame.to_floor(&unit.base).simplify(0.04);
+    model.print("Deck", "deck", here(), unit.deck.light(0.035));
+    let base = frame.to_floor(&unit.base).light(0.04);
     model.print("Base", "base", level([0.; 3], 0.), base);
     for k in site.real() {
         key(model, k)?;

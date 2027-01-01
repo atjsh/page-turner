@@ -17,12 +17,17 @@ pub struct Keys {
 }
 
 /// All keys of each half, and the cap that most of them have.
-pub fn book(m: &Model, slope: f64, halves: &[&str]) -> Result<Keys> {
+pub fn book(m: &Model, slope: f64, halves: &[&str], switch: Switch) -> Result<Keys> {
     let m = m.turned(&["?/Cap/*", "?/Cover/*", "?/Switch/*", "?/Deck"], -slope);
     let names: BTreeMap<String, String> = serde_json::from_str(NAMES)?;
     let (mut figures, mut tables) = (Vec::new(), Vec::new());
     for half in halves {
-        let (caps, covers) = (format!("{half}/Cap/*"), format!("{half}/Cover/*"));
+        let caps = format!("{half}/Cap/*");
+        // The covers are parts of their own or belong to the deck.
+        let mut covers = format!("{half}/Cover/*");
+        if m.pick(&[&covers]).is_empty() {
+            covers = format!("{half}/Deck");
+        }
         let all = m.span(&[&caps, &covers])?;
         let [x0, y0, _] = all.low;
         let title = words(
@@ -41,10 +46,7 @@ pub fn book(m: &Model, slope: f64, halves: &[&str]) -> Result<Keys> {
         let mut keys: Vec<(String, Span<3>)> = (m.pick(&[&caps]).iter())
             .map(|p| {
                 let name = p.name.rsplit('/').next().unwrap_or_default();
-                (
-                    names.get(name).cloned().unwrap_or_else(|| name.into()),
-                    Span::of(p.points.iter().copied()),
-                )
+                (label(&names, name), Span::of(p.points.iter().copied()))
             })
             .collect();
         // Row by row from the rear, each from the left.
@@ -93,33 +95,39 @@ pub fn book(m: &Model, slope: f64, halves: &[&str]) -> Result<Keys> {
         );
         figures.push(f);
         let figure = |v: f64| same(mm(v));
-        let rows = keys.iter().map(|(name, s)| {
-            vec![
-                same(name.clone()),
-                figure(s.middle()[0] - x0),
-                figure(s.middle()[1] - y0),
-                figure(s.size()[0]),
-                figure(s.size()[1]),
-            ]
-        });
-        let title = match *half {
-            "L" => words("Left half", "왼쪽"),
-            "R" => words("Right half", "오른쪽"),
-            _ => words("Keys", "키"),
+        let mut table = |title: Words, pick: &dyn Fn(usize) -> bool| {
+            let rows = keys.iter().filter(|(_, s)| pick(row(s))).map(|(name, s)| {
+                vec![
+                    same(name.clone()),
+                    figure(s.middle()[0] - x0),
+                    figure(s.middle()[1] - y0),
+                    figure(s.size()[0]),
+                    figure(s.size()[1]),
+                ]
+            });
+            tables.push(Table {
+                title,
+                head: vec![
+                    words("Key", "키"),
+                    same("x"),
+                    same("y"),
+                    words("Width", "너비"),
+                    words("Depth", "깊이"),
+                ],
+                rows: rows.collect(),
+            });
         };
-        tables.push(Table {
-            title,
-            head: vec![
-                words("Key", "키"),
-                same("x"),
-                same("y"),
-                words("Width", "너비"),
-                words("Depth", "깊이"),
-            ],
-            rows: rows.collect(),
-        });
+        match *half {
+            "L" => table(words("Left half", "왼쪽"), &|_| true),
+            "R" => table(words("Right half", "오른쪽"), &|_| true),
+            // From the rear.
+            _ => (0..5).for_each(|n| {
+                let title = words(&format!("Row {}", n + 1), &format!("{}행", n + 1));
+                table(title, &|row| row == n);
+            }),
+        }
     }
-    figures.extend(cap(&m, halves[0])?);
+    figures.extend(cap(&m, halves[0], switch)?);
     let area = Area::Column(vec![
         Area::Row(vec![grid("cap-side"), grid("cap-front")]),
         Area::Row(vec![grid("cap-below"), grid("cap-mount"), Area::Block]),
@@ -131,7 +139,14 @@ pub fn book(m: &Model, slope: f64, halves: &[&str]) -> Result<Keys> {
     })
 }
 
-fn cap(m: &Model, half: &str) -> Result<Vec<Figure>> {
+/// What stands on a key. A keyboard in one piece has the left and the right one of some keys.
+fn label(names: &BTreeMap<String, String>, name: &str) -> String {
+    let one = (name.strip_prefix(['L', 'R'])).filter(|r| r.starts_with(char::is_uppercase));
+    let name = one.unwrap_or(name);
+    names.get(name).cloned().unwrap_or_else(|| name.into())
+}
+
+fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
     let part = |kind: &str| format!("{half}/{kind}");
     let (name, next) = (part("Cap/D"), part("Cap/F"));
     let (cap, other, rear) = (
@@ -188,13 +203,19 @@ fn cap(m: &Model, half: &str) -> Result<Vec<Figure>> {
     f.dim(Above, [from[0], 0., from[1]], [to[0], 0., to[1]]);
     f.dim(Left, [x0, 0., edge], [x0, 0., top]);
     f.dim(Right, [dip[0], 0., dip[1]], [to[0], 0., top]);
+    // The pressed key, with its outer sides straight down.
+    let upper = line.iter().filter(|p| p[1] > edge + 0.5).copied();
+    let pressed = ([[x0, edge]].into_iter().chain(upper)).chain([[x1, edge]]);
     f.ghost(
-        &line
-            .iter()
-            .map(|p| [p[0], 0., p[1] - ISLET])
+        &pressed
+            .map(|p| [p[0], 0., p[1] - kind.travel])
             .collect::<Vec<_>>(),
     );
-    f.dim(Left, [from[0], 0., from[1]], [from[0], 0., from[1] - ISLET]);
+    f.dim(
+        Left,
+        [from[0], 0., from[1]],
+        [from[0], 0., from[1] - kind.travel],
+    );
     figures.push(f);
 
     let crop = Crop::Box(Span::of([
@@ -256,14 +277,51 @@ fn cap(m: &Model, half: &str) -> Result<Vec<Figure>> {
     f.middle(Right, [x1, y1, 0.], stem, 3.);
     f.ring(stem, 4., 'P');
     figures.push(f);
-    figures.push(mount(
-        m,
-        &name,
-        stem,
-        low + 2.5,
-        letter(["Detail", "상세"], 'P'),
-    )?);
+    let title = letter(["Detail", "상세"], 'P');
+    figures.push(if kind.cross {
+        cross(m, &name, stem, m.span(&[&switch[2]])?.high[2] - 1., title)?
+    } else {
+        mount(m, &name, stem, low + 2.5, title)?
+    });
     Ok(figures)
+}
+
+/// The round post with a cross in it that holds a keycap on its switch, at a height.
+fn cross(m: &Model, name: &str, stem: P3, z: f64, title: Words) -> Result<Figure> {
+    let crop = Crop::Circle(BOTTOM.flat(stem), 4.);
+    let mut f = Figure::detail(m, "cap-mount", title, 8., BOTTOM, &[name], crop)?;
+    // The cross leaves four quarters of the post.
+    let quarters: Vec<Span<2>> = (m.cut(&[name], 2, z)?.iter())
+        .map(Loop::span)
+        .filter(|s| s.size()[0] < 3.)
+        .collect();
+    let post = Span::of(quarters.iter().flat_map(|s| [s.low, s.high]));
+    let all = m.cut(&[name], 2, z)?;
+    let round = all.iter().filter(|l| l.span().size()[0] < 3.);
+    let radius = (round.flat_map(|l| &l.points))
+        .map(|p| (p[0] - stem[0]).hypot(p[1] - stem[1]))
+        .fold(0., f64::max);
+    let inner = |k: usize, way: f64| {
+        let ends = quarters
+            .iter()
+            .filter(|s| way * (s.middle()[k] - stem[k]) > 0.);
+        let ends = ends.map(|s| if way > 0. { s.low[k] } else { s.high[k] });
+        ends.min_by(|a, b| (way * a).total_cmp(&(way * b)))
+            .context("no cross")
+    };
+    let (x, y) = (
+        [inner(0, -1.)?, inner(0, 1.)?],
+        [inner(1, -1.)?, inner(1, 1.)?],
+    );
+    f.dim(Below, [x[0], post.high[1], 0.], [x[1], post.high[1], 0.]);
+    f.dim(Right, [post.high[0], y[0], 0.], [post.high[0], y[1], 0.]);
+    let at = radius * 0.5_f64.sqrt();
+    f.note(
+        [stem[0] - at, stem[1] + at, 0.],
+        same(format!("Ø{}", mm(2. * radius))),
+        [-1., 1.],
+    );
+    Ok(f)
 }
 
 /// The four holes that hold a keycap on its switch, at a height.

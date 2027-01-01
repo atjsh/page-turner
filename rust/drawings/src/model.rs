@@ -184,6 +184,18 @@ impl Model {
         Ok(Self { parts })
     }
 
+    /// The parts under other names. Those without one are left out.
+    pub fn renamed(self, name: impl Fn(&str) -> Option<String>) -> Self {
+        let parts = self.parts.into_iter().filter_map(|mut p| {
+            let new = name(&p.name)?;
+            Shared::get_mut(&mut p)?.name = new;
+            Some(p)
+        });
+        Self {
+            parts: parts.collect(),
+        }
+    }
+
     pub fn pick(&self, names: &[&str]) -> Vec<&Shared<Part>> {
         self.parts
             .iter()

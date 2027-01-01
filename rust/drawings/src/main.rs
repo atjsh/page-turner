@@ -1,5 +1,5 @@
 //! Dimensional drawings of the products: sheets for paper and each of their drawings for a phone, measured on the model.
-//! `var/manual/PRODUCT.glb` comes from `cargo run --release -p PRODUCT-cad -- guide`.
+//! The models come from `cargo run --release -p PRODUCT-cad -- guide`, those of the keyboards with `--exact`.
 //! cargo run --release -p drawings -- PRODUCT
 mod bought;
 mod check;
@@ -12,8 +12,13 @@ mod page_turner;
 mod sheet;
 mod view;
 use anyhow::{Context, Result, bail};
+use bought::{BUBBLE, ISLET};
 use clap::Parser;
+use figure::words;
 use std::{path::Path, process::Command};
+
+const SPLIT_PRO: &str = include_str!("../../../hardware/split-keyboard-pro/enclosure/keys.csv");
+const SOLID_PRO: &str = include_str!("../../../hardware/solid-keyboard-pro/enclosure/keys.csv");
 
 #[derive(Parser)]
 struct Args {
@@ -23,7 +28,11 @@ struct Args {
 fn main() -> Result<()> {
     let Args { product } = Args::parse();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let model = model::Model::load(&root.join(format!("var/manual/{product}.glb")))?;
+    let file = match &product[..] {
+        "page-turner" => "page-turner.glb".into(),
+        _ => format!("{product}.exact.glb"),
+    };
+    let model = model::Model::load(&root.join("var/manual").join(file))?;
     let log = Command::new("git")
         .current_dir(&root)
         .args([
@@ -37,7 +46,30 @@ fn main() -> Result<()> {
     let state = String::from_utf8(log.stdout)?.trim().to_string();
     let mut book = match &product[..] {
         "page-turner" => page_turner::book(&model, state)?,
-        "split-keyboard-air" => keyboard::split_air(&model, state)?,
+        "split-keyboard-air" => keyboard::split(
+            &model,
+            words("Split Keyboard Air", "스플릿 키보드 에어"),
+            ISLET,
+            state,
+        )?,
+        "split-keyboard-pro" => keyboard::split(
+            &keyboard::named(model, SPLIT_PRO)?,
+            words("Split Keyboard Pro", "스플릿 키보드 프로"),
+            BUBBLE,
+            state,
+        )?,
+        "solid-keyboard-air" => keyboard::solid(
+            &model,
+            words("Solid Keyboard Air", "솔리드 키보드 에어"),
+            ISLET,
+            state,
+        )?,
+        "solid-keyboard-pro" => keyboard::solid(
+            &keyboard::named(model, SOLID_PRO)?,
+            words("Solid Keyboard Pro", "솔리드 키보드 프로"),
+            BUBBLE,
+            state,
+        )?,
         _ => bail!("no drawings for {product}"),
     };
     book.figures = sheet::together(book.figures, figure::Figure::draw)?;

@@ -1,7 +1,9 @@
 //! A keyboard or one half of it, and its views from all sides. Everything is measured on the model. The keys are in `keys`.
 mod details;
+mod pro;
 mod sections;
-mod split_air;
+mod solid;
+mod split;
 mod whole;
 use crate::bought::*;
 use crate::figure::Side::*;
@@ -10,7 +12,9 @@ use crate::model::{Loop, Model, P2, P3, Span, crossings};
 use crate::sheet::{Area, Book, Sheet, grid, letter};
 use crate::view::{BOTTOM, FRONT, Look, REAR, RIGHT, TOP};
 use anyhow::{Context, Result, ensure};
-pub use split_air::split_air;
+pub use pro::named;
+pub use solid::solid;
+pub use split::split;
 
 /// One half, or a keyboard in one piece.
 struct Half<'a> {
@@ -30,6 +34,8 @@ struct Half<'a> {
     ports: Vec<Span<2>>,
     power: Span<2>,
     button: Span<2>,
+    /// The places for a magnet.
+    magnet: Option<Place>,
 }
 
 /// What is seen from outside. "@" stands for the half.
@@ -79,12 +85,19 @@ const PRINTED: [&str; 6] = [
 impl Half<'_> {
     /// The names of its parts.
     fn parts(&self, names: &[&str]) -> Vec<String> {
-        let board = if self.mark == "L" { "Power" } else { "Port" };
+        let board = if self.mark == "R" { "Port" } else { "Power" };
         let own = |n: &&str| match n.strip_prefix("@Outlet") {
             Some(rest) => (self.mark == "R").then(|| format!("Outlet{rest}")),
             None => Some(n.replace("@Board", board).replace('@', self.mark)),
         };
         names.iter().filter_map(own).collect()
+    }
+    /// What is seen from above. Covers that are no parts of their own belong to the deck.
+    fn surface(&self) -> Vec<&'static str> {
+        let covers = self.parts(&["@/Cover/*"]);
+        let deck = self.m.pick(&[&covers[0]]).is_empty();
+        let more: &[&str] = if deck { &["@/Deck"] } else { &[] };
+        [&KEYS[..], &["@/Knob"], more].concat()
     }
     fn span(&self, names: &[&str]) -> Result<Span<3>> {
         let parts = self.parts(names);
@@ -95,6 +108,17 @@ impl Half<'_> {
         let parts = self.parts(names);
         self.m
             .cut(&parts.iter().map(|s| &s[..]).collect::<Vec<_>>(), axis, at)
+    }
+    /// The antenna, seen from above.
+    fn antenna(&self) -> Result<Span<2>> {
+        let [x, y, _] = self.span(&["@/XIAO/Board"])?.low;
+        let [low, high] = ANTENNA.map(|p| [x + p[0], y + p[1]]);
+        Ok(Span { low, high })
+    }
+    /// With the knob, in two decimals.
+    fn size(&self) -> P3 {
+        let [x, _, z] = self.body.size();
+        [x, self.end - self.body.low[1], z].map(|v| (v * 100.).round() / 100.)
     }
     fn named(&self, name: &str) -> String {
         format!("{}-{name}", self.mark.to_lowercase())
@@ -190,6 +214,7 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         ports: Vec::new(),
         power: none,
         button: none,
+        magnet: None,
     };
     h.body = h.span(&[&CASE[..], &KEYS].concat())?;
     h.knob = h.span(&["@/Knob"])?;
@@ -221,7 +246,16 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         .first()
         .context("no knob")?
         .span();
+    h.magnet = place(&h)?;
     Ok(h)
+}
+
+/// The slope of the keys in degrees, from two keys of the same shape in two rows.
+fn slope(h: &Half) -> Result<f64> {
+    let (a, b) = (h.span(&["@/Cap/Q"])?, h.span(&["@/Cap/A"])?);
+    Ok((a.high[2] - b.high[2])
+        .atan2(a.high[1] - b.high[1])
+        .to_degrees())
 }
 
 /// The round place for a magnet: its middle, its width and the height of its face.
@@ -230,24 +264,24 @@ struct Place {
     wide: f64,
     face: f64,
 }
-fn place(h: &Half) -> Result<Place> {
+fn place(h: &Half) -> Result<Option<Place>> {
     let low = h.body.low[2] + 0.25;
     let all = h.cut(&["@/Base"], 2, low)?;
     let even = |s: &Span<2>| s.size()[0] > 50. && (s.size()[0] - s.size()[1]).abs() < 0.05;
-    let ring = all
-        .iter()
-        .map(Loop::span)
-        .find(even)
-        .context("no round place")?;
+    let Some(ring) = all.iter().map(Loop::span).find(even) else {
+        return Ok(None);
+    };
     let at = ring.middle();
     let up = h.cut(&["@/Base"], 0, at[0])?;
-    Ok(Place {
+    Ok(Some(Place {
         at,
         wide: ring.size()[0],
         face: *crossings(&up, 1, at[1]).first().context("no floor")?,
-    })
+    }))
 }
 
+/// A piece of a section ends so far below the desk, so that the line on it is inside.
+const FLOOR: f64 = 0.05;
 /// Lines closer together than this on paper are one where a whole keyboard is small.
 const FAR: f64 = 1.8;
 
@@ -258,8 +292,7 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     let left = h.mark != "R";
     let mut figures = Vec::new();
 
-    let above = [&KEYS[..], &["@/Knob"]].concat();
-    let mut f = h.view("top", "Top", "윗면", 1., TOP, &above)?;
+    let mut f = h.view("top", "Top", "윗면", 1., TOP, &h.surface())?;
     f.near = FAR;
     f.short = 4.;
     f.anchor = f.at(mid);
@@ -272,7 +305,8 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
         let row = h.span(&["@/Cap/D"])?.middle();
         f.plane([[x0, row[1], 0.], [x1, row[1], 0.]], 'N', [0., -1.]);
         f.plane([[row[0], y0, 0.], [row[0], y1, 0.]], 'M', [-1., 0.]);
-    } else {
+    }
+    if h.mark != "L" {
         f.ring([x1 - 2.5, y0 + 2.5, 0.], 4., 'C');
     }
     figures.push(f);
@@ -317,11 +351,15 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
         f.middle(Below, [near(p.middle()[0]), y1, desk], rear(p.middle()), 2.);
     }
     // Seen from behind, the left side stands on the right.
-    let first = h.ports[0].middle();
+    let all = h.ports.iter().chain([&h.power]).map(Span::middle);
+    let far = |p: &P2| (p[0] - near(p[0])).abs();
+    let first = all
+        .min_by(|a, b| far(a).total_cmp(&far(b)))
+        .context("no port")?;
     let side = if near(first[0]) == x0 { Right } else { Left };
     f.middle(side, [near(first[0]), y1, desk], rear(first), 5.2);
     if left {
-        f.ring(rear(first), 7., 'E');
+        f.ring(rear(h.ports[0].middle()), 7., 'E');
         f.ring(rear(h.power.middle()), 5., 'F');
     }
     figures.push(f);
@@ -338,25 +376,24 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     f.short = 4.;
     f.anchor = f.at(mid);
     f.frame = Span::of([f.at([x0, y0, 0.]), f.at([x1, y1, 0.])]);
-    let p = place(h)?;
-    f.middle(
-        Below,
-        [h.outer, y1, 0.],
-        [p.at[0], p.at[1], 0.],
-        p.wide / 2.,
-    );
-    f.middle(
-        h.into,
-        [h.inner, y0, 0.],
-        [p.at[0], p.at[1], 0.],
-        p.wide / 2.,
-    );
-    let turn = (2_f64).sqrt() * p.wide / 4. * if left { -1. } else { 1. };
-    f.note(
-        [p.at[0] + turn, p.at[1] + turn.abs(), 0.],
-        same(format!("Ø{}", mm(p.wide))),
-        [turn.signum(), 1.],
-    );
+    if let Some(p) = &h.magnet {
+        let at = [p.at[0], p.at[1], 0.];
+        f.middle(Below, [h.outer, y1, 0.], at, p.wide / 2.);
+        f.middle(h.into, [h.inner, y0, 0.], at, p.wide / 2.);
+        let turn = (2_f64).sqrt() * p.wide / 4. * if left { -1. } else { 1. };
+        f.note(
+            [at[0] + turn, at[1] + turn.abs(), 0.],
+            same(format!("Ø{}", mm(p.wide))),
+            [turn.signum(), 1.],
+        );
+        if left {
+            f.ring([at[0], at[1] + p.wide / 2., 0.], 3.5, 'H');
+        }
+    } else {
+        // Without it the size stands here too.
+        f.dim(Below, [x0, y1, 0.], [x1, y1, 0.]);
+        f.dim(Left, [x1, y0, 0.], [x1, y1, 0.]);
+    }
     for n in ["1", "2"] {
         let d = h.span(&[&format!("@/Door/{n}")])?;
         let (a, b) = if near(d.middle()[0]) == x0 {
@@ -373,29 +410,37 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
             [d.high[0] + 1., d.high[1] + 1., 0.],
             'G',
         );
-        let q = [p.at[0], p.at[1] + p.wide / 2., 0.];
-        f.ring(q, 3.5, 'H');
     }
     figures.push(f);
     Ok(figures)
 }
 
-/// The side that both halves have, with the slope of the keys.
+/// The side from the right, with the slope of the keys.
 fn side(h: &Half, slope: f64) -> Result<Figure> {
     let ([_, y0, desk], [x1, y1, top]) = (h.body.low, h.body.high);
-    let mut f = h.view("side", "Side", "옆면", 1., RIGHT, &OUTSIDE)?;
+    // Of the keys only the last of each row, which hides the others.
+    let keys = h.parts(&["@/Cap/*"]);
+    let last = h.m.pick(&[&keys[0]]).into_iter().filter(|p| {
+        let s = Span::of(p.points.iter().copied());
+        let beside = |q: &Span<3>| (q.middle()[1] - s.middle()[1]).abs() < 9.;
+        let row = h.m.pick(&[&keys[0]]);
+        let row = row.iter().map(|p| Span::of(p.points.iter().copied()));
+        row.filter(beside).all(|q| q.high[0] <= s.high[0])
+    });
+    let last: Vec<String> = last.map(|p| p.name.clone()).collect();
+    let shown: Vec<&str> = (OUTSIDE.into_iter())
+        .filter(|n| *n != "@/Cap/*")
+        .chain(last.iter().map(|n| &n[..]))
+        .collect();
+    let mut f = h.view("side", "Side", "옆면", 1., RIGHT, &shown)?;
     f.anchor = f.at([0., h.body.middle()[1], desk]);
     f.frame = Span::of([f.at([0., y0, desk]), f.at([0., y1, top])]);
     f.dim(Left, [x1, y0, desk], [x1, y1, top]);
     f.dim(Below, [x1, y0, desk], [x1, h.end, desk]);
     // The upper edge of the case leans as the keys do. The angle stands behind its rear end.
-    let rim = contour(
-        &h.cut(&["@/Base"], 0, h.outer - 1.)?,
-        (1, 1.),
-        0.05,
-        1.,
-        |p| p[0] > y1 - 3.,
-    );
+    let rim = contour(&h.cut(&["@/Base"], 0, x1 - 1.)?, (1, 1.), 0.05, 1., |p| {
+        p[0] > y1 - 3.
+    });
     let end = rim
         .iter()
         .max_by(|a, b| a[1].total_cmp(&b[1]))
@@ -407,4 +452,43 @@ fn side(h: &Half, slope: f64) -> Result<Figure> {
         [x1, end[0] + 10., end[1]],
     );
     Ok(f)
+}
+
+/// What the numbers in the drawings of the free places stand for.
+fn notes(halves: bool, switch: Switch) -> Vec<Words> {
+    let pick = |two: [&'static str; 2], one: [&'static str; 2]| if halves { two } else { one };
+    let note = |en: String, ko: String| words(&en, &ko);
+    let (wide, high, way, travel) = (mm(PLUG_WIDE), mm(PLUG_HIGH), mm(SWITCH), mm(switch.travel));
+    let mut out = Vec::new();
+    let [en, ko] = pick([", one in each half", ", 양쪽에 하나씩"], ["", ""]);
+    out.push(note(
+        format!("Antenna{en}. Keep metal away from here, above and below too."),
+        format!("안테나{ko}. 위와 아래를 포함해 금속을 가까이 두지 마세요."),
+    ));
+    let [en, ko] = pick([", 3×", ", 3곳"], ["", ""]);
+    out.push(note(
+        format!("USB-C plug{en}. Its housing may be up to {wide} × {high}."),
+        format!("USB-C 플러그{ko}. 플러그 몸체는 최대 {wide} × {high}입니다."),
+    ));
+    let [en, ko] = pick([", 2×", ", 2곳"], ["", ""]);
+    out.push(note(
+        format!("Power switch{en}. It moves {way}."),
+        format!("전원 스위치{ko}. {way} 움직입니다."),
+    ));
+    out.push(note(
+        format!("Keys. They go down {travel}."),
+        format!("키. {travel} 내려갑니다."),
+    ));
+    let [en, ko] = pick(["4×", "4개"], ["2×", "2개"]);
+    out.push(note(
+        format!("Battery doors, {en}. They come off downwards."),
+        format!("배터리 문, {ko}. 아래로 빠집니다."),
+    ));
+    if halves {
+        out.push(words(
+            "Magnet place, one under each half. No other metal between it and the stand.",
+            "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",
+        ));
+    }
+    out
 }

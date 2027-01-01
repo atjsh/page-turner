@@ -1,9 +1,9 @@
 //! The port, the switch, the door, the place for a magnet and the corner of one half.
 use super::*;
 
-/// The port, the switch, the door, the place for a magnet and the corner, all larger.
+/// All larger. `other` has the corner at the right.
 pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
-    let ([_, y0, desk], [_, y1, _]) = (h.body.low, h.body.high);
+    let ([_, y0, desk], [_, y1, top]) = (h.body.low, h.body.high);
     let rear = |q: P2| [q[0], y1, q[1]];
     let mut figures = Vec::new();
     let arc = |h: &Half, at: P2| -> Result<(P2, f64)> {
@@ -65,7 +65,7 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
 
     let port = h.span(&["@/XIAO/USB-C"])?;
     let base = h.span(&["@/Base"])?;
-    let crop = Crop::Box(Span::of([[y1 - 26., -desk], [y1 + 17., -desk - 24.]]));
+    let crop = Crop::Box(Span::of([[y1 - 26., FLOOR - desk], [y1 + 17., -top - 0.8]]));
     let mut f = h.section(
         "port-cut",
         letter(["Section", "단면"], 'B'),
@@ -74,7 +74,7 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
         [u[0], 0., 0.],
         Some(crop),
     )?;
-    f.frame = Span::of([f.at([0., y1 - 26., desk]), f.at([0., y1, desk + 23.5])]);
+    f.frame = Span::of([f.at([0., y1 - 26., desk]), f.at([0., y1, top + 0.3])]);
     let (low, high) = (u[1] - PLUG_HIGH / 2., u[1] + PLUG_HIGH / 2.);
     f.ghost(&[
         [0., y1 + 16., low],
@@ -151,7 +151,10 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     );
     figures.push(f);
 
-    let crop = Crop::Box(Span::of([[y1 - 12., -desk], [h.end + 0.5, -desk - 9.]]));
+    let crop = Crop::Box(Span::of([
+        [y1 - 12., FLOOR - desk],
+        [h.end + 0.5, -desk - 9.],
+    ]));
     let mut f = h.section(
         "power-cut",
         words("Section through the switch", "스위치 단면"),
@@ -208,7 +211,10 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     f.middle(Right, [outline.high[0], outline.low[1], desk], s, 2.);
     figures.push(f);
 
-    let crop = Crop::Box(Span::of([[y0 - 0.2, -desk], [y0 + 31., -desk - 12.]]));
+    let crop = Crop::Box(Span::of([
+        [y0 - 0.2, FLOOR - desk],
+        [y0 + 31., -desk - 12.],
+    ]));
     let mut f = h.section(
         "door-cut",
         words("Section through the door screw", "배터리 문 나사 단면"),
@@ -228,9 +234,17 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     figures.push(f);
 
     // The place for a magnet, at its rim.
-    let p = place(h)?;
+    if let Some(p) = &h.magnet {
+        figures.push(magnet(h, p)?);
+    }
+    figures.push(corner(other)?);
+    Ok(figures)
+}
+
+fn magnet(h: &Half, p: &Place) -> Result<Figure> {
+    let desk = h.body.low[2];
     let rim = p.at[1] + p.wide / 2.;
-    let crop = Crop::Box(Span::of([[rim - 6., -desk], [rim + 4., -desk - 7.]]));
+    let crop = Crop::Box(Span::of([[rim - 6., FLOOR - desk], [rim + 4., -desk - 7.]]));
     let mut f = h.section(
         "magnet",
         letter(["Detail", "상세"], 'H'),
@@ -244,17 +258,21 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     let floor = crossings(&under, 1, rim - 5.);
     ensure!(floor.len() > 1, "no floor over the magnet");
     f.dim(Left, [0., rim - 5., floor[0]], [0., rim - 5., floor[1]]);
-    // Its bevel.
+    // Its bevel, if it has one.
     let bevel = under
         .iter()
         .flat_map(|l| &l.points)
         .filter(|q| (q[1] - desk).abs() < 0.01 && q[0] > rim && q[0] < rim + 2.)
         .map(|q| q[0])
         .fold(f64::MAX, f64::min);
-    f.dim(Below, [0., rim, desk], [0., bevel, desk]);
-    figures.push(f);
+    if bevel > rim + 0.05 {
+        f.dim(Below, [0., rim, desk], [0., bevel, desk]);
+    }
+    Ok(f)
+}
 
-    // The corner of a cover, which is that of the outline.
+/// The corner at the front of a cover, which is that of the outline.
+fn corner(other: &Half) -> Result<Figure> {
     let ([_, v0, _], [u1, ..]) = (other.body.low, other.body.high);
     let crop = Crop::Box(Span::of([[u1 - 5., -v0], [u1, -v0 - 5.]]));
     let mut f = other.detail(
@@ -262,10 +280,21 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
         letter(["Detail", "상세"], 'C'),
         10.,
         TOP,
-        &KEYS,
+        &[&KEYS[..], &["@/Deck"]].concat(),
         crop,
     )?;
-    let rim = other.cut(&["@/Cover/*"], 2, other.span(&["@/Cover/R44"])?.middle()[2])?;
+    // At the height where it reaches out most.
+    let caps = other.span(&["@/Cap/Space"])?;
+    let (mut rim, mut most) = (Vec::new(), f64::MIN);
+    for i in 1..20 {
+        let level = caps.low[2] + caps.size()[2] * f64::from(i) / 20.;
+        let all = other.cut(&["@/Cover/*", "@/Deck"], 2, level)?;
+        let points = all.iter().flat_map(|l| &l.points);
+        let reach = points.map(|p| p[0] - p[1]).fold(f64::MIN, f64::max);
+        if reach > most + 1e-4 {
+            (rim, most) = (all, reach);
+        }
+    }
     let inside = |p: &P2| p[0] > u1 - 4.5 && p[1] < v0 + 4.5;
     let curve: Vec<P3> = contour(&rim, (0, 1.), 0.02, 0.3, inside)
         .iter()
@@ -281,6 +310,5 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
         [u1, v0, 0.],
         &[&curve[..], &[[u1 - 4.5, v0, 0.]]].concat(),
     );
-    figures.push(f);
-    Ok(figures)
+    Ok(f)
 }

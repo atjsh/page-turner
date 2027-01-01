@@ -65,10 +65,20 @@ pub fn loft<P: AsRef<[[f64; 2]]>>(rings: &[(P, f64)]) -> M {
         .collect();
     union(&hulls)
 }
+static EXACT: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+/// From now on [`Shape::light`] changes nothing, so that sizes can be measured.
+pub fn keep_exact() {
+    EXACT.get_or_init(|| ());
+}
+pub fn exact() -> bool {
+    EXACT.get().is_some()
+}
 /// Working on a solid step by step.
 pub trait Shape {
     fn add(&mut self, q: &M);
     fn cut(&mut self, q: &M);
+    /// With fewer faces, off by at most so many mm, for pictures.
+    fn light(&self, off: f64) -> M;
 }
 impl Shape for M {
     fn add(&mut self, q: &M) {
@@ -76,6 +86,13 @@ impl Shape for M {
     }
     fn cut(&mut self, q: &M) {
         *self = &*self - q
+    }
+    fn light(&self, off: f64) -> M {
+        if exact() {
+            self.clone()
+        } else {
+            self.simplify(off)
+        }
     }
 }
 pub fn prism(section: &C, from: f64, to: f64) -> M {

@@ -1,18 +1,14 @@
-//! The sheets of Split Keyboard Air.
+//! The sheets of a keyboard in two halves.
 use super::*;
 use super::{details::details, sections::sections, whole::whole};
 
-pub fn split_air(m: &Model, state: String) -> Result<Book> {
+pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result<Book> {
     let halves = [
         half(m, "L", words("Left half", "왼쪽"))?,
         half(m, "R", words("Right half", "오른쪽"))?,
     ];
     let [l, r] = &halves;
-    // Two keys of the same shape in two rows.
-    let (a, b) = (l.span(&["@/Cap/Q"])?, l.span(&["@/Cap/A"])?);
-    let slope = (a.high[2] - b.high[2])
-        .atan2(a.high[1] - b.high[1])
-        .to_degrees();
+    let slope = slope(l)?;
     let mut figures = [
         whole(m, &halves)?,
         views(l)?,
@@ -22,17 +18,12 @@ pub fn split_air(m: &Model, state: String) -> Result<Book> {
         sections(l, r)?,
     ]
     .concat();
-    let keys = crate::keys::book(m, slope, &["L", "R"])?;
+    let keys = crate::keys::book(m, slope, &["L", "R"], switch)?;
     figures.extend(keys.figures);
-    let size = |h: &Half| {
-        [h.body.size()[0], h.end - h.body.low[1], h.body.size()[2]]
-            .map(|v| (v * 100.).round() / 100.)
-    };
-    let note = words;
     Ok(Book {
-        product: words("Split Keyboard Air", "스플릿 키보드 에어"),
+        product,
         state,
-        size: halves.iter().map(size).collect(),
+        size: halves.iter().map(Half::size).collect(),
         figures,
         sheets: vec![
             Sheet {
@@ -106,40 +97,7 @@ pub fn split_air(m: &Model, state: String) -> Result<Book> {
                 area: keys.area,
             },
         ],
-        notes: vec![
-            note(
-                "Antenna, one in each half. Keep metal away from here, above and below too.",
-                "안테나, 양쪽에 하나씩. 위와 아래를 포함해 금속을 가까이 두지 마십시오.",
-            ),
-            note(
-                &format!(
-                    "USB-C plug, 3×. Its housing may be up to {} × {}.",
-                    mm(PLUG_WIDE),
-                    mm(PLUG_HIGH)
-                ),
-                &format!(
-                    "USB-C 플러그, 3곳. 플러그 몸체는 최대 {} × {}입니다.",
-                    mm(PLUG_WIDE),
-                    mm(PLUG_HIGH)
-                ),
-            ),
-            note(
-                &format!("Power switch, 2×. It moves {}.", mm(SWITCH)),
-                &format!("전원 스위치, 2곳. {} 움직입니다.", mm(SWITCH)),
-            ),
-            note(
-                &format!("Keys. They go down {}.", mm(ISLET)),
-                &format!("키. {} 내려갑니다.", mm(ISLET)),
-            ),
-            note(
-                "Battery doors, 4×. They come off downwards.",
-                "배터리 문, 4개. 아래로 빠집니다.",
-            ),
-            note(
-                "Magnet place, one under each half. No other metal between it and the stand.",
-                "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",
-            ),
-        ],
+        notes: notes(true, switch),
         tables: keys.tables,
     })
 }

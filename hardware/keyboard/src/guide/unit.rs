@@ -70,8 +70,8 @@ impl Unit<'_> {
         let s = self.tag;
         // Simplifying the deck can move the seating faces into the base.
         g.key(format!("{s}/Deck"), self.deck);
-        g.key(format!("{s}/Base"), &self.base.simplify(0.02));
-        g.key(format!("{s}/Knob"), &self.slider.simplify(0.02));
+        g.key(format!("{s}/Base"), &self.base.light(0.02));
+        g.key(format!("{s}/Knob"), &self.slider.light(0.02));
         for (i, &[x, y, turn]) in self.screws.iter().enumerate() {
             let i = i + 1;
             g.key(format!("{s}/Screw/{i}"), &bolt(x, y));

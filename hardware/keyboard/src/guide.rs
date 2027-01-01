@@ -76,6 +76,9 @@ impl Guide {
     }
     /// Writes both files of a product to var/manual.
     pub fn write(&self, product: &str) -> Result<()> {
+        if exact() {
+            return glb::write(&folder().join(format!("{product}.exact.glb")), &self.parts);
+        }
         glb::write(&folder().join(format!("{product}.glb")), &self.parts)?;
         let routes = serde_json::to_vec(&self.routes)?;
         std::fs::write(folder().join(format!("{product}.routes.json")), routes)?;
@@ -349,8 +352,5 @@ pub fn marked(
         q = &q - &dots;
         g.key(format!("{kind} dots/{name}"), placed(&dots, at, 0.));
     }
-    g.key(
-        format!("{kind}/{name}"),
-        placed(&q.simplify(coarse), at, 0.),
-    );
+    g.key(format!("{kind}/{name}"), placed(&q.light(coarse), at, 0.));
 }

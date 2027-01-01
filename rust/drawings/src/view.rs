@@ -222,11 +222,16 @@ pub fn look(
     };
     let parts: Vec<&Arc<Part>> = parts.iter().filter(shown).copied().collect();
     let parts = &parts[..];
-    let mut view = View::new(if cut.is_none() && region.is_none() {
-        look.aside().frame()
+    let turned = if cut.is_none() && region.is_none() {
+        look.aside()
     } else {
-        look.frame()
-    });
+        *look
+    };
+    let mut view = View::new(turned.frame());
+    // It turns round the middle of the parts.
+    let middle = Span::of(parts.iter().flat_map(|p| p.points.iter().copied())).middle();
+    let (from, to) = (turned.flat(middle), look.flat(middle));
+    let back = |x: f64, y: f64| [x - from[0] + to[0], -y - from[1] + to[1]];
     if let Some(p) = cut {
         view = view.with_clip(Point3::from(vec3(p)), look.near());
     }
@@ -243,7 +248,7 @@ pub fn look(
             .segments
             .iter()
             .filter(|s| drawn[s.source.mesh.0 as usize])
-            .map(|s| [[s.start.x, -s.start.y], [s.end.x, -s.end.y]])
+            .map(|s| [back(s.start.x, s.start.y), back(s.end.x, s.end.y)])
             .collect();
         let lines = chains(pieces).into_iter().map(straight).collect();
         let mut faces = Vec::new();

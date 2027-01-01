@@ -544,9 +544,16 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
     f.dim(Right, [low[0], 0., low[1]], [right.high[0], 0., top]);
     let (from, to) = (face[0][0], face[face.len() - 1][0]);
     f.dim(Above, [from, 0., top - 0.5], [to, 0., top - 0.5]);
-    let pressed: Vec<P3> = surface.iter().map(|q| [q[0], 0., q[1] - ISLET]).collect();
+    let pressed: Vec<P3> = surface
+        .iter()
+        .map(|q| [q[0], 0., q[1] - ISLET.travel])
+        .collect();
     f.ghost(&pressed);
-    f.dim(Left, [left.low[0], 0., top], [left.low[0], 0., top - ISLET]);
+    f.dim(
+        Left,
+        [left.low[0], 0., top],
+        [left.low[0], 0., top - ISLET.travel],
+    );
     let neck = m.cut(&["Frame"], 1, 0.)?;
     let ledge = contour(&neck, (0, 1.), 0.05, 0.3, |p| {
         p[1] > -4. && p[1] < under - 0.3
@@ -676,7 +683,7 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
         notes: vec![
             note(
                 "Antenna. Keep metal away from here, above and below too.",
-                "안테나. 위와 아래를 포함해 금속을 가까이 두지 마십시오.",
+                "안테나. 위와 아래를 포함해 금속을 가까이 두지 마세요.",
             ),
             note(
                 &format!(
@@ -697,16 +704,16 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
             note(
                 &format!(
                     "Keys. They go down {}. Nothing may rest on them.",
-                    mm(ISLET)
+                    mm(ISLET.travel)
                 ),
                 &format!(
                     "키. {} 내려갑니다. 키를 누르는 것이 없어야 합니다.",
-                    mm(ISLET)
+                    mm(ISLET.travel)
                 ),
             ),
             note(
                 "Screw at the rear. It must be reached to change the battery.",
-                "뒷면 나사. 전지를 바꿀 때 풀어야 하므로 막지 마십시오.",
+                "뒷면 나사. 배터리를 바꿀 때 풀어야 하므로 막지 마세요.",
             ),
         ],
         tables: Vec::new(),

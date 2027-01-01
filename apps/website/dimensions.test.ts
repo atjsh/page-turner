@@ -12,11 +12,12 @@ for (const slug of slugs) test(slug, () => {
   const plan: Plan = JSON.parse(readFileSync(new URL('plan.json', folder), 'utf8'));
   // The spec page rounds to one decimal. The widths of two halves stand where the file fills them in.
   const specs = readFileSync(new URL(`products/${slug}.ts`, source), 'utf8');
-  const round = (mm: number) => String(Number(mm.toFixed(1)));
+  const same = (mm: number, said: string) => Math.abs(mm - Number(said)) < 0.0501;
   const [, deep, high] = specs.match(/\['size', [`'].*? × ([\d.]+) × ([\d.]+) mm/)!;
+  const widths = [...specs.matchAll(/'(\d+(?:\.\d)?)(?: × |')/g)].map(found => found[1]);
   for (const [x, y, z] of plan.size) {
-    assert.deepEqual([round(y), round(z)], [deep, high]);
-    assert.ok(specs.includes(`'${round(x)}'`) || specs.includes(`'${round(x)} × `), `${round(x)} wide`);
+    assert.ok(same(y, deep) && same(z, high), `${y} × ${z} for ${deep} × ${high}`);
+    assert.ok(widths.some(said => same(x, said)), `${x} wide`);
   }
   for (const chain of plan.chains) {
     const sum = chain.slice(0, -1).reduce((all, mm) => all + Math.round(Number(mm) * 100), 0);

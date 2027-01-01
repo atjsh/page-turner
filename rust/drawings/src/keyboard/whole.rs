@@ -1,7 +1,7 @@
-//! Both halves together.
+//! A whole keyboard, which may be two halves.
 use super::*;
 
-/// Both halves together: from two corners, and what to keep free.
+/// All of it: from two corners, and what to keep free.
 pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     let mut figures = Vec::new();
     let all =
@@ -34,7 +34,7 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
             [a[0], b[1], 0.],
         ]
     };
-    let shown = all(&[&KEYS[..], &["@/Knob"]].concat());
+    let shown: Vec<String> = halves.iter().flat_map(|h| h.parts(&h.surface())).collect();
     let mut f = Figure::view(
         m,
         "free",
@@ -46,7 +46,7 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     f.near = FAR;
     for h in halves {
         let (y1, left) = (h.body.high[1], h.mark != "R");
-        let antenna = h.span(&["@/XIAO/fine/Antenna"])?;
+        let antenna = h.antenna()?;
         f.area(&square(
             [antenna.low[0], antenna.low[1]],
             [antenna.high[0], antenna.high[1]],
@@ -62,11 +62,17 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
             [h.button.high[0] + SWITCH, h.end + 2.],
         ));
         if left {
+            // Beside the plug where the port stands in the middle.
+            let way = if h.mark == "S" {
+                [-0.4, -1.]
+            } else {
+                [0.4, 1.]
+            };
             f.flag(
                 [antenna.high[0], antenna.middle()[1], 0.],
                 1,
                 words("antenna", "안테나"),
-                [0.4, 1.],
+                way,
             );
             f.flag(
                 [h.button.high[0] + SWITCH, h.end + 1., 0.],
@@ -83,8 +89,11 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
                 words("antenna", "안테나"),
                 [-0.4, 1.],
             );
+        }
+        if h.mark != "L" {
+            let port = h.ports.last().context("no port")?;
             f.flag(
-                [h.ports[1].middle()[0] + PLUG_WIDE / 2., y1 + 11., 0.],
+                [port.middle()[0] + PLUG_WIDE / 2., y1 + 11., 0.],
                 2,
                 words("plug", "플러그"),
                 [1., 0.],
@@ -94,7 +103,7 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     f.frame.low[1] = f.at([0., halves[0].body.high[1], 0.])[1];
     figures.push(f);
 
-    let shown = all(&[&CASE[..], &["@/Door/*", "@/Door screw/*"]].concat());
+    let shown = all(&["@/Base", "@/Door/*", "@/Door screw/*"]);
     let mut f = Figure::view(
         m,
         "free-below",
@@ -119,12 +128,21 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
                     .collect::<Vec<_>>(),
             );
         }
-        let p = place(h)?;
-        let ring: Vec<P3> = (0..72)
-            .map(|i| f64::from(i * 5).to_radians().sin_cos())
-            .map(|(s, c)| [p.at[0] + p.wide / 2. * c, p.at[1] + p.wide / 2. * s, 0.])
-            .collect();
-        f.area(&ring);
+        if let Some(p) = &h.magnet {
+            let ring: Vec<P3> = (0..72)
+                .map(|i| f64::from(i * 5).to_radians().sin_cos())
+                .map(|(s, c)| [p.at[0] + p.wide / 2. * c, p.at[1] + p.wide / 2. * s, 0.])
+                .collect();
+            f.area(&ring);
+            if h.mark != "R" {
+                f.flag(
+                    [p.at[0] + p.wide / 2., p.at[1], 0.],
+                    6,
+                    words("magnet", "자석"),
+                    [1., 0.],
+                );
+            }
+        }
         if h.mark != "R" {
             let d = h.span(&["@/Door/2"])?;
             f.flag(
@@ -132,12 +150,6 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
                 5,
                 words("door", "배터리 문"),
                 [-1., 0.],
-            );
-            f.flag(
-                [p.at[0] + p.wide / 2., p.at[1], 0.],
-                6,
-                words("magnet", "자석"),
-                [1., 0.],
             );
         }
     }
