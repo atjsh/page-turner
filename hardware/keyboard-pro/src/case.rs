@@ -15,7 +15,7 @@ use keyboard::{
     bay::{Bay, Place, Post, bay},
     fasteners,
     keys::Key,
-    slope,
+    shell, slope,
 };
 
 /// The case and the skirts at its two ends stand out by this much more than half a pitch, so that the end walls
@@ -118,6 +118,14 @@ impl<'a> Site<'a> {
     }
     pub fn long(&self) -> bool {
         self.case.width > LONG
+    }
+    /// What the base may fill: the inside of its outer faces without the place of the magnet ring.
+    pub fn outside(&self) -> M {
+        let outer = out(shell::outer(&self.wide));
+        match self.design.ring {
+            Some(at) => &outer - &base::ring(&self.case.frame, at),
+            None => outer,
+        }
     }
     /// Length error of a print at x. The board has none and holds the switches.
     fn stretch(&self, x: f64) -> f64 {

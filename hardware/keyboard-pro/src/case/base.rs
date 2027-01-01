@@ -3,10 +3,7 @@ use super::*;
 use crate::seat;
 use anyhow::ensure;
 use cad::{Shape as _, knob, union};
-use keyboard::{
-    PORT_Z,
-    shell::{self, NECK},
-};
+use keyboard::{PORT_Z, shell::NECK};
 use serde::Deserialize;
 
 /// A bare spot of the board over a post of the floor, one for nearly each key.
@@ -43,6 +40,11 @@ fn posts(site: &Site) -> Result<Vec<M>> {
     spots.iter().map(post).collect()
 }
 
+/// The place of the magnet ring under the floor.
+pub fn ring(frame: &Frame, [x, y]: P) -> M {
+    frame.from_floor(&M::cylinder(1.5, 31., 31., 256, false).translate(x, y, -1.))
+}
+
 /// The pan with its floor, thinner under the XIAO and where the doors are.
 fn pan(site: &Site) -> M {
     let (design, w) = (site.design, site.case.width);
@@ -77,8 +79,6 @@ fn pan(site: &Site) -> M {
             up.cut(&block(c.x - 12., c.x + 12., 0., 27.5, 1.0, 9.));
         }
         base.add(&site.case.frame.from_floor(&up));
-        let q = M::cylinder(1.5, 31., 31., 256, false).translate(x, y, -1.);
-        base.cut(&site.case.frame.from_floor(&q));
     }
     base
 }
@@ -214,5 +214,6 @@ pub fn base(site: &Site) -> Result<M> {
     base.cut(&frame.from_floor(&knob::opening(design.switch, PORT_Z, f - 3., f + 2.)));
     // Last, so that nothing above cuts it.
     base.add(&frame.from_floor(&seat::seat(design.module.x, f)));
-    Ok(largest(&base))
+    // Level feet and square corners end at the sloping floor and the round outside.
+    Ok(largest(&(&base ^ &site.outside())))
 }

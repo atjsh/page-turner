@@ -218,6 +218,8 @@ pub fn case(design: &Design) -> Result<()> {
     table(&u)?;
     files(design, &u)?;
     let mut faults = room(&u);
+    let out = &u.base - &u.site.outside();
+    faults.extend(hit("base and its outside", &u.base, &out, TOUCH));
     faults.extend(joints(&u));
     faults.extend(feet(&u));
     faults.extend(moves::keys(&u));
