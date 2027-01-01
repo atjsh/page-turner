@@ -2,7 +2,8 @@
 description: How to turn the Solid Keyboard Air on, connect it, use its Fn key, and change its batteries and firmware. With drawings.
 ---
 
-import FnKeys from '../FnKeys.astro';
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
 
 ## Warning
 
@@ -50,11 +51,11 @@ Turn on the keyboard, and choose `Solid Keyboard Air` in the Bluetooth settings 
 
 ## The <kbd>Fn</kbd> key
 
-While you hold <kbd>Fn</kbd>, the keys do what the bold letters say. <kbd>N</kbd> and <kbd>B</kbd> must be pressed for 3 seconds. <kbd>N</kbd> is for [connecting another computer](#connect-another-computer), <kbd>B</kbd> for [updating the firmware](#update-the-firmware).
+<Fn language={props.language} product="solid-keyboard-air" />
 
-<FnKeys language={props.language} product="solid-keyboard-air" half="L" />
+## Change the keys
 
-<FnKeys language={props.language} product="solid-keyboard-air" half="R" />
+<Studio />
 
 ## Change the batteries
 

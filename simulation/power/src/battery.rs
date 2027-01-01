@@ -49,6 +49,27 @@ pub enum Pattern {
     Heavy,
 }
 
+/// Extra battery load of USB Studio on Solid and Split right. The RPC thread blocks on
+/// rpc_rx_sem (ZMK studio/rpc.c), but recovery can add CPU work to each local matrix scan.
+#[derive(Clone, clap::Args)]
+pub struct Studio {
+    /// Extra current in uA while on, including pauses. 646 simulates a stuck HFXO and 1 MHz TIMER
+    /// (nRF52840 PS v1.5, 5.2.1.9). Zero assumes no extra wakes or clock requests after unplug.
+    #[arg(long, default_value_t = 0)]
+    studio_ua: u32,
+    /// Extra CPU time per local key in us, including scans until release. Zero for the baseline.
+    #[arg(long, default_value_t = 0)]
+    studio_key_us: u32,
+}
+
+impl Studio {
+    fn mc(&self, on: f64, keys: f64, more: f64) -> f64 {
+        (on * f64::from(self.studio_ua)
+            + keys * f64::from(self.studio_key_us) * event::CPU * more / 1e3)
+            / 1e3
+    }
+}
+
 /// The defaults are the firmware: rest.c, computer.c, and both halves off after 15 minutes.
 #[derive(Clone, clap::Args)]
 pub struct Firmware {
@@ -72,6 +93,8 @@ pub struct Firmware {
     /// Radio of one half while nobody types, recorded with radio air. One file per pace of --halves.
     #[arg(long, value_delimiter = ',')]
     pub air: Vec<PathBuf>,
+    #[command(flatten)]
+    pub studio: Studio,
 }
 
 /// What nobody has measured on this keyboard: low, typical, high, and how to settle it.
@@ -145,13 +168,14 @@ fn worst() -> World {
     std::array::from_fn(|i| GUESSES[i].1[if i == SHARE { 0 } else { 2 }])
 }
 
-const PARTS: [&str; 6] = [
+const PARTS: [&str; 7] = [
     "link between halves",
     "link to computer",
     "searching and starting",
     "keys",
     "clock and memory",
     "supply losses",
+    "Studio",
 ];
 type Uses = [[f64; PARTS.len()]; 2];
 /// The right half looks for the left one 30 ms out of every 62, as recorded in split-wake, for 10 s. Then 11.25 ms
@@ -213,7 +237,12 @@ fn uses(firmware: &Firmware, w: &World, l: &Lived, air: &[f64]) -> Uses {
     ];
     std::array::from_fn(|h| {
         let ([a, b, c], [d, e, f]) = (mc[h], own(h, l.keys[h] + if h == 1 { left } else { 0. }));
-        [a, b, c, d, e, f].map(|c| c / 3600.)
+        let studio = if h == 1 {
+            firmware.studio.mc(l.on[h], right, more)
+        } else {
+            0.
+        };
+        [a, b, c, d, e, f, studio].map(|c| c / 3600.)
     })
 }
 /// Lithium coin cells lose about 1 % a year on the shelf (Energizer handbook). Taken as 2 % in use.
@@ -376,13 +405,14 @@ fn alone(pattern: Pattern, off_after: f64, days: u32, dice: &mut Dice) -> [f64; 
     sum.map(|s| s / f64::from(days))
 }
 /// Days of the Solid Keyboard Air: the right half without its link to the left one.
-pub fn solid(name: &str) -> Result<()> {
-    const NAMES: [&str; 5] = [
+pub fn solid(name: &str, studio: &Studio) -> Result<()> {
+    const NAMES: [&str; 6] = [
         "link",
         "starts",
         "keys",
         "clock and memory",
         "supply losses",
+        "Studio",
     ];
     let answer_ms = 465.;
     let one = |w: &World, [on, starts, keys]: [f64; 3], answer_ms: f64| {
@@ -399,6 +429,7 @@ pub fn solid(name: &str) -> Result<()> {
                 / 1e3,
             (on * w[AWAKE] + (86_400. - on) * w[OFF]) / 1e3,
             86.4 * w[SUPPLY],
+            studio.mc(on, keys, more),
         ]
         .map(|mc| mc / 3600.);
         (days(w, &used), used, mah)

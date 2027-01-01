@@ -45,6 +45,7 @@ jobs:
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner/tests/arrows"
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/split-keyboard-air/tests/keys"
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/solid-keyboard-air/tests/keys"
+          bash "$GITHUB_WORKSPACE/firmware/common/tests/studio/run.sh"
       - name: Build BabbleSim
         working-directory: zmk/tools/bsim
         run: make everything

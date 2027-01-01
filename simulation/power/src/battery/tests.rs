@@ -84,8 +84,28 @@ fn recorded_radio_replaces_the_formula() {
     let formula = heavy(NO_REST).1[1];
     let ma = UNANSWERED.charge() / 15. + answer(465.).charge() / 465.;
     let recorded = one(&with(NO_REST), Pattern::Heavy, &typical(), &[ma]).1[1];
-    let links = |used: [f64; 6]| used[0] + used[1];
+    let links = |used: [f64; PARTS.len()]| used[0] + used[1];
     assert!((links(recorded) / links(formula) - 1.).abs() < 0.01);
+}
+
+#[test]
+fn studio_load_stops_at_poweroff_and_only_scans_local_keys() {
+    let studio = with("--studio-ua 646 --studio-key-us 1000");
+    let w = typical();
+    let l = Lived {
+        on: [3600., 3600.],
+        keys: [2000., 1000.],
+        linked: vec![0.; studio.halves.len()],
+        ..Lived::default()
+    };
+    let base = uses(&with(""), &w, &l, &[]);
+    let after = uses(&studio, &w, &l, &[]);
+    assert_eq!(after[0], base[0]);
+    let extra = after[1].iter().sum::<f64>() - base[1].iter().sum::<f64>();
+    // One hour at 646 uA and one second at CPU current.
+    let want = 0.646 + event::CPU * event::at(mean_volt(usable(w[LOWEST]))) / 3600.;
+    assert!((extra - want).abs() < 1e-9);
+    assert!(days(&w, &after[1]) < days(&w, &base[1]));
 }
 
 #[test]

@@ -3,8 +3,9 @@ split_keyboard_pro_left.uf2, split_keyboard_pro_right.uf2, solid_keyboard_pro.uf
 split_keyboard_120_right.uf2 and solid_keyboard_120.uf2
 
   Our own code                     MIT                 https://github.com/atjsh/things
-  ZMK, zmk-studio-messages         MIT                 https://github.com/zmkfirmware, with changes of our own,
+  ZMK (including Studio)           MIT                 https://github.com/zmkfirmware/zmk, with changes of our own,
                                                        see firmware/common/zmk.patch
+  zmk-studio-messages              MIT                 https://github.com/zmkfirmware/zmk-studio-messages
   Zephyr 4.1                       Apache-2.0          https://github.com/zmkfirmware/zephyr, with changes
                                                        of our own, see firmware/split-keyboard-air/rest.patch
   USB device code of Zephyr        BSD-3-Clause        parts by Bertrik Sikken, Intel and PHYTEC

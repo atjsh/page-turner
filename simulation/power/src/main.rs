@@ -81,7 +81,10 @@ enum Command {
     /// What the right half reads on its inner outlet for every kind of cable.
     Port,
     /// Solid Keyboard Air: the supply from its two cells, and their days.
-    Solid,
+    Solid {
+        #[command(flatten)]
+        studio: battery::Studio,
+    },
     /// Attach the second half and measure the dip at the first.
     Plug {
         #[arg(default_value = "split-pair")]
@@ -173,7 +176,7 @@ fn run(cli: Cli) -> Result<bool> {
     match cli.command {
         Command::Level => level::run(),
         Command::Port => port::run(),
-        Command::Solid => solid::run(),
+        Command::Solid { studio } => solid::run(&studio),
         Command::Check { product } => {
             if matches!(product, Some(SplitPair | SplitLeft | SplitRight)) {
                 split::check()
@@ -259,9 +262,22 @@ fn run(cli: Cli) -> Result<bool> {
 fn unused(command: &Command) -> &'static [&'static str] {
     let split = |p: &Option<Product>| matches!(p, Some(SplitPair | SplitLeft | SplitRight));
     match command {
-        Command::Level | Command::Port | Command::Solid | Command::Check { .. } => &["part"],
+        Command::Level | Command::Port | Command::Solid { .. } | Command::Check { .. } => &["part"],
+        Command::Life {
+            product: Some(SplitLeft),
+            ..
+        } => &["part", "studio_ua", "studio_key_us"],
         Command::Life { product, .. } if split(product) => &["part"],
-        Command::Life { .. } => &["part", "halves", "computer", "off_after", "event", "air"],
+        Command::Life { .. } => &[
+            "part",
+            "halves",
+            "computer",
+            "off_after",
+            "event",
+            "air",
+            "studio_ua",
+            "studio_key_us",
+        ],
         Command::View { product, .. } if split(&Some(*product)) => &["part"],
         Command::Visit {
             product: Some(SplitPair),
@@ -313,6 +329,9 @@ mod tests {
             "power check prod2-th --part 1/2",
             "power life split-pair --part 1/2",
             "power life --off-after 10",
+            "power life prod2-th --studio-ua 646",
+            "power life split-left --studio-key-us 50",
+            "power solid --studio-ua -1",
             "power life prod2-sm --halves 15/480",
             "power view split-pair --part 1/2",
             "power visit split-pair --hard",
@@ -329,6 +348,8 @@ mod tests {
             "power level",
             "power life",
             "power life split-pair --off-after 10 --computer 15/15",
+            "power life split-pair --studio-ua 646",
+            "power solid --studio-key-us 50",
             "power view prod2-sm --part 2/10",
             "power visit split-left --hard --part 1/2",
             "power visit --hard",

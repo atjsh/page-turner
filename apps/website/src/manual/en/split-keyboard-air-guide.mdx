@@ -2,7 +2,8 @@
 description: How to turn the Split Keyboard Air on, connect it, use its Fn key and a magnetic stand, and change its batteries and firmware. With drawings.
 ---
 
-import FnKeys from '../FnKeys.astro';
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
 
 ## Warning
 
@@ -51,11 +52,11 @@ Turn on both halves, and choose `Split Keyboard Air` in the Bluetooth settings o
 
 ## The <kbd>Fn</kbd> key
 
-While you hold <kbd>Fn</kbd>, the keys do what the bold letters say. <kbd>N</kbd> and <kbd>B</kbd> must be pressed for 3 seconds. <kbd>N</kbd> is for [connecting another computer](#connect-another-computer), <kbd>B</kbd> for [updating the firmware](#update-the-firmware).
+<Fn language={props.language} product="split-keyboard-air" />
 
-<FnKeys language={props.language} product="split-keyboard-air" half="L" />
+## Change the keys
 
-<FnKeys language={props.language} product="split-keyboard-air" half="R" />
+<Studio split />
 
 ## Change the batteries
 

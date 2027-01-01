@@ -60,6 +60,16 @@ for name; do
     case $name in
     *_120*) settings+=";$root/common/domes.conf" ;;
     esac
+    studio=()
+    case $name in
+    solid_keyboard_air | solid_keyboard_pro | solid_keyboard_120 | split_keyboard_*_right)
+        mkdir -p "$work/build"
+        python3 "$root/common/layout.py" "$name" > "$work/build/$name.overlay"
+        studio=(-S studio-rpc-usb-uart)
+        named+=(-DDTC_OVERLAY_FILE="$work/build/$name.overlay")
+        settings+=";$root/common/studio.conf"
+        ;;
+    esac
     case $name in
     page_turner)
         image "$name" page_turner -S studio-rpc-usb-uart -- -DBOARD_ROOT="$root/page-turner" \
@@ -81,14 +91,14 @@ for name; do
             -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
         ;;
     split_keyboard_air_* | split_keyboard_pro_* | split_keyboard_120_*)
-        image "$name" "$air" -- "${named[@]}" -DBOARD_ROOT="$root/split-keyboard-air" -DKEYMAP_FILE="$split/split_keyboard_air.keymap" \
+        image "$name" "$air" "${studio[@]}" -- "${named[@]}" -DBOARD_ROOT="$root/split-keyboard-air" -DKEYMAP_FILE="$split/split_keyboard_air.keymap" \
             -DEXTRA_CONF_FILE="$settings;$root/split-keyboard-air/${air#split_keyboard_air_}.conf"
         ;;
     solid_keyboard_air_reset)
         image "$name" solid_keyboard_air -- -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$both" -DSHIELD=settings_reset
         ;;
     solid_keyboard_air | solid_keyboard_pro | solid_keyboard_120)
-        image "$name" "$air" -- "${named[@]}" -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$settings;$root/solid-keyboard-air/battery.conf" \
+        image "$name" "$air" "${studio[@]}" -- "${named[@]}" -DBOARD_ROOT="$root/solid-keyboard-air" -DEXTRA_CONF_FILE="$settings;$root/solid-keyboard-air/battery.conf" \
             -DKEYMAP_FILE="$root/solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air.keymap"
         ;;
     *)

@@ -1,0 +1,9 @@
+#include "../../../solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air.dtsi"
+#include "../../../solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air.keymap"
+
+&kscan {
+    rows = <8>;
+    columns = <8>;
+    events = <>;
+    /delete-property/ exit-after;
+};

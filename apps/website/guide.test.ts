@@ -27,7 +27,14 @@ for (const product of keyboards) test(`${product}: the keymap names the keys as 
 test('the keys that are held', () => {
   const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), true);
   const held = fn.flatMap(({ seconds }, i) => seconds ? [`${plain[i].name} ${seconds}`] : []);
-  assert.deepEqual([...new Set(held)].sort(), ['B 3', 'N 3']);
+  assert.deepEqual([...new Set(held)].sort(), ['B 3', 'M 3', 'N 3']);
+  for (const language of ['ko', 'en']) {
+    const studio = manual(`${language}/keyboard/studio`);
+    assert.ok(studio.includes(language === 'ko' ? 'M을 3초 동안' : 'press M for 3 seconds'));
+    for (const product of keyboards) {
+      assert.ok(manual(`${language}/${product}-guide`).includes(product.startsWith('split-') ? '<Studio split />' : '<Studio />'));
+    }
+  }
   for (const product of keyboards) says(product, 'N을 3초 동안', 'press N for 3 seconds');
   for (const product of keyboards) says(product, 'B를 3초 동안', product.startsWith('split-') ? 'B of that half for 3 seconds' : 'press B for 3 seconds');
 });

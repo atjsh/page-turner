@@ -2,7 +2,8 @@
 description: 솔리드 키보드 에어를 켜고, 컴퓨터에 연결하고, Fn 키를 쓰고, 배터리와 펌웨어를 바꾸는 방법을 그림으로 설명합니다.
 ---
 
-import FnKeys from '../FnKeys.astro';
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
 
 ## 경고
 
@@ -50,11 +51,11 @@ import FnKeys from '../FnKeys.astro';
 
 ## <kbd>Fn</kbd> 키
 
-<kbd>Fn</kbd>을 누른 채 누르면 굵은 글자대로 작동합니다. <kbd>N</kbd>과 <kbd>B</kbd>는 3초 동안 눌러야 합니다. <kbd>N</kbd>은 [다른 컴퓨터에 연결할 때](#다른-컴퓨터에-연결하기), <kbd>B</kbd>는 [펌웨어를 바꿀 때](#펌웨어-바꾸기) 씁니다.
+<Fn language={props.language} product="solid-keyboard-air" />
 
-<FnKeys language={props.language} product="solid-keyboard-air" half="L" />
+## 키 바꾸기
 
-<FnKeys language={props.language} product="solid-keyboard-air" half="R" />
+<Studio />
 
 ## 배터리 바꾸기
 

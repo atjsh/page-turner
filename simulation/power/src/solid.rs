@@ -136,7 +136,7 @@ fn steady(cells: [(f64, f64); 2], usb: bool, temp: f64) -> Result<[f64; 2]> {
     Ok([of("vbat")?, of("vbat2")?])
 }
 
-pub fn run() -> Result<bool> {
+pub fn run(studio: &battery::Studio) -> Result<bool> {
     let jobs: Vec<_> = [false, true]
         .into_iter()
         .flat_map(|weak| CELLS.map(|c| (weak, c)))
@@ -171,6 +171,6 @@ pub fn run() -> Result<bool> {
         print!(" | {temp} C {:.4} {:.4}", usb[0], pair[1]);
     }
     println!("\n");
-    battery::solid(NAME)?;
+    battery::solid(NAME, studio)?;
     Ok(false)
 }
