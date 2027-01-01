@@ -22,6 +22,8 @@ use glam::dvec3;
 
 const OFF: f64 = 1.7; // slider travel to its stop; the switch moves 1.5
 const PLAY: f64 = 0.2; // of the switch lever in the slider
+const TRACKS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../manual/tracks.json");
+const LEAST: f64 = 0.15; // room for the board on its way in
 const REACH: f64 = 5.0; // larger gaps are not measured
 
 /// Everything the jobs share, read and built once.
@@ -364,17 +366,44 @@ fn escape(base: &M, still: &M) -> Result<(bool, usize)> {
     Ok((false, seen.len()))
 }
 
-/// The soldered board goes in with the USB port first.
-/// From its seat outward: tilt in degrees, shift to the front, distance below the seat.
-const INSERT: [[f64; 3]; 7] = [
-    [0., 0., 0.],
-    [12., 1.35, 0.3],
-    [17., 3.3, 0.75],
-    [31., 4.65, 1.65],
-    [31., 4.95, 1.8],
-    [31., 5.4, 4.2],
-    [31., 5.4, 10.5],
-];
+/// The middle of the weight of a part.
+fn middle(q: &M) -> [f64; 3] {
+    let (points, width, faces) = q.to_mesh_f32();
+    let (mut all, mut sum) = (0., dvec3(0., 0., 0.));
+    for face in faces.chunks_exact(3) {
+        let [a, b, c] = [0, 1, 2].map(|i| {
+            let p = &points[face[i] as usize * width..];
+            dvec3(p[0].into(), p[1].into(), p[2].into())
+        });
+        let part = a.dot(b.cross(c)) / 6.;
+        all += part;
+        sum += (a + b + c) / 4. * part;
+    }
+    (sum / all).into()
+}
+
+/// A way of the assembly guide and the website between two places on it: a turn in degrees, then a shift.
+/// Returns its corners.
+fn track(name: &str, [from, to]: [f64; 2]) -> Result<Vec<[f64; 4]>> {
+    let all: serde_json::Value = serde_json::from_slice(&std::fs::read(TRACKS)?)?;
+    let track = &all[name];
+    if name == "Board" {
+        // About the rear edge of the board, as below.
+        ensure!(
+            track["pivot"] == serde_json::json!([0, 19.7, -1.6]),
+            "pivot of the board"
+        );
+        ensure!(
+            track["axis"] == serde_json::json!([1, 0, 0]),
+            "axis of the board"
+        );
+    }
+    let keys: Vec<[f64; 5]> = serde_json::from_value(track["keys"].clone())?;
+    let on = keys.iter().filter(|k| from <= k[0] && k[0] <= to);
+    let way: Vec<_> = on.map(|&[_, turn, x, y, z]| [turn, x, y, z]).collect();
+    ensure!(way.len() > 2, "{name}: no way");
+    Ok(way)
+}
 
 fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report> {
     let (mut faults, mut notes) = (vec![], vec![]);
@@ -441,25 +470,43 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
 
     // Assembly: the slider, the board with the cell holder, then the switches from above.
     let still = Group::new(only(&everything, &["frame"]));
-    let way = along(&[[0., 0.], [0., 0.4], [2.6, 0.4], [2.6, 14.]], 15); // to the front, down
-    faults.extend(still.sweep(TOUCH, &way, |[y, z]| {
+    let way = along(&track("Slider in", [0., 1.])?, 15); // to the front, down
+    faults.extend(still.sweep(TOUCH, &way, |&[_, x, y, z]| {
         (
-            format!("slider in, {z:.1} down"),
-            long.translate(-0.7, -y, -z),
+            format!("slider in, {:.1} down", z.abs()),
+            long.translate(x, y, z),
         )
     }));
+    // While the frame is upside down the slider lies on its two brackets, one on each side of its weight.
+    let lies = &long.translate(0., 0., 0.05) ^ &everything["frame"];
+    let (x, [low, high]) = (middle(long)[0], [low(&lies)?[0], high(&lies)?[0]]);
+    if lies.decompose().len() != 2 || x < low + 1. || x > high - 1. {
+        faults.push("nothing carries the slider".into());
+    }
     let first = ["PCB", "XIAO", "Holder", "SW1", "C", "U", "Q", "R1"];
     let soldered = pick(e, |k| starts(k, &first) && k != "Cell");
     let mut still = only(&everything, &["frame"]);
     still.insert("slider".into(), long.clone());
-    let (unit, rear, pivot) = (joined(&soldered), high(&e["PCB"])?[1], BOARD_TOP + 0.40);
-    faults.extend(
-        Group::new(still).sweep(0.01, &along(&INSERT, 9), |&[tilt, shift, drop]| {
-            let q = unit.translate(0., -rear, -pivot).rotate(tilt, 0., 0.);
-            let q = q.translate(0., rear - shift, pivot - drop);
-            (format!("board in, {tilt:.0} degrees, {drop:.1} down"), q)
-        }),
-    );
+    let unit = joined(&soldered);
+    let placed = |&[tilt, x, y, z]: &[f64; 4]| {
+        let q = unit.translate(0., -19.7, 1.6).rotate(tilt, 0., 0.);
+        q.translate(x, 19.7 + y, z - 1.6)
+    };
+    let way = along(&track("Board", [4.302, 4.63])?, 9);
+    let walls = union(&still.values().cloned().collect::<Vec<_>>());
+    let walls = &walls ^ &block(-40., 40., -40., 40., -40., BOARD_TOP - 0.02);
+    let room = way
+        .par_iter()
+        .map(|at| (placed(at).min_gap(&walls, 0.5), at));
+    let (room, at) = room.min_by(|a, b| a.0.total_cmp(&b.0)).unwrap();
+    notes.push(format!("board in: {room:.3} mm at {:.0} degrees", at[0]));
+    if room < LEAST {
+        faults.push(format!("board in, {:.0} degrees: only {room:.3} mm", at[0]));
+    }
+    faults.extend(Group::new(still).sweep(0.01, &way, |at| {
+        let name = format!("board in, {:.0} degrees, {:.1} down", at[0], at[3].abs());
+        (name, placed(at))
+    }));
     let mut still = only(&everything, &["frame"]);
     still.extend(soldered);
     let keys = pick(e, |k| starts(k, &["Left", "Right"]));
@@ -693,6 +740,23 @@ mod tests {
     }
 
     #[test]
+    fn slider_without_a_bracket() {
+        for x in [-16., -7.] {
+            let bracket = block(x, x + 3., 18., HALF - 1.23, -5.6, -3.7);
+            let found = faults(&with("prod2-sm-frame", ON.stl("prod2-sm-frame") - &bracket));
+            finds(&found, "nothing carries the slider");
+        }
+    }
+
+    #[test]
+    fn sill_without_its_bevel() {
+        let x = a1().x;
+        let edge = block(x - 5., x + 5., HALF - 2.05, HALF - 1.1, FLOOR, -8.865);
+        let on = with("prod2-sm-frame", ON.stl("prod2-sm-frame") + &edge);
+        assert!(faults(&on).iter().any(|f| f.starts_with("board in, ")));
+    }
+
+    #[test]
     fn blocked_usb_port() {
         let (x, z) = (a1().x, board() - XIAO_SOLDER - 1.25 - XIAO_USB);
         let bridge = block(x - 1., x + 1., 20., 21., z - 3., z + 3.);
@@ -756,7 +820,7 @@ mod tests {
 
     #[test]
     fn slider_without_its_toe() {
-        let toe = block(-20., 0., 14., 18.6, -9.31, -7.3);
+        let toe = block(-20., 0., 14., 18.6, -9.45, -7.3);
         let on = with("slider-2", ON.stl("slider-2") - &toe);
         let found = lock(&on, "prod2-sm", "base", "slider-2", 0.)
             .unwrap()

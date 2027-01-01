@@ -1018,6 +1018,7 @@ dependencies = [
  "glam",
  "indexmap",
  "rayon",
+ "serde_json",
 ]
 
 [[package]]

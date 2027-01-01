@@ -372,6 +372,32 @@ fn frame(pcb: &Board) -> M {
         HALF + 1.5,
         1.72,
     ));
+    // The USB port comes in tilted, past bevels on the inner edges of sill and wall.
+    let bevel = |y: f64, z: f64, deep: f64, high: f64| {
+        [
+            [y - 1., z],
+            [y - 1., z - high],
+            [y, z - high],
+            [y + deep, z],
+        ]
+    };
+    body.cut(&along_x(
+        &bevel(HALF - 2.05, low, 0.97, 0.66),
+        usb_x - 5.18,
+        usb_x + 5.18,
+    ));
+    let (y, z) = (HALF - 1.23, high);
+    let upper = [[y - 1., z], [y + 0.4, z], [y, z + 0.4], [y - 1., z + 0.4]];
+    body.cut(&along_x(&upper, usb_x - 5.18, usb_x + 5.18));
+    // More room behind the rear edge of the board.
+    let y = HALF - 1.24;
+    let groove = [
+        [y, -4.15],
+        [y + 0.16, -3.99],
+        [y + 0.16, BOARD_TOP],
+        [y, BOARD_TOP],
+    ];
+    body.cut(&along_x(&groove, -14.9, 16.3));
 
     // Power slider.
     body.cut(&knob::opening(
@@ -437,6 +463,7 @@ fn frame(pcb: &Board) -> M {
             body.cut(&rod(-p.x, p.y, d + extra, BOARD_TOP - 0.1, 1.));
         }
     }
+    body.add(&shelves());
     let [grow, cut] = lanyard(&outer);
     body.add(&grow);
     body.cut(&cut);
@@ -606,7 +633,31 @@ fn base(hook_gap: f64) -> M {
     s
 }
 
-/// Shutter, knob, pocket for the switch lever, and the toe of the battery lock.
+/// The slider in its own frame: middle of its two prongs, half the room between them for the lever of the
+/// switch, and half their width over both.
+const PRONGS: [f64; 3] = [11.07, 0.85, 2.25];
+/// Two brackets that carry the slider while the frame is upside down: their face and their tip. The slider is
+/// drawn as it lies there, its knob so much lower than the middle of the opening.
+const SHELF: f64 = -5.50;
+const SHELF_TIP: f64 = 18.70;
+const LIES: f64 = 0.11;
+
+/// Two brackets at the rear wall carry the slider until the board holds it. The one at the prongs also stops it
+/// near ON, where the lever finds its way between them. 45 degrees on the side of the board need no support.
+fn shelves() -> M {
+    let (wall, tip) = (HALF - 1., SHELF + 0.48);
+    let rise = wall - SHELF_TIP;
+    let side = [
+        [SHELF_TIP, SHELF],
+        [wall, SHELF],
+        [wall, tip + rise],
+        [SHELF_TIP, tip],
+    ];
+    let prong = slider_x() + PRONGS[0] - PRONGS[2];
+    &along_x(&side, prong - 2.4, prong - 0.3) + &along_x(&side, 13.6, 15.4)
+}
+
+/// Shutter, knob, prongs for the switch lever, and the toe of the battery lock.
 fn slider(toe: f64, n: usize) -> M {
     let h = HALF;
     let y = h - 1.56;
@@ -623,13 +674,46 @@ fn slider(toe: f64, n: usize) -> M {
         [9.17, h - 2.30],
         [6.60, h - 2.30],
     ];
-    let mut q = prism(&C::from_simple_polygon(&profile), -9.38, -5.12);
-    let (l, r, z) = (11.07 - 0.85, 11.07 + 0.85, -5.18);
-    q = &q + &block(l - 1.20, 13.10, h - 3.24, y, -6.62, -4.);
+    let mut q = prism(&C::from_simple_polygon(&profile), -9.38, SHELF + 0.10);
+    let bevel = |y: f64, z: f64, [deep, high]: [f64; 2]| {
+        [
+            [y - 1., z - high],
+            [y, z - high],
+            [y + deep, z],
+            [y + deep, z + 2.],
+            [y - 1., z + 2.],
+        ]
+    };
+    q.cut(&along_x(
+        &bevel(h - 3.36, SHELF + 0.10, [0.5, 0.45]),
+        6.,
+        17.,
+    ));
+    // The board comes in under the prongs, and their funnel takes the lever from 0.6 beside its place.
+    let ([mid, room, wide], front) = (PRONGS, h - 3.42);
+    let prongs = [
+        [front, -6.62],
+        [y, -6.62],
+        [y, -4.],
+        [front + 0.87, -4.],
+        [front, -4.4],
+    ];
+    q.add(&along_x(&prongs, mid - wide, mid + wide));
+    let roof = SHELF + 0.10;
+    q.cut(&along_x(
+        &bevel(front, roof, [0.9, 0.5]),
+        mid - room,
+        mid + room,
+    ));
+    q.cut(&block(mid - room, mid + room, front - 1., h, roof, -3.));
+    let funnel = [
+        [mid - room - 0.45, front - 0.01],
+        [mid + room + 0.45, front - 0.01],
+        [mid + room, front + 0.35],
+        [mid - room, front + 0.35],
+    ];
+    q.cut(&prism(&C::from_simple_polygon(&funnel), roof - 0.5, -3.));
     q = &q + &block(8.82 - toe, 8.97, h - 5.95, h - 2.30, -9.30, -7.40).translate(5.8, 0., 0.);
-    q = &q - &block(l, r, h - 3.5, h, z, -3.);
-    let lead = [[h - 3.30, z - 0.30], [h - 2.63, z], [h - 3.30, z]];
-    q = &q - &along_x(&lead, l, r);
     for x in &[8.0, 9.8, 11.6][..n] {
         let notch = [
             [x - 0.4, -9.39],
@@ -639,7 +723,8 @@ fn slider(toe: f64, n: usize) -> M {
         ];
         q = &q - &along_y(&notch, h - 4., h);
     }
-    &q.translate(slider_x(), 0., 0.) + &knob::knob(power_x() - 0.25, KNOB_Z, y, h + 1.22)
+    let q = &q.translate(slider_x(), 0., 0.) + &knob::knob(power_x() - 0.25, KNOB_Z, y, h + 1.22);
+    q.translate(0., 0., -LIES)
 }
 /// Every printed part by its STL name, as on the finished keyboard.
 pub fn parts() -> Parts {

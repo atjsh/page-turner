@@ -437,7 +437,7 @@ focus = ["Board/*"]
 thin = ["Board/fine/*"]
 hand = ["Board/PCB"]
 seconds = 2.6
-move = [{ parts = ["Board/*"], play = ["Board", 4.63, 4.302], turn = [[0, 19.7, -1.6], [1, 0, 0], 31], by = [0, -5.4, -15] }]
+move = [{ parts = ["Board/*"], play = ["Board", 4.63, 4.302], turn = [[0, 19.7, -1.6], [1, 0, 0], 37], by = [-0.1, -5.85, -15] }]
 arrow = [{ from = [25, 0, -34], to = [25, 11, -25] }]
 
 [[figure]]
