@@ -180,8 +180,8 @@ impl Sheet<'_> {
             ("Battery_Cell", "BT2", [30.48, 66.04], right),
             ("D_Schottky", "D1", [68.58, 40.64], above),
             ("D_Schottky", "D2", [68.58, 60.96], above),
-            ("C", "C1", [96.52, 45.72], right),
-            ("C", "C3", [116.84, 45.72], right),
+            ("C", "C1", [96.52, 45.72], further),
+            ("C", "C3", [116.84, 45.72], further),
             ("R", "R4", [121.92, 66.04], right),
             ("SW_SPDT", "SW1", [99.06, 66.04], [[0., -6.35], [0., 7.62]]),
             (
@@ -255,8 +255,10 @@ impl Sheet<'_> {
         for k in &b.keys {
             let (x, y) = (x0 + dx * k.col as f64, y0 + dy * k.row as f64);
             let part = |kind: &str| b.part(&format!("{kind}{}", k.number));
-            let above = [[0., -6.35], [0., -3.81]];
-            let beside = [[3.0, 0.], [5.5, 0.]];
+            // A long name of a key begins beside the column.
+            let long = (0.55 * part("SW")?.value.len() as f64 - 4.4).max(0.);
+            let above = [[0., -7.24], [long, -4.7]];
+            let beside = [[4.6, -1.27], [6.6, 1.27]];
             self.symbol("SW_Push", part("SW")?, [x + 5.08, y], 0., above);
             self.symbol(b.diode, part("D")?, [x + 10.16, y + 3.81], 90., beside);
             self.label(&format!("K_{}", k.id), [x + 10.16, y], 0.);

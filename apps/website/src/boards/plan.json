@@ -36,7 +36,7 @@
     "keyboard/pcb/board": {
       "sources": {
         "keyboard/pcb/board/board.kicad_pcb": "3e2cc1a7c0e74ea9",
-        "keyboard/pcb/board/board.kicad_sch": "e134f17c4093cd9b",
+        "keyboard/pcb/board/board.kicad_sch": "e8784dbf9b164b42",
         "keyboard/pcb/board/gerber/board-B_Cu.gbl": "cb0bf16472ef3a61",
         "keyboard/pcb/board/gerber/board-B_Mask.gbs": "12e3af5c8c9807a2",
         "keyboard/pcb/board/gerber/board-B_Silkscreen.gbo": "d7af76f055cd579c",
@@ -287,7 +287,7 @@
         "solid-keyboard-120/pcb/solid/gerber/solid-NPTH.drl": "1c6a76a4bf99bbf3",
         "solid-keyboard-120/pcb/solid/gerber/solid-PTH.drl": "a4d64f0dfb0f9bf1",
         "solid-keyboard-120/pcb/solid/solid.kicad_pcb": "85fdcfb3c9e92d3e",
-        "solid-keyboard-120/pcb/solid/solid.kicad_sch": "4be8beec2cf78351"
+        "solid-keyboard-120/pcb/solid/solid.kicad_sch": "6dc45ae7cc02bf60"
       },
       "size": [
         279.75,
@@ -311,7 +311,7 @@
           90.25
         ],
         "circuit": [
-          347.35,
+          348.45,
           208.61
         ],
         "front-copper": [
@@ -409,7 +409,7 @@
         "solid-keyboard-pro/pcb/solid/gerber/solid-NPTH.drl": "f5bc01aa30c746f9",
         "solid-keyboard-pro/pcb/solid/gerber/solid-PTH.drl": "b658e7834fb66d55",
         "solid-keyboard-pro/pcb/solid/solid.kicad_pcb": "3a94f1abbe3c7d54",
-        "solid-keyboard-pro/pcb/solid/solid.kicad_sch": "4ee952ca2570852c"
+        "solid-keyboard-pro/pcb/solid/solid.kicad_sch": "f805ddbfa0c6fbfd"
       },
       "size": [
         279.75,
@@ -433,7 +433,7 @@
           90.25
         ],
         "circuit": [
-          348.17,
+          349.27,
           208.61
         ],
         "front-copper": [
@@ -562,7 +562,7 @@
         "split-keyboard-120/pcb/left/gerber/left-NPTH.drl": "ec238b3d369cf401",
         "split-keyboard-120/pcb/left/gerber/left-PTH.drl": "f34857bfcdc313a7",
         "split-keyboard-120/pcb/left/left.kicad_pcb": "3a047e8c426940e5",
-        "split-keyboard-120/pcb/left/left.kicad_sch": "4f023335ea8129c6"
+        "split-keyboard-120/pcb/left/left.kicad_sch": "5a21708fa779acde"
       },
       "size": [
         132.11,
@@ -586,7 +586,7 @@
           90.25
         ],
         "circuit": [
-          291.47,
+          292.57,
           152.04
         ],
         "front-copper": [
@@ -684,7 +684,7 @@
         "split-keyboard-120/pcb/right/gerber/right-NPTH.drl": "7835a6b69d978e11",
         "split-keyboard-120/pcb/right/gerber/right-PTH.drl": "d1570f2dc9ab210c",
         "split-keyboard-120/pcb/right/right.kicad_pcb": "0bda8eaefd9ead9e",
-        "split-keyboard-120/pcb/right/right.kicad_sch": "7bd768970eab05dc"
+        "split-keyboard-120/pcb/right/right.kicad_sch": "f41f797bead4668a"
       },
       "size": [
         160.69,
@@ -708,7 +708,7 @@
           91.25
         ],
         "circuit": [
-          291.47,
+          292.57,
           247.29
         ],
         "front-copper": [
@@ -823,7 +823,7 @@
         "split-keyboard-pro/pcb/left/gerber/left-NPTH.drl": "1cf97377c1bf9287",
         "split-keyboard-pro/pcb/left/gerber/left-PTH.drl": "b06db88be70310e7",
         "split-keyboard-pro/pcb/left/left.kicad_pcb": "304bf98a33fa7a7c",
-        "split-keyboard-pro/pcb/left/left.kicad_sch": "d967b52cf12537a5"
+        "split-keyboard-pro/pcb/left/left.kicad_sch": "764941468a7cd1c0"
       },
       "size": [
         132.61,
@@ -847,7 +847,7 @@
           90.25
         ],
         "circuit": [
-          292.29,
+          293.39,
           152.04
         ],
         "front-copper": [
@@ -976,7 +976,7 @@
         "split-keyboard-pro/pcb/right/gerber/right-NPTH.drl": "e743782972cec9de",
         "split-keyboard-pro/pcb/right/gerber/right-PTH.drl": "242a52ab2d0e7ce9",
         "split-keyboard-pro/pcb/right/right.kicad_pcb": "593be21d6548b5cf",
-        "split-keyboard-pro/pcb/right/right.kicad_sch": "f68d069fbde54640"
+        "split-keyboard-pro/pcb/right/right.kicad_sch": "9676ce2b93c3c5f6"
       },
       "size": [
         161.19,
@@ -1000,7 +1000,7 @@
           90.25
         ],
         "circuit": [
-          292.29,
+          293.39,
           247.29
         ],
         "front-copper": [
@@ -1137,7 +1137,7 @@
   "wirings": {
     "solid-keyboard-air/pcb/solid": {
       "sources": {
-        "solid-keyboard-air/pcb/solid/solid.kicad_sch": "c0b7a67b38eb9eb2"
+        "solid-keyboard-air/pcb/solid/solid.kicad_sch": "09422237951c4502"
       },
       "frames": {
         "circuit": [
@@ -1148,7 +1148,7 @@
     },
     "split-keyboard-air/pcb/left": {
       "sources": {
-        "split-keyboard-air/pcb/left/left.kicad_sch": "1a4dfd148ee3d2e6"
+        "split-keyboard-air/pcb/left/left.kicad_sch": "57e870f8aa8aa282"
       },
       "frames": {
         "circuit": [
@@ -1159,7 +1159,7 @@
     },
     "split-keyboard-air/pcb/right": {
       "sources": {
-        "split-keyboard-air/pcb/right/right.kicad_sch": "837f041b0de0fbd2"
+        "split-keyboard-air/pcb/right/right.kicad_sch": "516b40743c546b86"
       },
       "frames": {
         "circuit": [
