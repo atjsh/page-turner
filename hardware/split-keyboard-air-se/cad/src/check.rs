@@ -1,6 +1,6 @@
 //! Checks the prints, the room of all parts in the closed case and how they go together. An error is one
 //! displacement of 0.30 mm between two parts, not a sum of several.
-use crate::{case::*, places::*, plan, printed, wires};
+use crate::{case::*, places::*, plan, printed};
 use anyhow::{Result, ensure};
 use cad::{sweep::*, walls::Grid, *};
 use keyboard::{
@@ -16,20 +16,22 @@ type Test = fn(usize, &Half) -> Result<Vec<Report>>;
 
 /// What turns into the base as one piece.
 fn unit(h: &Half) -> Parts {
-    let names = ["switches", "sockets", "pegs", "stabilisers", "nuts"];
+    let names = [
+        "board",
+        "electronics",
+        "switches",
+        "pegs",
+        "stabilisers",
+        "nuts",
+    ];
     let mut out = only(&h.parts, &names);
     out.insert("deck".into(), h.deck.clone());
     out
 }
-/// What lies in the open base.
-fn stock(h: &Half) -> Parts {
-    let mut out = only(&h.parts, &["board", "electronics"]);
-    out.insert("base".into(), h.base.clone());
-    out
-}
 
-/// The print files are current and have no thin walls, as in the Air: under the skirts of the caps the plate is
-/// 0.90, behind the rear row it is 0.67.
+/// The print files are current and have no thin walls. Under the skirts of the caps the
+/// plate is 0.90, and beside the outermost switches its rim is 0.80 for a
+/// height of 0.4. Behind the rear row it is 0.67, a few rays meet it.
 fn files(r: usize, h: &Half) -> Result<Vec<Report>> {
     let all: Vec<_> = printed(r, h).into_iter().collect();
     let one = |(name, q): &(String, M)| {
@@ -48,21 +50,18 @@ fn files(r: usize, h: &Half) -> Result<Vec<Report>> {
 /// No two parts share room, and the switches pass the deck.
 fn room(r: usize, h: &Half) -> Result<Vec<Report>> {
     let mut all = unit(h);
-    all.extend(stock(h));
+    all.insert("base".into(), h.base.clone());
     all.insert("screws".into(), h.parts["screws"].clone());
     let all: Vec<_> = all.iter().collect();
     let pairs: Vec<_> = (0..all.len())
         .flat_map(|i| (0..i).map(move |j| (j, i)))
         .collect();
+    // The catches of the switches are in the deck, wire and flanges lie on the board.
     let mut report = Report::new(format!("{} parts without overlap", all.len()));
     report.faults = pairs
         .par_iter()
         .filter_map(|&(i, j)| {
             let ((a, p), (b, q)) = (all[i], all[j]);
-            // The catches of the switches are in the deck, their pins in the sockets.
-            if [a, b].iter().any(|n| *n == "switches") {
-                return None;
-            }
             let common = p ^ q;
             let v = common.volume();
             let at = common.bounding_box().map(|b| (b.min(), b.max()));
@@ -82,30 +81,29 @@ fn room(r: usize, h: &Half) -> Result<Vec<Report>> {
 fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
     let mut report = Report::new("Clearances                       nominal   adverse");
     let out = &mut report;
-    let frame = &h.case.frame;
     let q = |name: &str| &h.parts[name];
-    let link = frame.from_floor(&plan::link(r));
-    let rest = q("electronics") - &link;
-    gap(out, "sockets to base", q("sockets"), &h.base, 0.30);
-    gap(out, "sockets to small parts", q("sockets"), &rest, 0.30);
-    gap(out, "sockets to round jack", q("sockets"), &link, 0.30);
-    gap(out, "sockets to board", q("sockets"), q("board"), 0.30);
-    gap(out, "pegs to base", q("pegs"), &h.base, 0.30);
-    // The bars beside the sliders stand 0.15 below their flanges, as in the Air.
-    gap(out, "stabilisers to base", q("stabilisers"), &h.base, 0.14);
-    gap(out, "small parts to deck", &rest, &h.deck, 0.30);
-    gap(out, "round jack to deck", &link, &h.deck, HOLD - 0.01);
-    gap(out, "board to deck", q("board"), &h.deck, HOLD - 0.01);
-    gap(out, "screws to board", q("screws"), q("board"), 0.30);
-    gap(out, "small parts to base", &rest, &h.base, 0.30);
-    // Sideways between board and base: the rests and the floor left out.
-    let band = frame.from_floor(
-        &frame
-            .to_floor(&h.base)
-            .trim_by_plane([0., 0., 1.], LOW + 0.05),
+    let electronics = q("electronics") - &plan::link(r);
+    gap(
+        out,
+        "sockets and chips to base",
+        &electronics,
+        &h.base,
+        0.30,
     );
-    gap(out, "board edge to base", q("board"), &band, PUSH - 0.01);
-    // Sliders at the end of their stroke.
+    gap(out, "pegs to base", q("pegs"), &h.base, 0.30);
+    gap(out, "stabilisers to base", q("stabilisers"), &h.base, 0.30);
+    gap(out, "screws to board", q("screws"), q("board"), 0.25);
+    gap(
+        out,
+        "electronics to screws",
+        q("electronics"),
+        q("screws"),
+        1.0,
+    );
+    // Sideways between board and base.
+    let band = h.base.trim_by_plane([0., 0., 1.], plan::LOW + 0.05);
+    gap(out, "board edge to base", q("board"), &band, 0.30);
+    // Sliders at the end of their stroke, in the openings of the board.
     let up = h.parts["stabilisers"].trim_by_plane([0., 0., 1.], 1.05);
     let sliders = up.translate(0., 0., -3.05);
     let stroke: Vec<M> = real(r)
@@ -115,73 +113,91 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
         .collect();
     let sliders = &sliders ^ &union(&stroke);
     gap(out, "pressed stabilisers to base", &sliders, &h.base, 0.30);
-    let shell = frame.from_floor(&plan::shell(r));
-    gap(out, "shell of the USB port to base", &shell, &h.base, 0.30);
-    gap(out, "shell of the USB port to deck", &shell, &h.deck, 0.30);
-    let m = mouth();
-    let cut = |q: &M, from: f64, to: f64| {
-        let q = frame.to_floor(q);
-        let q = q
-            .trim_by_plane([0., 1., 0.], m - from)
-            .trim_by_plane([0., -1., 0.], to - m);
-        frame.from_floor(&q)
-    };
-    gap(out, "round jack to base", &link, &h.base, PUSH - 0.01);
-    let middle = cut(&link, TAIL - 0.5, SHOULDER + 0.5);
-    gap(out, "round jack to base sideways", &middle, &h.base, 0.30);
-    let nose = cut(&link, SHOULDER - 0.2, -1.);
+    // Support of the board.
+    let span = farthest(r, h);
+    out.notes
+        .push(format!("board at most {span:.1} mm from a support"));
+    {
+        let x = USB[r];
+        let shell = plan::shell(r);
+        gap(
+            out,
+            &format!("shell of the port at {x:.1} to base"),
+            &shell,
+            &h.base,
+            0.30,
+        );
+    }
+    let link = plan::link(r);
+    gap(out, "round jack to base", &link, &h.base, 0.14);
+    let middle = link
+        .trim_by_plane([0., 1., 0.], TAIL + 0.5)
+        .trim_by_plane([0., -1., 0.], 0.5 - SHOULDER);
+    gap(
+        out,
+        "round jack to base sideways and below",
+        &middle,
+        &h.base,
+        0.30,
+    );
+    let nose = link.trim_by_plane([0., 1., 0.], SHOULDER + 0.2);
     gap(out, "nose of the round jack to base", &nose, &h.base, 0.30);
-    // The plug of the cable, Ø8 at most, and the overmould of a USB plug over the desk.
-    let desk = LINK_Z + POCKET;
-    out.notes.push(format!(
-        "axis of the round jack {desk:.2} over the desk, a plug Ø8 clears it by {:.2}",
-        desk - 4.
-    ));
-    out.notes.push(format!(
-        "middle of the USB port {:.2} over the desk",
-        PORT_HIGH + POCKET
-    ));
     Ok(vec![report])
 }
 
-/// The board goes into the open base: the nose of its jack along its hole, then down over the foot in front.
-pub const WAY: [Pose; 7] = [
-    [-24., 0., -3.3, 12.],
-    [-24., 0., -3.0, 1.9],
-    [-24., 0., -2.35, 1.25],
-    [-24., 0., -1.3, 0.3],
-    [-24., 0., -0.7, 0.],
-    [-4., 0., -0.02, 0.],
+/// Largest distance of a point of the board from a post, the rim of the case left out.
+fn farthest(r: usize, h: &Half) -> f64 {
+    let all: Vec<P> = h
+        .posts
+        .iter()
+        .copied()
+        .chain(SCREWS[r].iter().map(|&[x, y, _]| [x, y]))
+        .collect();
+    let near = |x: f64, y: f64| {
+        let far = all.iter().map(|[a, b]| (a - x).hypot(b - y));
+        far.fold(99., f64::min)
+    };
+    let (w, n) = (h.case.width, 60);
+    let spots = (0..=n).flat_map(|i| (0..=n).map(move |j| (i, j)));
+    spots
+        .map(|(i, j)| {
+            let t = |k: i32, a: f64, b: f64| a + (b - a) * f64::from(k) / f64::from(n);
+            near(t(i, SIDE, w - SIDE), t(j, FRONT, REAR))
+        })
+        .fold(0., f64::max)
+}
+
+/// Where the unit turns: in the rear wall, at the middle of the ports.
+const PIVOT: [f64; 3] = [0., 93.4, PORT_Z];
+/// Along the nose of the round jack into its hole behind the wall, ports into their openings, then down in front.
+pub const WAY: [Pose; 11] = [
+    [-24., 0., -4.5, 12.],
+    [-24., 0., -4.5, 1.8],
+    [-24., 0., -2.45, 0.85],
+    [-24., 0., -1.5, 0.35],
+    [-21., 0., -1.09, 0.27],
+    [-15., 0., -0.78, 0.22],
+    [-8., 0., -0.45, 0.2],
+    [-3., 0., -0.1, 0.21],
+    [-2., 0., -0.03, 0.22],
+    [-1., 0., 0., 0.20],
     [0., 0., 0., 0.],
 ];
 
-fn closing(r: usize, h: &Half) -> Result<Vec<Report>> {
-    let frame = &h.case.frame;
-    let board = frame.to_floor(&joined(&only(&h.parts, &["board", "electronics"])));
-    let base = Parts::from([("base".to_owned(), frame.to_floor(&h.base))]);
-    let pivot = [0., mouth() - 1.1, LINK_Z];
-    let first = path("board into the base", &board, pivot, &steps(&WAY, 20), base);
-    // The wires from key to key and the diodes move with the deck. Those to the board bend.
-    let mut deck = unit(h);
-    let fixed = wires::all(r)?.into_iter().filter(|w| w.step > 1);
-    deck.insert(
-        "wires".into(),
-        wires::wire_solid(&fixed.collect::<Vec<_>>()),
-    );
-    deck.insert("diodes".into(), wires::diode_solid(&wires::diodes(r)?));
-    let loaded = joined(&deck);
-    let toes = union(&HOOKS[r].iter().map(|&x| toe(x)).collect::<Vec<_>>());
-    let below = joined(&stock(h));
-    Ok(vec![
-        first,
-        moves::close(&loaded, stock(h)),
-        moves::swing(&toes, &below),
-    ])
+fn closing(_: usize, h: &Half) -> Result<Vec<Report>> {
+    let loaded = joined(&unit(h));
+    let still = Parts::from([("base".to_owned(), h.base.clone())]);
+    Ok(vec![path(
+        "deck and board into the base",
+        &loaded,
+        PIVOT,
+        &steps(&WAY, 20),
+        still,
+    )])
 }
 
 fn stabilisers(r: usize, h: &Half) -> Result<Vec<Report>> {
-    let keys =
-        real(r).filter_map(|k| moves::stabiliser(k, lift(k), &h.deck, &h.parts["stabilisers"]));
+    let keys = real(r).filter_map(|k| moves::stabiliser(k, 0., &h.deck, &h.parts["stabilisers"]));
     Ok(keys.map(|[first, _]| first).collect())
 }
 
@@ -232,22 +248,8 @@ fn hooks(r: usize, h: &Half) -> Result<Vec<Report>> {
     Ok(vec![report])
 }
 
-pub fn check(halves: &[usize], only: Option<&str>) -> Result<()> {
-    let tests: [(&str, Test); 8] = [
-        ("files", files),
-        ("room", room),
-        ("gaps", gaps),
-        ("closing", closing),
-        ("stabilisers", stabilisers),
-        ("screws", screws),
-        ("hooks", hooks),
-        ("wires", wires::check),
-    ];
-    let tests: Vec<Test> = tests
-        .into_iter()
-        .filter(|(name, _)| only.is_none_or(|o| o == *name))
-        .map(|(_, t)| t)
-        .collect();
+pub fn check(halves: &[usize]) -> Result<()> {
+    let tests: [Test; 7] = [files, room, gaps, closing, stabilisers, screws, hooks];
     let built: Vec<_> = halves.par_iter().map(|&r| (r, half(r))).collect();
     let mut faults = 0;
     for (r, h) in &built {

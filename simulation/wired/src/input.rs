@@ -116,23 +116,30 @@ pub fn identify(l: &Board, r: &Board) -> Result<()> {
     }
     Ok(())
 }
-pub fn matrix(c: Corner) -> Result<()> {
+pub fn matrix(c: Corner, [row, col]: [f64; 2]) -> Result<()> {
     let mut d = c.header();
     let pull = 65000. + 15000. * c.spread;
-    let pf = 15. + 0.3 * c.pf;
+    // 0.15 × 0.035 mm copper, 50 ohm microstrip at 6 ps/mm, plus pad and input capacitance.
+    let pf = 15. + row * 0.12;
     writeln!(
         d,
-        ".model key d(is=2.5n n=1.75 rs=.6 cjo=4p tt=4n)
-Rrow row 0 {pull}
+        "Rrow row 0 {pull}
 Crow row 0 {pf}p
+Lrow row sense {}n
+Rtrace sense bus {}
 Vcol src 0 pulse(0 {} 1u 20n 20n 10u 40u)
-Rpin src wire 80
-Lpin wire col 300n
-Ccol col 0 {pf}p",
-        c.tx
+Rpin src trace {}
+Lpin trace col {}n
+Ccol col 0 {}p",
+        row * 0.3,
+        row * 0.0033,
+        c.tx,
+        80. + col * 0.0033,
+        col * 0.3,
+        15. + col * 0.12
     )?;
     for k in 0..6 {
-        writeln!(d, "Dkey{k} {} row key", if k == 0 { "col" } else { "0" })?;
+        writeln!(d, "Dkey{k} {} bus bat", if k == 0 { "col" } else { "0" })?;
     }
     let p = run(d, 30., 0.02)?;
     let t = p.values("time")?;

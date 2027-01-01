@@ -7,8 +7,6 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 clap.workspace = true
-csv.workspace = true
-glam.workspace = true
 rayon.workspace = true
 cad.workspace = true
 key-table.workspace = true

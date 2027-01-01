@@ -21,7 +21,7 @@ fn cools(part: &Part, pad: &Pad) -> bool {
     part.kind.contains("QFN") && pad.number == "57"
 }
 
-/// Every pad with paste that has such a via, as `part.pad`.
+/// Every paste or hand-soldered socket pad that has such a via, as `part.pad`.
 pub fn in_pads(pcb: &Path) -> Result<BTreeSet<String>> {
     let doc = lexpr::from_str(&fs::read_to_string(pcb)?)?;
     let mut vias = vec![];
@@ -33,11 +33,34 @@ pub fn in_pads(pcb: &Path) -> Result<BTreeSet<String>> {
     }
     let mut found = BTreeSet::new();
     for (name, part) in &Board::read(pcb, [0., 0.])?.parts {
-        for pad in part.pads.iter().filter(|p| p.paste && !cools(part, p)) {
+        for pad in part.pads.iter().filter(|p| {
+            (p.paste || (part.kind.contains("Choc_socket") && p.kind == "smd")) && !cools(part, p)
+        }) {
             if vias.iter().any(|(v, r)| distance(pad, *v) < r + PLAY) {
                 found.insert(format!("{name}.{}", pad.number));
             }
         }
     }
     Ok(found)
+}
+
+#[test]
+fn socket_land_without_paste() -> Result<()> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../split-keyboard-air-se/pcb/left/left.kicad_pcb");
+    let board = Board::read(&path, [0., 0.])?;
+    let pad = board.parts["SW101"]
+        .pads
+        .iter()
+        .find(|p| p.number == "1")
+        .unwrap();
+    assert!(!pad.paste);
+    let mut text = fs::read_to_string(path)?;
+    let end = text.rfind(')').unwrap();
+    text.insert_str(end, &format!("(via (at {} {}) (drill 0.2))", pad.x, -pad.y));
+    let dir = tempfile::tempdir()?;
+    let file = dir.path().join("bad.kicad_pcb");
+    fs::write(&file, text)?;
+    assert!(in_pads(&file)?.contains("SW101.1"));
+    Ok(())
 }

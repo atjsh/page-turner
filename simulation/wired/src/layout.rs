@@ -17,7 +17,7 @@ fn differential(w: f64, gap: f64, h: f64) -> f64 {
     let z = 88.75 / 5.57f64.sqrt() * (5.97 * h / (0.8 * w + 0.035)).ln();
     2. * z * (1. - 0.48 * (-0.96 * gap / h).exp())
 }
-pub fn check(path: &Path, b: &Board) -> Result<()> {
+pub fn check(path: &Path, b: &Board) -> Result<[f64; 2]> {
     let doc = lexpr::from_str(&fs::read_to_string(path)?)?;
     let pcb = pcb_check::Board::read(path, [0., 0.])?;
     ensure!((pcb.thickness - 1.6).abs() < 1e-6);
@@ -28,11 +28,18 @@ pub fn check(path: &Path, b: &Board) -> Result<()> {
         );
     }
     ensure!(
-        pcb.parts.len() == b.len(),
+        pcb.parts
+            .values()
+            .filter(|p| p.pads.iter().any(|q| !q.number.is_empty()))
+            .count()
+            == b.len(),
         "board/netlist part count mismatch"
     );
     for f in all(&doc, "footprint") {
         let id = text(field(f, "property")?, 2)?;
+        if all(f, "pad").all(|q| text(q, 1).ok() == Some("")) {
+            continue;
+        }
         let part = b.get(id).context("unknown footprint")?;
         ensure!(part.value == pcb.parts[id].props["Value"], "stale {id}");
         for pad in all(f, "pad") {
@@ -166,7 +173,31 @@ pub fn check(path: &Path, b: &Board) -> Result<()> {
             println!("{id} nearest GND via {near:.3}mm");
         }
     }
-    Ok(())
+    // Lump all branches of the longest row and column, including the longest closed switch stub.
+    let mut lengths = std::collections::BTreeMap::<&str, f64>::new();
+    for seg in all(&doc, "segment").chain(all(&doc, "via")) {
+        let net = label(seg, "net")?.trim_start_matches('/');
+        let length = if seg.get(0).and_then(Value::as_symbol) == Some("via") {
+            pcb.thickness
+        } else {
+            dist(xy(seg, "start")?, xy(seg, "end")?)
+        };
+        *lengths.entry(net).or_default() += length;
+    }
+    let longest = |prefix: &str| {
+        lengths
+            .iter()
+            .filter(|(n, _)| n.starts_with(prefix) && (prefix == "K_" || n.len() == 2))
+            .map(|(_, v)| *v)
+            .reduce(f64::max)
+            .context("missing matrix trace")
+    };
+    let pair = [longest("S")?, longest("C")? + longest("K_")?];
+    println!(
+        "Matrix row {:.1} mm, column with key {:.1} mm",
+        pair[0], pair[1]
+    );
+    Ok(pair)
 }
 
 #[test]

@@ -158,8 +158,8 @@ enum Project {
     Whole(Line, Side),
     /// The same on a cable, on four layers.
     Wired(Side),
-    /// That controller alone, with the keys on wires by hand.
-    Controller(Side),
+    /// The wired Air with hand-soldered sockets.
+    AirSe(Side),
 }
 
 impl Project {
@@ -175,7 +175,7 @@ impl Project {
             Self::Whole(Line::Dome, Side::Whole) => ("solid-keyboard-120", "solid"),
             Self::Whole(Line::Dome, side) => ("split-keyboard-120", side.name()),
             Self::Wired(side) => ("split-keyboard-120-se", side.name()),
-            Self::Controller(side) => ("split-keyboard-air-se", side.name()),
+            Self::AirSe(side) => ("split-keyboard-air-se", side.name()),
         }
     }
 }
@@ -338,7 +338,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         let list = found.iter().cloned().collect::<Vec<_>>().join(" ");
         // The boards made before this rule keep their vias and are only named.
         ensure!(
-            found.is_empty() || !matches!(project, Project::Controller(_)),
+            found.is_empty() || !matches!(project, Project::AirSe(_)),
             "Vias in solder pads: {list}"
         );
         println!(
@@ -368,12 +368,9 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
-        Project::Wired(side) | Project::Controller(side) => {
+        Project::Wired(side) | Project::AirSe(side) => {
             let pins = schematic(&doc)?;
-            let count = match project {
-                Project::Controller(_) => wired::holes(&root, side, &pins)?,
-                _ => wired::check(&doc, &root, side, &pins)?,
-            };
+            let count = wired::check(&doc, &root, side, &pins)?;
             check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste,In1.Cu,In2.Cu"))?;
             check_rules(&pcb, tmp)?;
             check_gerbers(&pcb, &tmp.join("refilled"))?;
@@ -435,8 +432,8 @@ fn main() -> Result<()> {
         Project::Whole(Line::Dome, Side::Whole),
         Project::Wired(Side::Left),
         Project::Wired(Side::Right),
-        Project::Controller(Side::Left),
-        Project::Controller(Side::Right),
+        Project::AirSe(Side::Left),
+        Project::AirSe(Side::Right),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

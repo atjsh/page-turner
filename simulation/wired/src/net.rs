@@ -133,14 +133,18 @@ pub fn read(path: &Path, right: bool) -> Result<Board> {
             "{id} nets"
         );
     }
-    for i in 0..6 {
-        for n in ["s", "c"] {
-            if !right && n == "s" && i == 5 {
-                continue;
-            }
-            ensure!(board["J3"].pins.values().any(|s| s == &format!("{n}{i}")));
+    let mut keys = 0;
+    for (id, switch) in &board {
+        if let Some(number) = id.strip_prefix("SW") {
+            let diode = board
+                .get(&format!("D{number}"))
+                .context("missing key diode")?;
+            ensure!(switch.pins["1"].starts_with('c') && diode.pins["1"].starts_with('s'));
+            ensure!(diode.value == "BAT54W" && switch.pins["2"] == diode.pins["2"]);
+            keys += 1;
         }
     }
+    ensure!(keys == if right { 34 } else { 28 }, "{keys} keys");
     for id in ["R6", "R7"] {
         ensure!((board[id].si()? / 5100. - 1.).abs() <= 0.19);
     }

@@ -123,11 +123,16 @@ fn main() -> Result<()> {
     let args = std::env::args().collect::<Vec<_>>();
     std::env::set_current_dir(args.get(1).context("supply DIR")?)?;
     let path = Path::new(".");
-    let l = net::read(&path.join("left.net"), false)?;
-    let r = net::read(&path.join("right.net"), true)?;
+    let mut l = net::read(&path.join("left.net"), false)?;
+    let mut r = net::read(&path.join("right.net"), true)?;
     println!("L {} R {}  ILIM {:?}", l.len(), r.len(), model::limits(&r)?);
-    layout::check(&path.join("left.kicad_pcb"), &l)?;
-    layout::check(&path.join("right.kicad_pcb"), &r)?;
+    let left = layout::check(&path.join("left.kicad_pcb"), &l)?;
+    let right = layout::check(&path.join("right.kicad_pcb"), &r)?;
+    let matrix = [0, 1].map(|i| left[i].max(right[i]));
+    // The key switches and diodes belong to the separate matrix transient.
+    for board in [&mut l, &mut r] {
+        board.retain(|_, p| !p.pins.values().any(|n| n.starts_with("k_")));
+    }
     if args.get(2).is_some_and(|x| x == "120") {
         let k = net::parse(Path::new("120-left.net"))?;
         let h = net::parse(Path::new("120-right.net"))?;
@@ -162,7 +167,7 @@ fn main() -> Result<()> {
             ..Corner::HIGH
         },
     ] {
-        input::matrix(c)?;
+        input::matrix(c, matrix)?;
         fault::trs(&l, &r, c)?;
     }
     misuse::test(
@@ -211,7 +216,7 @@ fn main() -> Result<()> {
         link::uart(&l, &r, c)?;
         link::hosts(&l, &r, c, 9.9 - c.usb)?;
         if c.seed != 0 {
-            input::matrix(c)?;
+            input::matrix(c, matrix)?;
             fault::trs(&l, &r, c)?;
         }
     }

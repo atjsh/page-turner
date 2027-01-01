@@ -1,130 +1,259 @@
-//! The small board of a half as far as the case needs it, in the floor frame: outline, slot, ports and the room of
-//! the parts on it. Rectangles are x from, x to, y from, y to.
-use crate::{places::*, room};
-use cad::{C, M, block, offset, port, prism, union};
-use keyboard::{keys::Key, seats};
+//! The key board of a half as far as the case needs it: outline, openings and the room of the parts underneath.
+//! Rectangles are x from, x to, y from, y to.
+use crate::{board::electronics, case::along, places::*};
+use cad::{C, M, block, prism, rr, stabiliser::BEHIND, union};
+use keyboard::{keys::Key, rot, seats};
 
 pub type Rect = [f64; 4];
 
-/// Highest small part on the board. The jack and the USB port have their own shapes.
-pub const PARTS: f64 = 1.50;
+/// Hole of the peg and of the pins of a switch.
+pub const PEG: f64 = 5.10;
+pub const PIN: f64 = 3.00;
+pub const PINS: [P; 2] = [[-3.75, 5.0], [-5.95, 0.0]];
+/// Lower side of the board.
+pub const LOW: f64 = -THICK;
+/// Height of a socket with its tabs and of a diode.
+pub const SOCKET: f64 = 1.85;
+pub const DIODE: f64 = 1.35;
+/// A part under the board and its height.
+pub struct Body {
+    pub at: Rect,
+    pub high: f64,
+}
 
-/// Where the foot of a key stands, in the key frame. Under the rear row of the right half as in the Air.
-pub fn foot(key: &Key) -> P {
-    match key.id.as_str() {
-        "R01" => [22.50, 78.975],
-        "R02" => [40.3625, 80.325],
-        "R03" => [59.4125, 80.325],
-        "R04" => [78.4625, 80.325],
-        "R05" => [97.5125, 80.325],
-        _ => seats::spot(key),
+/// Body of a socket in two halves and its two pads, as the maker draws them.
+pub fn socket(key: &Key) -> [Rect; 4] {
+    let [x, y] = key.stem;
+    let mut rects = seats::rects(key.turn);
+    // KH-PS-1702-35: centres are 2.20 apart, the switch blades 2.10.
+    for (i, [a, b, c, d]) in rects.iter_mut().enumerate() {
+        let [u, v] = rot([if i % 2 == 0 { -0.05 } else { 0.05 }, 0.], key.turn);
+        *a += x + u;
+        *b += x + u;
+        *c += y + v;
+        *d += y + v;
     }
+    rects
+}
+/// Openings under the two ends of a stabiliser: for the slider, and for the bearing of the wire. What is left of
+/// the board carries the flange of the housing.
+pub fn stand(key: &Key) -> Vec<Rect> {
+    let Some(at) = key.stabiliser else {
+        return vec![];
+    };
+    let (y, c) = (key.stem[1], BEHIND + 0.45);
+    let flip = |a: f64, b: f64| {
+        if key.wire_rear() {
+            [y + a, y + b]
+        } else {
+            [y - b, y - a]
+        }
+    };
+    let ([a, b], [d, e]) = (flip(c - 2.70, c + 3.60), flip(c + 2.70, c + 9.35));
+    at.into_iter()
+        .flat_map(|x| [[x - 2.60, x + 2.60, a, b], [x - 1.95, x + 1.95, d, e]])
+        .collect()
 }
 
-/// The key frame's point on the floor under x, y as a point of the floor frame.
-pub fn level([x, y]: P) -> P {
-    let p = FRAME.level(glam::dvec3(x, y, FRAME.floor(y)));
-    [p.x, p.y]
+/// Outlines of these openings, larger by `grow` on all sides.
+pub fn cuts(r: usize, grow: f64) -> Vec<Vec<P>> {
+    let all: Vec<Rect> = real(r).flat_map(stand).collect();
+    let one = |&[a, b, c, d]: &Rect| {
+        C::from_simple_polygon(&rr(a - grow, b + grow, c - grow, d + grow, [0.5; 4]))
+    };
+    all.chunks(2)
+        .flat_map(|two| (&one(&two[0]) + &one(&two[1])).to_polygons())
+        .collect()
 }
 
-/// The slot that lets the foot of one key through.
-pub fn slot(r: usize) -> Rect {
-    let key = real(r).find(|k| k.id == THROUGH[r]).expect("a key");
-    let [x, y] = level(foot(key));
-    let [half, before, behind] = SLOT;
-    [x - half, x + half, y - before, y + behind]
+/// Outline, anticlockwise from the right rear corner.
+pub fn edge(r: usize) -> Vec<P> {
+    let w = case(r).width;
+    let (l, e) = (SIDE, w - SIDE);
+    let mut p = vec![];
+    // Along the rear from the right to the left: notches and ears.
+    let mut rear: Vec<[f64; 3]> = vec![[USB[r], EAR_HALF, EAR[r]]];
+    rear.extend(HOOKS[r].iter().map(|&x| [x, NOTCH, NOTCH_Y]));
+    // The nose of the round jack and the lip behind its shoulder rise into the board.
+    rear.push([LINK[r], 2.30, RIM - 2.80 - 0.25]);
+    rear.sort_by(|a, b| b[0].total_cmp(&a[0]));
+    p.push([e - 0.75, REAR]);
+    for [x, h, y] in rear {
+        if x + h >= e - 1.0 {
+            // The notch takes the corner.
+            p = vec![[e, y], [x - h, y], [x - h, REAR]];
+            continue;
+        }
+        p.extend([[x + h, REAR], [x + h, y], [x - h, y], [x - h, REAR]]);
+    }
+    p.extend([[l + 0.75, REAR], [l, REAR - 0.75]]);
+    p.extend([[l, FRONT + 1.0], [l + 1.0, FRONT]]);
+    p.extend([[e - 1.0, FRONT], [e, FRONT + 1.0]]);
+    if p[0][0] < e {
+        p.push([e, REAR - 0.75]);
+    }
+    p
 }
 
-/// The two rectangles of the board and what stands out of them at the USB port.
-pub fn fields(r: usize) -> Vec<Rect> {
-    let mut out = vec![
-        rect(r, [INNER, INNER + FIELD[r]], [FRONT, EDGE]),
-        rect(r, [INNER, INNER + BAND[r]], [FRONT, BEHIND]),
-    ];
-    if r == 1 {
-        out.push([
-            PORT - EAR_HALF,
-            PORT + EAR_HALF,
-            mouth() - EDGE - 0.1,
-            mouth() - EAR,
-        ]);
-    } else {
-        out.push(rect(
-            r,
-            [INNER, SERVICE + EAR_HALF],
-            [FRONT + TONGUE, FRONT - 0.1],
-        ));
+/// Round holes without copper: x, y, diameter.
+pub fn holes(r: usize) -> Vec<[f64; 3]> {
+    let mut out = vec![];
+    for k in real(r) {
+        let [x, y] = k.stem;
+        out.push([x, y, PEG]);
+        for pin in PINS {
+            let [a, b] = rot(pin, k.turn);
+            out.push([x + a, y + b, PIN]);
+        }
+    }
+    out.extend(SCREWS[r].iter().map(|&[x, y, _]| [x, y, SCREW_HOLE]));
+    out.extend(TOOLING[r].iter().map(|&[x, y]| [x, y, TOOL_HOLE]));
+    out
+}
+
+/// Middle and turn of the diode of a key. The ring points to the row.
+pub fn diode(key: &Key) -> [f64; 3] {
+    let ([x, y], t) = (key.stem, key.turn);
+    let place = |p: P, turn: f64| {
+        let [a, b] = rot(p, t);
+        [x + a, y + b, turn]
+    };
+    if key.id == "L06" {
+        // Beside the round jack.
+        let [a, b, turn] = place([4.3, 0.], 0.);
+        return [a - 1.2, b, turn];
+    }
+    // Beside the free side of the peg.
+    place([4.3, 0.], if t % 180 == 0 { 90. } else { 0. })
+}
+
+/// Bodies under the board, the places kept for electronics among them.
+pub fn bodies(r: usize) -> Vec<Body> {
+    let mut out = vec![];
+    let mut add = |at, high| out.push(Body { at, high });
+    for k in real(r) {
+        for (i, at) in socket(k).into_iter().enumerate() {
+            add(at, if i < 2 { 1.80 } else { SOCKET });
+        }
+        let [x, y, turn] = diode(k);
+        let (a, b) = if turn == 0. { (2.1, 0.9) } else { (0.9, 2.1) };
+        add([x - a, x + a, y - b, y + b], DIODE);
+    }
+    for p in electronics(r).iter().filter(|p| !p.id.starts_with('J')) {
+        let ([x, y], [w, d, high]) = (p.at, p.body);
+        // Body and pads.
+        let pads = p
+            .pads
+            .iter()
+            .map(|q| [0, 1].map(|i| q.at[i].abs() + q.size[i] / 2.));
+        let [a, b] = pads.fold([w / 2., d / 2.], |m, q| [m[0].max(q[0]), m[1].max(q[1])]);
+        add([x - a, x + a, y - b, y + b], high + 0.10);
+    }
+    let x = USB[r];
+    add([x - 5.35, x + 5.35, MOUTH[r] - 9.0, EAR[r] - 0.3], 1.0);
+    // Pads and solder of the round jack. Its body is added with its true shape.
+    let x = LINK[r];
+    for [a, b] in [[13.85, 12.35], [8.25, 3.25]] {
+        add([x - 4.65, x + 4.65, RIM - a, RIM - b], 0.9);
     }
     out
 }
 
-/// Outline of the board with its slot.
-pub fn outline(r: usize) -> C {
-    let one = |[a, b, c, d]: Rect| C::square(b - a, d - c, false).translate(a, c);
-    let mut plan = fields(r)
-        .into_iter()
-        .map(one)
-        .reduce(|a, b| &a + &b)
-        .expect("fields");
-    plan = &plan - &one(slot(r));
-    // A cutter of 2 mm leaves its inner corners round.
-    offset(&offset(&plan, 1., 64), -1., 64)
+/// Whether the underside is bare on this disc, with the board over all of it.
+fn bare(edge: &[P], keep: &[Rect], holes: &[[f64; 3]], [x, y]: P) -> bool {
+    let radius = POST;
+    let far = |[a, b, c, d]: Rect| {
+        let (u, v) = ((a - x).max(x - b).max(0.), (c - y).max(y - d).max(0.));
+        u.hypot(v)
+    };
+    let clear = |q: Rect| far(q) > radius + 0.45;
+    let round = |&[a, b, d]: &[f64; 3]| (a - x).hypot(b - y) > radius + d / 2. + 0.45;
+    let inside = (0..16).all(|i| {
+        let (s, c) = (std::f64::consts::TAU * f64::from(i) / 16.).sin_cos();
+        within(edge, [x + (radius + 0.5) * c, y + (radius + 0.5) * s])
+    });
+    inside && keep.iter().copied().all(clear) && holes.iter().all(round)
 }
+fn within(edge: &[P], [x, y]: P) -> bool {
+    let sides = (0..edge.len()).map(|i| (edge[i], edge[(i + 1) % edge.len()]));
+    let crossed = sides.filter(|(a, b)| {
+        (a[1] > y) != (b[1] > y) && x < a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])
+    });
+    crossed.count() % 2 == 1
+}
+
+/// Places of the posts that carry the board: again and again the bare spot farthest from all supports, until none is
+/// farther than `SPAN`.
+pub fn posts(r: usize) -> Vec<P> {
+    const SPAN: f64 = 11.5;
+    let edge = edge(r);
+    // No post where the tail of the round jack comes down.
+    let way = [LINK[r] - 3.6, LINK[r] + 3.2, TAIL - 4.3, RIM];
+    let stands = real(r).flat_map(stand).chain([way]);
+    let parts = bodies(r).into_iter().map(|b| b.at);
+    let keep: Vec<_> = stands.chain(parts).collect();
+    let holes = holes(r);
+    let mut spots = vec![];
+    let n =
+        |from: f64, to: f64| (0..=((to - from) / 0.5) as usize).map(move |i| from + 0.5 * i as f64);
+    for x in n(4., case(r).width - 4.) {
+        for y in n(4., 91.5) {
+            if bare(&edge, &keep, &holes, [x, y]) {
+                spots.push([x, y]);
+            }
+        }
+    }
+    let far = |a: P, b: P| (a[0] - b[0]).hypot(a[1] - b[1]);
+    let mut near: Vec<f64> = spots
+        .iter()
+        .map(|&s| {
+            let all = SCREWS[r].iter().map(|&[x, y, _]| far(s, [x, y]));
+            all.fold(99., f64::min)
+        })
+        .collect();
+    let mut out = vec![];
+    while let Some(i) = (0..spots.len()).max_by(|&a, &b| near[a].total_cmp(&near[b])) {
+        if near[i] < SPAN {
+            break;
+        }
+        let s = spots[i];
+        out.push(s);
+        for (d, &q) in near.iter_mut().zip(&spots) {
+            *d = d.min(far(s, q));
+        }
+    }
+    out
+}
+/// Radius of a post.
+pub const POST: f64 = 1.25;
 
 /// The board.
 pub fn board(r: usize) -> M {
-    prism(&outline(r), LOW, TOP)
+    let mut plan = C::from_simple_polygon(&edge(r));
+    for [x, y, d] in holes(r) {
+        plan = &plan - &C::circle(d / 2., 48).translate(x, y);
+    }
+    for cut in cuts(r, 0.) {
+        plan = &plan - &C::from_simple_polygon(&cut);
+    }
+    prism(&plan, LOW, 0.)
 }
-
+/// Shell of a port.
+pub fn shell(r: usize) -> M {
+    cad::port(USB[r], PORT_Z, 8.94, 3.26, MOUTH[r] - 7.35, MOUTH[r], 1.30)
+}
 /// Round jack: its body and its nose.
 pub fn link(r: usize) -> M {
-    let (x, m, [a, b]) = (LINK[r], mouth(), LINK_SIDES);
-    let body = block(x + a, x + b, m - TAIL, m - SHOULDER, TOP, TOP + LINK_HIGH);
-    let along = |radius: f64, from: f64, to: f64| {
-        M::cylinder(to - from, radius, radius, 96, false)
-            .rotate(-90., 0., 0.)
-            .translate(x, from, LINK_Z)
-    };
-    &(&body + &along(2.5, m - SHOULDER - 0.90, m)) - &along(1.8, m - TAIL + 1., m + 1.)
+    let (x, [a, b]) = (LINK[r], LINK_SIDES);
+    let body = block(x + a, x + b, TAIL, SHOULDER, LOW - LINK_HIGH, LOW);
+    &(&body + &along(x, LINK_Z, [2.5; 2], SHOULDER - 0.90, RIM))
+        - &along(x, LINK_Z, [1.8; 2], TAIL + 1., RIM + 1.)
 }
-/// Pads and solder of the round jack.
-pub fn link_pads(r: usize) -> M {
-    let (x, m) = (LINK[r], mouth());
-    let pads = [[13.85, 12.35], [8.25, 3.25]]
-        .map(|[a, b]| block(x - 4.65, x + 4.65, m - a, m - b, TOP, TOP + 0.9));
-    union(&pads)
-}
-
-/// Shell of the USB port: in the rear wall on the right, inside under the blank block on the left.
-pub fn shell(r: usize) -> M {
-    if r == 0 {
-        let m = mouth() - FRONT - TONGUE - PROUD;
-        return port(inward(0, SERVICE), PORT_HIGH, 8.94, 3.26, m, m + 7.35, 1.30);
-    }
-    let m = mouth() - SET_BACK;
-    port(PORT, PORT_HIGH, 8.94, 3.26, m - 7.35, m, 1.30)
-}
-
-/// The same as it looks.
-pub fn look(r: usize) -> M {
-    let mut all = room::bodies(r);
-    all.extend([link(r), shell(r)]);
-    union(&all)
-}
-
-/// Distance of the two columns of holes from the outer end of the board. Their names stand between them.
-pub const COLUMNS: [f64; 2] = [1.60, 7.20];
-/// Places for the wires from the keys: x, y in the floor frame, from the rear wall to the front, 2.54 apart.
-pub fn holes(r: usize) -> Vec<P> {
-    let (end, m) = (INNER + FIELD[r], mouth());
-    let column =
-        |x: f64| (0..6).map(move |j| [inward(r, end - x), m - EDGE - 2.2 - 2.54 * f64::from(j)]);
-    COLUMNS.into_iter().flat_map(column).collect()
-}
-
-/// Everything that stands on the board, the small parts as blocks.
+/// Everything that stands under it, as boxes.
 pub fn parts(r: usize) -> M {
-    let mut all = room::blocks(r);
-    all.extend([link(r), link_pads(r), shell(r)]);
+    let solid = |b: &Body| block(b.at[0], b.at[1], b.at[2], b.at[3], LOW - b.high, LOW);
+    let mut all: Vec<M> = bodies(r).iter().map(solid).collect();
+    all.push(shell(r));
+    all.push(link(r));
     union(&all)
 }

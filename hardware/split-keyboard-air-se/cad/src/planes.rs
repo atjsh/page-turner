@@ -1,7 +1,8 @@
 //! Short tracks with a via from every pad of the supply and the ground to its plane.
 use crate::{
     board::{Board, PLANES, alone},
-    places::P,
+    places::*,
+    plan,
 };
 use anyhow::{Context, Result};
 use keyboard_pro::board::router::{Tracks, Wire};
@@ -62,11 +63,8 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
             }
         }
     }
-    let bare = b.parts.iter().flat_map(|p| {
-        let own = p.pads.iter().filter(|q| q.n.is_empty());
-        own.map(|q| [p.at[0] + q.at[0], p.at[1] + q.at[1], q.size[0]])
-    });
-    let holes: Vec<[f64; 3]> = bare.collect();
+    let holes = plan::holes(b.r);
+    let cuts: Vec<plan::Rect> = real(b.r).flat_map(plan::stand).collect();
     let lines: Vec<(P, P)> = out.wires.iter().map(|w| (w.from, w.to)).collect();
     // The narrow pads of the processor first.
     pads.sort_by_key(|a| a.0 != "U1");
@@ -97,14 +95,19 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
             let holes = holes
                 .iter()
                 .all(|&[x, y, d]| (x - p[0]).hypot(y - p[1]) > radius + d / 2. + HOLE);
-            let tracks = lines
+            let lines = lines
                 .iter()
                 .all(|&(a, b)| to_line(p, a, b) > radius + 0.075 + GAP);
-            let lines = b.cuts.iter().chain([&b.edge]);
-            let inside = lines
-                .flat_map(|e| (0..e.len()).map(|i| (e[i], e[(i + 1) % e.len()])))
+            let cuts = cuts.iter().all(|&[x, x2, y, y2]| {
+                let (u, v) = ((x - p[0]).max(p[0] - x2), (y - p[1]).max(p[1] - y2));
+                u.max(0.).hypot(v.max(0.)) > radius + 0.35
+            });
+            let edge = &b.edge;
+            let sides = (0..edge.len()).map(|i| (edge[i], edge[(i + 1) % edge.len()]));
+            let inside = sides
+                .into_iter()
                 .all(|(a, b)| to_line(p, a, b) > radius + 0.30);
-            pads && holes && tracks && inside
+            pads && holes && lines && cuts && inside
         };
         // Vias and tracks of both planes that are there.
         let others = |from: P, to: P| {

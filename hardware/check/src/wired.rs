@@ -3,9 +3,9 @@ use super::{
     Nets, Side, connect,
     split::{Parts, field, key_pins},
 };
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, ensure};
 use roxmltree::Document;
-use std::{fs, path::Path};
+use std::path::Path;
 
 /// Pins of the RP2040 from its data sheet: GPIO 2 to 7 for the rows, 8 to 13 for the columns.
 const ROWS: [usize; 6] = [4, 5, 6, 7, 8, 9];
@@ -72,43 +72,6 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
         key_pins(&mut map, &key.id, n, r, c);
     }
     matrix(&mut map, rows, columns);
-    compare(&map, got)?;
-    Ok(got.len())
-}
-
-/// The keys hang on wires here: each hole of the board against its wire in wires.csv and the key at its end.
-pub fn holes(root: &Path, side: Side, got: &Nets) -> Result<usize> {
-    let mut map = controller();
-    let first = if side == Side::Right { 6 } else { 0 };
-    let keys = key_table::read(&root.join("../split-keyboard-air/enclosure/keys.csv"))?;
-    let (mut rows, mut columns) = ([false; 6], [false; 6]);
-    for key in keys.iter().filter(|key| side.holds(key)) {
-        rows[key.matrix_row.parse::<usize>()?] = true;
-        columns[key.matrix_col.parse::<usize>()? - first] = true;
-    }
-    matrix(&mut map, rows, columns);
-    let wires = fs::read_to_string(root.join("manual/wires.csv"))?;
-    let mut count = 0;
-    for line in wires.lines().skip(1) {
-        let field: Vec<_> = line.split(',').collect();
-        let [half, net, _, from, to, ..] = field[..] else {
-            bail!("Short line in wires.csv: {line}");
-        };
-        let Some(hole) = from.strip_prefix("J3 ").filter(|_| half == side.code()) else {
-            continue;
-        };
-        connect(&mut map, net, &format!("J3.{hole}"));
-        let key = keys.iter().find(|key| side.holds(key) && key.name == to);
-        let key = key.with_context(|| format!("No key {to}"))?;
-        let (r, c): (usize, usize) = (key.matrix_row.parse()?, key.matrix_col.parse()?);
-        ensure!(
-            net == format!("S{r}") || net == format!("C{}", c - first),
-            "The wire of {net} ends at {to}"
-        );
-        count += 1;
-    }
-    let lines = rows.iter().chain(&columns).filter(|used| **used).count();
-    ensure!(count == lines, "{count} wires for {lines} rows and columns");
     compare(&map, got)?;
     Ok(got.len())
 }

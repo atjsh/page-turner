@@ -1,0 +1,6 @@
+(footprint "Tooling_hole" (version 20260206) (generator "gen") (layer "F.Cu")
+    (attr board_only exclude_from_pos_files exclude_from_bom)
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "797f4576-ce13-551a-86c5-26449e92812b") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "Tooling_hole" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "3f152c1b-34d2-590a-8198-c72c1ec8666f") (effects (font (size 1 1) (thickness 0.15))))
+    (pad "" np_thru_hole circle (at 0 0) (size 1.152 1.152) (drill 1.152) (layers "*.Cu" "*.Mask") (uuid "15898afc-c557-5e3e-814f-049d58e91625"))
+  )

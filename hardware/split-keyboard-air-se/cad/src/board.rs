@@ -1,181 +1,138 @@
-//! The small boards. The board of a half lies in the base with its parts on top. Its files show it turned over, as the
-//! land patterns of the line are for the underside: x runs from the outer end to the inner one on the right half, y to
-//! the rear.
-use crate::{
-    pcb,
-    places::*,
-    plan, planes, se, sheet,
-    tracks::{edges, pair},
-    wires::NETS,
-};
-use anyhow::Result;
+//! The key boards with everything they carry on the underside. x to the right, y to the rear, seen from above.
+use crate::{pcb, places::*, plan, planes, se, sheet};
+use anyhow::{Result, ensure};
+use keyboard::{keys::Key, rot};
 use keyboard_pro::board::{
+    jlc,
     router::{Tracks, Wire, session, stored},
     text::expression,
 };
 use pcb_check::kicad;
 use se::{Pad, Part};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
 };
 
-/// Mouth of the round jack on the board.
-const MOUTH: f64 = 32.;
-/// x of the board for a distance from the inner end of the case.
-pub fn across(r: usize, inner: f64) -> f64 {
-    if r == 0 { inner } else { 60. - inner }
-}
-/// A point of the floor frame on the board.
-pub fn place(r: usize, [x, y]: P) -> P {
-    [across(r, inward(r, x)), y - mouth() + MOUTH]
-}
-
-/// Middle of the processor. It stands half round with its group, so that the pins of the keys face their holes.
-pub const CPU: [P; 2] = [[33.6, 8.4], [17.0, 9.3]];
+/// Hot-swap socket soldered by hand, without paste or placement.
+const SOCKET: &str = "CPG135001S30";
+/// Middle of the processor.
+const CPU: [P; 2] = [[88.5, 14.2], [62., 14.2]];
 /// Small parts beside the processor whose first pad goes to it.
 const TURNED: [&str; 9] = ["R4", "R5", "C8", "C10", "C11", "C12", "C13", "C14", "C17"];
-/// Parts beside the processor that stand elsewhere than in the plan of the line, from its middle.
-const BESIDE: [(&str, P); 5] = [
-    ("U2", [9.6, -2.3]),
-    ("R2", [10.8, -4.65]),
-    ("C10", [5.2, -0.05]),
-    ("C17", [4.7, -3.6]),
-    ("C8", [4.7, -4.4]),
+
+/// Parts that stand elsewhere round the processor, from its middle.
+const BESIDE: [(&str, P); 15] = [
+    ("U2", [8.6, -1.9]),
+    ("C8", [5.6, -0.5]),
+    ("C10", [5.6, -3.9]),
+    ("C17", [3.4, -5.9]),
+    ("TP5", [1., -7.]),
+    ("TP6", [3., -7.]),
+    ("TP3", [-8.6, 3.2]),
+    ("TP4", [-8.6, 4.8]),
+    ("R3", [-6.0, 3.0]),
+    ("C9", [-6.0, 1.9]),
+    ("C5", [-6.0, 0.9]),
+    ("R1", [-6.0, -0.2]),
+    ("Y1", [-9.1, -1.0]),
+    ("C1", [-8.0, -3.3]),
+    ("C2", [-10.2, 1.3]),
 ];
-/// Protection of the computer port, half round, on the way of its two lines.
-pub const GUARD: P = [36.6, 11.0];
-/// Places of all others, and their turn in degrees, counterclockwise as drawn.
-pub const PLACES: [&[(&str, P, i32)]; 2] = [
-    // left
+
+/// Places of the parts of the ports, between the sockets.
+const MOVED: [&[(&str, P)]; 2] = [
     &[
-        ("U3", [5.1, 13.7], 0),
-        ("C3", [38.7, 9.6], 0),
-        ("C4", [34.6, 13.4], 0),
-        ("C15", [7.4, 14.9], 270),
-        ("C16", [5.1, 11.4], 0),
-        ("TP1", [23.8, 6.3], 0),
-        ("TP2", [25.3, 7.0], 0),
-        ("TP3", [40.7, 7.0], 0),
-        ("TP4", [42.1, 5.9], 0),
-        ("TP5", [40.7, 5.2], 0),
-        ("TP6", [23.9, 7.7], 0),
-        ("U4", [22.8, 14.8], 0),
-        ("U8", [20.4, 8.0], 180),
-        ("R8", [16.1, 23.8], 0),
-        ("R9", [14.0, 12.6], 0),
-        ("R10", [36.9, 13.3], 0),
-        ("C18", [23.3, 16.8], 0),
-        ("C23", [21.0, 6.2], 0),
-        ("R11", [20.6, 12.0], 90),
-        ("U6", [17.5, 11.6], 0),
-        ("D91", [21.8, 20.1], 90),
-        ("D92", [16.3, 8.8], 180),
-        ("R24", [7.8, 16.4], 180),
-        ("R25", [13.8, 24.1], 180),
-        ("D93", [10.0, 15.4], 270),
-        ("R6", [9.5, 10.8], 0),
-        ("R7", [7.3, 10.8], 180),
-        ("R22", [11.5, 11.9], 270),
-        ("D94", [8.8, 12.7], 180),
-        ("R26", [23.4, 9.0], 0),
+        ("R6", [92., 75.]),
+        ("R7", [92., 74.]),
+        ("R22", [96., 75.]),
+        ("D94", [101., 74.]),
+        ("R26", [88.5, 5.5]),
+        ("D93", [131.6, 75.4]),
+        ("R24", [124.4, 75.2]),
+        ("R25", [124.4, 74.1]),
+        ("R8", [124.4, 73.0]),
+        ("R9", [124.4, 71.9]),
+        ("U6", [128.5, 72.6]),
+        ("D91", [123.4, 69.6]),
+        ("D92", [123.4, 67.4]),
+        ("C18", [128.5, 70.0]),
+        ("U4", [128.5, 67.6]),
+        ("U8", [132.6, 72.0]),
+        ("C23", [132.6, 70.0]),
+        ("R10", [132.6, 68.3]),
+        ("R11", [132.6, 67.2]),
     ],
-    // right
     &[
-        ("U3", [51.5, 9.9], 180),
-        ("C3", [9.4, 8.1], 0),
-        ("C4", [9.9, 6.4], 90),
-        ("C15", [50.8, 7.7], 180),
-        ("C16", [53.8, 9.3], 270),
-        ("TP1", [6.8, 7.2], 0),
-        ("TP2", [6.4, 5.5], 0),
-        ("TP3", [21.8, 5.1], 0),
-        ("TP4", [23.2, 5.0], 0),
-        ("TP5", [24.6, 5.4], 0),
-        ("TP6", [7.0, 8.7], 0),
-        ("R22", [43.3, 11.0], 180),
-        ("U7", [43.4, 20.9], 0),
-        ("R6", [44.9, 23.7], 270),
-        ("R7", [43.9, 23.7], 270),
-        ("U4", [29.1, 9.6], 180),
-        ("U8", [37.2, 8.0], 0),
-        ("R8", [44.6, 15.2], 270),
-        ("R9", [42.4, 17.6], 270),
-        ("R10", [28.3, 7.8], 180),
-        ("C18", [31.3, 9.3], 90),
-        ("C23", [38.1, 6.0], 0),
-        ("R11", [26.4, 10.1], 180),
-        ("U6", [41.0, 7.9], 180),
-        ("D91", [46.2, 6.6], 180),
-        ("D92", [42.4, 14.2], 270),
-        ("U9", [47.8, 10.4], 0),
-        ("Q1", [52.1, 13.5], 270),
-        ("R23", [54.8, 15.5], 90),
-        ("D90", [32.7, 15.3], 90),
-        ("R12", [44.5, 17.7], 270),
-        ("R13", [43.4, 17.6], 270),
-        ("R14", [30.1, 6.3], 90),
-        ("R15", [35.0, 6.8], 90),
-        ("R16", [29.1, 5.3], 90),
-        ("R17", [32.3, 6.3], 270),
-        ("C19", [28.0, 6.2], 270),
-        ("C20", [33.5, 6.4], 270),
-        ("R18", [32.6, 10.9], 270),
-        ("R19", [45.5, 9.9], 90),
-        ("R20", [48.7, 12.6], 0),
-        ("C21", [47.5, 8.2], 180),
-        ("C22", [46.6, 12.6], 0),
-        ("R21", [54.9, 10.6], 270),
-        ("R26", [6.7, 9.9], 0),
+        ("R26", [62., 5.5]),
+        ("U5", [31.3, 76.3]),
+        ("U7", [37.2, 74.9]),
+        ("R6", [40., 75.3]),
+        ("R7", [40., 74.2]),
+        ("R22", [43., 75.2]),
+        ("U4", [8.2, 74.9]),
+        ("U8", [11.5, 77.6]),
+        ("C23", [8.2, 77.0]),
+        ("R8", [4.35, 76.6]),
+        ("R9", [4.35, 75.5]),
+        ("C18", [4.35, 74.4]),
+        ("R10", [12.0, 76.0]),
+        ("R11", [12.0, 74.9]),
+        ("U6", [8.2, 71.6]),
+        ("D91", [8.6, 68.0]),
+        ("D92", [4.4, 70.6]),
+        ("Q1", [18.2, 74.4]),
+        ("R23", [18.2, 71.8]),
+        ("C22", [18.2, 76.6]),
+        ("R20", [18.2, 77.6]),
+        ("U9", [22.5, 74.4]),
+        ("R19", [22.5, 72.2]),
+        ("D90", [22.6, 70.5]),
+        ("C21", [26.0, 75.6]),
+        ("R21", [26.0, 74.5]),
+        ("R18", [26.0, 73.4]),
+        ("R12", [26.0, 71.4]),
+        ("R13", [26.0, 70.3]),
+        ("R14", [28.2, 75.6]),
+        ("R15", [28.2, 74.5]),
+        ("R16", [28.6, 73.4]),
+        ("R17", [28.6, 72.3]),
+        ("C19", [28.6, 71.2]),
+        ("C20", [28.6, 70.1]),
     ],
 ];
-/// Those beside the processor.
-pub fn cluster(id: &str) -> bool {
-    let number = |c: char| id.strip_prefix(c).and_then(|n| n.parse::<u32>().ok());
-    matches!(id, "U1" | "U2" | "Y1" | "R1" | "R2" | "R3" | "R4" | "R5")
-        || number('C').is_some_and(|n| n <= 17 && ![3, 4, 15, 16].contains(&n))
+
+/// Turns a part clockwise.
+fn quarter(p: &mut Part, foot: &'static str) {
+    p.foot = foot;
+    p.body.swap(0, 1);
+    for q in &mut p.pads {
+        q.at = [q.at[1], -q.at[0]];
+        q.size.swap(0, 1);
+    }
 }
 
-/// Turns a part by quarters. A resistor or capacitor turned half round is the same with its nets swapped.
-pub fn quarters(p: &mut Part, degrees: i32) {
-    let even = p.id.starts_with(['R', 'C']);
-    if even && degrees >= 180 {
-        swap(p);
-    }
-    let degrees = if even { degrees % 180 } else { degrees };
-    if degrees == 0 {
-        return;
-    }
-    for _ in 0..degrees / 90 {
-        p.body.swap(0, 1);
-        for q in &mut p.pads {
-            q.at = [-q.at[1], q.at[0]];
-            q.size.swap(0, 1);
-        }
-    }
-    p.foot = format!("{}_{degrees}", p.foot).leak();
-}
-/// Swaps the two ends of a part with two pads.
-pub fn swap(p: &mut Part) {
-    let first = p.pads[0].net;
-    p.pads[0].net = p.pads[1].net;
-    p.pads[1].net = first;
-}
-
-/// Everything on the board of a half.
+/// Processor and ports of a half.
 pub fn electronics(r: usize) -> Vec<Part> {
-    all(r, PLACES[r])
-}
-fn all(r: usize, places: &[(&str, P, i32)]) -> Vec<Part> {
-    let link = [across(r, 7.70), MOUTH];
-    let port = [across(r, PORT), MOUTH - SET_BACK];
+    let link = [LINK[r], RIM];
+    let port = [USB[r], MOUTH[r]];
+    let (input, output) = if r == 0 {
+        (link, None)
+    } else {
+        (port, Some(link))
+    };
+    let mut all = se::compact(CPU[r], input, output);
     let right = se::parts(CPU[r], port, Some(link));
     let of = |id: &str| right.iter().find(|p| p.id == id).expect("a part").clone();
-    let mut all = match r {
-        0 => se::parts(CPU[r], link, None),
-        _ => right.clone(),
-    };
+    let jack = all
+        .iter_mut()
+        .find(|p| p.foot == "PJ320D")
+        .expect("a round jack");
+    *jack = of("J2");
+    if r == 0 {
+        jack.id = "J1".into();
+    }
     let named = |mut p: Part, id: &str, nets: &[&'static str]| {
         p.id = id.into();
         for (q, net) in p.pads.iter_mut().zip(nets) {
@@ -184,7 +141,7 @@ fn all(r: usize, places: &[(&str, P, i32)]) -> Vec<Part> {
         p
     };
     if r == 0 {
-        // The port for the firmware, turned to the front, feeds the board through a resistor and a diode.
+        // The port for the firmware feeds the board through a resistor and a diode.
         let chip = all
             .iter_mut()
             .find(|p| p.id == "U1")
@@ -192,13 +149,7 @@ fn all(r: usize, places: &[(&str, P, i32)]) -> Vec<Part> {
         for (n, net) in [("46", "DM"), ("47", "DP")] {
             chip.pads.iter_mut().find(|q| q.n == n).expect("a pad").net = net;
         }
-        let mut usb = named(of("J1"), "J2", &[]);
-        usb.foot = "HRO16_180";
-        let front = MOUTH - FRONT - TONGUE - PROUD;
-        usb.at = [across(r, SERVICE), front + 3.65];
-        for q in &mut usb.pads {
-            q.at = q.at.map(|v| -v);
-        }
+        let usb = named(of("J1"), "J2", &[]);
         let diode = all.iter().find(|p| p.id == "D93").expect("a diode").clone();
         all.extend([of("R4"), of("R5"), of("R6"), of("R7"), usb]);
         all.push(named(of("R22"), "R22", &["VBUS1", "SERVICE"]));
@@ -211,81 +162,290 @@ fn all(r: usize, places: &[(&str, P, i32)]) -> Vec<Part> {
             p.pads[0].net = "BOOT";
         }
         if TURNED.contains(&p.id.as_str()) {
-            swap(p);
+            let first = p.pads[0].net;
+            p.pads[0].net = p.pads[1].net;
+            p.pads[1].net = first;
         }
         if let Some((_, [x, y])) = BESIDE.iter().find(|(id, _)| *id == p.id) {
             p.at = [CPU[r][0] + x, CPU[r][1] + y];
         }
-        if cluster(&p.id) {
-            p.at = [0, 1].map(|k| 2. * CPU[r][k] - p.at[k]);
-            quarters(p, 180);
+        if p.id == "U2" {
+            p.foot = "USON8_180";
+            for q in &mut p.pads {
+                q.at = q.at.map(|v| -v);
+            }
         }
-        // Room for the lines of the computer along the front.
-        p.at[1] += match (r, p.id.as_str()) {
-            (_, "C6" | "C7") => 0.25,
-            (_, "C14") => 0.1,
-            (0, "C13") => 0.23,
-            (1, "C13") => 0.15,
-            // The lines of the keys pass above the crystal.
-            (1, "Y1" | "C1" | "C2") => -2.6,
-            (0, "C11") => 0.35,
-            (1, "C11") => 0.2,
-            _ => 0.,
-        };
-        if (r, p.id.as_str()) == (1, "U5") {
-            p.at = GUARD;
-            quarters(p, 180);
-        }
-        if let Some((_, at, turned)) = places.iter().find(|(id, ..)| *id == p.id) {
+        if let Some((_, at)) = MOVED[r].iter().find(|(id, _)| *id == p.id) {
             p.at = *at;
-            quarters(p, *turned);
+        }
+        // The data lines of the computer run straight through their protection.
+        if (r, p.id.as_str()) == (1, "U5") {
+            quarter(p, "SOT23-6_90");
+        }
+        if (r, p.id.as_str()) == (1, "D92") {
+            quarter(p, "SOD123_270");
         }
     }
-    let holes: Vec<P> = plan::holes(r).into_iter().map(|p| place(r, p)).collect();
-    let at = [0, 1].map(|k| (holes[0][k] + holes[11][k]) / 2.);
-    let pads = std::array::from_fn(|i| [holes[i][0] - at[0], holes[i][1] - at[1]]);
-    let nets = NETS[r].map(|n| if (r, n) == (0, "S5") { "" } else { n });
-    all.push(se::wires(["Wires_left", "Wires_right"][r], at, nets, pads));
     all
-}
-
-/// Names beside the holes and pads that are used by hand: text, middle, whether on the side of the parts.
-pub fn names(parts: &[Part]) -> Vec<(String, P, bool)> {
-    let of = |id: &str| parts.iter().find(|p| p.id == id).expect("a part");
-    let mut out = vec![];
-    let j = of("J3");
-    for q in &j.pads {
-        // Between the two columns.
-        let side = -q.at[0].signum() * 1.85;
-        let text = if q.net.is_empty() { "-" } else { q.net };
-        let at = [j.at[0] + q.at[0] + side, j.at[1] + q.at[1]];
-        for top in [true, false] {
-            out.push((text.to_owned(), at, top));
-        }
-    }
-    out
 }
 
 /// Nets with a plane.
 pub const PLANES: [&str; 2] = ["3V3", "GND"];
+/// Width and distance of the two data lines of the computer: 90 ohms over the ground.
+const PAIR: [f64; 2] = [0.15, 0.17];
+/// The two lines on the underside, without a via, from the port to the resistors at the processor.
+fn pair(r: usize) -> Tracks {
+    let mut out = Tracks::default();
+    let parts = electronics(r);
+    let pad = |id: &str, n: &str| -> P {
+        let p = parts.iter().find(|p| p.id == id).expect("a part");
+        let q = p.pads.iter().find(|q| q.n == n).expect("a pad");
+        [p.at[0] + q.at[0], p.at[1] + q.at[1]]
+    };
+    let x = USB[r];
+    let jack = ["J2", "J1"][r];
+    let by = (PAIR[0] + PAIR[1]) / 2.;
+    let mut lines = vec![];
+    for (net, a, b, dy) in [("USB_P", "A6", "B6", 1.1), ("USB_M", "A7", "B7", -1.1)] {
+        let (a, b) = (pad(jack, a), pad(jack, b));
+        lines.push((net, vec![a, [a[0], a[1] + dy], [b[0], b[1] + dy], b]));
+    }
+    // Centre lines of the pairs, around the switch bores and the pads of the keys.
+    let run: &[P] = if r == 0 {
+        &[
+            [93.15, 81.1],
+            [93.15, 80.5],
+            [97.35, 76.3],
+            [98., 76.3],
+            [98.7, 75.6],
+            [98.7, 65.9],
+            [105.5, 59.1],
+            [105.5, 39.1],
+            [101., 34.6],
+            [101., 16.5],
+            [99.95, 15.45],
+            [95., 15.45],
+        ]
+    } else {
+        &[
+            [31.3, 73.8],
+            [30., 72.5],
+            [30., 69.2],
+            [27.1, 66.3],
+            [23.1, 66.3],
+            [22.8, 66.],
+            [22.8, 62.3],
+            [30.4, 54.7],
+            [40.8, 54.7],
+            [46.6, 48.9],
+            [46.6, 43.2],
+            [54.1, 35.7],
+            [57.8, 35.7],
+            [63.5, 30.],
+            [63.5, 24.4],
+            [65.9, 22.],
+            [72.8, 22.],
+            [75., 19.8],
+            [75., 16.45],
+            [74., 15.45],
+            [68.5, 15.45],
+        ]
+    };
+    for (net, sign, socket, input, output, resistor) in [
+        ("USB_M", -1., "B7", "4", "3", "R4"),
+        ("USB_P", 1., "B6", "6", "1", "R5"),
+    ] {
+        let y = pad(jack, socket)[1] - 1.1;
+        let mut line = vec![pad(jack, socket), [x + sign * 0.75, y]];
+        let centre = run[0][0];
+        let lane = centre + sign * by;
+        let slope = x - 0.75 - y;
+        if sign > 0. {
+            line.extend([
+                [x + 0.75, y - 0.25],
+                [x + 0.45, y - 0.55],
+                [slope + 2. * by * 2f64.sqrt() + y - 0.55, y - 0.55],
+            ]);
+        }
+        line.push([
+            lane,
+            lane - slope - if sign > 0. { 2. * by * 2f64.sqrt() } else { 0. },
+        ]);
+        if r == 1 {
+            let (a, b) = (pad("U5", input), pad("U5", output));
+            line.extend([
+                [lane, 79.],
+                [a[0], 79. - (a[0] - lane).abs()],
+                a,
+                b,
+                [b[0], 74.59],
+            ]);
+        }
+        line.extend(beside(run, -sign * by));
+        line.push(pad(resistor, "1"));
+        lines.push((net, line));
+    }
+    for (net, line) in lines {
+        out.wires.extend(line.windows(2).map(|w| Wire {
+            net: net.into(),
+            layer: "B.Cu".into(),
+            width: PAIR[0],
+            from: w[0],
+            to: w[1],
+        }));
+    }
+    out
+}
+/// A line to the right of another one, seen along it.
+fn beside(line: &[P], by: f64) -> Vec<P> {
+    let normal = |i: usize| {
+        let (a, b) = (line[i], line[i + 1]);
+        let (x, y) = (b[0] - a[0], b[1] - a[1]);
+        [y / x.hypot(y), -x / x.hypot(y)]
+    };
+    let last = line.len() - 1;
+    let corner = |i: usize| {
+        let (m, n) = (normal(i.max(1) - 1), normal(i.min(last - 1)));
+        let f = by / (1. + m[0] * n[0] + m[1] * n[1]);
+        [
+            line[i][0] + f * (m[0] + n[0]),
+            line[i][1] + f * (m[1] + n[1]),
+        ]
+    };
+    (0..=last).map(corner).collect()
+}
 
-/// Board of a half.
+fn bare(at: P, d: f64) -> Pad {
+    Pad {
+        n: "",
+        at,
+        size: [d; 2],
+        drill: Some([d; 2]),
+        net: "",
+    }
+}
+fn net(name: String) -> &'static str {
+    name.leak()
+}
+
+fn socket(k: &Key, number: usize, col: usize) -> Part {
+    let [one, two] = plan::PINS.map(|p| rot(p, k.turn));
+    let mid = [(one[0] + two[0]) / 2., (one[1] + two[1]) / 2.];
+    let from = |p: P| [p[0] - mid[0], p[1] - mid[1]];
+    let pads = plan::socket(&Key {
+        turn: k.turn,
+        ..Key::default()
+    });
+    let pad = |n, [a, b, c, d]: plan::Rect, net| Pad {
+        n,
+        at: from([(a + b) / 2., (c + d) / 2.]),
+        size: [b - a, d - c],
+        drill: None,
+        net,
+    };
+    Part {
+        id: format!("SW{number}"),
+        value: net(k.name.clone()),
+        foot: match k.turn.rem_euclid(360) {
+            0 => "Choc_socket",
+            90 => "Choc_socket_90",
+            180 => "Choc_socket_180",
+            _ => "Choc_socket_270",
+        },
+        lcsc: "",
+        mpn: SOCKET,
+        at: [k.stem[0] + mid[0], k.stem[1] + mid[1]],
+        body: [0., 0., plan::SOCKET],
+        pads: vec![
+            pad("1", pads[2], net(format!("C{col}"))),
+            pad("2", pads[3], net(format!("K_{}", k.id))),
+            bare(from([0., 0.]), plan::PEG),
+            bare(from(one), plan::PIN),
+            bare(from(two), plan::PIN),
+        ],
+    }
+}
+
+fn diode(k: &Key, number: usize, row: usize) -> Part {
+    let [x, y, turn] = plan::diode(k);
+    let (s, c) = turn.to_radians().sin_cos();
+    let (foot, size, body) = match turn {
+        0. => ("SOD123", [0.95, 1.2], [3.8, 1.8]),
+        _ => ("SOD123_90", [1.2, 0.95], [1.8, 3.8]),
+    };
+    let pad = |n, d: f64, net| Pad {
+        n,
+        at: [d * c, d * s],
+        size,
+        drill: None,
+        net,
+    };
+    Part {
+        id: format!("D{number}"),
+        value: "BAT54W",
+        foot,
+        lcsc: "C7502705",
+        mpn: "BAT54W",
+        at: [x, y],
+        body: [body[0], body[1], plan::DIODE],
+        pads: vec![
+            pad("1", 1.65, net(format!("S{row}"))),
+            pad("2", -1.65, net(format!("K_{}", k.id))),
+        ],
+    }
+}
+
+fn hole(id: String, at: P, d: f64, foot: &'static str) -> Part {
+    Part {
+        id,
+        value: foot,
+        foot,
+        lcsc: "",
+        mpn: "",
+        at,
+        body: [0.; 3],
+        pads: vec![bare([0.; 2], d)],
+    }
+}
+
+/// Board of a half with its keys by number, row and column.
 pub struct Board {
     pub r: usize,
     pub parts: Vec<Part>,
     pub edge: Vec<P>,
-    pub cuts: Vec<Vec<P>>,
+    cuts: Vec<Vec<P>>,
+    keys: Vec<(&'static Key, usize, usize, usize)>,
 }
 
 impl Board {
-    pub fn new(r: usize) -> Self {
-        let (edge, cuts) = edges(r, 0.);
-        Self {
-            r,
-            parts: electronics(r),
-            edge,
-            cuts,
+    pub fn new(r: usize) -> Result<Self> {
+        let mut keys = vec![];
+        for (number, id, row, col) in matrix(r)? {
+            let key = real(r).find(|k| k.id == id).expect("a key of this half");
+            keys.push((key, number, row, col));
         }
+        let mut parts = electronics(r);
+        for &(k, number, row, col) in &keys {
+            parts.extend([socket(k, number, col), diode(k, number, row)]);
+        }
+        for (i, &[x, y, _]) in SCREWS[r].iter().enumerate() {
+            parts.push(hole(
+                format!("H{}", i + 1),
+                [x, y],
+                SCREW_HOLE,
+                "Screw_hole",
+            ));
+        }
+        for (i, &at) in TOOLING[r].iter().enumerate() {
+            parts.push(hole(format!("TH{}", i + 1), at, TOOL_HOLE, "Tooling_hole"));
+        }
+        Ok(Self {
+            r,
+            parts,
+            edge: plan::edge(r),
+            cuts: plan::cuts(r, 0.),
+            keys,
+        })
     }
     pub fn name(&self) -> &'static str {
         side(self.r)
@@ -300,15 +460,35 @@ impl Board {
             cuts: &self.cuts,
             parts: &self.parts,
             keepouts: &[],
-            names: names(&self.parts),
+            names: vec![],
         }
     }
     fn sheet(&self) -> String {
+        let keys = self.keys.iter().map(|&(k, number, row, col)| sheet::Key {
+            id: &k.id,
+            number,
+            row,
+            col,
+            switch: &k.name,
+            foot: self.part(&format!("SW{number}")).foot,
+            mpn: SOCKET,
+            lcsc: "",
+            diode: self.part(&format!("D{number}")).foot,
+        });
         let title = [
             "Split Keyboard Air SE, left half",
             "Split Keyboard Air SE, right half",
         ][self.r];
-        sheet::schematic(self.name(), title, pcb::LIB, &self.parts, &[])
+        sheet::schematic(
+            self.name(),
+            title,
+            pcb::LIB,
+            &electronics(self.r),
+            &keys.collect::<Vec<_>>(),
+        )
+    }
+    fn part(&self, id: &str) -> &Part {
+        self.parts.iter().find(|p| p.id == id).expect("a part")
     }
     /// The KiCad files with these tracks and the copper of the planes as KiCad has filled it, the part list and the positions, and the land patterns in the library.
     pub fn files(
@@ -345,23 +525,25 @@ impl Board {
     /// The board for the router. The pads on the two planes have their vias already, each as a net of its own.
     pub fn dsn(&self) -> Result<String> {
         let mut parts = self.parts.clone();
-        let mut tracks = pair(self.r, &self.parts);
+        let mut tracks = pair(self.r);
         let joined = planes::join(self, &mut tracks, true)?;
         for p in &mut parts {
             for (i, q) in p.pads.iter_mut().enumerate() {
                 if PLANES.contains(&q.net) {
                     let to = joined.iter().find(|[a, _]| a.0 == p.id && a.1 == i);
                     let (part, pad) = to.map_or((&p.id, i), |[_, b]| (&b.0, b.1));
-                    q.net = alone(q.net, part, pad).leak();
+                    q.net = net(alone(q.net, part, pad));
                 }
             }
         }
-        // The router keeps its usual distance from the edges, and the factory needs more.
-        let (edge, cuts) = edges(self.r, 0.17);
+        // Its tracks stay away from the openings and notches.
+        let cuts = plan::cuts(self.r, 0.20);
+        let notch = |x: &f64| [x - NOTCH - 0.36, x + NOTCH + 0.36, NOTCH_Y - 0.36, REAR];
+        let notches: Vec<_> = HOOKS[self.r].iter().map(notch).collect();
         let text = pcb::Board {
             parts: &parts,
-            edge: &edge,
             cuts: &cuts,
+            keepouts: &notches,
             ..self.plain()
         }
         .dsn(&tracks);
@@ -387,7 +569,7 @@ impl Board {
     }
     /// The data lines of the computer and the vias to the planes.
     pub fn fixed(&self) -> Result<Tracks> {
-        let mut out = pair(self.r, &self.parts);
+        let mut out = pair(self.r);
         planes::join(self, &mut out, false)?;
         Ok(out)
     }
@@ -443,9 +625,7 @@ impl Board {
                 .iter()
                 .any(|f| near(f.from, w.from) && near(f.to, w.to))
         });
-        if self.r == 1 {
-            t.wires.retain(|w| !w.net.starts_with("USB_"));
-        }
+        t.wires.retain(|w| !w.net.starts_with("USB_"));
         t.vias
             .retain(|v| !fixed.vias.iter().any(|f| near(f.1, v.1)));
         // The router may run the same piece twice.
@@ -463,12 +643,6 @@ impl Board {
         t.wires = once;
         t.wires.extend(fixed.wires);
         t.vias.extend(fixed.vias);
-        // A prepared via that the router did not need.
-        let front: Vec<&Wire> = t.wires.iter().filter(|w| w.layer == "F.Cu").collect();
-        t.vias.retain(|(net, v)| {
-            let on = |w: &&Wire| w.net == *net && planes::to_line(*v, w.from, w.to) < 0.2;
-            PLANES.contains(&net.as_str()) || front.iter().any(on)
-        });
         while let Some(i) = self.loose(&t) {
             t.wires.remove(i);
         }
@@ -476,28 +650,123 @@ impl Board {
     }
 }
 
+/// Room of every part on the underside with its pads, and the holes: x from, x to, y from, y to, and whether it is round.
+fn rooms(b: &Board) -> Vec<(String, plan::Rect, bool)> {
+    let mut out = vec![];
+    for p in &b.parts {
+        let ([x, y], [w, d, _]) = (p.at, p.body);
+        let mut at = [x - w / 2., x + w / 2., y - d / 2., y + d / 2.];
+        for q in &p.pads {
+            let (u, v) = (x + q.at[0], y + q.at[1]);
+            let one = [
+                u - q.size[0] / 2.,
+                u + q.size[0] / 2.,
+                v - q.size[1] / 2.,
+                v + q.size[1] / 2.,
+            ];
+            if q.drill.is_some() || p.id.starts_with(['S', 'J']) {
+                out.push((p.id.clone(), one, q.drill.is_some()));
+            } else {
+                at = [
+                    at[0].min(one[0]),
+                    at[1].max(one[1]),
+                    at[2].min(one[2]),
+                    at[3].max(one[3]),
+                ];
+            }
+        }
+        if w > 0. {
+            out.push((p.id.clone(), at, false));
+        }
+    }
+    for (k, number, ..) in &b.keys {
+        let body = plan::socket(k);
+        out.extend(
+            body[..2]
+                .iter()
+                .map(|&at| (format!("SW{number}"), at, false)),
+        );
+    }
+    out
+}
+/// Parts that lie on each other or on a hole.
+fn crowded(b: &Board) -> Vec<String> {
+    let all = rooms(b);
+    let apart = |(a, round): (&plan::Rect, bool), (b, other): (&plan::Rect, bool)| {
+        let (x, y, radius) = ((a[0] + a[1]) / 2., (a[2] + a[3]) / 2., (a[1] - a[0]) / 2.);
+        match (round, other) {
+            (true, true) => {
+                (x - (b[0] + b[1]) / 2.).hypot(y - (b[2] + b[3]) / 2.) - radius - (b[1] - b[0]) / 2.
+            }
+            (true, false) => {
+                (b[0] - x)
+                    .max(x - b[1])
+                    .max(0.)
+                    .hypot((b[2] - y).max(y - b[3]).max(0.))
+                    - radius
+            }
+            _ => (a[0] - b[1])
+                .max(b[0] - a[1])
+                .max(a[2] - b[3])
+                .max(b[2] - a[3]),
+        }
+    };
+    let pairs = all
+        .iter()
+        .enumerate()
+        .flat_map(|(i, a)| all[..i].iter().map(move |b| (a, b)));
+    let near = pairs.filter(|(a, b)| a.0 != b.0).filter_map(|(a, b)| {
+        let (p, q) = if a.2 { (a, b) } else { (b, a) };
+        let d = apart((&p.1, p.2), (&q.1, q.2));
+        (d < 0.05).then(|| format!("{} on {} by {:.2}", a.0, b.0, -d))
+    });
+    let mut faults: Vec<_> = near.collect();
+    // Keep the iron clear of factory joints and bodies on every side of both lands.
+    for (key, number, ..) in &b.keys {
+        for [a, b, c, d] in plan::socket(key)[2..].iter().copied() {
+            for (name, [x, y, u, v], _) in all.iter().filter(|(id, _, _)| !id.starts_with("SW")) {
+                let gap = (a - y).max(x - b).max(0.).hypot((c - v).max(u - d).max(0.));
+                if gap < 1. {
+                    faults.push(format!("SW{number} to {name}: {gap:.3} mm"));
+                }
+            }
+        }
+    }
+    faults
+}
+
 /// Name of a pad on a plane for the router.
 pub fn alone(net: &str, part: &str, pad: usize) -> String {
     format!("{net}~{part}~{pad}")
 }
 
-/// Turn at JLCPCB, seen from below.
+/// Turn at JLCPCB, seen from below, by the pins of its library.
 fn turn(p: &Part) -> i32 {
-    let (kind, turned) = match p.foot.rsplit_once('_') {
-        Some((kind, end @ ("90" | "180" | "270"))) => (kind, end.parse().expect("degrees")),
-        _ => (p.foot, 0),
+    let zero: &[(&str, f64, f64)] = match p.foot {
+        "SOD123" | "SOD123_90" | "SOD123_270" => &[("1", -1.635, 0.), ("2", 1.635, 0.)],
+        _ => {
+            return match p.id.as_str() {
+                "U5" if p.foot == "SOT23-6_90" => 0,
+                "U1" => 90,
+                "U2" if p.foot == "USON8_180" => 90,
+                "U3" | "U5" | "U6" | "U7" | "U9" => 270,
+                "U4" | "U8" | "Q1" => 180,
+                _ if p.foot == "HRO16" => 180,
+                _ if p.foot.starts_with("PJ3585") => 270,
+                _ => 0,
+            };
+        }
     };
-    let base = match (kind, p.id.as_str()) {
-        ("PJ3585", _) | ("USON8" | "SOT23-5" | "SOT23-6", _) => 270,
-        ("HRO16" | "SC70-5" | "SOT23", _) => 180,
-        (_, "U1") => 90,
-        _ => 0,
-    };
-    (base - turned + 360) % 360
+    let (turn, far) = jlc::nearest(zero, |n| {
+        let at = p.pads.iter().find(|q| q.n == n).expect("a pad").at;
+        [-at[0], at[1]]
+    });
+    assert!(far < 0.6, "{}: a pin {far:.2} from its pad", p.id);
+    turn as i32
 }
 
 /// What KiCad has filled into the planes of a stored board, by layer.
-pub fn fills(text: &str) -> BTreeMap<String, String> {
+fn fills(text: &str) -> BTreeMap<String, String> {
     let mut out: BTreeMap<_, String> = BTreeMap::new();
     for (i, _) in text.match_indices("(filled_polygon") {
         let part = expression(&text[i..], "(filled_polygon").expect("an area");
@@ -530,7 +799,7 @@ fn filled(text: &str, fills: &BTreeMap<String, String>) -> String {
 
 /// Writes the boards: with the tracks they have, or those of the router from `<side>.ses` in a folder.
 pub fn write(r: usize, ses: Option<&Path>) -> Result<()> {
-    let b = Board::new(r);
+    let b = Board::new(r)?;
     let tracks = match ses {
         Some(folder) => b.routed(folder)?,
         None => b.tracks().or_else(|_| b.fixed())?,
@@ -558,6 +827,85 @@ pub fn write(r: usize, ses: Option<&Path>) -> Result<()> {
         b.parts.len(),
         tracks.wires.len(),
         tracks.vias.len()
+    );
+    Ok(())
+}
+
+/// The files are current, KiCad finds nothing, and the net list of the drawing has every pad of the board.
+pub fn check(r: usize) -> Result<()> {
+    let b = Board::new(r)?;
+    let name = b.name();
+    let crowded = crowded(&b);
+    ensure!(crowded.is_empty(), "{name}: {crowded:?}");
+    let [pcb, sch] = ["pcb", "sch"].map(|end| b.file(&format!("{name}.kicad_{end}")));
+    let tracks = b.tracks()?;
+    for (path, text) in b.files(&tracks, &fills(&fs::read_to_string(&pcb)?)) {
+        let same = fs::read_to_string(&path).is_ok_and(|old| old == text);
+        ensure!(same, "{} is not current", path.display());
+    }
+    let dir = tempfile::tempdir()?;
+    let out = |file: &str| dir.path().join(file);
+    kicad(
+        &["sch", "erc", "--severity-all", "--exit-code-violations"],
+        &sch,
+        &out("erc"),
+    )?;
+    let rules = [
+        "pcb",
+        "drc",
+        "--severity-all",
+        "--all-track-errors",
+        "--schematic-parity",
+        "--exit-code-violations",
+    ];
+    kicad(&rules, &pcb, &out("drc"))?;
+    kicad(
+        &["sch", "export", "netlist", "--format", "kicadxml"],
+        &sch,
+        &out("net"),
+    )?;
+    let text = fs::read_to_string(out("net"))?;
+    let doc = roxmltree::Document::parse(&text)?;
+    let nets = doc.descendants().filter(|n| n.has_tag_name("net"));
+    let drawn: BTreeSet<String> = nets
+        .flat_map(|n| {
+            let net = n
+                .attribute("name")
+                .unwrap_or_default()
+                .trim_start_matches('/');
+            let nodes = n.children().filter(|q| q.has_tag_name("node"));
+            let pins = nodes.map(move |q| {
+                let of = |key| q.attribute(key).unwrap_or_default();
+                format!("{}.{} {net}", of("ref"), of("pin"))
+            });
+            pins.filter(|_| !net.starts_with("unconnected-"))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    let pads = b.parts.iter().flat_map(|p| {
+        let pads = p.pads.iter().filter(|q| !q.net.is_empty());
+        pads.map(|q| format!("{}.{} {}", p.id, q.n, q.net))
+    });
+    let pads: BTreeSet<String> = pads.collect();
+    ensure!(
+        drawn == pads,
+        "drawing and board differ: {:?}",
+        drawn.symmetric_difference(&pads)
+    );
+    // Both data lines stay on the underside, including the stubs at the processor.
+    let host = |net: &str| matches!(net, "USB_M" | "USB_P" | "DM" | "DP");
+    let under = tracks
+        .wires
+        .iter()
+        .filter(|w| host(&w.net))
+        .all(|w| w.layer == "B.Cu");
+    ensure!(
+        under && !tracks.vias.iter().any(|v| host(&v.0)),
+        "{name}: a data line leaves the underside"
+    );
+    println!(
+        "{name}: files, ERC, DRC, parity and {} connections OK",
+        pads.len()
     );
     Ok(())
 }
