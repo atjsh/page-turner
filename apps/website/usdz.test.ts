@@ -3,12 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
-import { Box3, Group, Texture, Vector3, type BufferGeometry, type Mesh, type MeshStandardMaterial } from 'three';
+import { Box3, BoxGeometry, Group, Mesh, Texture, Vector3, type BufferGeometry, type MeshStandardMaterial } from 'three';
+import { shades } from './src/air.ts';
+import { ink } from './src/light.ts';
 import { boards, DESK, halves, inner } from './src/outside.ts';
 import { shaded } from './src/shade.ts';
 import { shade, shell } from './src/usdz.ts';
 
 process.chdir(import.meta.dirname);
+const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
 const products = [
   'page-turner', 'split-keyboard-120', 'solid-keyboard-120', 'split-keyboard-air', 'solid-keyboard-air', 'split-keyboard-pro', 'solid-keyboard-pro',
 ];
@@ -19,7 +22,6 @@ test('the parts that are left out have these names', () => {
 });
 
 test('the halves turn out at the front and their plugs follow them', () => {
-  const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
   for (const slug of products.filter(slug => slug.startsWith('split-'))) {
     const { split } = stills[slug];
     const pose = halves(split)!;
@@ -59,8 +61,18 @@ test('the shade: dark between the keys, light on top of them', async () => {
   assert.equal(new Box3().setFromObject(model).min.y.toFixed(6), '0.000000');
 });
 
+test('the desk shadow stays soft across the turned edge of a case', () => {
+  const base = new Mesh(new BoxGeometry(0.04, 0.012, 0.025));
+  base.name = 'base-R';
+  base.position.y = 0.006;
+  const bytes = gunzipSync(shades(new Group().add(base), [{ id: base.name, name: 'Base' }], stills['split-keyboard-air']));
+  const desk = bytes.subarray(0, DESK[0] * DESK[1]);
+  const wall = Math.round(255 * ink(0.5));
+  assert.equal(Math.max(...desk), wall);
+  assert.ok(desk.some(value => value > 0 && value < wall));
+});
+
 test('the website: a camera and lamps for every product, and a shade that is dark below and light on top', async () => {
-  const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
   assert.deepEqual(Object.keys(stills).sort(), [...products].sort());
   const bytes = gunzipSync(await shade('page-turner', stills['page-turner']));
   const [columns, rows] = DESK;

@@ -120,7 +120,9 @@ export function shades(model: Group, parts: Pick<Part, 'id' | 'name'>[], still: 
   const up = new Vector3(0, 1, 0);
   for (let i = 0; i < columns * rows; i++) {
     const [x, z] = [(i % columns + 0.5) / columns - 0.5, 0.5 - (Math.floor(i / columns) + 0.5) / rows];
-    bytes.push(255 * ink(sky(new Vector3(x * size.x, 0, z * size.z).add(middle), up, 0.001 * still.contact, rays, 5e-5)));
+    const open = sky(new Vector3(x * size.x, 0, z * size.z).add(middle), up, 0.001 * still.contact, rays, 5e-5);
+    // A vertical wall leaves half the sky. Extend that value under the turned cases so filtering cannot pull black out across the edge.
+    bytes.push(255 * ink(still.split ? Math.max(0.5, open) : open));
   }
 
   const { from, cell, counts } = grid(outer);
