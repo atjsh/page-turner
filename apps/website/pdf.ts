@@ -82,7 +82,9 @@ function places(pdf: Uint8Array): Record<string, number> {
 
 /** Print these addresses. With a folder, the site is read from there instead of from the net. */
 async function print(addresses: string[], folder?: { dir: URL; base: string }) {
-  const browser = await puppeteer.launch({ channel: 'chrome' });
+  // On GitHub Chrome sometimes does not answer after its start. A second one does.
+  const start = () => puppeteer.launch({ channel: 'chrome', timeout: 15_000 });
+  const browser = await start().catch(start);
   try {
     const [fonts, latin] = await Promise.all([lettering(), lettering('latin-')]);
     const files: Uint8Array[] = [];
