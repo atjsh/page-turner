@@ -1,6 +1,6 @@
 import type { Row } from '../sequence';
 
-/** Each of them connects to one computer at a time, as its firmware says: CONFIG_BT_MAX_PAIRED. */
+/** Each keyboard connects to one computer at a time. */
 export const devices: Row = ['devices', { word: 'device' }];
 
 // What the specifications say about the batteries, for all kinds of a family.
@@ -19,6 +19,7 @@ export const solid: Row[] = [
   ['bare', { word: 'over' }],
 ];
 
+export const hasBattery = (rows: Row[]) => rows.some(([name]) => name === 'battery');
 const many = (rows: Row[]) => Number(String(rows.find(([name]) => name === 'battery')![1]).match(/× (\d)$/)?.[1] ?? 1);
 /** How many cells are in all these tables, and the weight without them. One has 3.0 g (Energizer). A weight that is given in
  *  tens goes to the next 5 g here, so that both halves together have the weight of the whole. */

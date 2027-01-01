@@ -19,7 +19,7 @@ const t = speak(language);
 const name = t(`${slug}.name`);
 const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
 ---
-<Layout language={language} path={`/${slug}/specs/`} title={t('titles.specs', { name })} description={t('specs.description', { name })} product={product}>
+<Layout language={language} path={`/${slug}/specs/`} title={t('titles.specs', { name })} description={t(slug === 'split-keyboard-air-se' ? 'specs.wiredDescription' : 'specs.description', { name })} product={product}>
   <article class:list={['specs', { pair: specs.length > 1 }]}>
     <header>
       <h1>{name}</h1>

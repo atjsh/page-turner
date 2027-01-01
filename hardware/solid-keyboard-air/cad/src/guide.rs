@@ -10,7 +10,7 @@ use keyboard::{
     Case, covers,
     guide::{
         Guide, Kit, board, desk,
-        unit::{Unit, behind},
+        unit::{Layout, Unit, behind},
         wires::{self, WIRE, rounded},
     },
 };
@@ -18,19 +18,21 @@ use keyboard::{
 /// What stands where.
 pub fn unit<'a>(case: &'a Case, all: &'a Solid) -> Unit<'a> {
     Unit {
-        tag: "S",
-        case,
-        deck: &all.deck,
-        base: &all.base,
+        layout: Layout {
+            tag: "S",
+            case,
+            deck: &all.deck,
+            base: &all.base,
+            keys: all.keys.iter().collect(),
+            both: true,
+            lift,
+            dot: covers::dot,
+        },
         slider: &all.others["slider"],
         bays: &all.bays,
         // The positive tab of the left one points to the left.
         cells: CELLS.map(|(x, side)| [x, if side < 0. { 180. } else { 0. }]),
         screws: SCREWS.map(|[x, y, turn, _]| [x, y, turn]).to_vec(),
-        keys: all.keys.iter().collect(),
-        both: true,
-        lift,
-        dot: covers::dot,
         port: PORT,
         wall: None,
         edge: &[

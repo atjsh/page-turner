@@ -60,14 +60,32 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                     Area::Row(vec![grid("r-side"), Area::Block]),
                 ]),
             },
-            Sheet {
-                title: words("Ports and switch", "포트, 전원 스위치"),
-                area: Area::Column(vec![
-                    Area::Row(vec![grid("l-port"), grid("l-port-cut")]),
-                    Area::Row(vec![grid("l-power"), grid("l-power-cut"), Area::Block]),
-                ]),
+            if l.wired {
+                Sheet {
+                    title: words("Cable ports", "케이블 단자"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("r-port"), grid("r-port-cut")]),
+                        Area::Row(vec![grid("l-jack"), grid("l-jack-cut"), Area::Block]),
+                    ]),
+                }
+            } else {
+                Sheet {
+                    title: words("Ports and switch", "포트, 전원 스위치"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("l-port"), grid("l-port-cut")]),
+                        Area::Row(vec![grid("l-power"), grid("l-power-cut"), Area::Block]),
+                    ]),
+                }
             },
-            if l.magnet.is_some() {
+            if l.wired {
+                Sheet {
+                    title: words("Case screws and magnet", "케이스 나사, 자석 자리"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("l-screw"), grid("l-screw-cut")]),
+                        Area::Row(vec![grid("l-magnet"), Area::Block]),
+                    ]),
+                }
+            } else if l.magnet.is_some() {
                 Sheet {
                     title: words("Battery door and magnet", "배터리 문, 자석 자리"),
                     area: Area::Column(vec![
@@ -119,7 +137,34 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 area: keys.area,
             },
         ],
-        notes: notes(true, switch, l.magnet.is_some()),
+        notes: if l.wired {
+            let (link, wide, high, travel) = (
+                mm(LINK_PLUG),
+                mm(PLUG_WIDE),
+                mm(PLUG_HIGH),
+                mm(switch.travel),
+            );
+            vec![
+                words(
+                    &format!("Four-pole 3.5 mm plugs, 2×. Housing up to Ø{link}."),
+                    &format!("3.5 mm 4극 플러그 2곳. 몸체 지름은 최대 {link}입니다."),
+                ),
+                words(
+                    &format!("USB-C plug. Housing up to {wide} × {high}."),
+                    &format!("USB-C 플러그. 몸체는 최대 {wide} × {high}입니다."),
+                ),
+                words(
+                    &format!("Keys. They go down {travel}."),
+                    &format!("키. {travel} 내려갑니다."),
+                ),
+                words(
+                    "Magnet place, one under each half. No other metal between it and the stand.",
+                    "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",
+                ),
+            ]
+        } else {
+            notes(true, switch, l.magnet.is_some())
+        },
         tables: keys.tables,
     };
     if domes {

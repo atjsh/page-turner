@@ -13,8 +13,15 @@ use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
 
 /// The boards of each product, as folders below `hardware`.
-const PRODUCTS: [(&str, &[&str]); 7] = [
+const PRODUCTS: [(&str, &[&str]); 8] = [
     ("page-turner", &["page-turner/pcb/prod2-th"]),
+    (
+        "split-keyboard-air-se",
+        &[
+            "split-keyboard-air-se/pcb/left",
+            "split-keyboard-air-se/pcb/right",
+        ],
+    ),
     ("split-keyboard-air", &["keyboard/pcb/board"]),
     ("solid-keyboard-air", &["keyboard/pcb/board"]),
     (
@@ -48,10 +55,12 @@ const WIRINGS: [(&str, &[&str]); 2] = [
 ];
 
 /// The pictures in their order on the page, with KiCad's names and a colour for each.
-const LAYERS: [(&str, &str, &str); 6] = [
+const LAYERS: [(&str, &str, &str); 8] = [
     ("front-silkscreen", "F_Silkscreen", "#9a7200"),
     ("front-mask", "F_Mask", "#a63cc0"),
     ("front-copper", "F_Cu", "#d3302f"),
+    ("inner-one-copper", "In1_Cu", "#527118"),
+    ("inner-two-copper", "In2_Cu", "#aa487d"),
     ("back-copper", "B_Cu", "#2468cf"),
     ("back-mask", "B_Mask", "#0b8f83"),
     ("back-silkscreen", "B_Silkscreen", "#b04a63"),
@@ -170,7 +179,14 @@ fn make(root: &Path, folder: &'static str, out: &Path) -> Result<Board> {
     let [pcb, sch] = ["kicad_pcb", "kicad_sch"].map(|end| path.with_extension(end));
     let temp = tempfile::tempdir()?;
     let [plots, order] = ["plots", "order"].map(|name| temp.path().join(name));
-    let layers = format!("{},F.Fab,B.Fab", gerber::LAYERS);
+    let board = board::parse(&pcb)?;
+    let facts = board::facts(&board, &board::parse(&sch)?)?;
+    let inner = if facts.layers == 4 {
+        ",In1.Cu,In2.Cu"
+    } else {
+        ""
+    };
+    let layers = format!("{}{inner},F.Fab,B.Fab", gerber::LAYERS);
     let plot = [
         "pcb",
         "export",
@@ -194,7 +210,7 @@ fn make(root: &Path, folder: &'static str, out: &Path) -> Result<Board> {
         .join(format!("{name}-positions.csv"))
         .exists();
     let layers = format!(
-        "{}{}",
+        "{}{inner}{}",
         gerber::LAYERS,
         if stencil { ",B.Paste" } else { "" }
     );
@@ -227,10 +243,15 @@ fn make(root: &Path, folder: &'static str, out: &Path) -> Result<Board> {
     let view = around(printed, false);
     let holes = board::holes(&order)?;
     let circles = figure::circles(&view, &holes);
-    let board = board::parse(&pcb)?;
     let mut pictures = Folder(out, BTreeMap::new());
     for (file, kicad, colour) in LAYERS {
+        if file.starts_with("inner-") && inner.is_empty() {
+            continue;
+        }
         let mut picture = view.draw(&layer(kicad)?, colour);
+        if file.ends_with("silkscreen") && picture.is_empty() {
+            continue;
+        }
         if !file.ends_with("silkscreen") {
             picture += &format!(r##"<path fill="#fff" d="{}"/>"##, circles);
         }
@@ -294,7 +315,7 @@ fn make(root: &Path, folder: &'static str, out: &Path) -> Result<Board> {
         sources,
         size,
         frames: pictures.1,
-        facts: board::facts(&board, &board::parse(&sch)?)?,
+        facts,
         holes: drills(&holes),
     })
 }

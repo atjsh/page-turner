@@ -23,6 +23,11 @@ const products: Record<string, Product> = {
     // Some ways need another shape of some parts. Their files end in these.
     special: { resin: ['-resin'] },
   },
+  'split-keyboard-air-se': {
+    board: ['left', 'right'], bed: {}, special: {},
+    keys: 'hardware/split-keyboard-air/enclosure/keys.csv',
+    firmware: ['split_keyboard_air_se_left', 'split_keyboard_air_se_right'],
+  },
   'split-keyboard-air': {
     bed: splitBed,
     keys: 'hardware/split-keyboard-air/enclosure/keys.csv',
@@ -108,7 +113,7 @@ export const downloads = Object.entries(products).flatMap(([slug, { board, firmw
     : board.map(side => ({ slug, name: `${slug}${side === 'solid' ? '' : `-${side}`}-board`, files: () => order(slug, side) })),
   {
     slug, name: `${slug}-firmware`,
-    files: () => Object.fromEntries([...firmware.map(image => `${image}.uf2`), 'LICENSES.txt'].map(name => [name, read(`firmware/images/${name}`)])),
+    files: () => Object.fromEntries([...firmware.map(image => `${image}.uf2`), 'LICENSES.txt', ...slug.endsWith('-se') ? ['PICO-LICENSE.txt'] : []].map(name => [name, read(`firmware/images/${name}`)])),
   },
 ]);
 

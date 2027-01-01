@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "Opaque parts", "colours": "Wire colours", "progress": { "guide": "3D progress", "assembly": "Assembly step progress" }, "step": "Step {{number}}", "play": "Play in 3D", "hold": "{{seconds}} s" },
-  "home": "Page Turner, wireless keyboards and more",
+  "home": "Page Turner, wired and wireless keyboards and more",
   "language": "Choose your language",
   "languageDescription": "Read the product pages and guides in English or Korean.",
   "pages": { "overview": "Overview", "compare": "Compare", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications", "dimensions": "Dimensional drawings", "boards": "Board drawings" },
@@ -14,13 +14,14 @@
     "other": "Other company and product names may be trademarks of their owners.",
     "site": "This site is not affiliated with them.",
     "product": ["This keyboard is not affiliated with, sponsored by or approved by any of them.", "It has no KC, FCC, CE or USB-IF certification and has not completed the Bluetooth Qualification Process."],
+    "wired": "It has no KC, FCC, CE or USB-IF certification.",
     "family": ["These keyboards are not affiliated with, sponsored by or approved by any of them.", "They have no KC, FCC, CE or USB-IF certification and have not completed the Bluetooth Qualification Process."],
     "license": "The design files, firmware and guides are provided under the <a href='{{license}}'>MIT License</a>."
   },
   "license": {
     "title": "License",
     "description": "The MIT License covers the design files, firmware, guides and this website.",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -39,6 +40,7 @@
   "film": { "watch": "Watch the film", "title": "{{name}} film", "shows": "Key presses, 20 seconds", "close": "Close" },
   "space": { "view": "View in your space", "phone": "Open this page on a phone.", "code": "QR code of this page", "hint": "Point at a desk, then tap." },
   "viewer": {
+    "load": "View in 3D",
     "title": "3D model",
     "isolate": "Isolate",
     "inside": "Inside",
@@ -145,6 +147,9 @@
         "capacitor-pillow": "{{type}}, not polarised"
       }
     },
+    "split-keyboard-air-se": {
+      "types": { "board": "JLCPCB, underside assembled", "switch": "Kailh Islet" }
+    },
     "solid-keyboard-120": {
       "types": {
         "board": "Assembled, JLCPCB, ENIG"
@@ -164,6 +169,7 @@
   },
   "specs": {
     "description": "The {{name}} specifications include size, weight, switches, connections and battery type.",
+    "wiredDescription": "The {{name}} specifications include size, weight, switches and connections.",
     "layout": "Key layout",
     "held": { "N": "forgets the connected computer and waits for a new one.", "B": "gets the keyboard ready for new firmware.", "M": "unlocks ZMK Studio over USB." },
     "remap": "You can change the keys in ZMK Studio over USB.",
@@ -209,6 +215,8 @@
       "front-silkscreen": "Front silkscreen",
       "front-mask": "Front solder mask",
       "front-copper": "Front copper",
+      "inner-one-copper": "Inner copper 1",
+      "inner-two-copper": "Inner copper 2",
       "back-copper": "Back copper",
       "back-mask": "Back solder mask",
       "back-silkscreen": "Back silkscreen",
@@ -245,6 +253,7 @@
     }
   },
   "families": {
+    "splitComparison": "Compare the switches, size and weight of the {{name}} 120, Air SE, Air and Pro.",
     "comparison": "Compare the switches, size and weight of the {{name}} 120, Air and Pro.",
     "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches" },
     "line": "{{kind}}, {{height}}\u00a0high",
@@ -256,9 +265,9 @@
   },
   "split-keyboard": {
     "name": "Split Keyboard",
-    "line": "A 62-key wireless keyboard in two halves",
-    "description": "Split Keyboard 120, Air and Pro each have 62 keys in two halves connected by Bluetooth.",
-    "photos": { "white": { "shows": "Split Keyboard 120, Air and Pro from top to bottom, each in two halves" } },
+    "line": "A 62-key keyboard in two halves",
+    "description": "The 62 keys of each Split Keyboard are in two halves, joined by a cable on the Air SE and Bluetooth on the 120, Air and Pro.",
+    "photos": { "white": { "shows": "Split Keyboard 120, Air SE, Air and Pro from top to bottom, each in two halves" } },
     "all": "Explore all Split Keyboards",
     "compare": "Compare Split Keyboards"
   },
@@ -349,6 +358,29 @@
       "Nut": ["Case nuts", "M1.6"],
       "Door screw": ["Battery door screws", "M1.6"],
       "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "split-keyboard-air-se": {
+    "name": "Split Keyboard Air SE",
+    "line": "A 62-key wired keyboard in two halves, with low-profile switches",
+    "description": "A 3.5 mm cable joins the two halves. The right half connects to the computer over USB-C. You can replace the low-profile switches without soldering.",
+    "photos": {
+      "white": { "shows": "The left and right halves of the white Split Keyboard Air SE, from the front" },
+      "left": { "name": "Left", "shows": "The left half from the front" },
+      "right": { "name": "Right", "shows": "The right half from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Remove the screws", "Lift the deck", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Switch": ["Switches", "Kailh Islet key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Board": ["Boards", "RP2040 PCB USB-C TRRS 3.5 mm"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"]
     }
   },
   "split-keyboard-air": {

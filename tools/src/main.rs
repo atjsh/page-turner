@@ -32,6 +32,7 @@ fn main() -> Result<()> {
                 ("page-turner", &[][..], air),
                 ("split-keyboard-120", &["L", "R"], low),
                 ("solid-keyboard-120", &["S"], low),
+                ("split-keyboard-air-se", &["L", "R"], ["keycaps", ""]),
                 ("split-keyboard-air", &["L", "R"], air),
                 ("solid-keyboard-air", &["S"], air),
                 ("split-keyboard-pro", &["L", "R"], pro),
@@ -46,18 +47,24 @@ fn main() -> Result<()> {
                 // Page Turner's web_model.py compares its prints itself.
                 if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
-                    let table = enclosure.join("keys.csv");
+                    let table = if slider.is_empty() {
+                        root.join("hardware/split-keyboard-air/enclosure/keys.csv")
+                    } else {
+                        enclosure.join("keys.csv")
+                    };
                     // The blank blocks of the others are part of their deck.
                     let covers = match slider {
                         "keyboard" => key_table::shared_covers(&table)?,
                         _ => vec![],
                     };
-                    prints::check_shared(
-                        &root.join(format!("hardware/{slider}/stl")),
-                        cases,
-                        &covers,
-                        &dims,
-                    )?;
+                    if !slider.is_empty() {
+                        prints::check_shared(
+                            &root.join(format!("hardware/{slider}/stl")),
+                            cases,
+                            &covers,
+                            &dims,
+                        )?;
+                    }
                     let caps = root.join(format!("hardware/{caps}/stl"));
                     if slider == "keyboard-120" {
                         prints::check_alike([&caps, &enclosure.join("stl")], &dims)?;

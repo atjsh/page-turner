@@ -1,9 +1,8 @@
 //! The port, the switch, the door, the place for a magnet and the corner of one half.
 use super::*;
 
-/// All larger. `other` has the corner at the right.
-pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
-    let ([_, y0, desk], [_, y1, top]) = (h.body.low, h.body.high);
+fn usb_port(h: &Half) -> Result<Vec<Figure>> {
+    let ([_, _, desk], [_, y1, top]) = (h.body.low, h.body.high);
     let rear = |q: P2| [q[0], y1, q[1]];
     let mut figures = Vec::new();
     let arc = |h: &Half, at: P2| -> Result<(P2, f64)> {
@@ -16,7 +15,8 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
         low.map(|a| (a.on, a.radius)).context("no round corner")
     };
 
-    let (usb, u) = (h.ports[0], h.ports[0].middle());
+    let usb = h.ports[usize::from(h.wired)];
+    let u = usb.middle();
     let crop = Crop::Circle([-u[0], -u[1]], 8.5);
     let mut f = h.detail(
         "port",
@@ -61,12 +61,12 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     );
     figures.push(f);
 
-    let port = h.span(&["@/XIAO/USB-C"])?;
+    let port = h.span(&[if h.wired { "@/PCB/USB" } else { "@/XIAO/USB-C" }])?;
     let base = h.span(&["@/Base"])?;
     let crop = Crop::Box(Span::of([[y1 - 26., FLOOR - desk], [y1 + 17., -top - 0.8]]));
     let mut f = h.section(
         "port-cut",
-        letter(["Section", "단면"], 'B'),
+        letter(["Section", "단면"], if h.wired { 'A' } else { 'B' }),
         4.,
         RIGHT,
         [u[0], 0., 0.],
@@ -96,6 +96,22 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     f.dim(Right, [0., y1, low], [0., y1, high]);
     figures.push(f);
 
+    Ok(figures)
+}
+
+/// All larger. `other` has the corner at the right.
+pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
+    let ([_, y0, desk], [_, y1, _]) = (h.body.low, h.body.high);
+    let rear = |q: P2| [q[0], y1, q[1]];
+    let base = h.span(&["@/Base"])?;
+    if h.wired {
+        let mut figures = usb_port(other)?;
+        figures.extend(wired(h)?);
+        figures.push(magnet(h, h.magnet.as_ref().context("no magnet pocket")?)?);
+        figures.push(corner(other)?);
+        return Ok(figures);
+    }
+    let mut figures = usb_port(h)?;
     // The switch.
     let (power, button, p) = (h.power, h.button, h.power.middle());
     let crop = Crop::Circle([-p[0], -p[1]], 6.5);
@@ -359,4 +375,84 @@ fn hull(mut points: Vec<P2>) -> Vec<P2> {
     }
     let first = (0..out.len()).min_by(|&i, &j| out[i][1].total_cmp(&out[j][1]));
     out.split_off(first.unwrap_or(0))
+}
+
+/// Jack and plug at the rear, then the screw under the front corner.
+fn wired(h: &Half) -> Result<Vec<Figure>> {
+    let ([x0, y0, desk], [_, y1, top]) = (h.body.low, h.body.high);
+    let jack = h.ports[0];
+    let [x, z] = jack.middle();
+    let r = LINK_PLUG / 2.;
+    let mut f = h.detail(
+        "jack",
+        letter(["Detail", "상세"], 'F'),
+        5.,
+        REAR,
+        &OUTSIDE,
+        Crop::Circle([-x, -z], 6.5),
+    )?;
+    let plug: Vec<_> = (0..=72)
+        .map(|i| {
+            let (s, c) = f64::from(i * 5).to_radians().sin_cos();
+            [x + c * r, y1, z + s * r]
+        })
+        .collect();
+    f.ghost(&plug);
+    f.dim(Above, [x - r, y1, z], [x + r, y1, z]);
+    f.dim(Below, [jack.low[0], y1, z], [jack.high[0], y1, z]);
+    f.flag([x + r, y1, z], 1, words("plug", "플러그"), [-1., -0.5]);
+    let crop = Crop::Box(Span::of([[y1 - 20., FLOOR - desk], [y1 + 17., -top - 0.8]]));
+    let mut cut = h.section(
+        "jack-cut",
+        letter(["Section", "단면"], 'B'),
+        4.,
+        RIGHT,
+        [x, 0., 0.],
+        Some(crop),
+    )?;
+    cut.frame = Span::of([cut.at([0., y1 - 20., desk]), cut.at([0., h.end, top + 0.3])]);
+    cut.ghost(&[
+        [x, y1 + 16., z - r],
+        [x, h.end, z - r],
+        [x, h.end, z + r],
+        [x, y1 + 16., z + r],
+    ]);
+    cut.dim(Right, [x, y1, desk], [x, y1, z - r]);
+    cut.dim(Right, [x, y1, z - r], [x, y1, z + r]);
+    let screw = h.span(&["@/Screw/0"])?;
+    let s = screw.middle();
+    let crop = Crop::Box(Span::of([[x0 - 0.2, y0 - 0.2], [x0 + 15., y0 + 15.]]));
+    let mut bottom = h.detail(
+        "screw",
+        letter(["Detail", "상세"], 'G'),
+        6.,
+        BOTTOM,
+        &OUTSIDE,
+        crop,
+    )?;
+    let hole =
+        h.m.opening(&h.parts(&["@/Base"])[0], 2, desk + 0.3, [s[0], s[1]])?
+            .span();
+    bottom.dim(Below, [hole.low[0], s[1], desk], [hole.high[0], s[1], desk]);
+    bottom.dim(
+        Above,
+        [screw.low[0], s[1], desk],
+        [screw.high[0], s[1], desk],
+    );
+    let crop = Crop::Box(Span::of([
+        [y0 - 0.2, FLOOR - desk],
+        [y0 + 23., -desk - 12.],
+    ]));
+    let mut bolt = h.section(
+        "screw-cut",
+        words("Section through the case screw", "케이스 나사 단면"),
+        6.,
+        RIGHT,
+        [s[0], 0., 0.],
+        Some(crop),
+    )?;
+    bolt.frame = Span::of([bolt.at([0., y0, desk]), bolt.at([0., y0 + 23., desk + 12.])]);
+    bolt.dim(Left, [0., s[1], screw.low[2]], [0., s[1], screw.high[2]]);
+    bolt.dim(Left, [0., s[1], desk], [0., s[1], screw.low[2]]);
+    Ok(vec![f, cut, bottom, bolt])
 }

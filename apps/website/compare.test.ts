@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { solid, split, without } from './src/products/shared.ts';
+import { hasBattery, solid, split, without } from './src/products/shared.ts';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
@@ -13,6 +13,7 @@ test('the place for a MagSafe ring', () => {
   const cad = {
     'split-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
     'solid-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
+    'split-keyboard-air-se': /pub const POCKET: f64 = 0\.50;/.test(read('hardware/split-keyboard-air-se/cad/src/places.rs')),
     'split-keyboard-air': deep('hardware/split-keyboard-air/cad/src/case.rs'),
     'solid-keyboard-air': deep('hardware/solid-keyboard-air/cad/src/case.rs'),
     'split-keyboard-pro': ['left', 'right'].every(half => placed(`hardware/split-keyboard-pro/cad/src/${half}.rs`)),
@@ -23,6 +24,8 @@ test('the place for a MagSafe ring', () => {
 
 test('the weight without batteries', () => {
   const halves = [split('left'), split('right')];
+  assert.ok(halves.every(hasBattery));
+  assert.equal(hasBattery([['connection', 'USB-C']]), false);
   const weigh = (weight: string, tables = [solid], tens = false) => without(tables, weight, tens).weight;
   assert.deepEqual(without([[['battery', 'CR2032']]], '33 g'), { count: 1, weight: '30\u00a0g' });
   assert.deepEqual([weigh('312 g'), weigh('357 g', halves), weigh('350 g', [solid], true), weigh('270 g', halves, true)], ['306', '345', '345', '260'].map(grams => `${grams}\u00a0g`));

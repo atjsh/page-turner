@@ -25,7 +25,7 @@ use keyboard::{
     Case, U,
     guide::{
         Guide, Kit,
-        unit::{Unit, behind},
+        unit::{Layout, Unit, behind},
         wires::{self, Wire},
     },
 };
@@ -52,18 +52,20 @@ fn manual() -> PathBuf {
 /// What stands where in one half.
 pub fn unit<'a>(r: usize, case: &'a Case, all: &'a Half) -> Unit<'a> {
     Unit {
-        tag: ["L", "R"][r],
-        case,
-        deck: &all.deck,
-        base: &all.base,
+        layout: Layout {
+            tag: ["L", "R"][r],
+            case,
+            deck: &all.deck,
+            base: &all.base,
+            keys: rows(r).collect(),
+            both: false,
+            lift,
+            dot,
+        },
         slider: &all.parts["button"],
         bays: &all.bays,
         cells: CELLS[r].map(|x| [x, if x == CELLS[0][0] { 180. } else { 0. }]),
         screws: BOSSES[r].to_vec(),
-        keys: rows(r).collect(),
-        both: false,
-        lift,
-        dot,
         port: case::controller(r),
         wall: Some([-1., 1.][r]),
         edge: [

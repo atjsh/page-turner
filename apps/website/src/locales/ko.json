@@ -1,6 +1,6 @@
 {
   "guide": { "opaque": "부품 불투명", "colours": "전선 색", "progress": { "guide": "3D 진행률", "assembly": "조립 단계 진행률" }, "step": "{{number}}단계", "play": "3D로 재생", "hold": "{{seconds}}초" },
-  "home": "페이지 터너, 무선 키보드 등",
+  "home": "페이지 터너, 유선 및 무선 키보드 등",
   "language": "언어 선택하기 (Choose your language)",
   "languageDescription": "제품 소개와 설명서를 한국어나 영어로 볼 수 있습니다.",
   "pages": { "overview": "개요", "compare": "비교하기", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양", "dimensions": "치수 도면", "boards": "기판 도면" },
@@ -14,13 +14,14 @@
     "other": "그 밖의 회사명과 제품명은 각 소유자의 상표일 수 있습니다.",
     "site": "이 사이트는 해당 소유자와 관련이 없습니다.",
     "product": ["이 키보드는 해당 소유자의 제휴, 후원, 승인을 받지 않았습니다.", "KC, FCC, CE, USB-IF, Bluetooth 인증을 받지 않았습니다."],
+    "wired": "KC, FCC, CE, USB-IF 인증을 받지 않았습니다.",
     "family": ["이 키보드들은 해당 소유자의 제휴, 후원, 승인을 받지 않았습니다.", "KC, FCC, CE, USB-IF, Bluetooth 인증을 받지 않았습니다."],
     "license": "설계 파일, 펌웨어, 설명서는 <a href='{{license}}'>MIT 라이선스</a>로 제공됩니다."
   },
   "license": {
     "title": "라이선스",
     "description": "설계 파일, 펌웨어, 설명서와 이 웹사이트에 MIT 라이선스가 적용됩니다.",
-    "scope": "페이지 터너, 스플릿 키보드 120, 솔리드 키보드 120, 스플릿 키보드 에어, 솔리드 키보드 에어, 스플릿 키보드 프로, 솔리드 키보드 프로의 설계 파일, 펌웨어, 설명서와 이 웹사이트에 적용됩니다."
+    "scope": "페이지 터너, 스플릿 키보드 120, 솔리드 키보드 120, 스플릿 키보드 에어 SE, 스플릿 키보드 에어, 솔리드 키보드 에어, 스플릿 키보드 프로, 솔리드 키보드 프로의 설계 파일, 펌웨어, 설명서와 이 웹사이트에 적용됩니다."
   },
   "openSource": {
     "title": "오픈 소스 소프트웨어",
@@ -39,6 +40,7 @@
   "film": { "watch": "영상 보기", "title": "{{name}} 영상", "shows": "키 동작 영상, 20초", "close": "닫기" },
   "space": { "view": "AR로 보기", "phone": "휴대폰으로 이 페이지를 열어 보세요.", "code": "이 페이지의 QR 코드", "hint": "책상을 비춘 다음 화면을 누르세요." },
   "viewer": {
+    "load": "3D로 보기",
     "title": "3D 모델",
     "isolate": "단독",
     "inside": "내부",
@@ -145,6 +147,9 @@
         "capacitor-pillow": "{{type}}, 극성 없음"
       }
     },
+    "split-keyboard-air-se": {
+      "types": { "board": "JLCPCB 뒷면 실장", "switch": "Kailh Islet" }
+    },
     "solid-keyboard-120": {
       "types": {
         "board": "JLCPCB 부품 실장, ENIG"
@@ -164,6 +169,7 @@
   },
   "specs": {
     "description": "{{name}}의 크기, 무게, 스위치, 연결 방식과 배터리 종류를 안내합니다.",
+    "wiredDescription": "{{name}}의 크기, 무게, 스위치와 연결 방식을 안내합니다.",
     "layout": "키 배열",
     "held": { "N": "연결한 컴퓨터를 지우고 새 컴퓨터를 기다립니다.", "B": "펌웨어를 바꿀 수 있는 상태가 됩니다.", "M": "USB로 연결한 ZMK Studio의 잠금을 풉니다." },
     "remap": "USB로 연결하면 ZMK Studio에서 키를 바꿀 수 있습니다.",
@@ -209,6 +215,8 @@
       "front-silkscreen": "앞면 실크스크린",
       "front-mask": "앞면 솔더 마스크",
       "front-copper": "앞면 동박",
+      "inner-one-copper": "내층 동박 1",
+      "inner-two-copper": "내층 동박 2",
       "back-copper": "뒷면 동박",
       "back-mask": "뒷면 솔더 마스크",
       "back-silkscreen": "뒷면 실크스크린",
@@ -245,6 +253,7 @@
     }
   },
   "families": {
+    "splitComparison": "{{name}} 120, 에어 SE, 에어, 프로의 스위치, 크기와 무게를 비교합니다.",
     "comparison": "{{name}} 120, 에어, 프로의 스위치, 크기와 무게를 비교합니다.",
     "kinds": { "domes": "고무 돔", "islet": "로우 프로파일 스위치", "bubble": "MX 스위치" },
     "line": "{{kind}}, 높이\u00a0{{height}}",
@@ -256,9 +265,9 @@
   },
   "split-keyboard": {
     "name": "스플릿 키보드",
-    "line": "좌우로 나뉜 62키 무선 키보드",
-    "description": "스플릿 키보드 120, 에어, 프로는 키가 62개이며 좌우가 블루투스로 연결됩니다.",
-    "photos": { "white": { "shows": "위에서부터 스플릿 키보드 120, 에어, 프로의 왼쪽과 오른쪽" } },
+    "line": "좌우로 나뉜 62키 키보드",
+    "description": "스플릿 키보드는 키가 62개입니다. 좌우를 에어 SE는 케이블로, 120, 에어, 프로는 블루투스로 잇습니다.",
+    "photos": { "white": { "shows": "위에서부터 스플릿 키보드 120, 에어 SE, 에어, 프로의 왼쪽과 오른쪽" } },
     "all": "스플릿 키보드 모두 살펴보기",
     "compare": "스플릿 키보드 비교하기"
   },
@@ -349,6 +358,29 @@
       "Nut": ["케이스 너트", "M1.6"],
       "Door screw": ["배터리 문 나사", "M1.6"],
       "Door nut": ["배터리 문 너트", "M1.6"]
+    }
+  },
+  "split-keyboard-air-se": {
+    "name": "스플릿 키보드 에어 SE",
+    "line": "로우 프로파일 스위치를 쓴, 좌우로 나뉜 62키 유선 키보드",
+    "description": "3.5 mm 케이블로 양쪽을 잇고 오른쪽을 USB-C로 컴퓨터에 연결하세요. 로우 프로파일 스위치는 납땜 없이 바꿀 수 있습니다.",
+    "photos": {
+      "white": { "shows": "앞에서 본 흰색 스플릿 키보드 에어 SE의 왼쪽과 오른쪽" },
+      "left": { "name": "왼쪽", "shows": "앞에서 본 왼쪽 절반" },
+      "right": { "name": "오른쪽", "shows": "앞에서 본 오른쪽 절반" }
+    },
+    "usage": "키보드의 키를 누르면 같은 키캡이 눌립니다. 화살표 키로 돌리고 기울입니다.",
+    "steps": ["닫힘", "키캡 빼기", "스위치 빼기", "나사 풀기", "상판 들기", "모두 펼치기"],
+    "parts": {
+      "Keycap": ["키캡", "키 나일론"],
+      "Switch": ["스위치", "Kailh Islet 키"],
+      "Stabiliser": ["스태빌라이저", "스페이스 shift 철심"],
+      "Socket": ["스위치 소켓", "Kailh 핫스왑"],
+      "Deck": ["상판", "케이스 나일론 프레임"],
+      "Base": ["하판", "케이스 나일론 바닥"],
+      "Board": ["기판", "RP2040 PCB USB-C TRRS 3.5 mm"],
+      "Screw": ["케이스 나사", "M1.6"],
+      "Nut": ["케이스 너트", "M1.6"]
     }
   },
   "split-keyboard-air": {

@@ -12,7 +12,7 @@ import solidDomes from '../../../../hardware/solid-keyboard-120/manual/caps.csv?
 import splitDomes from '../../../../hardware/split-keyboard-120/manual/caps.csv?raw';
 import { rows } from './keymap';
 
-export type Keyboard = `${'split' | 'solid'}-keyboard-${'air' | 'pro' | '120'}`;
+export type Keyboard = 'split-keyboard-air-se' | `${'split' | 'solid'}-keyboard-${'air' | 'pro' | '120'}`;
 export type Half = 'L' | 'R';
 export const PITCH = 19.05, HEIGHT = 5 * PITCH;
 /** The gap around a key in the drawings. */
@@ -86,7 +86,7 @@ export const file = ({ cap }: Cap) => /^(left|right)-/.test(cap) ? cap : `cap-${
 
 const drawings = import.meta.glob<ImageMetadata>(['./*-keyboard-*/cap-*.svg', './*-keyboard-120/{left,right}-cap-*.svg'], { eager: true, import: 'default' });
 export function picture(cap: Cap, side: 'top' | 'under') {
-  const path = Object.keys(drawings).find(path => path.endsWith(`-keyboard-${cap.product.split('-').at(-1)}/${file(cap)}-${side}.svg`));
+  const path = Object.keys(drawings).find(path => path.endsWith(`-keyboard-${cap.product.replace(/-se$/, '').split('-').at(-1)}/${file(cap)}-${side}.svg`));
   if (!path) throw Error(`No drawing of ${file(cap)}`);
   return drawings[path].src;
 }
@@ -97,6 +97,6 @@ const prints = import.meta.glob<string>([
 ], { eager: true, import: 'default', query: '?url' });
 export function print(cap: Cap) {
   const { product } = cap;
-  const folder = product.endsWith('-air') ? 'keycaps' : product.slice(product.indexOf('-') + 1);
+  const folder = product.includes('-air') ? 'keycaps' : product.slice(product.indexOf('-') + 1);
   return prints[`../../../../hardware/${product}/enclosure/stl/${file(cap)}.stl`] ?? prints[`../../../../hardware/${folder}/stl/${file(cap)}.stl`];
 }

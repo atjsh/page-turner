@@ -1,7 +1,7 @@
-1. {props.split ? '오른쪽 절반의 바깥쪽 USB-C 포트를' : '키보드의 USB-C 포트를'} 컴퓨터에 연결하세요.
+1. {props.wired ? '오른쪽 절반의 USB-C 포트를' : props.split ? '오른쪽 절반의 바깥쪽 USB-C 포트를' : '키보드의 USB-C 포트를'} 컴퓨터에 연결하세요.
 2. Chrome이나 Edge에서 [ZMK Studio](https://zmk.studio/)를 열고 USB를 누른 다음 키보드를 고르세요.
 3. <kbd>Fn</kbd>을 누른 채 <kbd>M</kbd>을 3초 동안 누르세요. 키를 바꾸고 **Save**를 누르세요.
 
-잠금을 푸는 키를 바꿨다면 케이블을 뽑고 전원을 끈 다음 <kbd>M</kbd>을 누른 채 케이블을 다시 꽂으세요.
+잠금을 푸는 키를 바꿨다면 {props.wired ? 'USB 케이블을 뽑고' : '케이블을 뽑고 전원을 끈 다음'} <kbd>M</kbd>을 누른 채 케이블을 다시 꽂으세요.
 
 그림은 원래 키 배치입니다. 펌웨어를 바꿔도 저장한 키 배치는 그대로이며, **Restore Stock Settings**를 누르면 원래대로 돌아갑니다.

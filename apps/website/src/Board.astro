@@ -8,9 +8,9 @@ interface Props { language: Language; id: string; board: Board; file: (name: str
 const { language, id, board, file } = Astro.props;
 const t = speak(language);
 // From the top of the board to its bottom. The masks cover the copper, so they are off at first.
-const order = ['front-silkscreen', 'front-mask', 'front-copper', 'back-copper', 'back-mask', 'back-silkscreen'] as const;
+const order = ['front-silkscreen', 'front-mask', 'front-copper', 'inner-one-copper', 'inner-two-copper', 'back-copper', 'back-mask', 'back-silkscreen'] as const;
 if (order.length !== Object.keys(plan.layers).length || !order.every(name => name in plan.layers)) throw Error('A board layer has no place here');
-const layers = [...order, 'outline'] as const;
+const layers = [...order.filter(name => name in board.frames), 'outline'] as const;
 const { frames, size, thickness, colour, finish, holes } = board;
 const mm = (...sides: number[]) => `${sides.join('\u00a0×\u00a0')}\u00a0mm`;
 const facts = [
@@ -26,7 +26,7 @@ const facts = [
 <Look language={language} size={frames.outline} files={layers.map(file)} title={t('boards.stack')}>
   {layers.map(name => (
     <Fragment>
-      <input type="checkbox" id={`${id}-${name}`} class={`unseen show-${name}`} checked={!name.endsWith('mask')} autocomplete="off" />
+      <input type="checkbox" id={`${id}-${name}`} class={`unseen show-${name}`} checked={!name.endsWith('mask') && !name.startsWith('inner-')} autocomplete="off" />
       <label for={`${id}-${name}`} style={`--ink: ${plan.layers[name] ?? '#000'}`}>{t(`boards.names.${name}`)}</label>
     </Fragment>
   ))}

@@ -5,12 +5,13 @@ import solidKeyboard120 from './solid-keyboard-120';
 import solidKeyboardAir from './solid-keyboard-air';
 import solidKeyboardPro from './solid-keyboard-pro';
 import splitKeyboard120 from './split-keyboard-120';
+import splitKeyboardAirSE from './split-keyboard-air-se';
 import splitKeyboardAir from './split-keyboard-air';
 import splitKeyboardPro from './split-keyboard-pro';
 
 // All products, line by line, in the order of the menu and the home page.
 export const products: Product[] = [
-  pageTurner, splitKeyboard120, solidKeyboard120, splitKeyboardAir, solidKeyboardAir, splitKeyboardPro, solidKeyboardPro,
+  pageTurner, splitKeyboard120, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAir, splitKeyboardPro, solidKeyboardPro,
 ];
 
 /** The keyboards that come in several kinds. Each family has a page of its own and one that compares its products. */

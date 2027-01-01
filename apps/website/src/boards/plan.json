@@ -5,7 +5,9 @@
     "back-silkscreen": "#b04a63",
     "front-copper": "#d3302f",
     "front-mask": "#a63cc0",
-    "front-silkscreen": "#9a7200"
+    "front-silkscreen": "#9a7200",
+    "inner-one-copper": "#527118",
+    "inner-two-copper": "#aa487d"
   },
   "products": {
     "page-turner": [
@@ -26,6 +28,10 @@
     ],
     "split-keyboard-air": [
       "keyboard/pcb/board"
+    ],
+    "split-keyboard-air-se": [
+      "split-keyboard-air-se/pcb/left",
+      "split-keyboard-air-se/pcb/right"
     ],
     "split-keyboard-pro": [
       "split-keyboard-pro/pcb/left",
@@ -807,6 +813,304 @@
             0.3
           ],
           "count": 150
+        }
+      ]
+    },
+    "split-keyboard-air-se/pcb/left": {
+      "sources": {
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Cu.gbl": "eea9ed6c7a542a26",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Mask.gbs": "aec634e77731689b",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Paste.gbp": "8ff00fa2a4704e4f",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Silkscreen.gbo": "dd142adaf958cf47",
+        "split-keyboard-air-se/pcb/left/gerber/left-Edge_Cuts.gm1": "e5564d536d723c13",
+        "split-keyboard-air-se/pcb/left/gerber/left-F_Cu.gtl": "7f450d8dbd688f00",
+        "split-keyboard-air-se/pcb/left/gerber/left-F_Mask.gts": "0796fb208d61c4ac",
+        "split-keyboard-air-se/pcb/left/gerber/left-F_Silkscreen.gto": "deb8a8e2c9f417e8",
+        "split-keyboard-air-se/pcb/left/gerber/left-In1_Cu.g1": "d47a5afa4fca814e",
+        "split-keyboard-air-se/pcb/left/gerber/left-In2_Cu.g2": "cb40698bafcae18f",
+        "split-keyboard-air-se/pcb/left/gerber/left-NPTH.drl": "7b4ef37e95261275",
+        "split-keyboard-air-se/pcb/left/gerber/left-PTH.drl": "30bf98c1650a0a16",
+        "split-keyboard-air-se/pcb/left/left.kicad_pcb": "6c197aa32226c83b",
+        "split-keyboard-air-se/pcb/left/left.kicad_sch": "7725b3dc35e50d4e"
+      },
+      "size": [
+        132.41,
+        89.55
+      ],
+      "frames": {
+        "back-copper": [
+          133.41,
+          90.55
+        ],
+        "back-mask": [
+          133.41,
+          90.55
+        ],
+        "back-parts": [
+          133.41,
+          90.55
+        ],
+        "circuit": [
+          537.95,
+          388.08
+        ],
+        "front-copper": [
+          133.41,
+          90.55
+        ],
+        "front-mask": [
+          133.41,
+          90.55
+        ],
+        "front-parts": [
+          133.41,
+          90.55
+        ],
+        "inner-one-copper": [
+          133.41,
+          90.55
+        ],
+        "inner-two-copper": [
+          133.41,
+          90.55
+        ],
+        "measures": [
+          152.7,
+          114.11
+        ],
+        "outline": [
+          133.41,
+          90.55
+        ]
+      },
+      "layers": 4,
+      "thickness": 1.6,
+      "colour": null,
+      "finish": null,
+      "parts": 103,
+      "holes": [
+        {
+          "mark": "A",
+          "kind": "bare",
+          "size": [
+            0.65
+          ],
+          "count": 2
+        },
+        {
+          "mark": "B",
+          "kind": "bare",
+          "size": [
+            1.15
+          ],
+          "count": 3
+        },
+        {
+          "mark": "C",
+          "kind": "bare",
+          "size": [
+            1.4
+          ],
+          "count": 1
+        },
+        {
+          "mark": "D",
+          "kind": "bare",
+          "size": [
+            2.2
+          ],
+          "count": 3
+        },
+        {
+          "mark": "E",
+          "kind": "bare",
+          "size": [
+            3.0
+          ],
+          "count": 56
+        },
+        {
+          "mark": "F",
+          "kind": "bare",
+          "size": [
+            5.1
+          ],
+          "count": 28
+        },
+        {
+          "mark": "G",
+          "kind": "plated",
+          "size": [
+            0.6,
+            1.2
+          ],
+          "count": 2
+        },
+        {
+          "mark": "H",
+          "kind": "plated",
+          "size": [
+            0.6,
+            1.7
+          ],
+          "count": 2
+        },
+        {
+          "mark": null,
+          "kind": "via",
+          "size": [
+            0.2
+          ],
+          "count": 190
+        }
+      ]
+    },
+    "split-keyboard-air-se/pcb/right": {
+      "sources": {
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Cu.gbl": "1b3f87946099348b",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Mask.gbs": "fc8888d4547ba137",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Paste.gbp": "000bcae79e9e7fde",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Silkscreen.gbo": "54ce3c0435941eb4",
+        "split-keyboard-air-se/pcb/right/gerber/right-Edge_Cuts.gm1": "77916d112db52d11",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Cu.gtl": "f26f495c2f899b3b",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Mask.gts": "a1a4f24c564ffbc2",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Silkscreen.gto": "190de84d2e3ec942",
+        "split-keyboard-air-se/pcb/right/gerber/right-In1_Cu.g1": "ff605973d8235b68",
+        "split-keyboard-air-se/pcb/right/gerber/right-In2_Cu.g2": "bacf0544f7803f44",
+        "split-keyboard-air-se/pcb/right/gerber/right-NPTH.drl": "9677de5cde4222b8",
+        "split-keyboard-air-se/pcb/right/gerber/right-PTH.drl": "765820de393a660a",
+        "split-keyboard-air-se/pcb/right/right.kicad_pcb": "922d485456ccd93d",
+        "split-keyboard-air-se/pcb/right/right.kicad_sch": "2b93776926ba0368"
+      },
+      "size": [
+        160.99,
+        90.25
+      ],
+      "frames": {
+        "back-copper": [
+          161.99,
+          91.25
+        ],
+        "back-mask": [
+          161.99,
+          91.25
+        ],
+        "back-parts": [
+          161.99,
+          91.25
+        ],
+        "circuit": [
+          537.95,
+          386.69
+        ],
+        "front-copper": [
+          161.99,
+          91.25
+        ],
+        "front-mask": [
+          161.99,
+          91.25
+        ],
+        "front-parts": [
+          161.99,
+          91.25
+        ],
+        "inner-one-copper": [
+          161.99,
+          91.25
+        ],
+        "inner-two-copper": [
+          161.99,
+          91.25
+        ],
+        "measures": [
+          185.65,
+          120.11
+        ],
+        "outline": [
+          161.99,
+          91.25
+        ]
+      },
+      "layers": 4,
+      "thickness": 1.6,
+      "colour": null,
+      "finish": null,
+      "parts": 131,
+      "holes": [
+        {
+          "mark": "A",
+          "kind": "bare",
+          "size": [
+            0.65
+          ],
+          "count": 2
+        },
+        {
+          "mark": "B",
+          "kind": "bare",
+          "size": [
+            1.15
+          ],
+          "count": 3
+        },
+        {
+          "mark": "C",
+          "kind": "bare",
+          "size": [
+            1.4
+          ],
+          "count": 1
+        },
+        {
+          "mark": "D",
+          "kind": "bare",
+          "size": [
+            2.2
+          ],
+          "count": 3
+        },
+        {
+          "mark": "E",
+          "kind": "bare",
+          "size": [
+            3.0
+          ],
+          "count": 68
+        },
+        {
+          "mark": "F",
+          "kind": "bare",
+          "size": [
+            5.1
+          ],
+          "count": 34
+        },
+        {
+          "mark": "G",
+          "kind": "plated",
+          "size": [
+            0.6,
+            1.2
+          ],
+          "count": 2
+        },
+        {
+          "mark": "H",
+          "kind": "plated",
+          "size": [
+            0.6,
+            1.7
+          ],
+          "count": 2
+        },
+        {
+          "mark": null,
+          "kind": "via",
+          "size": [
+            0.2
+          ],
+          "count": 245
         }
       ]
     },

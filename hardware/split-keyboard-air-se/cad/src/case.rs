@@ -79,7 +79,7 @@ pub fn bearing(case: &Case, y: f64) -> f64 {
     (bottom(case, y) + 1.50).max(SHELF + SLOT + 0.30 - LENGTH)
 }
 /// A case screw from below and its nut.
-fn bolt(case: &Case, [x, y, turn]: [f64; 3]) -> [M; 2] {
+pub fn bolt(case: &Case, [x, y, turn]: [f64; 3]) -> [M; 2] {
     let z = bearing(case, y);
     let [r, h] = HEAD;
     let cross = &block(-1.1, 1.1, -0.2, 0.2, -1., -0.3) + &block(-0.2, 0.2, -1.1, 1.1, -1., -0.3);

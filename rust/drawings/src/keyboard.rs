@@ -27,6 +27,7 @@ struct Half<'a> {
     /// Case and keys without the knob, and with it.
     body: Span<3>,
     end: f64,
+    wired: bool,
     knob: Span<3>,
     /// The outer side and the inner one, and where they stand in the view from above.
     outer: f64,
@@ -43,7 +44,7 @@ struct Half<'a> {
 }
 
 /// What is seen from outside. "@" stands for the half.
-const OUTSIDE: [&str; 12] = [
+const OUTSIDE: [&str; 15] = [
     "@/Deck",
     "@/Base",
     "@/Cap/*",
@@ -54,13 +55,16 @@ const OUTSIDE: [&str; 12] = [
     "@/Screw/*",
     "@/XIAO/USB-C",
     "@/XIAO/fine/USB-C tongue",
+    "@/PCB/Jack",
+    "@/PCB/USB",
+    "@/PCB/Tongue",
     "@Outlet/Shell",
     "@Outlet/Tongue",
 ];
 const CASE: [&str; 2] = ["@/Deck", "@/Base"];
 const KEYS: [&str; 2] = ["@/Cap/*", "@/Cover/*"];
 /// What the sections show besides.
-const INSIDE: [&str; 19] = [
+const INSIDE: [&str; 21] = [
     "@/Domes/*",
     "@/Sheet/*",
     "@/Foil/*",
@@ -77,6 +81,8 @@ const INSIDE: [&str; 19] = [
     "@/XIAO/Shield",
     "@/Case nut/*",
     "@/Nut/*",
+    "@/PCB/Board",
+    "@/PCB/Components",
     "@Board/Board",
     "@Board/SW1/*",
     "@Outlet/Wings",
@@ -105,7 +111,7 @@ impl Half<'_> {
         let covers = self.parts(&["@/Cover/*"]);
         let deck = self.m.pick(&[&covers[0]]).is_empty();
         let more: &[&str] = if deck { &["@/Deck"] } else { &[] };
-        [&KEYS[..], &["@/Knob"], more].concat()
+        [&KEYS[..], &["@/Knob", "@/PCB/Jack"], more].concat()
     }
     fn span(&self, names: &[&str]) -> Result<Span<3>> {
         let parts = self.parts(names);
@@ -221,6 +227,7 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         title,
         body: zero,
         end: 0.,
+        wired: !m.pick(&[&format!("{mark}/PCB/Jack")]).is_empty(),
         knob: zero,
         outer: 0.,
         inner: 0.,
@@ -233,8 +240,6 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         magnet: None,
     };
     h.body = h.span(&[&CASE[..], &KEYS].concat())?;
-    h.knob = h.span(&["@/Knob"])?;
-    h.end = h.knob.high[1];
     (h.outer, h.inner) = if right {
         (h.body.high[0], h.body.low[0])
     } else {
@@ -242,34 +247,42 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
     };
     // The openings in the rear wall, where their edges are straight.
     let base = h.parts(&["@/Base"]).remove(0);
-    let mut ports = vec![h.span(&["@/XIAO/USB-C"])?];
-    // The wall leans, so its face is taken above the port and followed down to it.
-    let (usb, up) = (ports[0], h.cut(&["@/Base"], 0, ports[0].middle()[0])?);
+    h.magnet = place(&h)?;
+    let (first, second) = if h.wired {
+        ("@/PCB/Jack", "@/PCB/USB")
+    } else {
+        ("@/XIAO/USB-C", "@Outlet/Shell")
+    };
+    let port = h.span(&[first])?;
+    // The wall leans. Follow its face from below the jack or above the USB port.
+    let up = h.cut(&["@/Base"], 0, port.middle()[0])?;
     let face = |z: f64| crossings(&up, 0, z).last().copied().context("no rear wall");
-    let (high, low) = (face(usb.high[2] + 2.)?, face(usb.high[2] + 1.)?);
-    let wall = low - (high - low) * (1. + usb.size()[2] / 2.) - 0.35;
+    let z0 = if h.wired {
+        h.body.low[2] + 1.5
+    } else {
+        port.high[2] + 1.
+    };
+    let low = face(z0)?;
+    let lean = face(z0 + 1.)? - low;
+    let wall = low + lean * (port.middle()[2] - z0) - 0.35;
     h.wall = wall;
-    if right {
-        ports.push(h.span(&["@Outlet/Shell"])?);
-    }
     // A socket may have more behind its mouth, so the place of each is that of its rear end.
     let mouth = |name: &str, whole: &Span<3>| {
         let parts = h.parts(&[name]);
         let points = m.pick(&[&parts[0]]).into_iter().flat_map(|p| &p.points);
         Span::of(points.filter(|p| p[1] > whole.high[1] - 0.5).copied()).middle()
     };
-    let mut mouths = vec![mouth("@/XIAO/USB-C", &ports[0])];
+    let mut mouths = vec![mouth(first, &port)];
     if right {
-        mouths.push(mouth("@Outlet/Shell", &ports[1]));
+        mouths.push(mouth(second, &h.span(&[second])?));
     }
     // An opening that leans with the keys is measured where it leaves the wall: followed from two planes to the face.
-    let lean = high - low;
     let open = |at: P2| -> Result<Span<2>> {
         let mut a = m.opening(&base, 1, wall, at)?.span();
         let b = m.opening(&base, 1, wall - 0.2, at)?.span();
         let out = |z: f64, before: f64| {
             let rise = (z - before) / 0.2;
-            let face = low - lean * (usb.high[2] + 1.);
+            let face = low - lean * z0;
             (z + rise * (face - wall)) / (1. - rise * lean)
         };
         if (a.low[1] - b.low[1]).abs() > 1e-3 {
@@ -281,13 +294,18 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         .iter()
         .map(|p| open([p[0], p[2]]))
         .collect::<Result<_>>()?;
+    if h.wired {
+        h.end = port.high[1];
+        return Ok(h);
+    }
+    h.knob = h.span(&["@/Knob"])?;
+    h.end = h.knob.high[1];
     h.power = open([h.knob.middle()[0], h.ports[0].middle()[1]])?;
     h.button = h
         .cut(&["@/Knob"], 1, h.end - 0.5)?
         .first()
         .context("no knob")?
         .span();
-    h.magnet = place(&h)?;
     Ok(h)
 }
 
@@ -339,13 +357,22 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     f.anchor = f.at(mid);
     f.frame = Span::of([f.at([x0, y0, 0.]), f.at([x1, y1, 0.])]);
     f.dim(Below, [x0, y0, 0.], [x1, y0, 0.]);
-    f.dim(h.out, [h.outer, y0, 0.], [h.knob.middle()[0], h.end, 0.]);
+    let end = if h.wired {
+        h.ports[0].middle()[0]
+    } else {
+        h.knob.middle()[0]
+    };
+    f.dim(h.out, [h.outer, y0, 0.], [end, h.end, 0.]);
     if left {
         let port = h.ports[0].middle()[0];
         f.plane([[port, y0, 0.], [port, y1, 0.]], 'B', [-1., 0.]);
         let row = h.span(&["@/Cap/D"])?.middle();
         f.plane([[x0, row[1], 0.], [x1, row[1], 0.]], 'N', [0., -1.]);
         f.plane([[row[0], y0, 0.], [row[0], y1, 0.]], 'M', [-1., 0.]);
+    }
+    if h.wired && !left {
+        let port = h.ports[1].middle()[0];
+        f.plane([[port, y0, 0.], [port, y1, 0.]], 'A', [-1., 0.]);
     }
     if h.mark != "L" {
         f.ring([x1 - 2.5, y0 + 2.5, 0.], 4., 'C');
@@ -388,11 +415,16 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     f.frame = Span::of([f.at([x0, 0., desk]), f.at([x1, 0., top])]);
     let rear = |q: P2| [q[0], y1, q[1]];
     let near = |x: f64| if x - x0 < x1 - x { x0 } else { x1 };
-    for p in h.ports.iter().chain([&h.power]) {
+    for p in h.ports.iter().chain((!h.wired).then_some(&h.power)) {
         f.middle(Below, [near(p.middle()[0]), y1, desk], rear(p.middle()), 2.);
     }
     // Seen from behind, the left side stands on the right.
-    let all = || h.ports.iter().chain([&h.power]).map(Span::middle);
+    let all = || {
+        h.ports
+            .iter()
+            .chain((!h.wired).then_some(&h.power))
+            .map(Span::middle)
+    };
     let far = |p: &P2| (p[0] - near(p[0])).abs();
     let first = all()
         .min_by(|a, b| far(a).total_cmp(&far(b)))
@@ -404,19 +436,26 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     if let Some(p) = other.min_by(|a, b| far(a).total_cmp(&far(b))) {
         f.middle(side(p[0]), [near(p[0]), y1, desk], rear(p), 5.2);
     }
-    if left {
+    if h.wired {
+        if left {
+            f.ring(rear(h.ports[0].middle()), 5., 'F');
+        } else {
+            f.ring(rear(h.ports[1].middle()), 7., 'E');
+        }
+    } else if left {
         f.ring(rear(h.ports[0].middle()), 7., 'E');
         f.ring(rear(h.power.middle()), 5., 'F');
     }
     figures.push(f);
 
+    let bottom = [&CASE[..], &KEYS, &["@/Knob", "@/Door/*", "@/Door screw/*"]].concat();
     let mut f = h.view(
         "bottom",
         "Underside",
         "밑면",
         1.,
         BOTTOM,
-        &[&CASE[..], &KEYS, &["@/Knob", "@/Door/*", "@/Door screw/*"]].concat(),
+        if h.wired { &OUTSIDE } else { &bottom },
     )?;
     f.near = FAR;
     f.short = 4.;
@@ -439,6 +478,13 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
         // Without it the size stands here too.
         f.dim(Below, [x0, y1, 0.], [x1, y1, 0.]);
         f.dim(Left, [x1, y0, 0.], [x1, y1, 0.]);
+    }
+    if h.wired {
+        if left {
+            f.ring(h.span(&["@/Screw/0"])?.middle(), 3.5, 'G');
+        }
+        figures.push(f);
+        return Ok(figures);
     }
     for n in ["1", "2"] {
         let d = h.span(&[&format!("@/Door/{n}")])?;

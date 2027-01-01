@@ -13,10 +13,12 @@ for (const slug of slugs) test(slug, () => {
   // The spec page rounds to one decimal. The widths of two halves stand where the file fills them in.
   const specs = readFileSync(new URL(`products/${slug}.ts`, source), 'utf8');
   const same = (mm: number, said: string) => Math.abs(mm - Number(said)) < 0.0501;
-  const [, deep, high] = specs.match(/\['size', [`'].*? × ([\d.]+) × ([\d.]+) mm/)!;
+  const [, deep, high] = specs.match(/(?:\['size', [`']|const size = .*?=> `).*? × ([\d.]+) × ([\d.]+) mm/)!;
   const widths = [...specs.matchAll(/'(\d+(?:\.\d)?)(?: × |')/g)].map(found => found[1]);
   for (const [x, y, z] of plan.size) {
-    assert.ok(same(y, deep) && same(z, high), `${y} × ${z} for ${deep} × ${high}`);
+    // Air SE quotes the rear clearance rounded up to the next tenth.
+    const heightMatches = slug === 'split-keyboard-air-se' ? Math.ceil(z * 10) === Number(high) * 10 : same(z, high);
+    assert.ok(same(y, deep) && heightMatches, `${y} × ${z} for ${deep} × ${high}`);
     assert.ok(widths.some(said => same(x, said)), `${x} wide`);
   }
   for (const chain of plan.chains) {

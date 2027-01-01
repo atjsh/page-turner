@@ -101,9 +101,13 @@ def ground(s, reach):
     far = CONTACT
     if "gap" in s:
         # Less and less towards the middle between two halves. share() in light.ts does the same for the 3D model.
-        middle, clear = s["gap"]
+        clear, *middles = s["gap"]
         x = add("SeparateXYZ", where).outputs["X"]
-        far = add("Math", x, middle, operation="SUBTRACT").outputs[0]
+        far = add("Math", x, middles[0], operation="SUBTRACT").outputs[0]
+        for middle in middles[1:]:
+            other = add("Math", x, middle, operation="SUBTRACT").outputs[0]
+            far = add("Math", add("Math", far, operation="ABSOLUTE").outputs[0],
+                      add("Math", other, operation="ABSOLUTE").outputs[0], operation="MINIMUM").outputs[0]
         far = add("Math", far, clear, operation="DIVIDE").outputs[0]
         far = add("Math", far, far, operation="MULTIPLY").outputs[0]
         far = add("Math", far, 1, operation="MINIMUM").outputs[0]

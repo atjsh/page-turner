@@ -2,7 +2,7 @@
 light and with the lens of Page Turner's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
-Add --pair before the Split Keyboard name for the home page, with its Solid Keyboard to the right.
+Add --pair before the Split Keyboard name for the home page, with the other keyboards of its line to the right.
 """
 
 import sys
@@ -59,10 +59,9 @@ def model(s, halves, widest):
         corners = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
         return Vector(map(min, zip(*corners))), Vector(map(max, zip(*corners)))
 
-    every = load(product)
-    if halves == "LR":
+    def split(every):
         # Only the assembled keyboard turns. Record the placement for the closed 3D view and AR.
-        left, right = of("L"), of("R")
+        left, right = ([o for o in every if f"-{side}" in o.name] for side in "LR")
         a, b = box(left)[1], box(right)[0]
         b.y = box(right)[1].y
         a.z = b.z = 0
@@ -79,7 +78,11 @@ def model(s, halves, widest):
             o.location.y += shift
         bpy.context.view_layer.update()
         s["split"] = {"angle": TURN, "left": list(a.xy), "right": list(b.xy), "apart": apart, "shift": shift, "clear": CLEAR}
-        between = (a.x + b.x) / 2
+        return (a.x + b.x) / 2
+
+    every = load(product)
+    if halves == "LR":
+        between = split(every)
 
     low, high = box(of(widest))
     scale = FRAME * FILL / (high.x - low.x)
@@ -91,21 +94,28 @@ def model(s, halves, widest):
         if o not in parts:
             bpy.data.objects.remove(o)
     if pair:
-        # Centre the combined width. Align the front edge of the Solid with the front of the Split.
-        solid = load(product.replace("split-", "solid-"))
-        left, right = box(solid)
-        half = (high.x - low.x + GAP + right.x - left.x) / 2
-        for o in parts:
-            o.location.x -= half + low.x
-        between -= half + low.x
-        for o in solid:
-            o.location.x += half - right.x
-            o.location.y += low.y - left.y
-        parts += solid
+        line = product.removesuffix("-se")
+        groups = [parts]
+        gaps = [between]
+        if line != product:
+            groups.append(load(line))
+            gaps.append(split(groups[-1]))
+        groups.append(load(line.replace("split-", "solid-")))
+        bounds = [box(group) for group in groups]
+        x = -(sum(b.x - a.x for a, b in bounds) + GAP * (len(groups) - 1)) / 2
+        scale = FRAME / (1155 if len(groups) == 3 else PAIR_WIDTH)
+        parts = []
+        for i, (group, (a, b)) in enumerate(zip(groups, bounds)):
+            for o in group:
+                o.location.x += x - a.x
+                o.location.y += low.y - a.y
+            if i < len(gaps):
+                gaps[i] += x - a.x
+            x += b.x - a.x + GAP
+            parts.extend(group)
         bpy.context.view_layer.update()
-        scale = FRAME / PAIR_WIDTH
     if halves == "LR":
-        s["gap"] = [between * scale, CLEAR * scale]
+        s["gap"] = [CLEAR * scale, *(x * scale for x in (gaps if pair else [between]))]
     place = Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
     for o in parts:
         o.matrix_world = place @ o.matrix_world

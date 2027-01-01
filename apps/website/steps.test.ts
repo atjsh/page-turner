@@ -35,7 +35,7 @@ function stepsOf(file: string): Record<string, { seconds: number; paths: unknown
 
 /** All of them by the product with the drawing and its name, as the guides give them. */
 const steps = Object.fromEntries(products.flatMap(product => readdirSync(new URL('public', import.meta.url))
-  .filter(file => file.startsWith(product) && file.endsWith('.steps.glb.gz'))
+  .filter(file => file.startsWith(product + '.') && file.endsWith('.steps.glb.gz'))
   .flatMap(file => Object.entries(stepsOf(file)).map(([name, step]) => [`${product}/${name}`, step]))));
 
 for (const product of products) test(`${product}: every 3D step is in a guide`, () => {
@@ -54,6 +54,16 @@ for (const product of products) test(`${product}: 3D steps mark what the text so
     if (marks) marked++;
   }
   assert.ok(marked >= (product.endsWith('-120') ? 3 : 5));
+});
+
+test('Air SE solders both tabs of each socket exactly once', () => {
+  for (const [side, count] of [['L', 28], ['R', 34]] as const) {
+    const joints = Object.entries(steps).filter(([name]) => name.startsWith('split-keyboard-air-se/'))
+      .flatMap(([, step]) => Object.keys(step.lands ?? {})).filter(name => name.startsWith(side + '/'));
+    const sockets = new Set(joints.map(name => name.split(' ')[0]));
+    assert.equal(sockets.size, count);
+    assert.deepEqual(joints.sort(), [...sockets].flatMap(name => [name + ' 0', name + ' 1']).sort());
+  }
 });
 
 for (const slug of products.filter(name => name.endsWith('-pro'))) test(`${slug}: each cut lead is soldered once`, () => {

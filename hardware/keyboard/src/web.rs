@@ -8,12 +8,16 @@ use crate::{
     board::PCB,
     covers,
     fasteners::head,
-    guide::{folder, unit::Unit, wires::Wire},
+    guide::{
+        folder,
+        unit::{Layout, Unit},
+        wires::Wire,
+    },
     keys::Key,
     seats::rects,
     *,
 };
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use cad::{
     glb::{self, Mesh, Meshes},
     leaded::between,
@@ -49,7 +53,7 @@ pub struct Scene<'a> {
     pub model: Model,
     /// The same sockets with diodes, by the places of diode and joints.
     sockets: IndexMap<Vec<i64>, String>,
-    unit: &'a Unit<'a>,
+    unit: &'a Layout<'a>,
     stand: Stand,
 }
 
@@ -173,7 +177,9 @@ impl<'a> Scene<'a> {
         let at = tilted([x, y, 0.], key.turn.into());
         self.model
             .put(part("Switch", "switch").of(id), "switch", at, &[]);
-        self.socket(key, joints);
+        if !joints.is_empty() {
+            self.socket(key, joints);
+        }
         if let Some([a, b]) = key.stabiliser {
             let half = (b - a) / 2.;
             let shape = format!("stabiliser-{}", (half * 2e4).round() / 1e4);
@@ -193,9 +199,9 @@ impl<'a> Scene<'a> {
         Ok(())
     }
 
-    fn bay(&mut self, i: usize, bay: &Bay) {
+    fn bay(&mut self, unit: &Unit, i: usize, bay: &Bay) {
         let frame = self.case().frame;
-        let [x, turn] = self.unit.cells[i];
+        let [x, turn] = unit.cells[i];
         let y = 13.30 + frame.height() * (PI / 60.).sin() / (PI / 60.).cos();
         // The guide marks the wire above the tab. Seat its solder on the metal.
         let solder = ["+", "-"].map(|sign| {
@@ -207,7 +213,7 @@ impl<'a> Scene<'a> {
             x,
             turn,
             back: 0.,
-            door: self.unit.doors[i],
+            door: unit.doors[i],
             solder: &solder,
             nut: model::NUT,
         };
@@ -215,8 +221,8 @@ impl<'a> Scene<'a> {
     }
 
     /// Controller, power switch and the shared board.
-    fn rear(&mut self) {
-        let (unit, side, case) = (self.unit, self.side(), self.case());
+    fn rear(&mut self, unit: &Unit) {
+        let (side, case) = (self.side(), self.case());
         let lands = if unit.plus {
             to_solid(&self.source(&format!("{side}/XIAO/fine/Edge pads")))
         } else {
@@ -248,10 +254,10 @@ impl<'a> Scene<'a> {
         );
     }
 
-    /// All of it. `joints` are those of the matrix wires at each key.
-    pub fn unit(
+    /// The case and keys. `joints` are those of the matrix wires at each key.
+    pub fn layout(
         &mut self,
-        unit: &'a Unit<'a>,
+        unit: &'a Layout<'a>,
         stand: Stand,
         joints: &IndexMap<[String; 2], Vec<String>>,
     ) -> Result<()> {
@@ -264,16 +270,31 @@ impl<'a> Scene<'a> {
         self.model.print("Base", "base", level([0.; 3], 0.), base);
         for key in &unit.keys {
             let own = joints.get(&[side.to_owned(), unit.name(key)]);
+            ensure!(
+                joints.is_empty() || key.cover() || own.is_some(),
+                "missing wire at {}",
+                key.id
+            );
             self.key(key, own.map_or(&[], Vec::as_slice))?;
         }
+        Ok(())
+    }
+
+    pub fn unit(
+        &mut self,
+        unit: &'a Unit<'a>,
+        stand: Stand,
+        joints: &IndexMap<[String; 2], Vec<String>>,
+    ) -> Result<()> {
+        self.layout(unit, stand, joints)?;
         for (i, &[x, y, turn]) in unit.screws.iter().enumerate() {
             let z = head(y);
             self.model.screw(i, [x, y, z], [x, y, z - 3.80], turn);
         }
         for (i, bay) in unit.bays.iter().enumerate() {
-            self.bay(i, bay);
+            self.bay(unit, i, bay);
         }
-        self.rear();
+        self.rear(unit);
         Ok(())
     }
 }
@@ -308,7 +329,7 @@ pub fn joints(wires: &[Wire], tag: impl Fn(&str) -> &str) -> IndexMap<[String; 2
 
 impl<'a> Scene<'a> {
     /// Begins with the parts of the guide.
-    pub fn new(product: &str, unit: &'a Unit<'a>, stand: Stand) -> Result<Self> {
+    pub fn new(product: &str, unit: &'a Layout<'a>, stand: Stand) -> Result<Self> {
         let source = folder().join(format!("{product}.glb"));
         Ok(Self {
             source: glb::read(&source).context("Run guide first")?,

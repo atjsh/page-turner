@@ -72,7 +72,7 @@ test('how the shared prints lie on the bed for FDM', () => {
   }
 });
 
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|120)$/.test(d.slug))) {
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|120|air-se)$/.test(d.slug))) {
   test(`${name}: the assembly files and the Gerber ZIP come from one board`, () => {
     const side = name.match(/-(left|right)-board$/)?.[1] ?? 'solid';
     const path = `../../hardware/${slug}/pcb/${side}`;
@@ -108,4 +108,19 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls')))
     return Array(Number(count ?? 1)).fill(cap);
   });
   assert.deepEqual(prints.sort(), caps.map(row => row.file).sort());
+});
+
+test('Air SE has 62 caps per fit, four case prints and both USB images', () => {
+  const slug = 'split-keyboard-air-se';
+  const prints = Object.keys(files(slug + '-sls'));
+  assert.deepEqual(prints.filter(file => !file.includes('cap-')).sort(), ['left-base.stl', 'left-deck.stl', 'right-base.stl', 'right-deck.stl']);
+  for (const fit of ['', 'tight/', 'wide/']) {
+    const caps = prints.filter(file => file.startsWith(fit + 'cap-'));
+    assert.equal(caps.reduce((n, file) => n + Number(file.match(/-x(\d+)\.stl$/)![1]), 0), 62);
+  }
+  const firmware = files(slug + '-firmware');
+  for (const side of ['left', 'right']) {
+    const name = `split_keyboard_air_se_${side}.uf2`;
+    assert.deepEqual(Buffer.from(firmware[name]), readFileSync('../../firmware/images/' + name));
+  }
 });

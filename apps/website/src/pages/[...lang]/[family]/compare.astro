@@ -1,10 +1,11 @@
 ---
-// The products of a family in three columns.
+// The products of a family side by side.
 import { Picture } from 'astro:assets';
 import Layout from '../../../Layout.astro';
 import { light, lines, rows } from '../../../compare';
 import { tile } from '../../../gallery';
 import { address, languages, speak, type Language } from '../../../i18n';
+import { hasBattery } from '../../../products/shared';
 import { families } from '../../../products';
 
 export const getStaticPaths = () => languages.flatMap(language => families.map(family => (
@@ -14,9 +15,9 @@ const { language, family, family: { slug, products } } = Astro.props as { langua
 const t = speak(language);
 const title = t(`${slug}.compare`);
 ---
-<Layout language={language} path={`/${slug}/compare/`} title={title} description={t('families.comparison', { name: t(`${slug}.name`) })} product={family}>
+<Layout language={language} path={`/${slug}/compare/`} title={title} description={t(slug === 'split-keyboard' ? 'families.splitComparison' : 'families.comparison', { name: t(`${slug}.name`) })} product={family}>
   <h1>{title}</h1>
-  <table class="compare">
+  <table class:list={['compare', { four: products.length === 4 }]}>
     <thead>
       <tr>
         {products.map(product => (
@@ -32,7 +33,7 @@ const title = t(`${slug}.compare`);
     {rows.map(row => (
       <tbody>
         <tr><th scope="rowgroup" colspan={products.length}>{t(`specs.${row}`)}{row === 'life' && <small>{t('specs.calculated')}</small>}</th></tr>
-        <tr>{products.map(product => <td>{lines(language, product, row).map(line => <span>{line}</span>)}{row === 'weight' && <small>{light(language, product)}</small>}</td>)}</tr>
+        <tr>{products.map(product => <td>{lines(language, product, row).map(line => <span>{line}</span>)}{row === 'weight' && hasBattery(product.specs[0].rows) && <small>{light(language, product)}</small>}</td>)}</tr>
       </tbody>
     ))}
   </table>

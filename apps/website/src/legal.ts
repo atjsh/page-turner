@@ -9,7 +9,8 @@ export const license = text.trim().split(/\n{2,}/).map(paragraph => paragraph.re
 
 /** The legal notice of a product or a family, or of the pages about none, in sentences. */
 export function notice(language: Language, product?: string) {
-  const { marks, magsafe, other, site, product: own, family } = i18next.getResource(language.code, 'translation', 'legal') as typeof en.legal;
+  const { marks, wired, magsafe, other, site, product: own, family } = i18next.getResource(language.code, 'translation', 'legal') as typeof en.legal;
+  if (product === 'split-keyboard-air-se') return [marks[1], magsafe, other, own[0], wired];
   const several = families.some(({ slug }) => slug === product);
   return [...marks, ...(several || product === 'split-keyboard-air' ? [magsafe] : []), other, ...(several ? family : product ? own : [site])];
 }

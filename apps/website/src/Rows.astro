@@ -1,7 +1,7 @@
 ---
 // Lines of the specifications. The weight needs the tables of all that it weighs, for their batteries.
 import { speak, type Language } from './i18n';
-import { without } from './products/shared';
+import { hasBattery, without } from './products/shared';
 import type { Row } from './sequence';
 
 const { language, rows, tables = [rows], tens } = Astro.props as { language: Language; rows: Row[]; tables?: Row[][]; tens?: boolean };
@@ -13,7 +13,7 @@ const t = speak(language, 'specs');
       <dt>{t(name)}</dt>
       <dd>
         {typeof value === 'string' ? value : 'word' in value ? t(value.word) : t('months', value)}
-        {(name === 'weight' || name === 'overallWeight') && <small>{t('without', without(tables, value as string, tens))}</small>}
+        {(name === 'weight' || name === 'overallWeight') && tables.some(hasBattery) && <small>{t('without', without(tables, value as string, tens))}</small>}
         {name === 'life' && <small>{t('calculated')}</small>}
       </dd>
     </Fragment>

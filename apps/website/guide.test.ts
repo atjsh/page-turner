@@ -1,6 +1,6 @@
 // The user guides say what the firmware and the drawings do.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { layers, rows } from './src/manual/keymap.ts';
 
@@ -99,4 +99,11 @@ for (const [product, sides] of [['split-keyboard-air', ['R', 'L']], ['solid-keyb
     const angle = Math.atan2(Number(way_y), Number(way_x)) - Math.atan2(Number(tab_y) - places[key][1], Number(tab_x) - places[key][0]);
     assert.equal(Math.round((angle * 180 / Math.PI + 720) % 360 / 10) * 10, ({ 1: 280, 2: 100, 3: 190 } as Record<string, number>)[shape], key);
   }
+});
+
+test('no guide has the name of an empty value in its text', () => {
+  const folder = new URL('src/manual/', import.meta.url);
+  const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.mdx'));
+  assert.ok(files.length > 20);
+  for (const file of files) assert.doesNotMatch(readFileSync(new URL(file, folder), 'utf8'), /\b(undefined|NaN)\b|\[object /, file);
 });

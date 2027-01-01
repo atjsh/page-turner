@@ -15,7 +15,8 @@ for (const [path, { frames, ...drawn }] of Object.entries({ ...plan.wirings, ...
     assert.ok(size > 500 && size < 300_000, `${name}: ${size}`);
   }
   if (!('holes' in drawn)) return;
-  assert.equal(parts(read(path, 'kicad_sch')).length, drawn.parts);
+  assert.equal(Object.keys(frames).filter(name => name.endsWith('-copper')).length, drawn.layers);
+  assert.equal(parts(read(path, 'kicad_sch')).filter(part => !part.Reference.startsWith('TP')).length, drawn.parts);
   assert.equal(size(read(path, 'kicad_pcb')), `${drawn.size.join('\u00a0×\u00a0')}\u00a0mm`);
 });
 

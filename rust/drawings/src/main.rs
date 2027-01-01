@@ -45,6 +45,12 @@ fn main() -> Result<()> {
     let state = String::from_utf8(log.stdout)?.trim().to_string();
     let mut book = match &product[..] {
         "page-turner" => page_turner::book(&model, state)?,
+        "split-keyboard-air-se" => keyboard::split(
+            &model,
+            words("Split Keyboard Air SE", "스플릿 키보드 에어 SE"),
+            ISLET,
+            state,
+        )?,
         "split-keyboard-air" => keyboard::split(
             &model,
             words("Split Keyboard Air", "스플릿 키보드 에어"),

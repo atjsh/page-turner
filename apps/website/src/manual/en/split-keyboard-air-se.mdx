@@ -1,0 +1,260 @@
+---
+description: Order the boards, solder the sockets and assemble both halves of the Split Keyboard Air SE.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Print from './keyboard/pro-print.mdx';
+import Grease from './keyboard/grease.mdx';
+
+## Parts and tools
+
+![Rear view with a 3.5 mm jack on each half and USB-C on the right half](../split-keyboard-air-se/rear.en.svg)
+
+<PartTable language={props.language} product="split-keyboard-air-se" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-air-se" table={0} />
+
+You need a fine-tipped soldering iron, solder, metal tweezers, a Phillips screwdriver, grease safe for plastic, a USB-C data cable and a computer.
+
+Use a straight-through four-pole 3.5 mm cable (TRRS) with plug bodies no more than 8 mm across.
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`split-keyboard-air-se-sls.zip`](../split-keyboard-air-se-sls.zip) |
+| Left board | [`split-keyboard-air-se-left-board.zip`](../split-keyboard-air-se-left-board.zip) |
+| Right board | [`split-keyboard-air-se-right-board.zip`](../split-keyboard-air-se-right-board.zip) |
+| Firmware | [`split-keyboard-air-se-firmware.zip`](../split-keyboard-air-se-firmware.zip) |
+
+## Print the parts
+
+<Print />
+
+### Try the keycaps
+
+![One keycap over a switch](../split-keyboard-air/cap-trial.svg) ![A stabiliser and switch going into a wide keycap](../split-keyboard-air/cap-trial-wide.svg)
+
+1. Print one `cap-1u-x45` and one `cap-2.25u-x2` in each fit. Try the main folder first. Fit the wide keycap to a switch and a short stabiliser.
+2. If too tight, use `wide`. If loose, use `tight`. Print the rest in the same fit.
+
+## Order the boards
+
+Place two separate orders, one per half. The factory fits the small parts underneath. Leave the switch sockets off the assembly order.
+
+<Assembled order="each board download" finish="HASL" layers={4} />
+
+Check the preview for 75 placements on the left and 97 on the right. Both round jacks and both USB-C ports face the rear edge.
+
+## Solder the sockets
+
+> Unplug all cables before soldering. Work in a ventilated room.
+
+![Two round posts over the holes and two black pads for the socket tabs](../split-keyboard-air-se/socket.svg)
+
+Turn both boards component side up with the ports away from you. The thick outline shows the socket in hand. Fit its posts into the two holes, leaving the centre hole clear. Press flat and solder both tabs to the black pads.
+
+## Left board
+
+### Row 1 from the rear
+
+![Positions of the 7 sockets in this row](../split-keyboard-air-se/left-sockets-0.svg)
+
+1. Solder the 7 sockets in the orientation shown.
+
+### Row 2 from the rear
+
+![Positions of the 6 sockets in this row](../split-keyboard-air-se/left-sockets-1.svg)
+
+1. Solder the 6 sockets in the orientation shown.
+
+### Row 3 from the rear
+
+![Positions of the 6 sockets in this row](../split-keyboard-air-se/left-sockets-2.svg)
+
+1. Solder the 6 sockets in the orientation shown.
+
+### Row 4 from the rear
+
+![Positions of the 6 sockets in this row](../split-keyboard-air-se/left-sockets-3.svg)
+
+1. Solder the 6 sockets in the orientation shown.
+
+### Row 5 from the rear
+
+![Positions of the 3 sockets in this row](../split-keyboard-air-se/left-sockets-4.svg)
+
+1. Solder the 3 sockets in the orientation shown.
+
+## Right board
+
+### Row 1 from the rear
+
+![Positions of the 8 sockets in this row](../split-keyboard-air-se/right-sockets-0.svg)
+
+1. Solder the 8 sockets in the orientation shown.
+
+### Row 2 from the rear
+
+![Positions of the 8 sockets in this row](../split-keyboard-air-se/right-sockets-1.svg)
+
+1. Solder the 8 sockets in the orientation shown.
+
+### Row 3 from the rear
+
+![Positions of the 7 sockets in this row](../split-keyboard-air-se/right-sockets-2.svg)
+
+1. Solder the 7 sockets in the orientation shown.
+
+### Row 4 from the rear
+
+![Positions of the 8 sockets in this row](../split-keyboard-air-se/right-sockets-3.svg)
+
+1. Solder the 8 sockets in the orientation shown.
+
+### Row 5 from the rear
+
+![Positions of the 3 sockets in this row](../split-keyboard-air-se/right-sockets-4.svg)
+
+1. Solder the 3 sockets in the orientation shown.
+
+## Install the firmware
+
+Keep the boards separate. Connect only the board you are updating. A new board with empty flash opens the drive automatically.
+
+### Left firmware
+
+![USB-C and boot pads on the left board](../split-keyboard-air-se/left-boot.svg) ![GND and BOOT beside the processor](../split-keyboard-air-se/left-pads.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+2. Copy `split_keyboard_air_se_left.uf2` from [split-keyboard-air-se-firmware.zip](../split-keyboard-air-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Right firmware
+
+![USB-C and boot pads on the right board](../split-keyboard-air-se/right-boot.svg) ![GND and BOOT beside the processor](../split-keyboard-air-se/right-pads.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+2. Copy `split_keyboard_air_se_right.uf2` from [split-keyboard-air-se-firmware.zip](../split-keyboard-air-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Test both boards
+
+![Cable connections on the finished keyboard](../split-keyboard-air-se/connect.svg)
+
+1. Join the halves with the 3.5 mm cable and connect the right USB-C port to the computer. Either cable can go in first.
+2. With the boards on a non-conductive surface, briefly touch both tabs of each socket with the tweezers. Check the key in a keyboard tester. Test Fn with a number key.
+3. Unplug both cables.
+
+## Fit the stabilisers and nuts
+
+<Grease />
+
+Use the 76 mm wire for right Space and 24 mm wires for left Space, left Shift and Enter. The Enter wire faces the front and the others face the rear.
+
+### Left stabilisers
+
+![Stabilisers entering the deck from below](../split-keyboard-air-se/left-stabilisers.svg)
+
+1. Turn the deck over and press both stabilisers in until they click.
+
+### Right stabilisers
+
+![Stabilisers entering the deck from below](../split-keyboard-air-se/right-stabilisers.svg)
+
+1. Turn the deck over and press both stabilisers in until they click.
+
+### Left nuts
+
+![Three nuts sliding into their slots](../split-keyboard-air-se/left-nuts.svg)
+
+1. Slide a nut into each slot in the direction of the arrow. Align the threads with the screw holes.
+
+### Right nuts
+
+![Three nuts sliding into their slots](../split-keyboard-air-se/right-nuts.svg)
+
+1. Slide a nut into each slot in the direction of the arrow. Align the threads with the screw holes.
+
+## Fit the decks and switches
+
+### Left deck
+
+![Deck above the board](../split-keyboard-air-se/left-deck.svg)
+
+1. Set the board socket side down. Lower the deck onto it, lining up the rear hooks with the notches.
+
+### Right deck
+
+![Deck above the board](../split-keyboard-air-se/right-deck.svg)
+
+1. Set the board socket side down. Lower the deck onto it, lining up the rear hooks with the notches.
+
+### Left switches
+
+![Switch pins lined up with the holes](../split-keyboard-air-se/left-switches.svg)
+
+1. Straighten bent pins. Match the two pins to their holes and support the socket from below while pressing the switch in. If it resists, stop and check the pins.
+
+### Right switches
+
+![Switch pins lined up with the holes](../split-keyboard-air-se/right-switches.svg)
+
+1. Straighten bent pins. Match the two pins to their holes and support the socket from below while pressing the switch in. If it resists, stop and check the pins.
+
+## Close the case
+
+### Left base
+
+![The deck and board tilted into the rear of the base](../split-keyboard-air-se/left-close.svg)
+
+1. Hold the deck and board together at 24°. Guide the ports into place, hook the rear edge into the base and lower the front.
+
+### Right base
+
+![The deck and board tilted into the rear of the base](../split-keyboard-air-se/right-close.svg)
+
+1. Hold the deck and board together at 24°. Guide the ports into place, hook the rear edge into the base and lower the front.
+
+### Left screws
+
+![Three screws entering from below](../split-keyboard-air-se/left-screws.svg)
+
+1. Hold the halves of the case together and turn it over. Tighten three M1.6 × 6 mm screws just until their heads seat.
+
+### Right screws
+
+![Three screws entering from below](../split-keyboard-air-se/right-screws.svg)
+
+1. Hold the halves of the case together and turn it over. Tighten three M1.6 × 6 mm screws just until their heads seat.
+
+## Fit the keycaps
+
+### Left keycaps
+
+![Keycaps above their switches](../split-keyboard-air-se/left-caps.svg)
+
+1. Follow the map and press each keycap into place. Press the middle and both ends of the stabilised keys.
+
+<CapMap language={props.language} product="split-keyboard-air-se" half="L" />
+
+### Right keycaps
+
+![Keycaps above their switches](../split-keyboard-air-se/right-caps.svg)
+
+1. Follow the map and press each keycap into place. Press the middle and both ends of the stabilised keys.
+
+<CapMap language={props.language} product="split-keyboard-air-se" half="R" />
+
+<CapTable language={props.language} product="split-keyboard-air-se" />
+
+## Magnetic stands (optional)
+
+### Fit the rings
+
+![A metal ring centred under the base](../split-keyboard-air-se/ring.svg)
+
+1. To use magnetic stands, centre a 55–56 mm metal ring for MagSafe accessories in each recess. Add rubber feet taller than any part of the ring that sticks out.
+
+Connect the cables and check every key as shown in the [user guide](../guide/).

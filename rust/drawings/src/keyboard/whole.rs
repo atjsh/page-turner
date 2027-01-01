@@ -46,6 +46,37 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     f.near = FAR;
     for h in halves {
         let (y1, left) = (h.body.high[1], h.mark != "R");
+        if h.wired {
+            for (port, width) in h.ports.iter().zip([LINK_PLUG, PLUG_WIDE]) {
+                let x = port.middle()[0];
+                f.area(&square(
+                    [x - width / 2., y1 + 0.3],
+                    [x + width / 2., y1 + 16.],
+                ));
+            }
+            if left {
+                f.flag(
+                    [h.ports[0].middle()[0] - LINK_PLUG / 2., y1 + 11., 0.],
+                    1,
+                    words("link", "연결선"),
+                    [-1., 0.],
+                );
+                f.flag(
+                    h.span(&["@/Cap/D"])?.middle(),
+                    3,
+                    words("keys", "키"),
+                    [1., 0.3],
+                );
+            } else {
+                f.flag(
+                    [h.ports[1].middle()[0] + PLUG_WIDE / 2., y1 + 11., 0.],
+                    2,
+                    same("USB-C"),
+                    [1., 0.],
+                );
+            }
+            continue;
+        }
         let antenna = h.antenna()?;
         f.area(&square(
             [antenna.low[0], antenna.low[1]],
@@ -114,7 +145,7 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     )?;
     f.near = FAR;
     for h in halves {
-        for n in ["1", "2"] {
+        for n in ["1", "2"].into_iter().filter(|_| !h.wired) {
             let shape = h.cut(&[&format!("@/Door/{n}")], 2, h.body.low[2] + 0.3)?;
             let outline = shape
                 .iter()
@@ -137,13 +168,13 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
             if h.mark != "R" {
                 f.flag(
                     [p.at[0] + p.wide / 2., p.at[1], 0.],
-                    6,
+                    if h.wired { 4 } else { 6 },
                     words("magnet", "자석"),
                     [1., 0.],
                 );
             }
         }
-        if h.mark != "R" {
+        if !h.wired && h.mark != "R" {
             let d = h.span(&["@/Door/2"])?;
             f.flag(
                 [d.low[0] + 4.5, d.middle()[1] + 3., 0.],

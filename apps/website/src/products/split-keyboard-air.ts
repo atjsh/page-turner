@@ -14,25 +14,27 @@ const cables: Record<string, Cable> = {
 };
 
 /** The halves differ in these; the rest is the same. */
-const half = (photo: 'left' | 'right', keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
+export const half = (photo: 'left' | 'right', size: string, weight: string, connection: string, wired = false): Product['specs'][number] => ({
   photo,
   rows: [
-    ['keys', keys],
-    ['size', `${width} × 95.8 × 23.2 mm`],
+    ['keys', photo === 'left' ? '28' : '34'],
+    ['size', size],
     ['weight', `${weight} g`],
-    ['connection', `Bluetooth LE · ${ports}`],
-    ...split(photo),
+    ['connection', connection],
+    ...wired ? [] : split(photo),
     ['case', { word: 'nylon' }],
     ['switches', { word: 'islet' }],
     ['angle', '3°'],
   ],
 });
 
+const size = (width: string) => `${width} × 95.8 × 23.2 mm`;
+
 const product: Product = {
   slug: 'split-keyboard-air',
   specs: [
-    half('left', '28', '137.1', '165', 'USB-C'),
-    half('right', '34', '165.6', '192', 'USB-C\u00a0×\u00a02'),
+    half('left', size('137.1'), '165', 'Bluetooth LE · USB-C'),
+    half('right', size('165.6'), '192', 'Bluetooth LE · USB-C\u00a0×\u00a02'),
   ],
   whole: [
     ['overallSize', '302.7 × 95.8 × 23.2 mm'],

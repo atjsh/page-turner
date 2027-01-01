@@ -262,7 +262,9 @@ pub fn facts(board: &Value, schematic: &Value) -> Result<Facts> {
         colour: mask.and_then(|mask| word(mask, "color")),
         finish: stack.and_then(|stack| word(stack, "copper_finish")),
         parts: names
-            .filter(|p| !text(p, 2).is_ok_and(|name| name.starts_with('#')))
+            .filter(|p| {
+                !text(p, 2).is_ok_and(|name| name.starts_with('#') || name.starts_with("TP"))
+            })
             .count(),
     })
 }

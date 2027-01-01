@@ -15,6 +15,7 @@ export function lines(language: Language, { slug, specs, whole: both, ring }: Pr
   const say = (value: Row[1]) => typeof value === 'string' ? value : 'months' in value ? t('specs.months', value) : t(`specs.${value.word}`);
   const together = both?.find(([row]) => row === name || row === `overall${name[0].toUpperCase()}${name.slice(1)}`);
   if (together) return [whole(say(together[1]))];
+  if (!specs[0].rows.some(([row]) => row === name)) return ['–'];
   const values = specs.map(({ rows }) => whole(say(rows.find(([row]) => row === name)![1])));
   if (values.length === 1) return values;
   if (name === 'keys') return [String(values.reduce((sum, value) => sum + Number(value), 0))];

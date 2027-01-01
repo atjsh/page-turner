@@ -14,7 +14,7 @@ async function row(slug: string, width: number, middle: number) {
 
 /** The families fit the middle square. A keyboard on its own has the full width. */
 export async function preview(slug: string, models: string[] = []): Promise<Uint8Array<ArrayBuffer>> {
-  const rows = models.length ? models.map((model, i) => row(model, 680, 141 + i * 174))
+  const rows = models.length ? models.map((model, i) => models.length === 4 ? row(model, 564, 99 + i * 144) : row(model, 680, 141 + i * 174))
     : [row(slug, slug === 'page-turner' ? 820 : 1200, 315)];
   return sharp({ create: { width: 1200, height: 630, channels: 3, background: 'white' } })
     .composite(await Promise.all(rows)).jpeg({ quality: 93 }).toBuffer();

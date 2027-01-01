@@ -94,13 +94,15 @@
   mix-blend-mode: multiply;
 }
 
-.boards label ~ .look .front-copper, .boards label ~ .look .back-copper {
+.boards label ~ .look [class$="-copper"] {
   opacity: 0.55;
 }
 
 .boards .show-front-silkscreen:not(:checked) ~ .look .front-silkscreen,
 .boards .show-front-mask:not(:checked) ~ .look .front-mask,
 .boards .show-front-copper:not(:checked) ~ .look .front-copper,
+.boards .show-inner-one-copper:not(:checked) ~ .look .inner-one-copper,
+.boards .show-inner-two-copper:not(:checked) ~ .look .inner-two-copper,
 .boards .show-back-copper:not(:checked) ~ .look .back-copper,
 .boards .show-back-mask:not(:checked) ~ .look .back-mask,
 .boards .show-back-silkscreen:not(:checked) ~ .look .back-silkscreen,

@@ -599,11 +599,11 @@ main.wide {
 
 @media (min-width: 46rem) {
   .family {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   }
 }
 
-/* Three columns on every screen. The name of a row stands above its values. */
+/* One column per product. The name of a row stands above its values. */
 .compare {
   width: calc(100% + 0.75rem);
   margin: 1.5rem -0.375rem 0;
@@ -616,6 +616,13 @@ main.wide {
   font-weight: inherit;
   text-align: left;
   vertical-align: top;
+}
+
+@media (max-width: 27rem) {
+  .compare.four {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
 }
 
 .compare tbody th {

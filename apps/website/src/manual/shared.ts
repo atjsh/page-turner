@@ -11,6 +11,7 @@ export type Shared = {
 /** What a product takes of them, by its key table. */
 export function shared(slug: string, table: string): Shared[] {
   if (slug.endsWith('-120')) return JSON.parse(table) as Shared[];
+  const wired = slug.endsWith('-se');
   const pro = slug.endsWith('-pro');
   const sliders = slug.startsWith('split-') ? 2 : 1;
   const capsFolder = pro ? 'keyboard-pro' : 'keycaps';
@@ -23,12 +24,12 @@ export function shared(slug: string, table: string): Shared[] {
     const cap = at(row, 'cap');
     if (!cap) continue;
     if (at(row, 'key') === 'cover') {
-      if (!pro) covers.push({ name: `cover-${at(row, 'id')}`, file: `hardware/keyboard/stl/cover-${cap}`, fits: [] });
+      if (!pro && !wired) covers.push({ name: `cover-${at(row, 'id')}`, file: `hardware/keyboard/stl/cover-${cap}`, fits: [] });
     } else caps[cap] = (caps[cap] ?? 0) + 1;
   }
   return [
     ...Object.entries(caps).map(([cap, count]) => ({ name: `cap-${cap}-x${count}`, file: `hardware/${capsFolder}/stl/cap-${cap}`, fits: ['-tight', '-wide'] })),
     ...covers,
-    { name: `power-slider-x${sliders}`, file: `hardware/${caseFolder}/stl/power-slider`, fits: [] },
+    ...wired ? [] : [{ name: `power-slider-x${sliders}`, file: `hardware/${caseFolder}/stl/power-slider`, fits: [] }],
   ];
 }

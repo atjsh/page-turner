@@ -13,6 +13,7 @@ mod se;
 #[path = "../../../keyboard-se/sheet.rs"]
 #[allow(dead_code, clippy::duplicate_mod)]
 mod sheet;
+mod web;
 use anyhow::{Result, ensure};
 use cad::{Parts, write};
 use clap::{Parser, Subcommand};
@@ -30,6 +31,13 @@ struct Args {
 enum Job {
     /// Regenerate the published STL files of the case.
     Prints,
+    /// Guide geometry and, with --exact, the dimensioned part geometry.
+    Guide {
+        #[arg(long)]
+        exact: bool,
+    },
+    /// Website parts for keyboard/web_model.py.
+    Web,
     /// Check the prints, the room of all parts and how they go together.
     Check {
         /// Only this half: 0 is the left one.
@@ -125,6 +133,13 @@ fn main() -> Result<()> {
     }
     match args.job {
         Job::Prints => prints(),
+        Job::Guide { exact } => {
+            if exact {
+                cad::keep_exact();
+            }
+            web::guide()
+        }
+        Job::Web => web::write(),
         Job::Check { half } => check::check(half.as_ref().map_or(&[0, 1], std::slice::from_ref)),
         Job::Caps => check::caps(),
         Job::Models { folder, cut } => models(&folder, cut),
