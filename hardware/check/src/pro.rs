@@ -62,13 +62,13 @@ pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets>
         connect(&mut map, net, pins);
     }
     if side == Side::Right {
-        // The bought outlet has wires, the socket of a 120 is placed.
-        let (socket, value, lcsc) = match line {
-            Line::Pro => ("J2", "Adafruit 4396", ""),
-            Line::Dome => ("A3", "GT-USB-7040C", "C5447091"),
+        // The USB socket is placed, under its name on the board.
+        let socket = match line {
+            Line::Pro => "J2",
+            Line::Dome => "A3",
         };
         fitted.extend([
-            (socket, value, lcsc),
+            (socket, "GT-USB-7040C", "C5447091"),
             ("F1", "0.16A 30V", "C369156"),
             ("K1", "AQY211EHAX", "C129282"),
             ("R2", "10k", "C17414"),

@@ -1,5 +1,9 @@
 //! Part list and positions for JLCPCB, and their check against the paste layer of the gerber files.
-use super::{Board, Part, foot::Kind, turned};
+use super::{
+    Board, Part,
+    foot::{Kind, Pad},
+    turned,
+};
 use crate::P;
 use anyhow::{Context, Result, ensure};
 use std::{collections::BTreeMap, f64::consts::TAU, fs};
@@ -107,7 +111,8 @@ pub fn check(b: &Board) -> Result<()> {
     let flashes = paste(&text);
     let mut used = vec![false; flashes.len()];
     for p in placed(b) {
-        for q in p.foot.pads.iter().filter(|q| q.kind == Kind::Smd) {
+        let pasted = |q: &&Pad| matches!(q.kind, Kind::Smd | Kind::Slot(..));
+        for q in p.foot.pads.iter().filter(pasted) {
             let pad = file(p.place([q.x, q.y]));
             let near = |f: &(P, P)| (f.0[0] - pad[0]).hypot(f.0[1] - pad[1]) < 0.01;
             let found = flashes.iter().position(near);

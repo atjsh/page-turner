@@ -115,6 +115,7 @@ pub fn footprint(f: &Foot, part: Option<&Part>, board: &str) -> String {
             Kind::Under(_) => ("thru_hole circle", "\"*.Cu\" \"B.Mask\""),
             Kind::Smd => ("smd rect", "\"B.Cu\" \"B.Mask\" \"B.Paste\""),
             Kind::Bare => ("np_thru_hole circle", "\"*.Cu\" \"*.Mask\""),
+            Kind::Slot(..) => ("thru_hole oval", "\"*.Cu\" \"*.Mask\" \"B.Paste\""),
         };
         let (drill, keep) = match p.kind {
             Kind::Hole(d, _) | Kind::Under(d) => {
@@ -125,6 +126,10 @@ pub fn footprint(f: &Foot, part: Option<&Part>, board: &str) -> String {
                 " (solder_mask_margin 0.148)",
             ),
             Kind::Bare => (format!(" (drill {})", n(p.w)), ""),
+            Kind::Slot(a, b) => (
+                format!(" (drill oval {} {})", n(a), n(b)),
+                " (remove_unused_layers no)",
+            ),
             Kind::Smd => (String::new(), ""),
         };
         let name = match part {

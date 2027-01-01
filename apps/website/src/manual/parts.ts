@@ -174,7 +174,6 @@ for (const [path, items] of Object.entries(orders)) {
       { picture: 'board' },
       ...split ? [{ picture: 'xiao', of: /^left A1$/, maker: 'Seeed' }] : [],
       { picture: 'xiao-plus', of: /^(solid|right) A1$/, maker: 'Seeed' },
-      ...split && pro ? [{ picture: '4396', of: / J2$/ }] : [],
       { picture: 'holder', of: / BT/, show: 'MPN' },
       ...pro ? [{ picture: 'switch' }, { picture: 'stabiliser' }] : [],
       { picture: 'screw' },

@@ -8,6 +8,7 @@ pub mod pcb;
 mod room;
 pub mod router;
 pub mod sch;
+pub mod socket;
 pub mod text;
 use crate::{Design, P};
 use anyhow::{Context, Result};
@@ -179,6 +180,11 @@ fn outline(design: &Design, keys: &[Key], ear: bool) -> Vec<P> {
     } else {
         p.extend([[l, b - 1.0], [l + 1.0, b]]);
     }
+    if let Some(x) = design.outlet {
+        // The tongue that carries the USB socket into the rear wall.
+        let (h, y) = (socket::TONGUE, socket::MOUTH - socket::SIZE[2]);
+        p.extend([[x - h, b], [x - h, y], [x + h, y], [x + h, b]]);
+    }
     p
 }
 
@@ -300,14 +306,8 @@ fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Result<Vec<Part>> {
     }
     if let Some(x) = design.outlet {
         let nets = circuit::part("USB")?.1;
-        add(
-            "J2",
-            "Adafruit 4396",
-            foot::outlet(),
-            [x, 76.6, 0.],
-            nets,
-            "4396",
-        );
+        let at = [x, socket::place(), 0.];
+        add("J2", "GT-USB-7040C", socket::socket(), at, nets, "");
     }
     for e in design.extra {
         let (value, nets) = circuit::part(e.id)?;
@@ -442,7 +442,7 @@ impl<'a> Board<'a> {
             title: self.design.title,
             xiao: self.design.module.symbol,
             diode: "D",
-            outlet: self.design.outlet.map(|_| ["USB_C_4396", "J2"]),
+            outlet: self.design.outlet.map(|_| ["USB_C_7040C", "J2"]),
             feet: "Pro",
             parts: self.parts.iter().map(item).collect(),
             keys: keys.collect(),

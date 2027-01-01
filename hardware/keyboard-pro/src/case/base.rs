@@ -1,8 +1,11 @@
 //! The base: pan with its lip, posts under the board, and the places of the cells and the XIAO.
 use super::*;
-use crate::seat;
+use crate::{
+    board::socket::{BODY, MOUTH, SIZE, SOCKET, TONGUE},
+    seat,
+};
 use anyhow::ensure;
-use cad::{Shape as _, knob, union};
+use cad::{Shape as _, knob, port, union};
 use keyboard::{PORT_Z, shell::NECK};
 use serde::Deserialize;
 
@@ -49,21 +52,16 @@ pub fn ring(frame: &Frame, [x, y]: P) -> M {
 fn pan(site: &Site) -> M {
     let (design, w) = (site.design, site.case.width);
     let x = design.module.x;
-    let ports: Vec<_> = design.outlet.into_iter().chain([x]).collect();
-    let shifted: Vec<_> = ports.iter().map(|x| x + GROW).collect();
-    let mut base = out(shell::pan(&site.wide, &shifted));
+    let mut base = out(shell::pan(&site.wide, &[x + GROW]));
     let (a, b) = (1.5 - GROW, w - 1.5 + GROW);
     let mut floor = &block(a, b, 1.5, D - 1.5, 0.5, 1.4) + &block(a, b, 22., D - 1.5, 0.5, 1.6);
     let f = site.case.frame.rear();
-    for p in ports {
-        // Keep the full-height strips beside the right XIAO and support its whole underside.
-        let (a, top) = if p == x && design.side == "R" {
-            (seat::HALF + seat::AIR, seat::Z[0])
-        } else {
-            (10.4, 1.)
-        };
-        floor.cut(&block(p - a, p + a, f - 24., 99., top, 3.));
-    }
+    // Keep the full-height strips beside the right XIAO and support its whole underside.
+    let (a, top) = match design.side {
+        "R" => (seat::HALF + seat::AIR, seat::Z[0]),
+        _ => (10.4, 1.),
+    };
+    floor.cut(&block(x - a, x + a, f - 24., 99., top, 3.));
     for c in &design.cells {
         let (a, b) = (
             (c.x - 13.).min(c.screw - 4.5),
@@ -190,6 +188,45 @@ fn clear(site: &Site, base: &mut M) {
     }
 }
 
+/// Air under the body of the USB socket, and round it.
+const UNDER: f64 = 0.17;
+const AIR: f64 = 0.30;
+
+/// The USB socket of the board: its opening in the rear wall, and what takes the forces of a plug.
+fn outlet(site: &Site, base: &mut M, x: f64) {
+    let (half, rear) = (SIZE[0] + AIR, MOUTH - SIZE[2] + AIR);
+    let low = LOW - BODY - UNDER;
+    let floor = site.case.frame.floor(D) - 9.;
+    // A seat of the board on each side, with a cheek at the body below the joints of its legs.
+    for s in [-1., 1.] {
+        let b =
+            |a: f64, b: f64, top: f64| between([x + s * a, x + s * b], [86.3, 91.2], [floor, top]);
+        base.add(&(&b(half + 0.65, half + 2.45, LOW - 0.10) + &b(half, half + 1., LOW - 1.0)));
+    }
+    // A rib under its mouth for a cable that hangs. Nothing may stand before the body, which swings in from there.
+    base.add(&block(x - 4.35, x + 4.35, 90.8, 93.6, floor, low));
+    // Room of the body and of the tongue of the board in the wall, which stops a plug that is pulled.
+    // Lower down the wall is thinner outside: 0.25 behind the body leave 0.82 of it.
+    base.cut(&block(x - half, x + half, 90., rear - 0.05, low, LOW));
+    base.cut(&block(
+        x - TONGUE - AIR,
+        x + TONGUE + AIR,
+        90.,
+        rear,
+        LOW - 0.10,
+        BOARD + AIR,
+    ));
+    base.cut(&port(
+        x,
+        LOW - SOCKET,
+        10.36,
+        4.22,
+        91.5,
+        keyboard::Y + 3.,
+        1.72,
+    ));
+}
+
 pub fn base(site: &Site) -> Result<M> {
     let design = site.design;
     let frame = &site.case.frame;
@@ -198,15 +235,8 @@ pub fn base(site: &Site) -> Result<M> {
     let screws = design.screws.iter().map(|&p| fittings::screw(site, p).post);
     base.add(&union(&screws.collect::<Vec<_>>()));
     base.add(&union(&posts(site)?));
-    if let Some(p) = design.outlet {
-        // The bought outlet hangs on its wires, rests on two feet and pushes against a block.
-        for ([a, b], [c, d], z) in [
-            ([-7.4, -5.6], [16.5, 12.5], 3.45),
-            ([5.6, 7.4], [16.5, 12.5], 3.45),
-            ([-4., 3.], [19.1, 17.5], 4.60),
-        ] {
-            base.add(&frame.from_floor(&block(p + a, p + b, f - c, f - d, 0.6, z)));
-        }
+    if let Some(x) = design.outlet {
+        outlet(site, &mut base, x);
     }
     doors(site, &mut base);
     lip(site, &mut base);

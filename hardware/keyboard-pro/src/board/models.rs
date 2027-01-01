@@ -53,22 +53,6 @@ impl Vrml {
         ];
         self.solid(c, &p, &f.map(|f| f.to_vec()));
     }
-    /// A round bar upwards.
-    fn bar(&mut self, c: Color, [x, y, z]: [f64; 3], length: f64, r: f64) {
-        let k = 24;
-        let ring = |l: f64| {
-            (0..k).map(move |i| {
-                let (s, c) = (TAU * i as f64 / k as f64).sin_cos();
-                [x + r * c, y + r * s, z + l]
-            })
-        };
-        let p: Vec<_> = ring(0.).chain(ring(length)).collect();
-        let side = |i| vec![i, (i + 1) % k, (i + 1) % k + k, i + k];
-        let mut f: Vec<Vec<usize>> = (0..k).map(side).collect();
-        f.push((0..k).collect());
-        f.push((k..2 * k).collect());
-        self.solid(c, &p, &f);
-    }
     /// A thread through the points, `r` thick from its middle.
     fn thread(&mut self, c: Color, at: &[DVec3], r: f64) {
         let k = 8;
@@ -145,17 +129,6 @@ fn xiao(v: &mut Vrml, module: &Module) {
     }
 }
 
-fn outlet(v: &mut Vrml) {
-    // Level, its middle 4.325 over the desk.
-    let mid = -(UNDER + LEAN * 78.25 - keyboard::PORT_Z);
-    let place = |[x, y, z]: [f64; 3]| [x, y, z - LEAN * y];
-    v.block(BOARD, [-7.8, 7.8, 0., 15., mid - 0.8, mid + 0.8], place);
-    v.block(METAL, [-4.5, 4.5, 6.75, 17.0, mid - 1.6, mid + 1.6], place);
-    for x in [-2.85, -0.75, 1.4, 4.9] {
-        v.bar(METAL, [x, -1.65, mid - 0.8], -mid + 0.8, 0.3);
-    }
-}
-
 /// The models by name, that of the XIAO with the wires of this module.
 pub fn models(module: &Module) -> Vec<(&'static str, String)> {
     let same = |p| p;
@@ -166,7 +139,6 @@ pub fn models(module: &Module) -> Vec<(&'static str, String)> {
     };
     vec![
         (module.model, new(&|v| xiao(v, module))),
-        ("outlet", new(&outlet)),
         (
             "relay",
             new(&|v| {

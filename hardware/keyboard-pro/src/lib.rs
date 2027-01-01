@@ -84,7 +84,7 @@ pub struct Design {
     /// First column of its matrix in the table.
     pub column: usize,
     pub module: Module,
-    /// Middle of the bought USB outlet, if it has one.
+    /// Middle of the USB socket for the other half, if it has one.
     pub outlet: Option<f64>,
     /// Middle of the power switch, and place of the first part of the supply.
     pub switch: f64,

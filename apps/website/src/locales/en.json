@@ -72,7 +72,7 @@
   },
   "wires": {
     "cuts": ["Part", "Length", "Quantity"],
-    "leads": { "S": "XIAO", "L": "Left XIAO", "R": "Right XIAO", "USB": "USB-C outlet", "near": "Near tab of each holder", "far": "Far tab of each holder" },
+    "leads": { "S": "XIAO", "L": "Left XIAO", "R": "Right XIAO", "near": "Near tab of each holder", "far": "Far tab of each holder" },
     "matrix": ["Wire", "Order", "Sections (mm)"],
     "pads": ["Pad", "Wire", "Length"],
     "power": ["From", "Hole on the board", "Right", "Left"],

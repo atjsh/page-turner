@@ -351,13 +351,18 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
         f.middle(Below, [near(p.middle()[0]), y1, desk], rear(p.middle()), 2.);
     }
     // Seen from behind, the left side stands on the right.
-    let all = h.ports.iter().chain([&h.power]).map(Span::middle);
+    let all = || h.ports.iter().chain([&h.power]).map(Span::middle);
     let far = |p: &P2| (p[0] - near(p[0])).abs();
-    let first = all
+    let first = all()
         .min_by(|a, b| far(a).total_cmp(&far(b)))
         .context("no port")?;
-    let side = if near(first[0]) == x0 { Right } else { Left };
-    f.middle(side, [near(first[0]), y1, desk], rear(first), 5.2);
+    let side = |x: f64| if near(x) == x0 { Right } else { Left };
+    f.middle(side(first[0]), [near(first[0]), y1, desk], rear(first), 5.2);
+    // A socket on the board lies higher than a port on the floor: that height stands at the other end.
+    let other = all().filter(|p| (p[1] - first[1]).abs() > 0.05 && near(p[0]) != near(first[0]));
+    if let Some(p) = other.min_by(|a, b| far(a).total_cmp(&far(b))) {
+        f.middle(side(p[0]), [near(p[0]), y1, desk], rear(p), 5.2);
+    }
     if left {
         f.ring(rear(h.ports[0].middle()), 7., 'E');
         f.ring(rear(h.power.middle()), 5., 'F');

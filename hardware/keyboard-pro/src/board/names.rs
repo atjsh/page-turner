@@ -70,7 +70,7 @@ fn of(b: &Board, p: &Part) -> Vec<Word> {
             vec![word(&p.id, [0., y])]
         }
         "SMD-4P_under" => vec![word(&p.id, [-5.9, 0.])],
-        "Adafruit_4396_wires" => named(&["V", "A5", "B5", "G"], 1.6),
+        super::socket::NAME => vec![word(&p.id, [0., -5.4])],
         "Cell_wires_plus_left" | "Cell_wires_minus_left" => named(&["+", "-"], 1.7),
         "SSSS811101_under" => vec![word("ON", [-5.6, 1.0])],
         t if t == b.design.module.foot => {

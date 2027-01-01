@@ -19,7 +19,7 @@ use std::fs;
 #[rustfmt::skip]
 const NEAR: [(&str, &str, f64); 23] = [
     ("base", "deck", 0.), ("base", "board", 0.), ("base", "doors", 0.), ("base", "holders", 0.),
-    ("base", "inboard", 0.), ("base", "inshell", 0.19), ("base", "nuts", 0.05), ("base", "outlet", 0.07),
+    ("base", "inboard", 0.), ("base", "inshell", 0.19), ("base", "nuts", 0.05), ("base", "outlet", 0.16),
     ("base", "screws", 0.23), ("base", "sockets", 0.19), ("deck", "board", 0.), ("deck", "door nuts", 0.),
     ("deck", "door screws", 0.19), ("deck", "holders", 0.11), ("deck", "inshield", 0.19), ("deck", "screws", 0.),
     ("deck", "stabilisers", 0.09), ("deck", "switches", 0.), ("doors", "door screws", 0.), ("doors", "holders", 0.21),

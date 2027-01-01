@@ -143,6 +143,7 @@ pub fn dsn(b: &Board) -> Result<String> {
             let (round, layers) = match q.kind {
                 Kind::Bare => continue,
                 Kind::Hole(_, square) => (!square, &SIDES[..]),
+                Kind::Slot(..) => (false, &SIDES[..]),
                 Kind::Under(_) => (true, &SIDES[..]),
                 Kind::Smd => (false, &SIDES[1..]),
             };

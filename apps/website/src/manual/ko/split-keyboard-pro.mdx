@@ -45,7 +45,7 @@ import Shorts from './keyboard/pro-shorts.mdx';
 
 <PartTable language={props.language} product="split-keyboard-pro" table={0} />
 
-스위치 소켓과 전원 스위치, 작은 부품은 기판에 붙어 있습니다.
+스위치 소켓과 전원 스위치, 안쪽 USB-C 단자, 작은 부품은 기판에 붙어 있습니다.
 
 <Tools length="2" split />
 
@@ -79,6 +79,12 @@ import Shorts from './keyboard/pro-shorts.mdx';
 ![기판 가장자리에 있는 릴레이 K1과 1번 핀 쪽의 점](../split-keyboard-pro/relay.svg)
 
 1. K1의 점이 그림에 검게 표시한 모서리에 있어야 합니다.
+
+### 오른쪽: 미리보기에서 J2 확인하기
+
+![기판 아래에 있는 USB-C 단자 J2. 입구가 뒤쪽 가장자리 밖으로 나와 있음](../split-keyboard-pro/usb-socket.svg)
+
+1. USB-C 단자 J2의 입구가 뒤쪽 가장자리 밖을 향해야 합니다.
 
 ## 너트 고정하기
 
@@ -133,11 +139,11 @@ import Shorts from './keyboard/pro-shorts.mdx';
 
 1. 같은 방법으로 납땜하고 이웃한 패드를 확인하세요.
 
-### 오른쪽: 4396에 전선 납땜하기
+### 오른쪽: USB-C 단자 고정하기
 
-![4396의 G, B5, A5, V 패드](../split-keyboard-pro/outlet-pads.svg)
+![오른쪽 기판의 키 쪽에서 본 J2의 다리와 홈 네 곳](../split-keyboard-pro/legs.svg)
 
-1. V, A5, B5, G에 전선을 납땜하세요. 4396에 인쇄된 글자를 보고 맞추세요.
+1. 소켓이 아래로 가게 오른쪽 기판을 놓으세요. J2의 다리가 들어간 홈 네 곳을 납땜해 채우세요. 납이 높이 솟지 않게 하세요.
 
 ## 스태빌라이저와 스위치 끼우기
 
@@ -176,12 +182,6 @@ import Shorts from './keyboard/pro-shorts.mdx';
 <Joining />
 
 왼쪽 절반에서는 XIAO를 0~6번 구멍 옆에 놓으세요.
-
-### 오른쪽: V, A5, B5, G
-
-![4396과 기판을 잇는 전선 V, A5, B5, G](../split-keyboard-pro/outlet.svg)
-
-1. 4396의 V, A5, B5, G를 기판의 V, A5, B5, G에 각각 납땜하세요.
 
 ### 오른쪽: 5V
 
@@ -311,22 +311,14 @@ import Shorts from './keyboard/pro-shorts.mdx';
 
 <Shorts />
 
-### 오른쪽: 안쪽 USB-C 확인하기
-
-![기판의 V와 G 패드](../split-keyboard-pro/port-check.svg)
-
-1. 도통 모드에서 기판의 V와 G 사이를 재세요. 소리가 나지 않아야 합니다.
-2. XIAO를 USB 케이블로 컴퓨터에 연결하고 V와 G 사이의 전압을 재세요. 0 V여야 합니다.
-3. 왼쪽 절반에 쓸 XIAO를 케이블로 4396에 연결하세요. V와 G 사이가 약 5 V면 정상입니다. 플러그를 뒤집어 꽂아도 같아야 합니다.
-4. 케이블을 모두 뽑으세요.
-
 ### 키 확인하기
 
 ![키캡을 끼우기 전에 스위치 축을 누르는 그림](../split-keyboard-pro/keys-press.svg)
 
-1. 키를 누르지 않은 상태에서 XIAO를 컴퓨터에 연결하세요. 왼쪽 절반이면 XIAO에 USB로 전원을 주고, 완성된 오른쪽을 컴퓨터에 연결하세요.
+1. 키를 누르지 않은 상태에서 XIAO를 컴퓨터에 연결하세요. 왼쪽 절반이면 완성된 오른쪽을 컴퓨터에 연결하고, 오른쪽의 안쪽 USB-C와 왼쪽 XIAO를 케이블로 이으세요.
 2. 스위치를 하나씩 눌러 각 키가 입력되는지 확인하세요. <kbd>Fn</kbd>을 누른 채 <kbd>7</kbd>을 누르면 <kbd>F7</kbd>이 입력되어야 합니다.
-3. USB 케이블을 뽑으세요. 입력되지 않는 키가 있으면 핀이 휘었는지 살피고 소켓과 XIAO 전선을 확인하세요.
+3. 안쪽 USB-C에 꽂은 플러그를 뒤집어 꽂으세요. 왼쪽 키가 그대로 입력되어야 합니다. 하나도 입력되지 않으면 오른쪽 XIAO의 D4, D5, D12를 확인하세요.
+4. USB 케이블을 뽑으세요. 입력되지 않는 키가 있으면 핀이 휘었는지 살피고 소켓과 XIAO 전선을 확인하세요.
 
 ## 하판에 부품 넣기
 
@@ -343,12 +335,6 @@ import Shorts from './keyboard/pro-shorts.mdx';
 ![뒤쪽 턱 밑으로 USB-C 단자를 넣는 그림](../split-keyboard-pro/base-xiao.svg)
 
 1. XIAO의 부품이 위를 향하게 하고 앞쪽을 드세요. USB-C 단자를 뒤쪽 턱 밑에 넣고 앞쪽을 내려 홈에 맞추세요.
-
-### 오른쪽: 4396 끼우기
-
-![뒤쪽 턱 밑으로 4396의 USB-C 단자를 넣는 그림](../split-keyboard-pro/base-outlet.svg)
-
-1. 4396의 앞쪽을 드세요. USB-C 단자를 뒤쪽 턱 밑에 넣고 앞쪽을 내려 홈에 맞추세요.
 
 ### 오른쪽: 배터리 홀더 넣기
 
@@ -370,7 +356,7 @@ import Shorts from './keyboard/pro-shorts.mdx';
 
 ![뒤쪽 가장자리를 먼저 끼우고 앞을 내리는 그림](../split-keyboard-pro/close.svg)
 
-1. 스위치 손잡이와 슬라이더를 같은 쪽으로 미세요. 앞쪽을 든 채 뒤쪽 갈고리를 턱 밑에 끼우고 손잡이를 슬라이더 홈에 맞추세요.
+1. 스위치 손잡이와 슬라이더를 같은 쪽으로 미세요. 앞쪽을 든 채 뒤쪽 갈고리를 턱 밑에 끼우고 손잡이를 슬라이더 홈에, 오른쪽 절반에서는 USB-C 단자를 구멍에 맞추세요.
 2. 남는 전선은 기둥과 소켓을 피해 XIAO 앞쪽에 넣고 상판 앞쪽을 내리세요. 틈이 남으면 상판을 들어 전선이 끼었는지 보세요.
 3. 슬라이더를 밀어 스위치가 함께 움직이는지 확인하고 전원을 끄세요.
 

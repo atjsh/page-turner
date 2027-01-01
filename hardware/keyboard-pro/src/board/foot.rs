@@ -13,6 +13,8 @@ pub enum Kind {
     Smd,
     /// Hole without copper.
     Bare,
+    /// Plated slot for a leg, filled with paste from below: its width and length.
+    Slot(f64, f64),
 }
 
 #[derive(Clone, Debug)]
@@ -64,7 +66,7 @@ pub struct Foot {
 impl Foot {
     /// One of the small parts under the board.
     pub fn small(&self) -> bool {
-        self.under.len() == 1
+        self.under.len() == 1 && self.name != super::socket::NAME
     }
     /// Pads, body and print together: x, x, y, y.
     pub fn extent(&self) -> [f64; 4] {
@@ -424,26 +426,6 @@ pub fn xiao(m: &Module) -> Foot {
         silk: wires(m).into_iter().map(tie).collect(),
         room: Some([-9.6, 9.6, -11.0, 11.0]),
         model: model(m.model),
-        ..Foot::default()
-    }
-}
-/// The four wires of the USB outlet Adafruit 4396.
-pub fn outlet() -> Foot {
-    let mut model = model("outlet");
-    if let Some((_, at, _)) = &mut model {
-        at[1] = 1.65;
-    }
-    Foot {
-        name: "Adafruit_4396_wires",
-        text: "Four short wires to the USB-C outlet Adafruit 4396 under the board",
-        pads: vec![
-            square("V", -2.85, 0., 1.7, 0.9),
-            hole("CC1", -0.75, 0., 1.7, 0.9),
-            hole("CC2", 1.4, 0., 1.7, 0.9),
-            hole("G", 4.9, 0., 1.7, 0.9),
-        ],
-        room: Some([-8.2, 8.2, -1.2, 16.0]),
-        model,
         ..Foot::default()
     }
 }

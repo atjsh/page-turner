@@ -4,16 +4,17 @@ use crate::{
     board::{
         self, Part, SWITCH,
         foot::{self, Kind, Socket},
+        socket,
     },
     caps::{self, SLOTS},
     case::{self, GROW, Unit, fittings},
     mx::{self, BOARD, PLATE, THICK},
 };
 use anyhow::{Context, Result};
-use cad::{BoardSolid as _, M, Shape as _, artwork, block, glb::Mesh, union};
+use cad::{BoardSolid as _, M, Shape as _, artwork, block, glb::Mesh, port, union};
 use glam::dvec3;
 use keyboard::{
-    cyl,
+    Frame, PORT_Z,
     keys::Key,
     web::{
         Pieces, STEEL,
@@ -94,6 +95,7 @@ fn fitted(p: &Part) -> [(&'static str, M); 2] {
             Kind::Smd => (0., true, false),
             Kind::Under(hole) => (hole, false, false),
             Kind::Hole(hole, square) => (hole, square, true),
+            Kind::Slot(..) => (0., true, true),
         };
         let top = if through { THICK + thin } else { 0. };
         let mut q = if square {
@@ -229,31 +231,31 @@ fn controller(model: &mut Model, unit: &Unit) {
     model.controller([module.x, 0.], &site.case, &lands, &solder);
 }
 
-/// The board of the USB outlet hangs level under the main one.
+/// A USB port that lies with a board whose lower side is at `low`, its axis `under` it and its mouth at the rear
+/// end of the case.
+pub fn mouth(
+    frame: &Frame,
+    low: f64,
+    x: f64,
+    under: f64,
+    body: impl Fn(f64, f64) -> M,
+) -> [(&'static str, M); 3] {
+    let (y, z) = (socket::MOUTH - frame.rear(), low - under - PORT_Z);
+    let body = body(low - under, low).translate(0., -y, -z);
+    usb(frame, x, &body).map(|(name, q)| (name, q.translate(-x, y, z)))
+}
+
+/// The USB socket under the board.
 fn outlet(model: &mut Model, unit: &Unit, x: f64) {
-    let frame = &unit.site.case.frame;
-    let f = frame.rear();
-    let shell = frame.to_floor(&frame.axis(x, 9.0, 3.20, -10.25, 0., 1.35));
-    let [shell, package, gold] = usb(frame, x, &shell);
-    let anchors = &block(x - 5.26, x + 5.26, f - 12.85, f - 8.5, 2.95, 5.70)
-        - &block(x - 4.6, x + 4.6, f - 13., f - 8., 2.6, 6.);
-    let wires = foot::outlet().pads;
-    let lands: Vec<_> = wires
-        .iter()
-        .map(|pad| cyl(x + pad.x, f - 15.6, 0.85, 3.49, 5.16))
-        .collect();
-    let board = block(x - 7.8, x + 7.8, f - 17., f - 2., 3.525, 5.125);
-    let solids = [
-        shell,
-        package,
-        gold,
-        ("Green resist", board),
-        (STEEL, anchors),
-        (SOLDER, union(&lands)),
-    ];
-    let solids = pieces(solids.map(|(name, q)| (name, q.translate(-x, 0., 0.))));
+    let solids = mouth(&unit.site.case.frame, LOW, x, socket::SOCKET, |axis, z| {
+        let [half, long, out] = socket::SIZE;
+        let (y, rear) = (socket::MOUTH - long, socket::MOUTH - out);
+        let body = block(x - half, x + half, y, rear, z - socket::BODY, z);
+        &body + &port(x, axis, 8.94, 3.2, rear - 0.05, socket::MOUTH, 1.5)
+    });
     let id = format!("outlet-{}", unit.site.design.side);
-    model.add("USB-C outlet", id, "outlet", level([x, 0., 0.], 0.), solids);
+    let at = tilted([x, 0., 0.], 0.);
+    model.add("USB-C outlet", id, "outlet", at, pieces(solids));
 }
 
 pub(super) fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {

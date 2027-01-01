@@ -89,7 +89,7 @@ export function wireTable(language: Language, product: string, kind: 'S' | 'C' |
   if (kind === 'cuts') {
     const all = csvRows(cuts[`../../../../hardware/${product}/manual/wires.csv`]);
     const lengths = [...new Set(all.map(wire => Number(wire.mm)))].sort((a, b) => a - b);
-    const rows = ['S', 'R', 'L', 'USB', 'holder'].flatMap(id => lengths.flatMap(length => {
+    const rows = ['S', 'R', 'L', 'holder'].flatMap(id => lengths.flatMap(length => {
       const found = all.filter(wire => Number(wire.mm) === length && (wire.part.includes('/BT') ? 'holder' : wire.part) === id);
       const name = id === 'holder' ? length === lengths[0] ? 'near' : 'far' : id;
       return found.length ? [[t(`leads.${name}`), mm(length), String(found.length)]] : [];

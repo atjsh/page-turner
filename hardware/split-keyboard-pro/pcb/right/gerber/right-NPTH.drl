@@ -6,17 +6,19 @@ METRIC
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
 T1C0.900
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T2C1.152
+T2C0.950
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T3C1.750
+T3C1.152
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T4C2.000
+T4C1.750
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T5C3.000
+T5C2.000
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T6C3.050
+T6C3.000
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T7C4.000
+T7C3.050
+; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
+T8C4.000
 %
 G90
 G05
@@ -24,10 +26,13 @@ T1
 X40.55Y-20.87
 X43.55Y-20.87
 T2
+X17.6Y-21.45
+X24.1Y-21.45
+T3
 X15.0Y-101.75
 X30.5Y-20.0
 X171.5Y-84.0
-T3
+T4
 X15.545Y-81.425
 X19.207Y-43.325
 X23.97Y-62.375
@@ -96,12 +101,12 @@ X163.136Y-63.475
 X167.48Y-43.325
 X171.142Y-25.375
 X171.142Y-81.425
-T4
+T5
 X33.8Y-52.4
 X48.1Y-72.4
 X128.0Y-72.7
 X151.9Y-50.8
-T5
+T6
 X18.085Y-86.505
 X21.747Y-48.405
 X24.435Y-83.965
@@ -170,10 +175,10 @@ X163.522Y-30.455
 X166.21Y-45.865
 X168.602Y-76.345
 X169.873Y-27.915
-T6
+T7
 X146.15Y-70.46
 X169.962Y-70.46
-T7
+T8
 X17.95Y-91.12
 X20.625Y-81.425
 X24.287Y-43.325

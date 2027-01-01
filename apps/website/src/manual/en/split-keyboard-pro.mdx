@@ -45,7 +45,7 @@ Finish the right half first, then make the left half. The keys of the left half 
 
 <PartTable language={props.language} product="split-keyboard-pro" table={0} />
 
-The assembled boards include the switch sockets, the power switches and the small parts.
+The assembled boards include the switch sockets, the power switches, the inner USB-C socket and the small parts.
 
 <Tools length="2" split />
 
@@ -79,6 +79,12 @@ In the preview, check that the sockets line up with the holes and the diode stri
 ![The relay K1 at the edge of the board with its dot at pin 1](../split-keyboard-pro/relay.svg)
 
 1. The dot on K1 must be at the corner marked in black.
+
+### Right: check J2 in the preview
+
+![The USB-C socket J2 under the board with its mouth over the rear edge](../split-keyboard-pro/usb-socket.svg)
+
+1. The mouth of the USB-C socket J2 must point over the rear edge.
 
 ## Fix the nuts
 
@@ -133,11 +139,11 @@ Cut flexible AWG30 wire to the lengths below. Strip 1.5 mm at both ends. Label e
 
 1. Solder the wires in the same way, and check the neighbouring pads.
 
-### Right: solder the 4396 wires
+### Right: secure the USB-C socket
 
-![The pads G, B5, A5 and V of the 4396](../split-keyboard-pro/outlet-pads.svg)
+![The four slots with the legs of J2, seen from the key side of the right board](../split-keyboard-pro/legs.svg)
 
-1. Solder wires to V, A5, B5 and G. Go by the letters printed on the 4396.
+1. Lay the right board with the sockets down. Fill the four slots around the legs of J2 with solder. Keep it low.
 
 ## Fit the stabilisers and switches
 
@@ -176,12 +182,6 @@ Grease the ends of each stabiliser wire and clip them into the stems. Both stems
 <Joining />
 
 On the left half, lay the XIAO beside the holes 0 to 6.
-
-### Right: V, A5, B5, G
-
-![Wires from the 4396 to the board, V, A5, B5, G](../split-keyboard-pro/outlet.svg)
-
-1. Solder V, A5, B5, G of the 4396 to V, A5, B5, G.
 
 ### Right: 5V
 
@@ -311,22 +311,14 @@ On the left half, lay the XIAO beside the holes 0 to 6.
 
 <Shorts />
 
-### Right: check the inner USB-C port
-
-![The pads V and G on the board](../split-keyboard-pro/port-check.svg)
-
-1. In continuity mode, measure between V and G on the board. It must not beep.
-2. Connect the XIAO to a computer with the USB cable and measure the voltage between V and G. It must be 0 V.
-3. Connect the XIAO for the left half to the 4396 with a cable. There must be about 5 V between V and G. It must be the same with the plug turned over.
-4. Unplug all cables.
-
 ### Try the keys
 
 ![Pressing the bare switch stems](../split-keyboard-pro/keys-press.svg)
 
-1. Connect the XIAO to a computer without pressing a key. For the left half, connect its XIAO to USB power and the finished right half to the computer.
+1. Connect the XIAO to a computer without pressing a key. For the left half, connect the finished right half to the computer and join its inner USB-C port to the left XIAO with a cable.
 2. Press each switch and check its key. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
-3. Unplug USB. If a key did not work, check for a bent pin and check its socket and the XIAO wires.
+3. Turn the plug at the inner port over. The left keys must still work. If none does, check D4, D5 and D12 on the right XIAO.
+4. Unplug USB. If a key did not work, check for a bent pin and check its socket and the XIAO wires.
 
 ## Put the parts into the base
 
@@ -343,12 +335,6 @@ Turn the deck key side up. Hold it 25 mm above the rim of the base. Keep the wir
 ![Slipping the port under the rear lip](../split-keyboard-pro/base-xiao.svg)
 
 1. With the components up, raise the front of the XIAO. Slip the USB-C port under the lip and lower the front into its seat.
-
-### Right: seat the 4396
-
-![Slipping the port of the 4396 under the rear lip](../split-keyboard-pro/base-outlet.svg)
-
-1. Raise the front of the 4396. Slip its USB-C port under the lip and lower the front into its seat.
 
 ### Right: insert the battery holders
 
@@ -370,7 +356,7 @@ Turn the deck key side up. Hold it 25 mm above the rim of the base. Keep the wir
 
 ![Fitting the rear edge first and lowering the front](../split-keyboard-pro/close.svg)
 
-1. Move the switch lever and slider to the same side. Fit the rear hooks under the lip with the front raised. Guide the lever into the slider slot.
+1. Move the switch lever and slider to the same side. Fit the rear hooks under the lip with the front raised. Guide the lever into the slider slot, and on the right half the USB-C socket into its opening.
 2. Tuck spare wire in front of the XIAO, clear of posts and sockets. Lower the front. If the edges do not meet, lift the deck and check for trapped wires.
 3. Check that the slider moves the switch and turn it off.
 

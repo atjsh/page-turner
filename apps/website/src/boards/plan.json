@@ -965,39 +965,39 @@
     },
     "split-keyboard-pro/pcb/right": {
       "sources": {
-        "split-keyboard-pro/pcb/right/gerber/right-B_Cu.gbl": "e09f1ae46e28530a",
-        "split-keyboard-pro/pcb/right/gerber/right-B_Mask.gbs": "c9f92fdad9b92b10",
-        "split-keyboard-pro/pcb/right/gerber/right-B_Paste.gbp": "b5924059c932e580",
-        "split-keyboard-pro/pcb/right/gerber/right-B_Silkscreen.gbo": "38d2e53520ecaea5",
-        "split-keyboard-pro/pcb/right/gerber/right-Edge_Cuts.gm1": "10efc0fb0151366a",
-        "split-keyboard-pro/pcb/right/gerber/right-F_Cu.gtl": "fccddb4837610441",
-        "split-keyboard-pro/pcb/right/gerber/right-F_Mask.gts": "2ef3d5f408f84ddb",
-        "split-keyboard-pro/pcb/right/gerber/right-F_Silkscreen.gto": "b9e6094e1f5c64d7",
-        "split-keyboard-pro/pcb/right/gerber/right-NPTH.drl": "e743782972cec9de",
-        "split-keyboard-pro/pcb/right/gerber/right-PTH.drl": "242a52ab2d0e7ce9",
-        "split-keyboard-pro/pcb/right/right.kicad_pcb": "593be21d6548b5cf",
-        "split-keyboard-pro/pcb/right/right.kicad_sch": "5fbdb43477df6ff3"
+        "split-keyboard-pro/pcb/right/gerber/right-B_Cu.gbl": "75bef197f3e7bb36",
+        "split-keyboard-pro/pcb/right/gerber/right-B_Mask.gbs": "b1472b100f549f6f",
+        "split-keyboard-pro/pcb/right/gerber/right-B_Paste.gbp": "f60968a63c148446",
+        "split-keyboard-pro/pcb/right/gerber/right-B_Silkscreen.gbo": "0329509039132554",
+        "split-keyboard-pro/pcb/right/gerber/right-Edge_Cuts.gm1": "b309adab21f54fed",
+        "split-keyboard-pro/pcb/right/gerber/right-F_Cu.gtl": "4923ab0e59f6e24e",
+        "split-keyboard-pro/pcb/right/gerber/right-F_Mask.gts": "c8c045d2f9e5e6ed",
+        "split-keyboard-pro/pcb/right/gerber/right-F_Silkscreen.gto": "6017c13ae8227ac0",
+        "split-keyboard-pro/pcb/right/gerber/right-NPTH.drl": "c0dba5dcfd2d7e22",
+        "split-keyboard-pro/pcb/right/gerber/right-PTH.drl": "b4d491711d4a23f2",
+        "split-keyboard-pro/pcb/right/right.kicad_pcb": "149885e925a4c362",
+        "split-keyboard-pro/pcb/right/right.kicad_sch": "bedc996b86558ed2"
       },
       "size": [
         161.19,
-        89.25
+        90.35
       ],
       "frames": {
         "back-copper": [
           162.19,
-          90.25
+          91.35
         ],
         "back-mask": [
           162.19,
-          90.25
+          91.35
         ],
         "back-parts": [
           162.19,
-          90.25
+          91.35
         ],
         "back-silkscreen": [
           162.19,
-          90.25
+          91.35
         ],
         "circuit": [
           293.39,
@@ -1005,27 +1005,27 @@
         ],
         "front-copper": [
           162.19,
-          90.25
+          91.35
         ],
         "front-mask": [
           162.19,
-          90.25
+          91.35
         ],
         "front-parts": [
           162.19,
-          90.25
+          91.35
         ],
         "front-silkscreen": [
           162.19,
-          90.25
+          91.35
         ],
         "measures": [
           185.89,
-          119.15
+          120.25
         ],
         "outline": [
           162.19,
-          90.25
+          91.35
         ]
       },
       "layers": 2,
@@ -1046,12 +1046,20 @@
           "mark": "B",
           "kind": "bare",
           "size": [
+            0.95
+          ],
+          "count": 2
+        },
+        {
+          "mark": "C",
+          "kind": "bare",
+          "size": [
             1.15
           ],
           "count": 3
         },
         {
-          "mark": "C",
+          "mark": "D",
           "kind": "bare",
           "size": [
             1.75
@@ -1059,7 +1067,7 @@
           "count": 68
         },
         {
-          "mark": "D",
+          "mark": "E",
           "kind": "bare",
           "size": [
             2.0
@@ -1067,7 +1075,7 @@
           "count": 4
         },
         {
-          "mark": "E",
+          "mark": "F",
           "kind": "bare",
           "size": [
             3.0
@@ -1075,7 +1083,7 @@
           "count": 68
         },
         {
-          "mark": "F",
+          "mark": "G",
           "kind": "bare",
           "size": [
             3.05
@@ -1083,7 +1091,7 @@
           "count": 2
         },
         {
-          "mark": "G",
+          "mark": "H",
           "kind": "bare",
           "size": [
             4.0
@@ -1091,7 +1099,16 @@
           "count": 38
         },
         {
-          "mark": "H",
+          "mark": "I",
+          "kind": "plated",
+          "size": [
+            0.5,
+            1.2
+          ],
+          "count": 4
+        },
+        {
+          "mark": "J",
           "kind": "plated",
           "size": [
             0.7
@@ -1099,15 +1116,7 @@
           "count": 18
         },
         {
-          "mark": "I",
-          "kind": "plated",
-          "size": [
-            0.9
-          ],
-          "count": 4
-        },
-        {
-          "mark": "J",
+          "mark": "K",
           "kind": "plated",
           "size": [
             1.0
@@ -1120,7 +1129,7 @@
           "size": [
             0.3
           ],
-          "count": 103
+          "count": 105
         }
       ]
     }

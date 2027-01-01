@@ -11,11 +11,10 @@ use anyhow::{Context, Result};
 use cad::{C, M, block, bought, glb::Mesh, port, prism, rect, triangulate_polygons, union};
 use glam::dvec3;
 use keyboard::{
-    PORT_Z,
     keys::Key,
     web::{
         STEEL, level,
-        model::{Holder, Model, NYLON, bead, beside, part, pieces, tilted, usb},
+        model::{Holder, Model, NYLON, bead, beside, part, pieces, tilted},
     },
 };
 use keyboard_pro::web::{SOLDER, printed, soldered};
@@ -123,10 +122,7 @@ fn board(site: &Site) -> Result<keyboard::web::model::Pieces> {
 
 /// A USB port that lies with the board, its axis `under` it and its mouth at the rear end of the case.
 fn mouth(x: f64, under: f64, body: impl Fn(f64, f64) -> M) -> [(&'static str, M); 3] {
-    let frame = crate::frame();
-    let (y, z) = (socket::MOUTH - frame.rear(), BOARD_LOW - under - PORT_Z);
-    let body = body(BOARD_LOW - under, BOARD_LOW).translate(0., -y, -z);
-    usb(&frame, x, &body).map(|(name, q)| (name, q.translate(-x, y, z)))
+    keyboard_pro::web::mouth(&crate::frame(), BOARD_LOW, x, under, body)
 }
 
 /// The XIAO, soldered flat with its face down.

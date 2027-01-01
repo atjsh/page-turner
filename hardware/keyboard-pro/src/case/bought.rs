@@ -1,7 +1,11 @@
 //! Board and bought parts in the case, and the printed slider of the power switch.
 use super::*;
-use crate::board::{SWITCH, foot::Kind};
-use cad::{C, Shape as _, knob, loft, prism, rr, union};
+use crate::board::{
+    SWITCH,
+    foot::Kind,
+    socket::{self, BODY, LEGS, MOUTH, SIZE, SOCKET},
+};
+use cad::{C, Shape as _, knob, loft, port, prism, rr, union};
 use keyboard::{PORT_Z, cyl, xiao};
 
 /// The bare board.
@@ -15,6 +19,14 @@ pub fn board(site: &Site) -> M {
     });
     for ([x, y], r) in holes {
         q.cut(&cyl(x, y, r, -9., 0.));
+    }
+    // The joints of a USB socket fill its slots.
+    for p in &site.board.parts {
+        let slots = p.foot.pads.iter();
+        for pad in slots.filter(|pad| matches!(pad.kind, Kind::Slot(..))) {
+            let [x, x2, y, y2] = p.rect(pad.rect());
+            q.cut(&block(x, x2, y, y2, -9., 0.));
+        }
     }
     for &[x, x2, y, y2] in &site.board.slots {
         let ring = rr(x, x2, y, y2, [0.5; 4]);
@@ -70,17 +82,46 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
     bought.insert("parts".into(), union(&under.collect::<Vec<_>>()));
     let power = union(&power()).translate(design.switch, SWITCH, LOW);
     bought.insert("power switch".into(), power);
-    if let Some(p) = design.outlet {
-        let f = site.case.frame.rear();
-        let board = &block(p - 7.8, p + 7.8, f - 17., f - 2., 3.525, 5.125)
-            + &block(p - 5.26, p + 5.26, f - 12.85, f - 8.5, 2.95, 5.70);
-        let shell = site.case.frame.axis(p, 9.0, 3.20, -10.25, 0., 1.35);
-        bought.insert(
-            "outlet".into(),
-            &shell + &site.case.frame.from_floor(&board),
-        );
+    if let Some(x) = design.outlet {
+        bought.insert("outlet".into(), outlet(x));
     }
     (bought, stems)
+}
+
+/// The USB socket under the board: its body, its mouth, and the joints of its legs.
+pub fn outlet(x: f64) -> M {
+    let (y, rear) = (MOUTH - SIZE[2], socket::place() + socket::rear());
+    let mut all = vec![
+        block(
+            x - SIZE[0],
+            x + SIZE[0],
+            MOUTH - SIZE[1],
+            y,
+            LOW - BODY,
+            LOW,
+        ),
+        block(
+            x - 4.,
+            x + 4.,
+            MOUTH - SIZE[1] - 0.8,
+            MOUTH - SIZE[1] + 0.1,
+            LOW - 0.5,
+            LOW,
+        ),
+        port(x, LOW - SOCKET, 8.94, 3.2, y - 0.05, MOUTH, 1.5),
+    ];
+    for (a, b) in [(-1., 0.), (-1., 1.), (1., 0.), (1., 1.)] {
+        let (x, y) = (x + a * LEGS[2], rear - b * LEGS[1]);
+        all.push(block(
+            x - 0.7,
+            x + 0.7,
+            y - 1.05,
+            y + 1.05,
+            LOW - 0.5,
+            BOARD + 0.3,
+        ));
+    }
+    union(&all)
 }
 
 /// The power switch under the board at z 0, and its lever at ON.

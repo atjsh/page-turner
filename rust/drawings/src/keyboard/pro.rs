@@ -55,7 +55,6 @@ pub fn named(m: Model, table: &str) -> Result<Model> {
             ("power-switch", "Package") => format!("{board}/SW1/Lever"),
             ("outlet", "Connector shield") => "Outlet/Shell".into(),
             ("outlet", "Package") => "Outlet/Tongue".into(),
-            ("outlet", "Green resist") => "Outlet/Wings".into(),
             _ => return None,
         })
     }))

@@ -242,24 +242,18 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
             )?;
         }
     }
-    if let Some(x) = d.outlet {
+    if d.outlet.is_some() {
         let part = |id| u.site.board.parts.iter().find(|p| p.id == id).unwrap();
+        // The legs of the USB socket, seen on the upper side of the board.
         let usb = part("J2");
-        let turn = |p: DVec3| {
-            frame.level(dvec3(
-                p.x,
-                usb.at[1] - 8. + frame.rear() - 17. - p.y,
-                LOW - p.z,
-            ))
-        };
-        bench(g, "outlet-R/", turn);
-        for (pad, net) in usb.foot.pads.iter().zip(["V", "A5", "B5", "G"]) {
-            let a = turn(dvec3(x + pad.x, frame.rear() - 15.6, 5.16));
-            let b = frame.level(dvec3(x + pad.x, usb.at[1], LOW - 0.2));
-            // Over the edge of the small board, then down to the hole.
-            let edge = dvec3(a.x, a.y + (b.y - a.y) * 0.4, a.z - 0.8);
-            let above = b.with_z(a.z + 1.);
-            lead(g, cuts, "USB", net, &[a, edge, above, b], SHORT)?;
+        let legs = usb.foot.pads.iter();
+        let legs = legs.filter(|q| matches!(q.kind, foot::Kind::Slot(..)));
+        for (i, q) in legs.enumerate() {
+            let [a, b, c, e] = usb.rect(q.rect());
+            g.key(
+                format!("J2/Leg/{i}"),
+                &block(a, b, c, e, BOARD, BOARD + 0.05),
+            );
         }
         let relay = part("K1");
         let [x, y] = relay.place([-2., -1.27]);
