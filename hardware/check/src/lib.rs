@@ -57,6 +57,8 @@ pub struct Pad {
     pub d: f64,
     pub turn: f64,
     pub drill: Vec<f64>,
+    /// Soldered at the factory: the stencil has an opening here.
+    pub paste: bool,
     pub u: f64,
     pub v: f64,
 }
@@ -138,6 +140,10 @@ fn footprint(f: &Value, [ox, oy]: [f64; 2]) -> Result<Part> {
             .flat_map(|q| q.list_iter().unwrap())
             .filter_map(Value::as_f64)
             .collect();
+        let layers = field(p, "layers")?.list_iter().into_iter().flatten();
+        let paste = layers
+            .filter_map(Value::as_str)
+            .any(|l| l.ends_with(".Paste"));
         let (s, c) = turn.to_radians().sin_cos();
         let (px, py) = (x + u * c - v * s, y + u * s + v * c);
         let (px, py) = if turn % 90. == 0. {
@@ -155,6 +161,7 @@ fn footprint(f: &Value, [ox, oy]: [f64; 2]) -> Result<Part> {
             d,
             turn: angle,
             drill,
+            paste,
             u,
             v,
         });

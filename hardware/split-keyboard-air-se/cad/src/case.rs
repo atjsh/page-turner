@@ -21,7 +21,7 @@ const SHELF: f64 = 1.10;
 /// Height of the slot of a nut.
 const SLOT: f64 = 1.65;
 /// Air over the jack and over the board under what holds them down.
-pub const HOLD: f64 = 0.30;
+pub const HOLD: f64 = 0.25;
 /// Air before and behind the round jack and the board.
 pub const PUSH: f64 = 0.15;
 /// Opening of the USB port round its shell.
@@ -213,9 +213,12 @@ fn level(case: &Case, [a, b, c, d]: plan::Rect, z: f64, top: f64) -> M {
     case.frame.from_floor(&block(a, b, c, d, z, top))
 }
 
-/// Posts of the deck over the board far from the jack, clear of parts and wires: from the inner end, from the rear,
-/// half their width. Without them a push on the plug lifts that end of the board.
-pub const POSTS: [[f64; 3]; 2] = [[46.7, 21.5, 1.5], [20.15, 20.05, 1.0]];
+/// Posts of the deck over the two ends of the board, clear of parts and wires: from the inner end, from the rear, half
+/// their width and depth. Without them a push on a plug lifts that end.
+const POSTS: [[[f64; 4]; 2]; 2] = [
+    [[46.7, 21.5, 1.5, 1.5], [14.9, 26.5, 1.0, 1.0]],
+    [[48.75, 20.75, 1.2, 0.8], [4.2, 25.8, 0.9, 0.9]],
+];
 
 /// What hangs from the deck and keeps the jack and the board down.
 fn holds(case: &Case, r: usize) -> M {
@@ -235,15 +238,12 @@ fn holds(case: &Case, r: usize) -> M {
         all.push(&over ^ &block(0., case.width, 0., D, -20., 0.5));
         all.push(block(x - 1.5, x + 1.5, 77.2, 92.0, 0., 3.0));
     }
-    let [u, far, half] = POSTS[r];
-    let (x, y) = (inward(r, u), m - far);
-    let post = level(
-        case,
-        [x - half, x + half, y - half, y + half],
-        TOP + HOLD,
-        20.,
-    );
-    all.push(&post ^ &block(0., case.width, 0., D, -20., -1.0));
+    for [u, far, wide, deep] in POSTS[r] {
+        let (x, y) = (inward(r, u), m - far);
+        let plan = [x - wide, x + wide, y - deep, y + deep];
+        let post = level(case, plan, TOP + HOLD, 20.);
+        all.push(&post ^ &block(0., case.width, 0., D, -20., -1.0));
+    }
     union(&all)
 }
 
@@ -275,7 +275,12 @@ fn top(case: &Case, r: usize, plate: M) -> M {
 
 /// A toe of the deck, under the ledge of the base.
 pub fn toe(x: f64) -> M {
-    &hook(x)[0] ^ &block(x - TOE, x + TOE, 80., 99., -20., 9.)
+    let [toe, _] = hook(x);
+    // Pulling Tab loads the first left toe. Keep its full width.
+    if x == HOOKS[0][0] {
+        return toe;
+    }
+    &toe ^ &block(x - TOE, x + TOE, 80., 99., -20., 9.)
 }
 
 /// A cylinder along y in the floor frame.
@@ -299,6 +304,28 @@ pub fn rests(r: usize) -> Vec<plan::Rect> {
     let wide = INNER + FIELD[r];
     out.push(rect(r, [wide - 11.3, wide - 8.7], [EDGE + 3.5, EDGE + 0.5]));
     out
+}
+
+/// Ribs that stop the board: two in front of it, one of them before the jack, and a corner behind its outer end. Plugs
+/// push the board against the first and turn it into the corner.
+fn ribs(r: usize) -> [plan::Rect; 4] {
+    let end = INNER + BAND[r];
+    let before = |u: f64, edge: f64| {
+        let far = edge + PUSH;
+        rect(r, [u, u + 8.0], [far + 1.6, far])
+    };
+    let near = BEHIND - PUSH;
+    [
+        // On the left under the service port, where the board reaches farther.
+        [before(3.6, FRONT + TONGUE), before(INNER + 4.0, FRONT)][r],
+        before(end - 14.0, FRONT),
+        rect(r, [end - 4.0, end + PUSH + 1.6], [near, near - 1.6]),
+        rect(
+            r,
+            [end + PUSH, end + PUSH + 1.6],
+            [BEHIND + 4.0, near - 1.6],
+        ),
+    ]
 }
 
 fn base(case: &Case, r: usize, feet: &M) -> M {
@@ -332,22 +359,24 @@ fn base(case: &Case, r: usize, feet: &M) -> M {
         q.add(&land);
     }
     q.add(feet);
-    // The band round the place of the magnet ring, as in the Air. It steps down under the board.
+    // Back the ring pocket through the centre for a finger press. Step down only under the board.
     let [rx, ry] = RING[r];
-    let disc = |radius, bottom, top| {
-        M::cylinder(top - bottom, radius, radius, 128, false).translate(rx, ry, bottom)
-    };
-    let mut band = &disc(RING_RADIUS + 4., 0.8, [1.9, 2.3][r]) - &disc(RING_RADIUS - 12., 0., 4.);
-    band.cut(&block(0., w, 0., 28., 0., 4.));
-    band.cut(&block(0., w, m - FRONT - 2.5, D + 2., LOW - 0.30, 4.));
-    q.add(&frame.from_floor(&band));
-    // The board lies on rests and stops at a rib in front of it.
+    let radius = RING_RADIUS + 4.;
+    let mut backing =
+        M::cylinder([1.9, 2.3][r] - 0.8, radius, radius, 128, false).translate(rx, ry, 0.8);
+    backing.cut(&block(0., w, 0., 28., 0., 4.));
+    let [a, b, front, rear] = rect(r, [0., INNER + BAND[r] + 2.], [FRONT + 2.5, 0.]);
+    backing.cut(&block(a, b, front, rear, LOW - 0.30, 4.));
+    q.add(&frame.from_floor(&backing));
+    if r == 1 {
+        // Fill the enclosed corner between the R03 foot and the curved backing.
+        q.add(&level(case, [59.9, 60.2, 79.9, 80.2], 0.8, 2.3));
+    }
+    // The board lies on rests and stops at the ribs round it.
     for rest in rests(r) {
         q.add(&level(case, rest, 0.5, LOW));
     }
-    let far = FRONT + PUSH;
-    for from in [[15.6, 34.], [INNER + 4., INNER + BAND[r] - 14.]][r] {
-        let rib = rect(r, [from, from + 8.], [far + 1.6, far]);
+    for rib in ribs(r) {
         q.add(&level(case, rib, 0.5, TOP - 0.4));
     }
     // Room for the ends of the wires under the board.

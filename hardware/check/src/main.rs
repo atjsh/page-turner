@@ -3,6 +3,7 @@
 mod geometry;
 mod pro;
 mod split;
+mod vias;
 mod wired;
 mod wires;
 
@@ -332,6 +333,19 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     )?;
     let data = fs::read_to_string(xml)?;
     let doc = Document::parse(&data)?;
+    if pcb.exists() {
+        let found = vias::in_pads(&pcb)?;
+        let list = found.iter().cloned().collect::<Vec<_>>().join(" ");
+        // The boards made before this rule keep their vias and are only named.
+        ensure!(
+            found.is_empty() || !matches!(project, Project::Controller(_)),
+            "Vias in solder pads: {list}"
+        );
+        println!(
+            "{product} {name}: {} solder pads with a via {list}",
+            found.len()
+        );
+    }
     let board_kind = match project {
         Project::Wiring(side) => {
             let count = split::wiring(&doc, &root, side)?;
