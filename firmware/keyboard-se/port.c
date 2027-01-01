@@ -12,6 +12,8 @@ enum { TX_OFF = 14, ENABLE = 15, PROBE = 16 };
 
 static const struct device *const adc = DEVICE_DT_GET(DT_NODELABEL(adc));
 static bool recover, power, received;
+// Identification in counts of 4096: both lines with PROBE low, then TIP and RING1 with PROBE high.
+enum { LOW = 300, TIP_MIN = 375, TIP_MAX = 890, RING_MIN = 1050, RING_MAX = 1950, STEP_MIN = 320 };
 static uint32_t last;
 extern void se_release_remote(void);
 
@@ -30,16 +32,17 @@ static K_WORK_DELAYABLE_DEFINE(timer, check);
 static void check(struct k_work *work) {
     static unsigned step;
     static bool failed;
-    bool host = zmk_usb_is_hid_ready() && zmk_usb_get_status() != USB_DC_SUSPEND;
+    bool ready = zmk_usb_is_hid_ready(); // Stays true in suspend: a left key has to wake the computer.
+    bool host = ready && zmk_usb_get_status() != USB_DC_SUSPEND;
     if (host && recover) {
         recover = false;
         zmk_studio_core_unlock();
     }
     uint32_t now = k_uptime_get_32();
-    if (power && (!host || now - last >= (received ? 30 : 250))) {
+    if (power && (!ready || now - last >= (received ? 30 : 250))) {
         gpio_pin_set(gpio, TX_OFF, 1);
         gpio_pin_set(gpio, ENABLE, 0);
-        failed = host && !received; // Do not retry a dead short until the signature goes away.
+        failed = ready && !received; // Do not retry a dead short until the signature goes away.
         se_release_remote();
         power = received = false;
     }
@@ -52,10 +55,11 @@ static void check(struct k_work *work) {
             step = 0;
             if (!host) failed = false;
         } else if (step < 8) {
-            step = raw[0] < 100 && raw[1] < 100 ? step + 1 : 0;
+            step = raw[0] < LOW && raw[1] < LOW ? step + 1 : 0;
         } else if (step < 16) {
             ++step; // Settle the two 100k/100k dividers before measuring.
-        } else if (raw[0] < 520 || raw[0] > 720 || raw[1] < 770 || raw[1] > 1040) {
+        } else if (raw[0] < TIP_MIN || raw[0] > TIP_MAX || raw[1] < RING_MIN || raw[1] > RING_MAX ||
+                   raw[1] - raw[0] < STEP_MIN) {
             step = 0;
             failed = false;
         } else if (!failed && ++step >= 32) {

@@ -1,0 +1,15 @@
+[package]
+name = "firmware"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+key-table.workspace = true
+plotters.workspace = true
+rayon.workspace = true
+sim-core.workspace = true
+# The Cortex-M0+ core. The peripherals of the chip are ours, see chip.rs.
+rp2040-emu = "0.1.5"

@@ -64,3 +64,5 @@
 &rtc { clocks = <&clocks RPI_PICO_CLKID_CLK_RTC>; status = "okay"; };
 &vreg { regulator-always-on; regulator-allowed-modes = <REGULATOR_RPI_PICO_MODE_NORMAL>; };
 &gpio0 { status = "okay"; };
+// RAM holds anything after power on. Without the marker one value of 256 would start the boot ROM.
+&boot_mode { reg = <0x0 0x4>; prefix = [5a c3]; checksum = <1>; };

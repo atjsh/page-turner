@@ -45,7 +45,7 @@ static uint32_t clock_ms;
 static bool keys[62], host_ready, probe, enabled;
 static unsigned edges, starts, unlocks;
 static bool suspended;
-static uint16_t tip, ring;
+static uint16_t tip, ring, low;
 struct adc_sequence { int channels, resolution; uint16_t *buffer; size_t buffer_size; };
 #define k_uptime_get_32() clock_ms
 #define zmk_usb_is_hid_ready() host_ready
@@ -61,8 +61,8 @@ static int set(int pin, bool value) {
 }
 #define adc_read(dev, scan) sample(scan)
 static int sample(const struct adc_sequence *s) {
-    s->buffer[0] = probe ? tip : 0;
-    s->buffer[1] = probe ? ring : 0;
+    s->buffer[0] = probe ? tip : low;
+    s->buffer[1] = probe ? ring : low;
     return 0;
 }
 static void consume(uint8_t pos, bool pressed) {
@@ -105,14 +105,14 @@ int main(void) {
         assert(m.changed == (i == 17)); // suppress only the held-at-boot key
     }
 #endif
-    tip = 610; ring = 900;
+    tip = 630; ring = 1500;
     run(500, false);
     assert(!enabled);
     host_ready = true;
     tip = ring = 8; // headphones
     run(500, false);
     assert(!enabled && !starts && unlocks == PATCHED);
-    tip = 610; ring = 900;
+    tip = 630; ring = 1500;
     run(200, true); // late attachment
     assert(!PATCHED || enabled);
     send_key(true);
@@ -153,12 +153,38 @@ int main(void) {
     assert(!enabled && starts == 3);
     tip = ring = 1800;
     run(100, false);
-    tip = 610; ring = 900;
+    tip = 630; ring = 1500;
     run(260, true);
     assert(enabled && starts == 4 && keys[58]);
     suspended = true;
-    run(5, true);
+    run(500, true); // a left key can wake the computer
+    assert(enabled && keys[58]);
+    run(35, false);
     assert(!enabled && !keys[58]);
+    run(500, true); // no new start before the computer is awake
+    assert(!enabled);
+    suspended = false;
+    run(200, true);
+    assert(enabled);
+    host_ready = false;
+    run(5, true);
+    assert(!enabled);
+    host_ready = true;
+    // The edges of the windows, and one count outside of each.
+    static const struct { int tip, ring, low; bool good; } cases[] = {
+        {TIP_MIN, RING_MIN, 0, true}, {TIP_MIN - 1, RING_MIN, 0, false}, {TIP_MIN, RING_MIN - 1, 0, false},
+        {TIP_MAX, RING_MAX, 0, true}, {TIP_MAX + 1, RING_MAX, 0, false}, {TIP_MAX, RING_MAX + 1, 0, false},
+        {TIP_MAX, TIP_MAX + STEP_MIN, 0, true}, {TIP_MAX, TIP_MAX + STEP_MIN - 1, 0, false},
+        {TIP_MIN, RING_MIN, LOW - 1, true}, {TIP_MIN, RING_MIN, LOW, false},
+    };
+    for (size_t i = 0; i < ARRAY_SIZE(cases); i++) {
+        tip = ring = 0;
+        run(300, false);
+        assert(!enabled);
+        tip = cases[i].tip; ring = cases[i].ring; low = cases[i].low;
+        run(300, true);
+        assert(enabled == cases[i].good);
+    }
 #endif
     printf("%zu-byte key event, %u transitions. %s\n", frame, edges, PATCHED ?
            "Recovery, disconnect, restart, corruptions and power checks passed." :
