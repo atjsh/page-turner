@@ -2,16 +2,19 @@
 // print styles of src/manual.css.
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
 import { dirname, extname } from 'node:path';
 import type { AstroConfig, AstroIntegration } from 'astro';
 import puppeteer from 'puppeteer-core';
 
+// Each model needs about a gigabyte. Keep local builds small.
+export const workers = process.env.CI ? Math.min(4, availableParallelism()) : 1;
 const types: Record<string, string> = { '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 /** Pretendard with everything inside, so that the files look the same wherever they are made. */
-async function lettering() {
+async function lettering(subset = '') {
   const file = createRequire(import.meta.url).resolve('@fontsource/pretendard/400.css');
-  const styles = await Promise.all([400, 600, 700].map(weight => readFile(file.replace('400.css', `${weight}.css`), 'utf8')));
+  const styles = await Promise.all([400, 600, 700].map(weight => readFile(file.replace('400.css', `${subset}${weight}.css`), 'utf8')));
   const parts = styles.join('').split(/url\((\.\/files\/[^)]+\.woff2)\)/);
   const fonts = await Promise.all(parts.map(async (part, i) => i % 2
     ? `url(data:font/woff2;base64,${await readFile(`${dirname(file)}/${part}`, 'base64')})` : part));
@@ -19,7 +22,7 @@ async function lettering() {
 }
 
 /** Runs in the page: what the print styles cannot do alone. */
-async function prepare(fonts: string) {
+async function prepare(fonts: string, latin: string) {
   const guide = document.querySelector('.manual')!;
   const box = (name: string, content: Element[]) => {
     const element = document.createElement('div');
@@ -46,14 +49,24 @@ async function prepare(fonts: string) {
   const style = document.createElement('style');
   style.textContent = `${fonts} :root { font-family: Pretendard; }`;
   document.head.append(style);
-  await Promise.all([...document.images].map(async image => {
-    const drawing = await (await fetch(image.src)).text();
+  // Load the page fonts first so Chrome shares them with the drawings and keeps their text searchable.
+  await document.fonts.ready;
+  // A step can use the same drawing in the large view and in several buttons.
+  const drawings = new Map<string, HTMLImageElement[]>();
+  for (const image of document.images) {
+    if (!drawings.has(image.src)) drawings.set(image.src, []);
+    drawings.get(image.src)!.push(image);
+  }
+  await Promise.all([...drawings].map(async ([src, images]) => {
+    const drawing = await (await fetch(src)).text();
     if (drawing.includes('<text')) {
-      const own = drawing.replace(/font-family="[^"]*"/g, 'font-family="Pretendard"').replace(/<svg[^>]*>/, `$&<style>${fonts}</style>`);
-      image.src = URL.createObjectURL(new Blob([own], { type: 'image/svg+xml' }));
+      // Pretendard Latin includes the minus sign. Use all subsets for other scripts or character references.
+      const letters = /[^\x00-\x7f−]|&#/.test(drawing) ? fonts : latin;
+      const own = drawing.replace(/font-family="[^"]*"/g, 'font-family="Pretendard"').replace(/<svg[^>]*>/, `$&<style>${letters}</style>`);
+      const url = URL.createObjectURL(new Blob([own], { type: 'image/svg+xml' }));
+      for (const image of images) image.src = url;
     }
-    image.loading = 'eager';
-    await image.decode();
+    await Promise.all(images.map(image => image.decode()));
   }));
   await document.fonts.ready;
   // Those that stay on one page. Longer ones begin where the last one ends, and break between two steps.
@@ -71,32 +84,42 @@ function places(pdf: Uint8Array): Record<string, number> {
 async function print(addresses: string[], folder?: { dir: URL; base: string }) {
   const browser = await puppeteer.launch({ channel: 'chrome' });
   try {
-    const fonts = await lettering();
-    const files = [];
-    for (const address of addresses) {
+    const [fonts, latin] = await Promise.all([lettering(), lettering('latin-')]);
+    const files: Uint8Array[] = [];
+    const queue = addresses.entries();
+    async function render(address: string) {
       const page = await browser.newPage();
       // As large as a page without its margins.
       await page.setViewport({ width: Math.round(170 / 25.4 * 96), height: Math.round(262 / 25.4 * 96) });
       await page.emulateMediaType('print');
+      // With page scripts off Chrome loads even lazy drawings before printing.
+      await page.setJavaScriptEnabled(false);
       await page.setRequestInterception(true);
       page.on('request', async request => {
-        // The guide needs no scripts, and those of the development server would load it again after a change.
-        if (request.resourceType() === 'script') return request.abort();
         if (!folder || request.url().startsWith('blob:')) return request.continue();
         const path = decodeURIComponent(new URL(request.url()).pathname).replace(folder.base, '').replace(/\/$/, '/index.html');
         const body = await readFile(new URL(`.${path}`, folder.dir)).catch(() => undefined);
         return request.respond(body ? { body, contentType: types[extname(path)] ?? 'application/octet-stream' } : { status: 404 });
       });
       await page.goto(address);
-      await page.evaluate(prepare, fonts);
-      const save = () => page.pdf({ preferCSSPageSize: true, printBackground: true, outline: true });
-      // Once to learn the page numbers, and again with them in the contents.
+      await page.evaluate(prepare, fonts, latin);
+      // The first print needs the layout and link targets only.
+      const save = (final: boolean) => page.pdf({ preferCSSPageSize: true, printBackground: final, tagged: final, outline: final });
       await page.evaluate(numbers => {
-        for (const link of document.querySelectorAll<HTMLAnchorElement>('.manual nav a')) link.dataset.page = String(numbers[link.hash.slice(1)]);
-      }, places(await save()));
-      files.push(await save());
+        for (const link of document.querySelectorAll<HTMLAnchorElement>('.manual nav a')) {
+          const number = numbers[link.hash.slice(1)];
+          if (!number) throw new Error(`Missing page for ${link.href}`);
+          link.dataset.page = String(number);
+        }
+      }, places(await save(false)));
+      const result = await save(true);
       await page.close();
+      return result;
     }
+    // Leave a core for serving the pages and their drawings to Chrome.
+    await Promise.all(Array.from({ length: Math.max(1, workers - 1) }, async () => {
+      for (const [i, address] of queue) files[i] = await render(address);
+    }));
     return files;
   } finally {
     await browser.close();

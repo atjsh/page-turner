@@ -3,7 +3,7 @@ import mdx from '@astrojs/mdx';
 import type { AstroUserConfig } from 'astro';
 import { defineConfig } from 'astro/config';
 import { existsSync, readFileSync } from 'node:fs';
-import pdf from './pdf.ts';
+import pdf, { workers } from './pdf.ts';
 import en from './src/locales/en.json';
 import ko from './src/locales/ko.json';
 
@@ -118,6 +118,7 @@ export default defineConfig({
   site: 'https://atjsh.github.io',
   base: '/things',
   integrations: [mdx(), pdf],
+  experimental: { parallelPrerender: workers > 1 && { workers } },
   markdown: { processor: satteri({ hastPlugins: [satteriHeadingIdsPlugin(), headingLinks, steps, classes] }) },
   vite: {
     plugins: [copies],
