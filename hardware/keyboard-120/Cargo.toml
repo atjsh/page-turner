@@ -16,3 +16,4 @@ key-table.workspace = true
 keyboard.workspace = true
 keyboard-pro.workspace = true
 pcb-check = { path = "../check" }
+tempfile = "3"

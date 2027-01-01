@@ -1060,6 +1060,7 @@ dependencies = [
  "pcb-check",
  "rayon",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]
@@ -1720,6 +1721,15 @@ dependencies = [
  "anyhow",
  "keyboard-120",
  "keyboard-pro",
+]
+
+[[package]]
+name = "split-keyboard-120-se-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "keyboard-120",
+ "split-keyboard-120-cad",
 ]
 
 [[package]]

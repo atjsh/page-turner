@@ -38,7 +38,12 @@ pub fn check_fills(pcb: &Path, tmp: &Path, layers: &str) -> Result<()> {
     plot.push("--check-zones");
     kicad(&plot, pcb, &refilled)?;
     let stem = pcb.file_stem().unwrap().to_string_lossy();
-    for layer in ["F_Cu.gtl", "B_Cu.gbl"] {
+    let inner = [("In1.Cu", "In1_Cu.g1"), ("In2.Cu", "In2_Cu.g2")];
+    let inner = inner.iter().filter(|(layer, _)| layers.contains(layer));
+    for layer in ["F_Cu.gtl", "B_Cu.gbl"]
+        .iter()
+        .chain(inner.map(|(_, file)| file))
+    {
         let file = format!("{stem}-{layer}");
         let copper = artwork(&stored.join(&file))?;
         ensure!(

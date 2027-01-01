@@ -3,6 +3,7 @@
 mod geometry;
 mod pro;
 mod split;
+mod wired;
 mod wires;
 
 use anyhow::{Context, Result, ensure};
@@ -154,6 +155,8 @@ enum Project {
     Wiring(Side),
     /// One board with all parts on it.
     Whole(Line, Side),
+    /// The same on a cable, on four layers.
+    Wired(Side),
 }
 
 impl Project {
@@ -168,6 +171,7 @@ impl Project {
             Self::Whole(Line::Pro, side) => ("split-keyboard-pro", side.name()),
             Self::Whole(Line::Dome, Side::Whole) => ("solid-keyboard-120", "solid"),
             Self::Whole(Line::Dome, side) => ("split-keyboard-120", side.name()),
+            Self::Wired(side) => ("split-keyboard-120-se", side.name()),
         }
     }
 }
@@ -347,6 +351,16 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
+        Project::Wired(side) => {
+            let count = wired::check(&doc, &root, side, &schematic(&doc)?)?;
+            check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste,In1.Cu,In2.Cu"))?;
+            check_rules(&pcb, tmp)?;
+            check_gerbers(&pcb, &tmp.join("refilled"))?;
+            println!(
+                "{product} {name}: ERC, matrix, controller, stored fills, DRC, parity and {count} connections OK"
+            );
+            return Ok(());
+        }
         Project::Layout(board) => board,
     };
     let target = match board_kind {
@@ -398,6 +412,8 @@ fn main() -> Result<()> {
         Project::Whole(Line::Dome, Side::Left),
         Project::Whole(Line::Dome, Side::Right),
         Project::Whole(Line::Dome, Side::Whole),
+        Project::Wired(Side::Left),
+        Project::Wired(Side::Right),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

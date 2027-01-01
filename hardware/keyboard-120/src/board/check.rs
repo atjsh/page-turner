@@ -1,7 +1,8 @@
 //! What KiCad cannot know: the posts of the case under the domes, the iron, the seats, and files that are current.
-use super::{Board, POST, Part, foot::field::*, names, pcb::VIA};
+use super::{Board, POST, Part, foot::field::*, names, pcb::VIA, router};
 use crate::P;
 use anyhow::{Result, ensure};
+use keyboard_pro::board::router::Tracks;
 use std::fs;
 
 /// The iron needs this much between a pad soldered by hand and a part fitted before.
@@ -26,6 +27,11 @@ fn beside(p: P, [a, b]: [P; 2]) -> P {
 fn posts(b: &Board, vias: &[(String, P)]) -> Vec<String> {
     let mut out = vec![];
     for k in &b.keys {
+        if b.design.wired().is_some() {
+            let near = |p: P| (p[1] - k.at[1]).abs() < router::RIB - 0.01;
+            let hit = vias.iter().filter(|v| near(v.1));
+            out.extend(hit.map(|v| format!("a via of {} over the rib of {}", v.0, k.id)));
+        }
         // The flat module has its own room in the posts beside it.
         for p in b.parts.iter().filter(|p| p.id != "A1") {
             if p.body().is_some_and(|r| far(near(k.at, r), k.at) < POST) {
@@ -38,6 +44,19 @@ fn posts(b: &Board, vias: &[(String, P)]) -> Vec<String> {
         }
     }
     out
+}
+
+/// The data lines of the computer stay beside each other over the ground, without a via.
+fn pair(b: &Board, t: &Tracks) -> Vec<String> {
+    if b.design.wired().is_none() {
+        return vec![];
+    }
+    let host = |net: &str| net.starts_with("USB_");
+    let vias = t.vias.iter().filter(|v| host(&v.0)).map(|v| &v.0);
+    let over = t.wires.iter().filter(|w| host(&w.net) && w.layer != "B.Cu");
+    let over = over.map(|w| &w.net);
+    let all = vias.chain(over);
+    all.map(|n| format!("{n} leaves the underside")).collect()
 }
 
 /// Room round the pads for the iron.
@@ -65,7 +84,13 @@ pub fn board(b: &Board) -> Result<()> {
         let same = fs::read_to_string(&path).is_ok_and(|old| old == text);
         ensure!(same, "{} is not current", path.display());
     }
-    let mut faults = [posts(b, &tracks.vias), iron(b), names::check(b)].concat();
+    let mut faults = [
+        posts(b, &tracks.vias),
+        pair(b, &tracks),
+        iron(b),
+        names::check(b),
+    ]
+    .concat();
     let outside = b.parts.iter().filter(|p| !b.inside(p.at));
     faults.extend(outside.map(|p| format!("{} lies outside the board", p.id)));
     // A track comes to a field only at the end of a lead.

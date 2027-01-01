@@ -1,0 +1,1 @@
+(sym_lib_table (version 7) (lib (name "SE") (type "KiCad") (uri "${KIPRJMOD}/../../../keyboard-se/SE.kicad_sym") (options "") (descr "")))

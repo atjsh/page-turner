@@ -13,7 +13,7 @@ use crate::{
     stack::*,
     web::{self, tag},
 };
-use anyhow::Result;
+use anyhow::{Context, Result};
 use cad::{
     block,
     glb::{self, Meshes},
@@ -97,7 +97,7 @@ fn unit(
     }
     let seat = cell::YC + g.frame.height() * keyboard::slope().1 / keyboard::slope().0;
     let [x, y, _] = bought["CR2032 positive case"].centre();
-    for (i, c) in d.cells.iter().enumerate() {
+    for (i, c) in d.cells().iter().enumerate() {
         let side = if c.side < 0. { "left" } else { "right" };
         *counts.entry(format!("door-{side}")).or_default() += 1;
         g.key(format!("{s}/Door/{i}"), &u.doors[i]);
@@ -149,6 +149,8 @@ fn unit(
 }
 
 pub fn write(designs: &[Design]) -> Result<()> {
+    let wireless: Option<Vec<_>> = designs.iter().map(Design::wireless).collect();
+    let wireless = wireless.context("the guide is for wireless keyboards")?;
     let mut g = Guide::new(crate::frame(), |name| {
         if name.starts_with("R/") { 144. } else { 0. }
     });
@@ -194,10 +196,10 @@ pub fn write(designs: &[Design]) -> Result<()> {
         );
         g.frame.level(p)
     };
-    let last = designs.last().unwrap();
-    let computer = port(last, last.module, case::PORT);
-    if let Some(x) = last.outlet {
-        let a = port(&designs[0], designs[0].module, case::PORT);
+    let (last, inside) = (designs.last().unwrap(), wireless.last().unwrap());
+    let computer = port(last, inside.module, case::PORT);
+    if let Some(x) = inside.outlet {
+        let a = port(&designs[0], wireless[0].module, case::PORT);
         let b = port(last, x, crate::board::foot::socket::SOCKET);
         desk::cable(
             &mut g,
