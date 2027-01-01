@@ -28,6 +28,7 @@ const product: Product = {
   specs: [{
     photo: 'white',
     rows: [
+      ['keys', '2'],
       ['size', '44 × 42.5 × 22.9 mm'],
       ['weight', '33 g'],
       ['connection', 'Bluetooth LE · USB-C'],

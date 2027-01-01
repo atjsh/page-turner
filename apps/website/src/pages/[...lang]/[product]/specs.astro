@@ -2,9 +2,11 @@
 // The specifications of one product, under its name.
 import { Picture } from 'astro:assets';
 import Layout from '../../../Layout.astro';
+import Legends from '../../../Legends.astro';
 import Rows from '../../../Rows.astro';
 import { photo, still } from '../../../gallery';
 import { languages, speak, type Language } from '../../../i18n';
+import type { Keyboard } from '../../../manual/caps';
 import { products } from '../../../products';
 import type { Product } from '../../../sequence';
 
@@ -31,5 +33,6 @@ const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
         <Rows language={language} rows={rows} />
       </section>
     ))}
+    <Legends language={language} product={slug as Keyboard | 'page-turner'} />
   </article>
 </Layout>

@@ -153,6 +153,8 @@
     }
   },
   "specs": {
+    "layout": "Key layout",
+    "fn": "Grey: typed while Fn is held down.",
     "overallSize": "Overall size",
     "overallWeight": "Overall weight",
     "keys": "Keys",

@@ -1,22 +1,17 @@
 ---
 // One half from above with the names of its keys, and in bold what they do together with Fn. A keyboard in one piece is cut
 // between the hands, through Space.
-import keymap from '../../../../firmware/common/keyboard.keymap?raw';
 import { speak, type Language } from '../i18n';
-import { HEIGHT, KEY, plan, type Half, type Keyboard } from './caps';
-import { layers } from './keymap';
+import { HEIGHT, KEY, type Half, type Keyboard } from './caps';
+import { legends } from './legends';
 
 interface Props { language: Language; product: Keyboard; half: Half }
 const { language, product, half } = Astro.props;
 const t = speak(language);
-const [plain, fn] = layers(keymap, product.startsWith('split-'));
 // On paper there is room for all of a keyboard in one piece, so that has one more map, and its halves are for the screen.
 const whole = product.startsWith('solid-');
-const maps = [...(whole && half === 'L' ? [{ part: 'paper', ...plan(product) }] : []), { part: whole && 'cut', ...plan(product, half) }].map(({ keys: places, ...map }) => {
-  const keys = places.map(({ position, ...key }) => {
-    const { name = '', seconds } = fn[position];
-    return { ...key, base: plain[position].name!, name: seconds ? t('guide.hold', { seconds }) : name };
-  });
+const maps = [...(whole && half === 'L' ? [{ part: 'paper', ...legends(product) }] : []), { part: whole && 'cut', ...legends(product, half) }].map(({ keys: all, ...map }) => {
+  const keys = all.map(({ name = '', seconds, ...key }) => ({ ...key, name: seconds ? t('guide.hold', { seconds }) : name }));
   return { ...map, keys, shows: keys.filter(({ name }) => name).map(({ base, name }) => `${base}: ${name}`).join(', ') };
 });
 ---

@@ -715,6 +715,81 @@ dl, dd {
   margin-top: 1.5rem;
 }
 
+/* The names of the keys. The halves of a keyboard in one piece are for phones only. */
+.specs .legends p {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+}
+
+.legends svg {
+  display: block;
+  width: calc(var(--width) / 168 * 100%);
+  margin-bottom: 1rem;
+}
+
+.legends .whole {
+  display: none;
+}
+
+.legends .two {
+  width: 9rem;
+}
+
+.legends rect {
+  fill: white;
+  stroke: black;
+  stroke-width: 0.35;
+}
+
+.legends .case {
+  fill: #f4f4f4;
+  stroke: #b5b5b5;
+}
+
+.legends text {
+  font-size: 5.2px;
+  font-weight: 500;
+  text-anchor: middle;
+}
+
+.legends .long {
+  font-size: 4.4px;
+}
+
+.legends .fn {
+  fill: #6f6f6f;
+  font-size: 4.4px;
+  font-weight: 400;
+}
+
+@media (min-width: 52rem) {
+  .specs .legends {
+    grid-column: 1 / -1;
+  }
+
+  .legends div {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .legends svg {
+    width: calc(var(--width) / 312 * 100%);
+  }
+
+  .joined div {
+    margin: 0 -7rem;
+  }
+
+  .joined .whole {
+    display: block;
+    width: 100%;
+  }
+
+  .joined .half {
+    display: none;
+  }
+}
+
 /* The tables of the two halves stand side by side, like the halves. */
 @media (min-width: 52rem) {
   .pair {
