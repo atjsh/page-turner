@@ -1,6 +1,9 @@
 // The files for the AR viewer of iPhone and iPad.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { hash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { gunzipSync } from 'node:zlib';
 import { Box3, BoxGeometry, Group, Mesh, Texture, Vector3, type BufferGeometry, type MeshStandardMaterial } from 'three';
@@ -15,6 +18,23 @@ const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
 const products = [
   'page-turner', 'split-keyboard-120', 'solid-keyboard-120', 'split-keyboard-air', 'solid-keyboard-air', 'split-keyboard-pro', 'solid-keyboard-pro',
 ];
+
+test('Pages can serve a complete shade without its model, but tries to rebuild a partial one', async t => {
+  const folder = mkdtempSync(join(tmpdir(), 'models-'));
+  const env = process.env;
+  t.after(() => {
+    process.env = env;
+    rmSync(folder, { recursive: true });
+  });
+  process.env = { ...env, GITHUB_ACTIONS: 'true', MODEL_CACHE: folder };
+  const file = join(folder, 'missing.shade');
+  const load = () => shade('missing', stills['page-turner']);
+  writeFileSync(file, 'complete');
+  writeFileSync(`${file}.sha256`, hash('sha256', 'complete'));
+  assert.deepEqual(await load(), Buffer.from('complete'));
+  writeFileSync(file, 'comp');
+  await assert.rejects(load, { code: 'ENOENT' });
+});
 
 test('the parts that are left out have these names', () => {
   const names = products.flatMap(slug => JSON.parse(readFileSync(`public/${slug}.json`, 'utf8')).map(({ name }: { name: string }) => name));
