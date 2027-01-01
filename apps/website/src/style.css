@@ -475,9 +475,13 @@ a:hover {
   }
 }
 
-/* Home: a picture for each product, one above the other, or beside the Page Turner a row for each line of keyboards. */
+/* Home: one picture per product. Only wide screens group them by line. */
 main.wide {
   padding-top: 0;
+}
+
+.tiles > div {
+  display: contents;
 }
 
 .tiles a {
@@ -494,7 +498,7 @@ main.wide {
   object-fit: contain;
 }
 
-/* The whole tile is the link, and its name shows it. */
+/* The picture and its name are one link. */
 .name {
   position: absolute;
   bottom: 1rem;
@@ -520,22 +524,38 @@ main.wide {
   }
 
   /* Page Turner stands beside the lines, one row for each: both forms side by side. */
-  .tiles a:first-child {
+  .tiles a:only-child {
     grid-row: span 3;
     padding-top: 0;
   }
 }
 
-/* On a wide screen a line is a column, so that all products are in view. */
+/* A field for Page Turner and one for each pair of keyboards. */
 @media (min-width: 64rem) {
   .tiles {
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(2, auto);
-    grid-auto-flow: column;
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .tiles a:first-child {
-    grid-row: span 2;
+  .tiles > div {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 100 / 82;
+    background: #fafafa;
+  }
+
+  .tiles a {
+    flex: 1;
+    padding-top: 0;
+    background: none;
+  }
+
+  .tiles a:focus-visible {
+    z-index: 1;
+  }
+
+  .tiles a:not(:only-child) img {
+    object-fit: cover;
+    object-position: center 60%;
   }
 }
 

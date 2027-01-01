@@ -4,20 +4,25 @@ import { Picture } from 'astro:assets';
 import Layout from '../../Layout.astro';
 import { still, tile } from '../../gallery';
 import { address, languages, speak, type Language } from '../../i18n';
-import { products } from '../../products';
+import { families, single } from '../../products';
 
 export const getStaticPaths = () => languages.map(language => ({ params: { lang: language.folder }, props: { language } }));
 const { language } = Astro.props as { language: Language };
 const t = speak(language);
+const lines = [single, ...families[0].products.map((_, i) => families.map(family => family.products[i]))];
 ---
-<Layout language={language} path="/" title="atjsh" description={t('home')} picture={still(products[0].slug)} wide>
+<Layout language={language} path="/" title="atjsh" description={t('home')} picture={still(single[0].slug)} wide>
   <h1 class="unseen">atjsh</h1>
   <div class="tiles">
-    {products.map(({ slug }) => (
-      <a href={address(language, `/${slug}/`)}>
-        <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 25vw, (min-width: 46rem) 33vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
-        <span class="name">{t(`${slug}.name`)} <span aria-hidden="true">→</span></span>
-      </a>
+    {lines.map(line => (
+      <div>
+        {line.map(({ slug }) => (
+          <a href={address(language, `/${slug}/`)}>
+            <Picture src={tile(slug)} widths={[800, 1200, 1920]} sizes="(min-width: 64rem) 29.625rem, (min-width: 46rem) 33vw, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
+            <span class="name">{t(`${slug}.name`)} <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
     ))}
   </div>
 </Layout>
