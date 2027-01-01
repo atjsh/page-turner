@@ -12,14 +12,16 @@ const says = (product: string, ...words: string[]) => guides(product).forEach((t
 const minutes = (file: string) => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=(\d+)$/m)![1]) / 60000;
 
 const assembled = ['solid-keyboard-pro', 'split-keyboard-pro', 'solid-keyboard-120', 'split-keyboard-120'].filter(slug => existsSync(new URL(`src/manual/en/${slug}.mdx`, import.meta.url)));
-const keyboards = ['split-keyboard-air', 'solid-keyboard-air', ...assembled];
+const wireless = ['split-keyboard-air', 'solid-keyboard-air', ...assembled];
+
+const keyboards = [...wireless, 'split-keyboard-air-se'];
 
 // Both keyboards have the same keymap, only the Split Keyboard Air has some keys twice.
 for (const product of keyboards) test(`${product}: the keymap names the keys as the keycaps do`, () => {
   const again = product.startsWith('split-'), count = again ? 62 : 60;
   const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), again);
   const short = JSON.parse(read('hardware/keyboard/key-names.json'));
-  const keys = rows(read(`hardware/${product.replace(/-120$/, '-air')}/enclosure/keys.csv`)).filter(({ key }) => key !== 'cover');
+  const keys = rows(read(`hardware/${product.replace(/-se$/, '').replace(/-120$/, '-air')}/enclosure/keys.csv`)).filter(({ key }) => key !== 'cover');
   assert.deepEqual([plain.length, fn.length, keys.length], [count, count, count]);
   for (const { key, position } of keys) assert.equal(plain[Number(position)].name, short[key] ?? key);
 });
@@ -32,18 +34,19 @@ test('the keys that are held', () => {
     const studio = manual(`${language}/keyboard/studio`);
     assert.ok(studio.includes(language === 'ko' ? 'M을 3초 동안' : 'press M for 3 seconds'));
     for (const product of keyboards) {
-      assert.ok(manual(`${language}/${product}-guide`).includes(product.startsWith('split-') ? '<Studio split />' : '<Studio />'));
+      assert.ok(manual(`${language}/${product}-guide`).includes(product.endsWith('-se') ? '<Studio split wired />' : product.startsWith('split-') ? '<Studio split />' : '<Studio />'));
     }
   }
-  for (const product of keyboards) says(product, 'N을 3초 동안', 'press N for 3 seconds');
-  for (const product of keyboards) says(product, 'B를 3초 동안', product.startsWith('split-') ? 'B of that half for 3 seconds' : 'press B for 3 seconds');
+  says('split-keyboard-air-se', 'B를 3초 동안', 'press B for 3 seconds');
+  for (const product of wireless) says(product, 'N을 3초 동안', 'press N for 3 seconds');
+  for (const product of wireless) says(product, 'B를 3초 동안', product.startsWith('split-') ? 'B of that half for 3 seconds' : 'press B for 3 seconds');
 });
 
 test('the times of the automatic switch-off', () => {
   const page = minutes('firmware/page-turner/boards/page_turner/page_turner_defconfig');
   const keyboard = minutes('firmware/common/keyboard.conf');
   says('page-turner', `${page}분 동안`, `after ${page} minutes`);
-  for (const product of keyboards) says(product, `${keyboard}분 동안`, `after ${keyboard} minutes`);
+  for (const product of wireless) says(product, `${keyboard}분 동안`, `after ${keyboard} minutes`);
 });
 
 test('the names in the list of Bluetooth devices', () => {

@@ -1,6 +1,6 @@
 import FnKeys from '../../FnKeys.astro';
 
-Hold <kbd>Fn</kbd> to use the functions in bold. Hold <kbd>N</kbd> for 3 seconds to [connect another computer](#connect-another-computer), <kbd>B</kbd> to [update the firmware](#update-the-firmware) or <kbd>M</kbd> to [unlock ZMK Studio](#change-the-keys). A short press types the letter.
+Hold <kbd>Fn</kbd> to use the functions in bold. Hold {props.wired ? <><kbd>B</kbd> for 3 seconds to</> : <><kbd>N</kbd> for 3 seconds to <a href="#connect-another-computer">connect another computer</a>, <kbd>B</kbd> to</>} [update the firmware](#update-the-firmware) or <kbd>M</kbd> to [unlock ZMK Studio](#change-the-keys). A short press types the letter.
 
 <FnKeys language={props.language} product={props.product} half="L" />
 

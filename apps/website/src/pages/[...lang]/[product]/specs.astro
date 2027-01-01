@@ -7,6 +7,7 @@ import Rows from '../../../Rows.astro';
 import { photo } from '../../../gallery';
 import { languages, speak, type Language } from '../../../i18n';
 import type { Keyboard } from '../../../manual/caps';
+import { hasBattery } from '../../../products/shared';
 import { products } from '../../../products';
 import type { Product } from '../../../sequence';
 
@@ -19,7 +20,7 @@ const t = speak(language);
 const name = t(`${slug}.name`);
 const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
 ---
-<Layout language={language} path={`/${slug}/specs/`} title={t('titles.specs', { name })} description={t(slug === 'split-keyboard-air-se' ? 'specs.wiredDescription' : 'specs.description', { name })} product={product}>
+<Layout language={language} path={`/${slug}/specs/`} title={t('titles.specs', { name })} description={t(hasBattery(specs[0].rows) ? 'specs.description' : 'specs.wiredDescription', { name })} product={product}>
   <article class:list={['specs', { pair: specs.length > 1 }]}>
     <header>
       <h1>{name}</h1>

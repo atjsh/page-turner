@@ -156,13 +156,13 @@ for (const [path, items] of Object.entries(orders)) {
   const all = sides.flatMap((side, i) => on(side, columns[i], circuits[`${hardware}/${slug}/pcb/${side}/${side}.kicad_sch`]));
   const switches = all.filter(part => /^SW\d{3}$/.test(String(part.Reference)));
   const counts = Object.fromEntries(columns.map(column => [column, switches.filter(part => part.column === column).length]));
-  if (slug === 'split-keyboard-air-se') {
-    keys[slug] = splitKeys;
+  if (slug.endsWith('-se')) {
+    keys[slug] = split ? splitKeys : solidKeys;
     lists[slug] = {
       columns, spare: /^$/,
       parts: all.filter(part => !part.LCSC && !String(part.Reference).startsWith('TP')),
-      items: { ...items, board: { left: 1, right: 1 }, switch: counts },
-      prints: lists['split-keyboard-air'].prints.filter(row => ['deck', 'base', 'caps'].includes(row.picture)),
+      items: { ...items, board: Object.fromEntries(columns.map(column => [column, 1])), switch: counts },
+      prints: lists[split ? 'split-keyboard-air' : 'solid-keyboard-air'].prints.filter(row => ['deck', 'base', 'caps'].includes(row.picture)),
       tables: [[
         { picture: 'board' },
         { picture: 'socket', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh' },

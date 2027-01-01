@@ -1,6 +1,6 @@
 import FnKeys from '../../FnKeys.astro';
 
-<kbd>Fn</kbd>을 누른 채 누르면 굵은 글자대로 작동합니다. [다른 컴퓨터에 연결하려면](#다른-컴퓨터에-연결하기) <kbd>N</kbd>을, [펌웨어를 바꾸려면](#펌웨어-바꾸기) <kbd>B</kbd>를, [ZMK Studio의 잠금을 풀려면](#키-바꾸기) <kbd>M</kbd>을 3초 동안 누르세요. 짧게 누르면 글자가 입력됩니다.
+<kbd>Fn</kbd>을 누른 채 누르면 굵은 글자대로 작동합니다. {!props.wired && <><a href="#다른-컴퓨터에-연결하기">다른 컴퓨터에 연결하려면</a> <kbd>N</kbd>을, </>}[펌웨어를 바꾸려면](#펌웨어-바꾸기) <kbd>B</kbd>를, [ZMK Studio의 잠금을 풀려면](#키-바꾸기) <kbd>M</kbd>을 3초 동안 누르세요. 짧게 누르면 글자가 입력됩니다.
 
 <FnKeys language={props.language} product={props.product} half="L" />
 

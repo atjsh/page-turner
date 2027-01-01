@@ -121,7 +121,22 @@ pub fn guide() -> Result<()> {
                 &block(x - 0.5, x + 0.5, y - 0.5, y + 0.5, -THICK - 0.06, -THICK),
             );
         }
+        keyboard::guide::desk::gaps(&mut g, s, [0.725, h.case.width - 0.725]);
         let [x, y] = ring(r);
+        if r == 1 {
+            // The right half tilts 20° around the centre of the ring.
+            let (sin, cos) = 20_f64.to_radians().sin_cos();
+            let dx = -19. * sin;
+            let head = &cyl(0., 0., 29., -6.50, -0.51) + &cyl(0., 0., 6., -14., -6.);
+            let foot = &cyl(dx, 0., 6., -52., -22.) + &cyl(dx, 0., 42., -57., -52.);
+            for (name, shape) in [
+                ("Head", head.rotate(0., 20., 0.)),
+                ("Ball", M::sphere(9., 64).translate(dx, 0., -19. * cos)),
+                ("Foot", foot),
+            ] {
+                g.floor(format!("R/Use/Stand/{name}"), &shape.translate(x, y, 0.));
+            }
+        }
         g.floor(
             format!("{s}/Ring"),
             &(&cyl(x, y, 28., -0.48, 0.) - &cyl(x, y, 23., -1., 1.)),

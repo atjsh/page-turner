@@ -1,3 +1,5 @@
+import Fdm from './trial-fdm.mdx';
+
 ### Choose the keycap files that fit
 
 ![Lowering a keycap onto a loose key switch](../../split-keyboard-air/cap-trial.svg)
@@ -6,17 +8,12 @@
 2. If they do not go on, try the same files from the `wide` folder. If they are loose, try the ones from the `tight` folder.
 3. Take all other keycaps from the same folder as the keycaps that fit.
 
-### FDM: clear the wide keycaps
-
-![The underside of a wide keycap, and the tip of a knife pushing the strip of support out of the gap above a spring](../../split-keyboard-air/cap-clear.svg)
-
-1. {props.wide} have two sockets with two springs each. With the tip of the knife, push the strip of support above each spring towards the middle of the keycap and pull it out with tweezers.
-2. If it does not come out, have these keycaps printed by SLS.
+{!props.sls && <Fdm wide={props.wide} />}
 
 ### Try a wide keycap
 
 ![A wide keycap upside down, and above it a key switch and a stabiliser](../../split-keyboard-air/cap-trial-wide.svg)
 
-1. Print one `cap-2.25u-x2` (FDM: clear its gaps as above) and lay it upside down. Press a loose key switch into the middle and the stems of a short stabiliser into the two ends.
+1. Print one `cap-2.25u-x2`{!props.sls && ' (FDM: clear its gaps as above)'} and lay it upside down. Press a loose key switch into the middle and the stems of a short stabiliser into the two ends.
 2. All three must snap in, hold, and come off again. If the stabiliser does not go in, check that the gaps above the springs are open.
 3. Now print all other keycaps.

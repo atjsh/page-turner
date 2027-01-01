@@ -2,57 +2,64 @@
 description: Connect the Split Keyboard Air SE, use Fn, change keys in ZMK Studio and update each half over USB.
 ---
 
-import FnKeys from '../FnKeys.astro';
+import Fn from './keyboard/fn.mdx';
+import Postures from './keyboard/postures-guide.mdx';
 import Studio from './keyboard/studio.mdx';
 
-## Parts
+## Part names
 
-![Left and right halves with Fn at the lower right](../split-keyboard-air-se/front.en.svg)
+![The left half and the right half of the keyboard from the front. The Fn key is at the lower right of the right half](../split-keyboard-air-se/front.en.svg)
 
 ![Rear view with a 3.5 mm jack on each half and USB-C on the right half](../split-keyboard-air-se/rear.en.svg)
 
-## Connect to a computer
+## Connect it
 
-![Both halves joined, with USB-C from the right half to a laptop](../split-keyboard-air-se/connect.svg)
+Use a straight-through four-pole 3.5 mm cable (TRRS) with plug bodies up to 8 mm across.
 
-Use a straight-through four-pole 3.5 mm cable (TRRS) with plug bodies no more than 8 mm across.
+### Connect by USB-C
 
-Join the halves with the 3.5 mm cable and connect the right USB-C port to the computer. Either cable can go in first.
+![The USB-C port of the right half joined to a laptop with a cable](../split-keyboard-air-se/usb.svg) ![A second cable joining the halves](../split-keyboard-air-se/usb-both.svg)
 
-## Use magnetic stands
+1. Connect the USB-C port of the right half to the computer.
+2. Join the halves with the 3.5 mm cable. Either cable can go in first.
 
-Fit the rings as shown in the [assembly guide](../assembly/#fit-the-rings). Use round heads up to 60 mm across that hold each half with at least 10 N of force. Test the edge keys over a soft surface. If a half slips or tips, take it off the stand.
+## The <kbd>Fn</kbd> key
 
-## <kbd>Fn</kbd> key
-
-Hold <kbd>Fn</kbd> to use the functions in bold. Hold <kbd>M</kbd> for 3 seconds to unlock ZMK Studio or either <kbd>B</kbd> for 3 seconds to update the right half.
-
-<FnKeys language={props.language} product="split-keyboard-air-se" half="L" />
-
-<FnKeys language={props.language} product="split-keyboard-air-se" half="R" />
+<Fn wired language={props.language} product="split-keyboard-air-se" />
 
 ## Change the keys
 
-<Studio wired components={{ ol: 'div', li: 'p' }} />
+<Studio split wired />
+
+## Use it on a magnetic stand (optional)
+
+With a [metal ring on its underside](../assembly/#stick-on-the-ring-for-a-magnetic-stand), each half can sit tilted on a magnetic stand. The head of the stand must be round and no more than 60 mm across, and it must hold each half with at least 10 N (1 kg).
+
+### Put it on the stand
+
+![Putting the right half on the round head of a tilted magnetic stand](../split-keyboard-air-se/stand.svg)
+
+1. Put the ring on the head of the stand, middle on middle.
+2. The first time, lay something soft underneath and press the keys at the edges first. If the half slides, lifts or changes its angle, do not use it on that stand.
+3. Keep your palms off the keyboard.
+
+<Postures rests={['46–48', '75–79', '138–144']} />
 
 ## Update the firmware
 
-### Right half
+### Right: copy the new firmware
 
-![Fn and B on the right half](../split-keyboard-air-se/update.svg)
+![Fn on the right half and B on both halves](../split-keyboard-air-se/fn-b.svg)
 
-Connect the right half by USB. Hold <kbd>Fn</kbd> and press <kbd>B</kbd> for 3 seconds.
+1. Connect the right half to a computer with the USB cable.
+2. Hold <kbd>Fn</kbd> and press <kbd>B</kbd> for 3 seconds. A drive called `RPI-RP2` appears on the computer.
+3. From [`split-keyboard-air-se-firmware.zip`](../split-keyboard-air-se-firmware.zip), copy `split_keyboard_air_se_right.uf2` to the drive. The drive disappears by itself when the copy is done.
 
-Copy `split_keyboard_air_se_right.uf2` from [split-keyboard-air-se-firmware.zip](../split-keyboard-air-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts.
-
-### Left half
+### Left: copy the new firmware
 
 ![USB-C and boot pads on the left board](../split-keyboard-air-se/left-boot.svg) ![GND and BOOT beside the processor](../split-keyboard-air-se/left-pads.svg)
 
-The left USB-C port is inside the case. Unplug both cables and remove the three screws underneath the left half. Lift the front of the deck and slide it towards you, keeping the board with it.
-
-Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
-
-Copy `split_keyboard_air_se_left.uf2` from [split-keyboard-air-se-firmware.zip](../split-keyboard-air-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts.
-
-Unplug USB and [close the case](../assembly/#close-the-case).
+1. The left USB-C port is inside the case. Unplug both cables and remove the three screws underneath the left half. Lift the front of the deck and slide it towards you, keeping the board with it.
+2. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+3. Copy `split_keyboard_air_se_left.uf2` from [split-keyboard-air-se-firmware.zip](../split-keyboard-air-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts.
+4. Unplug USB and [close the case](../assembly/#close-the-case).
