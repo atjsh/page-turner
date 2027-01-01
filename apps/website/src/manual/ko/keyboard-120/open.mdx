@@ -1,8 +1,10 @@
+import { wire } from '../../key-wires';
+
 ### K120 종류 확인하기
 
 ![위는 짧은 Space 양옆에 한자와 한/영 키가 있는 한국어판 K120, 아래는 Space가 긴 영문판 K120](../../solid-keyboard-120/cut-which.svg)
 
-1. 한국어판 K120은 짧은 <kbd>Space</kbd> 양옆에 <kbd>한자</kbd>와 <kbd>한/영</kbd> 키가 있고, 영문판은 <kbd>Space</kbd>가 깁니다. 둘 다 쓸 수 있습니다.
+1. 한국어판 K120은 짧은 <kbd>Space</kbd> 양옆에 <kbd>한자</kbd>와 <kbd>한/영</kbd> 키가 있고, 영문판은 <kbd>Space</kbd>가 깁니다. 고무 시트와 필름은 둘 다 맞습니다.
 2. <kbd>Enter</kbd>가 세로로 긴 K120은 쓸 수 없습니다.
 
 ### 케이스 열기
@@ -24,6 +26,6 @@
 
 ![양쪽 다리의 중심 사이가 너비입니다. 가로대 중심부터 다리 끝까지 길이를 잽니다](../../solid-keyboard-120/measure.ko.svg)
 
-1. 왼쪽 <kbd>Shift</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd>의 양 끝을 들어 철사를 빼세요. 시트를 자르기 전에 버니어 캘리퍼스로 철사를 재세요.
-2. 바깥 너비에서 철사 지름을 한 번 빼세요. <kbd>Shift</kbd>와 <kbd>Enter</kbd>는 28–32 mm, <kbd>Space</kbd>는 61–71 mm면 맞습니다.
-3. 다리 끝이 꺾였으면 꺾인 부분을 잘라 내세요. 가로대 중심에서 다리 끝까지 9.9–10.9 mm면 맞습니다. 더 길면 10.3 mm로 자르세요. 철사 지름은 1.0–1.4 mm여야 합니다.
+1. 왼쪽 <kbd>Shift</kbd>{props.split ? <>, <kbd>Enter</kbd>, <kbd>Space</kbd></> : <>와 <kbd>Enter</kbd></>}의 양 끝을 들어 철사를 빼세요. 시트를 자르기 전에 버니어 캘리퍼스로 철사를 재세요.
+2. 바깥 너비에서 철사 지름을 한 번 빼세요. 이 너비가 범위에 드는 철사만 다시 쓰세요. <kbd>Shift</kbd>와 <kbd>Enter</kbd>는 {wire(props.product, 'L30').range} mm{props.split && <>, <kbd>Space</kbd>는 {wire(props.product, 'R40').range} mm</>}입니다.
+3. 다리 끝이 꺾였으면 꺾인 부분을 잘라 내세요. 가로대 중심에서 다리 끝까지 10.0–10.9 mm면 맞습니다. 더 길면 10.3 mm로 자르세요. 철사 지름은 1.1–1.2 mm여야 합니다.

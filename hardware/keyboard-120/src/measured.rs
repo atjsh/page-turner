@@ -26,8 +26,9 @@ pub struct Wire {
     pub arm: Size,
     pub thick: Size,
 }
-/// Wires of a key of 2.25 units and of the Space bar. Case and caps take 28 to 32 and 61 to 71 wide, arms of 9.9 to
-/// 10.9, and 1.0 to 1.4 thick.
+/// Wires of a key of 2.25 units and of the Space bar, judged from photos. Case and caps follow when they are drawn again
+/// with measured values: 28 to 32 and 61 to 71 wide, 1.0 to 1.4 thick. What a finished print takes is far less, see
+/// `Wire::air`.
 pub const WIRE_SHIFT: Wire = Wire {
     wide: size(31., 3.),
     arm: size(10.3, 1.),

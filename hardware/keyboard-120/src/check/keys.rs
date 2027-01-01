@@ -1,6 +1,6 @@
 //! The caps through their stroke: against the case, against each other when they lean, and the wires of the wide keys.
 use super::{SMALL, hit};
-use crate::{caps, case, case::Unit, stack::*};
+use crate::{caps, caps::wire::Wire, case, case::Unit, stack::*};
 use cad::{M, Parts, block, overlap};
 use keyboard::{D, keys::Key};
 use rayon::prelude::*;
@@ -32,14 +32,50 @@ fn stroke(c: &Cap, fixed: &Parts) -> Option<String> {
         })
 }
 
-/// The wire of a wide key turns in the deck and in the clips of its cap.
+/// Longest arm and least thickness of a wire that goes into the finished prints.
+const ARM: f64 = 10.9;
+const THIN: f64 = 1.1;
+
+/// The wire of a wide key turns in the deck and in the clips of its cap, also the widest and the narrowest that the
+/// guide allows.
 fn wire(u: &Unit, c: &Cap) -> Vec<String> {
     let cap = u.site.cap(c.key);
+    let Some(w) = cap.wire else { return vec![] };
     let at = [c.key.x, c.key.y];
-    let steps = [0., STROKE / 2., STROKE].into_iter();
-    let one = |down: f64| {
+    let air = w.air(cap.space);
+    let wires = [
+        w,
+        Wire {
+            half: w.half - air,
+            arm: ARM,
+            ..w
+        },
+        Wire {
+            half: w.half + air,
+            arm: ARM,
+            ..w
+        },
+        Wire {
+            half: w.half - air,
+            thick: THIN,
+            ..w
+        },
+        Wire {
+            half: w.half + air,
+            thick: THIN,
+            ..w
+        },
+    ];
+    let steps = [0., STROKE / 2., STROKE];
+    let steps = wires.iter().flat_map(|w| steps.map(|down| (*w, down)));
+    let one = |(w, down): (Wire, f64)| {
+        let cap = caps::Cap {
+            wire: Some(w),
+            ..cap.clone()
+        };
         let wire = case::wire(&cap, at, down)?;
-        let what = |n| format!("wire of {} down {down} and {n}", c.id);
+        let size = [2. * w.half, w.arm, w.thick];
+        let what = |n| format!("wire {size:.1?} of {} down {down} and {n}", c.id);
         hit(&what("the deck"), &wire, &u.deck)
             .or_else(|| hit(&what("its cap"), &wire, &c.solid.translate(0., 0., -down)))
     };

@@ -1,8 +1,10 @@
+import { wire } from '../../key-wires';
+
 ### Find your K120
 
 ![The Korean K120 above with a short Space bar between 한자 and 한/영. The US K120 below with a long Space bar](../../solid-keyboard-120/cut-which.svg)
 
-1. The Korean K120 has a short <kbd>Space</kbd> bar between <kbd>한자</kbd> and <kbd>한/영</kbd>. The US one has a long <kbd>Space</kbd> bar. Both fit.
+1. The Korean K120 has a short <kbd>Space</kbd> bar between <kbd>한자</kbd> and <kbd>한/영</kbd>. The US one has a long <kbd>Space</kbd> bar. The rubber sheet and foils of both fit.
 2. A K120 with a tall <kbd>Enter</kbd> key does not fit.
 
 ### Open the case
@@ -24,6 +26,6 @@
 
 ![The width between the centres of the arms and the length of one arm](../../solid-keyboard-120/measure.en.svg)
 
-1. Lift both ends of left <kbd>Shift</kbd>, <kbd>Enter</kbd> and <kbd>Space</kbd> and unhook their wires. Measure them with callipers before cutting the sheet.
-2. Subtract one wire diameter from the outside width. Keep 28–32 mm for <kbd>Shift</kbd> and <kbd>Enter</kbd> and 61–71 mm for <kbd>Space</kbd>.
-3. Clip off any bent tips. The straight arms must measure 9.9–10.9 mm from the centre of the bar to the tip. Trim longer arms to 10.3 mm. The diameter must be 1.0–1.4 mm.
+1. Lift both ends of left <kbd>Shift</kbd>{props.split ? <>, <kbd>Enter</kbd> and <kbd>Space</kbd></> : <> and <kbd>Enter</kbd></>} and unhook their wires. Measure them with callipers before cutting the sheet.
+2. Subtract one wire diameter from the outside width. Reuse a wire only if this width lies in the range: {wire(props.product, 'L30').range} mm for <kbd>Shift</kbd> and <kbd>Enter</kbd>{props.split && <>, {wire(props.product, 'R40').range} mm for <kbd>Space</kbd></>}.
+3. Clip off any bent tips. The straight arms must measure 10.0–10.9 mm from the centre of the bar to the tip. Trim longer arms to 10.3 mm. The diameter must be 1.1–1.2 mm.

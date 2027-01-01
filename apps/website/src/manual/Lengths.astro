@@ -1,15 +1,20 @@
 ---
 // The wires of the 120: those of the wide keys and, with `holders`, those of the battery holders.
-import solidCaps from '../../../../hardware/solid-keyboard-120/manual/caps.csv?raw';
 import solidLeads from '../../../../hardware/solid-keyboard-120/manual/wires.csv?raw';
-import splitCaps from '../../../../hardware/split-keyboard-120/manual/caps.csv?raw';
 import splitLeads from '../../../../hardware/split-keyboard-120/manual/wires.csv?raw';
 import { rows } from './keymap';
+import { wire } from './key-wires';
 const { language, product, holders } = Astro.props;
 const ko = language.code === 'ko', split = product.startsWith('split-');
-const wires = rows(holders ? split ? splitLeads : solidLeads : split ? splitCaps : solidCaps);
-const width = (id: string) => Number(wires.find(row => row.id === id)!.wire_mm);
-const fits = ko ? '맞지 않는 것만 구부리기' : 'Bend only if needed', one = ko ? '한 개 구부리기' : 'Bend one';
+const wires = rows(split ? splitLeads : solidLeads);
+const reuse = (count: string) => ko ? `재사용하거나 ${count} 구부리기` : `Reuse or bend ${count}`, bend = (count: string) => ko ? `${count} 구부리기` : `Bend ${count}`;
+const one = ko ? '한 개' : 'one', two = ko ? '두 개' : 'two';
+const keys = [
+  { id: 'L20', names: [['', 'Ctrl'], [ko ? '오른쪽' : 'right', 'Shift']], make: bend(two) },
+  { id: 'L30', names: [[ko ? '왼쪽' : 'Left', 'Shift'], ['', 'Enter']], make: reuse(two) },
+  ...split ? [{ id: 'L44', names: [[ko ? '왼쪽' : 'Left', 'Space']], make: bend(one) }] : [],
+  { id: 'R40', names: [[split ? ko ? '오른쪽' : 'Right' : '', 'Space']], make: split ? reuse(one) : bend(one) },
+].map(key => ({ ...key, ...wire(product, key.id) }));
 const sides: Record<string, string> = ko ? { L: '왼쪽', R: '오른쪽' } : { L: 'Left', R: 'Right' };
 ---
 {holders ? (
@@ -23,12 +28,11 @@ const sides: Record<string, string> = ko ? { L: '왼쪽', R: '오른쪽' } : { L
   </table>
 ) : (
   <table>
-    <thead><tr><th>{ko ? '키' : 'Key'}</th><th>{ko ? '너비' : 'Width'}</th><th>{ko ? '철사' : 'Wire'}</th></tr></thead>
+    <thead><tr><th>{ko ? '키' : 'Key'}</th><th>{ko ? '너비' : 'Width'}</th><th>{ko ? '맞는 범위' : 'Range that fits'}</th><th>{ko ? '철사' : 'Wire'}</th></tr></thead>
     <tbody>
-      <tr><td><kbd>Ctrl</kbd>, {ko ? '오른쪽' : 'right'} <kbd>Shift</kbd></td><td>{width('L20')} mm</td><td>{ko ? '두 개 구부리기' : 'Bend two'}</td></tr>
-      <tr><td>{ko ? '왼쪽' : 'Left'} <kbd>Shift</kbd>, <kbd>Enter</kbd></td><td>{width('L30')} mm</td><td>{fits}</td></tr>
-      {split && <tr><td>{ko ? '왼쪽' : 'Left'} <kbd>Space</kbd></td><td>{width('L44')} mm</td><td>{one}</td></tr>}
-      <tr><td>{split && (ko ? '오른쪽 ' : 'Right ')}<kbd>Space</kbd></td><td>{width('R40')} mm</td><td>{split ? fits : one}</td></tr>
+      {keys.map(({ names, width, range, make }) => (
+        <tr><td>{names.map(([side, name], i) => <>{i > 0 && ', '}{side && `${side} `}<kbd>{name}</kbd></>)}</td><td>{width} mm</td><td>{range} mm</td><td>{make}</td></tr>
+      ))}
     </tbody>
   </table>
 )}

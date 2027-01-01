@@ -36,7 +36,7 @@ pub fn wire(c: &Cap, [x, y]: P, down: f64) -> Option<M> {
 fn lug_at(x: f64, y: f64, c: &Cap, w: &Wire, inward: f64) -> M {
     let ([ly, lz], [_, half], narrow) = (hinge(w, c.space), lug(c.space), w.narrow());
     let ly = y + ly;
-    let r = w.r() + if c.space || narrow { 0.15 } else { 0.25 };
+    let r = w.r() + w.air(c.space);
     let side = if narrow { 1.55 } else { 1.65 };
     let hole = |down: f64| {
         let [a, b] = slope(w, c.space, down);

@@ -50,6 +50,11 @@ impl Wire {
     pub fn narrow(&self) -> bool {
         self.half <= NARROW
     }
+    /// Air round an arm in its lug. A finished print takes a wire of the drawn thickness that is twice this wider or
+    /// narrower.
+    pub fn air(&self, space: bool) -> f64 {
+        if space || self.narrow() { 0.15 } else { 0.25 }
+    }
     /// Middle of the bar at rest. Any thickness lies against the same wall and the same roof.
     pub fn bar(&self, space: bool) -> [f64; 2] {
         let r = self.r();

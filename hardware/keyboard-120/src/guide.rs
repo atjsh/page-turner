@@ -108,7 +108,8 @@ fn unit(
             .inspect(|file| *counts.entry(file.clone()).or_default() += 1)
             .unwrap_or_else(|| format!("{}cap-{id}", d.prefix));
         let width = spec.wire.map(|w| 2. * w.half);
-        files.serialize((id, &file, width))?;
+        let within = spec.wire.map(|w| 2. * w.air(spec.space));
+        files.serialize((id, &file, width, within))?;
         g.key(format!("{s}/Cap/{id}"), &cap.simplify(0.02));
         if let Some(q) = u.others.get(&format!("wire {id}")) {
             g.key(format!("{s}/Bar/{id}"), q);
@@ -137,7 +138,7 @@ pub fn write(designs: &[Design]) -> Result<()> {
     let folder = product.join("manual");
     fs::create_dir_all(&folder)?;
     let mut files = csv::Writer::from_path(folder.join("caps.csv"))?;
-    files.write_record(["id", "file", "wire_mm"])?;
+    files.write_record(["id", "file", "wire_mm", "within_mm"])?;
     let mut wires = csv::Writer::from_path(folder.join("wires.csv"))?;
     wires.write_record(["side", "holder", "tab", "mm"])?;
     let mut counts = BTreeMap::new();
