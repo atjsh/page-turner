@@ -60,7 +60,11 @@ fn keepouts(b: &Board) -> Result<String> {
     let holes = b.parts.iter().flat_map(|p| {
         let screw = p.id.starts_with('H');
         p.foot.holes.iter().map(move |h| {
-            let r = if screw { SCREW - GAP } else { h[2] / 2. + 0.1 };
+            let r = if screw {
+                (SCREW - GAP).max(h[2] / 2. + 0.4)
+            } else {
+                h[2] / 2. + 0.1
+            };
             (p.place([h[0], h[1]]), r)
         })
     });

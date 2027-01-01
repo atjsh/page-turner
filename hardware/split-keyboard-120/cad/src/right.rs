@@ -1,5 +1,9 @@
 //! The right half, with the USB outlet for the left half.
-use keyboard_120::{Cell, Design};
+use keyboard_120::{
+    Cell, Design,
+    Pass::{Beside, Flat, Round},
+    piece,
+};
 use keyboard_pro::board::circuit;
 
 const WIDTH: f64 = 166.6875;
@@ -21,10 +25,10 @@ pub const DESIGN: Design = Design {
     supply: 90.0,
     cells: [
         Cell {
-            x: 72.2,
+            x: 73.2,
             side: 1.,
-            cut: [56.8, 86.2],
-            wires: 54.4,
+            cut: [57.8, 88.4],
+            wires: 55.4,
         },
         Cell {
             x: 150.8875,
@@ -34,17 +38,20 @@ pub const DESIGN: Design = Design {
         },
     ],
     screws: &[
-        [23.8125, 66.675],
-        [138.1125, 66.675],
-        [85.725, 47.625],
-        [19.05, 28.575],
-        [147.6375, 28.575],
+        ([62.7375, 58.3], Flat),
+        ([139.3375, 58.5], Round),
+        ([9.5, 15.0], Beside),
     ],
-    hold: [[85.725, 47.625], [19.05, 28.575]],
-    hooks: &[52.39, 71.44, 109.54],
     space: 34.0,
     blades: &[21.0, 47.0],
     tooling: [[7.0, 82.75], [159.6875, 68.25], [7.0, 24.0]],
     diodes: &[("R08", [138.1, 76.4])],
-    single: &["R07", "R08", "R30", "R36", "R37", "R40", "R42", "R43"],
+    single: &[
+        piece(&["RWin", "Menu"], &["R42", "R43"]),
+        piece(&["Home", "PgUp"], &["R07", "R08"]),
+        piece(&["N2"], &["R40"]),
+        piece(&["N3"], &["R36"]),
+        piece(&["N4"], &["R30"]),
+        piece(&["N5"], &["R37"]),
+    ],
 };

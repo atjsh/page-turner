@@ -19,7 +19,7 @@ const tracks: Record<string, Track> = {
   'Main board': board, Controller: board, 'USB-C outlet': board, 'Power switch': board,
   'Power knob': rest,
   Base: air.Base, Nut: air.Base,
-  Battery: { keys: [[1.65, 0, 0, 0, 0], [2, 0, 0, 0, -18], [2.1, 0, 0, 0, -18], [2.6, 0, 0, 0, -38], [5, 0, 0, 0, -38]] },
+  Battery: sooner(air.Battery),
   'Battery door': sooner(air['Battery door']), 'Door screw': sooner(air['Door screw']),
 };
 for (const [name, { own }] of Object.entries(holders(rest))) tracks[name] = { ...rest, ...own && { own: sooner(own) } };

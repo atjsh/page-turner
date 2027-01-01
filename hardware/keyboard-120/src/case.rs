@@ -1,12 +1,13 @@
 //! The case of a keyboard or half in the key frame: deck with the guides, neck and blank blocks in one piece, base
-//! and doors. The outer walls and the hooks are those of the Air keyboards.
+//! and doors. The outer walls are those of the Air keyboards.
 mod arms;
 mod base;
 mod bought;
 pub(crate) mod cell;
-mod deck;
+pub(crate) mod deck;
+pub mod rear;
 use crate::{
-    Design, P,
+    Design, P, Pass,
     caps::{self, Cap},
     key,
     stack::*,
@@ -18,9 +19,18 @@ use cad::*;
 use cell::Bay;
 use keyboard::{Case, D, U, Y, keys::Key, shell};
 
-/// Bearing face of a case screw and the lower face of its nut.
-pub(crate) const HEAD: f64 = -0.12;
-pub(crate) const NUT: f64 = HEAD - 5.03;
+/// Bearing face of a case screw and the lower face of its nut. Near the front, where the floor is high, both lie higher. In a sleeve the head lies lower, so that the skirts of
+/// two rows pass over it.
+pub(crate) fn heights(pass: Pass) -> P {
+    match pass {
+        Pass::Beside => [0.2, -4.35],
+        _ => [-1.25, -5.55],
+    }
+}
+/// How far a screw draws its boss down before that stands on the board.
+pub(crate) const DRAW: f64 = 0.15;
+/// A sleeve: its radius, and the post of the base under it, which carries the board round the hole.
+pub(crate) const SLEEVE: P = [2.7, 4.2];
 /// The deck begins this far inside the outline of the keys.
 const INSET: f64 = 2.55;
 /// Top of the lip of the base between wall and deck, and the lower end of the band of the deck behind the rim.

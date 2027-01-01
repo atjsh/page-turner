@@ -50,33 +50,6 @@ pub fn pieces(g: &mut Guide, site: &Site) -> Result<()> {
 
     let [x, y] = site.board.keys.iter().find(|k| k.id == "L20").unwrap().at;
     let h = SQUARE;
-    let z = BOARD_TOP + FOIL.mm / 2.;
-    for (i, [a, b]) in [[-h, -3.25], [-2.75, 2.75], [3.25, h]]
-        .into_iter()
-        .enumerate()
-    {
-        g.key(
-            format!("Trace/{i}"),
-            &block(x + a, x + b, y - 0.18, y + 0.18, z - 0.01, z),
-        );
-    }
-    g.key("Trial/Dome", &dome.translate(x, y, SHEET_TOP + 0.04));
-    let sheet = block(x - h, x + h, y - h, y + h, BOARD_TOP + FOIL.mm, SHEET_TOP);
-    g.key(
-        "Trial/Sheet",
-        &(&sheet - &rod(x, y, case::HOLE, BOARD_LOW, 9.)).translate(0., 0., 0.04),
-    );
-    g.key(
-        "Trial/Card",
-        &block(
-            x - 23.,
-            x + 23.,
-            y - 14.,
-            y + 14.,
-            BOARD_TOP - 1.,
-            BOARD_TOP - 0.05,
-        ),
-    );
     let single = block(
         x - h - 1.4,
         x + h + 1.4,
@@ -95,18 +68,5 @@ pub fn pieces(g: &mut Guide, site: &Site) -> Result<()> {
     );
     let gap = block(x - 1., x + 1., y - 15., y, BOARD_LOW, 9.);
     g.key("Tape", &(&single - &(&centre + &gap)));
-    for (i, a) in [-1., 1.].into_iter().enumerate() {
-        let near = x + a * 0.25;
-        let far = x + a * 23.;
-        let strip = block(
-            near.min(far),
-            near.max(far),
-            y - 4.,
-            y + 4.,
-            BOARD_TOP - 0.05,
-            BOARD_TOP - 0.04,
-        );
-        g.key(format!("Trial/Copper/{i}"), &strip);
-    }
     Ok(())
 }

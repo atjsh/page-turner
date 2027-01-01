@@ -24,6 +24,30 @@ use std::path::{Path, PathBuf};
 
 pub type P = [f64; 2];
 
+/// One or two domes in a piece of their own: their names on the K120 and the keys they go to.
+pub struct Piece {
+    pub domes: &'static [&'static str],
+    pub keys: &'static [&'static str],
+}
+/// Short for the tables of the products.
+pub const fn piece(domes: &'static [&'static str], keys: &'static [&'static str]) -> Piece {
+    Piece { domes, keys }
+}
+
+/// How a screw of the case passes the sheet and the foils.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Pass {
+    /// Where no sheet lies. A post of the base comes up through the board.
+    Beside,
+    /// Through a hole that the K120 has for its own screws, in a sleeve of the deck. Two of them place the board:
+    /// this one on all sides,
+    Round,
+    /// this one to front and rear only,
+    Flat,
+    /// and a further one not at all.
+    Loose,
+}
+
 /// A coin cell in the floor.
 pub struct Cell {
     /// Middle of the cell.
@@ -62,11 +86,8 @@ pub struct Design {
     pub switch: f64,
     pub supply: f64,
     pub cells: [Cell; 2],
-    /// Screws of the case. The board has a round hole for the first and a slot for the second, which hold its place.
-    pub screws: &'static [P],
-    pub hold: [P; 2],
-    /// Hooks at the rear, between two keys.
-    pub hooks: &'static [f64],
+    /// Screws of the case, and how each passes the sheet.
+    pub screws: &'static [(P, Pass)],
     /// Dome of the Space bar, and the blades of the deck beside it.
     pub space: f64,
     pub blades: &'static [f64],
@@ -74,8 +95,8 @@ pub struct Design {
     pub tooling: [P; 3],
     /// Diodes beside their usual place.
     pub diodes: &'static [(&'static str, P)],
-    /// Keys whose dome is cut out singly.
-    pub single: &'static [&'static str],
+    /// The domes that are cut out singly or in pairs.
+    pub single: &'static [Piece],
 }
 
 impl Design {

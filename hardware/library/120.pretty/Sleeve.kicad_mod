@@ -1,0 +1,13 @@
+  (footprint "Sleeve"
+    (version 20260206)
+    (generator "gen")
+    (layer "F.Cu")
+    (descr "Hole for a screw of the case")
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "07d6ee7e-c81e-5b0e-8d7f-56b6cadbf54f") (effects (font (size 1.0 1.0) (thickness 0.15))))
+    (property "Value" "Sleeve" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "67e3f301-c27c-5d9e-8ae3-b50837d68733") (effects (font (size 1.0 1.0) (thickness 0.15))))
+    (property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "6f5f5b93-daf6-573c-8b34-39e23587b765") (effects (font (size 1.0 1.0) (thickness 0.15))))
+    (property "Description" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "68c4fc05-d10a-5971-8fb8-e76fb3bd75d8") (effects (font (size 1.0 1.0) (thickness 0.15))))
+    (attr board_only exclude_from_pos_files exclude_from_bom)
+    (pad "" np_thru_hole circle (at 0 0) (size 5.8 5.8) (drill 5.8) (layers "*.Cu" "*.Mask") (uuid "e9978927-9306-51f9-8cce-62c6961e170c"))
+    (embedded_fonts no)
+  )

@@ -1,5 +1,5 @@
 //! Measures of the cuts. Each starts at the middle of a dome that both K120s have and that is still there when the cut
-//! is made, and ends at the cut: no measure builds on another.
+//! is made, and ends at the cut: no measure builds on another. A long line has one near each of its ends.
 use super::*;
 
 pub struct Measure {
@@ -10,11 +10,10 @@ pub struct Measure {
     pub from: P,
     pub to: P,
 }
-impl Measure {
-    pub fn mm(&self) -> f64 {
-        far(self.from, self.to)
-    }
-}
+
+/// Lines from here on have two measures, each within this much of an end.
+const LONG: f64 = 60.;
+const END: f64 = 30.;
 
 /// One measure from a dome to a straight line along x or y.
 fn to_line(dome: P, [p, q]: [P; 2]) -> (P, P, f64) {
@@ -22,88 +21,74 @@ fn to_line(dome: P, [p, q]: [P; 2]) -> (P, P, f64) {
     let c = usize::from((p[1] - q[1]).abs() < 1e-6);
     let along = 1 - c;
     let (low, high) = (p[along].min(q[along]), p[along].max(q[along]));
-    let inset = ((high - low) / 2.).min(1.2);
+    // Straight to the corner, if the dome stands over that.
+    let corner = [low, high].iter().any(|v| (v - dome[along]).abs() < 0.1);
+    let inset = if corner {
+        0.
+    } else {
+        ((high - low) / 2.).min(1.2)
+    };
     let (mut a, mut b) = (dome, p);
     a[along] = dome[along].clamp(low + inset, high - inset);
     b[along] = a[along];
-    (a, b, far(a, b) + 2. * far(dome, a))
+    let cost = far(a, b) + 2. * far(dome, a) - if corner { 20. } else { 0. };
+    (a, b, cost)
+}
+/// The straight lines of a cut along x and y. Parts of one line, with a wedge between them, are one.
+fn straight(line: &[P]) -> Vec<[P; 2]> {
+    let mut out: Vec<[P; 2]> = vec![];
+    for w in line.windows(2) {
+        let level = |i: usize| (w[0][i] - w[1][i]).abs() < 1e-6;
+        let Some(c) = (0..2).find(|i| level(*i)) else {
+            continue;
+        };
+        match out.last_mut() {
+            Some(l) if (l[0][c] - w[0][c]).abs() < 1e-6 && (l[1][c] - w[0][c]).abs() < 1e-6 => {
+                l[1] = w[1];
+            }
+            _ => out.push([w[0], w[1]]),
+        }
+    }
+    let ends = |l: [P; 2]| {
+        let long = far(l[0], l[1]);
+        if long < LONG {
+            return vec![l];
+        }
+        let on = |t: f64| [0, 1].map(|i| l[0][i] + (l[1][i] - l[0][i]) * t / long);
+        vec![[l[0], on(END)], [on(long - END), l[1]]]
+    };
+    out.into_iter().flat_map(ends).collect()
 }
 
 impl Plan<'_> {
-    /// Notches for the hooks of the deck, all alike: left, right, front and rear.
-    pub fn notches(&self) -> Vec<Rect> {
-        let mut out = vec![];
-        for half in 0..self.halves.len() {
-            let rear = &self.sides(half)[0];
-            for w in rear.windows(4) {
-                let [a, b, c, d] = [w[0], w[1], w[2], w[3]];
-                let down = b[1] < a[1] - 1. && d[1] > c[1] + 1.;
-                if a[0] == b[0] && c[0] == d[0] && down && c[0] - b[0] < 8. {
-                    out.push([a[0], c[0], b[1], a[1]]);
-                }
-            }
-        }
-        out
-    }
     pub fn measures(&self) -> Vec<Measure> {
         let mut out: Vec<Measure> = vec![];
-        let kept = |d: &Dome| self.kept.iter().any(|k| k.0 == d.at);
-        let notches = self.notches();
-        let in_notch = |[p, q]: &[P; 2]| {
-            notches.iter().any(|&[a, b, c, _]| {
-                let side = p[0] == q[0] && (p[0] == a || p[0] == b);
-                side || (p[1] == q[1] && p[1] == c && p[0].min(q[0]) == a)
-            })
-        };
         for cut in self.order() {
-            if matches!(cut.number, "1" | "2" | "3" | "4") {
-                continue;
-            }
-            let mut done: Vec<(usize, f64, f64)> = vec![];
-            for line in &cut.lines {
-                for w in line.windows(2) {
-                    let w = [w[0], w[1]];
-                    let c = usize::from((w[0][1] - w[1][1]).abs() < 1e-6);
-                    let here = (w[0][1 - c] + w[1][1 - c]) / 2.;
-                    let again = |d: &(usize, f64, f64)| {
-                        d.0 == c && (d.1 - w[0][c]).abs() < 0.01 && (d.2 - here).abs() < 143.
-                    };
-                    // The ends at the edge of the sheet need no measure.
-                    if in_notch(&w) || far(w[0], w[1]) < 1e-6 || done.iter().any(again) {
-                        continue;
+            // Nothing is gone yet at the first two cuts.
+            let all = matches!(cut.number, "1" | "2");
+            let there = |d: &Dome| all || self.kept.iter().any(|k| k.0 == d.at);
+            for w in cut.lines.iter().flat_map(|l| straight(l)) {
+                let domes = self.all.iter().enumerate();
+                let domes = domes.filter(|(_, d)| d.us.is_some() && there(d));
+                // One that has no measure yet, and not so near that the measure is too small to see.
+                let domes = domes.map(|(i, d)| {
+                    let (a, b, mut cost) = to_line(d.at, w);
+                    if out.iter().any(|m| m.dome == i) {
+                        cost += 9.;
                     }
-                    let all = self
-                        .all
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, d)| d.us.is_some() && kept(d));
-                    // One that has no measure yet, and not so near that the measure is too small to see.
-                    let all = all.map(|(i, d)| {
-                        let (a, b, mut cost) = to_line(d.at, w);
-                        cost += if out.iter().any(|m| m.dome == i) {
-                            9.
-                        } else {
-                            0.
-                        };
-                        cost += if far(a, b) < 3. { 30. } else { 0. };
-                        // Beside the lines on the left and the right there is no room for the number.
-                        cost += if matches!(cut.number, "6" | "7") && far(a, b) < 13. {
-                            30.
-                        } else {
-                            0.
-                        };
-                        (i, (a, b, cost))
-                    });
-                    let best = all.min_by(|a, b| a.1.2.total_cmp(&b.1.2));
-                    let (dome, (from, to, _)) = best.expect("domes");
-                    done.push((c, w[0][c], here));
-                    out.push(Measure {
-                        cut: cut.number,
-                        dome,
-                        from,
-                        to,
-                    });
-                }
+                    if far(a, b) < 3. {
+                        cost += 30.;
+                    }
+                    (i, a, b, cost)
+                });
+                let best = domes.min_by(|a, b| a.3.total_cmp(&b.3));
+                let (dome, from, to, _) = best.expect("domes");
+                out.push(Measure {
+                    cut: cut.number,
+                    dome,
+                    from,
+                    to,
+                });
             }
         }
         out

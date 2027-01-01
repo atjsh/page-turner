@@ -51,33 +51,20 @@ pub fn slider(x: f64) -> M {
 
 /// Holes of the sheet for its domes.
 pub const HOLE: f64 = FOOT.mm - 0.5;
-/// Foil with its spacer, `air` over the board, and the sheet over them without the feet of its domes: cut along the
-/// edge of the board.
+/// Foil with its spacer, `air` over the board, and the sheet over them without the feet of its domes, as they are cut.
 pub fn layers(site: &Site, air: f64) -> [(&'static str, M); 2] {
     let foil = BOARD_TOP + FOIL.mm;
-    let layer = |low: f64, top: f64| {
-        let mut q = site.board.solid(low, top);
-        for &[x, y] in site.design.screws {
-            q.cut(&rod(x, y, 2. * cut::SCREW, -9., 9.));
-        }
-        if let Some(x) = site.design.outlet {
-            q.cut(&block(
-                -9.,
-                x + cut::SOCKET[0],
-                cut::SOCKET[1],
-                99.,
-                -9.,
-                9.,
-            ));
-        }
-        q
-    };
-    let feet = site.real().map(|k| {
+    let all = cut::sheet(site.design).expect("the keys of the design");
+    let all = all.iter().fold(C::empty(), |a, q| &a + q);
+    let mut sheet = all.clone();
+    for k in site.real() {
         let [x, y] = site.design.dome(k);
-        rod(x, y, HOLE, -9., 9.)
-    });
-    let sheet = &layer(foil, SHEET_TOP) - &union(&feet.collect::<Vec<_>>());
-    [("foil", layer(BOARD_TOP + air, foil)), ("sheet", sheet)]
+        sheet = &sheet - &C::circle(HOLE / 2., 72).translate(x, y);
+    }
+    [
+        ("foil", prism(&all, BOARD_TOP + air, foil)),
+        ("sheet", prism(&sheet, foil, SHEET_TOP)),
+    ]
 }
 
 pub fn bought(site: &Site) -> Parts {
@@ -95,11 +82,12 @@ pub fn bought(site: &Site) -> Parts {
             put(format!("{n} {i}"), q.clone());
         }
     }
-    for (i, &[x, y]) in design.screws.iter().enumerate() {
+    for (i, &([x, y], pass)) in design.screws.iter().enumerate() {
+        let [head, low] = heights(pass);
         let screw = fasteners::screw(0., 0., 0.).rotate(180., 0., 0.);
-        put(format!("screw {i}"), screw.translate(x, y, HEAD));
+        put(format!("screw {i}"), screw.translate(x, y, head));
         let nut = fasteners::nut(3.2, 1.3);
-        put(format!("nut {i}"), nut.translate(x, y, NUT));
+        put(format!("nut {i}"), nut.translate(x, y, low));
     }
     let x = design.switch;
     put("slider".into(), slider(x));

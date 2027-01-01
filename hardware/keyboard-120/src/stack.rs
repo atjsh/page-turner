@@ -1,5 +1,5 @@
 //! Heights in the key frame, z normal to the keys. The rim of the case is at 0.42 as in the Air keyboards, so the
-//! walls and hooks of their case fit.
+//! walls of their case fit.
 use crate::measured::*;
 
 /// Thickness of the board, and its underside over the desk at y = 0.

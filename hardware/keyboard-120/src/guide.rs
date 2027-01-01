@@ -1,9 +1,12 @@
 //! Parts of the guide in the same floor frame as the Air keyboards. Run the product's CAD command with `guide`.
 mod bench;
+mod bend;
 mod board;
+mod track;
 use crate::{
     Design,
-    case::{self, Site, Unit, cell},
+    caps::wire::Wire,
+    case::{self, Site, Unit, cell, rear},
     cut::{self, SQUARE},
     measured::FOIL,
     prints,
@@ -66,8 +69,10 @@ fn unit(
     if s == "S" {
         contact(g, site);
         bench::pieces(g, site)?;
+        bend::wire(g, 2. * Wire::of(1.75).expect("the wire of Control").half);
+        track::write(g);
     }
-    g.key(format!("{s}/Deck"), &u.deck);
+    g.key(format!("{s}/Deck"), &rear::pressed(&u.site, &u.deck));
     g.key(format!("{s}/Base"), &u.base);
     *counts.entry("power-slider".into()).or_default() += 1;
     g.key(format!("{s}/Knob"), &u.others["slider"]);
@@ -108,8 +113,7 @@ fn unit(
             .inspect(|file| *counts.entry(file.clone()).or_default() += 1)
             .unwrap_or_else(|| format!("{}cap-{id}", d.prefix));
         let width = spec.wire.map(|w| 2. * w.half);
-        let within = spec.wire.map(|w| 2. * w.air(spec.space));
-        files.serialize((id, &file, width, within))?;
+        files.serialize((id, &file, width))?;
         g.key(format!("{s}/Cap/{id}"), &cap.simplify(0.02));
         if let Some(q) = u.others.get(&format!("wire {id}")) {
             g.key(format!("{s}/Bar/{id}"), q);
@@ -138,7 +142,7 @@ pub fn write(designs: &[Design]) -> Result<()> {
     let folder = product.join("manual");
     fs::create_dir_all(&folder)?;
     let mut files = csv::Writer::from_path(folder.join("caps.csv"))?;
-    files.write_record(["id", "file", "wire_mm", "within_mm"])?;
+    files.write_record(["id", "file", "wire_mm"])?;
     let mut wires = csv::Writer::from_path(folder.join("wires.csv"))?;
     wires.write_record(["side", "holder", "tab", "mm"])?;
     let mut counts = BTreeMap::new();

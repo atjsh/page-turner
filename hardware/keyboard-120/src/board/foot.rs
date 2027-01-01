@@ -1,7 +1,7 @@
 //! Footprints. Drawn as one looks at the part, y to the rear; those of the underside are mirrored here, once.
 pub mod field;
 pub mod socket;
-use crate::P;
+use crate::{P, Pass};
 use field::Field;
 pub use field::field;
 use keyboard_pro::board::{circuit::Nets, foot as pro, jlc};
@@ -43,10 +43,6 @@ pub struct Foot {
 /// Name and mask of the holes for the placing machine.
 pub const TOOLING: &str = "Tooling_hole";
 pub const TOOLING_MASK: f64 = 0.148;
-/// Case screws M1.6. Two of the holes hold the place of the board: one is tight, one tight in y only.
-const SCREW: P = [2.2, 2.2];
-const TIGHT: P = [1.8, 1.8];
-const SLOT: P = [2.6, 1.8];
 
 /// Print: height of the letters and width of the lines, the least that JLCPCB prints.
 pub const TEXT: f64 = 1.0;
@@ -287,18 +283,12 @@ pub fn xiao(symbol: &str, pins: Nets) -> Foot {
     })
 }
 
-/// What holds a screw of the case does for the board.
-#[derive(Clone, Copy)]
-pub enum Hold {
-    Free,
-    Round,
-    Slot,
-}
-pub fn screw(hold: Hold) -> Foot {
-    let (name, [w, h]) = match hold {
-        Hold::Free => ("Screw_M1.6", SCREW),
-        Hold::Round => ("Screw_M1.6_tight", TIGHT),
-        Hold::Slot => ("Screw_M1.6_slot", SLOT),
+/// Hole for a screw of the case, or for the sleeve round it.
+pub fn screw(pass: Pass) -> Foot {
+    let (name, [w, h]) = match pass {
+        Pass::Round => ("Sleeve", [5.8, 5.8]),
+        Pass::Flat => ("Sleeve_slot", [6.4, 5.8]),
+        Pass::Loose | Pass::Beside => ("Sleeve_loose", [6.2, 6.2]),
     };
     Foot {
         name: name.into(),

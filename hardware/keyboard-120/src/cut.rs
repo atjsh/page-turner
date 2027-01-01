@@ -1,50 +1,64 @@
 //! Where one K120 is cut for a keyboard: its sheet of domes, the foil under it and the spacer between them. Most domes
-//! stay in the sheet, a few are cut out singly for other places. Frame of the sheet: that of the keys of the whole
-//! keyboard, x from the left, y from the front.
+//! stay in the sheet, a few are cut out singly or in pairs for other places. Every cut is straight and keeps away from
+//! the domes. Frame of the sheet: that of the keys of the whole keyboard, x from the left, y from the front.
 mod detail;
 mod draw;
 pub(crate) mod guide;
 mod measure;
 mod picture;
 mod print;
-use crate::{Design, P, board::Board, board::foot::field, measured};
+use crate::{Design, P, Pass, board::Board, board::foot::field, case::deck, measured};
 use anyhow::{Context, Result, ensure};
 use cad::{C, rect};
 use keyboard::U;
 use std::{fs, path::Path};
 
-/// Half of the square of a single dome.
-pub const SQUARE: f64 = 8.5;
-/// Hole round a screw of the case, radius.
-pub const SCREW: f64 = 3.25;
-/// Nothing lies at the USB socket: up to this far to the right of its axis, and behind this y.
-pub const SOCKET: P = [6.65, 85.0];
+/// Half the side of the square of a single dome. Domes of a pair have as much round both.
+pub const SQUARE: f64 = 7.0;
 /// Radius of the foot of a dome.
 const FOOT: f64 = measured::FOOT.mm / 2.;
-/// Room round the square of a single dome in the sheet.
-const ROOM: f64 = 0.2;
-/// Narrower strips of the sheet do not stay, at the front edge not even these, unless a blade of the deck stands there.
-const STRIP: f64 = 4.0;
-const FRONT: f64 = 12.0;
-/// Domes in front of this line lie in the row of the Space bar, which needs single ones.
-const LAST: f64 = 15.0;
+/// Least room between the foot of a dome and a cut: in the Korean unit, which the plan uses, and in the US one.
+const ROOM: P = [1.5, 1.35];
+/// The rear edge lies under the rim of the deck, behind the edge of the board; so do the left and the right one.
+const REAR: f64 = 92.65;
+const LEFT: f64 = 2.7;
+/// The long cut beside Backspace. The keys on its right give the single domes.
+pub const RIGHT: f64 = 283.05;
+/// The front edge, and the lines midway between two rows.
+const FRONT: f64 = 21.8;
+const ROWS: [f64; 3] = [2. * U, 3. * U, 4. * U];
+/// The opening for Control reaches to here; it is open to the left.
+const OPEN: f64 = 30.;
+/// At the cell on the left the front edge runs from the left end of the sheet, level with the middle of Shift, to below
+/// that middle.
+const SLANT: [P; 2] = [[LEFT, 29.0], [21.5, FRONT]];
+/// Ends of the front row of the sheet and of its rear row: two keys each stand on domes of their own there.
+const SHIFT: f64 = 236.;
+const BACK: f64 = 244.7;
+/// The line between two halves: in the rear and the front row, and in both between them.
+const BETWEEN: P = [135.6, 126.2];
+/// A flat wedge in the front edge at a cell between two domes: half its width, and its depth.
+const WEDGE: P = [5.56, 2.1];
+/// Radius of a cell with a little air.
+const CELL: f64 = 10.1;
 /// A dome lies at most this far from the middle of its key.
 const OFF: f64 = 0.6;
-/// Domes for the single places, the best first: their squares are free of holes and edges.
-const SPARE: [&str; 12] = [
-    "Ins", "Home", "PgUp", "Del", "PrSc", "ScLk", "Pause", "Up", "N1", "N2", "N4", "N7",
-];
 
 /// x, x, y, y.
 type Rect = [f64; 4];
 
+/// One dome or a pair that is cut out for other keys.
 pub struct Single {
+    /// Middle of its place and of where it is cut out.
     at: P,
-    half: usize,
-    /// Where it is cut out.
     from: P,
-    /// The key it goes to.
-    key: String,
+    half: usize,
+    /// Half its width and depth.
+    size: P,
+    /// Index of each dome, with the middle of its key and what stands on that.
+    domes: Vec<(usize, P, String)>,
+    /// What lies over a cell goes.
+    cells: Vec<P>,
 }
 /// A dome of the K120: its place in the Korean unit, which the plan uses, and in the US one.
 pub(crate) struct Dome {
@@ -56,51 +70,49 @@ pub(crate) struct Dome {
 struct Half<'a> {
     board: &'a Board<'a>,
     x: f64,
-}
-/// The part of the sheet between two lines along x and two along y: 1 or 2 for a half, 0 is waste.
-#[derive(Default)]
-struct Cells {
-    x: Vec<f64>,
-    y: Vec<f64>,
-    of: Vec<Vec<usize>>,
+    sheet: Vec<P>,
 }
 pub struct Plan<'a> {
     halves: Vec<Half<'a>>,
     all: &'a [Dome],
-    /// The domes that stay in the sheet with their half, the single ones, and those that go.
+    /// The domes that stay in the sheet with their half, and the single ones.
     kept: Vec<(P, usize)>,
     single: Vec<Single>,
-    gone: Vec<P>,
-    /// The line between two halves: its x for all that lies behind y, row by row.
-    step: Vec<P>,
-    /// No sheet here, on one half or on both.
-    away: Vec<(Rect, Option<usize>)>,
-    cells: Cells,
-    cuts: Vec<[P; 2]>,
-    /// Over the antennas foil and spacer may go.
-    windows: Vec<Rect>,
     faults: Vec<String>,
 }
 
 fn far(a: P, b: P) -> f64 {
     (a[0] - b[0]).hypot(a[1] - b[1])
 }
-fn square([x, y]: P, h: f64) -> Rect {
-    [x - h, x + h, y - h, y + h]
+fn add(a: P, b: P) -> P {
+    [a[0] + b[0], a[1] + b[1]]
 }
-fn within([a, b, c, d]: Rect, [x, y]: P) -> bool {
-    a < x && x < b && c < y && y < d
+fn less(a: P, b: P) -> P {
+    [a[0] - b[0], a[1] - b[1]]
 }
-/// From a point to a rectangle.
-fn gap(p: P, [a, b, c, d]: Rect) -> f64 {
-    far(p, [p[0].clamp(a, b), p[1].clamp(c, d)])
+fn rectangle([a, b, c, d]: Rect) -> C {
+    rect(b - a, d - c, (a + b) / 2., (c + d) / 2., 0.)
 }
-fn around([x, y]: P, r: f64) -> impl Iterator<Item = P> {
-    (0..72).map(move |i| {
-        let (s, c) = (f64::from(i) * 5.).to_radians().sin_cos();
-        [x + r * c, y + r * s]
-    })
+fn polygon(q: &[P]) -> C {
+    C::from_simple_polygon(q)
 }
+fn disc([x, y]: P, r: f64) -> C {
+    C::circle(r, 72).translate(x, y)
+}
+/// From a point to the nearest cut of an outline; negative for a point outside.
+fn room(p: P, q: &[P]) -> f64 {
+    let side = |i: usize| {
+        let (a, b) = (q[i], q[(i + 1) % q.len()]);
+        let (u, v) = (less(b, a), less(p, a));
+        let t = (u[0] * v[0] + u[1] * v[1]) / (u[0] * u[0] + u[1] * u[1]);
+        let t = t.clamp(0., 1.);
+        far(p, [a[0] + t * u[0], a[1] + t * u[1]])
+    };
+    let least = (0..q.len()).map(side).fold(f64::MAX, f64::min);
+    let inside = (&disc(p, 0.01) - &polygon(q)).area() < 1e-9;
+    if inside { least } else { -least }
+}
+
 /// The domes of the K120, with those that only the Korean one has.
 pub(crate) fn domes() -> Result<Vec<Dome>> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("domes.csv");
@@ -117,146 +129,175 @@ pub(crate) fn domes() -> Result<Vec<Dome>> {
     Ok(out)
 }
 
-fn rectangle([a, b, c, d]: Rect) -> C {
-    rect(b - a, d - c, (a + b) / 2., (c + d) / 2., 0.)
+/// x of a board in the frame of the sheet. The halves together have a key more than a row of the sheet: the second one
+/// ends with the sheet.
+fn shift(design: &Design) -> f64 {
+    match design.side {
+        "R" => 15. * U - design.width(),
+        _ => 0.,
+    }
+}
+/// A cell between two domes of the front row, in the frame of the sheet.
+fn wedges(design: &Design) -> impl Iterator<Item = [P; 3]> {
+    let cells = design.cells.iter().map(|c| c.x + shift(design));
+    let [half, deep] = WEDGE;
+    cells
+        .filter(|x| (40. ..230.).contains(x))
+        .map(move |x| [[x - half, FRONT], [x, FRONT + deep], [x + half, FRONT]])
+}
+/// What stays of the sheet on a board in one piece, against the clock from the left front.
+fn main(design: &Design) -> Vec<P> {
+    let [low, mid, high] = ROWS;
+    let [out, inner] = BETWEEN;
+    let (left, right) = (design.side != "R", design.side != "L");
+    let mut q = vec![];
+    q.extend(if left {
+        SLANT.to_vec()
+    } else {
+        vec![[out, FRONT]]
+    });
+    q.extend(wedges(design).flatten());
+    q.extend(if right {
+        [
+            [SHIFT, FRONT],
+            [SHIFT, low],
+            [RIGHT, low],
+            [RIGHT, high],
+            [BACK, high],
+            [BACK, REAR],
+        ]
+    } else {
+        [
+            [out, FRONT],
+            [out, low],
+            [inner, low],
+            [inner, high],
+            [out, high],
+            [out, REAR],
+        ]
+    });
+    q.extend(if left {
+        [
+            [LEFT, REAR],
+            [LEFT, mid],
+            [OPEN, mid],
+            [OPEN, low],
+            [LEFT, low],
+        ]
+    } else {
+        [
+            [out, REAR],
+            [out, high],
+            [inner, high],
+            [inner, low],
+            [out, low],
+        ]
+    });
+    q
+}
+/// The sheet of a board in its own frame: the large piece and the single ones, each for itself.
+pub fn sheet(design: &Design) -> Result<Vec<C>> {
+    let (x, keys) = (shift(design), design.keys()?);
+    let large = &polygon(&main(design)) ^ &picture::original();
+    let mut out = vec![large.translate(-x, 0.)];
+    for s in design.single {
+        let places = places(design, &keys, s.keys)?;
+        let (at, size) = frame(&places);
+        out.push(polygon(&piece(at, size, &cells(design))));
+    }
+    Ok(out)
+}
+/// Name, middle and half size of every single piece on a board.
+pub fn frames(board: &Board) -> Vec<(&'static str, P, P)> {
+    let one = |s: &crate::Piece| {
+        let keys = board.keys.iter().filter(|k| s.keys.contains(&&k.id[..]));
+        let (at, size) = frame(&keys.map(|k| k.at).collect::<Vec<_>>());
+        (s.keys[0], at, size)
+    };
+    board.design.single.iter().map(one).collect()
+}
+/// Middles of the domes of these keys.
+fn places(design: &Design, all: &[keyboard::keys::Key], ids: &[&str]) -> Result<Vec<P>> {
+    let one = |id: &&str| {
+        let k = all.iter().find(|k| k.id == **id);
+        Ok(design.dome(k.with_context(|| format!("no key {id}"))?))
+    };
+    ids.iter().map(one).collect()
+}
+/// Middle and half size of the piece of domes at these places.
+fn frame(at: &[P]) -> (P, P) {
+    let side = |i: usize| {
+        let of = at.iter().map(|p| p[i]);
+        let (low, high) = (of.clone().fold(f64::MAX, f64::min), of.fold(0., f64::max));
+        ((low + high) / 2., (high - low) / 2. + SQUARE)
+    };
+    let (x, y) = (side(0), side(1));
+    ([x.0, y.0], [x.1, y.1])
+}
+fn cells(design: &Design) -> Vec<P> {
+    let y = crate::case::cell::YC;
+    design.cells.iter().map(|c| [c.x, y]).collect()
+}
+/// Outline of a single piece: a rectangle, with one corner cut off where it lies over a cell.
+fn piece([x, y]: P, [w, h]: P, cells: &[P]) -> Vec<P> {
+    let mut q = rectangle([x - w, x + w, y - h, y + h]);
+    for c in cells {
+        if (&q ^ &disc(*c, CELL)).area() > 1e-6 {
+            // All below the side of the wedge that faces this piece, drawn out.
+            let [half, deep] = WEDGE.map(|v| 4. * v);
+            let top = FRONT + WEDGE[1];
+            let to = if x > c[0] { half } else { -half };
+            let low = [c[0] - to, top - deep];
+            let mut side = [[c[0] - to, top + deep], low, [c[0] + to, top - deep]];
+            if to < 0. {
+                side.reverse();
+            }
+            q = &q - &polygon(&side);
+        }
+    }
+    let all = q.simplify(0.001).to_polygons();
+    all.into_iter().next().unwrap_or_default()
 }
 
-fn crosses(piece: &C, edge: &C) -> bool {
-    (piece - edge).area() > 1e-6
-}
 impl Half<'_> {
     fn edge(&self) -> C {
         C::from_polygons(std::slice::from_ref(&self.board.edge)).translate(self.x, 0.)
     }
-    /// The line of its rear edge.
-    fn rear(&self) -> f64 {
-        self.board
-            .edge
-            .iter()
-            .map(|p| p[1])
-            .fold(f64::MIN, f64::max)
-    }
     fn on(&self, [x, y]: P) -> bool {
         self.board.inside([x - self.x, y])
     }
-    fn screws(&self) -> impl Iterator<Item = P> {
+    fn screws(&self) -> impl Iterator<Item = (P, Pass)> {
         let screws = self.board.design.screws.iter();
-        screws.map(|&[x, y]| [x + self.x, y])
+        screws.map(|&([x, y], pass)| ([x + self.x, y], pass))
     }
 }
-
-impl Cells {
-    fn sheet(&self, half: usize) -> C {
-        let mut out = C::empty();
-        for (j, y) in self.y.windows(2).enumerate() {
-            for (k, x) in self.x.windows(2).enumerate() {
-                if self.of[k][j] == half + 1 {
-                    out = &out + &rectangle([x[0], x[1], y[0], y[1]]);
-                }
-            }
-        }
-        out.simplify(0.001)
+impl Single {
+    fn outline(&self) -> Vec<P> {
+        piece(self.at, self.size, &self.cells)
     }
-    fn at(&self, [x, y]: P) -> usize {
-        let find = |v: &[f64], c: f64| {
-            let i = v.iter().rposition(|x| *x <= c).unwrap_or(0);
-            i.min(v.len() - 2)
-        };
-        self.of[find(&self.x, x)][find(&self.y, y)]
-    }
-    /// Strips too narrow to cut and to hold go too, along x or along y.
-    fn thin(&mut self, along_x: bool) {
-        let (m, n) = (self.of.len(), self.of[0].len());
-        let (long, rows) = if along_x { (m, n) } else { (n, m) };
-        for row in 0..rows {
-            let at = |i: usize| if along_x { (i, row) } else { (row, i) };
-            let mut i = 0;
-            while i < long {
-                let of = |i: usize| self.of[at(i).0][at(i).1];
-                let end = (i..long).find(|&e| of(e) != of(i)).unwrap_or(long);
-                let line = if along_x { &self.x } else { &self.y };
-                if line[end] - line[i] < STRIP {
-                    for (a, b) in (i..end).map(at) {
-                        self.of[a][b] = 0;
-                    }
-                }
-                i = end;
-            }
-        }
-    }
-    /// Nor do narrow strips that end at the front.
-    fn front(&mut self, blades: &[f64]) {
-        for j in 0..self.y.len() - 1 {
-            let mut i = 0;
-            while i < self.of.len() {
-                let half = self.of[i][j];
-                let same = |k: &usize| self.of[*k][j] == half;
-                let end = (i..self.of.len()).find(|k| !same(k));
-                let end = end.unwrap_or(self.of.len());
-                let (a, b) = (self.x[i], self.x[end]);
-                let open = j == 0 || (i..end).all(|k| self.of[k][j - 1] != half);
-                let blade = blades.iter().any(|x| a < *x && *x < b);
-                if half != 0 && open && b - a < FRONT && !blade {
-                    (i..end).for_each(|k| self.of[k][j] = 0);
-                }
-                i = end;
-            }
-        }
-    }
-    /// The lines between different cells, pieces of one line joined.
-    fn cuts(&self) -> Vec<[P; 2]> {
-        let mut cuts: Vec<[P; 2]> = vec![];
-        let mut add = |a: P, b: P| match cuts.last_mut() {
-            Some(c) if far(c[1], a) < 1e-9 && (c[0][0] == b[0] || c[0][1] == b[1]) => c[1] = b,
-            _ => cuts.push([a, b]),
-        };
-        let (x, y, of) = (&self.x, &self.y, &self.of);
-        for i in 1..of.len() {
-            for (j, y) in y.windows(2).enumerate() {
-                if of[i][j] != of[i - 1][j] {
-                    add([x[i], y[0]], [x[i], y[1]]);
-                }
-            }
-        }
-        for (j, &y) in y.iter().enumerate().take(of[0].len()).skip(1) {
-            for i in (0..of.len()).filter(|&i| of[i][j] != of[i][j - 1]) {
-                add([x[i], y], [x[i + 1], y]);
-            }
-        }
-        cuts
+    /// The same where it is cut out.
+    fn cut(&self) -> Vec<P> {
+        let by = less(self.from, self.at);
+        self.outline().into_iter().map(|p| add(p, by)).collect()
     }
 }
 
 impl<'a> Plan<'a> {
     /// For the boards of one keyboard, from the left to the right.
     fn new(boards: &'a [Board<'a>], domes: &'a [Dome]) -> Result<Self> {
-        let whole: f64 = boards.iter().map(|b| b.design.width()).sum();
-        // The halves together have a key more than the row of the sheet: the second one ends with the sheet.
-        let sheet = whole.min(15. * U);
-        let halves = boards.iter().enumerate().map(|(i, board)| Half {
+        let halves = boards.iter().map(|board| Half {
             board,
-            x: if i == 0 {
-                0.
-            } else {
-                sheet - board.design.width()
-            },
+            x: shift(board.design),
+            sheet: main(board.design),
         });
         let mut plan = Self {
             halves: halves.collect(),
             all: domes,
             kept: vec![],
             single: vec![],
-            gone: vec![],
-            step: vec![],
-            away: vec![],
-            cells: Cells::default(),
-            cuts: vec![],
-            windows: vec![],
             faults: vec![],
         };
-        plan.share(domes)?;
-        plan.divide();
-        plan.windows = plan.windows();
+        plan.share()?;
         plan.check();
         Ok(plan)
     }
@@ -281,289 +322,188 @@ impl<'a> Plan<'a> {
         Ok(all.iter().map(|k| (k.id.clone(), name(k))).collect())
     }
     /// Which dome is whose.
-    fn share(&mut self, domes: &[Dome]) -> Result<()> {
-        let mut spare = SPARE.iter().map(|n| domes.iter().find(|d| d.name == *n));
-        let mut used = vec![false; domes.len()];
-        // Row, half, x of the dome and y of the key.
-        let mut rows = vec![];
+    fn share(&mut self) -> Result<()> {
         let names = self.names()?;
+        let mut used = vec![false; self.all.len()];
         for (h, half) in self.halves.iter().enumerate() {
-            for k in &half.board.keys {
-                let at = [k.at[0] + half.x, k.at[1]];
-                if half.board.design.single.contains(&&k.id[..]) {
-                    let from = spare.next().flatten().context("not enough domes")?.at;
-                    let key = names.get(&k.id).context("a key without a name")?.clone();
-                    self.single.push(Single {
-                        at,
-                        half: h,
-                        from,
-                        key,
-                    });
-                    continue;
+            let design = half.board.design;
+            let keys = design.keys()?;
+            for s in design.single {
+                let places = places(design, &keys, s.keys)?;
+                let places: Vec<P> = places.into_iter().map(|p| [p[0] + half.x, p[1]]).collect();
+                let (at, size) = frame(&places);
+                let mut domes = vec![];
+                // Midway between the outermost places in both units.
+                let mut ends = [[f64::MAX, f64::MIN]; 2];
+                for ((name, id), p) in s.domes.iter().zip(s.keys).zip(&places) {
+                    let i = self.all.iter().position(|d| d.name == *name);
+                    let i = i.with_context(|| format!("no dome {name}"))?;
+                    used[i] = true;
+                    let key = names.get(*id).context("a key without a name")?.clone();
+                    domes.push((i, *p, key));
+                    for q in [Some(self.all[i].at), self.all[i].us].into_iter().flatten() {
+                        for (e, v) in ends.iter_mut().zip(q) {
+                            *e = [e[0].min(v), e[1].max(v)];
+                        }
+                    }
                 }
-                let near = |i: &usize| far(domes[*i].at, at);
-                let i = (0..domes.len()).min_by(|a, b| near(a).total_cmp(&near(b)));
+                let cells = cells(design).into_iter();
+                self.single.push(Single {
+                    at,
+                    from: ends.map(|e| (e[0] + e[1]) / 2.),
+                    half: h,
+                    size,
+                    domes,
+                    cells: cells.map(|c| [c[0] + half.x, c[1]]).collect(),
+                });
+            }
+            let single = |id: &str| design.single.iter().any(|s| s.keys.contains(&id));
+            for k in half.board.keys.iter().filter(|k| !single(&k.id)) {
+                let at = [k.at[0] + half.x, k.at[1]];
+                let near = |i: &usize| far(self.all[*i].at, at);
+                let i = (0..self.all.len()).min_by(|a, b| near(a).total_cmp(&near(b)));
                 let i = i.context("no domes")?;
                 if near(&i) > OFF {
                     self.faults.push(format!("{} has no dome", k.id));
                 }
                 if std::mem::replace(&mut used[i], true) {
-                    self.faults
-                        .push(format!("two keys want the dome {}", domes[i].name));
+                    let name = &self.all[i].name;
+                    self.faults.push(format!("two keys want the dome {name}"));
                 }
-                self.kept.push((domes[i].at, h));
-                rows.push((k.id.as_bytes()[1], h, domes[i].at[0], at[1]));
+                self.kept.push((self.all[i].at, h));
             }
-        }
-        let rest = domes.iter().zip(used).filter(|d| !d.1);
-        self.gone = rest.map(|d| d.0.at).collect();
-        // Between the last dome of the left half and the first of the right one. The line of the last row goes on.
-        if self.halves.len() == 2 {
-            for r in b'0'..=b'3' {
-                let of = |h: usize| rows.iter().filter(move |q| q.0 == r && q.1 == h);
-                let left = of(0).max_by(|a, b| a.2.total_cmp(&b.2));
-                let right = of(1).min_by(|a, b| a.2.total_cmp(&b.2));
-                let (l, r) = left.zip(right).context("a row without keys")?;
-                self.step.push([(l.2 + r.2) / 2., l.3 - U / 2.]);
-            }
-            // Here it runs beside the dome of the Space bar that goes.
-            let space = domes.iter().find(|d| d.name == "Space");
-            let space = space.context("no Space")?.at[0];
-            self.step[3] = [self.step[3][0].max(space + FOOT + 0.35), -99.];
         }
         Ok(())
     }
 
-    /// The parts of the sheet. All lines are straight along x or y.
-    fn divide(&mut self) {
-        // As far back as the single ones of our front row, for one straight line.
-        let rear = 0.5 * U + SQUARE + ROOM;
-        let gone = self.gone.iter().map(|g| {
-            let mut r = square(*g, FOOT + 0.35);
-            if g[1] < LAST {
-                (r[2], r[3]) = (-50., rear);
-            }
-            (r, None)
-        });
-        let single = self.single.iter();
-        let single = single.map(|s| (square(s.at, SQUARE + ROOM), Some(s.half)));
-        let socket = self.halves.iter().enumerate().filter_map(|(i, h)| {
-            let x = h.board.design.outlet? + h.x;
-            Some(([h.x - 9., x + SOCKET[0], SOCKET[1], 99.], Some(i)))
-        });
-        self.away = gone.chain(single).chain(socket).collect();
-        let (mut x, mut y) = (vec![-50., 500.], vec![-50., 500.]);
-        for ([a, b, c, d], _) in &self.away {
-            x.extend([a, b]);
-            y.extend([c, d]);
-        }
-        let edges = self.halves.iter();
-        let edges = edges.flat_map(|h| h.board.edge.iter().map(|p| [p[0] + h.x, p[1]]));
-        for [a, b] in edges.chain(self.step.iter().copied()) {
-            x.push(a);
-            y.push(b);
-        }
-        for v in [&mut x, &mut y] {
-            v.sort_by(f64::total_cmp);
-            v.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
-        }
-        let column = |a: &[f64]| {
-            let cell = |b: &[f64]| self.half([(a[0] + a[1]) / 2., (b[0] + b[1]) / 2.]);
-            y.windows(2).map(cell).collect()
-        };
-        let of = x.windows(2).map(column).collect();
-        self.cells = Cells { x, y, of };
-        self.cells.thin(true);
-        self.cells.thin(false);
-        let blades = self.halves.iter();
-        let blades = blades.flat_map(|h| h.board.design.blades.iter().map(|x| x + h.x));
-        self.cells.front(&blades.collect::<Vec<_>>());
-        self.cuts = self.cells.cuts();
-    }
-    /// Which half a point of the sheet belongs to, 1 or 2, or 0.
-    fn half(&self, p: P) -> usize {
-        let step = self.step.iter().find(|s| p[1] > s[1]);
-        let h = step.map_or(0, |s| usize::from(p[0] > s[0]));
-        let mut away = self.away.iter();
-        let away = away.any(|(r, of)| within(*r, p) && of.is_none_or(|o| o == h));
-        if away || !self.halves[h].on(p) {
-            0
-        } else {
-            h + 1
-        }
-    }
-    /// Over the antenna, clear of the seat of every dome.
-    fn windows(&self) -> Vec<Rect> {
-        let window = |h: &Half| {
-            let [a, b, mut low, mut high] = h.board.antenna;
-            let (a, b) = (a + h.x, b + h.x);
-            let room = field::SEAT + 0.3;
-            for ([x, y], _) in &self.kept {
-                if x + field::SEAT > a && x - field::SEAT < b {
-                    if *y < low {
-                        low = low.max(y + room);
-                    } else if *y > high {
-                        high = high.min(y - room);
-                    }
-                }
-            }
-            // No thin strip of foil between the window and a cut behind it.
-            let free = |y: &&f64| {
-                **y > high && **y < high + STRIP && self.cells.at([(a + b) / 2., **y + 0.01]) == 0
-            };
-            let high = self.cells.y.iter().find(free).copied().unwrap_or(high);
-            [a, b, low, high]
-        };
-        self.halves.iter().map(window).collect()
-    }
-
-    fn screws(&self) -> impl Iterator<Item = P> {
-        self.halves.iter().flat_map(Half::screws)
-    }
-    /// Screws whose hole reaches into the square of a single dome.
-    fn screws_near(&self, s: &Single) -> Vec<P> {
-        let r = self.square_of(s);
-        let screws = self.halves[s.half].screws();
-        screws.filter(|c| gap(*c, r) < SCREW).collect()
-    }
-    /// The square of a single dome, without what would stand over the edge of its board.
-    fn square_of(&self, s: &Single) -> Rect {
-        let (half, mut r) = (&self.halves[s.half], square(s.at, SQUARE));
-        for (i, d) in [(0, 1.), (1, -1.), (2, 1.), (3, -1.)] {
-            let p = |v: f64| if i < 2 { [v, s.at[1]] } else { [s.at[0], v] };
-            while !half.on(p(r[i] + d * 1e-6)) {
-                r[i] += d * 0.05;
-            }
-        }
-        r
-    }
-
-    /// A notch can cut the corner even when both centre lines fit.
-    fn outline(&self, s: &Single) -> C {
-        &rectangle(self.square_of(s)) ^ &self.halves[s.half].edge()
-    }
-
-    /// The least room between the foot of a dome and the next cut in one of the two units, for the domes that stay and for
-    /// the single ones.
+    /// The least room between the foot of a dome and the next cut in one of the two units, for the domes that stay and
+    /// for the single ones.
     fn room(&self, us: bool) -> (f64, f64) {
-        let place = |at: P| {
-            let dome = self.all.iter().find(|d| d.at == at);
-            dome.and_then(|d| if us { d.us } else { Some(d.at) })
-                .unwrap_or([f64::NAN; 2])
-        };
-        let least = |p: P, c: &C| {
-            let mut room = f64::MAX;
-            for q in c.to_polygons() {
-                for i in 0..q.len() {
-                    let (a, b) = (q[i], q[(i + 1) % q.len()]);
-                    let (u, v) = ([b[0] - a[0], b[1] - a[1]], [p[0] - a[0], p[1] - a[1]]);
-                    let t = (u[0] * v[0] + u[1] * v[1]) / (u[0] * u[0] + u[1] * u[1]);
-                    let t = t.clamp(0., 1.);
-                    room = room.min(far(p, [a[0] + t * u[0], a[1] + t * u[1]]));
-                }
-            }
-            // Outside there is none.
-            let dot = &C::circle(0.01, 8).translate(p[0], p[1]) - c;
-            if dot.area() > 1e-9 {
-                f64::MIN
-            } else {
-                room - FOOT
-            }
-        };
-        let sheets: Vec<C> = (0..self.halves.len()).map(|i| self.stays(i)).collect();
-        let kept = self
-            .kept
-            .iter()
-            .map(|(at, h)| least(place(*at), &sheets[*h]));
-        let single = self.single.iter().map(|s| {
-            let [x, y] = place(s.from);
-            least(
-                [x - s.from[0] + s.at[0], y - s.from[1] + s.at[1]],
-                &self.piece(s),
-            )
+        let place = |d: &Dome| if us { d.us } else { Some(d.at) };
+        let kept = self.kept.iter().map(|(at, h)| {
+            let dome = self.all.iter().find(|d| d.at == *at).and_then(place);
+            dome.map_or(f64::MIN, |p| room(p, &self.halves[*h].sheet) - FOOT)
         });
-        // A place that is not known counts as none.
-        let min = |a: f64, b: f64| if b.is_nan() { f64::MIN } else { a.min(b) };
-        (kept.fold(f64::MAX, min), single.fold(f64::MAX, min))
+        let single = self.single.iter().flat_map(|s| {
+            let q = s.cut();
+            s.domes
+                .iter()
+                .map(move |(i, _, _)| place(&self.all[*i]).map_or(f64::MIN, |p| room(p, &q) - FOOT))
+        });
+        (
+            kept.fold(f64::MAX, f64::min),
+            single.fold(f64::MAX, f64::min),
+        )
     }
-    /// Every dome that stays is whole and has its half under it, every single place is free, every single dome whole.
+    /// Every cut has its room, every dome its place, and nothing lies on something else.
     fn check(&mut self) {
         let mut bad = vec![];
-        for (i, h) in self.halves.iter().enumerate() {
-            if crosses(&self.cells.sheet(i), &h.edge()) {
-                bad.push(format!(
-                    "sheet {} crosses the board edge",
-                    h.board.design.name
-                ));
-            }
-        }
-        for (c, h) in &self.kept {
-            let half = &self.halves[*h];
-            if around(*c, FOOT).any(|p| self.cells.at(p) != h + 1) {
-                bad.push(format!("a cut goes through the dome at {c:.1?}"));
-            }
-            // The legs of a cap stand on the sheet, wherever there is board.
-            let legs = [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]];
-            let legs = legs.map(|s| [3.8, 6.9].map(|l| [c[0] + l * s[0], c[1] + l * s[1]]));
-            let mut legs = legs.into_iter().flatten();
-            if legs.any(|p| half.on(p) && self.cells.at(p) != h + 1) {
-                bad.push(format!("no sheet under a leg of the cap at {c:.1?}"));
-            }
-            let line = |[a, b]: &[P; 2]| {
-                let sides = [0, 1].map(|i| [a[i].min(b[i]), a[i].max(b[i])]);
-                gap(*c, [sides[0][0], sides[0][1], sides[1][0], sides[1][1]])
-            };
-            let near = self.cuts.iter().map(line);
-            let near = near.chain(self.screws().map(|s| far(*c, s) - SCREW));
-            // Behind a cell the edge of the board comes to 0.15.
-            if near.fold(f64::MAX, f64::min) - FOOT < 0.1 {
-                bad.push(format!("a cut too near to the dome at {c:.1?}"));
-            }
-            let mut windows = self.windows.iter();
-            if windows.any(|w| gap(*c, *w) < field::SEAT) {
-                bad.push(format!("a window reaches the dome at {c:.1?}"));
-            }
-        }
-        for us in [false, true] {
-            let name = if us { "US" } else { "Korean" };
+        for (us, least) in [false, true].into_iter().zip(ROOM) {
             let (kept, single) = self.room(us);
-            if kept < 0. || single < 0. {
+            if kept < least || single < least {
+                let name = if us { "US" } else { "Korean" };
                 bad.push(format!(
-                    "a cut goes through a dome of the {name} K120: {kept:.2}, {single:.2}"
+                    "a cut too near to a dome of the {name} K120: {kept:.2}, {single:.2}"
                 ));
             }
         }
-        for g in &self.gone {
-            if around(*g, FOOT).chain([*g]).any(|p| self.cells.at(p) != 0) {
-                bad.push(format!("the dome at {g:.1?} stays"));
+        for (i, h) in self.halves.iter().enumerate() {
+            let name = h.board.design.name;
+            let sheet = polygon(&h.sheet);
+            // The case ends 2.24 from the outline of the keys.
+            let (x, end) = (h.x + 2.24, h.x + h.board.design.width() - 2.24);
+            let case = rectangle([x, end, 2.24, 4. * U + 16.8]);
+            let singles = self.single.iter().filter(|s| s.half == i);
+            let mut all = vec![sheet.clone()];
+            all.extend(singles.clone().map(|s| polygon(&s.outline())));
+            let batteries = cells(h.board.design).into_iter();
+            let batteries: Vec<C> = batteries.map(|c| disc([c[0] + h.x, c[1]], CELL)).collect();
+            for (n, q) in all.iter().enumerate() {
+                if (q - &case).area() > 1e-6 {
+                    bad.push(format!("{name}: piece {n} reaches the wall of the case"));
+                }
+                if all[..n].iter().any(|o| (o ^ q).area() > 1e-6) {
+                    bad.push(format!("{name}: piece {n} lies on another one"));
+                }
+                if batteries.iter().any(|b| (b ^ q).area() > 1e-3) {
+                    bad.push(format!("{name}: piece {n} lies on a cell"));
+                }
+            }
+            for (p, pass) in h.screws() {
+                // The holes of the K120 are known to half a millimetre.
+                let r = match pass {
+                    Pass::Beside => deck::BOSS,
+                    _ => deck::COLLAR + 0.5,
+                };
+                let lies = |q: &C| (&(q ^ &picture::original()) ^ &disc(p, r)).area() > 1e-6;
+                if all.iter().any(lies) {
+                    bad.push(format!("{name}: the sheet at the screw at {p:.1?}"));
+                }
+                if h.board
+                    .keys
+                    .iter()
+                    .any(|k| far(p, [k.at[0] + h.x, k.at[1]]) < FOOT + 3.)
+                {
+                    bad.push(format!(
+                        "{name}: the screw at {p:.1?} is too near to a dome"
+                    ));
+                }
+            }
+            // The legs of a cap stand on the sheet, three of them whole, wherever there is board.
+            for k in &h.board.keys {
+                let c = [k.at[0] + h.x, k.at[1]];
+                let legs = [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]];
+                let missing = legs.iter().filter(|s| {
+                    let p = [c[0] + 5.35 * s[0], c[1] + 5.35 * s[1]];
+                    h.on(p) && !all.iter().any(|q| (&disc(p, 0.9) - q).area() < 0.05)
+                });
+                if missing.count() > 1 {
+                    bad.push(format!("no sheet under the legs of {}", k.id));
+                }
+                let whole = disc(c, field::SEAT.max(FOOT));
+                if !all.iter().any(|q| (&whole - q).area() < 1e-6) {
+                    bad.push(format!("no whole seat for {}", k.id));
+                }
             }
         }
         for s in &self.single {
-            let (at, r) = (s.at, self.square_of(s));
-            let outline = self.outline(s);
-            let edge = self.halves[s.half].edge();
-            if crosses(&outline, &edge) {
-                bad.push(format!("single piece at {at:.1?} crosses the board edge"));
+            let q = polygon(&s.cut());
+            let name = &self.all[s.domes[0].0].name;
+            if (&q - &picture::original()).area() > 1e-6 {
+                bad.push(format!("the piece of {name} has a hole"));
             }
-            // This square keeps the whole foot and contact seat, with room for tape at its corners.
-            let keep = rectangle(square(at, FOOT.max(field::SEAT)));
-            if outline.to_polygons().len() != 1 || (&keep - &outline).area() > 1e-6 {
-                bad.push(format!("no room for the dome and tape at {at:.1?}"));
+            let own = |i: usize| s.domes.iter().any(|d| d.0 == i);
+            let mut others = self.all.iter().enumerate().filter(|(i, _)| !own(*i));
+            if others.any(|(_, d)| (&q ^ &disc(d.at, FOOT)).area() > 1e-6) {
+                bad.push(format!("the piece of {name} reaches another dome"));
             }
-            let mut near = self.kept.iter().filter(|k| k.1 == s.half);
-            if near.any(|k| gap(k.0, r) < FOOT) {
-                bad.push(format!("the square at {at:.1?} lies on a dome"));
+            // Each dome comes to the middle of its key.
+            for us in [false, true] {
+                let place = |i: usize| {
+                    if us {
+                        self.all[i].us
+                    } else {
+                        Some(self.all[i].at)
+                    }
+                };
+                let off = s
+                    .domes
+                    .iter()
+                    .filter_map(|(i, p, _)| Some(less(place(*i)?, *p)));
+                let off: Vec<P> = off.collect();
+                if off
+                    .iter()
+                    .any(|a| off.iter().any(|b| far(*a, *b) > 2. * OFF))
+                {
+                    bad.push(format!("the pair of {name} does not fit its keys"));
+                }
             }
-            let mut screws = self.screws_near(s).into_iter();
-            if screws.any(|c| far(c, at) < SCREW + FOOT + 0.4) {
-                bad.push(format!("a screw cuts the single dome at {at:.1?}"));
-            }
-            let r = square(s.from, SQUARE);
-            let mut others = self.all.iter().map(|q| q.at).filter(|q| *q != s.from);
-            let mut holes = measured::HOLES.iter();
-            if holes.any(|&[x, y, d]| gap([x, y], r) < d + 0.5) || others.any(|q| gap(q, r) < FOOT)
+            if self
+                .halves
+                .iter()
+                .any(|h| (&q ^ &polygon(&h.sheet)).area() > 1e-6)
             {
-                bad.push(format!("no whole square at {:.1?}", s.from));
+                bad.push(format!("the piece of {name} lies in the sheet"));
             }
         }
         self.faults.extend(bad);
@@ -590,10 +530,9 @@ pub fn drawings(designs: &[Design]) -> Result<Vec<(std::path::PathBuf, Vec<u8>)>
         files.push((file, svg.into_bytes()));
     }
     println!(
-        "{slug}: {} domes stay in the sheet, {} single ones, windows {:.1?}",
+        "{slug}: {} domes stay in the sheet, {} pieces beside it",
         plan.kept.len(),
-        plan.single.len(),
-        plan.windows
+        plan.single.len()
     );
     println!(
         "least room at a dome, kept and single: Korean {:.2?}, US {:.2?}",
@@ -621,15 +560,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_notch_beside_the_dome_still_cuts_the_piece() {
-        let piece = rectangle(square([0., 0.], SQUARE));
-        let board = &rectangle(square([0., 0.], 20.)) - &rectangle([-20., -6.3, 1., 20.]);
-        assert!(crosses(&piece, &board));
-        assert!(!crosses(&(&piece ^ &board), &board));
-    }
-    #[test]
-    fn spare_domes_are_known() {
-        let domes = domes().expect("the list");
-        assert!(SPARE.iter().all(|n| domes.iter().any(|d| d.name == *n)));
+    fn a_piece_over_a_cell_loses_one_corner() {
+        let whole = piece([50., 28.], [SQUARE, SQUARE], &[[16., 13.]]);
+        assert_eq!(whole.len(), 4);
+        let cut = piece([22.3, 28.6], [SQUARE, SQUARE], &[[16., 13.]]);
+        assert_eq!(cut.len(), 5);
+        assert!(room([22.3, 28.6], &cut) - FOOT > ROOM[0]);
     }
 }

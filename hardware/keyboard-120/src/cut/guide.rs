@@ -16,12 +16,7 @@ pub fn layers(g: &mut Guide, designs: &[Design]) -> Result<()> {
     for (i, h) in plan.halves.iter().enumerate() {
         let tag = web::tag(h.board.design);
         let circle = |[x, y]: P, r| C::circle(r, 28).translate(x, y);
-        let mut holes = C::empty();
-        for p in h.screws() {
-            holes = &holes + &circle(p, SCREW);
-        }
         let mut piece = |name: &str, outline: C, centres: Vec<P>| {
-            let outline = &outline - &holes;
             let mut sheet = outline.clone();
             let mut dots = vec![];
             let mut bumps = vec![];
@@ -44,15 +39,21 @@ pub fn layers(g: &mut Guide, designs: &[Design]) -> Result<()> {
             g.key(format!("{tag}/Domes/{name}"), Mesh::joined(bumps));
         };
         // The deck locates each dome in its seat.
-        let keys = h
-            .board
-            .keys
-            .iter()
-            .filter(|k| !h.board.design.single.contains(&k.id.as_str()));
+        let keys = h.board.keys.iter().filter(|k| {
+            !h.board
+                .design
+                .single
+                .iter()
+                .any(|s| s.keys.contains(&&k.id[..]))
+        });
         let centres = keys.map(|k| [k.at[0] + h.x, k.at[1]]).collect();
-        piece("Main", plan.cells.sheet(i), centres);
+        piece("Main", plan.stays(i), centres);
         for (n, s) in plan.single.iter().enumerate().filter(|(_, s)| s.half == i) {
-            piece(&(n + 1).to_string(), plan.outline(s), vec![s.at]);
+            piece(
+                &(n + 1).to_string(),
+                polygon(&s.outline()),
+                s.domes.iter().map(|d| d.1).collect(),
+            );
         }
     }
     Ok(())

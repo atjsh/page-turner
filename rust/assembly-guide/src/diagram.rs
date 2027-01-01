@@ -217,7 +217,14 @@ impl Svg {
     }
 
     /// A line between two arrow heads, with the number in a gap of it, and thin lines from there to the two places.
-    fn measure(&mut self, m: &Measure, [a, b]: [P2; 2], scale: f64, figure: &str) -> Result<()> {
+    fn measure(
+        &mut self,
+        m: &Measure,
+        [a, b]: [P2; 2],
+        scale: f64,
+        long: Option<f64>,
+        figure: &str,
+    ) -> Result<()> {
         let (i, line) = match (m.x, m.y) {
             (Some(x), None) => (1, x),
             (None, Some(y)) => (0, y),
@@ -232,7 +239,7 @@ impl Svg {
         };
         let [low, high] = [a[i].min(b[i]), a[i].max(b[i])];
         let middle = (low + high) / 2.;
-        let text = format!("{:.0}", (high - low) / scale);
+        let text = format!("{:.*}", m.digits, long.unwrap_or((high - low) / scale));
         let gap = if i == 0 {
             text_width(&text) / 2. + 3.
         } else {
@@ -509,8 +516,15 @@ pub(super) fn figure(
             svg.label(l, &flat, say(&l.text))?;
         }
         for m in &f.measure {
-            let ends = [camera.flat(place(&m.from)?), camera.flat(place(&m.to)?)];
-            svg.measure(m, ends, camera.scale, &f.name)?;
+            let (a, b) = (place(&m.from)?, place(&m.to)?);
+            let long = m.real.then(|| dot(sub(a, b), sub(a, b)).sqrt());
+            svg.measure(
+                m,
+                [camera.flat(a), camera.flat(b)],
+                camera.scale,
+                long,
+                &f.name,
+            )?;
         }
         for m in &f.mark {
             let joint = matches!(&m.at, Place::Part(name) if listed(&book.joint, name));

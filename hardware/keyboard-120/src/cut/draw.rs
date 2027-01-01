@@ -98,6 +98,14 @@ pub fn width(text: &str, size: f64) -> f64 {
     text.chars().map(advance).sum::<f64>() * size
 }
 
+/// Points on a circle, against the clock from the right.
+fn around([x, y]: P, r: f64) -> impl Iterator<Item = P> {
+    (0..48).map(move |i| {
+        let t = f64::from(i) * std::f64::consts::TAU / 48.;
+        [x + r * t.cos(), y + r * t.sin()]
+    })
+}
+
 impl Drawing {
     pub fn path(&mut self, points: &[P], ink: Ink) {
         let open = vec![points.to_vec()];

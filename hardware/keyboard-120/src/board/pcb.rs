@@ -4,7 +4,7 @@ use super::{
     foot::{Foot, LINE, TEXT, TOOLING, TOOLING_MASK, field::OPEN, socket},
     router,
 };
-use crate::{P, cut::SQUARE};
+use crate::{P, cut};
 use keyboard_pro::board::{
     router::Tracks,
     sch,
@@ -303,20 +303,25 @@ fn outline(b: &Board) -> String {
     s
 }
 
-/// Corners of the squares of the domes that are cut out singly.
+/// Corners of the pieces that are cut out of the sheet singly or in pairs.
 fn squares(b: &Board) -> String {
     let mut s = String::new();
-    let single = |id: &str| b.design.single.contains(&id);
-    for k in b.keys.iter().filter(|k| single(&k.id)) {
-        for (i, [x, y]) in [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]]
+    for (k, [x, y], [w, h]) in cut::frames(b) {
+        for (i, [u, v]) in [[-1., -1.], [1., -1.], [1., 1.], [-1., 1.]]
             .into_iter()
             .enumerate()
         {
-            let c = [k.at[0] + SQUARE * x, k.at[1] + SQUARE * y];
-            let ends = [[c[0] - 1.5 * x, c[1]], [c[0], c[1] - 1.5 * y]];
+            let c = [x + w * u, y + h * v];
+            let ends = [[c[0] - 1.5 * u, c[1]], [c[0], c[1] - 1.5 * v]];
             for (j, e) in ends.into_iter().enumerate() {
-                if b.inside(c) && b.inside(e) {
-                    let id = uuid(&format!("{}.square{}{i}{j}", b.design.name, k.id));
+                // Print that reaches the edge of the board is left out.
+                let near = |p: P| {
+                    [-0.3, 0.3]
+                        .iter()
+                        .all(|d| b.inside([p[0] + d, p[1]]) && b.inside([p[0], p[1] + d]))
+                };
+                if near(c) && near(e) {
+                    let id = uuid(&format!("{}.square{k}{i}{j}", b.design.name));
                     s += &format!(
                         "  (gr_line (start {}) (end {}) (stroke (width {LINE}) (type default)) (layer \"F.SilkS\") (uuid \"{id}\"))\n",
                         at(c),

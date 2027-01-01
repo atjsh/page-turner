@@ -3,18 +3,16 @@
 import solidLeads from '../../../../hardware/solid-keyboard-120/manual/wires.csv?raw';
 import splitLeads from '../../../../hardware/split-keyboard-120/manual/wires.csv?raw';
 import { rows } from './keymap';
-import { wire } from './key-wires';
+import { width } from './key-wires';
 const { language, product, holders } = Astro.props;
 const ko = language.code === 'ko', split = product.startsWith('split-');
 const wires = rows(split ? splitLeads : solidLeads);
-const reuse = (count: string) => ko ? `재사용하거나 ${count} 구부리기` : `Reuse or bend ${count}`, bend = (count: string) => ko ? `${count} 구부리기` : `Bend ${count}`;
-const one = ko ? '한 개' : 'one', two = ko ? '두 개' : 'two';
 const keys = [
-  { id: 'L20', names: [['', 'Ctrl'], [ko ? '오른쪽' : 'right', 'Shift']], make: bend(two) },
-  { id: 'L30', names: [[ko ? '왼쪽' : 'Left', 'Shift'], ['', 'Enter']], make: reuse(two) },
-  ...split ? [{ id: 'L44', names: [[ko ? '왼쪽' : 'Left', 'Space']], make: bend(one) }] : [],
-  { id: 'R40', names: [[split ? ko ? '오른쪽' : 'Right' : '', 'Space']], make: split ? reuse(one) : bend(one) },
-].map(key => ({ ...key, ...wire(product, key.id) }));
+  { id: 'L20', names: [['', 'Ctrl'], [ko ? '오른쪽' : 'right', 'Shift']], count: 2 },
+  { id: 'L30', names: [[ko ? '왼쪽' : 'Left', 'Shift'], ['', 'Enter']], count: 2 },
+  ...split ? [{ id: 'L44', names: [[ko ? '왼쪽' : 'Left', 'Space']], count: 1 }] : [],
+  { id: 'R40', names: [[split ? ko ? '오른쪽' : 'Right' : '', 'Space']], count: 1 },
+].map(key => ({ ...key, width: width(product, key.id) }));
 const sides: Record<string, string> = ko ? { L: '왼쪽', R: '오른쪽' } : { L: 'Left', R: 'Right' };
 ---
 {holders ? (
@@ -28,10 +26,10 @@ const sides: Record<string, string> = ko ? { L: '왼쪽', R: '오른쪽' } : { L
   </table>
 ) : (
   <table>
-    <thead><tr><th>{ko ? '키' : 'Key'}</th><th>{ko ? '너비' : 'Width'}</th><th>{ko ? '맞는 범위' : 'Range that fits'}</th><th>{ko ? '철사' : 'Wire'}</th></tr></thead>
+    <thead><tr><th>{ko ? '키' : 'Key'}</th><th>{ko ? '너비' : 'Width'}</th><th>{ko ? '개수' : 'Number'}</th></tr></thead>
     <tbody>
-      {keys.map(({ names, width, range, make }) => (
-        <tr><td>{names.map(([side, name], i) => <>{i > 0 && ', '}{side && `${side} `}<kbd>{name}</kbd></>)}</td><td>{width} mm</td><td>{range} mm</td><td>{make}</td></tr>
+      {keys.map(({ names, width, count }) => (
+        <tr><td>{names.map(([side, name], i) => <>{i > 0 && ', '}{side && `${side} `}<kbd>{name}</kbd></>)}</td><td>{width} mm</td><td>{count}</td></tr>
       ))}
     </tbody>
   </table>

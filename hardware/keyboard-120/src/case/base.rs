@@ -26,28 +26,26 @@ pub fn base(site: &Site) -> M {
     // Room for the band behind the rim.
     let room =
         &joint(case, 0.31, LIP_TOP) + &shell::ring(case, caps::APRON - 0.31, RIM - 0.001, 9., 1.51);
-    base.cut(&(&room - &shell::ring(case, 2.7, -9., 10., 0.4)));
+    let front = block(-9., w + 9., -9., D - caps::APRON - 0.7, -9., 10.);
+    base.cut(&(&(&room - &shell::ring(case, 2.7, -9., 10., 0.4)) ^ &front));
 
     let inner = shell::ring(case, 1.7, -20., 20., 1.);
     let floor = frame.from_floor(&block(-9., w + 9., -9., 120., 0.5, 40.));
     base.add(&(&(&union(&stands(site)) ^ &inner) ^ &floor));
-    for (&[x, y], turn) in design.screws.iter().zip(TURNS) {
-        base.cut(&cyl(x, y, 1.0, HEAD - 5.35, 9.));
+    for &([x, y], pass) in design.screws {
+        let [head, low] = heights(pass);
+        base.cut(&cyl(x, y, 1.0, head - 5.25, 9.));
         if y < 40. {
             // Too little room over the floor: the nut goes in from below.
             let across = 3.5 / 3f64.sqrt();
             let hex = M::cylinder(20., across, across, 6, false);
-            base.cut(&hex.translate(x, y, NUT + 1.4 - 20.));
+            base.cut(&hex.translate(x, y, low + 1.3 - 20.));
         } else {
             let nut = fasteners::nut(3.62, 1.5).hull();
-            let slot = &block(-1.0, 6., -1.81, 1.81, NUT - 0.1, NUT + 1.4)
-                + &nut.translate(0., 0., NUT - 0.1);
-            base.cut(&slot.rotate(0., 0., turn).translate(x, y, 0.));
+            let slot = &block(-1.0, 6., -1.81, 1.81, low - 0.1, low + 1.4)
+                + &nut.translate(0., 0., low - 0.1);
+            base.cut(&slot.translate(x, y, 0.));
         }
-    }
-    for &x in design.hooks {
-        let [_, ledge] = fasteners::hook(x);
-        base.add(&ledge);
     }
     for b in &site.bays {
         base.cut(&b.opening);
@@ -73,10 +71,9 @@ pub fn base(site: &Site) -> M {
         base.cut(&behind(x - 6.3, x + 6.3, -0.1, BOARD));
         base.cut(&frame.from_floor(&block(x - 5.45, x + 5.45, 86.2, 90.3, 0.8, 3.)));
     }
+    base.add(&rear::wall(site));
     base.simplify(0.001)
 }
-/// Side to which the slot of each nut opens.
-const TURNS: [f64; 8] = [0., 180., 90., 0., 180., 180., 0., 180.];
 
 /// What the board and the XIAO rest on.
 fn stands(site: &Site) -> Vec<M> {
@@ -108,6 +105,13 @@ fn stands(site: &Site) -> Vec<M> {
         add(x - 4.35, x + 4.35, 90.8, 93., BODY + UNDER);
     }
     let posts = design.screws.iter();
-    stands.extend(posts.map(|&[x, y]| cyl(x, y, 3.1, -20., BOARD_LOW)));
+    stands.extend(posts.map(|&([x, y], pass)| {
+        let post = cyl(x, y, SLEEVE[1], -20., BOARD_LOW);
+        match pass {
+            // It reaches through the board, so that there is enough of it over the nut.
+            Pass::Beside => &post + &cyl(x, y, SLEEVE[0], -20., BOARD_TOP),
+            _ => post,
+        }
+    }));
     stands
 }

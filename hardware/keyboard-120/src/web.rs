@@ -2,7 +2,7 @@
 use crate::{
     Design, P,
     board::foot::{field::OPEN, socket},
-    case::{self, HEAD, NUT, PORT, Site, Unit, cell},
+    case::{self, PORT, Site, Unit, cell, heights},
     measured::*,
     prints,
     stack::*,
@@ -233,8 +233,9 @@ fn unit(model: &mut Model, unit: &Unit) -> Result<()> {
     for (k, cap) in site.real().zip(&unit.caps) {
         key(model, site, k, cap);
     }
-    for (i, &[x, y]) in design.screws.iter().enumerate() {
-        model.screw(i, [x, y, HEAD], [x, y, NUT], 0.);
+    for (i, &([x, y], pass)) in design.screws.iter().enumerate() {
+        let [head, nut] = heights(pass);
+        model.screw(i, [x, y, head], [x, y, nut], 0.);
     }
     for (i, (c, bay)) in design.cells.iter().zip(&site.bays).enumerate() {
         let holder = Holder {

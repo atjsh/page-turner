@@ -202,8 +202,10 @@ fn neck(c: &Cap, e: char, up: f64) -> M {
         let end = |e: char| half + if c.at(e) { -SKIN } else { 1. };
         (-end(low), end(high))
     };
+    // At the rear the teeth of the base reach further in.
+    let deep = if e == 'b' { 3.9 } else { 3.3 };
     let across = |half: f64, s: f64| {
-        let (a, b) = (s * (half - EDGE_SKIN), s * (half - 3.3));
+        let (a, b) = (s * (half - EDGE_SKIN), s * (half - deep));
         (a.min(b), a.max(b))
     };
     let s = if "fl".contains(e) { -1. } else { 1. };

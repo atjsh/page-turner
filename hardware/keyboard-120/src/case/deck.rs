@@ -1,12 +1,14 @@
 //! The deck: a plate on the rubber sheet with the guides of all keys, the neck of the case and the blank blocks.
 use super::*;
-use keyboard::{cyl, fasteners};
+use keyboard::cyl;
 
 /// Relief under the deck at a screw: its depth there, and how far it runs out. Screwed down, the deck bends and
 /// presses on the sheet there and in between.
 const BEND: P = [0.15, 30.];
-/// Air between the foot of a screw boss and the board, so that the screw presses on a thinner sheet too.
-const LOOSE: f64 = 0.30;
+/// Radius of a boss that stands on the board beside the sheet, and of the collar of a sleeve in a hole of the sheet.
+/// The guides hold the sheet by its domes; the collar stays off it, also where a hole is half a millimetre off.
+pub const BOSS: f64 = 2.4;
+pub const COLLAR: f64 = 3.3;
 
 pub fn deck(site: &Site) -> M {
     let (design, case, w) = (site.design, &site.case, site.case.width);
@@ -27,7 +29,7 @@ pub fn deck(site: &Site) -> M {
             tubes.push(sides.translate(x, y, 0.));
         }
     }
-    for &[x, y] in design.screws {
+    for &([x, y], _) in design.screws {
         let relief = M::cylinder(BEND[0], BEND[1], 0.01, 96, false);
         deck.cut(&relief.translate(x, y, SHEET_TOP));
     }
@@ -37,7 +39,8 @@ pub fn deck(site: &Site) -> M {
     neck.add(&(&ring(INSET, DECK - 0.1, caps::NECK_TOP, 0.95) - &ring(3.3, -9., 9., 0.4)));
     neck.cut(&(&ring(0., -3., RIM - 0.003, 1.) - &joint(case, 0., BAND - 0.01)));
     neck.cut(&all_swept(site));
-    deck.cut(&union(&cuts));
+    let cuts = union(&cuts);
+    deck.cut(&cuts);
     deck.add(&neck);
     for k in site.keys.iter().filter(|k| k.cover()) {
         // Open from below, for the powder.
@@ -47,7 +50,11 @@ pub fn deck(site: &Site) -> M {
         };
         let (x, x2) = (k.start, k.start + k.span * U);
         let (x, x2) = (x + g('l', 0.525), x2 - g('r', 0.525));
-        let (y, y2) = (k.y - 9. + g('f', 0.), k.y + 9. - g('b', 0.));
+        let (y, mut y2) = (k.y - 9. + g('f', 0.), k.y + 9. - g('b', 0.));
+        if k.edges.contains('b') {
+            // A tooth of the base holds the deck here.
+            y2 = rear::FRONT - 3.;
+        }
         deck.cut(&room(x, x2, y, y2, -9., 9.));
         deck.add(&cover(k, &FIT));
     }
@@ -77,28 +84,45 @@ pub fn deck(site: &Site) -> M {
         ));
     }
     let mut lugs = union(&lugs);
-    for b in &site.bays {
+    for (b, c) in site.bays.iter().zip(&design.cells) {
         deck.cut(&b.room);
+        // No ridge between it and the legs of the keys beside it.
+        if c.x > 20. && c.x < w - 20. {
+            let low = b.room.translate(0.45 * c.side, 0., 0.);
+            deck.cut(&low.trim_by_plane([0., 0., -1.], 0.55));
+        }
         // No film between the holder and the room of a wire over it.
         deck.cut(&(&b.over ^ &(&wires + &wires.translate(0., 0., -0.4))));
         deck.cut(&b.slot);
         deck.cut(&b.opening);
+        deck.cut(&(&b.notch - &b.post));
         lugs.cut(&(&b.room + &b.room.translate(0., 0., 0.4)));
         lugs.cut(&b.slot);
     }
     deck.add(&lugs);
-    for &x in design.hooks {
-        let [toe, _] = fasteners::hook(x);
-        deck.add(&toe);
-        deck.add(&block(x - 2.5, x + 2.5, 89.05, 90.51, -1.3, DECK));
-    }
-    for &[x, y] in design.screws {
-        deck.add(&cyl(x, y, 2.7, BOARD_TOP + LOOSE, HEAD));
-        deck.cut(&cyl(x, y, 1.9, HEAD, 9.));
+    let legs = &cuts + &cuts.translate(0., 0., -0.5);
+    for &([x, y], pass) in design.screws {
+        // A boss stands on the board; in a hole of the sheet it has a sleeve, which goes into the board.
+        let ([head, _], foot) = (heights(pass), BOARD_TOP + DRAW);
+        // No collar where the legs of a cap come down.
+        let boss = |r: f64| &cyl(x, y, r, foot, SHEET_TOP + BEND[0]) - &legs;
+        deck.add(&match pass {
+            Pass::Beside => cyl(x, y, BOSS, foot, head),
+            _ => boss(COLLAR),
+        });
+        if pass != Pass::Beside {
+            // Its end is a cone, so that it finds the hole while the deck still leans.
+            let (r, end) = (SLEEVE[0], BOARD_LOW + 0.25);
+            let sleeve = &cyl(x, y, r, end + 0.65, DECK) + &cyl(x, y, r - 0.5, end, DECK);
+            deck.add(&sleeve.hull());
+        }
+        let recess = if pass == Pass::Beside { 1.9 } else { 1.8 };
+        deck.cut(&cyl(x, y, recess, head, 9.));
         deck.cut(&cyl(x, y, 1.0, -9., 9.));
     }
     // Nothing of the deck stands on the lip.
     deck.cut(&(&ring(0., -3., BAND, 1.) - &ring(INSET, -9., 9., 0.9)));
+    deck.cut(&rear::room(site));
     // Without the crumbs that a cut leaves beside a cell.
     let pieces = deck.simplify(0.001).decompose().into_iter();
     union(&pieces.filter(|q| q.volume() > 5.).collect::<Vec<_>>())

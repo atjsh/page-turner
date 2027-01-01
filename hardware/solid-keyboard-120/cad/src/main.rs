@@ -1,5 +1,9 @@
 //! cargo run --release -p solid-keyboard-120-cad -- prints | check | boards | check-boards | web
-use keyboard_120::{Cell, Design};
+use keyboard_120::{
+    Cell, Design,
+    Pass::{Beside, Flat, Loose, Round},
+    piece,
+};
 use keyboard_pro::board::circuit;
 
 const WIDTH: f64 = 285.75;
@@ -38,23 +42,25 @@ const DESIGN: Design = Design {
         },
     ],
     screws: &[
-        [28.575, 66.675],
-        [104.775, 66.675],
-        [180.975, 66.675],
-        [257.175, 66.675],
-        [42.8625, 28.575],
-        [119.0625, 28.575],
-        [195.2625, 28.575],
-        [266.7, 28.575],
+        ([27.1, 58.5], Loose),
+        ([105.3, 58.3], Flat),
+        ([181.8, 58.3], Loose),
+        ([258.4, 58.5], Round),
+        ([104.0, 15.0], Beside),
+        ([181.75, 15.0], Beside),
     ],
-    hold: [[119.0625, 28.575], [266.7, 28.575]],
-    hooks: &[38.1, 76.2, 114.3, 171.45, 209.55, 247.65],
     space: 142.875,
     blades: &[129.9, 155.9],
     tooling: [[14.75, 86.0], [271.75, 88.25], [7.0, 27.5]],
     diodes: &[("R01", [158.0, 76.4])],
     single: &[
-        "L20", "L41", "L42", "L44", "R42", "R43", "R40", "R07", "R08", "R36", "R37", "R30",
+        piece(&["LWin", "LAlt"], &["L41", "L42"]),
+        piece(&["RWin", "Menu"], &["R42", "R43"]),
+        piece(&["N5", "N6"], &["R07", "R08"]),
+        piece(&["N4"], &["R40"]),
+        piece(&["N1"], &["L20"]),
+        piece(&["N2"], &["R36"]),
+        piece(&["N3"], &["R37"]),
     ],
 };
 

@@ -237,6 +237,12 @@ struct Measure {
     /// Where its line stands on the page, in pixels from the left (`x`) or from the top (`y`) of the frame.
     x: Option<f64>,
     y: Option<f64>,
+    /// The distance in space, for a line that the view shortens.
+    #[serde(default)]
+    real: bool,
+    /// Digits behind the point.
+    #[serde(default)]
+    digits: usize,
 }
 
 /// Points in mm and triangles.

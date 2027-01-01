@@ -3,9 +3,5 @@ import solid from '../../../../hardware/solid-keyboard-120/manual/caps.csv?raw';
 import split from '../../../../hardware/split-keyboard-120/manual/caps.csv?raw';
 import { rows } from './keymap';
 
-/** Width of the wire of a key, and the range that the finished prints take, in mm. */
-export function wire(product: string, id: string) {
-  const row = rows(product.startsWith('split-') ? split : solid).find(row => row.id === id)!;
-  const width = Number(row.wire_mm), within = Number(row.within_mm);
-  return { width, range: `${(width - within).toFixed(1)}–${(width + within).toFixed(1)}` };
-}
+/** Width of the wire of a key in mm, between the middles of its arms. */
+export const width = (product: string, id: string) => Number(rows(product.startsWith('split-') ? split : solid).find(row => row.id === id)!.wire_mm);

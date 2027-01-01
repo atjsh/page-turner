@@ -10,6 +10,16 @@ pub const AIR_Y: f64 = 13.30;
 /// Height of the door nut.
 pub const DOOR_NUT: f64 = bay::DOOR_NUT - 0.4;
 
+/// Bearing face of the screw in the door, which is thicker there than that of the Air keyboards.
+pub const DOOR_HEAD: f64 = 1.45;
+/// Radius of the boss of the door, and the height of its end, which bears against the base.
+const BOSS: f64 = 3.3;
+const SEAT: f64 = 2.65;
+/// The wall beside it, from the screw to its outer face.
+const WALL: f64 = 4.6;
+/// Radius of the post round the nut of the door.
+const POST: f64 = 3.2;
+
 pub struct Bay {
     pub door: M,
     pub opening: M,
@@ -23,6 +33,8 @@ pub struct Bay {
     pub post: M,
     pub slot: M,
     pub ledge: M,
+    /// Room over the ledge in the deck, which comes down on it when the door screw is tight.
+    pub notch: M,
     pub bought: [(&'static str, M); 4],
     /// Place of the door screw.
     pub screw: P,
@@ -84,26 +96,29 @@ pub fn bay(case: &Case, x: f64, s: f64) -> Bay {
             beside([-12., 14.], [YC, 23.4], [1.2, 7.25]),
             // Up to the inner face of the sleeve of the key beside it, so that no film of its wall stays.
             beside([15., 16.45], mid(3.5), [3., 7.35]),
+            // The post of the door nut, where it stands between two caps.
+            cyl(sx, sy, POST + 0.4, 2.85, DOOR_NUT + 3.3),
         ]);
 
     let pad = |g: f64, z: f64, top: f64| {
         &prism(&rect(23.2 + 2. * g, 21.8 + 2. * g, x, 13.1, 1.3), z, top)
-            + &cyl(sx, sy, 3.0 + g, z, top)
+            + &cyl(sx, sy + 0.35, BOSS + g, z, top)
     };
     let mut door = pad(0., 0., 1.0);
-    door.add(&cyl(sx, sy, 3.0, 0., 2.6));
+    door.add(&cyl(sx, sy + 0.35, BOSS, 0., SEAT));
     door.add(&cyl(x, YC, 8.7, 0.5, 1.5));
     for a in [x - 7., x + 7.] {
         door.add(&block(a - 2., a + 2., 22.6, 26.0, 1.25, 2.25));
         door.add(&block(a - 2., a + 2., 22.6, 23.9, 0.5, 2.25));
     }
-    door.cut(&(&cyl(sx, sy, 2.0, -1., bay::DOOR_HEAD) + &cyl(sx, sy, 1.04, -1., 9.)));
+    door.cut(&(&cyl(sx, sy, 2.0, -1., DOOR_HEAD) + &cyl(sx, sy, 1.04, -1., 9.)));
     // Beside the holder the seat of the screw is flat.
     door.cut(&round(0.15, 1.05, 9.));
-    let opening = &pad(0.35, -1., 1.25) + &cyl(sx, sy, 3.35, -1., 3.);
+    let opening = &pad(0.35, -1., 1.25) + &cyl(sx, sy + 0.35, BOSS + 0.35, -1., 3.);
 
     let nut = DOOR_NUT;
-    let post = cyl(sx, sy, 2.9, 2.85, nut + 2.9);
+    // The post of the nut goes through the ledge, its thicker part stays above it.
+    let post = &cyl(sx, sy, 2.3, 2.85, nut) + &cyl(sx, sy, POST, nut - 0.15, nut + 2.9);
     let way = |a: f64, z: f64, top: f64| {
         let [a, b] = away(sx, -s, a, 5.);
         block(a, b, sy - 1.78, sy + 1.78, z, top)
@@ -113,6 +128,19 @@ pub fn bay(case: &Case, x: f64, s: f64) -> Bay {
         + &way(2.3, nut - 1.2, nut + 0.1);
     // Two stops beside the shelf of the holder.
     let ledge = [7.3, 17.3].map(|y| beside([13.4, 14.5], [y, y + 2.], [0.4, 2.6]));
+    // The boss of the door bears against the base in front of its screw and outside of it, so that the screw pulls
+    // between its supports. Outside a wall stands on the floor; the ledge reaches only as far as the boss.
+    let [a, b] = away(sx, s, -3.7, WALL);
+    let [c, d] = away(sx, s, 0., WALL);
+    let [e, f] = away(sx, s, BOSS + 0.42, WALL);
+    let (front, mid, rear) = (sy - 3.7, sy - 0.9, sy + 3.4);
+    let hook =
+        &block(a, b, front, mid, SEAT, SEAT + 1.0) + &block(c, d, front, rear, SEAT, SEAT + 1.0);
+    let hook = &(&hook - &cyl(sx, sy, 2.64, 2., 4.)) + &block(e, f, front, rear, 0.5, SEAT + 1.0);
+    let high = [SEAT + 0.3, SEAT + 1.0 + DRAW];
+    let notch = &block(a - 0.35, b + 0.35, 0., mid + 0.35, high[0], high[1])
+        + &block(c - 0.35, d + 0.35, 0., rear + 0.35, high[0], high[1]);
+    let hook = &hook - &(&room + &disc(0.6, 7.));
     let thread = fasteners::nut(3.2, 1.3).translate(sx, sy, nut);
     Bay {
         door: low(&door),
@@ -123,12 +151,13 @@ pub fn bay(case: &Case, x: f64, s: f64) -> Bay {
         clear: low(&clear),
         post: low(&post),
         slot: low(&slot),
-        ledge: low(&union(&ledge)),
+        ledge: low(&(&union(&ledge) + &hook)),
+        notch: low(&notch),
         screw: [sx, sy],
         bought: [
             ("holder", low(&holder)),
             ("cell", low(&coin)),
-            ("door screw", low(&fasteners::screw(sx, sy, bay::DOOR_HEAD))),
+            ("door screw", low(&fasteners::screw(sx, sy, DOOR_HEAD))),
             ("door nut", low(&thread)),
         ],
     }

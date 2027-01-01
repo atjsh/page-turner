@@ -9,7 +9,7 @@ pub mod router;
 use crate::{Design, P};
 use anyhow::{Context, Result};
 use cad::{C, M, Shape, prism, rect, rod};
-use foot::{Foot, Hold, field, socket};
+use foot::{Foot, field, socket};
 use keyboard::keys;
 use keyboard_pro::board::{
     circuit, jlc,
@@ -25,9 +25,8 @@ use std::{
 /// The board lies this far inside the outline of the keys, and ends here at the rear.
 pub const EDGE: f64 = 3.0;
 pub const REAR: f64 = 92.25;
-/// End of the notches over the cells, and room of the hooks at the rear.
+/// End of the notches over the cells.
 const NOTCH: f64 = 23.5;
-const HOOK: P = [3.2, 86.8];
 /// The tongue that carries the USB socket: x from its middle, end in y.
 const TONGUE: [f64; 3] = [-5.95, 5.95, 93.25];
 /// Middle of the XIAO, of the power switch and of the pads for the wires of a cell.
@@ -120,11 +119,6 @@ fn outline(design: &Design) -> Vec<P> {
         None => p.push([r, EDGE]),
     }
     p.push([r, REAR]);
-    let [half, y] = HOOK;
-    for x in design.hooks.iter().rev() {
-        let (a, b) = (x - half, x + half);
-        p.extend([[b, REAR], [b, y], [a, y], [a, REAR]]);
-    }
     if let Some(x) = design.outlet {
         let [a, b, y] = TONGUE;
         let (a, b) = (x + a, x + b);
@@ -304,14 +298,9 @@ impl<'a> Board<'a> {
             let id = format!("TH{}", i + 1);
             parts.add(&id, "Tooling hole", foot::tooling(), *at, &[], "");
         }
-        for (i, at) in design.screws.iter().enumerate() {
-            let hold = match design.hold.iter().position(|p| p == at) {
-                Some(0) => Hold::Round,
-                Some(_) => Hold::Slot,
-                None => Hold::Free,
-            };
+        for (i, (at, pass)) in design.screws.iter().enumerate() {
             let id = format!("H{}", i + 1);
-            parts.add(&id, "M1.6", foot::screw(hold), *at, &[], "");
+            parts.add(&id, "M1.6", foot::screw(*pass), *at, &[], "");
         }
         Ok(parts.0)
     }

@@ -1,6 +1,9 @@
 //! Parts printed or placed 0.3 off, the board on its posts, and a way in for every part.
 use super::hit;
-use crate::{case::Unit, stack::*};
+use crate::{
+    case::{Unit, rear},
+    stack::*,
+};
 use cad::*;
 use keyboard::{D, cyl};
 use rayon::prelude::*;
@@ -14,15 +17,26 @@ fn joined(u: &Unit, names: &[&str]) -> M {
 
 /// Printed walls give way by this much when a part is 0.3 off, in mm³.
 const LOOSE: f64 = 0.1;
+/// Play of the board round the sleeves of the deck.
+const HELD: f64 = 0.19;
 
 /// Overlaps of a part moved by 0.3 to the four sides with the parts round it.
 fn shifted(name: &str, q: &M, round: &[(&str, &M)]) -> Vec<String> {
+    moved(name, q, round, 0.3)
+}
+fn moved(name: &str, q: &M, round: &[(&str, &M)], by: f64) -> Vec<String> {
     // The slider runs along the rear wall.
-    let rear = if name == "slider" { 0.05 } else { 0.3 };
-    let moves = [[0.3, 0.], [-0.3, 0.], [0., rear], [0., -0.3]];
+    let rear = if name == "slider" { 0.05 } else { by };
+    let moves = [[by, 0.], [-by, 0.], [0., rear], [0., -by]];
     let one = |([x, y], (n, r)): ([f64; 2], &(&str, &M))| {
         let what = format!("{name} moved by {x} {y} and {n}");
-        let q = q.translate(x, y, 0.);
+        // The doors lie along the floor, which the keys lean against.
+        let fall = if name == "doors" {
+            keyboard::slope().1 * y
+        } else {
+            0.
+        };
+        let q = q.translate(x, y, -fall);
         hit(&what, &q, r).filter(|_| overlap(&q, r) > LOOSE)
     };
     let all = moves
@@ -94,7 +108,9 @@ fn ways(u: &Unit) -> Vec<String> {
     stand.add(&board);
     out.push(way("holders with cells", &cells, &stand, 1.));
     stand.add(&cells);
-    out.push(way("deck", &u.deck, &stand, 6.));
+    // The sheet gives way by a tenth while the deck swings in under the teeth.
+    let deck = rear::pressed(&u.site, &u.deck).translate(0., 0., -0.1);
+    out.push(way("deck", &deck, &stand, 6.));
     // The doors go in from below and turn about their tongues in front, so all is turned over.
     let frame = u.site.case.frame;
     let turn = |q: &M| {
@@ -153,19 +169,33 @@ fn board(u: &Unit) -> Vec<String> {
 pub fn check(u: &Unit) -> Vec<String> {
     let cells = joined(u, &["holder", "cell"]);
     let parts = joined(u, &["module", "shield", "outlet"]);
-    let (base, deck) = (("the base", &u.base), ("the deck", &u.deck));
+    let pressed = rear::pressed(&u.site, &u.deck);
+    let (base, deck) = (("the base", &u.base), ("the deck", &pressed));
     let mut out = board(u);
     let near = [base, ("the cells", &cells), ("the board", &parts)];
-    out.extend(shifted("deck", &u.deck, &near));
-    let near = [base, deck, ("the cells", &cells)];
+    out.extend(shifted("deck", &pressed, &near));
+    let near = [base, ("the cells", &cells)];
     out.extend(shifted("board", &joined(u, &BOARD_PARTS), &near));
-    let near = [
-        base,
-        deck,
-        ("the cells", &cells),
-        ("the board", &joined(u, &["module", "switch", "outlet"])),
-    ];
-    out.extend(shifted("sheet", &joined(u, &["sheet", "foil"]), &near));
+    // The sleeves place the board, the domes in their guides the sheet.
+    out.extend(moved("board", &joined(u, &BOARD_PARTS), &[deck], HELD));
+    let round = joined(u, &["module", "switch", "outlet"]);
+    let (sheet, foil) = (joined(u, &["sheet"]), joined(u, &["foil"]));
+    out.extend(moved(
+        "sheet",
+        &sheet,
+        &[deck, ("the board", &round)],
+        PLACE,
+    ));
+    // Its rubber edge gives way at the lip of the base.
+    out.extend(moved("sheet", &sheet, &[base], HELD));
+    out.extend(shifted("foil", &foil, &[base, deck, ("the board", &round)]));
+    // At a cell the rubber may come close: it gives way.
+    out.extend(moved(
+        "sheet",
+        &joined(u, &["sheet", "foil"]),
+        &[("the cells", &cells)],
+        0.1,
+    ));
     out.extend(shifted("slider", &joined(u, &["slider"]), &[base, deck]));
     out.extend(shifted("cells", &cells, &[base, deck]));
     out.extend(shifted("doors", &union(&u.doors), &[base, deck]));
@@ -173,5 +203,14 @@ pub fn check(u: &Unit) -> Vec<String> {
     let caps: Vec<_> = u.caps.iter().map(|c| c.1.clone()).collect();
     out.extend(shifted("caps", &union(&caps), &[base]));
     out.extend(ways(u));
+    // Screws and nuts stay off the desk.
+    let desk = u
+        .site
+        .case
+        .frame
+        .from_floor(&block(-9., 999., -9., 120., -9., 0.1));
+    let metal = u.others.iter();
+    let metal = metal.filter(|(n, _)| n.contains("nut") || n.contains("screw"));
+    out.extend(metal.filter_map(|(n, q)| hit(n, q, &desk).map(|_| format!("{n} is too low"))));
     out
 }

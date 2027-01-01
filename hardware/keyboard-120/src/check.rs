@@ -50,7 +50,7 @@ fn fixed(u: &Unit) -> Parts {
     });
     let feet = union(&feet.collect::<Vec<_>>());
     let own = [
-        ("deck", u.deck.clone()),
+        ("deck", case::rear::pressed(&u.site, &u.deck)),
         ("base", u.base.clone()),
         ("door 0", u.doors[0].clone()),
         ("door 1", u.doors[1].clone()),
