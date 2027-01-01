@@ -6,7 +6,7 @@ use anyhow::{Result, ensure};
 const NEAR: f64 = 0.006;
 
 /// How far a place is from a line.
-fn off(p: P2, [a, b]: [P2; 2]) -> f64 {
+pub fn off(p: P2, [a, b]: [P2; 2]) -> f64 {
     let d = [b[0] - a[0], b[1] - a[1]];
     let t = (((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1])
         / (d[0] * d[0] + d[1] * d[1]).max(1e-12))

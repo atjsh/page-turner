@@ -8,9 +8,7 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     let mut figures = Vec::new();
     let arc = |h: &Half, at: P2| -> Result<(P2, f64)> {
         let base = h.parts(&["@/Base"]).remove(0);
-        let arcs =
-            h.m.opening(&base, 1, h.span(&["@/Base"])?.high[1] - 0.35, at)?
-                .arcs();
+        let arcs = h.m.opening(&base, 1, h.wall, at)?.arcs();
         let low = arcs
             .into_iter()
             .filter(|a| a.radius < 5.)
@@ -169,8 +167,15 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
 
     // A door and its screw.
     let (door, screw) = (h.span(&["@/Door/1"])?, h.span(&["@/Door screw/1"])?);
+    // A door close to the side of the case shows that side, not a piece of its corner.
+    let side = h.body.low[0];
+    let from = if door.low[0] - side < 2.5 {
+        side - 0.3
+    } else {
+        door.low[0] - 1.5
+    };
     let crop = Crop::Box(Span::of([
-        [door.low[0] - 1.5, door.low[1] - 1.5],
+        [from, door.low[1] - 1.5],
         [door.high[0] + 1.5, door.high[1] + 1.5],
     ]));
     let mut f = h.detail(
@@ -194,14 +199,19 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     );
     f.short = 7.;
     let base_name = h.parts(&["@/Base"]).remove(0);
-    let hole =
-        h.m.opening(&base_name, 2, desk + 0.3, [s[0] - 6., door.middle()[1]])?
-            .span();
-    f.dim(
-        Above,
-        [hole.low[0], outline.low[1], desk],
-        [outline.low[0], outline.low[1], desk],
-    );
+    // The gap round it, where the base has an opening of its own beside the screw.
+    let beside = [
+        s[0] + 6. * (door.middle()[0] - s[0]).signum(),
+        door.middle()[1],
+    ];
+    if let Ok(hole) = h.m.opening(&base_name, 2, desk + 0.3, beside) {
+        let hole = hole.span();
+        f.dim(
+            Above,
+            [hole.low[0], outline.low[1], desk],
+            [outline.low[0], outline.low[1], desk],
+        );
+    }
     f.dim(
         Left,
         [outline.low[0], outline.low[1], desk],
@@ -296,10 +306,31 @@ fn corner(other: &Half) -> Result<Figure> {
         }
     }
     let inside = |p: &P2| p[0] > u1 - 4.5 && p[1] < v0 + 4.5;
-    let curve: Vec<P3> = contour(&rim, (0, 1.), 0.02, 0.3, inside)
-        .iter()
-        .map(|p| [p[0], p[1], 0.])
-        .collect();
+    let mut curve = contour(&rim, (0, 1.), 0.02, 0.3, inside);
+    // Where the edge leans, no height has the whole outline. Then it is the hull of all points of the corner.
+    let names = other.parts(&["@/Cover/*", "@/Deck"]);
+    let parts = other
+        .m
+        .pick(&names.iter().map(|s| &s[..]).collect::<Vec<_>>());
+    let points = parts.iter().flat_map(|p| &p.points).map(|p| [p[0], p[1]]);
+    let hull = hull(points.filter(inside).collect());
+    let on = |p: &P2| {
+        let lines = rim.iter().flat_map(|l| {
+            (0..l.points.len()).map(|i| [l.points[i], l.points[(i + 1) % l.points.len()]])
+        });
+        lines
+            .into_iter()
+            .any(|line| crate::check::off(*p, line) < 0.02)
+    };
+    if !hull.iter().all(on) {
+        curve.clear();
+        for p in crate::draft::simple(&hull, 0.02) {
+            if !curve.iter().any(|q| (p[0] - q[0]).hypot(p[1] - q[1]) < 0.3) {
+                curve.push(p);
+            }
+        }
+    }
+    let curve: Vec<P3> = curve.iter().map(|p| [p[0], p[1], 0.]).collect();
     f.steps(
         Above,
         [u1, v0, 0.],
@@ -311,4 +342,21 @@ fn corner(other: &Half) -> Result<Figure> {
         &[&curve[..], &[[u1 - 4.5, v0, 0.]]].concat(),
     );
     Ok(f)
+}
+
+/// The outer points of a corner at the front right, from the foremost to the one furthest right.
+fn hull(mut points: Vec<P2>) -> Vec<P2> {
+    points.sort_by(|a, b| a[0].total_cmp(&b[0]).then(a[1].total_cmp(&b[1])));
+    let turn =
+        |o: &P2, a: &P2, b: &P2| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    // The lower side of the hull, from left to right.
+    let mut out: Vec<P2> = Vec::new();
+    for p in points {
+        while out.len() > 1 && turn(&out[out.len() - 2], &out[out.len() - 1], &p) <= 1e-9 {
+            out.pop();
+        }
+        out.push(p);
+    }
+    let first = (0..out.len()).min_by(|&i, &j| out[i][1].total_cmp(&out[j][1]));
+    out.split_off(first.unwrap_or(0))
 }

@@ -40,7 +40,11 @@ enum Job {
     /// Prepare the website model for hardware/keyboard/web_model.py.
     Web,
     /// Prepare the assembly and user guide drawings.
-    Guide,
+    Guide {
+        /// Only the model, with nothing simplified, for the drawings with dimensions.
+        #[arg(long)]
+        exact: bool,
+    },
 }
 
 fn boards(board: &Board, tracks: Option<PathBuf>, router: Option<PathBuf>) -> Result<()> {
@@ -90,7 +94,10 @@ pub fn run(designs: &[Design]) -> Result<()> {
     if matches!(args.job, Job::Web) {
         return web::write(designs);
     }
-    if matches!(args.job, Job::Guide) {
+    if let Job::Guide { exact } = args.job {
+        if exact {
+            cad::keep_exact();
+        }
         return crate::guide::write(designs);
     }
     // The drawings need all boards of a keyboard. A wired one is cut like the wireless one with the same keys.
@@ -113,7 +120,7 @@ pub fn run(designs: &[Design]) -> Result<()> {
                 boards(&Board::read(design)?, tracks.clone(), router.clone())?
             }
             Job::CheckBoards => board::check::board(&Board::read(design)?)?,
-            Job::Web | Job::Guide => {}
+            Job::Web | Job::Guide { .. } => {}
         }
     }
     Ok(())

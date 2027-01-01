@@ -2,13 +2,16 @@
 use crate::bought::*;
 use crate::figure::Side::*;
 use crate::figure::{Crop, Figure, Words, contour, mm, same, words};
-use crate::model::{Loop, Model, P2, P3, Span};
+use crate::model::{Loop, Model, P2, P3, Span, crossings};
 use crate::sheet::{Area, Table, grid, letter};
 use crate::view::{BOTTOM, FRONT, RIGHT, TOP};
 use anyhow::{Context, Result};
 use std::collections::BTreeMap;
 
 const NAMES: &str = include_str!("../../../hardware/keyboard/key-names.json");
+
+/// What lies under a cap that slides on a guide of the deck.
+const UNDER: [&str; 4] = ["?/Domes/*", "?/Sheet/*", "?/Foil/*", "*/Board"];
 
 pub struct Keys {
     pub figures: Vec<Figure>,
@@ -18,7 +21,11 @@ pub struct Keys {
 
 /// All keys of each half, and the cap that most of them have.
 pub fn book(m: &Model, slope: f64, halves: &[&str], switch: Switch) -> Result<Keys> {
-    let m = m.turned(&["?/Cap/*", "?/Cover/*", "?/Switch/*", "?/Deck"], -slope);
+    let mut turned = vec!["?/Cap/*", "?/Cover/*", "?/Switch/*", "?/Deck"];
+    if switch.mount == Mount::Guide {
+        turned.extend(UNDER);
+    }
+    let m = m.turned(&turned, -slope);
     let names: BTreeMap<String, String> = serde_json::from_str(NAMES)?;
     let (mut figures, mut tables) = (Vec::new(), Vec::new());
     for half in halves {
@@ -154,9 +161,32 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
         m.span(&[&next])?,
         m.span(&[&part("Cap/E")])?,
     );
-    let ([x0, y0, low], [x1, y1, top]) = (cap.low, cap.high);
+    let ([x0, y0, _], [x1, y1, top]) = (cap.low, cap.high);
     let [x, y, _] = cap.middle();
-    let switch = ["Base", "Cover", "Stem"].map(|p| part(&format!("Switch/D/{p}")));
+    let guide = kind.mount == Mount::Guide;
+    // The lower edge of its outer walls. Legs may reach further down inside.
+    let walls = m.cut(&[&name], 1, y)?;
+    let outer = walls
+        .iter()
+        .flat_map(|l| &l.points)
+        .filter(|p| p[0] < x0 + 0.6);
+    let low = outer.map(|p| p[1]).fold(f64::MAX, f64::min);
+    let low = if guide { low } else { cap.low[2] };
+    // How far below it the sections reach.
+    let under = if guide { 7.4 } else { 6. };
+    let switch: Vec<String> = if guide {
+        let board = if half == "R" {
+            "Port/Board"
+        } else {
+            "Power/Board"
+        };
+        let own = ["Deck", "Domes/*", "Sheet/*", "Foil/*"].map(part);
+        own.into_iter().chain([board.to_string()]).collect()
+    } else {
+        ["Base", "Cover", "Stem"]
+            .map(|p| part(&format!("Switch/D/{p}")))
+            .into()
+    };
     let mut figures = Vec::new();
     // The outline of a cut in the order of the axis, without the underside.
     let over = |loops: &[Loop]| -> Vec<P2> {
@@ -171,7 +201,7 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
         .map(|s| &s[..])
         .collect();
     let crop = Crop::Box(Span::of([
-        [x0 - 0.5, -low + 6.],
+        [x0 - 0.5, -low + under],
         [other.low[0] + 4., -top - 0.2],
     ]));
     let mut f = Figure::section(
@@ -185,10 +215,14 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
         Some(crop),
     )?;
     f.hatched = vec!["*/Cap/*"];
-    f.frame = Span::of([f.at([x0, 0., low - 6.]), f.at([other.low[0] + 4., 0., top])]);
+    f.frame = Span::of([
+        f.at([x0, 0., low - under]),
+        f.at([other.low[0] + 4., 0., top]),
+    ]);
     let cut = m.cut(&[&name], 1, y)?;
     let line = over(&cut);
     let edge = cut.iter().map(|l| l.span().low[1]).fold(f64::MAX, f64::min);
+    let edge = if guide { low } else { edge };
     let face: Vec<P2> = line.iter().filter(|p| p[1] > top - 1.2).copied().collect();
     let (from, to) = (
         face.first().context("no key top")?,
@@ -219,7 +253,7 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
     figures.push(f);
 
     let crop = Crop::Box(Span::of([
-        [y0 - 0.5, -low + 6.],
+        [y0 - 0.5, -low + under],
         [rear.low[1] + 4., -top - 0.2],
     ]));
     let behind = part("Cap/E");
@@ -239,8 +273,18 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
         Some(crop),
     )?;
     f.hatched = vec!["*/Cap/*"];
-    f.frame = Span::of([f.at([0., y0, low - 6.]), f.at([0., rear.low[1] + 4., top])]);
+    f.frame = Span::of([
+        f.at([0., y0, low - under]),
+        f.at([0., rear.low[1] + 4., top]),
+    ]);
     let outline = m.cut(&[&name], 0, x)?;
+    // Of a cap on a guide the front wall reaches further down than the side walls: its foot is the zero here.
+    let front = outline
+        .iter()
+        .flat_map(|l| &l.points)
+        .filter(|p| p[0] < y0 + 0.6);
+    let foot = front.map(|p| p[1]).fold(f64::MAX, f64::min);
+    let low = if guide { foot } else { low };
     let bend = |way: f64| contour(&outline, (0, way), 0.05, 0.4, |p| p[1] > low - 0.01);
     f.dim(Below, [0., y0, low], [0., y1, low]);
     f.dim(Below, [0., y1, low], [0., rear.low[1], low]);
@@ -272,16 +316,20 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
     )?;
     f.dim(Below, [x0, y1, 0.], [x1, y1, 0.]);
     f.dim(Left, [x0, y0, 0.], [x0, y1, 0.]);
-    let stem = m.span(&[&switch[2]])?.middle();
+    let stem = if guide {
+        cap.middle()
+    } else {
+        m.span(&[&switch[2]])?.middle()
+    };
     f.middle(Below, [x0, y1, 0.], stem, 3.);
     f.middle(Right, [x1, y1, 0.], stem, 3.);
-    f.ring(stem, 4., 'P');
+    f.ring(stem, if guide { 8.2 } else { 4. }, 'P');
     figures.push(f);
     let title = letter(["Detail", "상세"], 'P');
-    figures.push(if kind.cross {
-        cross(m, &name, stem, m.span(&[&switch[2]])?.high[2] - 1., title)?
-    } else {
-        mount(m, &name, stem, low + 2.5, title)?
+    figures.push(match kind.mount {
+        Mount::Cross => cross(m, &name, stem, m.span(&[&switch[2]])?.high[2] - 1., title)?,
+        Mount::Holes => mount(m, &name, stem, low + 2.5, title)?,
+        Mount::Guide => sleeve(m, &name, stem, low + 0.6, title)?,
     });
     Ok(figures)
 }
@@ -321,6 +369,48 @@ fn cross(m: &Model, name: &str, stem: P3, z: f64, title: Words) -> Result<Figure
         same(format!("Ø{}", mm(2. * radius))),
         [-1., 1.],
     );
+    Ok(f)
+}
+
+/// The sleeve of a keycap that slides on a guide, at a height: across its flat sides inside and outside, and the ring that
+/// presses the dome.
+fn sleeve(m: &Model, name: &str, stem: P3, z: f64, title: Words) -> Result<Figure> {
+    let crop = Crop::Circle(BOTTOM.flat(stem), 8.2);
+    let mut f = Figure::detail(m, "cap-mount", title, 5., BOTTOM, &[name], crop)?;
+    let all = m.cut(&[name], 2, z)?;
+    // Outlines round the middle, by their size from front to rear. The sides have slots for the tongues.
+    let even = |s: &Span<2>| {
+        (s.middle()[0] - stem[0]).abs() < 0.05 && (s.middle()[1] - stem[1]).abs() < 0.05
+    };
+    let mut round: Vec<Span<2>> = all.iter().map(Loop::span).filter(even).collect();
+    round.sort_by(|a, b| a.size()[1].total_cmp(&b.size()[1]));
+    let pick = |from: f64, to: f64| {
+        let found = round.iter().find(|s| (from..to).contains(&s.size()[1]));
+        found.with_context(|| format!("no outline of {from} to {to}"))
+    };
+    let (hole, ring) = (pick(2., 4.)?, pick(4., 7.)?);
+    // The sleeve is in two pieces, before and behind the tongues. A line along the first crosses its walls.
+    let piece = (all.iter().map(Loop::span))
+        .find(|s| s.size()[0] > 10. && s.size()[0] < 16. && s.high[1] < stem[1])
+        .context("no sleeve")?;
+    let y = piece.high[1] - 1.;
+    let walls: Vec<f64> = (crossings(&all, 0, y).into_iter())
+        .filter(|v| (piece.low[0] - 0.01..piece.high[0] + 0.01).contains(v))
+        .collect();
+    let [a, b, c, d] = walls[..] else {
+        anyhow::bail!("{} walls of a sleeve", walls.len())
+    };
+    f.dim(Below, [b, y, 0.], [c, y, 0.]);
+    f.dim(Below, [a, y, 0.], [d, y, 0.]);
+    let x = stem[0];
+    for (s, way) in [(hole, [1., -1.]), (ring, [-1., -1.])] {
+        let at = s.size()[1] / 2. * 0.5_f64.sqrt();
+        f.note(
+            [x + way[0] * at, stem[1] - at, 0.],
+            same(format!("Ø{}", mm(s.size()[1]))),
+            way,
+        );
+    }
     Ok(f)
 }
 

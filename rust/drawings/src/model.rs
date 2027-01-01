@@ -147,6 +147,24 @@ impl Model {
         }
     }
 
+    /// All parts, with some of them higher by so much.
+    pub fn raised(&self, names: &[&str], by: f64) -> Self {
+        let up: Vec<&str> = self.pick(names).iter().map(|p| &p.name[..]).collect();
+        let parts = self.parts.iter().map(|p| {
+            if !up.contains(&&p.name[..]) {
+                return p.clone();
+            }
+            Shared::new(Part::new(
+                p.name.clone(),
+                p.points.iter().map(|q| [q[0], q[1], q[2] + by]).collect(),
+                p.corners.clone(),
+            ))
+        });
+        Self {
+            parts: parts.collect(),
+        }
+    }
+
     pub fn load(path: &Path) -> Result<Self> {
         let glb = gltf::Gltf::open(path).with_context(|| path.display().to_string())?;
         let blob = glb.blob.as_deref().context("The GLB has no data")?;

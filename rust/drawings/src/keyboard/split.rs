@@ -18,9 +18,21 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
         sections(l, r)?,
     ]
     .concat();
+    let domes = switch.mount == Mount::Guide;
+    if domes {
+        let k = line120::level(m, slope);
+        figures.extend([
+            line120::rear(l, &k)?,
+            line120::rear(r, &k)?,
+            line120::tooth_cut(l, &k)?,
+            line120::pieces(l, &k)?,
+            line120::pieces(r, &k)?,
+        ]);
+        figures.extend(line120::guide(l, &k)?);
+    }
     let keys = crate::keys::book(m, slope, &["L", "R"], switch)?;
     figures.extend(keys.figures);
-    Ok(Book {
+    let mut book = Book {
         product,
         state,
         size: halves.iter().map(Half::size).collect(),
@@ -55,12 +67,22 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                     Area::Row(vec![grid("l-power"), grid("l-power-cut"), Area::Block]),
                 ]),
             },
-            Sheet {
-                title: words("Battery door and magnet", "배터리 문, 자석 자리"),
-                area: Area::Column(vec![
-                    Area::Row(vec![grid("l-door"), grid("l-door-cut")]),
-                    Area::Row(vec![grid("l-magnet"), Area::Block]),
-                ]),
+            if l.magnet.is_some() {
+                Sheet {
+                    title: words("Battery door and magnet", "배터리 문, 자석 자리"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("l-door"), grid("l-door-cut")]),
+                        Area::Row(vec![grid("l-magnet"), Area::Block]),
+                    ]),
+                }
+            } else {
+                Sheet {
+                    title: words("Battery door", "배터리 문"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("l-door"), grid("l-door-cut")]),
+                        Area::Block,
+                    ]),
+                }
             },
             Sheet {
                 title: words("Sections", "단면"),
@@ -97,7 +119,11 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 area: keys.area,
             },
         ],
-        notes: notes(true, switch),
+        notes: notes(true, switch, l.magnet.is_some()),
         tables: keys.tables,
-    })
+    };
+    if domes {
+        book.sheets.splice(7..7, line120::sheets(true));
+    }
+    Ok(book)
 }

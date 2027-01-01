@@ -12,11 +12,13 @@ mod page_turner;
 mod sheet;
 mod view;
 use anyhow::{Context, Result, bail};
-use bought::{BUBBLE, ISLET};
+use bought::{BUBBLE, DOME, ISLET};
 use clap::Parser;
 use figure::words;
 use std::{path::Path, process::Command};
 
+const SPLIT_AIR: &str = include_str!("../../../hardware/split-keyboard-air/enclosure/keys.csv");
+const SOLID_AIR: &str = include_str!("../../../hardware/solid-keyboard-air/enclosure/keys.csv");
 const SPLIT_PRO: &str = include_str!("../../../hardware/split-keyboard-pro/enclosure/keys.csv");
 const SOLID_PRO: &str = include_str!("../../../hardware/solid-keyboard-pro/enclosure/keys.csv");
 
@@ -35,13 +37,10 @@ fn main() -> Result<()> {
     let model = model::Model::load(&root.join("var/manual").join(file))?;
     let log = Command::new("git")
         .current_dir(&root)
-        .args([
-            "log",
-            "-1",
-            "--format=%cs",
-            "--",
-            &format!("hardware/{product}"),
-        ])
+        .args(["log", "-1", "--format=%cs", "--"])
+        .arg(format!("hardware/{product}"))
+        // The case of the 120 line is drawn in a crate of its own.
+        .args(product.ends_with("-120").then_some("hardware/keyboard-120"))
         .output()?;
     let state = String::from_utf8(log.stdout)?.trim().to_string();
     let mut book = match &product[..] {
@@ -68,6 +67,18 @@ fn main() -> Result<()> {
             &keyboard::named(model, SOLID_PRO)?,
             words("Solid Keyboard Pro", "솔리드 키보드 프로"),
             BUBBLE,
+            state,
+        )?,
+        "split-keyboard-120" => keyboard::split(
+            &keyboard::line120(model, SPLIT_AIR)?,
+            words("Split Keyboard 120", "스플릿 키보드 120"),
+            DOME,
+            state,
+        )?,
+        "solid-keyboard-120" => keyboard::solid(
+            &keyboard::line120(model, SOLID_AIR)?,
+            words("Solid Keyboard 120", "솔리드 키보드 120"),
+            DOME,
             state,
         )?,
         _ => bail!("no drawings for {product}"),

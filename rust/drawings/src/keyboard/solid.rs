@@ -14,9 +14,19 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
         sections(h, h)?,
     ]
     .concat();
+    let domes = switch.mount == Mount::Guide;
+    if domes {
+        let k = line120::level(m, slope);
+        figures.extend([
+            line120::rear(h, &k)?,
+            line120::tooth_cut(h, &k)?,
+            line120::pieces(h, &k)?,
+        ]);
+        figures.extend(line120::guide(h, &k)?);
+    }
     let keys = crate::keys::book(m, slope, &["S"], switch)?;
     figures.extend(keys.figures);
-    Ok(Book {
+    let mut book = Book {
         product,
         state,
         size: vec![h.size()],
@@ -87,7 +97,11 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 area: keys.area,
             },
         ],
-        notes: notes(false, switch),
+        notes: notes(false, switch, false),
         tables: keys.tables,
-    })
+    };
+    if domes {
+        book.sheets.splice(7..7, line120::sheets(false));
+    }
+    Ok(book)
 }

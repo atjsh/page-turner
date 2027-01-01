@@ -15,7 +15,7 @@ use crate::{
 };
 use anyhow::{Context, Result};
 use cad::{
-    block,
+    Shape, block,
     glb::{self, Meshes},
     leaded, rod,
 };
@@ -129,7 +129,7 @@ fn unit(
             .unwrap_or_else(|| format!("{}cap-{id}", d.prefix));
         let width = spec.wire.map(|w| 2. * w.half);
         files.serialize((id, &file, width))?;
-        g.key(format!("{s}/Cap/{id}"), &cap.simplify(0.02));
+        g.key(format!("{s}/Cap/{id}"), &cap.light(0.02));
         if let Some(q) = u.others.get(&format!("wire {id}")) {
             g.key(format!("{s}/Bar/{id}"), q);
         }

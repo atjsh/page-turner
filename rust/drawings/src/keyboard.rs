@@ -1,5 +1,6 @@
 //! A keyboard or one half of it, and its views from all sides. Everything is measured on the model. The keys are in `keys`.
 mod details;
+mod line120;
 mod pro;
 mod sections;
 mod solid;
@@ -12,6 +13,7 @@ use crate::model::{Loop, Model, P2, P3, Span, crossings};
 use crate::sheet::{Area, Book, Sheet, grid, letter};
 use crate::view::{BOTTOM, FRONT, Look, REAR, RIGHT, TOP};
 use anyhow::{Context, Result, ensure};
+pub use line120::named as line120;
 pub use pro::named;
 pub use solid::solid;
 pub use split::split;
@@ -34,6 +36,8 @@ struct Half<'a> {
     ports: Vec<Span<2>>,
     power: Span<2>,
     button: Span<2>,
+    /// Where a plane across the rear wall cuts its openings.
+    wall: f64,
     /// The places for a magnet.
     magnet: Option<Place>,
 }
@@ -56,7 +60,11 @@ const OUTSIDE: [&str; 12] = [
 const CASE: [&str; 2] = ["@/Deck", "@/Base"];
 const KEYS: [&str; 2] = ["@/Cap/*", "@/Cover/*"];
 /// What the sections show besides.
-const INSIDE: [&str; 15] = [
+const INSIDE: [&str; 19] = [
+    "@/Domes/*",
+    "@/Sheet/*",
+    "@/Foil/*",
+    "@/Bar/*",
     "@/Switch/*/Base",
     "@/Switch/*/Cover",
     "@/Switch/*/Stem",
@@ -111,6 +119,13 @@ impl Half<'_> {
     }
     /// The antenna, seen from above.
     fn antenna(&self) -> Result<Span<2>> {
+        // Where the model has it, as on a module that lies on its face.
+        if let Ok(s) = self.span(&["@/XIAO/Antenna"]) {
+            return Ok(Span {
+                low: [s.low[0], s.low[1]],
+                high: [s.high[0], s.high[1]],
+            });
+        }
         let [x, y, _] = self.span(&["@/XIAO/Board"])?.low;
         let [low, high] = ANTENNA.map(|p| [x + p[0], y + p[1]]);
         Ok(Span { low, high })
@@ -214,6 +229,7 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         ports: Vec::new(),
         power: none,
         button: none,
+        wall: 0.,
         magnet: None,
     };
     h.body = h.span(&[&CASE[..], &KEYS].concat())?;
@@ -225,22 +241,47 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         (h.body.low[0], h.body.high[0])
     };
     // The openings in the rear wall, where their edges are straight.
-    let wall = h.span(&["@/Base"])?.high[1] - 0.35;
     let base = h.parts(&["@/Base"]).remove(0);
     let mut ports = vec![h.span(&["@/XIAO/USB-C"])?];
+    // The wall leans, so its face is taken above the port and followed down to it.
+    let (usb, up) = (ports[0], h.cut(&["@/Base"], 0, ports[0].middle()[0])?);
+    let face = |z: f64| crossings(&up, 0, z).last().copied().context("no rear wall");
+    let (high, low) = (face(usb.high[2] + 2.)?, face(usb.high[2] + 1.)?);
+    let wall = low - (high - low) * (1. + usb.size()[2] / 2.) - 0.35;
+    h.wall = wall;
     if right {
         ports.push(h.span(&["@Outlet/Shell"])?);
     }
-    h.ports = ports
+    // A socket may have more behind its mouth, so the place of each is that of its rear end.
+    let mouth = |name: &str, whole: &Span<3>| {
+        let parts = h.parts(&[name]);
+        let points = m.pick(&[&parts[0]]).into_iter().flat_map(|p| &p.points);
+        Span::of(points.filter(|p| p[1] > whole.high[1] - 0.5).copied()).middle()
+    };
+    let mut mouths = vec![mouth("@/XIAO/USB-C", &ports[0])];
+    if right {
+        mouths.push(mouth("@Outlet/Shell", &ports[1]));
+    }
+    // An opening that leans with the keys is measured where it leaves the wall: followed from two planes to the face.
+    let lean = high - low;
+    let open = |at: P2| -> Result<Span<2>> {
+        let mut a = m.opening(&base, 1, wall, at)?.span();
+        let b = m.opening(&base, 1, wall - 0.2, at)?.span();
+        let out = |z: f64, before: f64| {
+            let rise = (z - before) / 0.2;
+            let face = low - lean * (usb.high[2] + 1.);
+            (z + rise * (face - wall)) / (1. - rise * lean)
+        };
+        if (a.low[1] - b.low[1]).abs() > 1e-3 {
+            (a.low[1], a.high[1]) = (out(a.low[1], b.low[1]), out(a.high[1], b.high[1]));
+        }
+        Ok(a)
+    };
+    h.ports = mouths
         .iter()
-        .map(|p| {
-            Ok(m.opening(&base, 1, wall, [p.middle()[0], p.middle()[2]])?
-                .span())
-        })
+        .map(|p| open([p[0], p[2]]))
         .collect::<Result<_>>()?;
-    h.power = m
-        .opening(&base, 1, wall, [h.knob.middle()[0], h.ports[0].middle()[1]])?
-        .span();
+    h.power = open([h.knob.middle()[0], h.ports[0].middle()[1]])?;
     h.button = h
         .cut(&["@/Knob"], 1, h.end - 0.5)?
         .first()
@@ -460,7 +501,7 @@ fn side(h: &Half, slope: f64) -> Result<Figure> {
 }
 
 /// What the numbers in the drawings of the free places stand for.
-fn notes(halves: bool, switch: Switch) -> Vec<Words> {
+fn notes(halves: bool, switch: Switch, magnet: bool) -> Vec<Words> {
     let pick = |two: [&'static str; 2], one: [&'static str; 2]| if halves { two } else { one };
     let note = |en: String, ko: String| words(&en, &ko);
     let (wide, high, way, travel) = (mm(PLUG_WIDE), mm(PLUG_HIGH), mm(SWITCH), mm(switch.travel));
@@ -489,7 +530,7 @@ fn notes(halves: bool, switch: Switch) -> Vec<Words> {
         format!("Battery doors, {en}. They come off downwards."),
         format!("배터리 문, {ko}. 아래로 빠집니다."),
     ));
-    if halves {
+    if halves && magnet {
         out.push(words(
             "Magnet place, one under each half. No other metal between it and the stand.",
             "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",

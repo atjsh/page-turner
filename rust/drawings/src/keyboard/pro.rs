@@ -3,7 +3,8 @@ use super::*;
 use std::collections::HashMap;
 
 /// `table` is the list of keys of the product. In one piece all parts are in "S".
-pub fn named(m: Model, table: &str) -> Result<Model> {
+/// The keys of a product by their ids, from its list. In one piece a key that both sides have begins with its side.
+pub fn keys(table: &str, one: bool) -> Result<HashMap<&str, String>> {
     let rows: Vec<Vec<&str>> = (table.lines())
         .map(|l| l.split(',').collect::<Vec<_>>())
         .collect();
@@ -13,15 +14,20 @@ pub fn named(m: Model, table: &str) -> Result<Model> {
         at.with_context(|| format!("no column {name}"))
     };
     let (side, key, id) = (column("side")?, column("key")?, column("id")?);
-    let one = !m.pick(&["base-S/*"]).is_empty();
-    let keys: HashMap<&str, String> = rows
+    Ok(rows
         .iter()
         .map(|r| {
             let twice = one && rows.iter().filter(|o| o[key] == r[key]).count() > 1;
             let before = if twice { r[side] } else { "" };
             (r[id], format!("{before}{}", r[key]))
         })
-        .collect();
+        .collect())
+}
+
+/// `table` is the list of keys of the product. In one piece all parts are in "S".
+pub fn named(m: Model, table: &str) -> Result<Model> {
+    let one = !m.pick(&["base-S/*"]).is_empty();
+    let keys = keys(table, one)?;
     Ok(m.renamed(|name| {
         let (place, stuff) = name.split_once('/')?;
         let (kind, id) = place.rsplit_once('-')?;
