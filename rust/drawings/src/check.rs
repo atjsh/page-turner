@@ -22,6 +22,8 @@ pub fn all(figures: &[Figure]) -> Result<Vec<Vec<String>>> {
             Ok(c) => chains.extend(c),
             Err(e) => wrong.push(e.to_string()),
         }
+        // Rows for a phone say nothing new, but their ends have to be on lines too.
+        wrong.extend((f.rows.iter()).filter_map(|r| figure(r).err().map(|e| e.to_string())));
     }
     ensure!(wrong.is_empty(), "{}", wrong.join("\n"));
     Ok(chains)

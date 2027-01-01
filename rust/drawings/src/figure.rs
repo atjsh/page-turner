@@ -180,6 +180,8 @@ pub struct Figure {
     pub short: f64,
     /// All that a phone shows, if the whole is too fine for it.
     pub narrow: Option<Span<2>>,
+    /// What a phone shows one below the other in place of the whole, if that is too wide for it. Their lines are those of the whole.
+    pub rows: Vec<Figure>,
 }
 
 impl Figure {
@@ -260,6 +262,7 @@ impl Figure {
             near: 0.9,
             short: 1.,
             narrow: None,
+            rows: Vec::new(),
             parts,
             cut,
             seen: Seen::default(),
@@ -276,6 +279,9 @@ impl Figure {
             self.crop.map(|c| c.span().grown(0.01)),
             &self.faint,
         )?;
+        for r in &mut self.rows {
+            r.seen = self.seen.clone();
+        }
         Ok(self)
     }
 

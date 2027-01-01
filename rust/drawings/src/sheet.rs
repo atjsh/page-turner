@@ -653,27 +653,27 @@ pub fn together<T: Send + Clone + Sync, R: Send>(
 
 /// A drawing at the largest scale that fits across a phone. One with many figures may be wider.
 fn phone(f: &Figure, language: usize) -> Result<String> {
-    let mut f = f.clone();
-    if let Some(b) = f.narrow {
-        (f.crop, f.frame) = (Some(Crop::Box(b)), b);
+    let mut rows = if f.rows.is_empty() {
+        vec![f.clone()]
+    } else {
+        f.rows.clone()
+    };
+    for r in &mut rows {
+        if let Some(b) = r.narrow {
+            (r.crop, r.frame) = (Some(Crop::Box(b)), b);
+        }
     }
-    let f = &f;
+    let size = |i: usize| rows.iter().map(|r| r.frame.size()[i]).fold(0., f64::max);
     let mut last = None;
     for across in [NARROW, 480., 640., 800.] {
-        let mut scale = (across / f.frame.size()[0])
-            .min(260. / f.frame.size()[1])
-            .min(18.);
+        let mut scale = (across / size(0)).min(260. / size(1)).min(18.);
         for _ in 0..14 {
-            match Draft::new(f, scale, 12., language) {
-                Ok(d) => {
-                    let b = d.bounds();
-                    let wide = b.size()[0];
+            let drafts = rows.iter().map(|r| Draft::new(r, scale, 12., language));
+            match drafts.collect::<Result<Vec<_>>>() {
+                Ok(all) => {
+                    let wide = all.iter().map(|d| d.bounds().size()[0]).fold(0., f64::max);
                     if wide <= across {
-                        let b = Span {
-                            low: b.low.map(|v| v / UNIT),
-                            high: b.high.map(|v| v / UNIT),
-                        };
-                        return Ok(page(b, &d.svg(0.7), false));
+                        return Ok(stacked(&all));
                     }
                     scale *= (across / wide).clamp(0.6, 0.99);
                 }
@@ -685,6 +685,30 @@ fn phone(f: &Figure, language: usize) -> Result<String> {
         }
     }
     Err(last.unwrap_or_else(|| anyhow::anyhow!("{}: no scale for a phone", f.name)))
+}
+
+/// One drawing, or several one below the other with their left sides in line.
+fn stacked(all: &[Draft]) -> String {
+    let mm = |p: P2| p.map(|v| v / UNIT);
+    if let [d] = all {
+        let b = d.bounds();
+        let b = Span {
+            low: mm(b.low),
+            high: mm(b.high),
+        };
+        return page(b, &d.svg(0.7), false);
+    }
+    let (mut size, mut svg) = ([0_f64; 2], String::new());
+    for d in all {
+        let b = d.bounds();
+        svg += &group(mm([-b.low[0], size[1] - b.low[1]]), &d.svg(0.7));
+        size = [size[0].max(b.size()[0]), size[1] + b.size()[1] + 12.];
+    }
+    let b = Span {
+        low: [0., 0.],
+        high: mm([size[0], size[1] - 12.]),
+    };
+    page(b, &svg, false)
 }
 
 /// The element round a drawing. Sheets have their size in mm.

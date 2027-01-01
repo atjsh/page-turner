@@ -80,7 +80,6 @@ pub fn rear(h: &Half, k: &Model) -> Result<Figure> {
         "{} ends of teeth",
         ends.len()
     );
-    let crop = Crop::Box(Span::of([[x0 - 0.4, -y1 - 0.4], [x1 + 0.4, -y1 + 8.]]));
     let scale = if x1 - x0 > 190. { 1. } else { 2. };
     let [en, ko] = of_half(
         h,
@@ -88,31 +87,56 @@ pub fn rear(h: &Half, k: &Model) -> Result<Figure> {
         ["left base", "왼쪽 바닥"],
         ["right base", "오른쪽 바닥"],
     );
-    let mut f = Figure::detail(
-        k,
-        &h.named("rear-wall"),
-        words(
-            &format!("Rear wall of the {en} with its teeth, from above"),
-            &format!("{ko}의 뒷벽과 걸림턱, 위에서 본 모습"),
-        ),
-        scale,
-        TOP,
-        &picked(&base),
-        crop,
-    )?;
-    f.near = FAR;
+    let title = words(
+        &format!("Rear wall of the {en} with its teeth, from above"),
+        &format!("{ko}의 뒷벽과 걸림턱, 위에서 본 모습"),
+    );
     let at: Vec<P3> = ends.iter().map(|&x| [x, front, 0.]).collect();
     // The two side walls; the left one is the zero of the row.
     let walls = [[x0, y1 - 3., 0.], [x1, y1 - 3., 0.]];
-    f.steps(Above, [x0, 0., 0.], &[&at[..], &walls].concat());
-    f.dim(Right, [x1, front, 0.], [x1, y1, 0.]);
+    let at = [&at[..], &walls].concat();
     // The section goes through the tooth nearest to the middle.
     let [a, b] = tooth(&ends, (x0 + x1) / 2.);
-    f.plane(
-        [[(a + b) / 2., y1 - 7., 0.], [(a + b) / 2., y1 + 0.4, 0.]],
-        'T',
-        [-1., 0.],
-    );
+    let section = (a + b) / 2.;
+    // The wall from `low` to `high` with what is there. All figures are from the same zero.
+    let part = |low: f64, high: f64| -> Result<Figure> {
+        let crop = Crop::Box(Span::of([[low, -y1 - 0.4], [high, -y1 + 8.]]));
+        let mut f = Figure::detail(
+            k,
+            &h.named("rear-wall"),
+            title.clone(),
+            scale,
+            TOP,
+            &picked(&base),
+            crop,
+        )?;
+        f.near = FAR;
+        let there = |x: f64| x > low && x < high;
+        let shown: Vec<P3> = at.iter().filter(|p| there(p[0])).copied().collect();
+        f.steps(Above, [x0, 0., 0.], &shown);
+        if there(x1) {
+            f.dim(Right, [x1, front, 0.], [x1, y1, 0.]);
+        }
+        if there(section) {
+            f.plane(
+                [[section, y1 - 7., 0.], [section, y1 + 0.4, 0.]],
+                'T',
+                [-1., 0.],
+            );
+        }
+        Ok(f)
+    };
+    let (low, high) = (x0 - 0.4, x1 + 0.4);
+    let mut f = part(low, high)?;
+    // Too many figures for one row of a phone: two, parted in the gap between teeth nearest to the middle.
+    if x1 - x0 > 150. {
+        let middle = (low + high) / 2.;
+        let gaps = ends[1..].as_chunks::<2>().0.iter();
+        let gap = (gaps.map(|g| (g[0] + g[1]) / 2.))
+            .min_by(|a, b| (a - middle).abs().total_cmp(&(b - middle).abs()))
+            .context("no gap between teeth")?;
+        f.rows = vec![part(low, gap)?, part(gap, high)?];
+    }
     Ok(f)
 }
 /// The words for the one part of a keyboard in one piece, or for that of one half.
@@ -269,37 +293,11 @@ pub fn guide(h: &Half, k: &Model) -> Result<Vec<Figure>> {
     let cut = k.cut(&picked(&deck), 0, x)?;
     let tube = cut.iter().flat_map(|l| &l.points);
     let top = (tube.filter(|p| (p[0] - y).abs() < 6.).map(|p| p[1])).fold(f64::MIN, f64::max);
-    let crop = Crop::Box(Span::of([
-        [y - 10.4, 0.5 - board.low[2]],
-        [y + 10.4, -top - 0.8],
-    ]));
-    let mut f = Figure::section(
-        k,
-        &h.named("guide"),
-        letter(["Section", "단면"], 'K'),
-        8.,
-        RIGHT,
-        &picked(&shown),
-        [x, 0., 0.],
-        Some(crop),
-    )?;
-    f.hatched = vec!["?/Deck"];
-    f.faint = under.clone();
-    f.frame = Span::of([f.at([x, y - 10.4, board.low[2]]), f.at([x, y + 10.4, top])]);
-    // The layers, on the side where the board reaches the edge of the drawing.
-    let side = y - 10.4;
-    let layers = [board.low[2], board.high[2], foil.high[2], sheet.high[2]];
-    for w in layers.windows(2) {
-        f.dim(Left, [x, side, w[0]], [x, side, w[1]]);
-    }
-    // The upper face of the deck between two guides.
+    // The upper face of the deck between two guides, half a key pitch beside the key.
     let between = crossings(&cut, 1, y + 9.5);
-    let face = (between.iter().rev())
+    let face = *(between.iter().rev())
         .find(|&&z| z < sheet.high[2] + 2.)
         .context("no deck")?;
-    f.dim(Left, [x, y + 9.5, sheet.high[2]], [x, y + 9.5, *face]);
-    f.dim(Right, [x, y + 9.5, *face], [x, y + 9.5, top]);
-    f.dim(Right, [x, y, sheet.high[2]], [x, y, dome.high[2]]);
     // Across the tube: its foot, its upper end, and the hole of the collar.
     let (foot, end) = (pairs(&cut, 0, face + 1.5, y), pairs(&cut, 0, top - 0.1, y));
     let collar = pairs(&cut, 0, top - 0.9, y);
@@ -307,22 +305,55 @@ pub fn guide(h: &Half, k: &Model) -> Result<Vec<Figure>> {
         foot.len() > 1 && end.len() > 1 && !collar.is_empty(),
         "no guide"
     );
-    f.dim(
-        Below,
-        [x, foot[0][0], face + 1.5],
-        [x, foot[0][1], face + 1.5],
-    );
-    f.dim(
-        Below,
-        [x, foot[1][0], face + 1.5],
-        [x, foot[1][1], face + 1.5],
-    );
-    f.dim(
-        Above,
-        [x, collar[0][0], top - 0.9],
-        [x, collar[0][1], top - 0.9],
-    );
-    f.dim(Above, [x, end[1][0], top - 0.1], [x, end[1][1], top - 0.1]);
+    // `wide` is how far the drawing reaches to each side of the key, `beside` where it measures the deck.
+    let open = |wide: f64, beside: f64| -> Result<Figure> {
+        let crop = Crop::Box(Span::of([
+            [y - wide, 0.5 - board.low[2]],
+            [y + wide, -top - 0.8],
+        ]));
+        let mut f = Figure::section(
+            k,
+            &h.named("guide"),
+            letter(["Section", "단면"], 'K'),
+            8.,
+            RIGHT,
+            &picked(&shown),
+            [x, 0., 0.],
+            Some(crop),
+        )?;
+        f.hatched = vec!["?/Deck"];
+        f.faint = under.clone();
+        f.frame = Span::of([f.at([x, y - wide, board.low[2]]), f.at([x, y + wide, top])]);
+        // The layers, on the side where the board reaches the edge of the drawing.
+        let side = y - wide;
+        let layers = [board.low[2], board.high[2], foil.high[2], sheet.high[2]];
+        for w in layers.windows(2) {
+            f.dim(Left, [x, side, w[0]], [x, side, w[1]]);
+        }
+        // The deck between two guides.
+        f.dim(Left, [x, y + beside, sheet.high[2]], [x, y + beside, face]);
+        f.dim(Right, [x, y + beside, face], [x, y + beside, top]);
+        f.dim(Right, [x, y, sheet.high[2]], [x, y, dome.high[2]]);
+        f.dim(
+            Below,
+            [x, foot[0][0], face + 1.5],
+            [x, foot[0][1], face + 1.5],
+        );
+        f.dim(
+            Below,
+            [x, foot[1][0], face + 1.5],
+            [x, foot[1][1], face + 1.5],
+        );
+        f.dim(
+            Above,
+            [x, collar[0][0], top - 0.9],
+            [x, collar[0][1], top - 0.9],
+        );
+        f.dim(Above, [x, end[1][0], top - 0.1], [x, end[1][1], top - 0.1]);
+        Ok(f)
+    };
+    let mut f = open(10.4, 9.5)?;
+    f.rows = vec![open(7., 6.6)?];
 
     let crop = Crop::Circle(TOP.flat(key), 9.6);
     let mut g = Figure::detail(
