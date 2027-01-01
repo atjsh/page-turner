@@ -1,0 +1,66 @@
+/dts-v1/;
+#include <raspberrypi/rpi_pico/rp2040.dtsi>
+#include <arm/raspberrypi/rp2040-boot-mode-retention.dtsi>
+#include <zephyr/dt-bindings/pinctrl/rpi-pico-rp2040-pinctrl.h>
+#include "../../../split-keyboard-air/boards/split_keyboard_air/split_keyboard_air.dtsi"
+/ {
+    model = "Split Keyboard SE";
+    compatible = "atjsh,split-se";
+    /delete-node/ cells;
+    chosen {
+        /delete-property/ zmk,battery;
+        zephyr,sram = &sram0;
+        zephyr,flash = &flash0;
+        zephyr,flash-controller = &ssi;
+        zephyr,code-partition = &code_partition;
+        zmk,kscan = &keys;
+    };
+    link { compatible = "zmk,wired-split"; device = <&uart0>; };
+    keys: kscan {
+        compatible = "zmk,kscan-gpio-matrix";
+        diode-direction = "col2row";
+        row-gpios = <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 6 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+        col-gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>, <&gpio0 9 GPIO_ACTIVE_HIGH>,
+                    <&gpio0 10 GPIO_ACTIVE_HIGH>, <&gpio0 11 GPIO_ACTIVE_HIGH>,
+                    <&gpio0 12 GPIO_ACTIVE_HIGH>, <&gpio0 13 GPIO_ACTIVE_HIGH>;
+    };
+};
+&pinctrl {
+    serial_pins: serial_pins {
+        group1 { pinmux = <UART0_TX_P0>; };
+        group2 { pinmux = <UART0_RX_P1>; input-enable; };
+    };
+    probe_pins: probe_pins {
+        group1 { pinmux = <ADC_CH0_P26>, <ADC_CH1_P27>; bias-disable; };
+    };
+};
+&uart0 {
+    current-speed = <115200>;
+    status = "okay";
+    pinctrl-0 = <&serial_pins>;
+    pinctrl-names = "default";
+};
+&adc {
+    pinctrl-0 = <&probe_pins>;
+    pinctrl-names = "default";
+};
+&flash0 {
+    reg = <0x10000000 DT_SIZE_M(2)>;
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        second_stage_bootloader: partition@0 { reg = <0x0 0x100>; read-only; };
+        code_partition: partition@100 { reg = <0x100 (DT_SIZE_M(2) - 0x100 - DT_SIZE_K(512))>; read-only; };
+        storage_partition: partition@180000 { reg = <0x180000 DT_SIZE_K(512)>; };
+    };
+};
+&timer { status = "okay"; };
+&rtc { clocks = <&clocks RPI_PICO_CLKID_CLK_RTC>; status = "okay"; };
+&vreg { regulator-always-on; regulator-allowed-modes = <REGULATOR_RPI_PICO_MODE_NORMAL>; };
+&gpio0 { status = "okay"; };

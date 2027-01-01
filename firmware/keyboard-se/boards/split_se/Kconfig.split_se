@@ -1,0 +1,3 @@
+config BOARD_SPLIT_SE
+    select SOC_RP2040
+    select RP2_FLASH_W25Q080

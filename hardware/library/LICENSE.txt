@@ -6,5 +6,6 @@ no silkscreen. It stays under the licence of that library, CC BY-SA 4.0
 
 The symbols R, C, D, D_Schottky, Polyfuse, Battery_Cell, SW_Push, SW_SPDT and Q_PMOS_GSD in Pro.kicad_sym come from the KiCad
 symbol library (https://gitlab.com/kicad/libraries/kicad-symbols) by the KiCad Library Team, under the same licence and exception.
+So do C, D_Schottky, R and SW_Push in ../keyboard-se/SE.kicad_sym.
 
 All other files are our own, under the MIT License of this repository.

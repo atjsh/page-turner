@@ -1,0 +1,134 @@
+--- a/app/src/split/wired/wired.c
++++ b/app/src/split/wired/wired.c
+@@ -294,7 +294,8 @@
+         if (payload_to_read > env_size) {
+             LOG_WRN("Invalid message with payload %d bigger than expected max %d", payload_to_read,
+                     env_size);
+-            return -EINVAL;
++            ring_buf_get(rx_buf, NULL, 1);
++            continue;
+         }
+
+         if (ring_buf_size_get(rx_buf) < payload_to_read + sizeof(struct msg_postfix)) {
+--- a/app/src/split/wired/peripheral.c
++++ b/app/src/split/wired/peripheral.c
+@@ -294,8 +294,15 @@
+     }
+ }
+
++static bool held[62];
++
+ static int
+ split_peripheral_wired_report_event(const struct zmk_split_transport_peripheral_event *event) {
++    if (event->type == ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT) {
++        uint8_t pos = event->data.key_position_event.position;
++        if (pos >= ARRAY_SIZE(held)) return -EINVAL;
++        held[pos] = event->data.key_position_event.pressed;
++    }
+     ssize_t data_size = get_payload_data_size(event);
+     if (data_size < 0) {
+         LOG_WRN("Failed to determine payload data size %d", data_size);
+@@ -344,6 +351,20 @@
+     return 0;
+ }
+
++// Reissue one ordinary position event at a time to recover a lost edge or a central restart.
++static void refresh(struct k_work *work);
++static K_WORK_DELAYABLE_DEFINE(refresh_work, refresh);
++static void refresh(struct k_work *work) {
++    static const uint8_t positions[] = DT_PROP(DT_PATH(zephyr_user), left_keys);
++    static size_t i;
++    uint8_t pos = positions[i];
++    i = (i + 1) % ARRAY_SIZE(positions);
++    split_peripheral_wired_report_event(&(struct zmk_split_transport_peripheral_event){
++        .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
++        .data.key_position_event = {.position = pos, .pressed = held[pos]}});
++    k_work_schedule(&refresh_work, K_MSEC(3));
++}
++
+ static bool is_enabled;
+
+ static int split_peripheral_wired_set_enabled(bool enabled) {
+@@ -355,6 +376,7 @@
+
+     if (enabled) {
+         begin_rx();
++        k_work_schedule(&refresh_work, K_MSEC(3));
+         return 0;
+ #if HAS_DETECT_GPIO
+     } else {
+--- a/app/src/split/wired/central.c
++++ b/app/src/split/wired/central.c
+@@ -461,6 +461,22 @@
+
+ #endif
+
++extern bool se_link_active(void);
++static bool down[62];
++
++static void report(uint8_t pos, bool pressed) {
++    if (down[pos] == pressed) return;
++    down[pos] = pressed;
++    zmk_split_transport_central_peripheral_event_handler(
++        &wired_central, 0, (struct zmk_split_transport_peripheral_event){
++            .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
++            .data.key_position_event = {.position = pos, .pressed = pressed}});
++}
++
++void se_release_remote(void) {
++    for (int i = 0; i < 62; ++i) report(i, false);
++}
++
+ static void publish_events_work(struct k_work *work) {
+
+ #if IS_HALF_DUPLEX_MODE
+@@ -474,8 +490,13 @@
+             zmk_split_wired_get_item(&rx_buf, (uint8_t *)&env, sizeof(struct event_envelope));
+         switch (item_err) {
+         case 0:
+-            zmk_split_transport_central_peripheral_event_handler(&wired_central, env.payload.source,
+-                                                                 env.payload.event);
++            if (env.prefix.payload_size == 1 + sizeof(env.payload.event.type) + 2 &&
++                env.payload.source == 0 && env.payload.event.type ==
++                    ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT) {
++                uint8_t pos = env.payload.event.data.key_position_event.position;
++                uint8_t state = env.payload.event.data.key_position_event.pressed;
++                if (pos < 62 && state <= 1 && se_link_active()) report(pos, state);
++            }
+             break;
+         case -EAGAIN:
+             return;
+--- a/app/src/behaviors/behavior_reset.c
++++ b/app/src/behaviors/behavior_reset.c
+@@ -55,7 +55,7 @@
+
+ static const struct behavior_driver_api behavior_reset_driver_api = {
+     .binding_pressed = on_keymap_binding_pressed,
+-    .locality = BEHAVIOR_LOCALITY_EVENT_SOURCE,
++    .locality = BEHAVIOR_LOCALITY_CENTRAL,
+ #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+     .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+ #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+--- a/app/module/drivers/kscan/kscan_gpio_matrix.c
++++ b/app/module/drivers/kscan/kscan_gpio_matrix.c
+@@ -259,7 +259,20 @@
+ #endif
+     }
+
++#if IS_ENABLED(CONFIG_ZMK_STUDIO)
++    static bool first = true, suppress;
++    if (first || suppress) {
++        extern void se_recover(void);
++        int index = state_index_rc(config, DT_PROP(DT_PATH(zephyr_user), studio_row),
++                                   DT_PROP(DT_PATH(zephyr_user), studio_col));
++        struct zmk_debounce_state *m = &data->matrix_state[index];
++        suppress = zmk_debounce_is_active(m);
++        if (first && suppress) se_recover();
++        if (!first || suppress) m->changed = false;
++        first = false;
++    }
++#endif
+     // Process the new state.
+     bool continue_scan = false;
+
+     for (int r = 0; r < config->rows; r++) {

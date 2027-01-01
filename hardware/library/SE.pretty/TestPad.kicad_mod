@@ -1,0 +1,6 @@
+(footprint "TestPad" (version 20260206) (generator "gen") (layer "F.Cu")
+    (attr smd exclude_from_pos_files)
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "e3bd312d-9d75-58dc-88b9-fb44600ef9c7") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "TestPad" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "e137a6de-0160-50a4-8b5f-6a33768ea66b") (effects (font (size 1 1) (thickness 0.15))))
+    (pad "1" smd roundrect (at 0 0) (size 1 1) (layers "F.Cu" "F.Mask") (roundrect_rratio 0.12) (uuid "89321342-cb24-5aa0-8336-a7a1ad378811"))
+  )

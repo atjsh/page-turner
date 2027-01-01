@@ -1,0 +1,5 @@
+board:
+  name: split_se
+  vendor: atjsh
+  socs:
+    - name: rp2040

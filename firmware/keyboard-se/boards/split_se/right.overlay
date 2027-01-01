@@ -1,0 +1,3 @@
+&adc { status = "okay"; };
+zephyr_udc0: &usbd { status = "okay"; };
+&positions { col-offset = <6>; };
