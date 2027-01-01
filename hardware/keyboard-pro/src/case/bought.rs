@@ -50,9 +50,6 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
     let nuts: Vec<_> = screws.iter().map(|s| s.nut.clone()).collect();
     let of = |part: fn(&Bay) -> &M| union(&bays.each_ref().map(|b| part(b).clone()));
     let mut bought: Parts = xiao::xiao(&site.case, design.module.x);
-    for q in bought.values_mut() {
-        *q = site.case.frame.lower(q, design.module.low);
-    }
     bought.extend(
         [
             ("switches", union(&housings)),

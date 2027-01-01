@@ -63,7 +63,8 @@ fn bow(s: &str, m: &Module, pin: &str, a: DVec3, b: DVec3) -> (Vec<[f64; 2]>, bo
         let aside = match column {
             0 => -1. - 1.3 * row,
             1 => 1.4 * (4. - row),
-            _ => 1.2 * (7. - row),
+            2 => 0.65 * (7. - row),
+            _ => 1.2 * (4. - row),
         };
         let side = |t: f64, x: f64| [a.x + t * (b.x - a.x) + x, a.y + t * (b.y - a.y)];
         // The innermost lead of the first column goes round the joint of 13.
@@ -134,7 +135,7 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
     let (s, frame, m) = (tag(d), g.frame, &d.module);
     let pin = |name| {
         let [x, y] = foot::pin(name);
-        dvec3(m.x + x, frame.rear() - 11.88 + y, 2.78 - m.low)
+        dvec3(m.x + x, frame.rear() - 11.88 + y, 2.78)
     };
     let wires = foot::wires(m);
     // On the left the module lies beside the long outer column, in front of the two inner ones.
@@ -145,13 +146,7 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
         .fold(MODULE, f64::min);
     let shift = if s == "L" { 4.5 } else { 0. };
     let front = g.parts[&format!("controller-{s}/XIAO black")].bounds()[0][1];
-    let turn = |p: DVec3| {
-        frame.level(dvec3(
-            p.x + shift,
-            first - 5. + front - p.y,
-            LOW - 1. - m.low - p.z,
-        ))
-    };
+    let turn = |p: DVec3| frame.level(dvec3(p.x + shift, first - 5. + front - p.y, LOW - 1. - p.z));
     bench(g, &format!("controller-{s}/"), turn);
     for (n, label, [x, y], _) in wires {
         let net = match label {
@@ -391,13 +386,13 @@ pub fn write(designs: &[Design], product: &str, twin: &str) -> Result<()> {
                 }
             }
         }
-        let port = |x, low| dvec3(x, g.frame.rear() + 0.01, PORT_Z - low);
+        let port = |x| dvec3(x, g.frame.rear() + 0.01, PORT_Z);
         if d.side != "L" {
-            desk::computer(&mut all, port(left + d.module.x, d.module.low));
+            desk::computer(&mut all, port(left + d.module.x));
         }
         if let Some(x) = d.outlet {
-            let a = port(left + x, 0.);
-            let b = port(designs[0].module.x, designs[0].module.low);
+            let a = port(left + x);
+            let b = port(designs[0].module.x);
             desk::cable(
                 &mut all,
                 "Use/Between the halves",

@@ -1,4 +1,4 @@
-//! The seat of the XIAO: it lies level on feet of the floor, turns in below a lip over its USB shell, and its two
+//! The seat of the XIAO: it lies level on the floor or its feet, turns in below a lip over its USB shell, and its two
 //! ends sit in trays with corners. A post of the deck reaches through a slot of the main board and keeps the front
 //! end down. Flexible wires go to the main board from the open long sides.
 use crate::P;
@@ -9,16 +9,16 @@ use keyboard::{Case, PORT_Z};
 pub const Z: [f64; 3] = [1.12, 2.72, 4.72];
 /// Its two ends before the rear wall, and half its width.
 const ENDS: [f64; 2] = [22.475, 1.525];
-const HALF: f64 = 8.89;
+pub(super) const HALF: f64 = 8.89;
 /// Air to the trays, to the lip and to the post.
-const AIR: f64 = 0.20;
+pub(super) const AIR: f64 = 0.20;
 /// Middle of the post before the rear wall: in the gap of two rows, over the front edge of the shield.
 const POST: f64 = 18.40;
 /// Air to the ends of its slot.
 const SLOT: f64 = 0.50;
 
-/// Feet, trays and the lip, in the floor frame, `low` under the usual height.
-pub fn seat([x, low]: P, f: f64) -> M {
+/// Feet, trays and the lip, in the floor frame.
+pub fn seat(x: f64, f: f64) -> M {
     let mut q = vec![];
     for s in [-1., 1.] {
         let b = |a: f64, b: f64, y: f64, rear: f64| {
@@ -72,7 +72,7 @@ pub fn seat([x, low]: P, f: f64) -> M {
         under + 1.65,
     ));
     q.push(block(x - 9.0, x + 9.0, edge, f - 0.7, 0.45, under + 1.65));
-    let seat = &union(&q)
+    &union(&q)
         - &block(
             x - 5.18,
             x + 5.18,
@@ -80,18 +80,17 @@ pub fn seat([x, low]: P, f: f64) -> M {
             f,
             PORT_Z - 2.11,
             PORT_Z + 1.605 + AIR,
-        );
-    seat.translate(0., 0., -low)
+        )
 }
 /// The post of the deck, from its web down to the shield, in the slot of the board.
-pub fn post(case: &Case, [from, to]: P, low: f64) -> M {
+pub fn post(case: &Case, [from, to]: P) -> M {
     let f = case.frame.rear();
     let q = block(
         from + SLOT,
         to - SLOT,
         f - POST - 0.75,
         f - POST + 0.75,
-        Z[2] + AIR - low,
+        Z[2] + AIR,
         30.,
     );
     let below = -(crate::mx::PLATE - 0.8);

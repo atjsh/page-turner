@@ -29,26 +29,31 @@ pub const DESIGN: Design = Design {
             },
             Column {
                 x: -6.4,
-                y: 77.3,
-                step: 2.0,
+                y: 76.7,
+                step: 1.85,
                 names: 1.,
                 pins: &["D13", "4", "5", "6", "7"],
             },
-            // No wire is long when the module lies in front of the board, so the pins at the port have the front pads.
+            // Leave the socket of Del between the two groups.
             Column {
                 x: 7.54,
-                y: 82.65,
+                y: 90.65,
                 step: 2.05,
                 names: -1.,
-                pins: &["8", "D17", "9", "10", "11", "12", "13", "14"],
+                pins: &["8", "D17", "9"],
+            },
+            Column {
+                x: 7.54,
+                y: 76.5,
+                step: 2.05,
+                names: -1.,
+                pins: &["10", "11", "12", "13", "14"],
             },
         ],
         pins: circuit::RIGHT,
         antenna: [-4.6, 4.6],
         // The socket of Del leaves less room for the post.
         slot: [155.3, 159.7],
-        // The same socket reaches over the front of its port.
-        low: 0.31,
     },
     outlet: Some(10.85),
     switch: 32.05,
@@ -90,8 +95,9 @@ pub const DESIGN: Design = Design {
         ("R40", [38.3, 10.6, 90.]),
         ("R43", [117.6, 10.6, 90.]),
     ],
-    beside_cell: &["R07"],
-    beside_module: &["R08"],
+    // The shorter outer solder tab also clears the edge beside Del.
+    beside_cell: &["R07", "R08"],
+    beside_module: &[],
     names: &[("R18", -2.6), ("R43", 2.0)],
     heading: 60.0,
     extra: &[

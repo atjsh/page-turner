@@ -1,6 +1,6 @@
 //! The base: pan with its lip, posts under the board, and the places of the cells and the XIAO.
 use super::*;
-use crate::{Module, seat};
+use crate::seat;
 use anyhow::ensure;
 use cad::{Shape as _, knob, union};
 use keyboard::{
@@ -46,24 +46,21 @@ fn posts(site: &Site) -> Result<Vec<M>> {
 /// The pan with its floor, thinner under the XIAO and where the doors are.
 fn pan(site: &Site) -> M {
     let (design, w) = (site.design, site.case.width);
-    let Module { x, low, .. } = design.module;
+    let x = design.module.x;
     let ports: Vec<_> = design.outlet.into_iter().chain([x]).collect();
-    // A port that lies lower gets its opening below.
-    let usual = ports.iter().filter(|&&p| p != x || low == 0.);
-    let shifted: Vec<_> = usual.map(|x| x + GROW).collect();
+    let shifted: Vec<_> = ports.iter().map(|x| x + GROW).collect();
     let mut base = out(shell::pan(&site.wide, &shifted));
     let (a, b) = (1.5 - GROW, w - 1.5 + GROW);
     let mut floor = &block(a, b, 1.5, D - 1.5, 0.5, 1.4) + &block(a, b, 22., D - 1.5, 0.5, 1.6);
-    let frame = &site.case.frame;
-    let f = frame.rear();
+    let f = site.case.frame.rear();
     for p in ports {
-        floor.cut(&block(p - 10.4, p + 10.4, f - 24., 99., 1.0, 3.));
-    }
-    if low > 0. {
-        // Its module lies flat on the floor there, which has no height left for feet.
-        let room = block(x - 10.4, x + 10.4, f - 24., f - 1.3, seat::Z[0] - low, 3.);
-        floor.cut(&room);
-        base.cut(&(&frame.from_floor(&room) + &frame.lower(&shell::port(frame, x), low)));
+        // Keep the full-height strips beside the right XIAO and support its whole underside.
+        let (a, top) = if p == x && design.side == "R" {
+            (seat::HALF + seat::AIR, seat::Z[0])
+        } else {
+            (10.4, 1.)
+        };
+        floor.cut(&block(p - a, p + a, f - 24., 99., top, 3.));
     }
     for c in &design.cells {
         let (a, b) = (
@@ -216,6 +213,6 @@ pub fn base(site: &Site) -> Result<M> {
     clear(site, &mut base);
     base.cut(&frame.from_floor(&knob::opening(design.switch, PORT_Z, f - 3., f + 2.)));
     // Last, so that nothing above cuts it.
-    base.add(&frame.from_floor(&seat::seat([design.module.x, design.module.low], f)));
+    base.add(&frame.from_floor(&seat::seat(design.module.x, f)));
     Ok(largest(&base))
 }

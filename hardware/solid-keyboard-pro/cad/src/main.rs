@@ -49,7 +49,6 @@ const DESIGN: Design = Design {
         pins: circuit::SOLID,
         antenna: [-4.6, 4.6],
         slot: [WIDTH / 2. - 3., WIDTH / 2. + 3.],
-        low: 0.,
     },
     outlet: None,
     switch: 20.70,

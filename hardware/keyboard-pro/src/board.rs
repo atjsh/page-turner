@@ -167,6 +167,10 @@ fn outline(design: &Design, keys: &[Key], ear: bool) -> Vec<P> {
     front.sort_by(|a, b| b.0.total_cmp(&a.0));
     let [left, right] = ends;
     let mut p = vec![[r - 1.0, b], [r, b - 1.0]];
+    if design.side == "R" {
+        // Keep the outer solder tab of Del on the board.
+        p.extend([[r, 85.], [r + 0.5, 84.5], [r + 0.5, 79.5], [r, 79.]]);
+    }
     p.extend(right);
     p.extend(front.into_iter().flat_map(|f| f.1));
     p.extend(left);

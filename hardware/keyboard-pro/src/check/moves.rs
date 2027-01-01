@@ -1,9 +1,9 @@
 //! How the keys move, and how the parts go together.
 use super::{hit, parts};
 use crate::{
-    Module,
     case::Unit,
     mx::{self, TRAVEL},
+    seat::Z,
 };
 use cad::{M, TOUCH, block, overlap, union};
 use keyboard::D;
@@ -143,7 +143,7 @@ pub fn unit(u: &Unit) -> Vec<String> {
 /// The module goes into the base alone, front end high, and then stays in its seat.
 pub fn module(u: &Unit) -> Vec<String> {
     let site = &u.site;
-    let Module { x, low, .. } = site.design.module;
+    let x = site.design.module.x;
     let floor = |q: &M| site.case.frame.world(q);
     let q = floor(&union(
         &["inboard", "inshield", "inshell"].map(|n| u.bought[n].clone()),
@@ -157,8 +157,8 @@ pub fn module(u: &Unit) -> Vec<String> {
         let steps = (-7..=5).flat_map(|s| (-3..=12).map(move |up| [s, up]));
         let mut steps = steps.map(|v| v.map(|v| f64::from(v) * 0.2));
         let free = steps.any(|[s, up]| {
-            let p = q.translate(-x, 1.5 - f, low - 1.12).rotate(-a, 0., 0.);
-            overlap(&p.translate(x, f - 1.5 + s, 1.12 - low + up), &base) < TOUCH
+            let p = q.translate(-x, 1.5 - f, -Z[0]).rotate(-a, 0., 0.);
+            overlap(&p.translate(x, f - 1.5 + s, Z[0] + up), &base) < TOUCH
         });
         if !free {
             bad.push(format!("the XIAO does not go into its seat at {a} degrees"));

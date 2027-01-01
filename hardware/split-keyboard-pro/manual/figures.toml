@@ -194,15 +194,17 @@ arrow = [{ from = [227.4562, -6, 39], to = [227.4562, -6, 10] }]
 
 [[figure]]
 name = "switch"
-view = [-32, 45, 0]
+view = [-8, 20, 0]
 size = [500, 360]
-show = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R01/*"]
-hand = ["switch-R01/*"]
-focus = ["switch-R01/*"]
-move = [{ parts = ["switch-R01/*"], by = [0, -0.837376, 15.97807] }]
-frame = ["switch-R01/*"]
-crop = 19
-arrow = [{ from = [167.925, 84.284, 16.3023], to = [167.925, 84.284, 7.3023] }]
+show = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R08/*"]
+hand = ["switch-R08/*"]
+focus = ["switch-R08/*"]
+move = [{ parts = ["switch-R08/*"], by = [0, -0.837376, 15.97807] }]
+frame = ["switch-R08/*"]
+crop = 16
+black = ["switch-R08/Gold flash"]
+label = [{ text = "Del", at = ["switch-R08/Pink stem"], to = [74, -24] }]
+arrow = [{ from = [300.175, 84.284, 19.3023], to = [300.175, 84.284, 12.3023] }]
 
 [[figure]]
 name = "switches"
@@ -571,7 +573,7 @@ show = ["base-R/*", "nut-R*", "knob-R/*", "controller-R/*"]
 file = "case"
 hand = ["controller-R/*"]
 focus = ["controller-R/*"]
-move = [{ parts = ["controller-R/*"], play = ["XIAO", 0, 1], by = [0, -4.5, 14], turn = [[0, 93.325, 0.81], [1, 0, 0], -20] }]
+move = [{ parts = ["controller-R/*"], play = ["XIAO", 0, 1], by = [0, -4.5, 14], turn = [[0, 93.325, 1.12], [1, 0, 0], -20] }]
 seconds = 2
 frame = ["controller-R/*"]
 crop = 16
