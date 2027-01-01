@@ -15,5 +15,7 @@ export const viewer = {
   order: [['Keycap'], ['Switch'], ['Battery door', 'Door screw', 'Battery'], ['Deck', 'Screw', 'Door nut']],
   nudges: { Keycap, Switch, Screw, Deck, 'Door nut': nut },
   track: ({ name }) => tracks[name],
+  // The lower housing has the colour of the white stems.
+  stems: { Switch: 'Pink stem', Stabiliser: 'Switch stem' },
   travel: 4,
 } satisfies Partial<Viewer>;

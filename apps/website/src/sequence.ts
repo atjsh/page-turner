@@ -65,9 +65,11 @@ export type Viewer = {
   room?: [times: number, ...shift: Point];
   /** The still picture. The closed product looks the same, and the first of the views is where the camera arrives from there. */
   still: Still;
-  /** Keycaps, the switches or wires below them, how far they go, and from which stop on they are off. */
+  /** Keycaps, the switches or wires below them, what of these goes down with a cap by part and material, how far, and from which
+   * stop on the caps are off. */
   caps: string[];
   switches: string[];
+  stems: Record<string, string>;
   travel: number;
   capsOff: number;
   /** The key a part belongs to, and the keys that a key of the visitor's keyboard presses. */

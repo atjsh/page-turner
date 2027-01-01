@@ -235,10 +235,12 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   }
   const motion = (length: number) => still.matches ? 0 : length;
 
-  // Each key: its cap, the stem of the switch below, and how far it is down, from 0 to 1.
+  // Each key: its cap, the stems of the switch and stabiliser below, and how far it is down, from 0 to 1.
   const keys = pieces.filter(({ name }) => viewer.caps.includes(name)).map(cap => {
     const below = pieces.find(({ name, key }) => key === cap.key && viewer.switches.includes(name));
-    return { id: cap.key!, cap, box: new Box3().setFromObject(cap.object), below, stem: below?.meshes.find(({ material }) => material.name === 'Switch stem'), depth: 0 };
+    const stems = pieces.filter(({ key }) => key === cap.key)
+      .flatMap(({ name, object, meshes }) => meshes.filter(({ material }) => material.name === viewer.stems[name]).map(mesh => ({ mesh, scale: object.scale.y })));
+    return { id: cap.key!, cap, box: new Box3().setFromObject(cap.object), below, stems, depth: 0 };
   });
   type Button = typeof keys[number];
   // Pulling at a part that is still held: the parts that hold it, and how hard. Some hold by taking the
@@ -259,10 +261,10 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
       object.quaternion.copy(quaternion);
     }
     if (split) (at === 0 ? split : halves(viewer.still.split, spread()))?.place(model);
-    for (const { cap, below, stem, depth } of keys) {
+    for (const { cap, below, stems, depth } of keys) {
       const way = 0.001 * viewer.travel * depth;
       cap.object.position.sub(new Vector3(0, way, 0).applyQuaternion(cap.object.quaternion));
-      if (stem && below) stem.position.y = -way / below.object.scale.y;
+      for (const { mesh, scale } of stems) mesh.position.y = -way / scale;
       if (below?.hinge) {
         const [back, up] = below.hinge;
         below.object.position.sub(new Vector3(0, way, 0).applyQuaternion(below.object.quaternion));

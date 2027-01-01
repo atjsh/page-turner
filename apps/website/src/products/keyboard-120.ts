@@ -36,5 +36,6 @@ export const viewer = {
   },
   track: ({ name }) => tracks[name],
   switches: ['Wire'],
+  stems: {},
   travel: 3.2,
 } satisfies Partial<Viewer>;

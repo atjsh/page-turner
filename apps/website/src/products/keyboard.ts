@@ -65,7 +65,8 @@ export const viewer = {
   flat: 0.71,
   caps: ['Keycap'],
   switches: ['Switch'],
+  stems: { Switch: 'Switch stem', Stabiliser: 'Polycarbonate' },
   travel: 2.8,
   capsOff: 1,
-  key: ({ key }) => key,
+  key: ({ id, name, key }) => name === 'Stabiliser' ? id.replace('stabiliser-', '') : key,
 } satisfies Partial<Viewer>;

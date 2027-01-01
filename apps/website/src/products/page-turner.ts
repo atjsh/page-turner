@@ -60,6 +60,7 @@ const product: Product = {
     still: stills['page-turner'],
     caps: ['Left keycap', 'Right keycap'],
     switches: ['Left switch', 'Right switch'],
+    stems: { 'Left switch': 'Switch stem', 'Right switch': 'Switch stem' },
     travel: 2.8,
     capsOff: LAST,
     key: ({ name }) => /^(Left|Right) (keycap|switch)$/.exec(name)?.[1],
