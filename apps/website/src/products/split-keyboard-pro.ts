@@ -1,6 +1,7 @@
 import table from '../../../../hardware/split-keyboard-pro/enclosure/keys.csv?raw';
 import stills from '../../../../media/stills.json';
 import type { Cable, Point, Product } from '../sequence';
+import { devices, split } from './shared';
 import { codes } from './keyboard';
 import { viewer } from './keyboard-pro';
 
@@ -14,14 +15,14 @@ const cables: Record<string, Cable> = {
 };
 
 /** The halves differ in these; the rest is the same. */
-const half = (photo: string, keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
+const half = (photo: 'left' | 'right', keys: string, width: string, weight: string, ports: string): Product['specs'][number] => ({
   photo,
   rows: [
     ['keys', keys],
     ['size', `${width} × 96.1 × 27.2 mm`],
     ['weight', `${weight} g`],
     ['connection', `Bluetooth LE · ${ports}`],
-    ['battery', 'CR2032 × 2'],
+    ...split(photo),
     ['case', { word: 'nylon' }],
     ['switches', { word: 'bubble' }],
     ['angle', '3°'],
@@ -37,7 +38,10 @@ const product: Product = {
   whole: [
     ['overallSize', '305.5 × 96.1 × 27.2 mm'],
     ['overallWeight', '380 g'],
+    devices,
   ],
+  ring: true,
+  tens: true,
   viewer: {
     ...viewer,
     views: [

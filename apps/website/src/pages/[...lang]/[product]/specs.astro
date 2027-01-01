@@ -14,7 +14,7 @@ export const getStaticPaths = () => languages.flatMap(language => products.map(p
   { params: { lang: language.folder, product: product.slug }, props: { language, product } }
 )));
 const { language, product } = Astro.props as { language: Language; product: Product };
-const { slug, specs, whole } = product;
+const { slug, specs, whole, tens } = product;
 const t = speak(language);
 const name = t(`${slug}.name`);
 const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
@@ -25,12 +25,12 @@ const sizes = `(min-width: 52rem) ${specs.length > 1 ? 23 : 36}rem, 100vw`;
       <h1>{name}</h1>
       <p>{t(`${slug}.line`)}</p>
     </header>
-    {whole?.map(row => <Rows language={language} rows={[row]} />)}
+    {whole?.map(row => <Rows language={language} rows={[row]} tables={specs.map(({ rows }) => rows)} tens={tens} />)}
     {specs.map(({ photo: file, rows }) => (
       <section>
         {specs.length > 1 && <h2>{t(`${slug}.photos.${file}.name`)}</h2>}
         <Picture src={photo(slug, file)} alt={t(`${slug}.photos.${file}.shows`)} widths={[800, 1600]} sizes={sizes} formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" />
-        <Rows language={language} rows={rows} />
+        <Rows language={language} rows={rows} tens={tens} />
       </section>
     ))}
     <Legends language={language} product={slug as Keyboard | 'page-turner'} />

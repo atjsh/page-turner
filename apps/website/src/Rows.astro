@@ -1,16 +1,21 @@
 ---
-// Lines of the specifications.
+// Lines of the specifications. The weight needs the tables of all that it weighs, for their batteries.
 import { speak, type Language } from './i18n';
+import { without } from './products/shared';
 import type { Row } from './sequence';
 
-const { language, rows } = Astro.props as { language: Language; rows: Row[] };
+const { language, rows, tables = [rows], tens } = Astro.props as { language: Language; rows: Row[]; tables?: Row[][]; tens?: boolean };
 const t = speak(language, 'specs');
 ---
 <dl>
   {rows.map(([name, value]) => (
     <Fragment>
       <dt>{t(name)}</dt>
-      <dd>{typeof value === 'string' ? value : t(value.word)}</dd>
+      <dd>
+        {typeof value === 'string' ? value : 'word' in value ? t(value.word) : t('months', value)}
+        {(name === 'weight' || name === 'overallWeight') && <small>{t('without', without(tables, value as string, tens))}</small>}
+        {name === 'life' && <small>{t('calculated')}</small>}
+      </dd>
     </Fragment>
   ))}
 </dl>

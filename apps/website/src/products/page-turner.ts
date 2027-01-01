@@ -1,4 +1,5 @@
 import type { Product, Track, View } from '../sequence';
+import { devices } from './shared';
 import paths from '../../../../hardware/page-turner/manual/tracks.json';
 import stills from '../../../../media/stills.json';
 
@@ -32,7 +33,9 @@ const product: Product = {
       ['size', '44 × 42.5 × 22.9 mm'],
       ['weight', '33 g'],
       ['connection', 'Bluetooth LE · USB-C'],
+      devices,
       ['battery', 'CR2032'],
+      ['bare', { word: 'over' }],
       ['case', { word: 'nylon' }],
       ['lanyard', '2.0 × 3.2 mm'],
       ['switches', 'Kailh Islet'],

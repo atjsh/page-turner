@@ -1,0 +1,39 @@
+---
+// The products of a family in three columns.
+import { Picture } from 'astro:assets';
+import Layout from '../../../Layout.astro';
+import { light, lines, rows } from '../../../compare';
+import { still, tile } from '../../../gallery';
+import { address, languages, speak, type Language } from '../../../i18n';
+import { families } from '../../../products';
+
+export const getStaticPaths = () => languages.flatMap(language => families.map(family => (
+  { params: { lang: language.folder, family: family.slug }, props: { language, family } }
+)));
+const { language, family, family: { slug, products } } = Astro.props as { language: Language; family: typeof families[number] };
+const t = speak(language);
+const title = t(`${slug}.compare`);
+---
+<Layout language={language} path={`/${slug}/compare/`} title={title} description={t(`${slug}.description`)} picture={still(products[0].slug)} product={family}>
+  <h1>{title}</h1>
+  <table class="compare">
+    <thead>
+      <tr>
+        {products.map(product => (
+          <th scope="col">
+            <a href={address(language, `/${product.slug}/`)}>
+              <Picture src={tile(product.slug)} widths={[800, 1200]} sizes="(min-width: 64rem) 20rem, 33vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" alt="" />
+              {t(`${product.slug}.name`)}
+            </a>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    {rows.map(row => (
+      <tbody>
+        <tr><th scope="rowgroup" colspan={products.length}>{t(`specs.${row}`)}{row === 'life' && <small>{t('specs.calculated')}</small>}</th></tr>
+        <tr>{products.map(product => <td>{lines(language, product, row).map(line => <span>{line}</span>)}{row === 'weight' && <small>{light(language, product)}</small>}</td>)}</tr>
+      </tbody>
+    ))}
+  </table>
+</Layout>

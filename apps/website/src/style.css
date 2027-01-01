@@ -170,8 +170,6 @@ a:hover {
   right: 0;
   bottom: 0;
   left: 0;
-  padding: 4rem 1rem 2rem;
-  padding: 4rem var(--edge) 2rem;
   overflow: hidden;
   background: #fafafc;
   visibility: hidden;
@@ -188,23 +186,82 @@ a:hover {
   transition: clip-path 0.4s cubic-bezier(0.4, 0, 0.6, 1), visibility 0s;
 }
 
-#menu ul {
-  margin: 0;
-  padding: 0;
+/* The first level and one for each family lie on top of each other, and one of them is shown. */
+.level {
+  position: absolute;
+  top: 0;
+  right: var(--scrollbar, 0);
+  bottom: 0;
+  left: 0;
+  outline: none;
+  visibility: hidden;
+}
+
+.level.shown {
+  visibility: inherit;
+}
+
+.menu-open .level:not(.shown) {
+  pointer-events: none;
+  transition: visibility 0s 0.12s;
+}
+
+/* On a low screen the entries scroll below the bar. */
+.level ul {
+  height: calc(100% - 3rem);
+  margin: 3rem 0 0;
+  padding: 1rem 1rem 2rem;
+  padding: 1rem var(--edge) 2rem;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
-#menu a {
+#menu a, #menu button {
   display: inline-block;
+  min-height: 0;
   padding: 0.375rem 0;
+  background: none;
   font-size: var(--heading);
   font-weight: 500;
+  text-align: left;
   text-decoration: none;
   opacity: 0;
   transform: translateY(-8px);
 }
 
-.menu-open #menu a, .menu-closed #menu a {
+#menu button svg {
+  margin-left: 0.25rem;
+  vertical-align: -0.0625rem;
+}
+
+#menu .less {
+  margin-top: 1.25rem;
+}
+
+#menu .less a {
+  font-size: 1.0625rem;
+}
+
+/* In place of the name, its tip on the edge of the page. */
+#menu .back {
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  left: var(--edge);
+  width: 3rem;
+  height: 3rem;
+  margin-left: -19px;
+  padding: 0;
+  outline-offset: -7px;
+}
+
+#menu .back svg {
+  display: block;
+  margin: auto;
+}
+
+.menu-open #menu a, .menu-open #menu button, .menu-closed #menu a, .menu-closed #menu button {
   transition: opacity 0.2s cubic-bezier(0.4, 0, 0.6, 1), transform 0.2s cubic-bezier(0.4, 0, 0.6, 1);
 }
 
@@ -218,23 +275,43 @@ a:hover {
   display: block;
 }
 
-.menu-open #menu a {
+/* Aside: the families to the right, the first level to the left. */
+.menu-open #menu .level a, .menu-open #menu .level button {
+  transform: translateX(1.25rem);
+}
+
+.menu-open #menu .level:first-child a, .menu-open #menu .level:first-child button {
+  transform: translateX(-1.25rem);
+}
+
+.menu-open #menu .level.shown a, .menu-open #menu .level.shown button {
   opacity: 1;
   transform: none;
   transition-delay: 0.2s;
   transition-duration: 0.32s;
 }
 
-.menu-open #menu li + li a {
+.menu-open #menu .shown li + li > * {
   transition-delay: 0.26s;
 }
 
-.menu-open #menu li + li + li a {
+.menu-open #menu .shown li + li + li > * {
   transition-delay: 0.32s;
 }
 
-.menu-open #menu li .globe {
+.menu-open #menu .shown li .globe {
   transition-delay: 0.38s;
+}
+
+/* From one level to the other: the old entries go first. */
+.menu-open #menu.moves .level a, .menu-open #menu.moves .level button {
+  transition-delay: 0s;
+  transition-duration: 0.12s;
+}
+
+.menu-open #menu.moves .level.shown a, .menu-open #menu.moves .level.shown button {
+  transition-delay: 0.08s;
+  transition-duration: 0.24s;
 }
 
 .menu-open {
@@ -247,6 +324,8 @@ a:hover {
   top: 0;
   right: var(--scrollbar, 0);
   left: 0;
+  /* Half of the screen now counts the scroll bar too. */
+  padding: 0 max(var(--gutter), calc(50% - 30rem - var(--scrollbar, 0px) / 2));
 }
 
 .menu-open body {
@@ -358,9 +437,24 @@ a:hover {
     clip-path: none;
   }
 
+  .level {
+    position: static;
+    visibility: visible;
+  }
+
+  .level ul {
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+
   #menu a {
     opacity: 1;
     transform: none;
+  }
+
+  #menu button, #menu .globe {
+    display: none;
   }
 
   #related {
@@ -455,6 +549,65 @@ main.wide {
   display: inline-block;
   padding: 0.25rem 0;
   color: #0000ee;
+}
+
+/* The products of a family, with the pictures of the home page: below each other, or side by side. */
+.family {
+  display: grid;
+  grid-gap: 2rem 0.75rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.family p {
+  margin: 0.25rem 0 0;
+}
+
+.family a, .compare a {
+  color: #0000ee;
+}
+
+.family img, .compare img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 100 / 82;
+  margin-bottom: 0.75rem;
+  object-fit: contain;
+  background: #fafafa;
+}
+
+@media (min-width: 46rem) {
+  .family {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Three columns on every screen. The name of a row stands above its values. */
+.compare {
+  width: calc(100% + 0.75rem);
+  margin: 1.5rem -0.375rem 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.compare th, .compare td {
+  padding: 0 0.375rem;
+  font-weight: inherit;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare tbody th {
+  padding-top: 1.75rem;
+  padding-bottom: 0.25rem;
+  color: var(--grey);
+}
+
+.compare td span {
+  display: block;
+  line-height: 1.4;
 }
 
 /* A box of fixed shape, so nothing moves when the picture arrives. */
@@ -828,6 +981,10 @@ dl, dd {
     margin-top: 0;
   }
 
+  .pair dl:nth-of-type(n + 3) {
+    margin-top: 0.875rem;
+  }
+
   .pair section + section {
     margin-top: 2.5rem;
   }
@@ -835,6 +992,14 @@ dl, dd {
 
 dt {
   margin-top: 0.875rem;
+}
+
+/* What belongs to a value: the weight without batteries, how the battery life was found. */
+dd small, .compare small {
+  display: block;
+  line-height: 1.4;
+  font-size: var(--small);
+  color: var(--grey);
 }
 
 @supports (display: grid) {

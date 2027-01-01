@@ -1,6 +1,7 @@
 import table from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
 import stills from '../../../../media/stills.json';
 import type { Product } from '../sequence';
+import { devices, solid } from './shared';
 import { codes, viewer } from './keyboard';
 
 const product: Product = {
@@ -12,7 +13,8 @@ const product: Product = {
       ['size', '284.7 × 95.8 × 21.3 mm'],
       ['weight', '312 g'],
       ['connection', 'Bluetooth LE · USB-C'],
-      ['battery', 'CR2032 × 2'],
+      devices,
+      ...solid,
       ['case', { word: 'nylon' }],
       ['switches', { word: 'islet' }],
       ['angle', '3°'],

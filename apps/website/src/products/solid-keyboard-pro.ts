@@ -1,6 +1,7 @@
 import table from '../../../../hardware/solid-keyboard-pro/enclosure/keys.csv?raw';
 import stills from '../../../../media/stills.json';
 import type { Product } from '../sequence';
+import { devices, solid } from './shared';
 import { codes } from './keyboard';
 import { viewer } from './keyboard-pro';
 
@@ -13,12 +14,14 @@ const product: Product = {
       ['size', '286.1 × 96.1 × 27.2 mm'],
       ['weight', '350 g'],
       ['connection', 'Bluetooth LE · USB-C'],
-      ['battery', 'CR2032 × 2'],
+      devices,
+      ...solid,
       ['case', { word: 'nylon' }],
       ['switches', { word: 'bubble' }],
       ['angle', '3°'],
     ],
   }],
+  tens: true,
   viewer: {
     ...viewer,
     views: [

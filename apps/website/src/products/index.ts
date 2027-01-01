@@ -12,6 +12,13 @@ export const products: Product[] = [
   pageTurner, splitKeyboard120, solidKeyboard120, splitKeyboardAir, solidKeyboardAir, splitKeyboardPro, solidKeyboardPro,
 ];
 
+/** The keyboards that come in several kinds. Each family has a page of its own and one that compares its products. */
+export const families = ['split-keyboard', 'solid-keyboard'].map(slug => ({
+  slug, products: products.filter(product => product.slug.startsWith(`${slug}-`)),
+}));
+/** The products that stand alone. */
+export const single = products.filter(product => !families.some(family => family.products.includes(product)));
+
 /** How to use a product, and how to build it. */
 export const manuals = ['guide', 'assembly'] as const;
 /** The text of one of them. */
@@ -19,8 +26,11 @@ export const text = (language: string, slug: string, manual: string) => `../manu
 const written = Object.keys(import.meta.glob('../manual/*/*.mdx'));
 export const has = (slug: string, manual: string) => written.includes(text('en', slug, manual));
 
-/** The pages of a product, the first with the 3D model. */
-export const pages = (slug: string) => [
+/** The pages of a product, the first with the 3D model, or those of a family. */
+export const pages = (slug: string) => families.some(family => family.slug === slug) ? [
+  { name: 'overview', path: '' },
+  { name: 'compare', path: 'compare/' },
+] : [
   { name: 'overview', path: '' },
   ...manuals.filter(manual => has(slug, manual)).map(manual => ({ name: manual, path: `${manual}/` })),
   { name: 'specs', path: 'specs/' },

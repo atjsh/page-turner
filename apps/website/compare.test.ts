@@ -1,0 +1,39 @@
+// The comparison says what the CAD has, and the weights are right without batteries.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { solid, split, without } from './src/products/shared.ts';
+
+const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+
+test('the place for a MagSafe ring', () => {
+  // How deep it is, or where its middle is. Both 120 keyboards have the same frame.
+  const deep = (path: string) => Number(read(path).match(/pocket: ([\d.]+)/)![1]) > 0;
+  const placed = (path: string) => /ring: Some/.test(read(path));
+  const cad = {
+    'split-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
+    'solid-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
+    'split-keyboard-air': deep('hardware/split-keyboard-air/cad/src/case.rs'),
+    'solid-keyboard-air': deep('hardware/solid-keyboard-air/cad/src/case.rs'),
+    'split-keyboard-pro': ['left', 'right'].every(half => placed(`hardware/split-keyboard-pro/cad/src/${half}.rs`)),
+    'solid-keyboard-pro': placed('hardware/solid-keyboard-pro/cad/src/main.rs'),
+  };
+  for (const [slug, ring] of Object.entries(cad)) assert.equal(read(`apps/website/src/products/${slug}.ts`).includes('ring: true'), ring, slug);
+});
+
+test('the weight without batteries', () => {
+  const halves = [split('left'), split('right')];
+  const weigh = (weight: string, tables = [solid], tens = false) => without(tables, weight, tens).weight;
+  assert.deepEqual(without([[['battery', 'CR2032']]], '33 g'), { count: 1, weight: '30\u00a0g' });
+  assert.deepEqual([weigh('312 g'), weigh('353 g', halves), weigh('350 g', [solid], true), weigh('270 g', halves, true)], ['306', '341', '345', '260'].map(grams => `${grams}\u00a0g`));
+  // The halves of the Split Keyboard 120 add up.
+  assert.deepEqual([weigh('120 g', [halves[0]], true), weigh('150 g', [halves[1]], true)], ['115\u00a0g', '145\u00a0g']);
+});
+
+test('one device at a time', () => {
+  const paired = (path: string) => Number(read(`firmware/${path}`).match(/^CONFIG_BT_MAX_PAIRED=(\d+)$/m)![1]);
+  assert.equal(paired('page-turner/boards/page_turner/page_turner_defconfig'), 1);
+  assert.equal(paired('solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air_defconfig'), 1);
+  // One of the two is the left half.
+  assert.equal(paired('split-keyboard-air/right.conf'), 2);
+});

@@ -20,10 +20,14 @@ export type Product = {
   specs: { photo: string; rows: Row[] }[];
   /** For both halves together. */
   whole?: Row[];
+  /** The weights are only known to 10 g. */
+  tens?: boolean;
+  /** There is a round place for a MagSafe ring in the bottom, as the CAD has it. */
+  ring?: boolean;
   viewer: Viewer;
 };
-/** One line of the specifications: its name, and a value that is the same in all languages, or a word. */
-export type Row = [name: string, value: string | { word: string }];
+/** One line of the specifications: its name, and a value that is the same in all languages, a word, or a calculated time. */
+export type Row = [name: string, value: string | { word: string } | { months: number }];
 
 /** What the viewer says, in the language of the page. */
 export type Words = {
