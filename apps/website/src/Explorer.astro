@@ -28,7 +28,6 @@ const { steps } = words;
           </filter>
         </svg>
         <Picture id="still" src={still(product.slug)} widths={[800, 1600]} sizes="(min-width: 64rem) 60rem, 100vw" formats={['webp']} fallbackFormat="jpg" quality={88} loading="eager" fetchpriority="high" alt={about('photos.white.shows')} />
-        {product.slug === 'split-keyboard-air-se' && <button id="load-model" hidden>{t('load')}</button>}
         <canvas id="model" tabindex="0" role="application" aria-label={t('title')} aria-describedby="keys" data-3d hidden></canvas>
         <p id="keys" class="unseen" data-3d hidden>{about('usage')}</p>
         <div id="selection" hidden>
@@ -108,14 +107,7 @@ const { steps } = words;
   const level = 'IntersectionObserver' in window && 'ResizeObserver' in window ? detect() : 'none';
   section.dataset.ready = 'true';
   show(level === 'none' ? 'picture' : 'loading');
-  const start = document.getElementById('load-model');
-  if (start && level !== 'none') {
-    start.hidden = false;
-    start.onclick = () => {
-      start.hidden = true;
-      open(level === 'weak').then(() => document.getElementById('model')!.focus({ preventScroll: true }));
-    };
-  } else if (level !== 'none') {
+  if (level !== 'none') {
     const near = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       near.disconnect();
