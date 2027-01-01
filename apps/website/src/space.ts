@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import stills from '../../../media/stills.json';
 import { share, type Still } from './light';
 import { outside } from './outside';
-import { loadModel } from './stage';
+import { load, loadModel } from './stage';
 
 // "View in your space" on Android: the product stands on the desk that the camera sees, in real size.
 
@@ -89,7 +89,7 @@ export async function show(session: XRSession, file: string, overlay: HTMLElemen
     await renderer.xr.setSession(session);
 
     const [model, parts, eye] = await Promise.all([
-      loadModel(`${file}.glb`), fetch(`${file}.json`).then(response => response.json()), session.requestReferenceSpace('viewer'),
+      loadModel(`${file}.glb`), load(`${file}.json`).then(response => response.json()), session.requestReferenceSpace('viewer'),
     ]);
     place.add(...joined(outside(model, parts, slug)));
     const ray = await session.requestHitTestSource!({ space: eye });

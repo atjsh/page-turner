@@ -5,7 +5,7 @@ import { createCable } from './cables';
 import { cancel, request } from '@things/assembly-guide/frames';
 import { halves, inner } from './outside';
 import { createShade } from './shadow';
-import { angles, createStage, direction, loadModel, photo } from './stage';
+import { angles, createStage, direction, load, loadModel, photo } from './stage';
 
 // The 3D viewer of a product page: loads the model, plays the opening sequence, finds parts, presses keys.
 
@@ -14,15 +14,10 @@ const element = (id: string) => document.getElementById(id)!;
 export async function mount(product: Product, words: Words, weak: boolean, lost: (gone: boolean) => void) {
   const { viewer } = product;
   const file = import.meta.env.BASE_URL.replace(/\/?$/, '/') + product.slug;
-  const answer = async (kind: string) => {
-    const response = await fetch(file + kind);
-    if (!response.ok) throw new Error(product.slug + kind + ': ' + response.status);
-    return response;
-  };
   const [model, parts, shades] = await Promise.all([
     loadModel(file + '.glb'),
-    answer('.json').then((response): Promise<Part[]> => response.json()),
-    answer('.shade').then(response => response.arrayBuffer()),
+    load(file + '.json').then((response): Promise<Part[]> => response.json()),
+    load(file + '.shade').then(response => response.arrayBuffer()),
   ]);
   model.updateMatrixWorld(true);
   const canvas = element('model') as HTMLCanvasElement;

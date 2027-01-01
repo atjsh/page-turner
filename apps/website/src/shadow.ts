@@ -12,6 +12,8 @@ export function createShade(bytes: Uint8Array<ArrayBuffer>, model: Group, parts:
   const meshes = closed(model, parts);
   const [columns, rows] = pieces(still);
   const { from, cell, counts } = grid(meshes);
+  // With a file for another viewer the picture stays.
+  if (bytes.length !== columns * rows + counts[0] * counts[1] * counts[2]) throw new Error('The shade does not fit the model');
   const air = new Data3DTexture(bytes.subarray(columns * rows), ...counts as [number, number, number]);
   air.format = RedFormat;
   air.magFilter = air.minFilter = LinearFilter;

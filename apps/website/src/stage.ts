@@ -10,7 +10,14 @@ import { bounce, filmShader, rays, type Still } from './light';
 
 ShaderChunk.tonemapping_pars_fragment = ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', filmShader);
 
-export const loadModel = async (url: string) => (await new GLTFLoader().loadAsync(url)).scene as Group;
+/** Asks the server whether a kept file is still right: the files of a product belong together, and to this viewer. */
+export async function load(url: string) {
+  const response = await fetch(url, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response;
+}
+
+export const loadModel = async (url: string) => (await new GLTFLoader().parseAsync(await (await load(url)).arrayBuffer(), '')).scene as Group;
 
 /** Direction from the model to the camera, in degrees from the USB side and above the desk. */
 export function direction(angle: number, elevation: number) {
