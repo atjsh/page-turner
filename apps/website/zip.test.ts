@@ -97,7 +97,7 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-pro-sls')))
   }
   assert.ok(Object.keys(all).every(name => !name.startsWith('cover-')));
 });
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls'))) test(`${slug}: every keycap and both cutting sheets`, () => {
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls'))) test(`${slug}: every keycap`, () => {
   const root = `../../hardware/${slug}`;
   const caps = rows(readFileSync(`${root}/manual/caps.csv`, 'utf8'));
   const keys = rows(readFileSync(`${root.replace(/-120$/, '-air')}/enclosure/keys.csv`, 'utf8')).filter(key => key.key !== 'cover');
@@ -108,6 +108,4 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls')))
     return Array(Number(count ?? 1)).fill(cap);
   });
   assert.deepEqual(prints.sort(), caps.map(row => row.file).sort());
-  const cuts = files(`${slug}-cut`);
-  for (const sheet of ['sheet-1.svg', 'sheet-2.svg']) assert.deepEqual(cuts[sheet], readFileSync(`${root}/cut/${sheet}`));
 });

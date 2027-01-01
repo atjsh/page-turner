@@ -38,14 +38,38 @@ pub const WIRE_SPACE: Wire = Wire {
     arm: size(10.3, 1.),
     thick: size(1.2, 0.2),
 };
-/// Holes of sheet and foil beside the domes: x, y, radius.
+/// The rubber sheet of the K120 in the frame of the plan, the same in the Korean and the US unit, each within 0.5.
+/// Holes: x, y, radius.
 pub const HOLES: [[f64; 3]; 8] = [
-    [26., 57.2, 3.75],
-    [105., 57.2, 3.75],
-    [181., 57.2, 3.75],
-    [257., 57.2, 3.75],
-    [330., 57.2, 3.75],
-    [392., 75., 4.5],
-    [393., 58., 6.],
-    [413., 58., 4.5],
+    [35.0, 76.0, 2.3],
+    [27.1, 58.5, 3.9],
+    [105.3, 58.3, 3.9],
+    [181.8, 58.3, 3.9],
+    [258.4, 58.5, 3.9],
+    [330.5, 58.4, 3.9],
+    [392.4, 75.9, 2.3],
+    [412.5, 58.9, 3.9],
 ];
+/// Windows: x, x, y, y.
+pub const WINDOWS: [[f64; 4]; 3] = [
+    [43.9, 52.6, 55.9, 60.9],
+    [213.0, 220.5, 94.8, 102.5],
+    [389.8, 398.1, 56.2, 61.0],
+];
+/// The sheet consists of these blocks.
+pub const BLOCKS: [[f64; 4]; 3] = [
+    [0.5, 350.0, -1.7, 95.0],
+    [12.3, 350.0, 90.0, 121.0],
+    [349.0, 432.0, -1.5, 94.8],
+];
+/// Notches in its edge: round ones at the screws, x, y, radius, and a square one.
+pub const ROUND: [[f64; 3]; 7] = [
+    [104.2, 122.3, 5.7],
+    [217.0, 122.5, 5.5],
+    [329.1, 122.3, 5.7],
+    [111.0, -5.8, 5.0],
+    [216.5, -6.0, 5.0],
+    [322.0, -5.7, 5.5],
+    [425.0, -4.6, 5.4],
+];
+pub const NOTCH: [f64; 4] = [342.3, 363.2, -9.0, 2.8];

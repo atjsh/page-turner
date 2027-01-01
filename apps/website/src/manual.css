@@ -132,6 +132,44 @@
   margin: 0;
 }
 
+/* The plans of the K120 and their measures: as wide as the window, and never so small that they cannot be read. */
+.manual .plan {
+  width: min(80rem, 100vw - 3rem);
+  margin: 1.75rem 0;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  overflow-x: auto;
+}
+
+.manual .plan img {
+  width: 100%;
+  min-width: 64rem;
+  max-width: none;
+  margin: 0 auto 1.5rem;
+}
+
+.manual .plan img[src*="pieces"], .manual .two img {
+  min-width: 40rem;
+  max-width: 56rem;
+}
+
+@media (min-width: 64rem) {
+  .manual .two {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .manual .two > p {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .manual .two img {
+    min-width: 0;
+  }
+}
+
 /* The keys of one half with what Fn does. Both halves have the same scale, and the letters are at least 10 px high on a phone. */
 .manual .keys {
   display: block;
@@ -1201,6 +1239,36 @@
 
   .manual p:has(> img) + table td {
     padding-right: 3mm;
+  }
+
+  .manual .plan {
+    display: block;
+    left: 0;
+    transform: none;
+    width: auto;
+    overflow: visible;
+  }
+
+  .manual .plan img, .manual .plan img[src*="pieces"], .manual .two img {
+    min-width: 0;
+    margin: 0 auto;
+  }
+
+  /* The whole sheets lie along the paper, on a page of their own. */
+  .manual .plan.along {
+    width: 170mm;
+    height: 255mm;
+    margin: 0;
+    overflow: hidden;
+    break-before: page;
+    break-after: page;
+  }
+
+  .along > div {
+    position: absolute;
+    width: 255mm;
+    transform-origin: 0 0;
+    transform: translateX(170mm) rotate(90deg);
   }
 
   /* What belongs together stays on one page. */

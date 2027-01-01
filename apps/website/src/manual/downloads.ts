@@ -106,7 +106,6 @@ export const downloads = Object.entries(products).flatMap(([slug, { board, firmw
   ...(Array.isArray(board) ? ['sls'] as const : ['sls', 'mjf', 'fdm', 'resin'] as const).map(way => ({ slug, name: `${slug}-${way}`, files: () => prints(slug, way) })),
   ...typeof board === 'string' ? [{ slug, name: `${slug}-board`, files: () => folder(`hardware/${board}/gerber`) }]
     : board.map(side => ({ slug, name: `${slug}${side === 'solid' ? '' : `-${side}`}-board`, files: () => order(slug, side) })),
-  ...slug.endsWith('-120') ? [{ slug, name: `${slug}-cut`, files: () => folder(`hardware/${slug}/cut`) }] : [],
   {
     slug, name: `${slug}-firmware`,
     files: () => Object.fromEntries([...firmware.map(image => `${image}.uf2`), 'LICENSES.txt'].map(name => [name, read(`firmware/images/${name}`)])),

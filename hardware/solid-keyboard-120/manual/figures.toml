@@ -889,7 +889,7 @@ arrow = [
 [[figure]]
 name = "singles"
 view = [-8, 52, 0]
-size = [600, 380]
+size = [450, 285]
 show = ["S/PCB", "S/Gold", "S/Sheet/*", "S/Domes/*"]
 focus = ["S/Sheet/*", "S/Domes/*"]
 move = [
@@ -897,17 +897,17 @@ move = [
 ]
 hand = ["S/Sheet/1", "S/Sheet/2", "S/Sheet/3", "S/Sheet/4", "S/Sheet/5", "S/Sheet/6", "S/Sheet/7", "S/Sheet/8", "S/Sheet/9", "S/Sheet/10"]
 thin = ["S/Domes/*", "S/Sheet/*"]
-mark = [
-  { at = "S/Domes/1", text = "1", to = [0, -28] },
-  { at = "S/Domes/2", text = "2", to = [0, -28] },
-  { at = "S/Domes/3", text = "3", to = [0, -28] },
-  { at = "S/Domes/4", text = "4", to = [0, -28] },
-  { at = "S/Domes/5", text = "5", to = [0, -28] },
-  { at = "S/Domes/6", text = "6", to = [0, -28] },
-  { at = "S/Domes/7", text = "7", to = [0, -28] },
-  { at = "S/Domes/8", text = "8", to = [0, 30] },
-  { at = "S/Domes/9", text = "9", to = [0, 30] },
-  { at = "S/Domes/10", text = "10", to = [0, 30] },
+label = [
+  { text = "Ctrl", at = ["S/Domes/1"], to = [-40, 0] },
+  { text = "L Opt", at = ["S/Domes/2"], to = [0, 30] },
+  { text = "L Cmd", at = ["S/Domes/3"], to = [0, 46] },
+  { text = "\\", at = ["S/Domes/4"], to = [0, -28] },
+  { text = "Del", at = ["S/Domes/5"], to = [0, -28] },
+  { text = "R Shift", at = ["S/Domes/6"], to = [62, -40] },
+  { text = "Fn", at = ["S/Domes/7"], to = [36, 0] },
+  { text = "Space", at = ["S/Domes/8"], to = [0, 28] },
+  { text = "R Cmd", at = ["S/Domes/9"], to = [0, 28] },
+  { text = "R Opt", at = ["S/Domes/10"], to = [0, 46] },
 ]
 
 [[figure]]

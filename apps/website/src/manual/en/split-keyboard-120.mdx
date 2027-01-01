@@ -44,7 +44,7 @@ import Edges from './keyboard-120/edges.mdx';
 | Contents | File |
 |---|---|
 | SLS prints | [`split-keyboard-120-sls.zip`](../split-keyboard-120-sls.zip) |
-| Cutting drawings | [`split-keyboard-120-cut.zip`](../split-keyboard-120-cut.zip) |
+| Cutting plan, full size | [`split-keyboard-120-cut.pdf`](../split-keyboard-120-cut.pdf) |
 | Left board | [`split-keyboard-120-left-board.zip`](../split-keyboard-120-left-board.zip) |
 | Right board | [`split-keyboard-120-right-board.zip`](../split-keyboard-120-right-board.zip) |
 | Firmware | [`split-keyboard-120-firmware.zip`](../split-keyboard-120-firmware.zip) |
@@ -61,15 +61,15 @@ import Edges from './keyboard-120/edges.mdx';
 
 ![A U with two equal arms. Measure the width from centre to centre](../solid-keyboard-120/measure.en.svg)
 
-1. Reuse the wires from left <kbd>Shift</kbd> and <kbd>Enter</kbd> if they fit, and the original <kbd>Space</kbd> wire for the right <kbd>Space</kbd>.
+1. Reuse the wires from left <kbd>Shift</kbd> and <kbd>Enter</kbd> if they fit, and the <kbd>Space</kbd> wire of the Korean K120 for the right <kbd>Space</kbd>. That of the US K120 is too wide.
 2. For the others, bend 1.2 mm steel wire into a U with two square bends. Use the widths in the table. Cut both arms to 10.3 mm from the centre of the bar.
 3. Lay each wire on a flat surface. Both arms and the bar must touch it.
 
-## Check the drawings
+## Check the cutting plan
 
-Print `sheet-1.svg` and `sheet-2.svg` on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure the line on both sheets. It must be **100 mm**.
+Print [`split-keyboard-120-cut.pdf`](../split-keyboard-120-cut.pdf) on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure both lines on each page. They must be **100 mm**.
 
-Lay each layer on the drawings. If the domes or dots do not line up with the circles, stop before cutting.
+Lay each layer on the print. If the domes or dots do not line up with the circles, stop before cutting.
 
 ## Try the parts first
 
@@ -94,20 +94,70 @@ Order each board separately.
 
 ## Cut the sheet and foils
 
-### Cut the main pieces
+Cut along the dashed lines in the order of their numbers. The white parts stay. The lines are the same for both keyboards.
 
-![The rubber sheet and the separate domes over the left board](../split-keyboard-120/l-sheet.svg) ![The rubber sheet and the separate domes over the right board](../split-keyboard-120/r-sheet.svg)
+<div class="plan along"><div>
 
-1. Place drawing 1 under each layer in turn, domes up and black dots down. Centre the domes, dots and spacer holes in the circles.
-2. Cut all three layers along the solid lines, including the notches and screw holes. Remove the domes marked ×. Trim the small rubber pegs flush.
-3. Cut out W in the foil and spacer only if ink runs through it. Leave the rubber sheet intact there.
+**Korean K120**
 
-### Cut the numbered pieces
+![The whole rubber sheet of the Korean K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-korean.svg)
 
-![Separate pieces over both boards](../split-keyboard-120/singles.svg)
+**US K120**
 
-1. Use drawing 2 for the 12 numbered pieces. Centre each outline on the dome. Cut along the line on all three layers, including any corners and parts of screw holes.
-2. Keep the three layers of each piece together by number. Match each to the small map on drawing 2. For a spare use an unused dome other than <kbd>Num Lock</kbd>.
+![The whole rubber sheet of the US K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-us.svg)
+
+</div></div>
+
+| Cut | Rubber sheet | Contact foil and spacer |
+|---|---|---|
+| 1, 2, 4–10 | Cut | Cut |
+| 3 | Leave whole | Cut only if ink runs through it |
+
+All measures are in mm and start at the middle of a dome. They also work without the print.
+
+### Cut the openings
+
+![A screw hole midway between two domes](../split-keyboard-120/cut-holes.svg) ![The opening round Caps Lock](../split-keyboard-120/cut-caps.svg) ![The opening above Tab on the left half](../split-keyboard-120/cut-window-left.svg) ![The opening above the backslash on the right half](../split-keyboard-120/cut-window-right.svg)
+
+1. Lay one layer on the print, domes up and black dots down. Centre the domes, dots and spacer holes in the circles and tape the corners.
+2. Cut holes 1, each midway between two domes, and opening 2. Cut openings 3 as in the table.
+
+### Cut the outline
+
+![A notch midway between two number keys](../split-keyboard-120/cut-notch.svg)
+
+1. Cut 4 between <kbd>Backspace</kbd> and <kbd>Insert</kbd>. Keep the right part for the single domes.
+2. Cut the rear 5 with its notches, the sides 6 and 7 and the front 8.
+3. Trim the small rubber pegs flush.
+
+<div class="plan two">
+
+![The left part of the outline with its measures](../split-keyboard-120/cut-left.svg)
+
+![The right part of the outline with its measures](../split-keyboard-120/cut-right.svg)
+
+</div>
+
+### Separate the halves
+
+![The rear part of the line between the halves with its measures](../split-keyboard-120/cut-halves-rear.svg) ![The front part of the line with its measures](../split-keyboard-120/cut-halves-front.svg)
+
+1. Cut along both lines 9. The narrow strip beside <kbd>B</kbd> goes.
+
+### Cut the single domes
+
+![One single dome with its measures](../split-keyboard-120/cut-piece.svg)
+
+1. Cut the 12 single domes along the lines marked 10, on all three layers. The name after the arrow is the key each one goes to, with L for left and R for right.
+2. Keep the three layers of each piece together with the name of its key. For a spare use an unused dome other than <kbd>Num Lock</kbd>.
+
+<div class="plan">
+
+![The twelve single domes with their measures. The arrow points to the key each one goes to](../split-keyboard-120/cut-pieces.svg)
+
+![The places of the single domes on the two boards](../split-keyboard-120/cut-places.svg)
+
+</div>
 
 <Contact />
 
@@ -264,20 +314,20 @@ The left half uses the XIAO nRF52840, the right half the XIAO nRF52840 Plus.
 ![The spacer taped to the foil, with the black dot in the middle of its opening. Turn the pair over onto the copper contact](../solid-keyboard-120/foil.en.svg) ![The outlines and screw holes aligned with both boards](../split-keyboard-120/main-foil.svg)
 
 1. Turn the taped pair over. **The black dots face down towards the copper. The spacer goes between the dots and the board.**
-2. Place the loose pieces by number as on drawing 2. Centre each dot over its contact. Check that the gold shows evenly around each dot at the four corners and in the middle.
+2. Place the single pieces by the names of their keys. Centre each dot over its contact. Check that the gold shows evenly around each dot at the four corners and in the middle.
 
 <Edges />
 
 ### Left: lay the rubber sheet
 
-![The left sheet and pieces 1 to 4 with domes up](../split-keyboard-120/l-sheet.svg) ![The individual pieces over the numbered places on both boards](../split-keyboard-120/singles.svg)
+![The left sheet and four single pieces with domes up](../split-keyboard-120/l-sheet.svg) ![The single pieces over their places on both boards, with the names of their keys](../split-keyboard-120/singles.svg)
 
 1. Lay the rubber sheet on the foil, **domes up**. Place pieces 1 to 4 over their matching dots.
 2. Check that all 28 domes sit over their dots and the screw holes are clear.
 
 ### Right: lay the rubber sheet
 
-![The right sheet and pieces 5 to 12 with domes up](../split-keyboard-120/r-sheet.svg) ![The individual pieces over the numbered places on both boards](../split-keyboard-120/singles.svg)
+![The right sheet and eight single pieces with domes up](../split-keyboard-120/r-sheet.svg) ![The single pieces over their places on both boards, with the names of their keys](../split-keyboard-120/singles.svg)
 
 1. Lay the rubber sheet on the foil, **domes up**. Place pieces 5 to 12 over their matching dots.
 2. Check that all 34 domes sit over their dots and the screw holes are clear.

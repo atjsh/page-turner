@@ -12,7 +12,6 @@ import Warnings from './keyboard-120/warnings.mdx';
 import Tools from './keyboard-120/tools.mdx';
 import Open from './keyboard-120/open.mdx';
 import Trial from './keyboard-120/trial.mdx';
-import Cut from './keyboard-120/cut.mdx';
 import Contact from './keyboard-120/contact.mdx';
 import Edges from './keyboard-120/edges.mdx';
 import Foil from './keyboard-120/foil.mdx';
@@ -46,7 +45,7 @@ import Foil from './keyboard-120/foil.mdx';
 | Contents | File |
 |---|---|
 | SLS prints | [`solid-keyboard-120-sls.zip`](../solid-keyboard-120-sls.zip) |
-| Cutting drawings | [`solid-keyboard-120-cut.zip`](../solid-keyboard-120-cut.zip) |
+| Cutting plan, full size | [`solid-keyboard-120-cut.pdf`](../solid-keyboard-120-cut.pdf) |
 | Board | [`solid-keyboard-120-board.zip`](../solid-keyboard-120-board.zip) |
 | Firmware | [`solid-keyboard-120-firmware.zip`](../solid-keyboard-120-firmware.zip) |
 
@@ -66,11 +65,13 @@ import Foil from './keyboard-120/foil.mdx';
 2. For the others, bend 1.2 mm steel wire into a U with two square bends. Use the widths in the table. Cut both arms to 10.3 mm from the centre of the bar.
 3. Lay each wire on a flat surface. Both arms and the bar must touch it.
 
-## Check the drawings
+## Check the cutting plan
 
-Print `sheet-1.svg` and `sheet-2.svg` on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure the line on both sheets. It must be **100 mm**.
+Print [`solid-keyboard-120-cut.pdf`](../solid-keyboard-120-cut.pdf) on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure both lines on each page. They must be **100 mm**.
 
-Lay each layer on the drawings. If the domes or dots do not line up with the circles, stop before cutting.
+Lay page 2 over page 1 so that the long line and both rings meet. Tape the pages together.
+
+Lay each layer on the print. If the domes or dots do not line up with the circles, stop before cutting.
 
 ## Try the parts first
 
@@ -92,7 +93,64 @@ Print the remaining parts in PA12 nylon by SLS. The unit is mm. `x30` at the end
 
 ## Cut the sheet and foils
 
-<Cut count={10} />
+Cut along the dashed lines in the order of their numbers. The white parts stay. The lines are the same for both keyboards.
+
+<div class="plan along"><div>
+
+**Korean K120**
+
+![The whole rubber sheet of the Korean K120 with the name of every key and the numbered cuts](../solid-keyboard-120/cut-korean.svg)
+
+**US K120**
+
+![The whole rubber sheet of the US K120 with the name of every key and the numbered cuts](../solid-keyboard-120/cut-us.svg)
+
+</div></div>
+
+| Cut | Rubber sheet | Contact foil and spacer |
+|---|---|---|
+| 1, 2, 4–9 | Cut | Cut |
+| 3 | Leave whole | Cut only if ink runs through it |
+
+All measures are in mm and start at the middle of a dome. They also work without the print.
+
+### Cut the openings
+
+![A screw hole midway between two domes](../solid-keyboard-120/cut-holes.svg) ![The opening round Caps Lock](../solid-keyboard-120/cut-caps.svg) ![The opening below 7](../solid-keyboard-120/cut-window.svg)
+
+1. Lay one layer on the print, domes up and black dots down. Centre the domes, dots and spacer holes in the circles and tape the corners.
+2. Cut holes 1, each midway between two domes, and opening 2. Cut opening 3 as in the table.
+
+### Cut the outline
+
+![A notch midway between two number keys](../solid-keyboard-120/cut-notch.svg)
+
+1. Cut 4 between <kbd>Backspace</kbd> and <kbd>Insert</kbd>. Keep the right part for the single domes.
+2. Cut the rear 5 with its notches, the sides 6 and 7 and the front 8.
+3. Trim the small rubber pegs flush.
+
+<div class="plan two">
+
+![The left part of the outline with its measures](../solid-keyboard-120/cut-left.svg)
+
+![The right part of the outline with its measures](../solid-keyboard-120/cut-right.svg)
+
+</div>
+
+### Cut the single domes
+
+![One single dome with its measures](../solid-keyboard-120/cut-piece.svg)
+
+1. Cut the 10 single domes along the lines marked 9, on all three layers. The name after the arrow is the key each one goes to, with L for left and R for right.
+2. Keep the three layers of each piece together with the name of its key. For a spare use an unused dome other than <kbd>Num Lock</kbd>.
+
+<div class="plan">
+
+![The ten single domes with their measures. The arrow points to the key each one goes to](../solid-keyboard-120/cut-pieces.svg)
+
+![The places of the single domes on the board](../solid-keyboard-120/cut-places.svg)
+
+</div>
 
 <Contact />
 
@@ -204,9 +262,9 @@ Print the remaining parts in PA12 nylon by SLS. The unit is mm. `x30` at the end
 
 ### Lay the rubber sheet
 
-![The sheet and the ten separate pieces with domes up](../solid-keyboard-120/sheet.svg) ![The individual pieces over the numbered places on the board](../solid-keyboard-120/singles.svg)
+![The sheet and the ten single pieces with domes up](../solid-keyboard-120/sheet.svg) ![The single pieces over their places on the board, with the names of their keys](../solid-keyboard-120/singles.svg)
 
-1. Lay the rubber sheet on the foil, **domes up**. Place each loose piece over its matching dot, using the numbers on drawing 2.
+1. Lay the rubber sheet on the foil, **domes up**. Place each single piece over its dot by the name of its key.
 2. Check that all 60 domes sit over their dots and the screw holes are clear.
 
 ## Close the case

@@ -44,7 +44,7 @@ import Edges from './keyboard-120/edges.mdx';
 | 내용 | 파일 |
 |---|---|
 | SLS 출력물 | [`split-keyboard-120-sls.zip`](../../../split-keyboard-120/split-keyboard-120-sls.zip) |
-| 재단 도면 | [`split-keyboard-120-cut.zip`](../../../split-keyboard-120/split-keyboard-120-cut.zip) |
+| 실제 크기 재단 도면 | [`split-keyboard-120-cut.pdf`](../../../split-keyboard-120/split-keyboard-120-cut.pdf) |
 | 왼쪽 기판 | [`split-keyboard-120-left-board.zip`](../../../split-keyboard-120/split-keyboard-120-left-board.zip) |
 | 오른쪽 기판 | [`split-keyboard-120-right-board.zip`](../../../split-keyboard-120/split-keyboard-120-right-board.zip) |
 | 펌웨어 | [`split-keyboard-120-firmware.zip`](../../../split-keyboard-120/split-keyboard-120-firmware.zip) |
@@ -61,13 +61,13 @@ import Edges from './keyboard-120/edges.mdx';
 
 ![다리 길이가 같은 U자 철사. 너비는 양쪽 다리 중심 사이의 거리입니다](../solid-keyboard-120/measure.ko.svg)
 
-1. 왼쪽 <kbd>Shift</kbd>와 <kbd>Enter</kbd>의 철사는 치수가 맞으면 그대로 쓰세요. 원래 <kbd>Space</kbd>의 철사는 오른쪽 <kbd>Space</kbd>에 쓰세요.
+1. 왼쪽 <kbd>Shift</kbd>와 <kbd>Enter</kbd>의 철사는 치수가 맞으면 그대로 쓰세요. 한국어판 K120의 <kbd>Space</kbd> 철사는 오른쪽 <kbd>Space</kbd>에 쓰세요. 영문판의 철사는 너무 넓습니다.
 2. 나머지는 지름 1.2 mm 강선을 표의 너비에 맞춰 직각으로 두 번 구부려 U자로 만드세요. 두 다리 모두 가로대 중심에서 10.3 mm가 되게 자르세요.
 3. 평평한 곳에 놓았을 때 두 다리와 가로대가 모두 바닥에 닿아야 합니다.
 
-## 도면 크기 확인하기
+## 재단 도면 확인하기
 
-`sheet-1.svg`와 `sheet-2.svg`를 A4 용지에 가로 방향으로 **100%** 크기로 인쇄하세요. 용지에 맞추는 설정은 끄세요. 두 장 모두 기준선 길이가 **100 mm**여야 합니다.
+[`split-keyboard-120-cut.pdf`](../../../split-keyboard-120/split-keyboard-120-cut.pdf)를 A4 용지에 가로 방향으로 **100%** 크기로 인쇄하세요. 용지에 맞추는 설정은 끄세요. 쪽마다 기준선 두 개의 길이가 모두 **100 mm**여야 합니다.
 
 시트와 필름을 한 장씩 도면에 겹쳐 보세요. 돔이나 검은 점이 원과 맞지 않으면 자르지 마세요.
 
@@ -94,20 +94,70 @@ import Edges from './keyboard-120/edges.mdx';
 
 ## 시트와 필름 자르기
 
-### 큰 조각 자르기
+점선을 따라 번호 순서대로 자르세요. 흰 부분을 남깁니다. 자르는 선은 두 키보드가 같습니다.
 
-![왼쪽 기판 위에 놓을 고무 시트와 따로 잘라 낸 돔](../split-keyboard-120/l-sheet.svg) ![오른쪽 기판 위에 놓을 고무 시트와 따로 잘라 낸 돔](../split-keyboard-120/r-sheet.svg)
+<div class="plan along"><div>
 
-1. 돔은 위로, 검은 점은 아래로 향하게 놓으세요. 도면 1을 한 장씩 번갈아 밑에 깔고 돔과 검은 점, 간격 필름의 구멍을 원 가운데에 맞추세요.
-2. 세 장 모두 실선을 따라 자르세요. 가장자리 홈과 나사 구멍도 자르세요. × 표시가 있는 돔은 떼어 내고 작은 고무 돌기는 바닥에 맞춰 자르세요.
-3. W 안에 인쇄 배선이 있을 때만 접점 필름과 간격 필름에 W 모양으로 구멍을 내세요. 고무 시트의 이 부분은 그대로 두세요.
+**한국어판 K120**
 
-### 번호가 있는 조각 자르기
+![키 이름과 자르는 순서를 적은 한국어판 K120의 고무 시트 전체](../split-keyboard-120/cut-korean.svg)
 
-![양쪽 기판 위에 놓을 조각들](../split-keyboard-120/singles.svg)
+**영문판 K120**
 
-1. 도면 2에서 번호가 있는 조각 12개를 찾으세요. 돔마다 윤곽선을 중심에 맞추고 세 장 모두 선을 따라 자르세요. 모서리의 홈과 나사 구멍 일부도 그대로 자르세요.
-2. 세 장씩 번호별로 모아 도면 2의 작은 배치도에서 자리를 확인하세요. 여분이 필요하면 <kbd>Num Lock</kbd>을 제외한 나머지 돔 중에서 고르세요.
+![키 이름과 자르는 순서를 적은 영문판 K120의 고무 시트 전체](../split-keyboard-120/cut-us.svg)
+
+</div></div>
+
+| 번호 | 고무 시트 | 접점 필름과 간격 필름 |
+|---|---|---|
+| 1, 2, 4–10 | 자르기 | 자르기 |
+| 3 | 그대로 두기 | 인쇄 배선이 지나갈 때만 자르기 |
+
+치수는 모두 돔 한가운데에서 잰 거리이며 단위는 mm입니다. 인쇄한 도면이 없어도 이 치수로 자를 수 있습니다.
+
+### 구멍 자르기
+
+![두 돔의 한가운데에 있는 나사 구멍](../split-keyboard-120/cut-holes.svg) ![Caps Lock 둘레의 구멍](../split-keyboard-120/cut-caps.svg) ![왼쪽 절반의 Tab 위쪽 구멍](../split-keyboard-120/cut-window-left.svg) ![오른쪽 절반의 백슬래시 위쪽 구멍](../split-keyboard-120/cut-window-right.svg)
+
+1. 돔은 위로, 검은 점은 아래로 향하게 한 장을 도면 위에 놓으세요. 돔과 검은 점, 간격 필름의 구멍을 원 가운데에 맞추고 모서리를 테이프로 붙이세요.
+2. 두 돔의 한가운데마다 있는 1번 구멍과 2번 구멍을 자르세요. 3번 구멍은 표를 보고 자르세요.
+
+### 바깥쪽 자르기
+
+![숫자 키 두 개의 한가운데에 있는 홈](../split-keyboard-120/cut-notch.svg)
+
+1. <kbd>Backspace</kbd>와 <kbd>Insert</kbd> 사이의 4번을 자르세요. 오른쪽 부분은 낱개 돔을 잘라 낼 때 쓰세요.
+2. 뒤쪽 5번을 홈까지 자르고 양옆의 6번과 7번, 앞쪽의 8번을 자르세요.
+3. 작은 고무 돌기는 바닥에 맞춰 자르세요.
+
+<div class="plan two">
+
+![왼쪽 부분의 치수](../split-keyboard-120/cut-left.svg)
+
+![오른쪽 부분의 치수](../split-keyboard-120/cut-right.svg)
+
+</div>
+
+### 좌우 나누기
+
+![좌우를 나누는 선의 뒤쪽 부분과 치수](../split-keyboard-120/cut-halves-rear.svg) ![좌우를 나누는 선의 앞쪽 부분과 치수](../split-keyboard-120/cut-halves-front.svg)
+
+1. 두 줄로 된 9번을 모두 자르세요. <kbd>B</kbd> 옆의 좁은 띠는 버리세요.
+
+### 낱개 돔 자르기
+
+![낱개 돔 하나의 치수](../split-keyboard-120/cut-piece.svg)
+
+1. 낱개 돔 12개를 10번 선을 따라 세 장 모두 자르세요. 화살표 뒤의 이름이 돔을 놓을 키입니다. L은 왼쪽, R은 오른쪽입니다.
+2. 세 장씩 모아 키 이름을 적어 두세요. 여분이 필요하면 <kbd>Num Lock</kbd>을 제외한 나머지 돔 중에서 고르세요.
+
+<div class="plan">
+
+![낱개 돔 12개의 치수. 화살표 뒤가 돔을 놓을 키입니다](../split-keyboard-120/cut-pieces.svg)
+
+![양쪽 기판에서 낱개 돔을 놓을 자리](../split-keyboard-120/cut-places.svg)
+
+</div>
 
 <Contact />
 
@@ -264,22 +314,22 @@ import Edges from './keyboard-120/edges.mdx';
 ![간격 필름을 접점 필름에 테이프로 붙이면 구멍 가운데로 검은 점이 보입니다. 두 장을 함께 뒤집어 구리 접점 위에 놓습니다](../solid-keyboard-120/foil.ko.svg) ![양쪽 기판에 가장자리와 나사 구멍을 맞춘 모습](../split-keyboard-120/main-foil.svg)
 
 1. 테이프로 붙인 두 장을 함께 뒤집으세요. **검은 점이 아래쪽 구리 접점을 향하고, 검은 점과 기판 사이에 간격 필름이 와야 합니다.**
-2. 도면 2의 번호에 맞춰 조각을 놓고 검은 점을 접점 한가운데에 맞추세요. 네 모서리와 가운데에서 점 둘레로 금빛 접점이 고르게 보이는지 확인하세요.
+2. 낱개 조각을 키 이름에 맞춰 놓고 검은 점을 접점 한가운데에 맞추세요. 네 모서리와 가운데에서 점 둘레로 금빛 접점이 고르게 보이는지 확인하세요.
 
 <Edges />
 
 ### 왼쪽: 고무 시트 올리기
 
-![돔이 위로 오게 놓은 왼쪽 고무 시트와 1~4번 조각](../split-keyboard-120/l-sheet.svg) ![양쪽 기판 위의 번호에 맞춰 놓을 조각](../split-keyboard-120/singles.svg)
+![돔이 위로 오게 놓은 왼쪽 고무 시트와 낱개 조각 네 개](../split-keyboard-120/l-sheet.svg) ![양쪽 기판에서 낱개 조각을 놓을 자리와 키 이름](../split-keyboard-120/singles.svg)
 
-1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓으세요. 1~4번 조각을 번호가 맞는 검은 점 위에 놓으세요.
+1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓으세요. 낱개 조각 네 개를 키 이름에 맞춰 검은 점 위에 놓으세요.
 2. 돔 28개가 모두 검은 점 위에 있고 나사 구멍이 가려지지 않았는지 확인하세요.
 
 ### 오른쪽: 고무 시트 올리기
 
-![돔이 위로 오게 놓은 오른쪽 고무 시트와 5~12번 조각](../split-keyboard-120/r-sheet.svg) ![양쪽 기판 위의 번호에 맞춰 놓을 조각](../split-keyboard-120/singles.svg)
+![돔이 위로 오게 놓은 오른쪽 고무 시트와 낱개 조각 여덟 개](../split-keyboard-120/r-sheet.svg) ![양쪽 기판에서 낱개 조각을 놓을 자리와 키 이름](../split-keyboard-120/singles.svg)
 
-1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓으세요. 5~12번 조각을 번호가 맞는 검은 점 위에 놓으세요.
+1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓으세요. 낱개 조각 여덟 개를 키 이름에 맞춰 검은 점 위에 놓으세요.
 2. 돔 34개가 모두 검은 점 위에 있고 나사 구멍이 가려지지 않았는지 확인하세요.
 
 ## 케이스 닫기

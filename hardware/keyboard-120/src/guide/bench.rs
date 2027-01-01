@@ -9,7 +9,10 @@ pub fn pieces(g: &mut Guide, site: &Site) -> Result<()> {
     let mut bumps = vec![];
     let plate = rect(450., 135., 216., 57., 6.);
     let mut spacer = plate.clone();
-    for (name, [x, y]) in cut::domes()? {
+    for cut::Dome {
+        name, at: [x, y], ..
+    } in cut::domes()?
+    {
         let units = match name.as_str() {
             "LShift" | "Enter" => 2.25,
             "Back" | "N0" => 2.,
