@@ -26,7 +26,7 @@ export function createShade(bytes: Uint8Array<ArrayBuffer>, model: Group, parts:
   down.unpackAlignment = 1;
   down.needsUpdate = true;
   const uniforms = {
-    down: { value: down }, travel: { value: travel }, air: { value: air }, from: { value: from },
+    down: { value: down }, travel: { value: travel }, lowest: { value: 0 }, air: { value: air }, from: { value: from },
     cell: { value: new Vector3().fromArray(cell) }, whole: { value: new Vector3().fromArray(cell.map((n, axis) => n * counts[axis])) },
   };
 
@@ -35,6 +35,7 @@ export function createShade(bytes: Uint8Array<ArrayBuffer>, model: Group, parts:
   function press(keys: { box: Box3; depth: number }[]) {
     const data = down.image.data as Uint8Array;
     data.fill(0);
+    uniforms.lowest.value = (Math.min(...keys.map(({ box }) => box.min.y)) - from.y) / (cell[1] * counts[1]);
     for (const { box: { min, max }, depth } of keys) {
       if (!depth) continue;
       const [left, right] = [min.x, max.x].map(x => Math.floor((x - from.x) / cell[0]));
@@ -77,7 +78,7 @@ export function createShade(bytes: Uint8Array<ArrayBuffer>, model: Group, parts:
         uniform sampler3D air;
         uniform sampler2D down;
         uniform vec3 whole;
-        uniform float amount, hidden, travel;
+        uniform float amount, hidden, travel, lowest;
         centroid varying vec3 spot;
         varying float sunk;
         void main() {`)
@@ -86,7 +87,9 @@ export function createShade(bytes: Uint8Array<ArrayBuffer>, model: Group, parts:
           diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.87 ), hidden * amount );`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
           float key = travel * texture2D( down, spot.xz ).r;
-          float open = texture( air, spot + vec3( 0.0, max( 0.0, key - max( 0.0, sunk ) ) / whole.y, 0.0 ) ).r;
+          // The air goes down with the key, but not below all keys: the floor of the case would look into the case.
+          float moved = max( 0.0, key - max( 0.0, sunk ) ) * smoothstep( lowest - travel / whole.y, lowest, spot.y );
+          float open = texture( air, spot + vec3( 0.0, moved / whole.y, 0.0 ) ).r;
           if ( key > 0.0 ) open *= 1.0 - 0.4 * clamp( ( sunk - key ) / travel, 0.0, 1.0 );
           open = mix( 1.0, open, amount );
           reflectedLight.directDiffuse *= open;
