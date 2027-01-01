@@ -227,7 +227,8 @@ impl<'a> Scene<'a> {
             .iter()
             .map(|name| middle(&self.source(name)))
             .collect();
-        self.model.controller(unit.port, case, &lands, &solder);
+        self.model
+            .controller([unit.port, 0.], case, &lands, &solder);
 
         // The power switch sits on the board, the same way round everywhere.
         let group = self.stand.board.0;

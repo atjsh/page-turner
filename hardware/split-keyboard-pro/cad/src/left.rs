@@ -40,6 +40,7 @@ pub const DESIGN: Design = Design {
         pins: circuit::LEFT,
         antenna: [-4.6, 4.6],
         slot: [8.12, 14.12],
+        low: 0.,
     },
     outlet: None,
     switch: 37.85,

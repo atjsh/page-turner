@@ -235,7 +235,11 @@ pub fn deck(site: &Site) -> M {
     blanks(site, &mut deck);
     let bores: Vec<_> = screws.into_iter().map(|s| s.bore).collect();
     deck.cut(&union(&bores));
-    deck.add(&seat::post(&site.case, design.module.slot));
+    deck.add(&seat::post(
+        &site.case,
+        design.module.slot,
+        design.module.low,
+    ));
     if site.long() {
         // Length errors of a long print move it against the holders, which hang on their wires.
         for b in &site.bays {

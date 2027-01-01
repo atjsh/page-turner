@@ -59,6 +59,8 @@ pub struct Module {
     pub antenna: P,
     /// Slot of the board for the post of the deck that holds it down, x from and to.
     pub slot: P,
+    /// How much lower it and its port lie than usual, for room under a socket.
+    pub low: f64,
 }
 
 /// A part of the USB outlet, which only one board has.

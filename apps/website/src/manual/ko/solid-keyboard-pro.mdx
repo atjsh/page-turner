@@ -13,6 +13,12 @@ import Trial from './keyboard/pro-trial.mdx';
 import Assembled from './keyboard/assembled.mdx';
 import Epoxy from './keyboard/epoxy.mdx';
 import HolderTabs from './keyboard/holder-tabs.mdx';
+import Cell from './keyboard/pro-cell.mdx';
+import Fasten from './keyboard/pro-fasten.mdx';
+import Holders from './keyboard/pro-holders.mdx';
+import Joining from './keyboard/pro-joining.mdx';
+import Print from './keyboard/pro-print.mdx';
+import Shorts from './keyboard/pro-shorts.mdx';
 
 ## 범례
 
@@ -50,7 +56,7 @@ import HolderTabs from './keyboard/holder-tabs.mdx';
 
 ## 출력하기
 
-흰색 PA12 나일론을 SLS 방식으로 출력하세요. 단위는 mm입니다. 파일 이름 끝에 `x2`처럼 개수가 적혀 있으면 그만큼, 없으면 하나씩 출력하세요. 키캡은 먼저 몇 개만 끼워 보세요.
+<Print />
 
 ## 키캡 먼저 끼워 보기
 
@@ -121,11 +127,7 @@ import HolderTabs from './keyboard/holder-tabs.mdx';
 
 1. 소켓이 아래로 가게 기판을 놓으세요. 왼쪽 <kbd>Shift</kbd>와 <kbd>Enter</kbd>의 큰 구멍에 2u 스태빌라이저의 발을 걸고 철사가 뒤쪽을 향하게 하세요.
 
-### 짧은 스태빌라이저 고정하기
-
-![기판 아래의 스태빌라이저 나사와 와셔](../solid-keyboard-pro/fasteners.svg)
-
-1. 스태빌라이저가 기판에 밀착되게 잡고 아래에서 와셔와 나사 두 개씩으로 고정하세요.
+<Fasten />
 
 ### <kbd>Space</kbd> 스태빌라이저 끼우기
 
@@ -149,11 +151,7 @@ import HolderTabs from './keyboard/holder-tabs.mdx';
 
 ## 기판에 전선 연결하기
 
-소켓이 위를 향하게 놓으세요. 그림 위쪽이 키보드 뒤쪽이고 좌우가 바뀌어 보입니다. 이 면에서만 납땜하고 전선 끝이 키 쪽으로 튀어나오지 않게 하세요. 전선과 구멍 둘레를 함께 데운 뒤 실납을 대세요.
-
-소켓 위에 XIAO를 놓으세요. 부품은 위로, USB-C 단자는 키보드 앞쪽으로 향하게 하세요. XIAO 가장자리와 가장 가까운 전선 패드 줄 사이를 5 mm 띄우세요.
-
-기판에 적힌 숫자에서 선을 따라가면 연결할 구멍이 나옵니다. 예를 들어 D7은 7에 연결하세요. 가까운 구멍부터 시작하고 남은 구멍을 가리지 마세요.
+<Joining />
 
 ### D2, D19, D7
 
@@ -209,7 +207,7 @@ import HolderTabs from './keyboard/holder-tabs.mdx';
 
 1. 5V 전선을 기판의 5V에 납땜하세요. 흰 바탕에 적힌 G와 5V를 다시 확인하세요.
 
-키 쪽에서 보았을 때 왼쪽부터 홀더 1, 2입니다. 기판의 두 구멍에 가까운 탭에는 40 mm, 먼 탭에는 60 mm 전선을 쓰세요. 긴 전선은 홀더 뒤로 돌리세요.
+<Holders />
 
 <HolderTabs />
 
@@ -227,12 +225,7 @@ import HolderTabs from './keyboard/holder-tabs.mdx';
 
 ## 기판 확인하기
 
-### 합선 확인하기
-
-![XIAO의 5V, GND, 3V3 패드](../solid-keyboard-pro/probe.svg)
-
-1. USB 케이블과 배터리를 뺀 상태에서 도통 모드로 5V와 GND 사이, 3V3과 GND 사이를 재세요.
-2. 처음에 잠깐 울리는 것은 정상입니다. 계속 울리면 전원을 연결하기 전에 납땜한 곳을 확인하세요.
+<Shorts />
 
 ### 키 확인하기
 
@@ -296,11 +289,7 @@ import HolderTabs from './keyboard/holder-tabs.mdx';
 
 ## 배터리 넣기
 
-### 배터리 끼우기
-
-![+가 보이게 CR2032를 끼우는 그림](../solid-keyboard-pro/cell.svg)
-
-1. 전원을 끄고 키보드를 뒤집어 놓으세요. +가 보이게 배터리를 넓은 접점 반대쪽의 두 턱 밑에 밀어 넣고 넓은 접점 쪽을 누르세요.
+<Cell />
 
 ### 배터리 문 닫기
 

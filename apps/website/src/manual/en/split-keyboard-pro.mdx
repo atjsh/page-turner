@@ -1,0 +1,432 @@
+---
+description: How to order the two assembled boards, wire the XIAOs and fit the MX switches and keycaps of the Split Keyboard Pro.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import WireTable from '../WireTable.astro';
+import Coin from './keyboard/coin.mdx';
+import Warnings from './keyboard/pro-warnings.mdx';
+import Tools from './keyboard/pro-tools.mdx';
+import Trial from './keyboard/pro-trial.mdx';
+import Assembled from './keyboard/assembled.mdx';
+import BothXiaos from './keyboard/both-xiaos.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import HolderTabs from './keyboard/holder-tabs.mdx';
+import Cell from './keyboard/pro-cell.mdx';
+import Fasten from './keyboard/pro-fasten.mdx';
+import Holders from './keyboard/pro-holders.mdx';
+import Joining from './keyboard/pro-joining.mdx';
+import Print from './keyboard/pro-print.mdx';
+import Shorts from './keyboard/pro-shorts.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand, an arrow the direction and black the solder joint](../solid-keyboard-pro/legend.en.svg)
+
+## Warnings
+
+<Coin />
+
+<Warnings />
+
+## Part names and assembly order
+
+![The keyboard from the rear. Each half has a USB-C port at its outer end. The power slider of the left half is beside it, that of the right half beside one more USB-C port at its inner end](../split-keyboard-pro/rear.en.svg)
+
+Finish the right half first, then make the left half. The keys of the left half can only be checked with a finished right half. A step without “Right” or “Left” is for both halves, and its drawing shows the right half.
+
+## Parts and tools
+
+![Keycaps, deck, board, power slider, base and battery doors of the right half](../split-keyboard-pro/case-parts.en.svg)
+
+<PartTable language={props.language} product="split-keyboard-pro" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-pro" table={0} />
+
+The assembled boards include the switch sockets, the power switches and the small parts.
+
+<Tools length="2" split />
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`split-keyboard-pro-sls.zip`](../split-keyboard-pro-sls.zip) |
+| Left board | [`split-keyboard-pro-left-board.zip`](../split-keyboard-pro-left-board.zip) |
+| Right board | [`split-keyboard-pro-right-board.zip`](../split-keyboard-pro-right-board.zip) |
+| Firmware | [`split-keyboard-pro-firmware.zip`](../split-keyboard-pro-firmware.zip) |
+
+## Print the parts
+
+<Print />
+
+## Try a keycap first
+
+<Trial count="30" />
+
+## Order the boards
+
+The left and right boards are separate orders.
+
+<Assembled order="each of the two board downloads" finish="HASL" />
+
+In the preview, check that the sockets line up with the holes and the diode stripes with the bars.
+
+### Right: check K1 in the preview
+
+![The relay K1 at the edge of the board with its dot at pin 1](../split-keyboard-pro/relay.svg)
+
+1. The dot on K1 must be at the corner marked in black.
+
+## Fix the nuts
+
+The broad flat face of each nut faces up.
+
+### Insert the battery door nuts
+
+![A nut behind the slot in the upside-down deck](../split-keyboard-pro/door-nut.svg) ![The two slots at the front](../split-keyboard-pro/door-nuts.svg)
+
+1. Turn the bare deck over. Slide a nut into each slot beside a battery opening, from the rear towards the front.
+
+### Insert the case nuts
+
+![Lowering a nut beside a post and sliding it into the slot](../split-keyboard-pro/case-nut.svg) ![The nuts above the posts in the right base](../split-keyboard-pro/case-nuts-right.svg) ![The nuts above the posts in the left base](../split-keyboard-pro/case-nuts-left.svg)
+
+1. Lower each of the four nuts to the right of its post in the base.
+2. Slide it to the left into the slot. The hole in the nut must line up with the hole in the post.
+
+<Epoxy portion="only as much as you can use in that time" />
+
+## Install the firmware and check the XIAOs
+
+The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
+
+### Install the firmware
+
+![The RESET button to the left of the USB port](../split-keyboard-air/xiao-reset.svg)
+
+1. Connect one XIAO at a time to a computer with the USB cable and press the RESET button twice quickly. A drive named `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+2. Copy `split_keyboard_pro_right.uf2` from [`split-keyboard-pro-firmware.zip`](../split-keyboard-pro-firmware.zip) to the drive. For the left XIAO, copy `split_keyboard_pro_left.uf2`. The drive disappears by itself when the copy is complete. A message about a copy error or a drive that was not ejected is normal here.
+3. If you copied the wrong file, press RESET twice again and copy the right one.
+
+<BothXiaos />
+
+## Prepare the wires
+
+Cut flexible AWG30 wire to the lengths below. Strip 1.5 mm at both ends. Label each wire with tape.
+
+<WireTable language={props.language} product="split-keyboard-pro" kind="cuts" />
+
+### Right: solder the XIAO wires
+
+![The pads to solder on the right XIAO, with the USB-C port at the top](../split-keyboard-pro/xiao-pads-right.svg)
+
+1. Lay the XIAO with its components up. Solder the small edge pads of the Plus first, then the pads in the two rows. Use only the pads marked in black. Solder D3, D4 and D5 at the outer ends of the pads. Leave D16, D18 and D19 free.
+2. Run the wires away from the USB-C port. Keep the sides and back clear of solder. **The underside must stay flat.**
+3. In continuity mode, check that no two neighbouring pads beep.
+
+### Left: solder the XIAO wires
+
+![The pads to solder on the left XIAO, with the USB-C port at the top](../split-keyboard-pro/xiao-pads-left.svg)
+
+1. Solder the wires in the same way, and check the neighbouring pads.
+
+### Right: solder the 4396 wires
+
+![The pads G, B5, A5 and V of the 4396](../split-keyboard-pro/outlet-pads.svg)
+
+1. Solder wires to V, A5, B5 and G. Go by the letters printed on the 4396.
+
+## Fit the stabilisers and switches
+
+Grease the ends of each stabiliser wire and clip them into the stems. Both stems must move together.
+
+### Fit the short stabilisers
+
+![A 2u stabiliser above the right board](../split-keyboard-pro/stabilisers.svg) ![The stabiliser at Enter on the right board](../split-keyboard-pro/stabilisers-right.svg) ![The stabiliser at Shift on the left board](../split-keyboard-pro/stabilisers-left.svg)
+
+1. Lay the board with the sockets down. Hook the feet of a 2u stabiliser into the larger holes, at <kbd>Enter</kbd> on the right and at <kbd>Shift</kbd> on the left. The wire faces the rear.
+
+<Fasten />
+
+### Fit <kbd>Space</kbd>
+
+![The Space stabiliser above the front row of the right board](../split-keyboard-pro/space-right.svg) ![The Space stabiliser above the front row of the left board](../split-keyboard-pro/space-left.svg)
+
+1. Hook the 3u stabiliser into the right board and the last 2u stabiliser into the left board, with the wire at the rear.
+2. **Leave out the screws and washers for <kbd>Space</kbd>.** The deck holds the feet down.
+
+### Fit the deck over the board
+
+![Lowering the deck over the stabilisers](../split-keyboard-pro/deck.svg)
+
+1. Lower the deck onto the board. Check that the stabiliser stems move freely through the openings.
+
+### Insert the switches
+
+![The switches above the deck](../split-keyboard-pro/switches.svg) ![Lining up the two metal pins with the holes](../split-keyboard-pro/switch.svg)
+
+1. Support each socket from below. Line up the two metal pins with their holes and push the switch straight down until both catches click.
+2. If it resists, take it out and check the pins. Leave the keycaps off and turn the deck over.
+
+## Join the wires to the board
+
+<Joining />
+
+On the left half, lay the XIAO beside the holes 0 to 6.
+
+### Right: V, A5, B5, G
+
+![Wires from the 4396 to the board, V, A5, B5, G](../split-keyboard-pro/outlet.svg)
+
+1. Solder V, A5, B5, G of the 4396 to V, A5, B5, G.
+
+### Right: 5V
+
+![Wires from the right XIAO to the board, 5V](../split-keyboard-pro/join-right-1.svg)
+
+1. Solder 5V to 5V.
+
+### Right: GND
+
+![Wires from the right XIAO to the board, GND](../split-keyboard-pro/join-right-2.svg)
+
+1. Solder GND to G. Check the two pads with white backgrounds, G and 5V.
+
+### Right: 3V3
+
+![Wires from the right XIAO to the board, 3V3](../split-keyboard-pro/join-right-3.svg)
+
+1. Solder 3V3 to 3V.
+
+### Right: D2, D6, D10
+
+![Wires from the right XIAO to the board, D2, D6, D10](../split-keyboard-pro/join-right-4.svg)
+
+1. Solder D2, D6, D10 to 2, 6, 10, in that order.
+
+### Right: D12, D5, D9
+
+![Wires from the right XIAO to the board, D12, D5, D9](../split-keyboard-pro/join-right-5.svg)
+
+1. Solder D12, D5, D9 to 12, 5, 9, in that order.
+
+### Right: D1, D4, D8
+
+![Wires from the right XIAO to the board, D1, D4, D8](../split-keyboard-pro/join-right-6.svg)
+
+1. Solder D1, D4, D8 to 1, 4, 8, in that order.
+
+### Right: D11, D3, D17
+
+![Wires from the right XIAO to the board, D11, D3, D17](../split-keyboard-pro/join-right-7.svg)
+
+1. Solder D11, D3, D17 to 11, 3, 17, in that order.
+
+### Right: D0, D13, D7
+
+![Wires from the right XIAO to the board, D0, D13, D7](../split-keyboard-pro/join-right-8.svg)
+
+1. Solder D0, D13, D7 to 0, 13, 7, in that order.
+
+### Left: D6, D10
+
+![Wires from the left XIAO to the board, D6, D10](../split-keyboard-pro/join-left-1.svg)
+
+1. Solder D6, D10 to 6, 10, in that order.
+
+### Left: D5, D4
+
+![Wires from the left XIAO to the board, D5, D4](../split-keyboard-pro/join-left-2.svg)
+
+1. Solder D5, D4 to 5, 4, in that order.
+
+### Left: D3, D2
+
+![Wires from the left XIAO to the board, D3, D2](../split-keyboard-pro/join-left-3.svg)
+
+1. Solder D3, D2 to 3, 2, in that order.
+
+### Left: D1, D0
+
+![Wires from the left XIAO to the board, D1, D0](../split-keyboard-pro/join-left-4.svg)
+
+1. Solder D1, D0 to 1, 0, in that order.
+
+### Left: 3V3
+
+![Wires from the left XIAO to the board, 3V3](../split-keyboard-pro/join-left-5.svg)
+
+1. Solder 3V3 to 3V.
+
+### Left: GND
+
+![Wires from the left XIAO to the board, GND](../split-keyboard-pro/join-left-6.svg)
+
+1. Solder GND to G.
+
+### Left: 5V
+
+![Wires from the left XIAO to the board, 5V](../split-keyboard-pro/join-left-7.svg)
+
+1. Solder 5V to 5V. Check the two pads with white backgrounds, G and 5V.
+
+### Left: D7, D8, D9
+
+![Wires from the left XIAO to the board, D7, D8, D9](../split-keyboard-pro/join-left-8.svg)
+
+1. Solder D7, D8, D9 to 7, 8, 9, in that order.
+
+<Holders of=" of each half" />
+
+<HolderTabs steps="the next four steps" />
+
+### Right: battery holder 1
+
+![The long wire behind holder 1 on the right half](../split-keyboard-pro/holder-right-1.svg)
+
+1. Solder the wide tab to + and the narrow one to −. The longer wire goes to −.
+
+### Right: battery holder 2
+
+![The long wire behind holder 2 on the right half](../split-keyboard-pro/holder-right-2.svg)
+
+1. Solder the wide tab to + and the narrow one to −. The longer wire goes to +.
+
+### Left: battery holder 1
+
+![The long wire behind holder 1 on the left half](../split-keyboard-pro/holder-left-1.svg)
+
+1. Solder the wide tab to + and the narrow one to −. The longer wire goes to +.
+
+### Left: battery holder 2
+
+![The long wire behind holder 2 on the left half](../split-keyboard-pro/holder-left-2.svg)
+
+1. Solder the wide tab to + and the narrow one to −. The longer wire goes to +.
+
+## Check the board
+
+<Shorts />
+
+### Right: check the inner USB-C port
+
+![The pads V and G on the board](../split-keyboard-pro/port-check.svg)
+
+1. In continuity mode, measure between V and G on the board. It must not beep.
+2. Connect the XIAO to a computer with the USB cable and measure the voltage between V and G. It must be 0 V.
+3. Connect the XIAO for the left half to the 4396 with a cable. There must be about 5 V between V and G. It must be the same with the plug turned over.
+4. Unplug all cables.
+
+### Try the keys
+
+![Pressing the bare switch stems](../split-keyboard-pro/keys-press.svg)
+
+1. Connect the XIAO to a computer without pressing a key. For the left half, connect its XIAO to USB power and the finished right half to the computer.
+2. Press each switch and check its key. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+3. Unplug USB. If a key did not work, check for a bent pin and check its socket and the XIAO wires.
+
+## Put the parts into the base
+
+### Insert the power slider
+
+![Lowering the slider by the rear wall](../split-keyboard-pro/base-slider.svg)
+
+1. Lower the slider inside the rear wall with its slot up. Slide it back into the opening.
+
+Turn the deck key side up. Hold it 25 mm above the rim of the base. Keep the wires loose.
+
+### Seat the XIAO
+
+![Slipping the port under the rear lip](../split-keyboard-pro/base-xiao.svg)
+
+1. With the components up, raise the front of the XIAO. Slip the USB-C port under the lip and lower the front into its seat.
+
+### Right: seat the 4396
+
+![Slipping the port of the 4396 under the rear lip](../split-keyboard-pro/base-outlet.svg)
+
+1. Raise the front of the 4396. Slip its USB-C port under the lip and lower the front into its seat.
+
+### Right: insert the battery holders
+
+![The battery holders above their openings in the right base](../split-keyboard-pro/holders-right.svg)
+
+1. Lower the holders into the base with their openings down.
+2. Both wide tabs point towards the outer USB-C port.
+
+### Left: insert the battery holders
+
+![The battery holders above their openings in the left base](../split-keyboard-pro/holders-left.svg)
+
+1. Lower the holders into the base with their openings down.
+2. The wide tab of holder 1 points towards the outer USB-C port, that of holder 2 the other way.
+
+## Close the case
+
+### Lower the deck into the base
+
+![Fitting the rear edge first and lowering the front](../split-keyboard-pro/close.svg)
+
+1. Move the switch lever and slider to the same side. Fit the rear hooks under the lip with the front raised. Guide the lever into the slider slot.
+2. Tuck spare wire in front of the XIAO, clear of posts and sockets. Lower the front. If the edges do not meet, lift the deck and check for trapped wires.
+3. Check that the slider moves the switch and turn it off.
+
+### Fit the case screws
+
+![Screws between the switches of the right half](../split-keyboard-pro/case-screws-right.svg) ![Screws between the switches of the left half](../split-keyboard-pro/case-screws-left.svg)
+
+1. Insert the screws from above. Tighten each only until its head touches.
+
+## Fit the keycaps
+
+### Press on the right keycaps
+
+![Lowering the keycaps onto the switches of the right half](../split-keyboard-pro/caps-on-right.svg)
+
+1. Match the long sides to the thick lines in the map. Press each cap straight down.
+2. Press each stabilised key in the middle and at both ends. It must come back up freely.
+
+<CapMap language={props.language} product="split-keyboard-pro" half="R" />
+
+### Press on the left keycaps
+
+![Lowering the keycaps onto the switches of the left half](../split-keyboard-pro/caps-on-left.svg)
+
+1. Press them on in the same way.
+
+<CapMap language={props.language} product="split-keyboard-pro" half="L" />
+
+<CapTable language={props.language} product="split-keyboard-pro" />
+
+## Insert the batteries
+
+<Cell />
+
+### Close the battery doors
+
+![Hooking in the back and fastening the front](../solid-keyboard-pro/door.svg)
+
+1. Use `left-door-1` at the outer end of the left half, `right-door-2` at the outer end of the right half and `left-door-2-x2` at both inner ends. Hook in the rear of each door first. Lower the front and tighten its screw only until the head touches.
+
+## Stick on the rings (optional)
+
+### Stick on the ring for a magnetic stand
+
+![Sticking a ring into the round place in the underside of the right half](../split-keyboard-pro/ring.svg)
+
+1. Clean the round place in the underside and stick a metal ring for MagSafe accessories, 55 to 56 mm across, in its middle.
+2. If the ring is thicker than 0.5 mm, also stick on rubber feet near the corners, but not on the battery doors. They must be thicker than the part of the ring that stands out.
+
+## Turn it on for the first time
+
+### Turn it on and try the keys
+
+![Seen from the rear, pushing the power slider towards the USB-C port beside it](../split-keyboard-pro/power.svg)
+
+1. Turn both halves on. Push each power slider towards the USB-C port beside it. The halves connect to each other by themselves.
+2. In the Bluetooth settings of the computer, choose `Split Keyboard Pro` and press keys on both halves.
+
+How to use it is in the [user guide](../guide/).

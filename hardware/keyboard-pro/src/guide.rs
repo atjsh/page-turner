@@ -1,7 +1,7 @@
 //! Parts of the assembly and user guides, in the floor frame. The wiring views look at the
 //! underside of the deck with the XIAO lying in front of its pads, port towards the front.
 use crate::{
-    Design,
+    Design, Module,
     board::{MODULE, foot},
     case::{self, Unit},
     mx::{self, BOARD, THICK},
@@ -51,6 +51,68 @@ fn lead(
     Ok(())
 }
 
+/// Where a lead runs over the bench from `a` on the XIAO to `b` over its hole, and whether it crosses the shield.
+/// The leads of a column bow aside one beyond the other, so that each can be seen from end to end.
+fn bow(s: &str, m: &Module, pin: &str, a: DVec3, b: DVec3) -> (Vec<[f64; 2]>, bool) {
+    let place = |c: &crate::Column| c.pins.iter().position(|p| *p == pin);
+    let (column, row) = (m.columns.iter().enumerate())
+        .find_map(|(i, c)| Some((i, place(c)? as f64)))
+        .unwrap();
+    if s == "R" {
+        // Each column of holes lies in line with an edge of the XIAO.
+        let aside = match column {
+            0 => -1. - 1.3 * row,
+            1 => 1.4 * (4. - row),
+            _ => 1.2 * (7. - row),
+        };
+        let side = |t: f64, x: f64| [a.x + t * (b.x - a.x) + x, a.y + t * (b.y - a.y)];
+        // The innermost lead of the first column goes round the joint of 13.
+        let way = if column == 0 && row == 0. {
+            [side(0.2, -3.2), side(0.45, -2.4), side(0.75, -0.75)]
+        } else {
+            [
+                side(0.25, 0.75 * aside),
+                side(0.5, aside),
+                side(0.75, 0.75 * aside),
+            ]
+        };
+        return (way.into(), column == 1 && row < 4.);
+    }
+    // On the left the order of the holes is the reverse of that on the XIAO, so each lead goes round those before.
+    match column {
+        0 if row == 6. => (vec![], false),
+        0 => {
+            let k = 6. - row;
+            let last = b.y - 2.1 * k;
+            let round = [b.x - 1.1 - 0.95 * k, last + 0.7 * k];
+            (
+                vec![[b.x + 0.4 - 0.8 * k, last - 1.3 - 0.85 * k], round],
+                false,
+            )
+        }
+        1 => {
+            let k = 4. - row;
+            let first = a.y + 2.54 * (k + 2.);
+            let out = [a.x + 0.75 + 0.8 * k, first - 3.5 - 0.6 * k];
+            (
+                vec![out, [a.x + 0.3 + 0.7 * k, first + 1.2 + 0.6 * k]],
+                false,
+            )
+        }
+        _ => {
+            let k = 2. - row;
+            let first = b.y - 2.1 * k;
+            let mut way = vec![[b.x + 2.5 - 0.3 * k, first - 5.1 - 1.5 * k]];
+            if k > 0. {
+                // Clear of the joint before it.
+                way.insert(0, [a.x - 1.9, a.y + 2.2]);
+                way.push([b.x - 0.6 - 1.35 * k, first - 1. - 0.3 * k]);
+            }
+            (way, k > 0.)
+        }
+    }
+}
+
 fn bench(g: &mut Guide, name: &str, transform: impl Fn(DVec3) -> DVec3) {
     let ids: Vec<_> = g
         .parts
@@ -72,7 +134,7 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
     let (s, frame, m) = (tag(d), g.frame, &d.module);
     let pin = |name| {
         let [x, y] = foot::pin(name);
-        dvec3(m.x + x, frame.rear() - 11.88 + y, 2.78)
+        dvec3(m.x + x, frame.rear() - 11.88 + y, 2.78 - m.low)
     };
     let wires = foot::wires(m);
     // On the left the module lies beside the long outer column, in front of the two inner ones.
@@ -81,9 +143,15 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
         .filter(|w| s != "L" || w.2[0] > 0.)
         .map(|w| w.2[1] + MODULE)
         .fold(MODULE, f64::min);
-    let shift = if s == "L" { 12. } else { 0. };
+    let shift = if s == "L" { 4.5 } else { 0. };
     let front = g.parts[&format!("controller-{s}/XIAO black")].bounds()[0][1];
-    let turn = |p: DVec3| frame.level(dvec3(p.x + shift, first - 5. + front - p.y, LOW - 1. - p.z));
+    let turn = |p: DVec3| {
+        frame.level(dvec3(
+            p.x + shift,
+            first - 5. + front - p.y,
+            LOW - 1. - m.low - p.z,
+        ))
+    };
     bench(g, &format!("controller-{s}/"), turn);
     for (n, label, [x, y], _) in wires {
         let net = match label {
@@ -105,21 +173,39 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
         let above = frame.level(dvec3(m.x + x, MODULE + y, LOW - 3.8));
         let spread = match net.as_str() {
             "5V" => 2.,
-            "GND" => 0.,
             "3V3" => -2.,
             _ => 0.,
         };
+        let (way, over) = if s == "S" {
+            (vec![], false)
+        } else {
+            bow(s, m, n, a, above)
+        };
         let path = |lift: f64| {
             let out = a + dvec3(0., 1.2, -lift);
-            let middle = out.lerp(above, 0.5) + dvec3(spread, 0., 0.);
-            [a, out, middle, above, b]
+            if s == "S" {
+                let middle = out.lerp(above, 0.5) + dvec3(spread, 0., 0.);
+                return vec![a, out, middle, above, b];
+            }
+            let plan: Vec<_> = (way.iter().map(|&[x, y]| dvec3(x, y, 0.)))
+                .chain([above])
+                .collect();
+            let flat = |p: DVec3, q: DVec3| (p - q).truncate().length();
+            let mut gone = vec![flat(out, plan[0])];
+            for p in plan.windows(2) {
+                gone.push(gone[gone.len() - 1] + flat(p[0], p[1]));
+            }
+            let all = gone[gone.len() - 1];
+            let high = |(p, t): (&DVec3, &f64)| p.with_z(out.z + (above.z - out.z) * t / all);
+            let bent = plan.iter().zip(&gone).map(high);
+            [a, out].into_iter().chain(bent).chain([b]).collect()
         };
-        lead(g, cuts, s, &net, &path(1.1), SHORT)?;
+        // Over the shield, or beside it.
+        let (next, rest) = if over { (3.5, 2.7) } else { (1.1, 0.15) };
+        lead(g, cuts, s, &net, &path(next), SHORT)?;
         // Finished leads lie against the XIAO, below the next wire at crossings.
-        if s == "S" {
-            let laid = rounded(&path(0.15), 1.5);
-            g.floor(format!("{s}/Before/{net}"), tube(&laid, 0.2));
-        }
+        let laid = rounded(&path(rest), 1.5);
+        g.floor(format!("{s}/Before/{net}"), tube(&laid, 0.2));
     }
     for (i, c) in d.cells.iter().enumerate() {
         let id = format!("BT{}", i + 1);
@@ -169,10 +255,24 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
         for (pad, net) in usb.foot.pads.iter().zip(["V", "A5", "B5", "G"]) {
             let a = turn(dvec3(x + pad.x, frame.rear() - 15.6, 5.16));
             let b = frame.level(dvec3(x + pad.x, usb.at[1], LOW - 0.2));
-            lead(g, cuts, "USB", net, &[a, b], SHORT)?;
+            // Over the edge of the small board, then down to the hole.
+            let edge = dvec3(a.x, a.y + (b.y - a.y) * 0.4, a.z - 0.8);
+            let above = b.with_z(a.z + 1.);
+            lead(g, cuts, "USB", net, &[a, edge, above, b], SHORT)?;
         }
         let relay = part("K1");
         let [x, y] = relay.place([-2., -1.27]);
+        // The white relay is a part of its own beside the white print of the board.
+        let mut body = g.parts["board-R/Silkscreen"].clone();
+        let mut print = body.clone();
+        let [face, under] = [LOW, LOW - 1.].map(|z| frame.level(dvec3(0., 0., z)));
+        let depth = |p: [f64; 3]| (DVec3::from(p) - face).dot(under - face);
+        let high = |f: &[u32; 3]| f.iter().any(|&i| depth(body.points[i as usize]) > 0.1);
+        print.faces.retain(|f| !high(f));
+        let faces = body.faces.iter().filter(|f| high(f)).copied().collect();
+        body.faces = faces;
+        g.parts.insert("board-R/Silkscreen".into(), print);
+        g.parts.insert("board-R/Relay".into(), body);
         g.key("K1/Pin one", &cyl(x, y, 0.45, LOW - 3.1, LOW - 3.));
     }
     Ok(())
@@ -291,13 +391,13 @@ pub fn write(designs: &[Design], product: &str, twin: &str) -> Result<()> {
                 }
             }
         }
-        let port = |x| dvec3(x, g.frame.rear() + 0.01, PORT_Z);
+        let port = |x, low| dvec3(x, g.frame.rear() + 0.01, PORT_Z - low);
         if d.side != "L" {
-            desk::computer(&mut all, port(left + d.module.x));
+            desk::computer(&mut all, port(left + d.module.x, d.module.low));
         }
         if let Some(x) = d.outlet {
-            let a = port(left + x);
-            let b = port(designs[0].module.x);
+            let a = port(left + x, 0.);
+            let b = port(designs[0].module.x, designs[0].module.low);
             desk::cable(
                 &mut all,
                 "Use/Between the halves",

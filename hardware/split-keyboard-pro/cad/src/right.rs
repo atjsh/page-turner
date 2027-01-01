@@ -47,6 +47,8 @@ pub const DESIGN: Design = Design {
         antenna: [-4.6, 4.6],
         // The socket of Del leaves less room for the post.
         slot: [155.3, 159.7],
+        // The same socket reaches over the front of its port.
+        low: 0.31,
     },
     outlet: Some(10.85),
     switch: 32.05,

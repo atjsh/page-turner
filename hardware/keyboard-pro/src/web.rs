@@ -226,7 +226,7 @@ fn controller(model: &mut Model, unit: &Unit) {
             dvec3(x - (x - module.x).signum() * 0.3, y, 2.78)
         })
         .collect();
-    model.controller(module.x, &site.case, &lands, &solder);
+    model.controller([module.x, module.low], &site.case, &lands, &solder);
 }
 
 /// The board of the USB outlet hangs level under the main one.

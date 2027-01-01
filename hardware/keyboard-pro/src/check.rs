@@ -17,13 +17,13 @@ use std::fs;
 
 /// Parts that are joined, touch or stand nearer than the print error on purpose, with the least gap.
 #[rustfmt::skip]
-const NEAR: [(&str, &str, f64); 22] = [
+const NEAR: [(&str, &str, f64); 23] = [
     ("base", "deck", 0.), ("base", "board", 0.), ("base", "doors", 0.), ("base", "holders", 0.),
     ("base", "inboard", 0.), ("base", "inshell", 0.19), ("base", "nuts", 0.05), ("base", "outlet", 0.07),
     ("base", "screws", 0.23), ("base", "sockets", 0.19), ("deck", "board", 0.), ("deck", "door nuts", 0.),
     ("deck", "door screws", 0.19), ("deck", "holders", 0.11), ("deck", "inshield", 0.19), ("deck", "screws", 0.),
     ("deck", "stabilisers", 0.09), ("deck", "switches", 0.), ("doors", "door screws", 0.), ("doors", "holders", 0.21),
-    ("slider", "board", 0.26), ("slider", "power switch", 0.26),
+    ("inshell", "sockets", 0.30), ("slider", "board", 0.26), ("slider", "power switch", 0.26),
 ];
 /// Printed parts need this much room for their errors.
 const ROOM: f64 = 0.30;

@@ -1,0 +1,5 @@
+{
+  "stabiliser": { "type": "Cherry", "size": "3 × 2u + 1 × 3u", "left": 2, "right": 2 },
+  "screw": { "thread": "M1.6", "length": 5, "left": 6, "right": 6 },
+  "nut": { "thread": "M1.6", "left": 6, "right": 6 }
+}

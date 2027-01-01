@@ -1,0 +1,1082 @@
+# cargo run --release -p split-keyboard-pro-cad -- guide
+# cargo run --release -p assembly-guide -- split-keyboard-pro
+
+round = ["keycap-*"]
+wire = ["*/Wire/*", "*/Before/*"]
+joint = ["*/Joint/*"]
+
+[korean]
+"Left half" = "왼쪽 절반"
+"Right half" = "오른쪽 절반"
+"Outer USB-C" = "바깥쪽 USB-C"
+"Inner USB-C" = "안쪽 USB-C"
+"Power slider" = "전원 슬라이더"
+"Keycap" = "키캡"
+"Deck" = "상판"
+"Board" = "기판"
+"Base" = "하판"
+"Battery door" = "배터리 문"
+
+[[figure]]
+name = "hero"
+view = [0, 24, 0]
+size = [634, 400]
+show = ["keycap-*", "base-*", "deck-*"]
+eye = [[155.4, 47.7, 17], 970]
+thin = ["keycap-*"]
+
+[[figure]]
+name = "rear"
+view = [180, 38, 0]
+size = [570, 340]
+show = ["keycap-*", "base-*", "deck-*", "knob-*", "controller-*/Connector shield", "outlet-R/Connector shield"]
+thin = ["keycap-*"]
+label = [
+  { text = "Left half", at = [["deck-L/White nylon", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Right half", at = [["deck-R/White nylon", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Outer USB-C", at = [["controller-L/Connector shield", [0.5, 1, 0]]], to = [0, 52] },
+  { text = "Outer USB-C", at = [["controller-R/Connector shield", [0.5, 1, 0]]], to = [0, 52] },
+  { text = "Inner USB-C", at = [["outlet-R/Connector shield", [0.5, 1, 0]]], to = [14, 52] },
+  { text = "Power slider", at = [["knob-L/White nylon", [0.5, 1, 0.5]]], to = [-24, 30] },
+  { text = "Power slider", at = [["knob-R/White nylon", [0.5, 1, 0.5]]], to = [-30, 30] },
+]
+
+[[figure]]
+name = "front"
+view = [0, 45, 0]
+size = [500, 360]
+show = ["keycap-*", "base-*", "deck-*"]
+thin = ["keycap-*"]
+label = [
+  { text = "Left half", at = [["deck-L/White nylon", [0.5, 1, 1]]], to = [0, -34] },
+  { text = "Right half", at = [["deck-R/White nylon", [0.5, 1, 1]]], to = [0, -34] },
+  { text = "Fn", at = [["keycap-R37/White nylon", [0.75, 0.5, 1]]], to = [30, 0] },
+]
+
+[[figure]]
+name = "case-parts"
+view = [22, 29, 0]
+size = [500, 560]
+show = ["keycap-R*", "base-R/*", "deck-R/*", "knob-R/*", "board-R/Green resist", "screw-R*", "door-R*/White nylon", "door-screw-R*"]
+move = [
+  { parts = ["keycap-R*"], by = [0, 0, 87] },
+  { parts = ["knob-R/*"], by = [138, -15, -38] },
+  { parts = ["base-R/*"], by = [0, 0, -89] },
+  { parts = ["board-R/Green resist"], by = [0, 0, -43] },
+  { parts = ["screw-R*"], by = [0, 0, 28] },
+  { parts = ["door-R*/White nylon"], by = [0, 0, -134] },
+  { parts = ["door-screw-R*"], by = [0, 0, -152] },
+]
+label = [
+  { text = "Keycap", at = [["keycap-R18/White nylon", [1, 0.5, 0.5]]], to = [31, 0] },
+  { text = "Deck", at = [["deck-R/White nylon", [1, 0.55, 0.58]]], to = [32, 0] },
+  { text = "Board", at = [["board-R/Green resist", [1, 0.55, 0.5]]], to = [32, 0] },
+  { text = "Power slider", at = [["knob-R/White nylon", [1, 0.5, 0.5]]], to = [24, 0] },
+  { text = "Base", at = [["base-R/White nylon", [1, 0.5, 0.3]]], to = [36, 0] },
+  { text = "Battery door", at = [["door-R1/White nylon", [1, 0.5, 0.3]]], to = [30, 0] },
+]
+
+[[figure]]
+name = "door-nut"
+view = [-25, -46, 180]
+size = [500, 360]
+show = ["deck-R/*", "door-nut-R0/*"]
+file = "case"
+hand = ["door-nut-R0/*"]
+focus = ["door-nut-R0/*"]
+move = [{ parts = ["door-nut-R0/*"], play = ["Door nut", 0, 1], by = [0, 4.5, -13] }]
+frame = ["door-nut-R0/*"]
+crop = 13
+seconds = 2
+arrow = [{ from = [199.3525, 23, 1.5], to = [199.3525, 10, 4] }]
+
+[[figure]]
+name = "door-nuts"
+view = [-25, -46, 180]
+size = [500, 360]
+show = ["deck-R/*", "door-nut-R*"]
+hand = ["door-nut-R*"]
+focus = ["door-nut-R*"]
+move = [{ parts = ["door-nut-R*"], by = [0, 4.5, -13] }]
+arrow = [
+  { from = [199.3525, 23, 1.5], to = [199.3525, 10, 4] },
+  { from = [281.8, 23, 1.5], to = [281.8, 10, 4] },
+]
+
+[[figure]]
+name = "case-nut"
+view = [33, 42, 0]
+size = [320, 320]
+show = ["base-R/*", "nut-R3/*"]
+file = "case"
+hand = ["nut-R3/*"]
+focus = ["nut-R3/*"]
+move = [{ parts = ["nut-R3/*"], play = ["Case nut", 0, 1], by = [6, 0, 15] }]
+frame = ["nut-R3/*"]
+crop = 12
+seconds = 2.1
+arrow = [
+  { from = [268.1125, 37.555, 15.2632], to = [268.1125, 37.555, 7.2632] },
+  { from = [273.5625, 37.555, 3.7132], to = [265.8625, 37.555, 3.7132] },
+]
+mark = [
+  { text = "1", at = [265.0625, 37.555, 11.7132] },
+  { text = "2", at = [275.5625, 37.555, 3.7132] },
+]
+
+[[figure]]
+name = "case-nuts-right"
+view = [23, 45, 0]
+size = [600, 400]
+show = ["base-R/*", "nut-R*"]
+hand = ["nut-R*"]
+focus = ["nut-R*"]
+move = [{ parts = ["nut-R*"], by = [6, 0, 15] }]
+arrow = [
+  { from = [173.9125, 57.8272, 16.7756], to = [173.9125, 57.8272, 8.7756] },
+  { from = [292.0125, 59.425, 16.8593], to = [292.0125, 59.425, 8.8593] },
+  { from = [188.2125, 37.8546, 15.7289], to = [188.2125, 37.8546, 7.7289] },
+  { from = [268.1125, 37.555, 15.7132], to = [268.1125, 37.555, 7.7132] },
+]
+
+[[figure]]
+name = "stabilisers"
+view = [-18, 47, 0]
+size = [600, 400]
+show = ["board-R/Green resist", "stabiliser-R27/*"]
+file = "keys"
+hand = ["stabiliser-R27/*"]
+focus = ["stabiliser-R27/*"]
+move = [{ parts = ["stabiliser-R27/*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807] }]
+contact = [["stabiliser-*/Socket plastic", "board-*/Green resist", 0.14]]
+frame = ["stabiliser-R27/*"]
+crop = 11
+arrow = [{ from = [292.1685, 49.7579, 22.9416], to = [292.1685, 49.7579, 14.9416] }]
+
+[[figure]]
+name = "stabilisers-right"
+view = [-10, 41, 0]
+size = [500, 360]
+show = ["board-R/Green resist", "stabiliser-R*"]
+focus = ["stabiliser-R*"]
+hand = ["stabiliser-R*"]
+move = [{ parts = ["stabiliser-R*"], by = [0, -1.42, 27] }]
+arrow = [
+  { from = [292.1685, 49.7579, 33.9416], to = [292.1685, 49.7579, 15.9416] },
+  { from = [171.1125, 13.9099, 32.06], to = [171.1125, 13.9099, 14.06] },
+]
+
+[[figure]]
+name = "space-right"
+view = [-12, 44, 0]
+size = [600, 400]
+show = ["board-R/Green resist", "stabiliser-R*"]
+file = "keys"
+hand = ["stabiliser-R40/*"]
+focus = ["stabiliser-R40/*"]
+move = [{ parts = ["stabiliser-R40/*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807] }]
+frame = ["stabiliser-R40/*"]
+contact = [["stabiliser-*/Socket plastic", "board-*/Green resist", 0.14]]
+crop = 13
+arrow = [{ from = [171.1125, 13.9099, 21.06], to = [171.1125, 13.9099, 13.06] }]
+
+[[figure]]
+name = "deck"
+view = [-24, 34, 0]
+size = [600, 400]
+show = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic"]
+file = "keys"
+hand = ["deck-R/*", "door-nut-R*"]
+focus = ["deck-R/*", "door-nut-R*"]
+move = [{ parts = ["deck-R/*", "door-nut-R*"], play = ["Deck down", 0, 1], by = [0, -1.884, 35.95] }]
+seconds = 2.2
+arrow = [{ from = [227.4562, -6, 39], to = [227.4562, -6, 10] }]
+
+[[figure]]
+name = "switch"
+view = [-32, 45, 0]
+size = [500, 360]
+show = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R01/*"]
+hand = ["switch-R01/*"]
+focus = ["switch-R01/*"]
+move = [{ parts = ["switch-R01/*"], by = [0, -0.837376, 15.97807] }]
+frame = ["switch-R01/*"]
+crop = 19
+arrow = [{ from = [167.925, 84.284, 16.3023], to = [167.925, 84.284, 7.3023] }]
+
+[[figure]]
+name = "switches"
+view = [-22, 45, 0]
+size = [600, 400]
+show = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R*"]
+file = "keys"
+seconds = 3.6
+hand = ["switch-R*"]
+focus = ["switch-R*"]
+contact = [
+  ["switch-*/Switch stem", "board-*/Green resist", 0.08],
+  ["switch-*/Gold flash", "socket-*/Socket plastic", 0.0001],
+  ["switch-*/Switch stem", "socket-*/Socket plastic", 0.00001],
+  ["switch-*/Switch stem", "deck-*", 0.00001],
+]
+move = [
+  { parts = ["switch-R0*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0, 0.3] },
+  { parts = ["switch-R1*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.175, 0.475] },
+  { parts = ["switch-R2*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.35, 0.65] },
+  { parts = ["switch-R3*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.525, 0.825] },
+  { parts = ["switch-R4*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.7, 1] },
+]
+arrow = [{ from = [227.4562, -5, 28], to = [227.4562, -5, 8] }]
+
+[[figure]]
+name = "keys-press"
+view = [-14, 45, 0]
+size = [500, 360]
+show = ["deck-R/*", "switch-R*", "stabiliser-R*"]
+file = "keys"
+seconds = 3.2
+focus = ["switch-R21/*", "switch-R22/*", "switch-R23/*", "switch-R24/*"]
+hand = ["switch-R21/Pink stem", "switch-R22/Pink stem", "switch-R23/Pink stem", "switch-R24/Pink stem"]
+move = [
+  { parts = ["switch-R21/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0, 0.25] },
+  { parts = ["switch-R22/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0.25, 0.5] },
+  { parts = ["switch-R23/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0.5, 0.75] },
+  { parts = ["switch-R24/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0.75, 1] },
+]
+arrow = [
+  { from = [163.1625, 47.3347, 40.3658], to = [163.1625, 47.3347, 25.3658] },
+  { from = [182.2125, 47.3347, 40.3658], to = [182.2125, 47.3347, 25.3658] },
+  { from = [201.2625, 47.3347, 40.3658], to = [201.2625, 47.3347, 25.3658] },
+  { from = [220.3125, 47.3347, 40.3658], to = [220.3125, 47.3347, 25.3658] },
+]
+
+[[figure]]
+name = "xiao-pads-right"
+view = [0, 90, 0]
+size = [330, 340]
+show = ["controller-R/*", "R/Pin/D0", "R/Pin/D11", "R/Pin/D1", "R/Pin/D12", "R/Pin/D2", "R/Pin/D13", "R/Pin/D3", "R/Pin/D4", "R/Pin/D5", "R/Pin/D6", "R/Pin/D7", "R/Pin/D17", "R/Pin/D8", "R/Pin/D9", "R/Pin/D10", "R/Pin/3V3", "R/Pin/GND", "R/Pin/5V"]
+hide = ["controller-R/Solder finish"]
+focus = ["R/Pin/D0", "R/Pin/D11", "R/Pin/D1", "R/Pin/D12", "R/Pin/D2", "R/Pin/D13", "R/Pin/D3", "R/Pin/D4", "R/Pin/D5", "R/Pin/D6", "R/Pin/D7", "R/Pin/D17", "R/Pin/D8", "R/Pin/D9", "R/Pin/D10", "R/Pin/3V3", "R/Pin/GND", "R/Pin/5V"]
+black = ["R/Pin/D0", "R/Pin/D11", "R/Pin/D1", "R/Pin/D12", "R/Pin/D2", "R/Pin/D13", "R/Pin/D3", "R/Pin/D4", "R/Pin/D5", "R/Pin/D6", "R/Pin/D7", "R/Pin/D17", "R/Pin/D8", "R/Pin/D9", "R/Pin/D10", "R/Pin/3V3", "R/Pin/GND", "R/Pin/5V"]
+label = [
+  { text = "D0", at = ["R/Pin/D0"], to = [-32, 0] },
+  { text = "D11", at = ["R/Pin/D11"], to = [-60, 0] },
+  { text = "D1", at = ["R/Pin/D1"], to = [-32, 0] },
+  { text = "D12", at = ["R/Pin/D12"], to = [-60, 0] },
+  { text = "D2", at = ["R/Pin/D2"], to = [-32, 0] },
+  { text = "D13", at = ["R/Pin/D13"], to = [-60, 0] },
+  { text = "D3", at = ["R/Pin/D3"], to = [-32, 0] },
+  { text = "D4", at = ["R/Pin/D4"], to = [-32, 0] },
+  { text = "D5", at = ["R/Pin/D5"], to = [-32, 0] },
+  { text = "D6", at = ["R/Pin/D6"], to = [-32, 0] },
+  { text = "D7", at = ["R/Pin/D7"], to = [32, 0] },
+  { text = "D17", at = ["R/Pin/D17"], to = [60, 0] },
+  { text = "D8", at = ["R/Pin/D8"], to = [32, 0] },
+  { text = "D9", at = ["R/Pin/D9"], to = [32, 0] },
+  { text = "D10", at = ["R/Pin/D10"], to = [32, 0] },
+  { text = "3V3", at = ["R/Pin/3V3"], to = [32, 0] },
+  { text = "GND", at = ["R/Pin/GND"], to = [32, 0] },
+  { text = "5V", at = ["R/Pin/5V"], to = [32, 0] },
+]
+
+[[figure]]
+name = "outlet-pads"
+view = [180, -87, 0]
+size = [280, 270]
+show = ["Bench/outlet-R/*", "USB/Start/*"]
+focus = ["USB/Start/*"]
+black = ["USB/Start/*"]
+label = [
+  { text = "V", at = ["USB/Start/V"], to = [24, -30] },
+  { text = "A5", at = ["USB/Start/A5"], to = [8, -30] },
+  { text = "B5", at = ["USB/Start/B5"], to = [-8, -30] },
+  { text = "G", at = ["USB/Start/G"], to = [-24, -30] },
+]
+
+[[figure]]
+name = "outlet"
+view = [180, -87, 0]
+size = [400, 400]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/outlet-R/*", "USB/Wire/V", "USB/Wire/A5", "USB/Wire/B5", "USB/Wire/G", "USB/Joint/V", "USB/Joint/A5", "USB/Joint/B5", "USB/Joint/G", "USB/Start/V", "USB/Start/A5", "USB/Start/B5", "USB/Start/G"]
+frame = ["Bench/outlet-R/*", "USB/Joint/V", "USB/Joint/A5", "USB/Joint/B5", "USB/Joint/G"]
+crop = 3.2
+focus = ["USB/Wire/V", "USB/Wire/A5", "USB/Wire/B5", "USB/Wire/G", "USB/Joint/V", "USB/Joint/A5", "USB/Joint/B5", "USB/Joint/G", "USB/Start/V", "USB/Start/A5", "USB/Start/B5", "USB/Start/G"]
+thin = ["board-R/Silkscreen"]
+black = ["board-R/Silkscreen", "USB/Wire/V", "USB/Wire/A5", "USB/Wire/B5", "USB/Wire/G", "USB/Joint/V", "USB/Joint/A5", "USB/Joint/B5", "USB/Joint/G", "USB/Start/V", "USB/Start/A5", "USB/Start/B5", "USB/Start/G"]
+seconds = 4
+file = "wires-outlet"
+lay = [
+  ["USB/Wire/V"],
+  ["USB/Wire/A5"],
+  ["USB/Wire/B5"],
+  ["USB/Wire/G"],
+]
+label = [
+  { text = "V", at = ["USB/Start/V"], to = [9, 0] },
+  { text = "A5", at = ["USB/Start/A5"], to = [0, 15] },
+  { text = "B5", at = ["USB/Start/B5"], to = [-9, 0] },
+  { text = "G", at = ["USB/Start/G"], to = [-9, 0] },
+]
+
+[[figure]]
+name = "relay"
+view = [160, -48, 0]
+size = [500, 360]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "K1/*"]
+frame = ["K1/*"]
+crop = 15
+focus = ["K1/*", "board-R/Silkscreen", "board-R/Relay"]
+black = ["K1/*", "board-R/Silkscreen"]
+label = [{ text = "K1 · 1", at = ["K1/Pin one"], to = [76, 32] }]
+
+[[figure]]
+name = "join-right-1"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/5V", "R/Joint/5V", "R/Start/5V"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/5V", "R/Joint/5V", "R/Start/5V"]
+thin = ["board-R/Silkscreen"]
+black = ["board-R/Silkscreen", "R/Wire/5V", "R/Joint/5V", "R/Start/5V"]
+seconds = 1.5
+file = "wires-right"
+lay = [["R/Wire/5V"]]
+label = [{ text = "5V", at = ["R/Start/5V"], to = [-9, 0] }]
+
+[[figure]]
+name = "join-right-2"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/GND", "R/Joint/GND", "R/Start/GND", "R/Before/5V"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/GND", "R/Joint/GND", "R/Start/GND"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/GND", "R/Joint/GND", "R/Start/GND", "R/Before/*"]
+seconds = 1.5
+file = "wires-right"
+lay = [["R/Wire/GND"]]
+label = [{ text = "GND", at = ["R/Start/GND"], to = [-9, 0] }]
+
+[[figure]]
+name = "join-right-3"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/3V3", "R/Joint/3V3", "R/Start/3V3", "R/Before/5V", "R/Before/GND"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/3V3", "R/Joint/3V3", "R/Start/3V3"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/3V3", "R/Joint/3V3", "R/Start/3V3", "R/Before/*"]
+seconds = 1.5
+file = "wires-right"
+lay = [["R/Wire/3V3"]]
+label = [{ text = "3V3", at = ["R/Start/3V3"], to = [-9, 0] }]
+
+[[figure]]
+name = "join-right-4"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/D2", "R/Wire/D6", "R/Wire/D10", "R/Joint/D2", "R/Joint/D6", "R/Joint/D10", "R/Start/D2", "R/Start/D6", "R/Start/D10", "R/Before/5V", "R/Before/GND", "R/Before/3V3"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/D2", "R/Wire/D6", "R/Wire/D10", "R/Joint/D2", "R/Joint/D6", "R/Joint/D10", "R/Start/D2", "R/Start/D6", "R/Start/D10"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/D2", "R/Wire/D6", "R/Wire/D10", "R/Joint/D2", "R/Joint/D6", "R/Joint/D10", "R/Start/D2", "R/Start/D6", "R/Start/D10", "R/Before/*"]
+seconds = 3.8
+file = "wires-right"
+lay = [
+  ["R/Wire/D2"],
+  ["R/Wire/D6"],
+  ["R/Wire/D10"],
+]
+label = [
+  { text = "D2", at = ["R/Start/D2"], to = [-21, -6] },
+  { text = "D6", at = ["R/Start/D6"], to = [-9, 12] },
+  { text = "D10", at = ["R/Start/D10"], to = [-9, 0] },
+]
+
+[[figure]]
+name = "join-right-5"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/D12", "R/Wire/D5", "R/Wire/D9", "R/Joint/D12", "R/Joint/D5", "R/Joint/D9", "R/Start/D12", "R/Start/D5", "R/Start/D9", "R/Before/5V", "R/Before/GND", "R/Before/3V3", "R/Before/D2", "R/Before/D6", "R/Before/D10"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/D12", "R/Wire/D5", "R/Wire/D9", "R/Joint/D12", "R/Joint/D5", "R/Joint/D9", "R/Start/D12", "R/Start/D5", "R/Start/D9"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/D12", "R/Wire/D5", "R/Wire/D9", "R/Joint/D12", "R/Joint/D5", "R/Joint/D9", "R/Start/D12", "R/Start/D5", "R/Start/D9", "R/Before/*"]
+seconds = 3.8
+file = "wires-right"
+lay = [
+  ["R/Wire/D12"],
+  ["R/Wire/D5"],
+  ["R/Wire/D9"],
+]
+label = [
+  { text = "D12", at = ["R/Start/D12"], to = [21, 0] },
+  { text = "D5", at = ["R/Start/D5"], to = [-9, 0] },
+  { text = "D9", at = ["R/Start/D9"], to = [9, 0] },
+]
+
+[[figure]]
+name = "join-right-6"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/D1", "R/Wire/D4", "R/Wire/D8", "R/Joint/D1", "R/Joint/D4", "R/Joint/D8", "R/Start/D1", "R/Start/D4", "R/Start/D8", "R/Before/5V", "R/Before/GND", "R/Before/3V3", "R/Before/D2", "R/Before/D6", "R/Before/D10", "R/Before/D12", "R/Before/D5", "R/Before/D9"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/D1", "R/Wire/D4", "R/Wire/D8", "R/Joint/D1", "R/Joint/D4", "R/Joint/D8", "R/Start/D1", "R/Start/D4", "R/Start/D8"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/D1", "R/Wire/D4", "R/Wire/D8", "R/Joint/D1", "R/Joint/D4", "R/Joint/D8", "R/Start/D1", "R/Start/D4", "R/Start/D8", "R/Before/*"]
+seconds = 3.8
+file = "wires-right"
+lay = [
+  ["R/Wire/D1"],
+  ["R/Wire/D4"],
+  ["R/Wire/D8"],
+]
+label = [
+  { text = "D1", at = ["R/Start/D1"], to = [36, 0] },
+  { text = "D4", at = ["R/Start/D4"], to = [-9, 0] },
+  { text = "D8", at = ["R/Start/D8"], to = [9, 0] },
+]
+
+[[figure]]
+name = "join-right-7"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/D11", "R/Wire/D3", "R/Wire/D17", "R/Joint/D11", "R/Joint/D3", "R/Joint/D17", "R/Start/D11", "R/Start/D3", "R/Start/D17", "R/Before/5V", "R/Before/GND", "R/Before/3V3", "R/Before/D2", "R/Before/D6", "R/Before/D10", "R/Before/D12", "R/Before/D5", "R/Before/D9", "R/Before/D1", "R/Before/D4", "R/Before/D8"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/D11", "R/Wire/D3", "R/Wire/D17", "R/Joint/D11", "R/Joint/D3", "R/Joint/D17", "R/Start/D11", "R/Start/D3", "R/Start/D17"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/D11", "R/Wire/D3", "R/Wire/D17", "R/Joint/D11", "R/Joint/D3", "R/Joint/D17", "R/Start/D11", "R/Start/D3", "R/Start/D17", "R/Before/*"]
+seconds = 3.8
+file = "wires-right"
+lay = [
+  ["R/Wire/D11"],
+  ["R/Wire/D3"],
+  ["R/Wire/D17"],
+]
+label = [
+  { text = "D11", at = ["R/Start/D11"], to = [27, 0] },
+  { text = "D3", at = ["R/Start/D3"], to = [-9, 0] },
+  { text = "D17", at = ["R/Start/D17"], to = [-15, 0] },
+]
+
+[[figure]]
+name = "join-right-8"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/controller-R/*", "R/Wire/D0", "R/Wire/D13", "R/Wire/D7", "R/Joint/D0", "R/Joint/D13", "R/Joint/D7", "R/Start/D0", "R/Start/D13", "R/Start/D7", "R/Before/5V", "R/Before/GND", "R/Before/3V3", "R/Before/D2", "R/Before/D6", "R/Before/D10", "R/Before/D12", "R/Before/D5", "R/Before/D9", "R/Before/D1", "R/Before/D4", "R/Before/D8", "R/Before/D11", "R/Before/D3", "R/Before/D17"]
+frame = ["Bench/controller-R/*", "R/Joint/D0", "R/Joint/D11", "R/Joint/D1", "R/Joint/D12", "R/Joint/D2", "R/Joint/D13", "R/Joint/D3", "R/Joint/D4", "R/Joint/D5", "R/Joint/D6", "R/Joint/D7", "R/Joint/D17", "R/Joint/D8", "R/Joint/D9", "R/Joint/D10", "R/Joint/3V3", "R/Joint/GND", "R/Joint/5V"]
+crop = 3.2
+focus = ["R/Wire/D0", "R/Wire/D13", "R/Wire/D7", "R/Joint/D0", "R/Joint/D13", "R/Joint/D7", "R/Start/D0", "R/Start/D13", "R/Start/D7"]
+thin = ["board-R/Silkscreen", "R/Before/*"]
+black = ["board-R/Silkscreen", "R/Wire/D0", "R/Wire/D13", "R/Wire/D7", "R/Joint/D0", "R/Joint/D13", "R/Joint/D7", "R/Start/D0", "R/Start/D13", "R/Start/D7", "R/Before/*"]
+seconds = 3.8
+file = "wires-right"
+lay = [
+  ["R/Wire/D0"],
+  ["R/Wire/D13"],
+  ["R/Wire/D7"],
+]
+label = [
+  { text = "D0", at = ["R/Start/D0"], to = [-21, 0] },
+  { text = "D13", at = ["R/Start/D13"], to = [-18, 0] },
+  { text = "D7", at = ["R/Start/D7"], to = [21, -6] },
+]
+
+[[figure]]
+name = "holder-right-1"
+view = [180, -87, 0]
+size = [400, 400]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/holder-R0/*", "R/BT1/Wire/+", "R/BT1/Wire/G", "R/BT1/Joint/+", "R/BT1/Joint/G", "R/BT1/Start/+", "R/BT1/Start/G"]
+frame = ["Bench/holder-R0/*", "R/BT1/Joint/+", "R/BT1/Joint/G"]
+crop = 3.2
+focus = ["R/BT1/Wire/+", "R/BT1/Wire/G", "R/BT1/Joint/+", "R/BT1/Joint/G", "R/BT1/Start/+", "R/BT1/Start/G"]
+thin = ["board-R/Silkscreen"]
+black = ["board-R/Silkscreen", "R/BT1/Wire/+", "R/BT1/Wire/G", "R/BT1/Joint/+", "R/BT1/Joint/G", "R/BT1/Start/+", "R/BT1/Start/G"]
+seconds = 2.6
+file = "wires-right"
+lay = [
+  ["R/BT1/Wire/+"],
+  ["R/BT1/Wire/G"],
+]
+label = [
+  { text = "+", at = ["R/BT1/Start/+"], to = [-15, 0] },
+  { text = "−", at = ["R/BT1/Start/G"], to = [12, 0] },
+]
+
+[[figure]]
+name = "holder-right-2"
+view = [180, -87, 0]
+size = [400, 400]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "Bench/holder-R1/*", "R/BT2/Wire/+", "R/BT2/Wire/G", "R/BT2/Joint/+", "R/BT2/Joint/G", "R/BT2/Start/+", "R/BT2/Start/G"]
+frame = ["Bench/holder-R1/*", "R/BT2/Joint/+", "R/BT2/Joint/G"]
+crop = 3.2
+focus = ["R/BT2/Wire/+", "R/BT2/Wire/G", "R/BT2/Joint/+", "R/BT2/Joint/G", "R/BT2/Start/+", "R/BT2/Start/G"]
+thin = ["board-R/Silkscreen"]
+black = ["board-R/Silkscreen", "R/BT2/Wire/+", "R/BT2/Wire/G", "R/BT2/Joint/+", "R/BT2/Joint/G", "R/BT2/Start/+", "R/BT2/Start/G"]
+seconds = 2.6
+file = "wires-right"
+lay = [
+  ["R/BT2/Wire/+"],
+  ["R/BT2/Wire/G"],
+]
+label = [
+  { text = "+", at = ["R/BT2/Start/+"], to = [-9, 0] },
+  { text = "−", at = ["R/BT2/Start/G"], to = [21, 0] },
+]
+
+[[figure]]
+name = "port-check"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "board-R/Solder finish", "board-R/Silkscreen", "board-R/Relay", "USB/Joint/V", "USB/Joint/G", "USB/Joint/*"]
+frame = ["USB/Joint/*"]
+crop = 14
+focus = ["USB/Joint/V", "USB/Joint/G", "board-R/Silkscreen"]
+black = ["USB/Joint/V", "USB/Joint/G", "board-R/Silkscreen"]
+label = [
+  { text = "V", at = ["USB/Joint/V"], to = [40, 34] },
+  { text = "G", at = ["USB/Joint/G"], to = [-40, 34] },
+]
+hide = ["USB/Joint/A5", "USB/Joint/B5"]
+
+[[figure]]
+name = "base-slider"
+view = [24, 48, 0]
+size = [500, 360]
+show = ["base-R/*", "nut-R*", "knob-R/*"]
+file = "case"
+hand = ["knob-R/*"]
+focus = ["knob-R/*"]
+move = [{ parts = ["knob-R/*"], play = ["Slider", 0, 1], by = [0, -5, 12] }]
+seconds = 1.7
+frame = ["knob-R/*"]
+crop = 22
+arrow = [
+  { from = [171.4125, 87.5265, 14], to = [171.4125, 87.5265, 6] },
+  { from = [179.4125, 78.5265, 5], to = [179.4125, 89.5265, 5] },
+]
+
+[[figure]]
+name = "base-xiao"
+view = [30, 43, 0]
+size = [500, 360]
+show = ["base-R/*", "nut-R*", "knob-R/*", "controller-R/*"]
+file = "case"
+hand = ["controller-R/*"]
+focus = ["controller-R/*"]
+move = [{ parts = ["controller-R/*"], play = ["XIAO", 0, 1], by = [0, -4.5, 14], turn = [[0, 93.325, 0.81], [1, 0, 0], -20] }]
+seconds = 2
+frame = ["controller-R/*"]
+crop = 16
+arrow = [{ from = [299.3, 68, 16], to = [299.3, 75, 4] }]
+
+[[figure]]
+name = "base-outlet"
+view = [24, 43, 0]
+size = [500, 360]
+show = ["base-R/*", "nut-R*", "knob-R/*", "controller-R/*", "outlet-R/*"]
+file = "case"
+hand = ["outlet-R/*"]
+focus = ["outlet-R/*"]
+move = [{ parts = ["outlet-R/*"], play = ["Outlet", 0, 1], by = [0, -4.5, 14], turn = [[0, 94.8, 4.325], [1, 0, 0], -18] }]
+frame = ["outlet-R/*"]
+crop = 16
+seconds = 2.4
+arrow = [{ from = [154.9625, 72, 16], to = [154.9625, 80, 6] }]
+
+[[figure]]
+name = "holders-right"
+view = [-26, 40, 0]
+size = [600, 400]
+show = ["base-R/*", "nut-R*", "knob-R/*", "controller-R/*", "outlet-R/*", "holder-R*"]
+file = "case"
+hand = ["holder-R*"]
+focus = ["holder-R*"]
+move = [
+  { parts = ["holder-R0/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
+  { parts = ["holder-R1/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
+]
+seconds = 2.6
+contact = [["holder-R*", "base-R/*", 0.01]]
+arrow = [
+  { from = [213.0125, 13, 21], to = [213.0125, 13, 6] },
+  { from = [294.09, 13, 21], to = [294.09, 13, 6] },
+]
+
+[[figure]]
+name = "close"
+view = [45, 28, 0]
+size = [600, 400]
+show = ["base-R/*", "nut-R*", "knob-R/*", "controller-R/*", "outlet-R/*", "holder-R*", "deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R*"]
+file = "close"
+hand = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R*"]
+focus = ["deck-R/*", "switch-R*"]
+move = [{ parts = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R*"], play = ["Close", 0, 1], by = [0, -3, 5], turn = [[0, 93.5, 12.91], [1, 0, 0], -14] }]
+seconds = 2.6
+contact = [["deck-R/*", "base-R/*", 0.0001]]
+arrow = [{ from = [227.4562, -4, 29], to = [227.4562, -4, 8] }]
+
+[[figure]]
+name = "case-screws-right"
+view = [12, 55, 0]
+size = [600, 400]
+show = ["deck-R/*", "door-nut-R*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "power-switch-R/*", "board-R/Package", "board-R/Ceramic", "switch-R*", "base-R/*", "nut-R*", "screw-R*"]
+file = "keys"
+seconds = 2.3
+hand = ["screw-R*"]
+focus = ["screw-R*"]
+move = [
+  { parts = ["screw-R0/*"], play = ["Screw R0", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R1/*"], play = ["Screw R1", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R2/*"], play = ["Screw R2", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R3/*"], play = ["Screw R3", 0, 1], by = [0, -1.309, 24.966] },
+]
+contact = [["screw-R*", "deck-R/*", 0.02]]
+arrow = [
+  { from = [167.9125, 57.8272, 25.7756], to = [167.9125, 57.8272, 10.7756] },
+  { from = [286.0125, 59.425, 25.8593], to = [286.0125, 59.425, 10.8593] },
+  { from = [182.2125, 37.8546, 24.7289], to = [182.2125, 37.8546, 9.7289] },
+  { from = [262.1125, 37.555, 24.7132], to = [262.1125, 37.555, 9.7132] },
+]
+
+[[figure]]
+name = "caps-on-right"
+view = [-20, 41, 0]
+size = [600, 400]
+show = ["base-R/*", "deck-R/*", "switch-R*", "stabiliser-R*", "keycap-R*", "screw-R*"]
+file = "caps"
+hand = ["keycap-R*"]
+focus = ["keycap-R*"]
+move = [
+  { parts = ["keycap-R0*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0, 0.3] },
+  { parts = ["keycap-R1*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.175, 0.475] },
+  { parts = ["keycap-R2*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.35, 0.65] },
+  { parts = ["keycap-R3*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.525, 0.825] },
+  { parts = ["keycap-R4*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.7, 1] },
+]
+seconds = 3.6
+thin = ["keycap-R*"]
+arrow = [{ from = [227.4562, -4, 44], to = [227.4562, -4, 20] }]
+contact = [
+  ["keycap-*", "switch-*/Pink stem", 1.2],
+  ["keycap-*", "stabiliser-*/Switch stem", 3.6],
+]
+
+[[figure]]
+name = "case-nuts-left"
+view = [23, 45, 0]
+size = [600, 400]
+show = ["base-L/*", "nut-L*"]
+hand = ["nut-L*"]
+focus = ["nut-L*"]
+move = [{ parts = ["nut-L*"], by = [6, 0, 15] }]
+arrow = [
+  { from = [33.4, 57.3778, 16.752], to = [33.4, 57.3778, 8.752] },
+  { from = [128.3, 57.3778, 16.752], to = [128.3, 57.3778, 8.752] },
+  { from = [67.9, 37.8546, 15.7289], to = [67.9, 37.8546, 7.7289] },
+  { from = [124.5, 37.8546, 15.7289], to = [124.5, 37.8546, 7.7289] },
+]
+
+[[figure]]
+name = "stabilisers-left"
+view = [-10, 41, 0]
+size = [500, 360]
+show = ["board-L/Green resist", "stabiliser-L*"]
+focus = ["stabiliser-L*"]
+hand = ["stabiliser-L*"]
+move = [{ parts = ["stabiliser-L*"], by = [0, -1.42, 27] }]
+arrow = [
+  { from = [18.631, 32.931, 33.0597], to = [18.631, 32.931, 15.0597] },
+  { from = [118.45, 13.9071, 32.0627], to = [118.45, 13.9071, 14.0627] },
+]
+
+[[figure]]
+name = "space-left"
+view = [-12, 44, 0]
+size = [600, 400]
+show = ["board-L/Green resist", "stabiliser-L*"]
+file = "keys"
+hand = ["stabiliser-L44/*"]
+focus = ["stabiliser-L44/*"]
+move = [{ parts = ["stabiliser-L44/*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807] }]
+frame = ["stabiliser-L44/*"]
+contact = [["stabiliser-*/Socket plastic", "board-*/Green resist", 0.14]]
+crop = 13
+arrow = [{ from = [118.45, 13.9071, 21.0627], to = [118.45, 13.9071, 13.0627] }]
+
+[[figure]]
+name = "xiao-pads-left"
+view = [0, 90, 0]
+size = [330, 340]
+show = ["controller-L/*", "L/Pin/D0", "L/Pin/D1", "L/Pin/D2", "L/Pin/D3", "L/Pin/D4", "L/Pin/D5", "L/Pin/D6", "L/Pin/5V", "L/Pin/GND", "L/Pin/3V3", "L/Pin/D10", "L/Pin/D9", "L/Pin/D8", "L/Pin/D7"]
+hide = ["controller-L/Solder finish"]
+focus = ["L/Pin/D0", "L/Pin/D1", "L/Pin/D2", "L/Pin/D3", "L/Pin/D4", "L/Pin/D5", "L/Pin/D6", "L/Pin/5V", "L/Pin/GND", "L/Pin/3V3", "L/Pin/D10", "L/Pin/D9", "L/Pin/D8", "L/Pin/D7"]
+black = ["L/Pin/D0", "L/Pin/D1", "L/Pin/D2", "L/Pin/D3", "L/Pin/D4", "L/Pin/D5", "L/Pin/D6", "L/Pin/5V", "L/Pin/GND", "L/Pin/3V3", "L/Pin/D10", "L/Pin/D9", "L/Pin/D8", "L/Pin/D7"]
+label = [
+  { text = "D0", at = ["L/Pin/D0"], to = [-32, 0] },
+  { text = "D1", at = ["L/Pin/D1"], to = [-32, 0] },
+  { text = "D2", at = ["L/Pin/D2"], to = [-32, 0] },
+  { text = "D3", at = ["L/Pin/D3"], to = [-32, 0] },
+  { text = "D4", at = ["L/Pin/D4"], to = [-32, 0] },
+  { text = "D5", at = ["L/Pin/D5"], to = [-32, 0] },
+  { text = "D6", at = ["L/Pin/D6"], to = [-32, 0] },
+  { text = "5V", at = ["L/Pin/5V"], to = [32, 0] },
+  { text = "GND", at = ["L/Pin/GND"], to = [32, 0] },
+  { text = "3V3", at = ["L/Pin/3V3"], to = [32, 0] },
+  { text = "D10", at = ["L/Pin/D10"], to = [32, 0] },
+  { text = "D9", at = ["L/Pin/D9"], to = [32, 0] },
+  { text = "D8", at = ["L/Pin/D8"], to = [32, 0] },
+  { text = "D7", at = ["L/Pin/D7"], to = [32, 0] },
+]
+
+[[figure]]
+name = "join-left-1"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/D6", "L/Wire/D10", "L/Joint/D6", "L/Joint/D10", "L/Start/D6", "L/Start/D10"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/D6", "L/Wire/D10", "L/Joint/D6", "L/Joint/D10", "L/Start/D6", "L/Start/D10"]
+thin = ["board-L/Silkscreen"]
+black = ["board-L/Silkscreen", "L/Wire/D6", "L/Wire/D10", "L/Joint/D6", "L/Joint/D10", "L/Start/D6", "L/Start/D10"]
+seconds = 2.6
+file = "wires-left"
+lay = [
+  ["L/Wire/D6"],
+  ["L/Wire/D10"],
+]
+label = [
+  { text = "D6", at = ["L/Start/D6"], to = [-21, -6] },
+  { text = "D10", at = ["L/Start/D10"], to = [9, 0] },
+]
+
+[[figure]]
+name = "join-left-2"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/D5", "L/Wire/D4", "L/Joint/D5", "L/Joint/D4", "L/Start/D5", "L/Start/D4", "L/Before/D6", "L/Before/D10"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/D5", "L/Wire/D4", "L/Joint/D5", "L/Joint/D4", "L/Start/D5", "L/Start/D4"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/D5", "L/Wire/D4", "L/Joint/D5", "L/Joint/D4", "L/Start/D5", "L/Start/D4", "L/Before/*"]
+seconds = 2.6
+file = "wires-left"
+lay = [
+  ["L/Wire/D5"],
+  ["L/Wire/D4"],
+]
+label = [
+  { text = "D5", at = ["L/Start/D5"], to = [-9, 0] },
+  { text = "D4", at = ["L/Start/D4"], to = [-9, 0] },
+]
+
+[[figure]]
+name = "join-left-3"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/D3", "L/Wire/D2", "L/Joint/D3", "L/Joint/D2", "L/Start/D3", "L/Start/D2", "L/Before/D6", "L/Before/D10", "L/Before/D5", "L/Before/D4"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/D3", "L/Wire/D2", "L/Joint/D3", "L/Joint/D2", "L/Start/D3", "L/Start/D2"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/D3", "L/Wire/D2", "L/Joint/D3", "L/Joint/D2", "L/Start/D3", "L/Start/D2", "L/Before/*"]
+seconds = 2.6
+file = "wires-left"
+lay = [
+  ["L/Wire/D3"],
+  ["L/Wire/D2"],
+]
+label = [
+  { text = "D3", at = ["L/Start/D3"], to = [-9, 0] },
+  { text = "D2", at = ["L/Start/D2"], to = [9, 0] },
+]
+
+[[figure]]
+name = "join-left-4"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/D1", "L/Wire/D0", "L/Joint/D1", "L/Joint/D0", "L/Start/D1", "L/Start/D0", "L/Before/D6", "L/Before/D10", "L/Before/D5", "L/Before/D4", "L/Before/D3", "L/Before/D2"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/D1", "L/Wire/D0", "L/Joint/D1", "L/Joint/D0", "L/Start/D1", "L/Start/D0"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/D1", "L/Wire/D0", "L/Joint/D1", "L/Joint/D0", "L/Start/D1", "L/Start/D0", "L/Before/*"]
+seconds = 2.6
+file = "wires-left"
+lay = [
+  ["L/Wire/D1"],
+  ["L/Wire/D0"],
+]
+label = [
+  { text = "D1", at = ["L/Start/D1"], to = [-24, 6] },
+  { text = "D0", at = ["L/Start/D0"], to = [9, 0] },
+]
+
+[[figure]]
+name = "join-left-5"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/3V3", "L/Joint/3V3", "L/Start/3V3", "L/Before/D6", "L/Before/D10", "L/Before/D5", "L/Before/D4", "L/Before/D3", "L/Before/D2", "L/Before/D1", "L/Before/D0"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/3V3", "L/Joint/3V3", "L/Start/3V3"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/3V3", "L/Joint/3V3", "L/Start/3V3", "L/Before/*"]
+seconds = 1.5
+file = "wires-left"
+lay = [["L/Wire/3V3"]]
+label = [{ text = "3V3", at = ["L/Start/3V3"], to = [-9, 0] }]
+
+[[figure]]
+name = "join-left-6"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/GND", "L/Joint/GND", "L/Start/GND", "L/Before/D6", "L/Before/D10", "L/Before/D5", "L/Before/D4", "L/Before/D3", "L/Before/D2", "L/Before/D1", "L/Before/D0", "L/Before/3V3"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/GND", "L/Joint/GND", "L/Start/GND"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/GND", "L/Joint/GND", "L/Start/GND", "L/Before/*"]
+seconds = 1.5
+file = "wires-left"
+lay = [["L/Wire/GND"]]
+label = [{ text = "GND", at = ["L/Start/GND"], to = [24, 6] }]
+
+[[figure]]
+name = "join-left-7"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/5V", "L/Joint/5V", "L/Start/5V", "L/Before/D6", "L/Before/D10", "L/Before/D5", "L/Before/D4", "L/Before/D3", "L/Before/D2", "L/Before/D1", "L/Before/D0", "L/Before/3V3", "L/Before/GND"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/5V", "L/Joint/5V", "L/Start/5V"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/5V", "L/Joint/5V", "L/Start/5V", "L/Before/*"]
+seconds = 1.5
+file = "wires-left"
+lay = [["L/Wire/5V"]]
+label = [{ text = "5V", at = ["L/Start/5V"], to = [24, 0] }]
+
+[[figure]]
+name = "join-left-8"
+view = [180, -87, 0]
+size = [320, 320]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/controller-L/*", "L/Wire/D7", "L/Wire/D8", "L/Wire/D9", "L/Joint/D7", "L/Joint/D8", "L/Joint/D9", "L/Start/D7", "L/Start/D8", "L/Start/D9", "L/Before/D6", "L/Before/D10", "L/Before/D5", "L/Before/D4", "L/Before/D3", "L/Before/D2", "L/Before/D1", "L/Before/D0", "L/Before/3V3", "L/Before/GND", "L/Before/5V"]
+frame = ["Bench/controller-L/*", "L/Joint/D0", "L/Joint/D1", "L/Joint/D2", "L/Joint/D3", "L/Joint/D4", "L/Joint/D5", "L/Joint/D6", "L/Joint/5V", "L/Joint/GND", "L/Joint/3V3", "L/Joint/D10", "L/Joint/D9", "L/Joint/D8", "L/Joint/D7"]
+crop = 3.2
+focus = ["L/Wire/D7", "L/Wire/D8", "L/Wire/D9", "L/Joint/D7", "L/Joint/D8", "L/Joint/D9", "L/Start/D7", "L/Start/D8", "L/Start/D9"]
+thin = ["board-L/Silkscreen", "L/Before/*"]
+black = ["board-L/Silkscreen", "L/Wire/D7", "L/Wire/D8", "L/Wire/D9", "L/Joint/D7", "L/Joint/D8", "L/Joint/D9", "L/Start/D7", "L/Start/D8", "L/Start/D9", "L/Before/*"]
+seconds = 3.8
+file = "wires-left"
+lay = [
+  ["L/Wire/D7"],
+  ["L/Wire/D8"],
+  ["L/Wire/D9"],
+]
+label = [
+  { text = "D7", at = ["L/Start/D7"], to = [-27, 0] },
+  { text = "D8", at = ["L/Start/D8"], to = [-33, 0] },
+  { text = "D9", at = ["L/Start/D9"], to = [9, 0] },
+]
+
+[[figure]]
+name = "holder-left-1"
+view = [180, -87, 0]
+size = [400, 400]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/holder-L0/*", "L/BT1/Wire/+", "L/BT1/Wire/G", "L/BT1/Joint/+", "L/BT1/Joint/G", "L/BT1/Start/+", "L/BT1/Start/G"]
+frame = ["Bench/holder-L0/*", "L/BT1/Joint/+", "L/BT1/Joint/G"]
+crop = 3.2
+focus = ["L/BT1/Wire/+", "L/BT1/Wire/G", "L/BT1/Joint/+", "L/BT1/Joint/G", "L/BT1/Start/+", "L/BT1/Start/G"]
+thin = ["board-L/Silkscreen"]
+black = ["board-L/Silkscreen", "L/BT1/Wire/+", "L/BT1/Wire/G", "L/BT1/Joint/+", "L/BT1/Joint/G", "L/BT1/Start/+", "L/BT1/Start/G"]
+seconds = 2.6
+file = "wires-left"
+lay = [
+  ["L/BT1/Wire/+"],
+  ["L/BT1/Wire/G"],
+]
+label = [
+  { text = "+", at = ["L/BT1/Start/+"], to = [9, 0] },
+  { text = "−", at = ["L/BT1/Start/G"], to = [24, 0] },
+]
+
+[[figure]]
+name = "holder-left-2"
+view = [180, -87, 0]
+size = [400, 400]
+show = ["board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "board-L/Solder finish", "board-L/Silkscreen", "Bench/holder-L1/*", "L/BT2/Wire/+", "L/BT2/Wire/G", "L/BT2/Joint/+", "L/BT2/Joint/G", "L/BT2/Start/+", "L/BT2/Start/G"]
+frame = ["Bench/holder-L1/*", "L/BT2/Joint/+", "L/BT2/Joint/G"]
+crop = 3.2
+focus = ["L/BT2/Wire/+", "L/BT2/Wire/G", "L/BT2/Joint/+", "L/BT2/Joint/G", "L/BT2/Start/+", "L/BT2/Start/G"]
+thin = ["board-L/Silkscreen"]
+black = ["board-L/Silkscreen", "L/BT2/Wire/+", "L/BT2/Wire/G", "L/BT2/Joint/+", "L/BT2/Joint/G", "L/BT2/Start/+", "L/BT2/Start/G"]
+seconds = 2.6
+file = "wires-left"
+lay = [
+  ["L/BT2/Wire/+"],
+  ["L/BT2/Wire/G"],
+]
+label = [
+  { text = "+", at = ["L/BT2/Start/+"], to = [-12, 0] },
+  { text = "−", at = ["L/BT2/Start/G"], to = [12, 0] },
+]
+
+[[figure]]
+name = "holders-left"
+view = [-26, 40, 0]
+size = [600, 400]
+show = ["base-L/*", "nut-L*", "knob-L/*", "controller-L/*", "holder-L*"]
+file = "case"
+hand = ["holder-L*"]
+focus = ["holder-L*"]
+move = [
+  { parts = ["holder-L0/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0, 0.5] },
+  { parts = ["holder-L1/*"], play = ["Seat", 0, 1], by = [0, 0, 22], during = [0.5, 1] },
+]
+seconds = 2.6
+contact = [["holder-L*", "base-L/*", 0.01]]
+arrow = [
+  { from = [16.71, 13, 21], to = [16.71, 13, 6] },
+  { from = [89, 13, 21], to = [89, 13, 6] },
+]
+
+[[figure]]
+name = "case-screws-left"
+view = [12, 55, 0]
+size = [600, 400]
+show = ["deck-L/*", "door-nut-L*", "stabiliser-L*", "fastener-L*", "board-L/Green resist", "socket-L*", "power-switch-L/*", "board-L/Package", "board-L/Ceramic", "switch-L*", "base-L/*", "nut-L*", "screw-L*"]
+hand = ["screw-L*"]
+focus = ["screw-L*"]
+move = [{ parts = ["screw-L*"], by = [0, -1.309, 24.966] }]
+arrow = [
+  { from = [27.4, 57.3778, 25.752], to = [27.4, 57.3778, 10.752] },
+  { from = [122.3, 57.3778, 25.752], to = [122.3, 57.3778, 10.752] },
+  { from = [61.9, 37.8546, 24.7289], to = [61.9, 37.8546, 9.7289] },
+  { from = [118.5, 37.8546, 24.7289], to = [118.5, 37.8546, 9.7289] },
+]
+
+[[figure]]
+name = "caps-on-left"
+view = [-20, 41, 0]
+size = [600, 400]
+show = ["base-L/*", "deck-L/*", "switch-L*", "stabiliser-L*", "keycap-L*", "screw-L*"]
+file = "caps"
+hand = ["keycap-L*"]
+focus = ["keycap-L*"]
+move = [
+  { parts = ["keycap-L0*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0, 0.3] },
+  { parts = ["keycap-L1*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.175, 0.475] },
+  { parts = ["keycap-L2*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.35, 0.65] },
+  { parts = ["keycap-L3*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.525, 0.825] },
+  { parts = ["keycap-L4*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.7, 1] },
+]
+seconds = 3.6
+thin = ["keycap-L*"]
+arrow = [{ from = [68.9587, -4, 44], to = [68.9587, -4, 20] }]
+contact = [
+  ["keycap-*", "switch-*/Pink stem", 1.2],
+  ["keycap-*", "stabiliser-*/Switch stem", 3.6],
+]
+
+[[figure]]
+name = "power"
+view = [155, 28, 0]
+size = [500, 360]
+show = ["keycap-*", "base-*", "deck-*", "knob-*", "controller-*/Connector shield", "outlet-R/Connector shield", "power-switch-R/Package", "power-switch-R/Nickel"]
+file = "case"
+hand = ["knob-R/*", "power-switch-R/Package"]
+focus = ["knob-R/*", "power-switch-R/Package"]
+move = [{ parts = ["knob-R/*", "power-switch-R/Package"], play = ["On", 0, 1], by = [1.5, 0, 0] }]
+frame = ["knob-R/*", "keycap-R01/White nylon", "outlet-R/Connector shield"]
+crop = 12
+seconds = 1.2
+arrow = [{ from = [186.4125, 99, 3.8], to = [175.4125, 99, 3.8] }]
+
+[[figure]]
+name = "fn-n"
+view = [-14, 48, 0]
+size = [600, 400]
+show = ["keycap-R*", "base-R/*", "deck-R/*", "Name/R/N", "Name/R/Fn"]
+names = ["Name/R/*"]
+focus = ["keycap-R31/White nylon", "keycap-R37/White nylon"]
+hand = ["keycap-R31/White nylon", "keycap-R37/White nylon"]
+arrow = [
+  { from = [172.6875, 28.0599, 52.1539], to = [172.6875, 28.0599, 33.1539] },
+  { from = [301.545, 28.0583, 50.7761], to = [301.545, 28.0583, 31.7761] },
+]
+
+[[figure]]
+name = "fn-b"
+view = [-14, 48, 0]
+size = [600, 400]
+show = ["keycap-L*", "base-L/*", "deck-L/*", "keycap-R*", "base-R/*", "deck-R/*", "Name/L/B", "Name/R/B", "Name/R/Fn"]
+names = ["Name/L/*", "Name/R/*"]
+focus = ["keycap-L35/White nylon", "keycap-R30/White nylon", "keycap-R37/White nylon"]
+hand = ["keycap-L35/White nylon", "keycap-R30/White nylon", "keycap-R37/White nylon"]
+
+[[figure]]
+name = "usb"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["keycap-*", "base-*", "deck-*", "Use/Computer/*", "Use/To the computer/*"]
+focus = ["Use/To the computer/*"]
+hand = ["Use/To the computer/*"]
+thin = ["keycap-*"]
+
+[[figure]]
+name = "usb-both"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["keycap-*", "base-*", "deck-*", "Use/Computer/*", "Use/To the computer/*", "Use/Between the halves/*"]
+focus = ["Use/To the computer/*", "Use/Between the halves/*"]
+hand = ["Use/Between the halves/*"]
+thin = ["keycap-*"]
+
+[[figure]]
+name = "ring"
+view = [-28, -48, 180]
+size = [560, 420]
+show = ["base-R/*", "deck-R/*", "keycap-R*", "door-R*/White nylon", "door-screw-R*", "Ring-R"]
+file = "case"
+hand = ["Ring-R"]
+focus = ["Ring-R"]
+move = [{ parts = ["Ring-R"], play = ["Ring", 0, 1], by = [0, 0, -10] }]
+contact = [["base-R/*", "Ring-R", 0.03]]
+seconds = 1.8
+arrow = [{ from = [231.0725, 57.7, -26], to = [231.0725, 57.7, -9] }]
+
+[[figure]]
+name = "stand"
+view = [-24, 16, 0]
+size = [560, 420]
+show = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R", "Stand-R"]
+file = "case"
+hand = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R"]
+focus = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R"]
+move = [
+  { parts = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R"], play = ["Stand", 0, 1], by = [13.6808, 0, 37.5877], turn = [[231.0725, 57.7, 0], [0, 1, 0], 20] },
+  { parts = ["Stand-R"], by = [0, 0, 0], turn = [[231.0725, 57.7, 0], [0, 1, 0], 20] },
+]
+seconds = 1.8
+thin = ["keycap-R*"]
+arrow = [{ from = [241.5725, 57.7, 29], to = [233.4725, 57.7, 6.6] }]
+
+[table]
+"part-deck" = { show = ["deck-R/*"], size = [120, 90] }
+"part-base" = { show = ["base-R/*"], size = [120, 90] }
+"part-board" = { show = ["board-R/Green resist", "board-R/Package", "socket-R*"], view = [-25, -46, 180], size = [120, 90] }
+"part-xiao" = { show = ["controller-L/*"], hide = ["controller-L/Solder finish"] }
+"part-4396" = { show = ["outlet-R/*"] }
+"cap-3.25u-top" = { show = ["keycap-L44/White nylon"], view = [-25, 40, 0], size = [78, 110] }
+"cap-3.25u-under" = { show = ["keycap-L44/White nylon"], view = [-25, -50, 180], size = [78, 110] }
+"cap-4.75u-top" = { show = ["keycap-R40/White nylon"], view = [-25, 40, 0], size = [114, 110] }
+"cap-4.75u-under" = { show = ["keycap-R40/White nylon"], view = [-25, -50, 180], size = [114, 110] }

@@ -13,6 +13,12 @@ import Trial from './keyboard/pro-trial.mdx';
 import Assembled from './keyboard/assembled.mdx';
 import Epoxy from './keyboard/epoxy.mdx';
 import HolderTabs from './keyboard/holder-tabs.mdx';
+import Cell from './keyboard/pro-cell.mdx';
+import Fasten from './keyboard/pro-fasten.mdx';
+import Holders from './keyboard/pro-holders.mdx';
+import Joining from './keyboard/pro-joining.mdx';
+import Print from './keyboard/pro-print.mdx';
+import Shorts from './keyboard/pro-shorts.mdx';
 
 ## Legend
 
@@ -50,7 +56,7 @@ The assembled board includes the switch sockets, the power switch and the small 
 
 ## Print the parts
 
-Use white PA12 nylon, SLS. The unit is mm. Print each file once unless its name ends in a count. For example, `x2` means two copies. Try the keycaps first.
+<Print />
 
 ## Try a keycap first
 
@@ -121,11 +127,7 @@ Grease the ends of each stabiliser wire and clip them into the stems. Both stems
 
 1. Lay the board with the sockets down. Hook the feet of the 2u stabilisers into the larger holes at the left <kbd>Shift</kbd> and <kbd>Enter</kbd>. The wires face the rear.
 
-### Fasten the short stabilisers
-
-![The stabiliser screws and washers under the board](../solid-keyboard-pro/fasteners.svg)
-
-1. Hold each stabiliser flat against the board and fasten it from below with its two washers and screws.
+<Fasten />
 
 ### Fit <kbd>Space</kbd>
 
@@ -149,11 +151,7 @@ Grease the ends of each stabiliser wire and clip them into the stems. Both stems
 
 ## Join the wires to the board
 
-Keep the sockets facing up and the rear edge at the top of the drawing. Left and right now look reversed. Solder on this side only. The stripped ends must not stick out on the key side. Heat the wire and the ring around the hole together, then feed in solder.
-
-Lay the XIAO on the sockets, components up, USB-C port towards the front. Leave 5 mm between the edge of the XIAO and the nearest row of wire pads.
-
-Follow the line from each printed number to its hole. D7 goes to 7, for example. Start with the nearest holes and keep the others clear.
+<Joining />
 
 ### D2, D19, D7
 
@@ -209,7 +207,7 @@ Follow the line from each printed number to its hole. D7 goes to 7, for example.
 
 1. Solder 5V to 5V. Check the two pads with white backgrounds, G and 5V.
 
-Number the holders from the left as seen from the keys. Use 40 mm for the tab nearer its pair of holes and 60 mm for the other. Route the longer wire behind the holder.
+<Holders />
 
 <HolderTabs />
 
@@ -227,12 +225,7 @@ Number the holders from the left as seen from the keys. Use 40 mm for the tab n
 
 ## Check the board
 
-### Check for shorts
-
-![5V, GND and 3V3 on the XIAO](../solid-keyboard-pro/probe.svg)
-
-1. With USB and batteries disconnected, measure between 5V and GND, then 3V3 and GND in continuity mode.
-2. A brief beep at the start is normal. If it continues, check the joints before connecting power.
+<Shorts />
 
 ### Try the keys
 
@@ -296,11 +289,7 @@ Turn the deck key side up. Hold it 25 mm above the rim of the base. Keep the wi
 
 ## Insert the batteries
 
-### Insert each battery
-
-![Inserting a CR2032 with + showing](../solid-keyboard-pro/cell.svg)
-
-1. Turn the power off and lay the keyboard upside down. With + showing, slide the cell under the two lips opposite the wide contact. Press it down at the wide contact.
+<Cell />
 
 ### Close the battery doors
 

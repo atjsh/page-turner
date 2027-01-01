@@ -1,0 +1,90 @@
+---
+description: 스플릿 키보드 프로를 켜고, 컴퓨터에 연결하고, Fn 키와 자석 스탠드를 쓰고, 배터리와 펌웨어를 바꾸는 방법을 그림으로 설명합니다.
+---
+
+import Coin from './keyboard/coin.mdx';
+import Fn from './keyboard/fn.mdx';
+import Battery from './keyboard/pro-battery-guide.mdx';
+import Postures from './keyboard/postures-guide.mdx';
+import Studio from './keyboard/studio.mdx';
+
+## 경고
+
+<Coin />
+
+## 각부 명칭
+
+![앞에서 본 키보드의 왼쪽 절반과 오른쪽 절반. Fn 키는 오른쪽 절반의 오른쪽 아래에 있음](../split-keyboard-pro/front.ko.svg)
+
+![뒤에서 본 키보드. 양쪽 바깥 끝에 USB-C가 하나씩, 오른쪽 절반의 안쪽 끝에 하나 더 있음. 전원 슬라이더는 왼쪽 절반에서는 바깥쪽 USB-C 옆에, 오른쪽 절반에서는 안쪽 USB-C 옆에 있음](../split-keyboard-pro/rear.ko.svg)
+
+## 켜고 끄기
+
+### 양쪽 켜기
+
+![뒤에서 본 전원 슬라이더를 바로 옆 USB-C 쪽으로 미는 그림](../split-keyboard-pro/power.svg)
+
+1. 양쪽의 전원 슬라이더를 각각 바로 옆 USB-C 쪽으로 미세요. 두 쪽은 저절로 서로 연결됩니다. 반대쪽으로 밀면 꺼집니다.
+
+### 저절로 꺼짐
+
+15분 동안 누르지 않으면 저절로 꺼집니다. 꺼진 쪽의 아무 키나 누르면 다시 켜집니다. USB 전원을 쓰는 쪽은 꺼지지 않습니다.
+
+## 연결하기
+
+### 블루투스로 연결하기
+
+양쪽을 켜고, 컴퓨터의 블루투스 설정에서 `Split Keyboard Pro`를 고르세요.
+
+### USB-C로 연결하기
+
+![오른쪽 절반의 바깥쪽 USB-C를 케이블로 노트북에 연결한 그림](../split-keyboard-pro/usb.svg) ![오른쪽 절반의 안쪽 USB-C와 왼쪽 절반의 USB-C를 두 번째 케이블로 이은 그림](../split-keyboard-pro/usb-both.svg)
+
+1. 오른쪽 절반의 바깥쪽 USB-C를 컴퓨터에 연결하세요. 왼쪽은 배터리로 작동하니 켜 두세요.
+2. 오른쪽의 안쪽 USB-C와 왼쪽의 USB-C를 케이블로 이으면 왼쪽도 이 전원을 함께 씁니다. 이렇게 이으면 배터리 없이도 양쪽이 작동합니다.
+
+### 다른 컴퓨터에 연결하기
+
+![오른쪽 절반의 Fn과 N을 함께 누르는 그림](../split-keyboard-pro/fn-n.svg)
+
+1. <kbd>Fn</kbd>을 누른 채 <kbd>N</kbd>을 3초 동안 누르세요. 전에 연결한 컴퓨터를 잊습니다.
+2. 전에 쓰던 컴퓨터의 블루투스 목록에서 `Split Keyboard Pro`를 지우세요.
+3. 새 컴퓨터의 블루투스 설정에서 `Split Keyboard Pro`를 고르세요.
+
+## <kbd>Fn</kbd> 키
+
+<Fn language={props.language} product="split-keyboard-pro" />
+
+## 키 바꾸기
+
+<Studio split />
+
+## 배터리 바꾸기
+
+한쪽의 배터리 두 개를 함께 새것으로 바꾸세요. 먼저 그쪽의 전원 슬라이더를 바로 옆 USB-C에서 먼 쪽으로 밀어 끄고, 자석 스탠드에 올려 두었다면 떼어 내세요.
+
+<Battery />
+
+## 자석 스탠드에 올리기 (선택)
+
+[밑면에 금속 링을 붙이면](../assembly/#자석-스탠드용-링-붙이기) 양쪽을 자석 스탠드에 올려 기울여 쓸 수 있습니다. 스탠드의 머리는 지름 60 mm 이하의 원형이어야 하고, 한쪽을 10 N(1 kg) 이상의 힘으로 잡아야 합니다.
+
+### 스탠드에 올리기
+
+![오른쪽 절반을 기울어진 자석 스탠드의 둥근 머리에 올리는 그림](../split-keyboard-pro/stand.svg)
+
+1. 링을 스탠드의 머리에 맞춰 올리세요.
+2. 처음에는 밑에 부드러운 것을 깔고 가장자리의 키부터 눌러 보세요. 미끄러지거나 들리거나 각도가 바뀌면 그 스탠드에서는 쓰지 마세요.
+3. 손바닥은 키보드에 올리지 마세요.
+
+<Postures rests={['54~55', '83~87', '145~150']} />
+
+## 펌웨어 바꾸기
+
+### 새 펌웨어 복사하기
+
+![오른쪽 절반의 Fn과 양쪽 절반의 B](../split-keyboard-pro/fn-b.svg)
+
+1. 바꿀 쪽을 USB 케이블로 컴퓨터에 연결하세요. 왼쪽을 바꿀 때도 오른쪽이 켜져 있어야 합니다.
+2. <kbd>Fn</kbd>을 누른 채 그쪽의 <kbd>B</kbd>를 3초 동안 누르세요. 컴퓨터에 `XIAO-SENSE`나 `XIAO-BOOT` 드라이브가 나타납니다.
+3. [`split-keyboard-pro-firmware.zip`](../../../split-keyboard-pro/split-keyboard-pro-firmware.zip)에서 오른쪽은 `split_keyboard_pro_right.uf2`, 왼쪽은 `split_keyboard_pro_left.uf2`를 드라이브에 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다. 이때 복사 오류나 드라이브를 꺼내지 않았다는 알림이 나와도 괜찮습니다.

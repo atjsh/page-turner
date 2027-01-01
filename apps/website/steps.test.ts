@@ -68,11 +68,11 @@ for (const slug of products.filter(name => name.endsWith('-pro'))) test(`${slug}
   assert.deepEqual(joints.sort(), cuts.sort());
 });
 
-test('solid-keyboard-pro: the leads soldered earlier stay still, pale and thin', () => {
+for (const [slug, half, join] of [['solid-keyboard-pro', 'S', 'join'], ['split-keyboard-pro', 'R', 'join-right'], ['split-keyboard-pro', 'L', 'join-left']]) test(`${slug}/${join}: the leads soldered earlier stay still, pale and thin`, () => {
   const laid: string[] = [];
-  for (const [, name] of read('en/solid-keyboard-pro.mdx').matchAll(/(solid-keyboard-pro\/join-\d+)\.svg/g)) {
+  for (const [, name] of read(`en/${slug}.mdx`).matchAll(new RegExp(`(${slug}/${join}-\\d+)\\.svg`, 'g'))) {
     const { parts, joints } = steps[name];
-    const previous = Object.keys(parts).filter(part => part.startsWith('S/Before/'));
+    const previous = Object.keys(parts).filter(part => part.startsWith(`${half}/Before/`));
     assert.deepEqual(previous.sort(), laid.sort(), name);
     for (const part of previous) assert.deepEqual(parts[part].slice(0, 3), [null, true, 0.5], part);
     for (const joint of joints!) laid.push(joint.replace('/Joint/', '/Before/'));

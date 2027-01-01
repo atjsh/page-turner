@@ -344,8 +344,8 @@ impl Model {
         );
     }
 
-    /// The controller with its port at x. `lands` are gold like the pins of its two rows.
-    pub fn controller(&mut self, x: f64, case: &Case, lands: &M, solder: &[DVec3]) {
+    /// The controller with its port at x, `low` under the usual height. `lands` are gold like the pins of its two rows.
+    pub fn controller(&mut self, [x, low]: [f64; 2], case: &Case, lands: &M, solder: &[DVec3]) {
         let module = xiao::xiao(case, x);
         let floor = |name: &str| case.frame.to_floor(&module[name]);
         let f = case.frame.rear();
@@ -364,7 +364,7 @@ impl Model {
             ("XIAO black", floor("inboard")),
             ("Shield steel", floor("inshield")),
         ]
-        .map(|(mat, q)| (mat, q.translate(-x, 0., 0.)));
+        .map(|(mat, q)| (mat, q.translate(-x, 0., -low)));
         let shape = format!("controller-{}", self.side);
         self.shape(&shape, || pieces(module));
         let part = part("Controller", shape.clone());

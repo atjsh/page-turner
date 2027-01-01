@@ -76,6 +76,11 @@ impl Frame {
     pub fn local(&self, q: &M) -> M {
         self.from_floor(&q.translate(0., 0., -self.pocket))
     }
+    /// Moves a shape of the key frame straight down to the desk.
+    pub fn lower(&self, q: &M, by: f64) -> M {
+        let (c, s) = slope();
+        q.translate(0., -by * s, -by * c)
+    }
     /// Places a shape drawn flat on the floor: it keeps its plan and is turned with the keys.
     pub fn low(&self, q: &M) -> M {
         let (c, s) = slope();

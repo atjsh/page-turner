@@ -37,6 +37,11 @@ pub fn outer(case: &Case) -> M {
     M::hull_pts(&points)
 }
 
+/// A USB opening at x.
+pub fn port(frame: &Frame, x: f64) -> M {
+    frame.axis(x, 10.36, 4.22, -4., 2., 1.72)
+}
+
 /// The base without anything in it, with USB openings at `ports`.
 pub fn pan(case: &Case, ports: &[f64]) -> M {
     let (w, frame) = (case.width, &case.frame);
@@ -54,7 +59,7 @@ pub fn pan(case: &Case, ports: &[f64]) -> M {
     }
     let mut q = &outer(case) - &M::hull_pts(&points);
     for &x in ports {
-        q.cut(&frame.axis(x, 10.36, 4.22, -4., 2., 1.72));
+        q.cut(&port(frame, x));
     }
     q
 }

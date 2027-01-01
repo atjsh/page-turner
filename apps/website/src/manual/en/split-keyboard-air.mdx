@@ -7,6 +7,7 @@ import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
 import WireTable from '../WireTable.astro';
 import BoardSteps from './keyboard/board.mdx';
+import BothXiaos from './keyboard/both-xiaos.mdx';
 import DiodeCut from './keyboard/diode-cut.mdx';
 import Epoxy from './keyboard/epoxy.mdx';
 import Fdm from './keyboard/fdm.mdx';
@@ -150,12 +151,7 @@ The right half uses the XIAO nRF52840 Plus, the left half the XIAO nRF52840.
 2. Copy `split_keyboard_air_right.uf2` from [`split-keyboard-air-firmware.zip`](../split-keyboard-air-firmware.zip) to the drive. For the left XIAO, copy `split_keyboard_air_left.uf2`. The drive disappears by itself when the copy is complete. A message about a copy error or a drive that was not ejected is normal here.
 3. If you copied the wrong file, press RESET twice again and copy the right one.
 
-### Check both XIAOs
-
-![The pads D0, D6 and D7 of the XIAO](../split-keyboard-air/xiao-keys.svg)
-
-1. Join D0 and D7 on the right XIAO with a piece of wire stripped at both ends. The computer must receive a 7.
-2. Power the left XIAO by USB too, and join D0 and D6. The computer must receive a 1 through the right XIAO.
+<BothXiaos />
 
 ## Make the boards
 
