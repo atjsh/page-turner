@@ -25,6 +25,18 @@ struct Page {
     /// What lies in the middle of the page.
     mid: P,
 }
+fn polygon(outline: &C, at: impl Fn(P) -> P) -> String {
+    outline
+        .to_polygons()
+        .into_iter()
+        .flatten()
+        .map(|p| {
+            let [x, y] = at(p);
+            format!("{x:.3},{y:.3} ")
+        })
+        .collect()
+}
+
 impl Page {
     fn new(title: &str, page: usize, mid: P) -> Self {
         let [w, h] = SIZE;
@@ -141,10 +153,9 @@ impl Page {
             ));
             let single = plan.single.iter().zip(1..).filter(|s| s.0.half == i);
             for (s, n) in single {
-                let [a, b, c, d] = plan.square_of(s);
-                let ([x, y], w, h2) = (at([a - h.x, d]), K * (b - a), K * (d - c));
+                let points = polygon(&plan.outline(s), |[x, y]| at([x - h.x, y]));
                 self.add(format_args!(
-                    "<rect x='{x:.2}' y='{y:.2}' width='{w:.2}' height='{h2:.2}' fill='none' stroke='#999' stroke-width='.15'/>"
+                    "<polygon points='{points}' fill='none' stroke='#999' stroke-width='.15'/>"
                 ));
                 let [x, y] = at([s.at[0] - h.x, s.at[1]]);
                 self.put([x, y + 1.1], 3., "middle", &i32::to_string(&n));
@@ -209,7 +220,10 @@ impl Plan<'_> {
         for (i, s) in self.single.iter().enumerate() {
             let [a, b, c, d] = self.square_of(s);
             let [x, y] = [s.from[0] - s.at[0], s.from[1] - s.at[1]];
-            page.rect([a + x, b + x, c + y, d + y], &format!("fill='#fff' {CUT}"));
+            let points = polygon(&self.outline(s), |[u, v]| page.at([u + x, v + y]));
+            page.add(format_args!(
+                "<polygon points='{points}' fill='#fff' {CUT}/>"
+            ));
             page.circle(s.from, FOOT, DOME);
             // Only the part of the hole within this square, the next one may be close.
             for q in self.screws_near(s) {

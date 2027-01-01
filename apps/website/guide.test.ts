@@ -11,15 +11,15 @@ const guides = (product: string) => ['ko', 'en'].map(language => manual(`${langu
 const says = (product: string, ...words: string[]) => guides(product).forEach((text, i) => assert.ok(text.includes(words[i] ?? words[0]), words[i] ?? words[0]));
 const minutes = (file: string) => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=(\d+)$/m)![1]) / 60000;
 
-const pro = ['solid-keyboard-pro', 'split-keyboard-pro'].filter(slug => existsSync(new URL(`src/manual/en/${slug}.mdx`, import.meta.url)));
-const keyboards = ['split-keyboard-air', 'solid-keyboard-air', ...pro];
+const assembled = ['solid-keyboard-pro', 'split-keyboard-pro', 'solid-keyboard-120', 'split-keyboard-120'].filter(slug => existsSync(new URL(`src/manual/en/${slug}.mdx`, import.meta.url)));
+const keyboards = ['split-keyboard-air', 'solid-keyboard-air', ...assembled];
 
 // Both keyboards have the same keymap, only the Split Keyboard Air has some keys twice.
 for (const product of keyboards) test(`${product}: the keymap names the keys as the keycaps do`, () => {
   const again = product.startsWith('split-'), count = again ? 62 : 60;
   const [plain, fn] = layers(read('firmware/common/keyboard.keymap'), again);
   const short = JSON.parse(read('hardware/keyboard/key-names.json'));
-  const keys = rows(read(`hardware/${product}/enclosure/keys.csv`)).filter(({ key }) => key !== 'cover');
+  const keys = rows(read(`hardware/${product.replace(/-120$/, '-air')}/enclosure/keys.csv`)).filter(({ key }) => key !== 'cover');
   assert.deepEqual([plain.length, fn.length, keys.length], [count, count, count]);
   for (const { key, position } of keys) assert.equal(plain[Number(position)].name, short[key] ?? key);
 });
@@ -40,9 +40,9 @@ test('the times of the automatic switch-off', () => {
 });
 
 test('the names in the list of Bluetooth devices', () => {
-  for (const slug of pro) {
+  for (const slug of assembled) {
     const image = read(`firmware/images/${slug.replaceAll('-', '_')}${slug.startsWith('split-') ? '_right' : ''}.uf2`);
-    says(slug, '`' + image.match(/(Solid|Split) Keyboard Pro/)![0] + '`');
+    says(slug, '`' + image.match(/(Solid|Split) Keyboard (Pro|120)/)![0] + '`');
   }
   for (const [product, file] of [['page-turner', 'firmware/page-turner/boards/page_turner/page_turner_defconfig'], ['split-keyboard-air', 'firmware/split-keyboard-air/right.conf'],
     ['solid-keyboard-air', 'firmware/solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air_defconfig']])

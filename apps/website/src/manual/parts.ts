@@ -166,7 +166,7 @@ for (const [path, items] of Object.entries(orders)) {
     prints: [
       { picture: 'deck', of: /(^|-)deck$/ },
       { picture: 'base', of: /(^|-)base$/ },
-      { picture: 'knob', of: /^power-slider-/ },
+      { picture: 'knob', of: /^power-slider(-|$)/ },
       { picture: 'door', of: /(^|-)door-/ },
       { picture: 'caps', of: /^cap-/ },
     ],

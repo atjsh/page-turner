@@ -1,14 +1,14 @@
 ---
-// How to tell one keycap, always in the same four points.
+// The 120 has no identification dots under any of its caps.
 import { speak, type Language } from '../i18n';
 import type { Cap } from './caps';
 interface Props { language: Language; cap: Cap }
-const { language, cap: { dots, top, long } } = Astro.props;
+const { language, cap: { product, dots, top, long } } = Astro.props;
 const t = speak(language, 'caps');
 const sides = long.map(sides => sides.map(side => t(`sides.${side}`)).join(', ')).join(t('or'));
 ---
 <ul>
-  <li>{t('dots')}: {dots ? t('count', { count: dots }) : t('none')}</li>
+  {!product.endsWith('-120') && <li>{t('dots')}: {dots ? t('count', { count: dots }) : t('none')}</li>}
   <li>{t('bar')}: {top === 'Bar' ? t('yes') : t('none')}</li>
   <li>{t('long')}: <span class="long">{sides || t('none')}</span></li>
   <li>{t('surface')}: {t(top === 'Flat' ? 'flat' : 'dish')}</li>

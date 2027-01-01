@@ -1,0 +1,4 @@
+{
+  "screw": { "thread": "M1.6", "length": 5, "count": 10 },
+  "nut": { "thread": "M1.6", "count": 10 }
+}

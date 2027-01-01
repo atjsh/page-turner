@@ -823,6 +823,7 @@ dependencies = [
  "keyboard-pro",
  "pcb-check",
  "rayon",
+ "serde_json",
 ]
 
 [[package]]

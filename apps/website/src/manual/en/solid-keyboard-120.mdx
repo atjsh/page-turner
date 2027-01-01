@@ -1,0 +1,277 @@
+---
+description: How to build the Solid Keyboard 120 with rubber domes, contact foil and a printed case. Drawings show the cuts, solder joints and checks.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Lengths from '../solid-keyboard-120/Lengths.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Coin from './keyboard/coin.mdx';
+import Warnings from './keyboard-120/warnings.mdx';
+import Tools from './keyboard-120/tools.mdx';
+import Open from './keyboard-120/open.mdx';
+import Trial from './keyboard-120/trial.mdx';
+import Cut from './keyboard-120/cut.mdx';
+import Contact from './keyboard-120/contact.mdx';
+import Foil from './keyboard-120/foil.mdx';
+
+## Legend
+
+![The thick outline marks the XIAO in hand, the arrow shows the way in and black marks where to solder](../solid-keyboard-120/legend.en.svg)
+
+## Warnings
+
+<Coin />
+
+<Warnings />
+
+## Part names
+
+![The power slider near the end and the USB-C port in the middle of the rear edge](../solid-keyboard-120/rear.en.svg)
+
+## Parts and tools
+
+![Keycaps, wires for wide keys, screws, deck, power slider, base and battery doors](../solid-keyboard-120/case-parts.en.svg)
+
+<PartTable language={props.language} product="solid-keyboard-120" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-120" table={0} />
+
+<Tools />
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`solid-keyboard-120-sls.zip`](../solid-keyboard-120-sls.zip) |
+| Cutting drawings | [`solid-keyboard-120-cut.zip`](../solid-keyboard-120-cut.zip) |
+| Board | [`solid-keyboard-120-board.zip`](../solid-keyboard-120-board.zip) |
+| Firmware | [`solid-keyboard-120-firmware.zip`](../solid-keyboard-120-firmware.zip) |
+
+## Take out the parts
+
+<Open />
+
+## Wires for the wide keys
+
+<Lengths language={props.language} />
+
+### Bend the wires
+
+![A U with two equal arms. Measure the width from centre to centre](../solid-keyboard-120/measure.en.svg)
+
+1. Reuse the wires from left <kbd>Shift</kbd> and <kbd>Enter</kbd> if they fit. Set aside the original <kbd>Space</kbd> wire.
+2. For the others, bend 1.2 mm steel wire into a U with two square bends. Use the widths in the table. Cut both arms to 10.3 mm from the centre of the bar.
+3. Lay each wire on a flat surface. Both arms and the bar must touch it.
+
+## Check the drawings
+
+Print `sheet-1.svg` and `sheet-2.svg` on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure the line on both sheets. It must be **100 mm**.
+
+Lay each layer on the drawings. If the domes or dots do not line up with the circles, stop before cutting.
+
+## Try the parts first
+
+<Trial deck={<code>deck</code>} />
+
+## Print the parts
+
+Print the remaining parts in PA12 nylon by SLS. The unit is mm. `x30` at the end of a file name means 30 copies. Print a file without an `x` once. Count the pieces you have already tried.
+
+## Order the board
+
+<Assembled order={<a href="../solid-keyboard-120-board.zip"><code>solid-keyboard-120-board.zip</code></a>} finish="ENIG" />
+
+### Check the preview
+
+![Underside of the board with the power switch and small parts fitted and A1 and both battery connections bare](../solid-keyboard-120/preview.svg)
+
+1. Check the underside in the preview. The lever of SW1 points out over the rear edge. A1, BT1 and BT2 stay empty.
+
+## Cut the sheet and foils
+
+<Cut count={10} />
+
+<Contact />
+
+## Fix the nuts
+
+### Insert the battery door nuts
+
+![Sliding a nut sideways into its slot in the underside of the deck](../solid-keyboard-120/door-nut.svg) ![Both slots beside the battery openings](../solid-keyboard-120/door-nuts.svg)
+
+1. Turn the deck over. Slide a nut into each slot from the battery opening towards the outer corner.
+
+### Insert the case nuts
+
+![Lowering a nut beside its post, then sliding it into the slot](../solid-keyboard-120/case-nut.svg) ![Four slots in the rear row](../solid-keyboard-120/nuts.svg)
+
+1. Set four nuts beside the posts of the rear row in the bare base. Slide them into the slots.
+
+### Insert the front nuts
+
+![A nut entering a hexagonal recess from below](../solid-keyboard-120/front-nut.svg) ![The four recesses on the bottom](../solid-keyboard-120/front-nuts.svg)
+
+1. Turn the base over. Push the four remaining nuts into the hexagonal recesses from below.
+2. Check each nut with a screw. Remove the screw, put a dot of epoxy beside the nut with a toothpick and let it set. Keep the threads clear.
+
+## Install the firmware
+
+### Load the XIAO
+
+![The RESET button beside the USB-C port](../split-keyboard-air/xiao-reset.svg) ![The D0 and D7 pads](../solid-keyboard-air/xiao-keys.svg)
+
+1. Connect the loose XIAO to a computer. Press RESET twice quickly. A drive called `XIAO-SENSE` or `XIAO-BOOT` appears.
+2. Copy `solid_keyboard_120.uf2` from [`solid-keyboard-120-firmware.zip`](../solid-keyboard-120-firmware.zip) to the drive. It disappears when the copy finishes. A copy error or a message that the drive was not ejected is normal here.
+3. Briefly join D0 and D7 with a wire. The computer should type <kbd>1</kbd>. Unplug the cable.
+
+## Solder the XIAO
+
+### Fit the controller
+
+![Lowering the XIAO onto the underside of the board with its flat face against A1. Black marks the pads to solder](../solid-keyboard-120/xiao.svg) ![The five narrow pads between the larger pads, two on one side and three on the other](../solid-keyboard-120/edge-pads.svg)
+
+1. Lay the board with the small parts up. Place the XIAO Plus on A1, **flat face down**, metal shield up and USB-C port pointing out over the rear edge.
+2. Tack two opposite corners. Check the alignment on both sides. Solder the five narrow pads between the large pads, then the remaining large pads.
+3. Check all 19 joints. No solder should join neighbouring pads.
+
+## Connect the battery holders
+
+<Lengths language={props.language} holders />
+
+### Solder the tabs
+
+![The back of BT1, with the long wire running across to the wide tab side](../solid-keyboard-120/tab-1.svg) ![BT2 faces the other way](../solid-keyboard-120/tab-2.svg)
+
+1. Cut four insulated wires to the lengths in the table. Strip 2 mm at each end.
+2. Solder the short wire to the wide + tab and the long wire to the narrow − tab. Lay the long wire flat across the back of each holder. Keep the solder low to clear the deck.
+
+### Position the holders
+
+![The holder with its opening up and wide tab towards the pads](../solid-keyboard-120/holders.svg)
+
+1. Keep the small parts facing up. Set the holders in the front cut-outs, openings up. The wide tabs face each other.
+
+### Connect BT1
+
+![BT1 with its opening up. Connect the two tabs to the + and − pads beside the holder](../solid-keyboard-120/lead-1.svg)
+
+1. Bring both wires round the back edge. Solder the short wire to + and the long wire to −.
+
+### Connect BT2
+
+![BT2 with the wide tab towards the pads](../solid-keyboard-120/lead-2.svg)
+
+1. Turn the second holder so the wide tab faces the BT2 pads. Solder the short wire to + and the long wire to −.
+2. Check that the wires lie flat and clear of both battery openings.
+
+### Check the supply
+
+![The 5V, GND and 3V3 pads of the XIAO](../solid-keyboard-120/supply.svg)
+
+1. In continuity mode check 5V to GND and 3V3 to GND. A short beep at first is normal. If it continues, check the joints.
+2. Insert two CR2032 cells, + showing. Move SW1 towards ON. Measure between 3V3 and GND. Expect 3 V.
+3. Move SW1 away from ON and remove both cells.
+
+## Fit the parts in the base
+
+### Insert the power slider
+
+![Pushing the slider through the rear opening from inside, slot up](../solid-keyboard-120/slider.svg)
+
+1. Insert the power slider from inside the base, slot up. Slide it towards the middle of the keyboard.
+
+### Seat the board
+
+![Lowering the board into the base, port first](../solid-keyboard-120/board.svg) ![The switch lever entering the slot in the slider](../solid-keyboard-120/lever.svg)
+
+1. Support both holders. Turn the board gold side up. Tilt the front up slightly and guide the USB-C port into the rear opening.
+2. Fit the switch lever into the slider slot. Lower the board and both holders together. Check that the slider moves the switch, then leave it off.
+
+### Check the wires
+
+![Both holders with the wide tabs facing each other and the wires round the rear](../solid-keyboard-120/holder-pair.svg)
+
+1. Tuck the wires alongside the holders. Keep them clear of the door tabs, screw holes and board surface.
+
+## Fit the foil and rubber sheet
+
+<Foil />
+
+### Lay the rubber sheet
+
+![The sheet and the ten separate pieces with domes up](../solid-keyboard-120/sheet.svg) ![The individual pieces over the numbered places on the board](../solid-keyboard-120/singles.svg)
+
+1. Lay the rubber sheet on the foil, **domes up**. Place each loose piece over its matching dot, using the numbers on drawing 2.
+2. Check that all 60 domes sit over their dots and the screw holes are clear.
+
+## Close the case
+
+### Lower the deck
+
+![Lowering the deck at an angle, rear hooks first](../solid-keyboard-120/close.svg) ![The hooks lined up with the notches along the rear edge](../solid-keyboard-120/hooks.svg)
+
+1. Hold the front edge up. Set the rear hooks in the board notches and slide the deck back under the rim as you lower the front.
+2. Check that every dome sits freely in its guide and no wire or sheet edge is caught.
+
+### Insert the case screws
+
+![A screw entering the deck from above](../solid-keyboard-120/screw.svg) ![The eight screws. Start with the two marked positions](../solid-keyboard-120/screws.svg)
+
+1. Start with screws 1 and 2 in the drawing. Fit the other six from above.
+2. Tighten a little at a time, alternating sides, until the heads touch and the seam is even.
+
+## Insert the batteries
+
+### Fit a cell
+
+![Putting in a CR2032 with its + face showing](../solid-keyboard-120/cell.svg)
+
+1. Leave the power off. Hold both holders in place and turn the keyboard over on the desk.
+2. With + showing, slide one CR2032 under the two plastic lips and press it down at the wide + contact.
+
+### Close the battery door
+
+![Hooking the door in at the rear and tightening its screw](../solid-keyboard-120/door.svg)
+
+1. Insert the rear tabs of the door first. Close the front and tighten the screw at the outer corner only until the head touches. Repeat on the other side.
+
+## Fit the keycaps
+
+### Insert the wires
+
+![Where the five wires go](../solid-keyboard-120/bars.svg) ![Inserting the two arms from the front into the holes beside the guide](../solid-keyboard-120/bar.svg)
+
+1. Fit the wires before the keycaps. Slide both arms into the holes from the front. On both <kbd>Shift</kbd> keys, tilt the bar up first. Lower it onto the two posts as the arms go in.
+2. Check all five positions against the [wire table](#wires-for-the-wide-keys).
+
+### Press on the keycaps
+
+![The keycaps above the deck](../solid-keyboard-120/caps.svg) ![Pressing Ctrl onto its guide and over the wire](../solid-keyboard-120/cap.svg)
+
+1. Keep the keycaps sorted by file. The longer lips go along the heavy lines in the map. The bars on <kbd>F</kbd> and <kbd>J</kbd> face the front.
+2. Press each wide cap straight down. Press over both ends of its wire until both clips snap on. Check that both ends rise together.
+3. Press the other caps straight down onto their guides. Check every key in the middle and at both sides.
+
+<CapMap language={props.language} product="solid-keyboard-120" />
+
+<CapTable language={props.language} product="solid-keyboard-120" />
+
+## Check the keys
+
+### Test over USB
+
+![Pressing H, J and K one at a time](../solid-keyboard-120/keys-press.svg) ![The USB-C port connected to the computer](../solid-keyboard-120/usb.svg)
+
+1. Connect the keyboard to a computer without holding any keys. Test all the keys. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+2. Unplug the cable. If a key fails, check that its dot faces the copper and lines up with the dome. If two keys type together, check that their ink traces are cut.
+
+### Turn on Bluetooth
+
+![Pushing the slider towards the near end of the keyboard](../solid-keyboard-120/power.svg)
+
+1. Push the slider towards the near end of the keyboard.
+2. Choose `Solid Keyboard 120` in the Bluetooth settings of the computer and try typing.
+
+See the [user guide](../guide/) for the key map and firmware updates.

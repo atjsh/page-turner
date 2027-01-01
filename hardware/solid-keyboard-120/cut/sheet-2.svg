@@ -43,36 +43,36 @@
 <circle cx='228.050' cy='156.250' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <circle cx='180.250' cy='165.350' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <circle cx='208.450' cy='165.950' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
-<rect x='98.850' y='81.050' width='17.000' height='17.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='98.850,81.050 98.850,98.050 115.850,98.050 115.850,81.050 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='107.350' cy='89.550' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='107.35' y='91.35' font-size='5' text-anchor='middle'>1</text>
-<rect x='119.550' y='80.950' width='15.600' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='119.550,80.950 119.550,95.950 135.150,95.950 135.150,80.950 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='126.650' cy='89.450' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='126.65' y='91.25' font-size='5' text-anchor='middle'>2</text>
-<rect x='137.350' y='80.950' width='17.000' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='137.350,80.950 137.350,95.950 154.350,95.950 154.350,80.950 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='145.850' cy='89.450' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='145.85' y='91.25' font-size='5' text-anchor='middle'>3</text>
-<rect x='99.050' y='102.050' width='17.000' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='99.050,107.475 99.050,117.050 116.050,117.050 116.050,102.050 101.225,102.050 101.225,107.475 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='107.550' cy='108.550' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='107.55' y='110.35' font-size='5' text-anchor='middle'>4</text>
-<rect x='98.650' y='56.950' width='15.000' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='98.650,56.950 98.650,71.950 113.650,71.950 113.650,56.950 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='107.150' cy='63.450' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='107.15' y='65.25' font-size='5' text-anchor='middle'>5</text>
-<rect x='117.950' y='54.950' width='17.000' height='17.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='117.950,54.950 117.950,71.950 131.169,71.950 131.169,68.525 134.950,68.525 134.950,54.950 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='126.450' cy='63.450' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='126.45' y='65.25' font-size='5' text-anchor='middle'>6</text>
-<rect x='137.150' y='54.850' width='15.000' height='13.550' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='137.150,54.850 137.150,68.400 152.150,68.400 152.150,54.850 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='145.650' cy='63.350' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <clipPath id='c6'><rect x='137.150' y='54.850' width='15.000' height='13.550'/></clipPath>
 <circle cx='136.125' cy='63.350' r='3.25' fill='none' stroke='#000' stroke-width='.4' clip-path='url(#c6)'/>
 <text x='145.65' y='65.15' font-size='5' text-anchor='middle'>7</text>
-<rect x='118.150' y='138.150' width='17.000' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='118.150,138.150 118.150,153.150 135.150,153.150 135.150,138.150 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='126.650' cy='146.650' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='126.65' y='148.45' font-size='5' text-anchor='middle'>8</text>
-<rect x='162.450' y='137.950' width='17.000' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='162.450,137.950 162.450,152.950 179.450,152.950 179.450,137.950 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='170.950' cy='146.450' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='170.95' y='148.25' font-size='5' text-anchor='middle'>9</text>
-<rect x='181.350' y='137.950' width='15.600' height='15.000' fill='#fff' stroke='#000' stroke-width='.4'/>
+<polygon points='181.350,137.950 181.350,152.950 196.950,152.950 196.950,137.950 ' fill='#fff' stroke='#000' stroke-width='.4'/>
 <circle cx='189.850' cy='146.450' r='4.95' fill='none' stroke='#999' stroke-width='.2'/>
 <text x='189.85' y='148.25' font-size='5' text-anchor='middle'>10</text>
 <path d='M10 184h8' stroke='#000' stroke-width='.4'/>
@@ -80,24 +80,24 @@
 <text x='14.00' y='192.60' font-size='4.5' text-anchor='middle'>1</text>
 <text x='21.00' y='192.30' font-size='3.5' text-anchor='start'>its place on the board, see right</text>
 <polygon points='200.68,198.95 209.08,198.95 209.08,205.10 276.20,205.10 276.20,198.95 284.60,198.95 284.60,178.32 275.03,178.32 275.03,179.96 273.11,179.96 273.11,178.32 263.60,178.32 263.60,179.96 261.68,179.96 261.68,178.32 252.17,178.32 252.17,179.96 250.25,179.96 250.25,178.32 235.03,178.32 235.03,179.96 233.11,179.96 233.11,178.32 223.59,178.32 223.59,179.96 221.68,179.96 221.68,178.32 212.17,178.32 212.17,179.96 210.25,179.96 210.25,178.32 200.68,178.32 ' fill='none' stroke='#000' stroke-width='.25'/>
-<rect x='202.23' y='189.16' width='5.10' height='5.10' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='202.226,189.162 202.226,194.262 207.326,194.262 207.326,189.162 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='204.78' y='192.81' font-size='3' text-anchor='middle'>1</text>
-<rect x='209.08' y='200.59' width='4.68' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='209.075,200.593 209.075,205.093 213.755,205.093 213.755,200.593 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='211.21' y='204.24' font-size='3' text-anchor='middle'>2</text>
-<rect x='215.80' y='200.59' width='5.10' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='215.799,200.593 215.799,205.093 220.899,205.093 220.899,200.593 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='218.35' y='204.24' font-size='3' text-anchor='middle'>3</text>
-<rect x='274.38' y='178.33' width='5.10' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='274.377,179.960 274.377,182.833 279.478,182.833 279.478,178.332 275.030,178.332 275.030,179.960 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='276.93' y='181.38' font-size='3' text-anchor='middle'>4</text>
-<rect x='280.09' y='178.33' width='4.50' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='280.093,178.332 280.093,182.833 284.592,182.833 284.592,178.332 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='282.64' y='181.38' font-size='3' text-anchor='middle'>5</text>
-<rect x='272.23' y='194.88' width='5.10' height='5.10' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='272.234,194.877 272.234,199.977 276.200,199.977 276.200,198.950 277.334,198.950 277.334,194.877 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='274.78' y='198.53' font-size='3' text-anchor='middle'>6</text>
-<rect x='280.09' y='194.88' width='4.50' height='4.06' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='280.093,194.877 280.093,198.942 284.592,198.942 284.592,194.877 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='282.64' y='198.53' font-size='3' text-anchor='middle'>7</text>
-<rect x='240.09' y='200.59' width='5.10' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='240.088,200.593 240.088,205.093 245.188,205.093 245.188,200.593 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='242.64' y='204.24' font-size='3' text-anchor='middle'>8</text>
-<rect x='264.38' y='200.59' width='5.10' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='264.376,200.593 264.376,205.093 269.476,205.093 269.476,200.593 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='266.93' y='204.24' font-size='3' text-anchor='middle'>9</text>
-<rect x='271.52' y='200.59' width='4.68' height='4.50' fill='none' stroke='#999' stroke-width='.15'/>
+<polygon points='271.520,200.593 271.520,205.093 276.200,205.093 276.200,200.593 ' fill='none' stroke='#999' stroke-width='.15'/>
 <text x='274.07' y='204.24' font-size='3' text-anchor='middle'>10</text>
 </svg>

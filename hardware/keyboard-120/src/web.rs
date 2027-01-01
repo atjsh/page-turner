@@ -28,7 +28,7 @@ const THIN: f64 = 0.03;
 
 /// A rubber dome with its foot on the sheet at z = 0, pressed a little by the ring of its cap. Its sizes are measured,
 /// its shape is plain.
-fn dome() -> M {
+pub(crate) fn dome() -> M {
     let [foot, top, dimple] = [FOOT, TOP, DIMPLE].map(|d| d.mm / 2.);
     let (high, low) = (FIT.ring() - SHEET_TOP, -SHEET.mm);
     let hole = case::HOLE / 2.;
@@ -52,7 +52,7 @@ fn dome() -> M {
 }
 
 /// The gold that the mask leaves open under a dome, only its upper face.
-fn contacts(site: &Site) -> Mesh {
+pub(crate) fn contacts(site: &Site) -> Mesh {
     let dot = |[x, y]: P, r: f64| C::circle(r, 6).translate(x, y);
     let parts = site.board.parts.iter();
     let fields = parts.filter_map(|p| Some((p.at, p.foot.field.as_ref()?)));
@@ -280,7 +280,7 @@ fn unit(model: &mut Model, unit: &Unit) -> Result<()> {
 }
 
 /// Name of a case in the names of its parts.
-fn tag(design: &Design) -> &'static str {
+pub(crate) fn tag(design: &Design) -> &'static str {
     match design.side {
         "" => "S",
         side => side,

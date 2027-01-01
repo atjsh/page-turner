@@ -1,9 +1,11 @@
 //! Where one K120 is cut for a keyboard: its sheet of domes, the foil under it and the spacer between them. Most domes
 //! stay in the sheet, a few are cut out singly for other places. Frame of the sheet: that of the keys of the whole
 //! keyboard, x from the left, y from the front.
+pub(crate) mod guide;
 mod page;
 use crate::{Design, P, board::Board, board::foot::field, measured};
 use anyhow::{Context, Result, ensure};
+use cad::{C, rect};
 use keyboard::U;
 use std::{fs, path::Path};
 
@@ -85,7 +87,7 @@ fn around([x, y]: P, r: f64) -> impl Iterator<Item = P> {
     })
 }
 /// Name and place of the domes.
-fn domes() -> Result<Vec<(String, P)>> {
+pub(crate) fn domes() -> Result<Vec<(String, P)>> {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("domes.csv");
     let mut out = vec![];
     for row in csv::Reader::from_path(file)?.deserialize() {
@@ -95,7 +97,17 @@ fn domes() -> Result<Vec<(String, P)>> {
     Ok(out)
 }
 
+fn rectangle([a, b, c, d]: Rect) -> C {
+    rect(b - a, d - c, (a + b) / 2., (c + d) / 2., 0.)
+}
+
+fn crosses(piece: &C, edge: &C) -> bool {
+    (piece - edge).area() > 1e-6
+}
 impl Half<'_> {
+    fn edge(&self) -> C {
+        C::from_polygons(std::slice::from_ref(&self.board.edge)).translate(self.x, 0.)
+    }
     fn on(&self, [x, y]: P) -> bool {
         self.board.inside([x - self.x, y])
     }
@@ -106,6 +118,17 @@ impl Half<'_> {
 }
 
 impl Cells {
+    fn sheet(&self, half: usize) -> C {
+        let mut out = C::empty();
+        for (j, y) in self.y.windows(2).enumerate() {
+            for (k, x) in self.x.windows(2).enumerate() {
+                if self.of[k][j] == half + 1 {
+                    out = &out + &rectangle([x[0], x[1], y[0], y[1]]);
+                }
+            }
+        }
+        out.simplify(0.001)
+    }
     fn at(&self, [x, y]: P) -> usize {
         let find = |v: &[f64], c: f64| {
             let i = v.iter().rposition(|x| *x <= c).unwrap_or(0);
@@ -328,9 +351,22 @@ impl<'a> Plan<'a> {
         r
     }
 
+    /// A notch can cut the corner even when both centre lines fit.
+    fn outline(&self, s: &Single) -> C {
+        &rectangle(self.square_of(s)) ^ &self.halves[s.half].edge()
+    }
+
     /// Every dome that stays is whole and has its half under it, every single place is free, every single dome whole.
     fn check(&mut self) {
         let mut bad = vec![];
+        for (i, h) in self.halves.iter().enumerate() {
+            if crosses(&self.cells.sheet(i), &h.edge()) {
+                bad.push(format!(
+                    "sheet {} crosses the board edge",
+                    h.board.design.name
+                ));
+            }
+        }
         for (c, h) in &self.kept {
             let half = &self.halves[*h];
             if around(*c, FOOT).any(|p| self.cells.at(p) != h + 1) {
@@ -365,8 +401,15 @@ impl<'a> Plan<'a> {
         }
         for s in &self.single {
             let (at, r) = (s.at, self.square_of(s));
-            if around(at, FOOT).any(|p| !self.halves[s.half].on(p)) {
-                bad.push(format!("the single dome at {at:.1?} hangs over the edge"));
+            let outline = self.outline(s);
+            let edge = self.halves[s.half].edge();
+            if crosses(&outline, &edge) {
+                bad.push(format!("single piece at {at:.1?} crosses the board edge"));
+            }
+            // This square keeps the whole foot and contact seat, with room for tape at its corners.
+            let keep = rectangle(square(at, FOOT.max(field::SEAT)));
+            if outline.to_polygons().len() != 1 || (&keep - &outline).area() > 1e-6 {
+                bad.push(format!("no room for the dome and tape at {at:.1?}"));
             }
             let mut near = self.kept.iter().filter(|k| k.1 == s.half);
             if near.any(|k| gap(k.0, r) < FOOT) {
@@ -427,6 +470,13 @@ pub fn check(designs: &[Design]) -> Result<()> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_notch_beside_the_dome_still_cuts_the_piece() {
+        let piece = rectangle(square([0., 0.], SQUARE));
+        let board = &rectangle(square([0., 0.], 20.)) - &rectangle([-20., -6.3, 1., 20.]);
+        assert!(crosses(&piece, &board));
+        assert!(!crosses(&(&piece ^ &board), &board));
+    }
     #[test]
     fn spare_domes_are_known() {
         let domes = domes().expect("the list");

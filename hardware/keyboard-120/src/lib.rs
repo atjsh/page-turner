@@ -7,6 +7,7 @@ pub mod case;
 pub mod check;
 pub mod cli;
 pub mod cut;
+mod guide;
 pub mod key;
 pub mod measured;
 pub mod prints;

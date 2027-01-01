@@ -140,6 +140,11 @@
         "capacitor-pillow": "{{type}}, 극성 없음"
       }
     },
+    "solid-keyboard-120": {
+      "types": {
+        "board": "JLCPCB 부품 실장, ENIG"
+      }
+    },
     "solid-keyboard-pro": {
       "types": {
         "board": "JLCPCB 부품 실장",

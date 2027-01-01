@@ -140,6 +140,11 @@
         "capacitor-pillow": "{{type}}, not polarised"
       }
     },
+    "solid-keyboard-120": {
+      "types": {
+        "board": "Assembled, JLCPCB, ENIG"
+      }
+    },
     "solid-keyboard-pro": {
       "types": {
         "board": "Assembled, JLCPCB",

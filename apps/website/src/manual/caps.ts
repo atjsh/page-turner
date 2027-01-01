@@ -8,6 +8,7 @@ import solidPro from '../../../../hardware/solid-keyboard-pro/enclosure/keys.csv
 import splitPro from '../../../../hardware/split-keyboard-pro/enclosure/keys.csv?raw';
 import solid from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
 import split from '../../../../hardware/split-keyboard-air/enclosure/keys.csv?raw';
+import domeCaps from '../../../../hardware/solid-keyboard-120/manual/caps.csv?raw';
 import { rows } from './keymap';
 
 export type Keyboard = `${'split' | 'solid'}-keyboard-${'air' | 'pro' | '120'}`;
@@ -15,6 +16,7 @@ export type Half = 'L' | 'R';
 export const PITCH = 19.05, HEIGHT = 5 * PITCH;
 /** The gap around a key in the drawings. */
 const GAP = 1.8;
+const solid120 = new Map(rows(domeCaps).map(({ id, file }) => [id, file.slice('cap-'.length)]));
 
 export type Key = {
   id: string; half: Half; name: string; row: number; position: number; x: number; y: number; width: number; middle: number;
@@ -41,7 +43,7 @@ export function plan(product: Keyboard, half?: Half) {
       id: key.id, half: key.id[0] as Half, name: (names as Record<string, string>)[key.key] ?? key.key, row: Number(key.row), position: Number(key.position),
       x, y: HEIGHT - Number(key.cap_y) - PITCH / 2 + GAP / 2, width,
       middle: cut(key) ? (Math.max(start(key), from) + Math.min(end(key), to)) / 2 : x + width / 2,
-      cap: key.cap, long: [...key.edge],
+      cap: product === 'solid-keyboard-120' ? solid120.get(key.id)! : key.cap, long: [...key.edge],
     };
   });
   // The side that is cut has no edge.
@@ -57,7 +59,12 @@ const shapes = (source: string) => [...source.matchAll(/^\s+s\("([^"]+)",\s+([\d
 /** The keycaps of a keyboard with their keys, by width and number of dots. */
 export function caps(product: Keyboard): Cap[] {
   const keys = product.startsWith('solid-') ? plan(product).keys : (['L', 'R'] as const).flatMap(half => plan(product, half).keys);
-  const found = shapes(product.endsWith('-pro') ? pro : cad).map(shape => {
+  const types = product === 'solid-keyboard-120' ? [...new Set(solid120.values())].map(cap => {
+    const key = keys.find(key => key.cap === cap)!;
+    const top: Cap['top'] = cap === '1u-bar' ? 'Bar' : key.name === 'Space' ? 'Flat' : 'Dish';
+    return { cap, top, dots: 0, units: (key.width + GAP) / PITCH };
+  }) : shapes(product.endsWith('-pro') ? pro : cad);
+  const found = types.map(shape => {
     const own = keys.filter(({ cap }) => cap === shape.cap);
     return { product, ...shape, keys: own, long: [...new Map(own.map(({ long }) => [long.join(), long])).values()] };
   }).filter(({ keys }) => keys.length);
@@ -77,5 +84,12 @@ export function picture({ product, cap }: Cap, side: 'top' | 'under') {
   if (!path) throw Error(`No drawing of cap-${cap}`);
   return drawings[path].src;
 }
-const prints = import.meta.glob<string>(['../../../../hardware/keycaps/stl/cap-*.stl', '../../../../hardware/keyboard-pro/stl/cap-*.stl', '!**/*-tight.stl', '!**/*-wide.stl'], { eager: true, import: 'default', query: '?url' });
-export const print = ({ product, cap }: Cap) => prints[`../../../../hardware/${product.endsWith('-pro') ? 'keyboard-pro' : 'keycaps'}/stl/cap-${cap}.stl`];
+const prints = import.meta.glob<string>([
+  '../../../../hardware/keycaps/stl/cap-*.stl', '../../../../hardware/keyboard-pro/stl/cap-*.stl',
+  '../../../../hardware/keyboard-120/stl/cap-*.stl', '../../../../hardware/solid-keyboard-120/enclosure/stl/cap-*.stl',
+  '!**/*-tight.stl', '!**/*-wide.stl',
+], { eager: true, import: 'default', query: '?url' });
+export function print({ product, cap }: Cap) {
+  const folder = product.endsWith('-air') ? 'keycaps' : product.slice(product.indexOf('-') + 1);
+  return prints[`../../../../hardware/${product}/enclosure/stl/cap-${cap}.stl`] ?? prints[`../../../../hardware/${folder}/stl/cap-${cap}.stl`];
+}

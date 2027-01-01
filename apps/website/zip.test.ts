@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { unzipSync } from 'fflate';
+import { rows } from './src/manual/keymap.ts';
 import { downloads } from './src/manual/downloads.ts';
 import { shared } from './src/manual/shared.ts';
 
@@ -95,4 +96,18 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-pro-sls')))
     }
   }
   assert.ok(Object.keys(all).every(name => !name.startsWith('cover-')));
+});
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls'))) test(`${slug}: every keycap and both cutting sheets`, () => {
+  const root = `../../hardware/${slug}`;
+  const caps = rows(readFileSync(`${root}/manual/caps.csv`, 'utf8'));
+  const keys = rows(readFileSync(`${root.replace(/-120$/, '-air')}/enclosure/keys.csv`, 'utf8')).filter(key => key.key !== 'cover');
+  assert.deepEqual(caps.map(row => row.id).sort(), keys.map(row => row.id).sort());
+  const all = files(name);
+  const prints = Object.keys(all).filter(file => file.includes('cap-')).flatMap(file => {
+    const [, cap, count] = file.match(/^(.+?)(?:-x(\d+))?\.stl$/)!;
+    return Array(Number(count ?? 1)).fill(cap);
+  });
+  assert.deepEqual(prints.sort(), caps.map(row => row.file).sort());
+  const cuts = files(`${slug}-cut`);
+  for (const sheet of ['sheet-1.svg', 'sheet-2.svg']) assert.deepEqual(cuts[sheet], readFileSync(`${root}/cut/${sheet}`));
 });

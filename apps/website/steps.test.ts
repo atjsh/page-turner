@@ -17,7 +17,7 @@ function guide(path: string) {
 
 for (const product of products) test(`${product}: every step that moves has a square drawing`, () => {
   const steps = Object.keys(JSON.parse(read(`${product}/steps.json`)));
-  assert.ok(steps.length > (product.endsWith('-120') ? 0 : 20));
+  assert.ok(steps.length > 20);
   for (const name of steps) for (const language of ['en', 'ko']) {
     let drawing;
     try { drawing = read(`${product}/${name}.svg`); } catch { drawing = read(`${product}/${name}.${language}.svg`); }
@@ -28,7 +28,7 @@ for (const product of products) test(`${product}: every step that moves has a sq
 });
 
 /** The steps in a file with meshes, from the first chunk of the GLB. */
-function stepsOf(file: string): Record<string, { marks?: unknown; lands?: unknown; joints?: string[]; parts: Record<string, unknown[]> }> {
+function stepsOf(file: string): Record<string, { seconds: number; paths: unknown[]; marks?: unknown; lands?: unknown; joints?: string[]; parts: Record<string, unknown[]> }> {
   const glb = gunzipSync(readFileSync(new URL(`public/${file}`, import.meta.url)));
   return JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12))).scenes[0].extras.steps;
 }
@@ -53,7 +53,7 @@ for (const product of products) test(`${product}: 3D steps mark what the text so
     assert.equal(marks, /solder/i.test(text), names.join());
     if (marks) marked++;
   }
-  assert.ok(marked >= (product.endsWith('-120') ? 1 : 5));
+  assert.ok(marked >= (product.endsWith('-120') ? 3 : 5));
 });
 
 for (const slug of products.filter(name => name.endsWith('-pro'))) test(`${slug}: each cut lead is soldered once`, () => {
@@ -78,4 +78,20 @@ test('solid-keyboard-pro: the leads soldered earlier stay still, pale and thin',
     for (const joint of joints!) laid.push(joint.replace('/Joint/', '/Before/'));
   }
   assert.ok(laid.length);
+});
+test('solid-keyboard-120: the four finished holder leads are pale and thin', () => {
+  const { parts } = steps['solid-keyboard-120/close'];
+  const wires = Object.keys(parts).filter(name => name.startsWith('S/Wire/'));
+  assert.equal(wires.length, 4);
+  for (const name of wires) assert.deepEqual(parts[name].slice(0, 3), [null, true, 0.5], name);
+});
+test('solid-keyboard-120: cap rows, on and off trials and key tests follow Air', () => {
+  for (const [name, air] of [
+    ['caps', 'solid-keyboard-air/caps-on'], ['plain', 'split-keyboard-air/cap-trial'],
+    ['cap', 'split-keyboard-air/cap-trial'], ['keys-press', 'solid-keyboard-air/keys-press'],
+  ]) {
+    const step = steps[`solid-keyboard-120/${name}`];
+    assert.equal(step.seconds, steps[air].seconds, name);
+    assert.deepEqual(step.paths, steps[air].paths, name);
+  }
 });
