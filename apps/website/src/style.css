@@ -510,18 +510,17 @@ main.wide {
   text-decoration: underline;
 }
 
-/* A field for Page Turner and one for each pair of keyboards. */
+/* A row for Page Turner and one for each line of keyboards. */
 @media (min-width: 64rem) {
   .tiles {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
     grid-gap: 0.75rem;
   }
 
   .tiles > div {
     display: flex;
     isolation: isolate;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 16 / 5;
     background: #fafafa;
   }
 
@@ -534,27 +533,26 @@ main.wide {
     background: none;
   }
 
-  /* The first picture spans both links. Each link keeps its half of the field. */
+  /* The first picture spans all links of the row. Each link keeps its part of it. */
   .tiles a + a picture {
     display: none;
   }
 
   .tiles picture {
     position: absolute;
-    inset: 0 0.25rem 2.25rem;
-    width: calc(200% - 0.5rem);
+    inset: 0;
+    width: calc(100% * var(--count));
     overflow: hidden;
     z-index: -1;
   }
 
   .tiles a:only-child picture {
-    top: 0.75rem;
-    width: 60%;
+    width: 28rem;
     margin: auto;
   }
 
   .tiles picture img {
-    top: 50%;
+    top: 43%;
     height: auto;
     transform: translateY(-50%);
   }
