@@ -375,11 +375,13 @@
   margin: 0.0625rem 0;
 }
 
-@media screen and (max-width: 49.99rem) {
+@media screen {
   .capmap:not(.open) .cap-panel {
     display: none;
   }
+}
 
+@media screen and (max-width: 49.99rem) {
   .open .cap-panel {
     position: fixed;
     right: 0.5rem;
@@ -412,7 +414,7 @@
     grid-area: 1 / 1 / 4;
   }
 
-  .capmap:not(.wide) :is(.cap-panel, section:not([hidden])) {
+  .open:not(.wide) :is(.cap-panel, section:not([hidden])) {
     display: contents;
   }
 
@@ -427,10 +429,6 @@
   .manual .capmap:not(.wide) .more {
     grid-area: 4 / 1;
     margin-top: 1rem;
-  }
-
-  .capmap:not(.open) .first rect {
-    stroke-width: 1.1;
   }
 
   .manual .capmap .keys {
@@ -461,6 +459,7 @@
 
   .wide .cap-model {
     height: 11rem;
+    scroll-margin: 1.5rem;
   }
 
   .cap-panel .more {

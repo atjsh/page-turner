@@ -1,7 +1,7 @@
 ---
 // The keys from above, each with the dots of its keycap and a thick line where its lip is longer. A press on a key shows its
-// keycap and leaves the keys with the same one, on a phone below the map, else beside it, where the first plain key stands
-// before that. cap-map.ts does that.
+// keycap and leaves the keys with the same one, on a phone over the lower part of the screen, else beside or below the map.
+// cap-map.ts does that.
 import { speak, type Language } from '../i18n';
 import CapFacts from './CapFacts.astro';
 import CapKeys from './CapKeys.astro';
@@ -16,7 +16,6 @@ const used = all.filter(cap => cap.keys.some(key => !half || key.half === half))
 // A keyboard in one piece is too wide for a phone, so that gets its halves instead.
 const maps = half ? [{ part: 'only', ...plan(product, half) }]
   : [{ part: 'whole', ...plan(product) }, { part: 'half', ...plan(product, 'L') }, { part: 'half', ...plan(product, 'R') }];
-const first = maps[0].keys.find(({ cap }) => cap === '1u')!;
 const sides = ({ long }: Key) => long.map(side => t(`sides.${side}`)).join(', ') || t('none');
 const line = ({ long, x, y, width }: Key) => {
   const [l, r, b, f] = [x + 1.5, x + width - 1.5, y + 1.5, y + KEY - 1.5];
@@ -32,7 +31,7 @@ const line = ({ long, x, y, width }: Key) => {
           const { dots, top } = shape[key.cap];
           const low = key.y + 13;
           return (
-            <g class:list={{ first: key.id === first.id }} role="button" tabindex="0" aria-pressed="false" aria-label={key.name} data-cap={key.cap} data-long={sides(key)}>
+            <g role="button" tabindex="0" aria-pressed="false" aria-label={key.name} data-cap={key.cap} data-long={sides(key)}>
               <rect x={key.x} y={key.y} width={key.width} height={KEY} rx="2" />
               <path d={line(key)} />
               <text class:list={{ small: key.name.length > 6 }} x={key.middle} y={key.y + (dots || top === 'Bar' ? 9 : 10.6)}>{key.name}</text>
@@ -47,15 +46,15 @@ const line = ({ long, x, y, width }: Key) => {
   </div>
   <div class="cap-panel">
     {used.map(cap => (
-      <section data-cap={cap.cap} hidden={cap.cap !== first.cap}>
-        <h4><kbd>{cap.cap === first.cap && first.name}</kbd></h4>
+      <section data-cap={cap.cap} hidden>
+        <h4><kbd /></h4>
         <button type="button" class="shut" aria-label={t('close')}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" /></svg>
         </button>
         <div class="cap-model" data-print={print(cap)} data-label={file(cap)}><img src={picture(cap, 'under')} alt="" loading="lazy" /></div>
         <dl>
           <dt>{t('width')}</dt><dd>{across(cap)}</dd>
-          <dt>{t('tell')}</dt><dd><CapFacts language={language} cap={cap.cap === first.cap ? { ...cap, long: [first.long] } : cap} /></dd>
+          <dt>{t('tell')}</dt><dd><CapFacts language={language} cap={cap} /></dd>
         </dl>
         <dl class="more">
           <dt>{t('where')}</dt><dd><CapKeys language={language} product={product} cap={cap} /></dd>

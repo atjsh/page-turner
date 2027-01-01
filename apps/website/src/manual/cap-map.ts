@@ -19,7 +19,6 @@ export function capMaps(guide: HTMLElement, show: (box: HTMLElement) => void, hi
     const { map } = open;
     open = undefined;
     map.classList.remove('open');
-    tell(map, map.querySelector<SVGElement>('.first')!);
     for (const key of map.querySelectorAll('[data-cap].other, [aria-pressed="true"]')) {
       key.classList.remove('other');
       if (key.hasAttribute('aria-pressed')) key.setAttribute('aria-pressed', 'false');
@@ -40,14 +39,16 @@ export function capMaps(guide: HTMLElement, show: (box: HTMLElement) => void, hi
     }
     const section = tell(map, key);
     if (cap === before) return;
-    show(section.querySelector('.cap-model')!);
+    const model = section.querySelector<HTMLElement>('.cap-model')!;
+    show(model);
+    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
     // On a phone the keycap lies over the lower part of the screen. Keep the map above it, or at least the key.
     const panel = map.querySelector<HTMLElement>('.cap-panel')!;
-    if (getComputedStyle(panel).position !== 'fixed') return;
+    if (getComputedStyle(panel).position !== 'fixed') return model.scrollIntoView({ block: 'nearest', behavior });
     const svg = key.closest('svg')!.getBoundingClientRect(), top = panel.getBoundingClientRect().top - 12;
     const room = Math.min(svg.top - 60, key.getBoundingClientRect().top - 60);
     const by = svg.bottom > top ? Math.max(Math.min(svg.bottom - top, room), key.getBoundingClientRect().bottom - top) : Math.min(0, room);
-    if (by) scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (by) scrollBy({ top: by, behavior });
   }
 
   for (const map of guide.querySelectorAll<HTMLElement>('.capmap')) {
