@@ -157,14 +157,11 @@ arrow = [{ from = [292.1685, 49.7579, 22.9416], to = [292.1685, 49.7579, 14.9416
 name = "stabilisers-right"
 view = [-10, 41, 0]
 size = [500, 360]
-show = ["board-R/Green resist", "stabiliser-R*"]
-focus = ["stabiliser-R*"]
-hand = ["stabiliser-R*"]
-move = [{ parts = ["stabiliser-R*"], by = [0, -1.42, 27] }]
-arrow = [
-  { from = [292.1685, 49.7579, 33.9416], to = [292.1685, 49.7579, 15.9416] },
-  { from = [171.1125, 13.9099, 32.06], to = [171.1125, 13.9099, 14.06] },
-]
+show = ["board-R/Green resist", "stabiliser-R27/*"]
+focus = ["stabiliser-R27/*"]
+hand = ["stabiliser-R27/*"]
+move = [{ parts = ["stabiliser-R27/*"], by = [0, -1.42, 27] }]
+arrow = [{ from = [292.1685, 49.7579, 33.9416], to = [292.1685, 49.7579, 15.9416] }]
 
 [[figure]]
 name = "space-right"
@@ -690,14 +687,11 @@ arrow = [
 name = "stabilisers-left"
 view = [-10, 41, 0]
 size = [500, 360]
-show = ["board-L/Green resist", "stabiliser-L*"]
-focus = ["stabiliser-L*"]
-hand = ["stabiliser-L*"]
-move = [{ parts = ["stabiliser-L*"], by = [0, -1.42, 27] }]
-arrow = [
-  { from = [18.631, 32.931, 33.0597], to = [18.631, 32.931, 15.0597] },
-  { from = [118.45, 13.9071, 32.0627], to = [118.45, 13.9071, 14.0627] },
-]
+show = ["board-L/Green resist", "stabiliser-L30/*"]
+focus = ["stabiliser-L30/*"]
+hand = ["stabiliser-L30/*"]
+move = [{ parts = ["stabiliser-L30/*"], by = [0, -1.42, 27] }]
+arrow = [{ from = [18.631, 32.931, 33.0597], to = [18.631, 32.931, 15.0597] }]
 
 [[figure]]
 name = "space-left"

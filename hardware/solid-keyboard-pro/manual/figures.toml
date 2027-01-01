@@ -190,14 +190,13 @@ arrow = [
 name = "stabilisers-all"
 view = [-10, 41, 0]
 size = [500, 360]
-show = ["board-S/Green resist", "stabiliser-L*", "stabiliser-R*"]
-focus = ["stabiliser-L*", "stabiliser-R*"]
-hand = ["stabiliser-L*", "stabiliser-R*"]
-move = [{ parts = ["stabiliser-L*", "stabiliser-R*"], by = [0, -1.42, 27] }]
+show = ["board-S/Green resist", "stabiliser-L30/*", "stabiliser-R27/*"]
+focus = ["stabiliser-L30/*", "stabiliser-R27/*"]
+hand = ["stabiliser-L30/*", "stabiliser-R27/*"]
+move = [{ parts = ["stabiliser-L30/*", "stabiliser-R27/*"], by = [0, -1.42, 27] }]
 arrow = [
   { from = [18.631, 32.931, 33.0597], to = [18.631, 32.931, 15.0597] },
   { from = [267.119, 49.7579, 33.9416], to = [267.119, 49.7579, 15.9416] },
-  { from = [142.875, 13.9099, 32.0627], to = [142.875, 13.9099, 14.0627] },
 ]
 
 [[figure]]

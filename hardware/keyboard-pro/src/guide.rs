@@ -156,7 +156,13 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
             _ => format!("D{label}"),
         };
         let p = pin(n);
-        g.floor(format!("{s}/Pin/{net}"), &blob(p, 1.03));
+        // The track of D13 runs just inside the pads of D3 to D5.
+        let out = if ["4", "5", "6"].contains(&n) {
+            -0.6
+        } else {
+            0.
+        };
+        g.floor(format!("{s}/Pin/{net}"), &blob(p + DVec3::X * out, 1.03));
         let a = turn(p);
         let b = frame.level(dvec3(m.x + x, MODULE + y, LOW - 0.2));
         // Leave 1.5 mm stripped at each end also while the deck is lifted off the rim.
