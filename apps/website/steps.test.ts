@@ -79,18 +79,20 @@ test('solid-keyboard-pro: the leads soldered earlier stay still, pale and thin',
   }
   assert.ok(laid.length);
 });
-test('solid-keyboard-120: the four finished holder leads are pale and thin', () => {
-  const { parts } = steps['solid-keyboard-120/close'];
-  const wires = Object.keys(parts).filter(name => name.startsWith('S/Wire/'));
+for (const [name, side] of [['solid-keyboard-120/close', 'S'], ['split-keyboard-120/l-close', 'L'], ['split-keyboard-120/r-close', 'R']]) test(`${name}: the four finished holder leads are pale and thin`, () => {
+  const { parts } = steps[name];
+  const wires = Object.keys(parts).filter(name => name.startsWith(`${side}/Wire/`));
   assert.equal(wires.length, 4);
   for (const name of wires) assert.deepEqual(parts[name].slice(0, 3), [null, true, 0.5], name);
 });
-test('solid-keyboard-120: cap rows, on and off trials and key tests follow Air', () => {
+test('the 120 guides: cap rows, on and off trials and key tests follow Air', () => {
   for (const [name, air] of [
-    ['caps', 'solid-keyboard-air/caps-on'], ['plain', 'split-keyboard-air/cap-trial'],
-    ['cap', 'split-keyboard-air/cap-trial'], ['keys-press', 'solid-keyboard-air/keys-press'],
+    ['solid-keyboard-120/caps', 'solid-keyboard-air/caps-on'], ['solid-keyboard-120/plain', 'split-keyboard-air/cap-trial'],
+    ['solid-keyboard-120/cap', 'split-keyboard-air/cap-trial'], ['solid-keyboard-120/keys-press', 'solid-keyboard-air/keys-press'],
+    ['split-keyboard-120/l-caps', 'split-keyboard-air/caps-on-left'], ['split-keyboard-120/r-caps', 'split-keyboard-air/caps-on-right'],
+    ['split-keyboard-120/keys-press', 'split-keyboard-air/keys-press'],
   ]) {
-    const step = steps[`solid-keyboard-120/${name}`];
+    const step = steps[name];
     assert.equal(step.seconds, steps[air].seconds, name);
     assert.deepEqual(step.paths, steps[air].paths, name);
   }

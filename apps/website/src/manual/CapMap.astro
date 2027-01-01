@@ -5,7 +5,7 @@
 import { speak, type Language } from '../i18n';
 import CapFacts from './CapFacts.astro';
 import CapKeys from './CapKeys.astro';
-import { across, caps, HEIGHT, KEY, picture, plan, print, type Half, type Key, type Keyboard } from './caps';
+import { across, caps, file, HEIGHT, KEY, picture, plan, print, type Half, type Key, type Keyboard } from './caps';
 
 interface Props { language: Language; product: Keyboard; half?: Half }
 const { language, product, half } = Astro.props;
@@ -52,14 +52,14 @@ const line = ({ long, x, y, width }: Key) => {
         <button type="button" class="shut" aria-label={t('close')}>
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" /></svg>
         </button>
-        <div class="cap-model" data-print={print(cap)} data-label={`cap-${cap.cap}`}><img src={picture(cap, 'under')} alt="" loading="lazy" /></div>
+        <div class="cap-model" data-print={print(cap)} data-label={file(cap)}><img src={picture(cap, 'under')} alt="" loading="lazy" /></div>
         <dl>
           <dt>{t('width')}</dt><dd>{across(cap)}</dd>
           <dt>{t('tell')}</dt><dd><CapFacts language={language} cap={cap.cap === first.cap ? { ...cap, long: [first.long] } : cap} /></dd>
         </dl>
         <dl class="more">
           <dt>{t('where')}</dt><dd><CapKeys language={language} product={product} cap={cap} /></dd>
-          <dt>{t('file')}</dt><dd><code>cap-{cap.cap}</code> × {cap.keys.length}</dd>
+          <dt>{t('file')}</dt><dd><code>{file(cap)}</code> × {cap.keys.length}</dd>
         </dl>
       </section>
     ))}

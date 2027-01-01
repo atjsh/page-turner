@@ -1,0 +1,368 @@
+---
+description: How to build the Split Keyboard 120 with rubber domes, contact foil and a printed case. Drawings show the cuts, solder joints and checks.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Lengths from '../Lengths.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Coin from './keyboard/coin.mdx';
+import Warnings from './keyboard-120/warnings.mdx';
+import Tools from './keyboard-120/tools.mdx';
+import Open from './keyboard-120/open.mdx';
+import Trial from './keyboard-120/trial.mdx';
+import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
+
+## Legend
+
+![The thick outline marks the XIAO in hand, the arrow shows the way in and black marks where to solder](../split-keyboard-120/legend.en.svg)
+
+## Warnings
+
+<Coin />
+
+<Warnings />
+
+## Part names
+
+![The keyboard from the rear. Each half has a USB-C port at its outer end. The power slider of the left half is beside it, that of the right half beside one more USB-C port at its inner end](../split-keyboard-120/rear.en.svg)
+
+## Parts and tools
+
+![Keycaps, wires for wide keys, screws, deck, power slider, base and battery doors](../split-keyboard-120/case-parts.en.svg)
+
+<PartTable language={props.language} product="split-keyboard-120" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-120" table={0} />
+
+<Tools split />
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`split-keyboard-120-sls.zip`](../split-keyboard-120-sls.zip) |
+| Cutting drawings | [`split-keyboard-120-cut.zip`](../split-keyboard-120-cut.zip) |
+| Left board | [`split-keyboard-120-left-board.zip`](../split-keyboard-120-left-board.zip) |
+| Right board | [`split-keyboard-120-right-board.zip`](../split-keyboard-120-right-board.zip) |
+| Firmware | [`split-keyboard-120-firmware.zip`](../split-keyboard-120-firmware.zip) |
+
+## Take out the parts
+
+<Open />
+
+## Wires for the wide keys
+
+<Lengths language={props.language} product="split-keyboard-120" />
+
+### Bend the wires
+
+![A U with two equal arms. Measure the width from centre to centre](../solid-keyboard-120/measure.en.svg)
+
+1. Reuse the wires from left <kbd>Shift</kbd> and <kbd>Enter</kbd> if they fit, and the original <kbd>Space</kbd> wire for the right <kbd>Space</kbd>.
+2. For the others, bend 1.2 mm steel wire into a U with two square bends. Use the widths in the table. Cut both arms to 10.3 mm from the centre of the bar.
+3. Lay each wire on a flat surface. Both arms and the bar must touch it.
+
+## Check the drawings
+
+Print `sheet-1.svg` and `sheet-2.svg` on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure the line on both sheets. It must be **100 mm**.
+
+Lay each layer on the drawings. If the domes or dots do not line up with the circles, stop before cutting.
+
+## Try the parts first
+
+<Trial deck={<code>left-deck</code>} />
+
+## Print the parts
+
+Print the remaining parts in PA12 nylon by SLS. The unit is mm. `x25` at the end of a file name means 25 copies. Print a file without an `x` once. Count the pieces you have already tried.
+
+## Order the boards
+
+Order each board separately.
+
+<Assembled order={<><a href="../split-keyboard-120-left-board.zip"><code>split-keyboard-120-left-board.zip</code></a> or <a href="../split-keyboard-120-right-board.zip"><code>split-keyboard-120-right-board.zip</code></a></>} finish="ENIG" />
+
+### Check the preview
+
+![Underside of the left board with the power switch and small parts fitted and A1 and both battery connections bare](../split-keyboard-120/l-preview.svg) ![The relay K1 with pin 1 marked and the USB-C socket A3 at the edge of the right board](../split-keyboard-120/r-preview.svg)
+
+1. Check the underside of both boards in the preview. The lever of SW1 points out over the rear edge. A1, BT1 and BT2 stay empty.
+2. On the right board, pin 1 of K1 is at the corner marked in the drawing. The opening of A3 points out over the rear edge.
+
+## Cut the sheet and foils
+
+### Cut the main pieces
+
+![The rubber sheet and the separate domes over the left board](../split-keyboard-120/l-sheet.svg) ![The rubber sheet and the separate domes over the right board](../split-keyboard-120/r-sheet.svg)
+
+1. Place drawing 1 under each layer in turn, domes up and black dots down. Centre the domes, dots and spacer holes in the circles.
+2. Cut all three layers along the solid lines, including the notches and screw holes. Remove the domes marked ×. Trim the small rubber pegs flush.
+3. Cut out W in the foil and spacer only if ink runs through it. Leave the rubber sheet intact there.
+
+### Cut the numbered pieces
+
+![Separate pieces over both boards](../split-keyboard-120/singles.svg)
+
+1. Use drawing 2 for the 12 numbered pieces. Centre each outline on the dome. Cut along the line on all three layers, including any corners and parts of screw holes.
+2. Keep the three layers of each piece together by number. Match each to the small map on drawing 2. For a spare use an unused dome other than <kbd>Num Lock</kbd>.
+
+<Contact />
+
+## Fix the nuts
+
+### Insert the battery door nuts
+
+![Sliding a nut sideways into its slot in the underside of the deck](../split-keyboard-120/l-door-nut.svg) ![Both slots beside the battery openings of the left deck](../split-keyboard-120/l-door-nuts.svg) ![Both slots beside the battery openings of the right deck](../split-keyboard-120/r-door-nuts.svg)
+
+1. Turn both decks over. Slide a nut into each slot from the battery opening towards the outer end of the half.
+
+### Insert the case nuts
+
+![Lowering a nut beside its post, then sliding it into the slot](../split-keyboard-120/l-case-nut.svg) ![The three slots in the left base](../split-keyboard-120/l-nuts.svg) ![The three slots in the right base](../split-keyboard-120/r-nuts.svg)
+
+1. Set three nuts beside the posts in each bare base. Slide them into the slots.
+
+### Insert the front nuts
+
+![A nut entering a hexagonal recess from below](../split-keyboard-120/l-front-nut.svg) ![The two recesses on the bottom of the left base](../split-keyboard-120/l-front-nuts.svg) ![The two recesses on the bottom of the right base](../split-keyboard-120/r-front-nuts.svg)
+
+1. Turn the bases over. Push the remaining nuts into the hexagonal recesses from below, two in each half.
+2. Check each nut with a screw. Remove the screw, put a dot of epoxy beside the nut with a toothpick and let it set. Keep the threads clear.
+
+## Install the firmware
+
+The left half uses the XIAO nRF52840, the right half the XIAO nRF52840 Plus.
+
+### Load both XIAOs
+
+![The RESET button beside the USB-C port](../split-keyboard-air/xiao-reset.svg)
+
+1. Connect one loose XIAO at a time to a computer. Press RESET twice quickly. A drive called `XIAO-SENSE` or `XIAO-BOOT` appears.
+2. From [`split-keyboard-120-firmware.zip`](../split-keyboard-120-firmware.zip), copy `split_keyboard_120_left.uf2` to the left XIAO and `split_keyboard_120_right.uf2` to the right one. The drive disappears when the copy finishes. A copy error or a message that the drive was not ejected is normal here.
+
+### Check both XIAOs
+
+![The D0, D6 and D7 pads](../split-keyboard-air/xiao-keys.svg)
+
+1. Connect the right XIAO to the computer. Briefly join D0 and D7 with a wire. The computer should type <kbd>7</kbd>.
+2. Power the left XIAO by USB too. Briefly join D0 and D6. The computer should type <kbd>1</kbd>. Unplug the cables.
+
+## Solder the boards
+
+### Right: secure the USB-C socket
+
+![The four slots with the legs of A3, seen from the gold side](../split-keyboard-120/r-legs.svg)
+
+1. Lay the right board gold side up. Fill the four slots around the legs of A3 with solder. Keep it low.
+
+### Left: fit the controller
+
+![Lowering the XIAO onto the underside of the left board with its flat face against A1. Black marks the pads to solder](../split-keyboard-120/l-xiao.svg)
+
+1. Lay the board with the small parts up. Place the XIAO on A1, **flat face down**, metal shield up and USB-C port pointing out over the rear edge.
+2. Tack two opposite corners. Check the alignment on both sides. Solder the remaining pads.
+3. Check all 14 joints. No solder should join neighbouring pads.
+
+### Right: fit the controller
+
+![Lowering the XIAO Plus onto the underside of the right board with its flat face against A1. Black marks the pads to solder](../split-keyboard-120/r-xiao.svg) ![The four narrow pads between the larger pads, three on one side and one on the other](../split-keyboard-120/r-edge-pads.svg)
+
+1. Place the XIAO Plus on A1 of the right board in the same way.
+2. Tack two opposite corners. Check the alignment on both sides. Solder the four narrow pads between the large pads, then the remaining large pads.
+3. Check all 18 joints. No solder should join neighbouring pads.
+
+## Connect the battery holders
+
+<Lengths language={props.language} product="split-keyboard-120" holders />
+
+### Left: solder the tabs
+
+![The back of left BT1, with the wire of the narrow tab running across to the wide tab](../split-keyboard-120/l-tab-1.svg) ![The back of left BT2, with the wire of the wide tab running across to the narrow tab](../split-keyboard-120/l-tab-2.svg)
+
+1. Cut eight insulated wires to the lengths in the table. Strip 2 mm at each end.
+2. Solder one wire to each tab as in the table. The wide tab is +, the narrow tab −. Lay the long wire flat across the back of each holder. Keep the solder low to clear the deck.
+
+### Right: solder the tabs
+
+![The back of a right holder, with the wire of the narrow tab running across to the wide tab](../split-keyboard-120/r-tab-1.svg)
+
+1. Solder the wires of both right holders as drawn.
+
+### Position the holders
+
+![Both holders of the left half with their openings up](../split-keyboard-120/l-holders.svg) ![Both holders of the right half with their openings up](../split-keyboard-120/r-holders.svg)
+
+1. Keep the small parts facing up. Set the holders in the front cut-outs, openings up. All wide tabs point away from the XIAO.
+
+### Left: connect BT1
+
+![Left BT1 with its opening up. Connect the two tabs to the + and − pads beside the holder](../split-keyboard-120/l-lead-1.svg)
+
+1. Bring both wires round the back edge beside the wide tab. Solder the wire of the wide tab to + and the other to −.
+
+### Left: connect BT2
+
+![Left BT2. Both wires come round the back edge beside the narrow tab](../split-keyboard-120/l-lead-2.svg)
+
+1. Bring both wires round the back edge beside the narrow tab, as drawn. Solder the wire of the wide tab to + and the other to −.
+
+### Right: connect BT1
+
+![Right BT1 with the wide tab towards the pads](../split-keyboard-120/r-lead-1.svg)
+
+1. Bring both wires round the back edge beside the wide tab. Solder the wire of the wide tab to + and the other to −.
+
+### Right: connect BT2
+
+![Right BT2 with the wide tab towards the pads](../split-keyboard-120/r-lead-2.svg)
+
+1. Solder the wires in the same way.
+2. Check on both halves that the wires lie flat and clear of the battery openings.
+
+### Check the supply
+
+![The 5V, GND and 3V3 pads of the left XIAO](../split-keyboard-120/l-supply.svg) ![The 5V, GND and 3V3 pads of the right XIAO](../split-keyboard-120/r-supply.svg)
+
+1. On each half, check 5V to GND and 3V3 to GND in continuity mode. A short beep at first is normal. If it continues, check the joints.
+2. Insert two CR2032 cells, + showing. Move SW1 towards ON. Measure between 3V3 and GND. Expect 3 V.
+3. Move SW1 away from ON and remove both cells.
+
+## Fit the parts in the bases
+
+### Insert the power sliders
+
+![Pushing the slider through the rear opening of the left base from inside, slot up](../split-keyboard-120/l-slider.svg) ![Pushing the slider through the rear opening of the right base from inside, slot up](../split-keyboard-120/r-slider.svg)
+
+1. Insert each power slider from inside the base, slot up. Slide it away from the USB-C opening beside it.
+
+### Left: seat the board
+
+![Lowering the left board into the base, port first](../split-keyboard-120/l-board.svg) ![The switch lever entering the slot in the slider](../solid-keyboard-120/lever.svg)
+
+1. Support both holders. Turn the board gold side up. Tilt the front up slightly and guide the USB-C port into the rear opening.
+2. Fit the switch lever into the slider slot. Lower the board and both holders together. Check that the slider moves the switch, then leave it off.
+
+### Right: seat the board
+
+![Lowering the right board into the base, ports first](../split-keyboard-120/r-board.svg) ![The switch lever entering the slot in the slider](../solid-keyboard-120/lever.svg)
+
+1. Seat the right board in the same way. Guide both USB-C ports into the rear openings together.
+
+### Check the wires
+
+![Both holders in the left base with the wires round the rear](../split-keyboard-120/l-holder-pair.svg) ![Both holders in the right base with the wires round the rear](../split-keyboard-120/r-holder-pair.svg)
+
+1. Tuck the wires alongside the holders. Keep them clear of the door tabs, screw holes and board surface.
+
+## Fit the foil and rubber sheet
+
+### Turn the foil over
+
+![The spacer taped to the foil, with the black dot in the middle of its opening. Turn the pair over onto the copper contact](../solid-keyboard-120/foil.en.svg) ![The outlines and screw holes aligned with both boards](../split-keyboard-120/main-foil.svg)
+
+1. Turn the taped pair over. **The black dots face down towards the copper. The spacer goes between the dots and the board.**
+2. Place the loose pieces by number as on drawing 2. Centre each dot over its contact. Check that the gold shows evenly around each dot at the four corners and in the middle.
+
+<Edges />
+
+### Left: lay the rubber sheet
+
+![The left sheet and pieces 1 to 4 with domes up](../split-keyboard-120/l-sheet.svg) ![The individual pieces over the numbered places on both boards](../split-keyboard-120/singles.svg)
+
+1. Lay the rubber sheet on the foil, **domes up**. Place pieces 1 to 4 over their matching dots.
+2. Check that all 28 domes sit over their dots and the screw holes are clear.
+
+### Right: lay the rubber sheet
+
+![The right sheet and pieces 5 to 12 with domes up](../split-keyboard-120/r-sheet.svg) ![The individual pieces over the numbered places on both boards](../split-keyboard-120/singles.svg)
+
+1. Lay the rubber sheet on the foil, **domes up**. Place pieces 5 to 12 over their matching dots.
+2. Check that all 34 domes sit over their dots and the screw holes are clear.
+
+## Close the case
+
+### Left: lower the deck
+
+![Lowering the left deck at an angle, rear hooks first](../split-keyboard-120/l-close.svg) ![The hooks lined up with the notches along the rear edge](../solid-keyboard-120/hooks.svg)
+
+1. Hold the front edge up. Set the rear hooks in the board notches and slide the deck back under the rim as you lower the front.
+2. Check that every dome sits freely in its guide and no wire or sheet edge is caught.
+
+### Right: lower the deck
+
+![Lowering the right deck at an angle, rear hooks first](../split-keyboard-120/r-close.svg) ![The hooks lined up with the notches along the rear edge](../solid-keyboard-120/hooks.svg)
+
+1. Lower the right deck in the same way and check the domes, wires and sheet edges.
+
+### Insert the case screws
+
+![A screw entering the deck from above](../split-keyboard-120/l-screw.svg) ![The five screws of the left half. Start with the two marked positions](../split-keyboard-120/l-screws.svg) ![The five screws of the right half. Start with the two marked positions](../split-keyboard-120/r-screws.svg)
+
+1. On each half, start with screws 1 and 2 in the drawing. Fit the other three from above.
+2. Tighten a little at a time, alternating sides, until the heads touch and the seam is even.
+
+## Insert the batteries
+
+### Fit a cell
+
+![Putting a CR2032 into the left half with its + face showing](../split-keyboard-120/l-cell.svg) ![Putting a CR2032 into the right half with its + face showing](../split-keyboard-120/r-cell.svg)
+
+1. Leave the power off. Hold both holders in place and turn the half over on the desk.
+2. With + showing, slide one CR2032 under the two plastic lips and press it down at the wide + contact.
+
+### Close the battery door
+
+![Hooking the door of the left half in at the rear and tightening its screw](../split-keyboard-120/l-door.svg) ![Hooking the door of the right half in at the rear and tightening its screw](../split-keyboard-120/r-door.svg)
+
+1. Use the `door-left` prints on the left half and the `door-right` prints on the right half.
+2. Insert the rear tabs of the door first. Close the front and tighten the screw at the front corner only until the head touches. Repeat for the other batteries.
+
+## Fit the keycaps
+
+### Insert the wires
+
+![Where the three wires of the left half go](../split-keyboard-120/l-bars.svg) ![Where the three wires of the right half go](../split-keyboard-120/r-bars.svg) ![Inserting the two arms from the front into the holes beside the guide](../solid-keyboard-120/bar.svg)
+
+1. Fit the wires before the keycaps. Slide both arms into the holes from the front. On both <kbd>Shift</kbd> keys, tilt the bar up first. Lower it onto the two posts as the arms go in.
+2. Check all six positions against the [wire table](#wires-for-the-wide-keys).
+
+### Press on the left keycaps
+
+![The keycaps above the left deck](../split-keyboard-120/l-caps.svg) ![Pressing Ctrl onto its guide and over the wire](../solid-keyboard-120/cap.svg)
+
+1. Keep the keycaps sorted by file. The longer lips go along the heavy lines in the map. The bar on <kbd>F</kbd> faces the front.
+2. Press each wide cap straight down. Press over both ends of its wire until both clips snap on. Check that both ends rise together.
+3. Press the other caps straight down onto their guides. Check every key in the middle and at both sides.
+
+<CapMap language={props.language} product="split-keyboard-120" half="L" />
+
+### Press on the right keycaps
+
+![The keycaps above the right deck](../split-keyboard-120/r-caps.svg)
+
+1. Press on the right keycaps in the same way. The bar on <kbd>J</kbd> faces the front.
+
+<CapMap language={props.language} product="split-keyboard-120" half="R" />
+
+<CapTable language={props.language} product="split-keyboard-120" />
+
+## Check the keys
+
+### Test over USB
+
+![Pressing H, J and K one at a time](../split-keyboard-120/keys-press.svg) ![The outer USB-C port of the right half connected to the computer and its inner port joined to the left half](../split-keyboard-120/usb-both.svg)
+
+1. Join the inner USB-C port of the right half and the USB-C port of the left half with a cable. Connect the outer USB-C port of the right half to a computer without holding any keys.
+2. Test all the keys on both halves. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+3. Unplug the cables. If a key fails, check that its dot faces the copper and lines up with the dome. If two keys type together, check that their ink traces are cut.
+
+### Turn on Bluetooth
+
+![Seen from the rear, pushing the power slider of the left half towards the USB-C port beside it](../split-keyboard-120/l-power.svg) ![Seen from the rear, pushing the power slider of the right half towards the USB-C port beside it](../split-keyboard-120/r-power.svg)
+
+1. On each half, push the power slider towards the USB-C port beside it. The halves connect to each other by themselves.
+2. Choose `Split Keyboard 120` in the Bluetooth settings of the computer and try typing on both halves.
+3. See the [user guide](../guide/) for the key map and firmware updates.

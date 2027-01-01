@@ -5,7 +5,7 @@ description: How to build the Solid Keyboard 120 with rubber domes, contact foil
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
-import Lengths from '../solid-keyboard-120/Lengths.astro';
+import Lengths from '../Lengths.astro';
 import Assembled from './keyboard/assembled.mdx';
 import Coin from './keyboard/coin.mdx';
 import Warnings from './keyboard-120/warnings.mdx';
@@ -14,6 +14,7 @@ import Open from './keyboard-120/open.mdx';
 import Trial from './keyboard-120/trial.mdx';
 import Cut from './keyboard-120/cut.mdx';
 import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
 import Foil from './keyboard-120/foil.mdx';
 
 ## Legend
@@ -55,7 +56,7 @@ import Foil from './keyboard-120/foil.mdx';
 
 ## Wires for the wide keys
 
-<Lengths language={props.language} />
+<Lengths language={props.language} product="solid-keyboard-120" />
 
 ### Bend the wires
 
@@ -138,7 +139,7 @@ Print the remaining parts in PA12 nylon by SLS. The unit is mm. `x30` at the end
 
 ## Connect the battery holders
 
-<Lengths language={props.language} holders />
+<Lengths language={props.language} product="solid-keyboard-120" holders />
 
 ### Solder the tabs
 
@@ -198,6 +199,8 @@ Print the remaining parts in PA12 nylon by SLS. The unit is mm. `x30` at the end
 ## Fit the foil and rubber sheet
 
 <Foil />
+
+<Edges />
 
 ### Lay the rubber sheet
 

@@ -132,23 +132,34 @@ pub fn wires(g: &mut Guide, u: &Unit, out: &mut csv::Writer<fs::File>) -> Result
             let side = (x - c.x).signum();
             let start = c.x - c.side * if plus { 13.2 } else { -10.2 };
             let top = dvec3(start, seat, 7.05);
-            let other = side == c.side;
-            let back =
-                c.x + side * (if other { 8.55 } else { 13.2 } - if plus { 0. } else { 1.25 });
-            let end = if other { 21.3 } else { 20.3 };
             let tip = x - side * 2.;
-            let lane = if plus { 22.4 } else { 21.7 };
-            let low = if plus { at.z } else { 1.38 };
-            let points = [
-                top,
-                dvec3(back, seat + if plus { 4. } else { 2. }, top.z),
-                dvec3(back, end, top.z),
-                dvec3(back, end, low),
-                dvec3(back, lane, low),
-                dvec3(tip, lane, low),
-                dvec3(tip, at.y, low),
-                at,
-            ];
+            let (lane, low) = if plus { (22.4, at.z) } else { (21.7, 1.38) };
+            let mut points = vec![top];
+            if side == c.side {
+                // Beside the narrow tab the deck leaves no room. Both wires go down behind the cell, over the door tabs.
+                let (back, rear, y) = if plus {
+                    (5.6, 22.3, 17.2)
+                } else {
+                    (7.7, 21.6, 15.2)
+                };
+                let (back, out) = (c.x + side * back, c.x + side * 11.2);
+                points.extend([
+                    dvec3(back, y, top.z),
+                    dvec3(back, rear, top.z),
+                    dvec3(back, rear, 2.8),
+                    dvec3(out, lane, 2.8),
+                    dvec3(out + side * 0.6, lane, low),
+                ]);
+            } else {
+                let back = c.x + side * if plus { 13.2 } else { 11.95 };
+                points.extend([
+                    dvec3(back, seat + if plus { 4. } else { 2. }, top.z),
+                    dvec3(back, 20.3, top.z),
+                    dvec3(back, 20.3, low),
+                    dvec3(back, lane, low),
+                ]);
+            }
+            points.extend([dvec3(tip, lane, low), dvec3(tip, at.y, low), at]);
             let name = format!("{s}/Wire/{id} {}/1", joint.nets[pad.n]);
             let path = rounded(&points, 0.7);
             let mm = path.windows(2).map(|w| w[0].distance(w[1])).sum::<f64>();
@@ -159,7 +170,11 @@ pub fn wires(g: &mut Guide, u: &Unit, out: &mut csv::Writer<fs::File>) -> Result
                 if plus { "+" } else { "-" },
                 (mm + 2.).ceil() as usize,
             ))?;
-            let wire = leaded::wire(&path, WIRE);
+            // A straight piece without a length would leave the solid empty.
+            let mut ways = path.clone();
+            ways.dedup_by(|a, b| a.distance(*b) < 1e-6);
+            let wire = leaded::wire(&ways, WIRE);
+            ensure!(wire.volume() > 1., "{name} has no solid");
             let check = |part: &str, q: &cad::M| -> Result<()> {
                 let hit = overlap(&wire, q);
                 ensure!(hit < cad::TOUCH, "{name} touches {part}: {hit:.4} mm³");

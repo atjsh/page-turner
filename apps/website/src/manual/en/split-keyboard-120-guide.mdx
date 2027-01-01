@@ -1,0 +1,91 @@
+---
+description: How to turn the Split Keyboard 120 on, connect it, use its Fn key, and change its batteries and firmware. With drawings.
+---
+
+import Coin from './keyboard/coin.mdx';
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
+
+## Warning
+
+<Coin />
+
+## Part names
+
+![The left half and the right half of the keyboard from the front. The Fn key is at the lower right of the right half](../split-keyboard-120/front.svg)
+
+![The keyboard from the rear. Each half has a USB-C port at its outer end, and the right half has one more at its inner end. The power slider is beside the outer port on the left half and beside the inner port on the right half](../split-keyboard-120/rear.en.svg)
+
+## Turn it on and off
+
+### Turn on both halves
+
+![Seen from the rear, pushing the power slider towards the USB-C port beside it](../split-keyboard-120/l-power.svg) ![Seen from the rear, pushing the power slider towards the USB-C port beside it](../split-keyboard-120/r-power.svg)
+
+1. On each half, push the power slider towards the USB-C port beside it. The halves connect to each other by themselves. Push the sliders the other way to turn the power off.
+
+### Automatic switch-off
+
+A half turns itself off after 15 minutes without a key press. Any key on that half turns it on again. A half on USB power stays on.
+
+## Connect it
+
+### Connect by Bluetooth
+
+Turn on both halves, and choose `Split Keyboard 120` in the Bluetooth settings of the computer.
+
+### Connect by USB-C
+
+![The outer USB-C port of the right half joined to a laptop with a cable](../split-keyboard-120/usb.svg) ![The inner USB-C port of the right half joined to the USB-C port of the left half with a second cable](../split-keyboard-120/usb-both.svg)
+
+1. Connect the outer USB-C port of the right half to the computer. The left half runs on its batteries and must be on.
+2. If you join the inner USB-C port of the right half and the USB-C port of the left half with a cable, the left half shares this power. Joined like this, both halves also work without batteries.
+
+### Connect another computer
+
+![Pressing Fn and N together on the right half](../split-keyboard-120/fn-n.svg)
+
+1. Hold <kbd>Fn</kbd> and press <kbd>N</kbd> for 3 seconds. The keyboard forgets the previous computer.
+2. Delete `Split Keyboard 120` from the Bluetooth list of the previous computer.
+3. In the Bluetooth settings of the new computer, choose `Split Keyboard 120`.
+
+## The <kbd>Fn</kbd> key
+
+<Fn language={props.language} product="split-keyboard-120" />
+
+## Change the keys
+
+<Studio split />
+
+## Change the batteries
+
+Change both batteries of a half together. First push the power slider of that half away from the USB-C port beside it to turn the power off.
+
+### Open a battery door
+
+![Undoing the screw of a battery door and lifting the door out, front first](../split-keyboard-120/l-door-open.svg) ![Undoing the screw of a battery door and lifting the door out, front first](../split-keyboard-120/r-door-open.svg)
+
+1. Turn the keyboard over on the desk and undo the screw of one battery door.
+2. Lift the door out, front first.
+
+   **Important:** Open only one door at a time. While a door is open, do not lift the keyboard or pull off keycaps.
+
+### Change the battery
+
+![Lifting the battery out of its holder](../split-keyboard-120/l-cell-out.svg) ![Lifting the battery out of its holder](../split-keyboard-120/r-cell-out.svg) ![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard-120/l-cell.svg) ![Inserting the battery into the holder at an angle with its + side showing](../split-keyboard-120/r-cell.svg)
+
+1. Lift the battery at the wide + contact.
+2. Slide it out from under the two plastic lips.
+3. With the + side of a new CR2032 battery showing, slip its edge under the two plastic lips, then press it down at the wide + contact.
+4. Slip the two rear tabs in first. Close the door and turn its screw only until the head touches. Only then open the other door, and change that battery too.
+5. Turn the power on. You do not need to connect again.
+
+## Update the firmware
+
+### Copy the new firmware
+
+![Fn on the right half and B on the left](../split-keyboard-120/fn-b.svg) ![Fn and B on the right half](../split-keyboard-120/fn-br.svg)
+
+1. Connect the outer USB-C port of that half to a computer. The right half must be on even when you change the left one.
+2. Hold <kbd>Fn</kbd> and press the <kbd>B</kbd> of that half for 3 seconds. A drive called `XIAO-SENSE` or `XIAO-BOOT` appears on the computer.
+3. From [`split-keyboard-120-firmware.zip`](../split-keyboard-120-firmware.zip), copy `split_keyboard_120_right.uf2` to the drive for the right half, or `split_keyboard_120_left.uf2` for the left half. The drive disappears by itself when the copy is done. A copy error or a message that the drive was not ejected is fine.

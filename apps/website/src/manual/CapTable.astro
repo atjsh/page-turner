@@ -3,7 +3,7 @@
 import { speak, type Language } from '../i18n';
 import CapFacts from './CapFacts.astro';
 import CapKeys from './CapKeys.astro';
-import { across, caps, picture, type Keyboard } from './caps';
+import { across, caps, file, picture, type Keyboard } from './caps';
 interface Props { language: Language; product: Keyboard }
 const { language, product } = Astro.props;
 const t = speak(language, 'caps');
@@ -18,7 +18,7 @@ const t = speak(language, 'caps');
         <td>{across(cap)}</td>
         <td><CapFacts language={language} cap={cap} /></td>
         <td><CapKeys language={language} product={product} cap={cap} /></td>
-        <td><code>cap-{cap.cap}</code> × {cap.keys.length}</td>
+        <td><code>{file(cap)}</code> × {cap.keys.length}</td>
       </tr>
     ))}
   </tbody>

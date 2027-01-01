@@ -1,0 +1,368 @@
+---
+description: 고무 돔과 접점 필름, 출력한 케이스로 스플릿 키보드 120을 만드는 방법. 자르는 선과 납땜할 곳, 확인 방법을 그림으로 설명합니다.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Lengths from '../Lengths.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Coin from './keyboard/coin.mdx';
+import Warnings from './keyboard-120/warnings.mdx';
+import Tools from './keyboard-120/tools.mdx';
+import Open from './keyboard-120/open.mdx';
+import Trial from './keyboard-120/trial.mdx';
+import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
+
+## 범례
+
+![굵은 윤곽선은 손에 든 XIAO, 굵은 화살표는 끼우는 방향, 검은색은 납땜할 곳](../split-keyboard-120/legend.ko.svg)
+
+## 경고
+
+<Coin />
+
+<Warnings />
+
+## 각부 명칭
+
+![뒤에서 본 키보드. 양쪽 바깥 끝에 USB-C 단자가 하나씩, 오른쪽 절반의 안쪽 끝에 하나 더 있음. 전원 슬라이더는 왼쪽 절반에서는 바깥쪽 단자 옆, 오른쪽 절반에서는 안쪽 단자 옆에 있음](../split-keyboard-120/rear.ko.svg)
+
+## 부품과 공구
+
+![키캡, 넓은 키의 철사, 나사, 상판, 전원 슬라이더, 하판과 배터리 문](../split-keyboard-120/case-parts.ko.svg)
+
+<PartTable language={props.language} product="split-keyboard-120" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-120" table={0} />
+
+<Tools split />
+
+## 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력물 | [`split-keyboard-120-sls.zip`](../../../split-keyboard-120/split-keyboard-120-sls.zip) |
+| 재단 도면 | [`split-keyboard-120-cut.zip`](../../../split-keyboard-120/split-keyboard-120-cut.zip) |
+| 왼쪽 기판 | [`split-keyboard-120-left-board.zip`](../../../split-keyboard-120/split-keyboard-120-left-board.zip) |
+| 오른쪽 기판 | [`split-keyboard-120-right-board.zip`](../../../split-keyboard-120/split-keyboard-120-right-board.zip) |
+| 펌웨어 | [`split-keyboard-120-firmware.zip`](../../../split-keyboard-120/split-keyboard-120-firmware.zip) |
+
+## 부품 꺼내기
+
+<Open />
+
+## 넓은 키의 철사
+
+<Lengths language={props.language} product="split-keyboard-120" />
+
+### 철사 구부리기
+
+![다리 길이가 같은 U자 철사. 너비는 양쪽 다리 중심 사이의 거리입니다](../solid-keyboard-120/measure.ko.svg)
+
+1. 왼쪽 <kbd>Shift</kbd>와 <kbd>Enter</kbd>의 철사는 치수가 맞으면 그대로 쓰세요. 원래 <kbd>Space</kbd>의 철사는 오른쪽 <kbd>Space</kbd>에 쓰세요.
+2. 나머지는 지름 1.2 mm 강선을 표의 너비에 맞춰 직각으로 두 번 구부려 U자로 만드세요. 두 다리 모두 가로대 중심에서 10.3 mm가 되게 자르세요.
+3. 평평한 곳에 놓았을 때 두 다리와 가로대가 모두 바닥에 닿아야 합니다.
+
+## 도면 크기 확인하기
+
+`sheet-1.svg`와 `sheet-2.svg`를 A4 용지에 가로 방향으로 **100%** 크기로 인쇄하세요. 용지에 맞추는 설정은 끄세요. 두 장 모두 기준선 길이가 **100 mm**여야 합니다.
+
+시트와 필름을 한 장씩 도면에 겹쳐 보세요. 돔이나 검은 점이 원과 맞지 않으면 자르지 마세요.
+
+## 먼저 시험하기
+
+<Trial deck={<code>left-deck</code>} />
+
+## 부품 출력하기
+
+나머지 부품은 PA12 나일론으로 SLS 출력하세요. 단위는 mm입니다. 파일 이름 끝의 `x25`는 25개를 뜻합니다. `x`가 없으면 하나만 출력하세요. 먼저 시험한 부품도 수량에 포함하세요.
+
+## 기판 주문하기
+
+양쪽 기판을 따로 주문하세요.
+
+<Assembled order={<><a href="../../../split-keyboard-120/split-keyboard-120-left-board.zip"><code>split-keyboard-120-left-board.zip</code></a>이나 <a href="../../../split-keyboard-120/split-keyboard-120-right-board.zip"><code>split-keyboard-120-right-board.zip</code></a></>} finish="ENIG" />
+
+### 미리 보기 확인하기
+
+![전원 스위치와 작은 부품이 실장된 왼쪽 기판 뒷면. A1과 두 배터리 연결 자리는 비어 있습니다](../split-keyboard-120/l-preview.svg) ![오른쪽 기판에서 1번 다리를 표시한 릴레이 K1과 가장자리의 USB-C 단자 A3](../split-keyboard-120/r-preview.svg)
+
+1. 미리 보기에서 양쪽 기판의 뒷면을 확인하세요. SW1의 손잡이가 뒤쪽 가장자리 밖을 향해야 합니다. A1, BT1, BT2는 비워 두세요.
+2. 오른쪽 기판에서 K1의 1번 다리가 그림에 표시한 모서리에 있어야 합니다. A3의 입구는 뒤쪽 가장자리 밖을 향해야 합니다.
+
+## 시트와 필름 자르기
+
+### 큰 조각 자르기
+
+![왼쪽 기판 위에 놓을 고무 시트와 따로 잘라 낸 돔](../split-keyboard-120/l-sheet.svg) ![오른쪽 기판 위에 놓을 고무 시트와 따로 잘라 낸 돔](../split-keyboard-120/r-sheet.svg)
+
+1. 돔은 위로, 검은 점은 아래로 향하게 놓으세요. 도면 1을 한 장씩 번갈아 밑에 깔고 돔과 검은 점, 간격 필름의 구멍을 원 가운데에 맞추세요.
+2. 세 장 모두 실선을 따라 자르세요. 가장자리 홈과 나사 구멍도 자르세요. × 표시가 있는 돔은 떼어 내고 작은 고무 돌기는 바닥에 맞춰 자르세요.
+3. W 안에 인쇄 배선이 있을 때만 접점 필름과 간격 필름에 W 모양으로 구멍을 내세요. 고무 시트의 이 부분은 그대로 두세요.
+
+### 번호가 있는 조각 자르기
+
+![양쪽 기판 위에 놓을 조각들](../split-keyboard-120/singles.svg)
+
+1. 도면 2에서 번호가 있는 조각 12개를 찾으세요. 돔마다 윤곽선을 중심에 맞추고 세 장 모두 선을 따라 자르세요. 모서리의 홈과 나사 구멍 일부도 그대로 자르세요.
+2. 세 장씩 번호별로 모아 도면 2의 작은 배치도에서 자리를 확인하세요. 여분이 필요하면 <kbd>Num Lock</kbd>을 제외한 나머지 돔 중에서 고르세요.
+
+<Contact />
+
+## 너트 고정하기
+
+### 배터리 문 너트 넣기
+
+![상판을 뒤집고 너트를 옆으로 밀어 넣는 모습](../split-keyboard-120/l-door-nut.svg) ![왼쪽 상판의 배터리 구멍 옆 홈 두 곳](../split-keyboard-120/l-door-nuts.svg) ![오른쪽 상판의 배터리 구멍 옆 홈 두 곳](../split-keyboard-120/r-door-nuts.svg)
+
+1. 양쪽 상판을 뒤집으세요. 배터리 구멍 쪽에서 바깥쪽 끝 방향으로 홈마다 너트를 하나씩 밀어 넣으세요.
+
+### 케이스 너트 넣기
+
+![기둥 옆에 너트를 내려놓고 홈에 밀어 넣는 모습](../split-keyboard-120/l-case-nut.svg) ![왼쪽 하판의 홈 세 곳](../split-keyboard-120/l-nuts.svg) ![오른쪽 하판의 홈 세 곳](../split-keyboard-120/r-nuts.svg)
+
+1. 빈 하판마다 기둥 세 개 옆에 너트를 하나씩 내려놓고 홈에 밀어 넣으세요.
+
+### 앞쪽 너트 넣기
+
+![아래에서 육각 홈에 너트를 넣는 모습](../split-keyboard-120/l-front-nut.svg) ![왼쪽 하판 바깥쪽의 육각 홈 두 곳](../split-keyboard-120/l-front-nuts.svg) ![오른쪽 하판 바깥쪽의 육각 홈 두 곳](../split-keyboard-120/r-front-nuts.svg)
+
+1. 하판을 뒤집고 바깥쪽 육각 홈에 남은 너트를 한쪽에 두 개씩 눌러 넣으세요.
+2. 너트마다 나사를 돌려 넣어 자리가 맞는지 확인하세요. 나사를 빼고 이쑤시개로 너트 옆에 에폭시를 조금 찍어 굳히세요. 나사산에는 묻지 않게 하세요.
+
+## 펌웨어 넣기
+
+왼쪽 절반에는 XIAO nRF52840, 오른쪽 절반에는 XIAO nRF52840 Plus를 씁니다.
+
+### 두 XIAO에 펌웨어 넣기
+
+![USB-C 옆의 RESET 버튼](../split-keyboard-air/xiao-reset.svg)
+
+1. XIAO를 한 번에 하나씩 컴퓨터에 연결하세요. RESET을 빠르게 두 번 누르면 `XIAO-SENSE`나 `XIAO-BOOT` 드라이브가 나타납니다.
+2. [`split-keyboard-120-firmware.zip`](../../../split-keyboard-120/split-keyboard-120-firmware.zip)에서 왼쪽 XIAO에는 `split_keyboard_120_left.uf2`, 오른쪽에는 `split_keyboard_120_right.uf2`를 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다. 이때 복사 오류나 드라이브를 꺼내지 않았다는 알림이 나와도 괜찮습니다.
+
+### 두 XIAO 확인하기
+
+![D0, D6, D7 패드](../split-keyboard-air/xiao-keys.svg)
+
+1. 오른쪽 XIAO를 컴퓨터에 연결하세요. 전선으로 D0과 D7을 잠깐 이어 컴퓨터에 <kbd>7</kbd>이 입력되는지 확인하세요.
+2. 왼쪽 XIAO에도 USB로 전원을 연결하세요. D0과 D6을 잠깐 이어 컴퓨터에 <kbd>1</kbd>이 입력되는지 확인하고 케이블을 모두 뽑으세요.
+
+## 기판 납땜하기
+
+### 오른쪽: USB-C 단자 고정하기
+
+![금빛 접점 쪽에서 본 A3의 다리와 홈 네 곳](../split-keyboard-120/r-legs.svg)
+
+1. 금빛 접점이 위로 오게 오른쪽 기판을 놓으세요. A3의 다리가 들어간 홈 네 곳을 납땜해 채우세요. 납이 높이 솟지 않게 하세요.
+
+### 왼쪽: 기판에 XIAO 붙이기
+
+![왼쪽 기판 뒷면의 A1에 XIAO의 평평한 면을 맞추는 모습. 검은색은 납땜할 패드](../split-keyboard-120/l-xiao.svg)
+
+1. 작은 부품이 위로 오게 기판을 놓으세요. A1에 XIAO의 **평평한 면을 아래로**, 금속 덮개를 위로 놓으세요. USB-C 단자가 뒤쪽 가장자리 밖을 향하게 하세요.
+2. 대각선으로 마주 보는 두 모서리를 먼저 납땜하고 양쪽 패드가 맞는지 확인하세요. 나머지 패드를 납땜하세요.
+3. 납땜한 14곳을 확인하세요. 이웃한 패드가 납으로 이어지면 안 됩니다.
+
+### 오른쪽: 기판에 XIAO 붙이기
+
+![오른쪽 기판 뒷면의 A1에 XIAO Plus의 평평한 면을 맞추는 모습. 검은색은 납땜할 패드](../split-keyboard-120/r-xiao.svg) ![큰 패드 사이의 좁은 패드 네 개. 한쪽에 세 개, 반대쪽에 한 개가 있습니다](../split-keyboard-120/r-edge-pads.svg)
+
+1. 오른쪽 기판의 A1에 XIAO Plus를 같은 방법으로 놓으세요.
+2. 대각선으로 마주 보는 두 모서리를 먼저 납땜하고 양쪽 패드가 맞는지 확인하세요. 큰 패드 사이의 좁은 패드 네 개를 먼저 납땜하고 나머지 큰 패드를 납땜하세요.
+3. 납땜한 18곳을 확인하세요. 이웃한 패드가 납으로 이어지면 안 됩니다.
+
+## 배터리 홀더 연결하기
+
+<Lengths language={props.language} product="split-keyboard-120" holders />
+
+### 왼쪽: 홀더 탭에 납땜하기
+
+![왼쪽 BT1 뒷면. 좁은 탭의 전선이 넓은 탭 쪽으로 홀더 뒷면을 건너갑니다](../split-keyboard-120/l-tab-1.svg) ![왼쪽 BT2 뒷면. 넓은 탭의 전선이 좁은 탭 쪽으로 홀더 뒷면을 건너갑니다](../split-keyboard-120/l-tab-2.svg)
+
+1. 절연 전선 여덟 가닥을 표의 길이로 자르고 양 끝의 피복을 2 mm씩 벗기세요.
+2. 표에 맞춰 탭마다 전선을 하나씩 납땜하세요. 넓은 탭이 +, 좁은 탭이 −입니다. 긴 전선은 홀더 뒷면을 가로질러 납작하게 눕히세요. 상판에 닿지 않게 납을 얇게 펴세요.
+
+### 오른쪽: 홀더 탭에 납땜하기
+
+![오른쪽 홀더 뒷면. 좁은 탭의 전선이 넓은 탭 쪽으로 홀더 뒷면을 건너갑니다](../split-keyboard-120/r-tab-1.svg)
+
+1. 오른쪽 홀더 두 개에도 그림처럼 전선을 납땜하세요.
+
+### 홀더 방향 맞추기
+
+![입구가 위로 향한 왼쪽 절반의 두 홀더](../split-keyboard-120/l-holders.svg) ![입구가 위로 향한 오른쪽 절반의 두 홀더](../split-keyboard-120/r-holders.svg)
+
+1. 기판의 작은 부품이 위로 오게 놓으세요. 홀더의 입구가 위로 오게 기판 앞쪽의 빈자리에 놓으세요. 넓은 탭은 모두 XIAO 반대쪽을 향해야 합니다.
+
+### 왼쪽: BT1 연결하기
+
+![입구가 위를 향한 왼쪽 BT1. 두 탭에서 나온 전선을 홀더 옆 +와 − 패드에 잇습니다](../split-keyboard-120/l-lead-1.svg)
+
+1. 두 전선을 넓은 탭 옆에서 뒤쪽 가장자리로 돌리세요. 넓은 탭의 전선은 +에, 좁은 탭의 전선은 −에 납땜하세요.
+
+### 왼쪽: BT2 연결하기
+
+![왼쪽 BT2. 두 전선이 좁은 탭 옆에서 뒤쪽 가장자리를 돌아 나옵니다](../split-keyboard-120/l-lead-2.svg)
+
+1. 두 전선을 그림처럼 좁은 탭 옆에서 뒤쪽 가장자리로 돌리세요. 넓은 탭의 전선은 +에, 좁은 탭의 전선은 −에 납땜하세요.
+
+### 오른쪽: BT1 연결하기
+
+![넓은 탭이 패드 쪽을 향한 오른쪽 BT1](../split-keyboard-120/r-lead-1.svg)
+
+1. 두 전선을 넓은 탭 옆에서 뒤쪽 가장자리로 돌리세요. 넓은 탭의 전선은 +에, 좁은 탭의 전선은 −에 납땜하세요.
+
+### 오른쪽: BT2 연결하기
+
+![넓은 탭이 패드 쪽을 향한 오른쪽 BT2](../split-keyboard-120/r-lead-2.svg)
+
+1. 같은 방법으로 두 전선을 납땜하세요.
+2. 양쪽 절반 모두 전선이 납작하게 놓이고 배터리 입구를 가리지 않는지 확인하세요.
+
+### 전원 확인하기
+
+![왼쪽 XIAO의 5V, GND, 3V3 패드](../split-keyboard-120/l-supply.svg) ![오른쪽 XIAO의 5V, GND, 3V3 패드](../split-keyboard-120/r-supply.svg)
+
+1. 양쪽에서 각각 멀티미터의 도통 모드로 5V와 GND 사이, 3V3와 GND 사이를 재세요. 처음에만 짧게 소리가 나면 정상입니다. 계속 울리면 납땜한 곳을 확인하세요.
+2. CR2032 두 개를 +가 보이게 넣으세요. SW1을 ON 쪽으로 밀고 3V3와 GND 사이를 재세요. 3 V 정도가 나와야 합니다.
+3. SW1을 ON 반대쪽으로 밀고 배터리 두 개를 모두 빼세요.
+
+## 하판에 부품 넣기
+
+### 전원 슬라이더 넣기
+
+![홈이 위로 오게 전원 슬라이더를 왼쪽 하판 안쪽에서 뒤쪽 구멍으로 미는 모습](../split-keyboard-120/l-slider.svg) ![홈이 위로 오게 전원 슬라이더를 오른쪽 하판 안쪽에서 뒤쪽 구멍으로 미는 모습](../split-keyboard-120/r-slider.svg)
+
+1. 홈이 위로 오게 하판 안쪽에서 전원 슬라이더를 하나씩 끼우세요. 바로 옆 USB-C 구멍에서 먼 쪽으로 밀어 두세요.
+
+### 왼쪽: 기판 넣기
+
+![단자 쪽부터 왼쪽 하판에 기판을 넣는 모습](../split-keyboard-120/l-board.svg) ![슬라이더의 홈에 스위치 손잡이가 들어가는 모습](../solid-keyboard-120/lever.svg)
+
+1. 두 홀더를 받치고 금빛 접점이 위로 오게 기판을 뒤집으세요. 앞을 살짝 들고 USB-C 단자를 뒤쪽 구멍에 넣으세요.
+2. 슬라이더 홈에 스위치 손잡이를 맞추고 기판과 홀더를 함께 내려놓으세요. 슬라이더를 밀 때 스위치도 움직이는지 확인하고 꺼 두세요.
+
+### 오른쪽: 기판 넣기
+
+![단자 쪽부터 오른쪽 하판에 기판을 넣는 모습](../split-keyboard-120/r-board.svg) ![슬라이더의 홈에 스위치 손잡이가 들어가는 모습](../solid-keyboard-120/lever.svg)
+
+1. 오른쪽 기판도 같은 방법으로 넣으세요. USB-C 단자 두 개를 뒤쪽 구멍에 함께 맞추세요.
+
+### 전선 정리하기
+
+![왼쪽 하판의 두 홀더와 뒤쪽으로 돌린 전선](../split-keyboard-120/l-holder-pair.svg) ![오른쪽 하판의 두 홀더와 뒤쪽으로 돌린 전선](../split-keyboard-120/r-holder-pair.svg)
+
+1. 전선을 홀더 옆으로 정리하세요. 배터리 문의 턱과 나사 구멍, 기판 윗면에 걸치지 않게 하세요.
+
+## 접점 필름과 고무 시트 올리기
+
+### 접점 필름 뒤집기
+
+![간격 필름을 접점 필름에 테이프로 붙이면 구멍 가운데로 검은 점이 보입니다. 두 장을 함께 뒤집어 구리 접점 위에 놓습니다](../solid-keyboard-120/foil.ko.svg) ![양쪽 기판에 가장자리와 나사 구멍을 맞춘 모습](../split-keyboard-120/main-foil.svg)
+
+1. 테이프로 붙인 두 장을 함께 뒤집으세요. **검은 점이 아래쪽 구리 접점을 향하고, 검은 점과 기판 사이에 간격 필름이 와야 합니다.**
+2. 도면 2의 번호에 맞춰 조각을 놓고 검은 점을 접점 한가운데에 맞추세요. 네 모서리와 가운데에서 점 둘레로 금빛 접점이 고르게 보이는지 확인하세요.
+
+<Edges />
+
+### 왼쪽: 고무 시트 올리기
+
+![돔이 위로 오게 놓은 왼쪽 고무 시트와 1~4번 조각](../split-keyboard-120/l-sheet.svg) ![양쪽 기판 위의 번호에 맞춰 놓을 조각](../split-keyboard-120/singles.svg)
+
+1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓으세요. 1~4번 조각을 번호가 맞는 검은 점 위에 놓으세요.
+2. 돔 28개가 모두 검은 점 위에 있고 나사 구멍이 가려지지 않았는지 확인하세요.
+
+### 오른쪽: 고무 시트 올리기
+
+![돔이 위로 오게 놓은 오른쪽 고무 시트와 5~12번 조각](../split-keyboard-120/r-sheet.svg) ![양쪽 기판 위의 번호에 맞춰 놓을 조각](../split-keyboard-120/singles.svg)
+
+1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓으세요. 5~12번 조각을 번호가 맞는 검은 점 위에 놓으세요.
+2. 돔 34개가 모두 검은 점 위에 있고 나사 구멍이 가려지지 않았는지 확인하세요.
+
+## 케이스 닫기
+
+### 왼쪽: 상판 덮기
+
+![뒤쪽 걸쇠부터 비스듬히 끼우며 왼쪽 상판을 덮는 모습](../split-keyboard-120/l-close.svg) ![뒤쪽 가장자리 홈에 맞춘 걸쇠](../solid-keyboard-120/hooks.svg)
+
+1. 앞쪽을 들고 뒤쪽 걸쇠를 기판 홈에 맞추세요. 앞쪽을 내리면서 상판을 뒤로 밀어 걸쇠를 테두리 밑에 끼우세요.
+2. 돔이 가이드 한가운데에 있고 전선이나 시트 가장자리가 끼지 않았는지 확인하세요.
+
+### 오른쪽: 상판 덮기
+
+![뒤쪽 걸쇠부터 비스듬히 끼우며 오른쪽 상판을 덮는 모습](../split-keyboard-120/r-close.svg) ![뒤쪽 가장자리 홈에 맞춘 걸쇠](../solid-keyboard-120/hooks.svg)
+
+1. 오른쪽 상판도 같은 방법으로 덮고 돔과 전선, 시트 가장자리를 확인하세요.
+
+### 케이스 나사 넣기
+
+![상판 위에서 나사를 넣는 모습](../split-keyboard-120/l-screw.svg) ![왼쪽 절반의 나사 다섯 개 자리. 번호가 있는 두 곳부터 끼웁니다](../split-keyboard-120/l-screws.svg) ![오른쪽 절반의 나사 다섯 개 자리. 번호가 있는 두 곳부터 끼웁니다](../split-keyboard-120/r-screws.svg)
+
+1. 양쪽 모두 그림의 1번과 2번 자리에 먼저 나사를 끼우세요. 나머지 세 개도 위에서 끼우세요.
+2. 양쪽을 번갈아 조금씩 조이세요. 나사 머리가 닿고 이음새가 고르면 그만 조이세요.
+
+## 배터리 넣기
+
+### 배터리 넣기
+
+![+가 보이게 왼쪽 절반에 CR2032를 끼우는 모습](../split-keyboard-120/l-cell.svg) ![+가 보이게 오른쪽 절반에 CR2032를 끼우는 모습](../split-keyboard-120/r-cell.svg)
+
+1. 전원을 끈 채 홀더 두 개를 잡고 한쪽 절반을 책상 위에 뒤집어 놓으세요.
+2. +가 보이게 CR2032 하나를 플라스틱 턱 두 개 밑으로 밀어 넣고 넓은 + 접점 쪽을 누르세요.
+
+### 배터리 문 닫기
+
+![왼쪽 절반의 배터리 문을 뒤쪽부터 끼우고 나사를 조이는 모습](../split-keyboard-120/l-door.svg) ![오른쪽 절반의 배터리 문을 뒤쪽부터 끼우고 나사를 조이는 모습](../split-keyboard-120/r-door.svg)
+
+1. 왼쪽 절반에는 `door-left`, 오른쪽 절반에는 `door-right` 출력물을 쓰세요.
+2. 배터리 문 뒤쪽의 턱부터 끼우세요. 앞쪽을 닫고 앞쪽 모서리의 나사를 머리가 닿을 때까지만 조이세요. 나머지 배터리도 같은 방법으로 넣으세요.
+
+## 키캡 끼우기
+
+### 철사 끼우기
+
+![왼쪽 절반에서 철사 세 개가 들어갈 자리](../split-keyboard-120/l-bars.svg) ![오른쪽 절반에서 철사 세 개가 들어갈 자리](../split-keyboard-120/r-bars.svg) ![가이드 양옆 구멍에 앞에서 철사 다리를 끼우는 모습](../solid-keyboard-120/bar.svg)
+
+1. 키캡보다 철사를 먼저 끼우세요. 앞에서 철사의 두 다리를 양쪽 구멍에 밀어 넣으세요. 두 <kbd>Shift</kbd> 키는 가로대를 살짝 들고 밀어 넣으면서 가이드 앞의 기둥 두 개 위로 내리세요.
+2. 여섯 곳 모두 [철사 표](#넓은-키의-철사)와 맞는지 확인하세요.
+
+### 왼쪽 키캡 눌러 끼우기
+
+![왼쪽 상판 위에 놓을 키캡](../split-keyboard-120/l-caps.svg) ![Ctrl 키캡을 가이드와 철사 위에 눌러 끼우는 모습](../solid-keyboard-120/cap.svg)
+
+1. 키캡은 파일별로 구분해 두세요. 길게 내려온 가장자리를 배치도의 굵은 선에 맞추세요. <kbd>F</kbd>의 돌기는 앞쪽으로 놓으세요.
+2. 넓은 키캡을 똑바로 누르세요. 철사 양 끝 위를 차례로 눌러 양쪽 걸쇠에 딸깍 끼우세요. 손을 떼면 양 끝이 함께 올라와야 합니다.
+3. 나머지 키캡도 가이드에 맞춰 똑바로 눌러 끼우세요. 모든 키를 가운데와 양쪽에서 눌러 보세요.
+
+<CapMap language={props.language} product="split-keyboard-120" half="L" />
+
+### 오른쪽 키캡 눌러 끼우기
+
+![오른쪽 상판 위에 놓을 키캡](../split-keyboard-120/r-caps.svg)
+
+1. 오른쪽 키캡도 같은 방법으로 끼우세요. <kbd>J</kbd>의 돌기는 앞쪽으로 놓으세요.
+
+<CapMap language={props.language} product="split-keyboard-120" half="R" />
+
+<CapTable language={props.language} product="split-keyboard-120" />
+
+## 키 확인하기
+
+### USB로 확인하기
+
+![H, J, K 키를 차례로 누르는 모습](../split-keyboard-120/keys-press.svg) ![오른쪽 절반의 바깥쪽 USB-C를 컴퓨터에, 안쪽 USB-C를 왼쪽 절반에 연결한 모습](../split-keyboard-120/usb-both.svg)
+
+1. 오른쪽 절반의 안쪽 USB-C와 왼쪽 절반의 USB-C를 케이블로 이으세요. 키를 누르지 않은 채 오른쪽 절반의 바깥쪽 USB-C를 컴퓨터에 연결하세요.
+2. 양쪽의 키를 하나씩 확인하세요. <kbd>Fn</kbd>을 누른 채 <kbd>7</kbd>을 눌러 <kbd>F7</kbd>이 입력되는지 확인하세요.
+3. 케이블을 모두 뽑으세요. 입력되지 않는 키는 검은 점이 구리 쪽을 향하고 돔과 맞는지 확인하세요. 두 키가 함께 입력되면 두 점 사이의 인쇄 배선이 끊어졌는지 확인하세요.
+
+### 블루투스로 연결하기
+
+![뒤에서 본 왼쪽 절반의 전원 슬라이더를 바로 옆 USB-C 쪽으로 미는 모습](../split-keyboard-120/l-power.svg) ![뒤에서 본 오른쪽 절반의 전원 슬라이더를 바로 옆 USB-C 쪽으로 미는 모습](../split-keyboard-120/r-power.svg)
+
+1. 양쪽의 전원 슬라이더를 각각 바로 옆 USB-C 쪽으로 미세요. 두 쪽은 저절로 서로 연결됩니다.
+2. 컴퓨터의 블루투스 설정에서 `Split Keyboard 120`을 고르고 양쪽의 키를 눌러 보세요.
+3. 키 배치와 펌웨어를 바꾸는 방법은 [사용 설명서](../guide/)에 있습니다.

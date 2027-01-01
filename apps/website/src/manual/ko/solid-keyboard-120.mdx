@@ -5,7 +5,7 @@ description: 고무 돔과 접점 필름, 출력한 케이스로 솔리드 키�
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
-import Lengths from '../solid-keyboard-120/Lengths.astro';
+import Lengths from '../Lengths.astro';
 import Assembled from './keyboard/assembled.mdx';
 import Coin from './keyboard/coin.mdx';
 import Warnings from './keyboard-120/warnings.mdx';
@@ -14,6 +14,7 @@ import Open from './keyboard-120/open.mdx';
 import Trial from './keyboard-120/trial.mdx';
 import Cut from './keyboard-120/cut.mdx';
 import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
 import Foil from './keyboard-120/foil.mdx';
 
 ## 범례
@@ -55,7 +56,7 @@ import Foil from './keyboard-120/foil.mdx';
 
 ## 넓은 키의 철사
 
-<Lengths language={props.language} />
+<Lengths language={props.language} product="solid-keyboard-120" />
 
 ### 철사 구부리기
 
@@ -138,7 +139,7 @@ import Foil from './keyboard-120/foil.mdx';
 
 ## 배터리 홀더 연결하기
 
-<Lengths language={props.language} holders />
+<Lengths language={props.language} product="solid-keyboard-120" holders />
 
 ### 홀더 탭에 납땜하기
 
@@ -198,6 +199,8 @@ import Foil from './keyboard-120/foil.mdx';
 ## 접점 필름과 고무 시트 올리기
 
 <Foil />
+
+<Edges />
 
 ### 고무 시트 올리기
 

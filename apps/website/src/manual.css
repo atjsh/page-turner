@@ -1013,6 +1013,21 @@
     margin: 0 0 2mm;
   }
 
+  /* Words without a paragraph around them would each become a cell. */
+  .manual :not(nav, li, .step) > ol > li:not(:has(> p)) {
+    display: block;
+    padding-left: var(--number);
+  }
+
+  .manual :not(nav, li, .step) > ol > li:not(:has(> p))::before {
+    float: left;
+    margin-left: calc(-1 * var(--number));
+  }
+
+  .manual :not(nav, li, .step) > ol > li:not(:has(> p)) > * {
+    margin: 0;
+  }
+
   .manual :not(nav, li) > ol > li:has(img):not(:has(img + img, [width^="5"], [width^="6"])) > * {
     grid-column: 2;
   }

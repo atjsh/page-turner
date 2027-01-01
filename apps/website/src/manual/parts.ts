@@ -168,7 +168,7 @@ for (const [path, items] of Object.entries(orders)) {
       { picture: 'base', of: /(^|-)base$/ },
       { picture: 'knob', of: /^power-slider(-|$)/ },
       { picture: 'door', of: /(^|-)door-/ },
-      { picture: 'caps', of: /^cap-/ },
+      { picture: 'caps', of: /(^|-)cap-/ },
     ],
     tables: [[
       { picture: 'board' },
@@ -201,7 +201,7 @@ for (const { slug, viewer } of products) {
 
 // A new part or print must not be missed.
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro' };
+const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
