@@ -154,6 +154,8 @@
   },
   "specs": {
     "layout": "Key layout",
+    "held": { "N": "forgets the connected computer and waits for a new one.", "B": "gets the keyboard ready for new firmware." },
+    "remap": "Every key can be reassigned in the ZMK firmware.",
     "fn": "Grey: typed while Fn is held down.",
     "overallSize": "Overall size",
     "overallWeight": "Overall weight",

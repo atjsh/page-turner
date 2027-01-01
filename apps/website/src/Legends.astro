@@ -1,5 +1,5 @@
 ---
-// The keys from above with their names, as the keycaps carry none. Below them, in grey, what they type together with Fn.
+// The keys from above with their names, as the keycaps carry none. Below them, in grey, what they do together with Fn.
 import { speak, type Language } from './i18n';
 import { HEIGHT, KEY, type Keyboard } from './manual/caps';
 import { legends } from './manual/legends';
@@ -8,6 +8,7 @@ import pageTurner from '../public/page-turner.json';
 interface Props { language: Language; product: Keyboard | 'page-turner' }
 const { language, product } = Astro.props;
 const t = speak(language, 'specs');
+const hold = (seconds: number) => speak(language)('guide.hold', { seconds });
 /** Of the whole Page Turner. */
 const WIDTH = 44;
 const [left, right] = pageTurner.filter(({ name }) => name.endsWith(' keycap')).map(({ size: [width, height] }) => ({ width, height }));
@@ -16,9 +17,12 @@ const maps = product === 'page-turner' ? [] : [
   ...(product.startsWith('solid-') ? [{ part: 'whole', ...legends(product) }] : []),
   ...(['L', 'R'] as const).map(half => ({ part: 'half', ...legends(product, half) })),
 ];
+/** What takes longer, once each. */
+const held = [...new Map(maps.flatMap(({ keys }) => keys).filter(({ seconds }) => seconds).map(key => [key.base, key.seconds!]))];
 ---
 <section class:list={['legends', { joined: maps.length > 2 }]}>
   <h2>{t('layout')}</h2>
+  <p>{product !== 'page-turner' && t('fn')} {t('remap')}</p>
   {product === 'page-turner' ? (
     <svg class="two" viewBox={`-1 -1 ${WIDTH + 2} ${left.height + 2}`} role="img" aria-label="←, →">
       {[{ ...left, x: 0, name: '←' }, { ...right, x: WIDTH - right.width, name: '→' }].map(({ x, width, height, name }) => (
@@ -29,25 +33,23 @@ const maps = product === 'page-turner' ? [] : [
       ))}
     </svg>
   ) : (
-    <>
-      <p>{t('fn')}</p>
-      <div>
-        {maps.map(({ part, keys, right, width, view }) => (
-          <svg class={part} style={`--width: ${width}`} viewBox={view} role="img" aria-label={keys.map(({ base, name, seconds }) => name && !seconds && base !== 'Fn' ? `${base} (Fn: ${name})` : base).join(', ')}>
-            <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
-            {keys.map(({ x, y, width, middle, base, name, seconds }) => {
-              const second = name && !seconds && base !== 'Fn';
-              return (
-                <>
-                  <rect {x} {y} {width} height={KEY} rx="2" />
-                  <text class:list={{ long: base.length > 6 }} x={middle} y={y + (second ? 7.6 : 10.4)}>{base}</text>
-                  {second && <text class="fn" x={middle} y={y + 13.8}>{name}</text>}
-                </>
-              );
-            })}
-          </svg>
-        ))}
-      </div>
-    </>
+    <div>
+      {maps.map(({ part, keys, right, width, view }) => (
+        <svg class={part} style={`--width: ${width}`} viewBox={view} role="img" aria-label={keys.map(({ base, name, seconds }) => name && base !== 'Fn' ? `${base} (Fn: ${seconds ? hold(seconds) : name})` : base).join(', ')}>
+          <rect class="case" x="0" y="0" width={right} height={HEIGHT} rx="2.5" />
+          {keys.map(({ x, y, width, middle, base, name, seconds }) => {
+            const second = base !== 'Fn' && (seconds ? hold(seconds) : name);
+            return (
+              <>
+                <rect {x} {y} {width} height={KEY} rx="2" />
+                <text class:list={{ long: base.length > 6 }} x={middle} y={y + (second ? 7.6 : 10.4)}>{base}</text>
+                {second && <text class="fn" x={middle} y={y + 13.8}>{second}</text>}
+              </>
+            );
+          })}
+        </svg>
+      ))}
+    </div>
   )}
+  {held.length > 0 && <ul>{held.map(([key, seconds]) => <li><kbd>Fn</kbd> + <kbd>{key}</kbd> ({hold(seconds)}): {t(`held.${key}`)}</li>)}</ul>}
 </section>

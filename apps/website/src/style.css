@@ -721,6 +721,13 @@ dl, dd {
   font-size: 0.9375rem;
 }
 
+.legends ul {
+  margin: 0;
+  padding: 0;
+  font-size: 0.9375rem;
+  list-style: none;
+}
+
 .legends svg {
   display: block;
   width: calc(var(--width) / 168 * 100%);
