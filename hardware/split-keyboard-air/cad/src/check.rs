@@ -347,6 +347,16 @@ mod tests {
     }
 
     #[test]
+    fn thin_ring_band() {
+        for name in ["left-base", "left-base-flat"] {
+            let reports = file(name, |read| {
+                &read(name) - &block(65., 70., 30., 34., 2.30, 2.50)
+            });
+            finds(reports, name, "ring band missing or too thin");
+        }
+    }
+
+    #[test]
     fn stale_file() {
         let notch = lump(20., 6., -0.1, 0.5);
         let reports = file("left-door-1", |read| &read("left-door-1") - &notch);

@@ -45,6 +45,19 @@ pub fn file(m: &Model, name: &str, drawn: &M) -> Result<Report> {
         report.expect(from[2] < 0.01, format!("{:.3} above the desk", from[2]));
     }
 
+    if matches!(kind, "base" | "base-flat") {
+        // Gauge the band on the printed part, including the flat FDM base.
+        let [x, y] = RING[m.r];
+        let top = frame.pocket + [1.9, 2.3][m.r] - 1e-3;
+        let arc = &cyl(x, y, 34.9, top - 0.1, top) - &cyl(x, y, 19.2, 0., top + 1.);
+        let front = &arc ^ &block(0., m.case.width, 28.01, 68., 0., top + 1.);
+        let back = frame.pocket + if m.r == 0 { 1.30 } else { board::BOTTOM };
+        let seat = block(x - 13., x - 9., 80., 83., back - 0.1, back - 0.01);
+        report.expect(
+            (&front - &part).volume() + (&seat - &part).volume() < TOUCH,
+            "ring band missing or too thin",
+        );
+    }
     if kind == "base" {
         ring_pocket(m, &part, &mut report);
     }
@@ -71,8 +84,8 @@ pub fn file(m: &Model, name: &str, drawn: &M) -> Result<Report> {
 /// Room for the magnet ring in the base, which is given in the desk frame, and a roof over it.
 fn ring_pocket(m: &Model, base: &M, report: &mut Report) {
     let ([x, y], deep) = (RING[m.r], m.case.frame.pocket);
-    let room = cyl(x, y, 31., -1., deep - 1e-3);
-    let roof = cyl(x, y, 31., deep + 1e-3, deep + 1. - 1e-3);
+    let room = cyl(x, y, RING_RADIUS, -1., deep - 1e-3);
+    let roof = cyl(x, y, RING_RADIUS, deep + 1e-3, deep + 1. - 1e-3);
     let ok = overlap(&room, base) < TOUCH && (&roof - base).volume() < TOUCH;
     report.expect(ok, "ring pocket");
     let pocket = pocket(&m.case, m.r);
@@ -243,7 +256,7 @@ pub fn gaps(m: &Model) -> Result<Vec<Report>> {
         let corner = lid(m.covers().next().context("no covers")?);
         gap(out, "corner cover to 4396", &corner, outlet, 6.94);
     }
-    // z = 1 is the top of the floor.
+    // The floor below the clipped leads and XIAO stays at z = 1.
     let tails = low(&floor["packages"])?[2] - 1.0;
     let after = tails - ERROR;
     let line = format!("Clipped tails to floor {tails:.3} mm, {after:+.3} after error");
@@ -307,6 +320,11 @@ pub fn wires(m: &Model) -> Result<Vec<Report>> {
     let (all, floor, frame) = (&m.all, &m.floor, &m.case.frame);
     let mut report = Report::new("Wires                            nominal   adverse");
     let out = &mut report;
+    let band = ring_band(&m.case, m.r);
+    out.faults.par_extend(m.wires.par_iter().filter_map(|w| {
+        let gap = leaded::wire(&w.route, wires::WIRE).min_gap(&band, 1.);
+        (gap < ERROR).then(|| format!("{}/{} to ring band {gap:.3} mm", w.name, w.step))
+    }));
     let stops =
         &board::stops(&m.case, m.r == 1, shift(m.r)) + &board::seat(&m.case, m.r == 1, shift(m.r));
     // Only the part of a wire behind this line can come too close to them.

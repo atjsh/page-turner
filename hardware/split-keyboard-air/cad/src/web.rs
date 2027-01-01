@@ -42,7 +42,12 @@ fn outlet(scene: &mut Scene) {
 pub fn write() -> Result<()> {
     let wires = wires::read(&enclosure().join("../manual/wires.csv"))?;
     let joints = joints(&wires, |half| half);
-    let cases = [0, 1].map(|r| (case::case(r), case::half(r)));
+    let cases = [0, 1].map(|r| {
+        let mut half = case::half(r);
+        // Reduce the facets around the ring and the wire clearances for the web viewer.
+        half.base = half.base.simplify(0.13);
+        (case::case(r), half)
+    });
     let units = [0, 1].map(|r| guide::unit(r, &cases[r].0, &cases[r].1));
     let left = -(16. * U - 2.10 + GAP) / 2. - 0.525;
     let stands = [

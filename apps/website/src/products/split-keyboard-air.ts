@@ -31,12 +31,12 @@ const half = (photo: 'left' | 'right', keys: string, width: string, weight: stri
 const product: Product = {
   slug: 'split-keyboard-air',
   specs: [
-    half('left', '28', '137.1', '163', 'USB-C'),
-    half('right', '34', '165.6', '190', 'USB-C\u00a0×\u00a02'),
+    half('left', '28', '137.1', '165', 'USB-C'),
+    half('right', '34', '165.6', '192', 'USB-C\u00a0×\u00a02'),
   ],
   whole: [
     ['overallSize', '302.7 × 95.8 × 23.2 mm'],
-    ['overallWeight', '353 g'],
+    ['overallWeight', '357 g'],
     devices,
   ],
   ring: true,

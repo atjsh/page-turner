@@ -25,7 +25,7 @@ test('the weight without batteries', () => {
   const halves = [split('left'), split('right')];
   const weigh = (weight: string, tables = [solid], tens = false) => without(tables, weight, tens).weight;
   assert.deepEqual(without([[['battery', 'CR2032']]], '33 g'), { count: 1, weight: '30\u00a0g' });
-  assert.deepEqual([weigh('312 g'), weigh('353 g', halves), weigh('350 g', [solid], true), weigh('270 g', halves, true)], ['306', '341', '345', '260'].map(grams => `${grams}\u00a0g`));
+  assert.deepEqual([weigh('312 g'), weigh('357 g', halves), weigh('350 g', [solid], true), weigh('270 g', halves, true)], ['306', '345', '345', '260'].map(grams => `${grams}\u00a0g`));
   // The halves of the Split Keyboard 120 add up.
   assert.deepEqual([weigh('120 g', [halves[0]], true), weigh('150 g', [halves[1]], true)], ['115\u00a0g', '145\u00a0g']);
 });

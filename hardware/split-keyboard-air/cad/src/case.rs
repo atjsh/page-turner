@@ -21,6 +21,7 @@ use std::{
 
 /// The middle of the place for a magnet ring in the bottom of each half.
 pub const RING: [[f64; 2]; 2] = [[67.725, 56.702], [86.9625, 57.702]];
+pub const RING_RADIUS: f64 = 31.;
 /// The battery holders.
 pub const CELLS: [[f64; 2]; 2] = [[17.61, 88.1], [60.0, 149.0775]];
 /// Case screws: x, y and the way the nut slides out. Each half starts under a key and ends under a cover with a
@@ -77,10 +78,59 @@ pub fn lift(key: &Key) -> f64 {
 
 /// Place for a round magnet ring in the bottom, with a small chamfer.
 pub fn pocket(case: &Case, r: usize) -> M {
-    let deep = case.frame.pocket;
-    let q = &M::cylinder(1. + deep, 31., 31., 256, false).translate(0., 0., -1.)
-        + &M::cylinder(0.30, 31.30, 31., 256, false).translate(0., 0., -0.10);
+    let (deep, a) = (case.frame.pocket, RING_RADIUS);
+    let q = &M::cylinder(1. + deep, a, a, 256, false).translate(0., 0., -1.)
+        + &M::cylinder(0.30, a + 0.30, a, 256, false).translate(0., 0., -0.10);
     case.frame.local(&q.translate(RING[r][0], RING[r][1], 0.))
+}
+
+/// Spread the load at the edge of the stand. The middle stays open and the rear steps
+/// down under the carrier. On the right the band widens the existing board seat.
+pub fn ring_band(case: &Case, r: usize) -> M {
+    use cad::Place as _;
+    let [x, y] = RING[r];
+    let (outer, inner) = (RING_RADIUS + 4., RING_RADIUS - 12.);
+    let disc = |radius, bottom, top| {
+        M::cylinder(top - bottom, radius, radius, 128, false).translate(x, y, bottom)
+    };
+    let mut band = &disc(outer, 0.8, [1.9, 2.3][r]) - &disc(inner, 0., 4.);
+    band.cut(&block(0., case.width, 0., 28., 0., 4.));
+    band.cut(&block(0., case.width, 68.3, D, board::BOTTOM - 0.30, 4.));
+    if r == 1 {
+        // The carrier slides rearwards into place. Stop short of the copper under J1.
+        let pad = &board::PCB.parts["J1"].pads[0];
+        let rear = pad.y - pad.d / 2. - 0.8;
+        // The original lands set the height. Leave the wider face just clear on insertion.
+        let seat = block(68.45, 104., 75., rear, 0.9, board::BOTTOM - moves::SHORT);
+        band.add(&(&seat ^ &disc(outer, 0., 3.)));
+        let stop = CARRIER_LANDS[0].0;
+        band.cut(&block(
+            stop - 1.,
+            stop + 3.,
+            EDGES.front - 2.,
+            EDGES.front + 0.4,
+            0.,
+            5.,
+        ));
+    }
+
+    // C1 hangs over the board. Leave the original floor beneath it and the clipped leads.
+    let [dx, dy] = shift(r);
+    let cap = &board::PCB.parts["C1"];
+    let [a, b, front, rear] = cap.fab[0];
+    let room = cap.place(block(a - 1., b + 1., front - 1., rear + 1., 0., 5.));
+    band.cut(&room.translate(dx, dy, 0.));
+    for (name, part) in &board::PCB.parts {
+        if name.starts_with('J') || name == "SW1" {
+            continue;
+        }
+        for pad in part.pads.iter().filter(|p| board::used(name, p, r == 1)) {
+            let radius = pad.w / 2. + 0.80;
+            let (u, v) = (pad.x + dx, pad.y + dy);
+            band.cut(&M::cylinder(5., radius, radius, 128, false).translate(u, v, 0.));
+        }
+    }
+    case.frame.from_floor(&band)
 }
 
 /// Room in the deck for a holder. The front and rear edges and the edge at its positive shelf keep it in place, the
@@ -446,9 +496,10 @@ pub fn half(r: usize) -> Half {
     .map(|(name, q)| (name.to_owned(), q))
     .into();
     parts.extend(xiao(case, controller(r)));
+    let band = ring_band(case, r);
     Half {
-        base: &base - &pocket(case, r),
-        flat: base,
+        base: &(&base - &pocket(case, r)) + &band,
+        flat: &base + &band,
         deck: with_hooks(r, &bare, 0.2, covers::BEAMS[0].1),
         bare,
         bays,
