@@ -94,14 +94,14 @@ impl Sheet<'_> {
         let id = self.id();
         let ([x, y], [x2, y2]) = (a.map(n), b.map(n));
         self.s += &format!(
-            "  (wire (pts (xy {x} {y}) (xy {x2} {y2})) (stroke (width 0) (type default)) (uuid \"{id}\"))\n"
+            "  (wire (pts (xy {x} {y}) (xy {x2} {y2})) (stroke (width 0.2) (type default)) (uuid \"{id}\"))\n"
         );
     }
     fn dot(&mut self, p: P) {
         let id = self.id();
         let [x, y] = p.map(n);
         self.s +=
-            &format!("  (junction (at {x} {y}) (diameter 0) (color 0 0 0 0) (uuid \"{id}\"))\n");
+            &format!("  (junction (at {x} {y}) (diameter 0.9) (color 0 0 0 0) (uuid \"{id}\"))\n");
     }
     fn label(&mut self, text: &str, p: P, turn: f64) {
         let id = self.id();
