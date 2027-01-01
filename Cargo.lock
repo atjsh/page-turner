@@ -1798,6 +1798,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "split-keyboard-air-se-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "csv",
+ "glam 0.34.4",
+ "key-table",
+ "keyboard",
+ "keyboard-pro",
+ "keycaps",
+ "pcb-check",
+ "rayon",
+ "roxmltree",
+ "tempfile",
+]
+
+[[package]]
 name = "split-keyboard-pro-cad"
 version = "0.1.0"
 dependencies = [

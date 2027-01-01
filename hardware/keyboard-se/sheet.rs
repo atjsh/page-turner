@@ -42,7 +42,8 @@ pub(crate) fn names(p: &Part) -> &'static str {
         "SN74LVC1G125DCKR" => "OE A GND Y VCC",
         "SN74LVC1G17DCKR" => "NC A GND Y VCC",
         "TPS2553DBVR-1" => "IN GND EN FAULT ILIM OUT",
-        "X322512MSB4SI" => "X1 GND X2 GND",
+        "ABM8-272-T3" => "X1 GND X2 GND",
+        "Wires" => "W1 W2 W3 W4 W5 W6 W7 W8 W9 W10 W11 W12",
         "Probe" => "TP",
         _ => unreachable!(),
     }
@@ -104,6 +105,7 @@ fn symbols() -> BTreeMap<String, String> {
     for p in super::se::parts([0.; 2], [0.; 2], Some([0.; 2]))
         .into_iter()
         .chain(super::se::compact([0.; 2], [0.; 2], None))
+        .chain([super::se::wires("", [0.; 2], [""; 12], [[0.; 2]; 12])])
     {
         lib.entry(kind(&p).to_owned()).or_insert_with(|| sym(&p));
     }
@@ -120,7 +122,8 @@ pub const TABLE: &str = "(sym_lib_table (version 7) (lib (name \"SE\") (type \"K
 pub fn schematic(name: &str, title: &str, library: &str, parts: &[Part], matrix: &[Key]) -> String {
     let lib = symbols();
     let mut cache = String::new();
-    for (k, s) in &lib {
+    let wired = parts.iter().any(|p| kind(p) == "Wires");
+    for (k, s) in lib.iter().filter(|(k, _)| wired || *k != "Wires") {
         cache += &s.replacen(
             &format!("(symbol \"{k}\""),
             &format!("(symbol \"SE:{k}\""),
@@ -249,6 +252,8 @@ pub fn schematic(name: &str, title: &str, library: &str, parts: &[Part], matrix:
             "D91" => [35., 155.],
             "D92" => [75., 155.],
             "D93" => [108., 155.],
+            "D94" => [55., 174.],
+            "J3" => [350., 60.],
             _ if p.id.starts_with("TP") => [335. + 42. * i as f64, 327.],
             _ => [
                 32. + 48. * (i % 6) as f64,

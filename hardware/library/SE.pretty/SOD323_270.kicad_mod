@@ -1,0 +1,7 @@
+(footprint "SOD323_270" (version 20260206) (generator "gen") (layer "F.Cu")
+    (attr smd)
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "f6c7f186-4901-5975-8096-c68d67ba8288") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "SOD323_270" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "ea68e583-ddc9-53c9-892e-ab387caee9a0") (effects (font (size 1 1) (thickness 0.15))))
+    (pad "1" smd roundrect (at 0 -1.17) (size 1 0.9) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.12) (uuid "5f280414-af90-53af-889f-bc7b1c026cbc"))
+    (pad "2" smd roundrect (at 0 1.17) (size 1 0.9) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.12) (uuid "3c6818e1-63ff-5c00-8b5f-a7ae6793446b"))
+  )

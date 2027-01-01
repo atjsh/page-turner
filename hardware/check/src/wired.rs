@@ -3,16 +3,16 @@ use super::{
     Nets, Side, connect,
     split::{Parts, field, key_pins},
 };
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use roxmltree::Document;
-use std::path::Path;
+use std::{fs, path::Path};
 
 /// Pins of the RP2040 from its data sheet: GPIO 2 to 7 for the rows, 8 to 13 for the columns.
 const ROWS: [usize; 6] = [4, 5, 6, 7, 8, 9];
 const COLUMNS: [usize; 6] = [11, 12, 13, 14, 15, 16];
 
-/// What the schematic must hold at least. `got` are all its nets.
-pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usize> {
+/// The controller alone, which both keyboards share.
+fn controller() -> Nets {
     let mut map = Nets::new();
     for (net, pins) in [
         (
@@ -32,6 +32,29 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
     ] {
         connect(&mut map, net, pins);
     }
+    map
+}
+
+/// Rows and columns with their pins at the controller.
+fn matrix(map: &mut Nets, rows: [bool; 6], columns: [bool; 6]) {
+    for (net, used, pins) in [("S", rows, ROWS), ("C", columns, COLUMNS)] {
+        for (i, pin) in pins.into_iter().enumerate().filter(|(i, _)| used[*i]) {
+            connect(map, &format!("{net}{i}"), &format!("U1.{pin}"));
+        }
+    }
+}
+
+fn compare(map: &Nets, got: &Nets) -> Result<()> {
+    for (pin, net) in map {
+        let has = got.get(pin).with_context(|| format!("no pin {pin}"))?;
+        ensure!(has == net, "{pin} is on {has} instead of {net}");
+    }
+    Ok(())
+}
+
+/// What the schematic must hold at least. `got` are all its nets.
+pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usize> {
+    let mut map = controller();
     let first = match side {
         Side::Right => 6,
         _ => 0,
@@ -48,14 +71,44 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
         field(diode, "LCSC", "C7502705")?;
         key_pins(&mut map, &key.id, n, r, c);
     }
-    for (net, used, pins) in [("S", rows, ROWS), ("C", columns, COLUMNS)] {
-        for (i, pin) in pins.into_iter().enumerate().filter(|(i, _)| used[*i]) {
-            connect(&mut map, &format!("{net}{i}"), &format!("U1.{pin}"));
-        }
+    matrix(&mut map, rows, columns);
+    compare(&map, got)?;
+    Ok(got.len())
+}
+
+/// The keys hang on wires here: each hole of the board against its wire in wires.csv and the key at its end.
+pub fn holes(root: &Path, side: Side, got: &Nets) -> Result<usize> {
+    let mut map = controller();
+    let first = if side == Side::Right { 6 } else { 0 };
+    let keys = key_table::read(&root.join("../split-keyboard-air/enclosure/keys.csv"))?;
+    let (mut rows, mut columns) = ([false; 6], [false; 6]);
+    for key in keys.iter().filter(|key| side.holds(key)) {
+        rows[key.matrix_row.parse::<usize>()?] = true;
+        columns[key.matrix_col.parse::<usize>()? - first] = true;
     }
-    for (pin, net) in &map {
-        let has = got.get(pin).with_context(|| format!("no pin {pin}"))?;
-        ensure!(has == net, "{pin} is on {has} instead of {net}");
+    matrix(&mut map, rows, columns);
+    let wires = fs::read_to_string(root.join("manual/wires.csv"))?;
+    let mut count = 0;
+    for line in wires.lines().skip(1) {
+        let field: Vec<_> = line.split(',').collect();
+        let [half, net, _, from, to, ..] = field[..] else {
+            bail!("Short line in wires.csv: {line}");
+        };
+        let Some(hole) = from.strip_prefix("J3 ").filter(|_| half == side.code()) else {
+            continue;
+        };
+        connect(&mut map, net, &format!("J3.{hole}"));
+        let key = keys.iter().find(|key| side.holds(key) && key.name == to);
+        let key = key.with_context(|| format!("No key {to}"))?;
+        let (r, c): (usize, usize) = (key.matrix_row.parse()?, key.matrix_col.parse()?);
+        ensure!(
+            net == format!("S{r}") || net == format!("C{}", c - first),
+            "The wire of {net} ends at {to}"
+        );
+        count += 1;
     }
+    let lines = rows.iter().chain(&columns).filter(|used| **used).count();
+    ensure!(count == lines, "{count} wires for {lines} rows and columns");
+    compare(&map, got)?;
     Ok(got.len())
 }

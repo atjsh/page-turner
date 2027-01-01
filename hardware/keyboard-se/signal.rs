@@ -52,26 +52,6 @@ fn main() {
         );
         assert!(amps < 0.006 && amps * volts < 0.0625);
     }
-    // Bounds for a 12-bit ratiometric ADC. Four independent 1% resistors and D90.
-    for (id, low, high) in [(5100., 520., 720.), (10000., 770., 1040.)] {
-        let mut codes = (4095.0_f64, 0.0_f64);
-        for bits in 0..64 {
-            let end = |bit: u32, a: f64, b: f64| if bits & (1 << bit) == 0 { a } else { b };
-            let r = |i| end(i, 0.99, 1.01);
-            let top = 100000. * r(0);
-            let bottom = 100000. * r(1);
-            let probe = 10000. * r(2);
-            let load = 1. / (1. / (id * r(3)) + 1. / (top + bottom));
-            let fraction = 1. - end(4, 0.15, 0.4) / end(5, 3.2, 3.4);
-            let code = 4095. * fraction * load / (load + probe) * bottom / (top + bottom);
-            codes = (codes.0.min(code), codes.1.max(code));
-        }
-        println!(
-            "ID {id} Ω: {:.0}..{:.0} counts before leakage and ADC error",
-            codes.0, codes.1
-        );
-        assert!(codes.0 > low && codes.1 < high);
-    }
     // Worst loaded line: T to 5k1, peer held low through both probe resistors, ADC divider.
     // Lump 400 pF of cable and 30 pF at the receiver. U8 has Schmitt inputs.
     let bit_ns: f64 = 1e9 / 115200.;

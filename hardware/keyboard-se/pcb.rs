@@ -18,6 +18,8 @@ pub struct Board<'a> {
     pub cuts: &'a [Vec<P>],
     pub parts: &'a [Part],
     pub keepouts: &'a [[f64; 4]],
+    /// Text for the hands: its middle, and whether it is on the side of the parts.
+    pub names: Vec<(String, P, bool)>,
 }
 
 pub fn frame([x, y]: P) -> P {
@@ -81,6 +83,18 @@ impl Board<'_> {
                 "  (zone (layers \"F.Cu\" \"In1.Cu\" \"In2.Cu\" \"B.Cu\") (uuid \"{}\") (hatch edge 0.5) (connect_pads (clearance 0)) (min_thickness 0.15) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed)) (fill (thermal_gap 0.5) (thermal_bridge_width 0.5)) (polygon (pts{})))\n",
                 id("keep", i),
                 polygon(&rect(r))
+            );
+        }
+        for (i, (text, p, parts)) in self.names.iter().enumerate() {
+            let (layer, side) = if *parts {
+                ("B.SilkS", " (justify mirror)")
+            } else {
+                ("F.SilkS", "")
+            };
+            s += &format!(
+                "  (gr_text \"{text}\" (at {} 0) (layer \"{layer}\") (uuid \"{}\") (effects (font (size 1.1 0.7) (thickness 0.13)){side}))\n",
+                at(*p),
+                id("name", i)
             );
         }
         for (i, (layer, net)) in [("In1.Cu", "3V3"), ("In2.Cu", "GND")]
@@ -224,7 +238,9 @@ impl Board<'_> {
         for (net, pins) in &nets {
             s += &format!("  (net \"{net}\" (pins{pins}))\n");
         }
-        let power = ["3V3", "GND", "5V", "1V1", "OUT", "VBUS1", "FEED", "RING2"];
+        let power = [
+            "3V3", "GND", "5V", "1V1", "OUT", "VBUS1", "FEED", "RING2", "SERVICE",
+        ];
         for (class, width, wide) in [("signal", 150, false), ("power", 200, true)] {
             let members = nets
                 .keys()

@@ -78,12 +78,13 @@ fn passive(id: S, v: S, a: S, b: S, at: P) -> Part {
     let (mpn, lcsc) = match v {
         "100n" => ("CL05B104KO5NNNC", "C1525"),
         "1u" => ("CL05A105KA5NQNC", "C52923"),
-        "33p" => ("0402CG330J500NT", "C1562"),
+        "15p" => ("0402CG150J500NT", "C1548"),
         "27R" => ("0402WGF270JTCE", "C25100"),
         "1k5" => ("0402WGF1501TCE", "C25867"),
         "1k" => ("0402WGF1001TCE", "C11702"),
         "5k1" => ("0402WGF5101TCE", "C25905"),
         "10k" => ("0402WGF1002TCE", "C25744"),
+        "47k" => ("0402WGF4702TCE", "C25792"),
         "100k" => ("0402WGF1003TCE", "C25741"),
         "200k" => ("0402WGF2003TCE", "C25764"),
         _ => unreachable!(),
@@ -165,9 +166,9 @@ fn cpu(at: P, right: bool) -> Vec<Part> {
         ),
         chip(
             "Y1",
-            "X322512MSB4SI",
+            "ABM8-272-T3",
             "Crystal3225",
-            "C9002",
+            "C20625731",
             xy(-8.4, -1.),
             [3.2, 2.5, 0.9],
             vec![
@@ -180,8 +181,8 @@ fn cpu(at: P, right: bool) -> Vec<Part> {
     ];
     for (id, v, a, b, x, y) in [
         ("R1", "1k", "XOUT", "XTAL", -5.4, -0.2),
-        ("C1", "33p", "XIN", "GND", -7.3, -3.3),
-        ("C2", "33p", "XTAL", "GND", -9.5, 1.3),
+        ("C1", "15p", "XIN", "GND", -7.3, -3.3),
+        ("C2", "15p", "XTAL", "GND", -9.5, 1.3),
         ("R2", "10k", "CS", "3V3", 8., -4.3),
         ("R3", "10k", "RUN", "3V3", -5.4, 3.),
         ("C3", "100n", "3V3", "GND", 2.6, -4.8),
@@ -428,7 +429,7 @@ fn link(p: &mut Vec<Part>, mouth: P, out: bool, air: bool) {
     p.push(diode("D92", "SENSE", "GND", -6.5, -23.5));
     if !out {
         p.push(passive("R24", "5k1", "TIP", "GND", xy(3.5, -21.)));
-        p.push(passive("R25", "10k", "RING1", "GND", xy(3.5, -22.)));
+        p.push(passive("R25", "47k", "RING1", "GND", xy(3.5, -22.)));
         p.push(chip(
             "D93",
             "1N5819WS",
@@ -473,8 +474,8 @@ fn link(p: &mut Vec<Part>, mouth: P, out: bool, air: bool) {
     for (id, v, a, b, x, y) in [
         ("R12", "10k", "PULL", "TIP", 14., -14.),
         ("R13", "10k", "PULL", "RING1", 14., -15.),
-        ("R14", "100k", "TIP", "ADC0", 16.5, -14.),
-        ("R15", "100k", "RING1", "ADC1", 16.5, -15.),
+        ("R14", "100k", "DRIVE", "ADC0", 16.5, -14.),
+        ("R15", "100k", "SENSE", "ADC1", 16.5, -15.),
         ("R16", "100k", "ADC0", "GND", 19., -14.),
         ("R17", "100k", "ADC1", "GND", 19., -15.),
         ("C19", "100n", "ADC0", "GND", 21.5, -14.),
@@ -519,4 +520,13 @@ pub fn compact(centre: P, input: P, output: Option<P>) -> Vec<Part> {
         part.at = shift(centre, x, y);
     }
     p
+}
+
+/// Two columns of holes for the wires from hand-wired keys.
+pub fn wires(foot: S, at: P, nets: [S; 12], holes: [P; 12]) -> Part {
+    let pads = (0..12).map(|i| Pad {
+        drill: Some([1.0; 2]),
+        ..pad(NUM[i], nets[i], holes[i], [1.9; 2])
+    });
+    chip("J3", "Wires", foot, "", at, [0.; 3], pads.collect())
 }

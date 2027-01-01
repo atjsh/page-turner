@@ -157,6 +157,8 @@ enum Project {
     Whole(Line, Side),
     /// The same on a cable, on four layers.
     Wired(Side),
+    /// That controller alone, with the keys on wires by hand.
+    Controller(Side),
 }
 
 impl Project {
@@ -172,6 +174,7 @@ impl Project {
             Self::Whole(Line::Dome, Side::Whole) => ("solid-keyboard-120", "solid"),
             Self::Whole(Line::Dome, side) => ("split-keyboard-120", side.name()),
             Self::Wired(side) => ("split-keyboard-120-se", side.name()),
+            Self::Controller(side) => ("split-keyboard-air-se", side.name()),
         }
     }
 }
@@ -351,8 +354,12 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
-        Project::Wired(side) => {
-            let count = wired::check(&doc, &root, side, &schematic(&doc)?)?;
+        Project::Wired(side) | Project::Controller(side) => {
+            let pins = schematic(&doc)?;
+            let count = match project {
+                Project::Controller(_) => wired::holes(&root, side, &pins)?,
+                _ => wired::check(&doc, &root, side, &pins)?,
+            };
             check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste,In1.Cu,In2.Cu"))?;
             check_rules(&pcb, tmp)?;
             check_gerbers(&pcb, &tmp.join("refilled"))?;
@@ -414,6 +421,8 @@ fn main() -> Result<()> {
         Project::Whole(Line::Dome, Side::Whole),
         Project::Wired(Side::Left),
         Project::Wired(Side::Right),
+        Project::Controller(Side::Left),
+        Project::Controller(Side::Right),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

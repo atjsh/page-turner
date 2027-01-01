@@ -43,7 +43,7 @@ pub fn dot(key: &Key) -> Option<[f64; 2]> {
 }
 
 /// Match the skirt and ledge of the surrounding keys at the pitch boundaries.
-fn shell(span: f64, edge: &str) -> M {
+pub fn shell(span: f64, edge: &str) -> M {
     let w = span * U;
     let (x0, x1) = (0.525, w - 0.525);
     let (y0, y1) = (0.525, U - 0.525);
