@@ -2,11 +2,11 @@
 //! with a tooth between every two keys. The deck goes under the teeth first, then its front comes down.
 use super::*;
 
-/// Inner face of the wall from the outline of the keys, and the rear edge of the deck before it.
+/// Inner face of the wall from the outline of the keys, at the teeth, and the rear edge of the deck before it.
 const WALL: f64 = caps::APRON + 1.;
-/// Above this height it is as thin as the walls of the caps, for these to pass.
-const STRONG: f64 = 2.2;
 const EDGE: f64 = WALL + 0.35;
+/// Beside the caps it stands further back, in one plane from foot to top, so that no leg finds a step on its way.
+pub(super) const BACK: f64 = caps::APRON + 0.675;
 /// Under the skirts of the caps it has a shoulder outside, where the teeth bend it most.
 const SHOULDER: f64 = RIM + 0.3;
 /// The teeth reach this far over the deck.
@@ -48,8 +48,8 @@ pub fn wall(site: &Site) -> M {
     // Down to the lip of the base, without a groove before the outer wall.
     let wall = &(&ring(caps::APRON, -0.5, caps::NECK_TOP, 1.2)
         + &ring(caps::APRON - 0.4, -0.5, SHOULDER, 1.5))
-        - &(&ring(WALL, -9., 9., 0.5) + &ring(caps::APRON + caps::WALL, STRONG, 9., 0.5));
-    let wall = &wall ^ &block(-9., w + 9., D - WALL, 99., -9., 9.);
+        - &ring(WALL, -9., 9., 0.5);
+    let wall = &(&wall ^ &block(-9., w + 9., D - WALL, 99., -9., 9.)) - &all_swept(site);
     let tooth = |[a, b]: P| {
         let side = [
             // The deck swings in under the slope, which also prints without a support.

@@ -245,19 +245,22 @@ impl Plan<'_> {
         }
         d.svg([-3., end + 3., -3., 98.], 3.)
     }
-    /// The dots of the foil, and the long lines along which it is scratched.
+    /// The dots of the foil, and the long lines along which it is scratched. The foil lies with its printed side up, so
+    /// left and right change places.
     fn scratch(&self) -> String {
+        const WIDE: f64 = 286.;
         let mut d = Drawing::default();
         for i in 0..self.halves.len() {
-            d.area(&self.stays(i), line(0.3, THIN).on(WHITE));
+            let foil = self.stays(i).mirror(1., 0.).translate(WIDE, 0.);
+            d.area(&foil, line(0.3, THIN).on(WHITE));
         }
-        for (at, _) in &self.kept {
-            d.circle(*at, 1.8, fill(BLACK));
+        for ([x, y], _) in &self.kept {
+            d.circle([WIDE - x, *y], 1.8, fill(BLACK));
         }
         for [x, end, y] in self.scratches() {
-            d.path(&[[x, y], [end, y]], line(0.7, BLACK));
+            d.path(&[[WIDE - x, y], [WIDE - end, y]], line(0.7, BLACK));
         }
-        d.svg([0., 286., 19., 96.], 3.)
+        d.svg([0., WIDE, 19., 96.], 3.)
     }
     pub fn details(&self) -> Vec<(&'static str, String)> {
         let all = self.measures();

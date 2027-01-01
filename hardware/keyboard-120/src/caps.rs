@@ -203,7 +203,7 @@ fn neck(c: &Cap, e: char, up: f64) -> M {
         (-end(low), end(high))
     };
     // At the rear the teeth of the base reach further in.
-    let deep = if e == 'b' { 3.9 } else { 3.3 };
+    let deep = if e == 'b' { 4.4 } else { 3.3 };
     let across = |half: f64, s: f64| {
         let (a, b) = (s * (half - EDGE_SKIN), s * (half - deep));
         (a.min(b), a.max(b))
@@ -262,8 +262,13 @@ fn inside(c: &Cap, f: &Fit, hollow: &M) -> M {
     let (h, top, ledge) = (c.half(), top(f), shoulder(f));
     let mut inner = key::inside(f, top).translate(c.guide, 0., 0.);
     for e in c.edges.chars() {
-        // The wire of a Space bar runs close behind this wall, so it stays thicker.
-        let s = key::SLEEVE - if c.space { 0.25 } else { 0.30 };
+        // The wire of a Space bar runs close behind this wall, so it stays thicker. The wall at the rear belongs to the
+        // base, which may stand closer.
+        let s = match e {
+            _ if c.space => key::SLEEVE - 0.25,
+            'b' => key::SLEEVE - 0.50,
+            _ => key::SLEEVE - 0.30,
+        };
         let up = f.skirt() + 9.;
         inner.cut(&match e {
             'f' => block(-99., 99., -9., -s, 0., up),

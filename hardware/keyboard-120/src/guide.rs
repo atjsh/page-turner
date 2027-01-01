@@ -23,6 +23,20 @@ use glam::dvec3;
 use keyboard::guide::{Guide, desk, folder, placed};
 use std::{collections::BTreeMap, fs, path::Path};
 
+/// The spare dome with its foil and spacer on the contact of D.
+fn first(g: &mut Guide, site: &Site) {
+    let [x, y] = site.board.keys.iter().find(|k| k.id == "L23").unwrap().at;
+    let layer = |a, b| block(x - 8., x + 8., y - 8., y + 8., a, b);
+    let mid = BOARD_TOP + FOIL.mm / 2.;
+    let spacer = &layer(BOARD_TOP, mid) - &rod(x, y, 5.1, BOARD_LOW, SHEET_TOP);
+    g.key("First/Spacer", &spacer);
+    g.key("First/Foil", &layer(mid, BOARD_TOP + FOIL.mm));
+    g.key("First/Dot", &rod(x, y, 3., mid - 0.015, mid));
+    let sheet = &layer(BOARD_TOP + FOIL.mm, SHEET_TOP) - &rod(x, y, case::HOLE, BOARD_LOW, 9.);
+    g.key("First/Sheet", &sheet);
+    g.key("First/Dome", &web::dome().translate(x, y, SHEET_TOP));
+}
+
 /// The single piece for Control, with the contact field below it. The spacer lies against the copper.
 fn contact(g: &mut Guide, site: &Site) {
     let [x, y] = site.board.keys.iter().find(|k| k.id == "L20").unwrap().at;
@@ -68,6 +82,7 @@ fn unit(
     let s = tag(d);
     if s == "S" {
         contact(g, site);
+        first(g, site);
         bench::pieces(g, site)?;
         bend::wire(g, 2. * Wire::of(1.75).expect("the wire of Control").half);
         track::write(g);
@@ -147,6 +162,7 @@ pub fn write(designs: &[Design]) -> Result<()> {
     wires.write_record(["side", "holder", "tab", "mm"])?;
     let mut counts = BTreeMap::new();
     cut::guide::layers(&mut g, designs)?;
+    bench::whole(&mut g, &designs[0])?;
     for d in designs {
         let u = case::build(d)?;
         unit(&mut g, &u, &bought, &mut files, &mut counts)?;

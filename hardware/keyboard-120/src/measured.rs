@@ -39,8 +39,8 @@ pub const WIRE_SPACE: Wire = Wire {
     arm: size(10.3, 1.),
     thick: size(1.2, 0.2),
 };
-/// The rubber sheet of the K120 in the frame of the plan, the same in the Korean and the US unit, each within 0.5.
-/// Holes: x, y, radius.
+/// The rubber sheet of the K120 in the frame of the plan, from photos: of the US unit within 0.5, of the Korean one
+/// within 1 to 2. Holes: x, y, radius.
 pub const HOLES: [[f64; 3]; 8] = [
     [35.0, 76.0, 2.3],
     [27.1, 58.5, 3.9],

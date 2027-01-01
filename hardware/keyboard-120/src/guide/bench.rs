@@ -70,3 +70,19 @@ pub fn pieces(g: &mut Guide, site: &Site) -> Result<()> {
     g.key("Tape", &(&single - &(&centre + &gap)));
     Ok(())
 }
+
+/// The whole sheet under the deck of the first design, before it is cut.
+pub fn whole(g: &mut Guide, design: &Design) -> Result<()> {
+    let x = cut::shift(design);
+    let plate = prism(
+        &rect(450., 135., 216. - x, 57., 6.),
+        BOARD_TOP + FOIL.mm,
+        SHEET_TOP,
+    );
+    let dome = web::dome();
+    let domes = cut::domes()?.into_iter();
+    let domes = domes.map(|d| Mesh::from(&dome.translate(d.at[0] - x, d.at[1], SHEET_TOP)));
+    g.key("Whole/Sheet", &plate);
+    g.key("Whole/Domes", Mesh::joined(domes));
+    Ok(())
+}

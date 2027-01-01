@@ -111,6 +111,40 @@ black = ["L/Wire/*"]
 seconds = 2.6
 
 [[figure]]
+name = "l-empty"
+file = "case"
+view = [14, 44, 0]
+size = [440, 360]
+show = ["L/Base", "L/Knob", "L/Nut/*", "L/PCB", "L/Gold", "L/Fitted", "L/fine/*", "L/Switch/*", "L/XIAO/*", "L/Holder/*", "L/Wire/*", "L/Deck", "L/door nut/*"]
+hand = ["L/Deck", "L/door nut/*"]
+move = [
+  { parts = ["L/Deck", "L/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -17], by = [0, -2.04535, 19.92025] },
+]
+arrow = [
+  { from = [13.2, 15, 48], to = [13.2, 15, 14] },
+]
+contact = [["L/Base", "L/Deck", 0.03], ["L/PCB", "L/Deck", 0.01], ["L/door nut/*", "L/Holder/*/Body", 0.01]]
+focus = ["L/Deck", "L/door nut/*"]
+thin = ["L/Deck", "L/Gold", "L/Wire/*"]
+black = ["L/Wire/*"]
+seconds = 2.6
+
+[[figure]]
+name = "l-whole"
+view = [14, -40, 180]
+size = [620, 400]
+show = ["L/Deck", "Whole/*"]
+hand = ["Whole/Sheet"]
+focus = ["Whole/*"]
+thin = ["L/Deck", "Whole/Domes"]
+move = [
+  { parts = ["Whole/*"], by = [0, 4.2, -80] },
+]
+arrow = [
+  { from = [60, 20, -74], to = [60, 20, -8] },
+]
+
+[[figure]]
 name = "r-close"
 file = "case"
 view = [14, 44, 0]

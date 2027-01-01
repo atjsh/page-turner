@@ -131,7 +131,7 @@ pub(crate) fn domes() -> Result<Vec<Dome>> {
 
 /// x of a board in the frame of the sheet. The halves together have a key more than a row of the sheet: the second one
 /// ends with the sheet.
-fn shift(design: &Design) -> f64 {
+pub(crate) fn shift(design: &Design) -> f64 {
     match design.side {
         "R" => 15. * U - design.width(),
         _ => 0.,

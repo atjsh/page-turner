@@ -12,6 +12,7 @@ import Warnings from './keyboard-120/warnings.mdx';
 import Tools from './keyboard-120/tools.mdx';
 import Open from './keyboard-120/open.mdx';
 import Trial from './keyboard-120/trial.mdx';
+import First from './keyboard-120/first.mdx';
 import Contact from './keyboard-120/contact.mdx';
 import Edges from './keyboard-120/edges.mdx';
 
@@ -89,7 +90,7 @@ The drawings show the wire for <kbd>Ctrl</kbd>.
 
 Print [`split-keyboard-120-cut.pdf`](../split-keyboard-120-cut.pdf) on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure both lines on each page. They must be **100 mm**.
 
-Lay each layer on the print. If the domes or dots do not line up with the circles, stop before cutting.
+Lay each layer on the print. If a dome or dot is more than 0.5 mm off its circle, do not cut. Dots without a circle do not matter.
 
 ## Print the parts
 
@@ -106,86 +107,6 @@ Order each board separately.
 The parts must point the same way in the preview as in the pictures. Look at the power switches, pin 1 of K1 and the USB-C socket.
 
 ![The underside of the left board with the lever of the power switch over the rear edge](../split-keyboard-120/l-preview.svg) ![The underside of the right board with pin 1 of K1 marked and the USB-C socket at the rear edge](../split-keyboard-120/r-preview.svg)
-
-## Cut the sheet and foils
-
-Cut all three layers along the dashed lines in the order of their numbers. The white parts stay. The case screws go through the round holes marked with a cross. The lines are the same for both keyboards.
-
-<div class="plan along"><div>
-
-**Korean K120**
-
-![The whole rubber sheet of the Korean K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-korean.svg)
-
-**US K120**
-
-![The whole rubber sheet of the US K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-us.svg)
-
-</div></div>
-
-All measures are in mm and start at the middle of a dome.
-
-### Cut the outline
-
-1. Lay one layer on the print, domes up and printed dots down. Centre the domes, dots and spacer holes in the circles and tape the corners.
-2. Cut out opening 1, then cut along line 2. Keep the right part for the single pieces.
-3. Cut the rear 3, the left side 4 and the front 5.
-4. Trim the small rubber pegs flush.
-
-<div class="plan two">
-
-![The left part of the outline with its measures](../split-keyboard-120/cut-left.svg)
-
-![The right part of the outline with its measures](../split-keyboard-120/cut-right.svg)
-
-</div>
-
-### Separate the halves
-
-![The line between the halves with its measures](../split-keyboard-120/cut-halves.svg) ![The two flat corners in the front edge with their measures](../split-keyboard-120/cut-wedge.svg)
-
-1. Cut along line 6.
-
-### Cut the single pieces
-
-1. Cut out the 9 pieces marked 7, on all three layers. The name below each dome is the key it goes to, with L for left and R for right.
-2. Keep the three layers of each piece together with the names of its keys.
-
-<div class="plan">
-
-![The three shapes of the single pieces with their measures: a pair, a square and the piece for Fn with a corner cut off](../split-keyboard-120/cut-pieces.svg)
-
-![The places of the single pieces on the two boards](../split-keyboard-120/cut-places.svg)
-
-</div>
-
-### Cut the printed tracks
-
-Thin printed tracks join the dots of the contact foil. Cut them so that every dot stands alone.
-
-1. ![A piece of the contact foil. Thin tracks run from dot to dot](../solid-keyboard-120/track-whole.svg)
-
-   Take the spacer off and lay the contact foil with the printed side up.
-
-2. ![The knife runs along a ruler between two rows and crosses each track](../solid-keyboard-120/track-long.svg)
-
-   <div class="plan">
-
-   ![The contact foil with its dots. Thick lines between the rows show where to cut the tracks](../split-keyboard-120/cut-scratch.svg)
-
-   </div>
-
-   Put a ruler on each thick line of the plan. Scratch lightly two or three times with the knife, only through the print, not through the foil.
-
-3. ![The knife cuts the track left between two dots of one row](../solid-keyboard-120/track-short.svg)
-
-   Find the tracks left between dots beside each other and cut them in the same way. Do the pieces with two domes too.
-
-4. ![Every track has a gap. The probes of the meter touch two dots beside each other](../solid-keyboard-120/track-check.svg)
-
-   Set the meter to resistance, to 200 kΩ if it has ranges. Hold the probes on two dots beside each other. The display must not change. Check every dot against the dots around it.
-
-<Contact />
 
 ## Fix the nuts
 
@@ -333,6 +254,103 @@ The left half uses the XIAO nRF52840, the right half the XIAO nRF52840 Plus.
 
 1. Tuck the wires alongside the holders. Keep them clear of the door tabs, screw holes and board surface.
 
+## Check before cutting
+
+### Close the empty case
+
+![Lowering the left deck onto the board without foil and rubber sheet](../split-keyboard-120/l-empty.svg) ![The rear edge of the deck going under the teeth of the base](../solid-keyboard-120/teeth.svg)
+
+1. Hold the front edge up. Push the rear edge of the deck under the teeth of the base while you lower the front.
+2. Check that the seam is even all round. Take the deck off again, front edge first. Do the same with the other half.
+
+### Lay the sheet in the decks
+
+![The uncut rubber sheet over the left deck, which lies upside down](../split-keyboard-120/l-whole.svg)
+
+1. Turn the left deck over and lay the rubber sheet on it, **domes down**. Every dome of its white part in the plan must drop into its guide. If one does not, do not cut. Do the same with the right deck.
+
+<First name="J" split />
+
+## Cut the sheet and foils
+
+Cut all three layers along the dashed lines in the order of their numbers. The white parts stay. The case screws go through the round holes marked with a cross. The lines are the same for both keyboards.
+
+<div class="plan along"><div>
+
+**Korean K120**
+
+![The whole rubber sheet of the Korean K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-korean.svg)
+
+**US K120**
+
+![The whole rubber sheet of the US K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-us.svg)
+
+</div></div>
+
+All measures are in mm and start at the middle of a dome.
+
+### Cut the outline
+
+1. Lay one layer on the print, domes up and printed dots down. Centre the domes, dots and spacer holes in the circles and tape the corners.
+2. Cut out opening 1, then cut along line 2. Keep the right part for the single pieces.
+3. Cut the rear 3, the left side 4 and the front 5. Keep the front strip for the single pieces too.
+4. Trim the small rubber pegs flush.
+
+<div class="plan two">
+
+![The left part of the outline with its measures](../split-keyboard-120/cut-left.svg)
+
+![The right part of the outline with its measures](../split-keyboard-120/cut-right.svg)
+
+</div>
+
+### Separate the halves
+
+![The line between the halves with its measures](../split-keyboard-120/cut-halves.svg) ![The two flat corners in the front edge with their measures](../split-keyboard-120/cut-wedge.svg)
+
+1. Cut along line 6.
+
+### Cut the single pieces
+
+1. Cut out the 9 pieces marked 7, on all three layers. The name below each dome is the key it goes to, with L for left and R for right.
+2. Keep the three layers of each piece together with the names of its keys.
+
+<div class="plan">
+
+![The three shapes of the single pieces with their measures: a pair, a square and the piece for Fn with a corner cut off](../split-keyboard-120/cut-pieces.svg)
+
+![The places of the single pieces on the two boards](../split-keyboard-120/cut-places.svg)
+
+</div>
+
+### Cut the printed tracks
+
+Thin printed tracks join the dots of the contact foil. Cut them so that every dot stands alone.
+
+1. ![A piece of the contact foil. Thin tracks run from dot to dot](../solid-keyboard-120/track-whole.svg)
+
+   Take the spacer off and lay the contact foil with the printed side up.
+
+2. ![The knife runs along a ruler between two rows and crosses each track](../solid-keyboard-120/track-long.svg)
+
+   <div class="plan">
+
+   ![The contact foil with its dots. Thick lines between the rows show where to cut the tracks](../split-keyboard-120/cut-scratch.svg)
+
+   </div>
+
+   Put a ruler on each thick line of the plan. Scratch lightly two or three times with the knife, only through the print, not through the foil.
+
+3. ![The knife cuts the track left between two dots of one row](../solid-keyboard-120/track-short.svg)
+
+   Find the tracks left between dots beside each other and cut them in the same way. Do the pieces with two domes too.
+
+4. ![Every track has a gap. The probes of the meter touch two dots beside each other](../solid-keyboard-120/track-check.svg)
+
+   Set the meter to resistance, to 200 kΩ if it has ranges. Hold the probes on two dots beside each other. The display must not change. Check every dot against the dots around it.
+
+<Contact />
+
 ## Fit the foil and rubber sheet
 
 ### Turn the foil over
@@ -433,7 +451,7 @@ The left half uses the XIAO nRF52840, the right half the XIAO nRF52840 Plus.
 
 1. Join the inner USB-C port of the right half and the USB-C port of the left half with a cable. Connect the outer USB-C port of the right half to a computer without holding any keys.
 2. Test all the keys on both halves. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
-3. Unplug the cables. If a key fails, check that its dot faces the copper and lines up with the dome. If two keys type together, check that the printed tracks between their dots are cut.
+3. Unplug the cables. If a key fails, check that its dot faces the copper and lines up with the dome. If an extra letter appears while you hold three keys, a printed track between two dots is not cut.
 
 ### Turn on Bluetooth
 

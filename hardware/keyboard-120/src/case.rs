@@ -137,13 +137,12 @@ fn swept(site: &Site, k: &Key, z: f64) -> M {
     // The wall of the band stays before a key at an edge of the case.
     let e = caps::APRON + caps::WALL;
     let low = |a: f64| if a < 3.5 { e } else { a };
-    let high = |a: f64, end: f64| if a > end - 3.5 { end - e } else { a };
     let w = site.case.width;
     block(
         low(x - r),
-        high(x + r, w),
+        if x + r > w - 3.5 { w - e } else { x + r },
         low(y - r),
-        high(y + r, D),
+        (y + r).min(D - rear::BACK),
         z,
         20.,
     )

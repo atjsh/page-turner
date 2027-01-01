@@ -14,6 +14,7 @@ holder = [
 "Spacer" = "간격 필름"
 "Copper" = "구리 접점"
 "Rubber sheet" = "고무 시트"
+"Rubber dome" = "고무 돔"
 "Contact foil" = "접점 필름"
 "Air gap" = "공기 틈"
 "Power slider" = "전원 슬라이더"
@@ -101,6 +102,63 @@ focus = ["S/Deck", "S/door nut/*"]
 thin = ["S/Deck", "S/Domes/*", "S/Wire/*"]
 black = ["S/Wire/*"]
 seconds = 2.6
+
+[[figure]]
+name = "empty"
+file = "case"
+view = [14, 44, 0]
+size = [440, 360]
+show = ["S/Base", "S/Knob", "S/Nut/*", "S/PCB", "S/Gold", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Holder/*", "S/Wire/*", "S/Deck", "S/door nut/*"]
+hand = ["S/Deck", "S/door nut/*"]
+move = [
+  { parts = ["S/Deck", "S/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -17], by = [0, -2.04535, 19.92025] },
+]
+arrow = [
+  { from = [142.875, 15, 48], to = [142.875, 15, 14] },
+]
+contact = [["S/Base", "S/Deck", 0.03], ["S/PCB", "S/Deck", 0.01], ["S/door nut/*", "S/Holder/*/Body", 0.01]]
+focus = ["S/Deck", "S/door nut/*"]
+thin = ["S/Deck", "S/Gold", "S/Wire/*"]
+black = ["S/Wire/*"]
+seconds = 2.6
+
+[[figure]]
+name = "whole"
+view = [14, -40, 180]
+size = [620, 400]
+show = ["S/Deck", "Whole/*"]
+hand = ["Whole/Sheet"]
+focus = ["Whole/*"]
+thin = ["S/Deck", "Whole/Domes"]
+move = [
+  { parts = ["Whole/*"], by = [0, 4.2, -80] },
+]
+arrow = [
+  { from = [60, 20, -74], to = [60, 20, -8] },
+]
+
+[[figure]]
+name = "first"
+file = "foil"
+view = [24, 36, 0]
+size = [400, 400]
+show = ["Example/*", "First/*"]
+hand = ["First/*"]
+focus = ["First/*", "Example/Gold"]
+black = ["First/Dot"]
+frame = ["First/*"]
+crop = 1.5
+move = [
+  { parts = ["First/Spacer"], play = ["Down", 0.3, 1], by = [0, -0.45856, 8.74988], during = [0, 0.4] },
+  { parts = ["First/Foil", "First/Dot"], play = ["Down", 0, 1], by = [0, -1.0994, 20.9777], during = [0.3, 0.7] },
+  { parts = ["First/Sheet", "First/Dome"], play = ["Down", 0, 1], by = [0, -1.7272, 32.9548], during = [0.6, 1] },
+]
+label = [
+  { text = "Rubber dome", at = [["First/Sheet", [1, 0.5, 1]]], to = [70, 0] },
+  { text = "Contact foil", at = [["First/Foil", [1, 0.5, 1]]], to = [70, 0] },
+  { text = "Spacer", at = [["First/Spacer", [1, 0.5, 1]]], to = [70, 0] },
+]
+seconds = 3.2
 
 [[figure]]
 name = "xiao"

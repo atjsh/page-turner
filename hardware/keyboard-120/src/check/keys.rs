@@ -1,6 +1,6 @@
 //! The caps through their stroke: against the case, against each other when they lean, and the wires of the wide keys.
 use super::{SMALL, hit};
-use crate::{caps, caps::wire::Wire, case, case::Unit, stack::*};
+use crate::{caps, caps::wire::Wire, case, case::Unit, key, stack::*};
 use cad::{M, Parts, block, overlap};
 use keyboard::{D, keys::Key};
 use rayon::prelude::*;
@@ -9,6 +9,8 @@ use rayon::prelude::*;
 const PLAY: f64 = 0.29;
 /// Degrees a cap leans in its guide. A wire holds a wide one.
 const LEAN: f64 = 4.;
+/// The base may stand off the deck by this.
+const ERROR: f64 = 0.3;
 
 struct Cap<'a> {
     key: &'a Key,
@@ -82,26 +84,75 @@ fn wire(u: &Unit, c: &Cap) -> Vec<String> {
     steps.filter_map(one).collect()
 }
 
-/// Pressed at the edge of the case, moved to all sides and too low.
-fn walls(c: &Cap, walls: &M) -> Vec<String> {
-    let p = PLAY;
+/// What guides a cap in the deck, its tube and all that stands higher than the neck, then the rest of the deck round it
+/// and the base.
+fn near(u: &Unit, c: &Cap) -> [M; 3] {
+    let ([x, y], half) = (c.at, c.key.span * keyboard::U / 2. + 1.);
+    let around = block(c.key.x - half, c.key.x + half, y - 11., y + 11., -3., 30.);
+    let deck = &u.deck ^ &around;
+    let tube = key::guide(&fit(&c.key.edges)).tube.translate(x, y, 0.);
+    let guide = &tube + &deck.trim_by_plane([0., 0., 1.], caps::NECK_TOP + 0.01);
+    [guide.clone(), &deck - &guide, &u.base ^ &around]
+}
+
+/// Pressed at the edge of the case, moved to all sides and too low. The front lips of the inner rows end their stroke on
+/// the deck itself, together with the legs.
+fn walls(u: &Unit, c: &Cap) -> Vec<String> {
+    if c.key.edges.is_empty() {
+        return vec![];
+    }
+    let [_, deck, base] = near(u, c);
+    let (p, e) = (PLAY, caps::APRON + caps::WALL);
+    let plate = block(e, u.site.case.width - e, e, D - e, -9., DECK + 0.01);
+    let walls = &deck + &base;
+    let low = &walls - &plate;
     let moves = [
-        [p, 0., 0.],
-        [-p, 0., 0.],
-        [0., p, 0.],
-        [0., -p, 0.],
-        [0., 0., -p],
+        ([p, 0., 0.], &walls),
+        ([-p, 0., 0.], &walls),
+        ([0., p, 0.], &walls),
+        ([0., -p, 0.], &walls),
+        ([0., 0., -p], &low),
     ];
-    let one = |[x, y, z]: [f64; 3]| {
+    let one = |([x, y, z], walls): ([f64; 3], &M)| {
         let q = c.solid.translate(x, y, z - STROKE);
-        hit(
-            &format!("{} moved by {x} {y} {z} and the walls", c.id),
-            &q,
-            walls,
-        )
+        let what = format!("{} moved by {x} {y} {z} and the walls", c.id);
+        hit(&what, &q, walls)
     };
-    let edge = !c.key.edges.is_empty();
-    moves.into_iter().filter(|_| edge).filter_map(one).collect()
+    moves.into_iter().filter_map(one).collect()
+}
+
+/// At an edge of the case, moved and leaning to it as far as the guide alone lets it, with the base printed too close.
+/// A wire holds a wide one.
+fn loose(u: &Unit, c: &Cap) -> Vec<String> {
+    let ([x, y], z) = (c.at, FIT.leg() + FIT.hold / 2.);
+    let [guide, deck, base] = near(u, c);
+    let side = |e: char| match e {
+        'b' => [0., 1., 0.],
+        'f' => [0., -1., 180.],
+        'l' => [-1., 0., 90.],
+        _ => [1., 0., -90.],
+    };
+    let step = if c.key.span > 2. { 0.5 } else { 2. };
+    let mut out = vec![];
+    for [to_x, to_y, turn] in c.key.edges.chars().map(side) {
+        let base = base.translate(-ERROR * to_x, -ERROR * to_y, 0.);
+        for (lean, down) in (-3..=3).flat_map(|i| [0., 1., 2.].map(|d| (step * f64::from(i), d))) {
+            let q = c.solid.translate(-x, -y, -z).rotate(0., 0., -turn);
+            let q = q.rotate(lean, 0., 0.).rotate(0., 0., turn);
+            let at = |by: f64| q.translate(x + by * to_x, y + by * to_y, z - down);
+            let places = (0..12).map(|i| 0.45 - 0.05 * f64::from(i));
+            let Some(by) = places
+                .into_iter()
+                .find(|&by| overlap(&at(by), &guide) < SMALL)
+            else {
+                continue;
+            };
+            let what = format!("{} down {down} leaning {lean} moved {by:.2}", c.id);
+            out.extend(hit(&format!("{what} and the deck"), &at(by), &deck));
+            out.extend(hit(&format!("{what} and the base"), &at(by), &base));
+        }
+    }
+    out
 }
 
 /// Leaning in eight directions, up and down, beside neighbours at rest.
@@ -138,13 +189,11 @@ pub fn check(u: &Unit, fixed: &Parts) -> Vec<String> {
             solid,
         })
         .collect();
-    let e = caps::APRON + caps::WALL + 0.005;
-    let inside = block(e, u.site.case.width - e, e, D - e, -30., 30.);
-    let outer = &(&u.deck + &u.base) - &inside;
     let one = |c: &Cap| {
         let mut out: Vec<_> = stroke(c, fixed).into_iter().collect();
         out.extend(wire(u, c));
-        out.extend(walls(c, &outer));
+        out.extend(walls(u, c));
+        out.extend(loose(u, c));
         out.extend(lean(c, &all));
         out
     };
