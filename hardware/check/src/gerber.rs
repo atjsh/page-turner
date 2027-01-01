@@ -1,7 +1,7 @@
 //! The stored copper and the Gerbers against fresh plots of the board.
+use crate::kicad;
 use anyhow::{Context, Result, ensure};
-use pcb_check::kicad;
-use std::{collections::BTreeMap, env, fs, path::Path};
+use std::{collections::BTreeMap, env, ffi::OsString, fs, path::Path};
 
 // KiCad puts the time and its own version in both Gerber and Excellon headers.
 fn artwork(path: &Path) -> Result<String> {
@@ -53,12 +53,32 @@ pub fn check_fills(pcb: &Path, tmp: &Path, layers: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn check_gerbers(pcb: &Path, plots: &Path) -> Result<()> {
+/// What a folder of fresh plots should hold, with the drill files added to it.
+pub fn order_files(pcb: &Path, plots: &Path) -> Result<BTreeMap<OsString, String>> {
     kicad(
         &["pcb", "export", "drill", "--excellon-separate-th"],
         pcb,
         plots,
     )?;
+    let mut files = BTreeMap::new();
+    for file in fs::read_dir(plots)? {
+        let file = file?;
+        let path = file.path();
+        if path.extension().is_some_and(|ext| ext == "gbrjob") {
+            continue;
+        }
+        let data = artwork(&path)?;
+        // KiCad emits an empty NPTH file on boards with only plated holes.
+        if path.to_string_lossy().ends_with("-NPTH.drl") && !data.contains("\nX") {
+            continue;
+        }
+        files.insert(file.file_name(), data);
+    }
+    Ok(files)
+}
+
+pub fn check_gerbers(pcb: &Path, plots: &Path) -> Result<()> {
+    let mut expected = order_files(pcb, plots)?;
     let dir = pcb.with_file_name("gerber");
     let write = env::args().nth(1).as_deref() == Some("--write-gerbers");
     if write {
@@ -71,23 +91,9 @@ pub fn check_gerbers(pcb: &Path, plots: &Path) -> Result<()> {
                 fs::remove_file(file.path())?;
             }
         }
-    }
-    let mut expected = BTreeMap::new();
-    for file in fs::read_dir(plots)? {
-        let file = file?;
-        let path = file.path();
-        if path.extension().is_some_and(|ext| ext == "gbrjob") {
-            continue;
+        for (name, data) in &expected {
+            fs::write(dir.join(name), data)?;
         }
-        let data = artwork(&path)?;
-        // KiCad emits an empty NPTH file on boards with only plated holes.
-        if path.to_string_lossy().ends_with("-NPTH.drl") && !data.contains("\nX") {
-            continue;
-        }
-        if write {
-            fs::write(dir.join(file.file_name()), &data)?;
-        }
-        expected.insert(file.file_name(), data);
     }
     for file in fs::read_dir(&dir).with_context(|| dir.display().to_string())? {
         let file = file?;

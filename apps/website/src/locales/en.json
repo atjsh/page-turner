@@ -3,8 +3,8 @@
   "home": "Page Turner, wireless keyboards and more",
   "language": "Choose your language",
   "languageDescription": "Read the product pages and guides in English or Korean.",
-  "pages": { "overview": "Overview", "compare": "Compare", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications", "dimensions": "Dimensional drawings" },
-  "titles": { "language": "Choose your language", "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications", "dimensions": "{{name}} dimensional drawings" },
+  "pages": { "overview": "Overview", "compare": "Compare", "guide": "User guide", "assembly": "Assembly guide", "specs": "Specifications", "dimensions": "Dimensional drawings", "boards": "Board drawings" },
+  "titles": { "language": "Choose your language", "guide": "{{name}} user guide", "assembly": "{{name}} assembly guide", "specs": "{{name}} specifications", "dimensions": "{{name}} dimensional drawings", "boards": "{{name}} board drawings" },
   "menu": "Menu",
   "back": "Back",
   "legal": {
@@ -196,6 +196,54 @@
     "nylon": "White nylon"
   },
   "dimensions": { "description": "Dimensional drawings of {{name}} with views, details, sections and tolerances, in mm.", "unit": "All measures in mm. State of {{state}}.", "tolerances": "Tolerances, SLS PA12", "sheet": "Sheet {{number}}, {{title}}" },
+  "boards": {
+    "description": "The layers of the circuit board of {{name}}: copper, solder mask, silkscreen and holes.",
+    "variant": "Prod2-TH, the board of the assembly guide",
+    "left": "Left half",
+    "right": "Right half",
+    "stack": "All layers",
+    "above": "Seen from above",
+    "below": "Seen from below",
+    "turn": "From below",
+    "names": {
+      "front-silkscreen": "Front silkscreen",
+      "front-mask": "Front solder mask",
+      "front-copper": "Front copper",
+      "back-copper": "Back copper",
+      "back-mask": "Back solder mask",
+      "back-silkscreen": "Back silkscreen",
+      "outline": "Outline and holes"
+    },
+    "open": "The coloured areas are free of solder mask.",
+    "enlarge": "Enlarge",
+    "reduce": "Fit to page",
+    "frontParts": "Front with parts",
+    "backParts": "Back with parts",
+    "measures": "Outline and hole positions",
+    "unit": "All measures in mm, from the lower left corner.",
+    "circuit": "Schematic",
+    "wiring": "Wiring of the keyboard",
+    "wiringOf": "Wiring, {{half}}",
+    "facts": {
+      "size": "Size",
+      "thickness": "Thickness",
+      "layers": "Copper layers",
+      "colour": "Colour",
+      "finish": "Surface finish",
+      "parts": "Parts"
+    },
+    "green": "Green",
+    "any": "Any",
+    "mark": "Mark",
+    "hole": "Hole",
+    "kind": "Kind",
+    "count": "Count",
+    "kinds": {
+      "bare": "Not plated",
+      "plated": "Plated",
+      "via": "Via"
+    }
+  },
   "families": {
     "comparison": "Compare the switches, size and weight of the {{name}} 120, Air and Pro.",
     "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches" },

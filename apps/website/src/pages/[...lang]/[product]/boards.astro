@@ -1,0 +1,59 @@
+---
+// The boards of one product, layer by layer, as rust/board-drawings has them from KiCad. Each layer has one file, seen from
+// above. The pages put them on top of each other and turn those of the back over.
+import type { ImageMetadata } from 'astro';
+import Board from '../../../Board.astro';
+import Look from '../../../Look.astro';
+import Layout from '../../../Layout.astro';
+import { changed, plan } from '../../../boards';
+import { address, languages, speak, type Language } from '../../../i18n';
+import { notice } from '../../../legal';
+import { products } from '../../../products';
+import type { Product } from '../../../sequence';
+import '../../../dimensions.css';
+import '../../../boards.css';
+
+export const getStaticPaths = () => {
+  const old = [...Object.values(plan.boards), ...Object.values(plan.wirings)].flatMap(board => changed(board, '../../hardware'));
+  if (old.length) throw Error(`The board drawings are older than these files. Run cargo run --release -p board-drawings:\n${old.join('\n')}`);
+  return languages.flatMap(language => products.filter(({ slug }) => slug in plan.products).map(product => (
+    { params: { lang: language.folder, product: product.slug }, props: { language, product } }
+  )));
+};
+const { language, product } = Astro.props as { language: Language; product: Product };
+const { slug } = product;
+const files = import.meta.glob<ImageMetadata>('../../../boards/*/*.svg', { eager: true, import: 'default' });
+const t = speak(language);
+const title = t('titles.boards', { name: t(`${slug}.name`) });
+const place = (path: string) => ({
+  side: (['left', 'right'] as const).find(side => path.endsWith(`/${side}`)),
+  file: (name: string) => files[`../../../boards/${path.replace('/pcb/', '-')}/${name}.svg`].src,
+});
+const boards = plan.products[slug].map(path => ({ ...place(path), board: plan.boards[path] }));
+const wirings = (plan.wired[slug] ?? []).map(path => ({ ...place(path), size: plan.wirings[path].frames.circuit }));
+---
+<Layout language={language} path={`/${slug}/boards/`} title={title} description={t('boards.description', { name: t(`${slug}.name`) })} product={product}>
+  <article class="dimensions boards">
+    <header>
+      <h1>{title}</h1>
+      {slug === 'page-turner' && <p>{t('boards.variant')}</p>}
+      <a href={address(language, `/${slug}/boards.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
+    </header>
+    {boards.map(({ side, board, file }) => (
+      <section>
+        {side && <h2>{t(`boards.${side}`)}</h2>}
+        <Board language={language} id={side ?? 'board'} board={board} file={file} />
+      </section>
+    ))}
+    {wirings.map(({ side, size, file }) => (
+      <section>
+        <h2>{side ? t('boards.wiringOf', { half: t(`boards.${side}`) }) : t('boards.wiring')}</h2>
+        <Look language={language} size={size} files={[file('circuit')]} />
+      </section>
+    ))}
+    <footer set:html={[...notice(language, slug), t('legal.license', { license: address(language, '/license/') })].join(' ')} />
+  </article>
+  <script>
+    import '../../../closer';
+  </script>
+</Layout>

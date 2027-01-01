@@ -1,4 +1,5 @@
 import type { Product } from '../sequence';
+import { plan } from '../boards';
 import pageTurner from './page-turner';
 import solidKeyboard120 from './solid-keyboard-120';
 import solidKeyboardAir from './solid-keyboard-air';
@@ -39,4 +40,5 @@ export const pages = (slug: string) => families.some(family => family.slug === s
   ...manuals.filter(manual => has(slug, manual)).map(manual => ({ name: manual, path: `${manual}/` })),
   { name: 'specs', path: 'specs/' },
   ...(hasDrawings(slug) ? [{ name: 'dimensions', path: 'dimensions/' }] : []),
+  ...(slug in plan.products ? [{ name: 'boards', path: 'boards/' }] : []),
 ];

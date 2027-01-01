@@ -1,0 +1,54 @@
+---
+// One board: all layers on top of each other with a box for each, then one by one, and below them the other drawings.
+import Look from './Look.astro';
+import { plan, type Board } from './boards';
+import { speak, type Language } from './i18n';
+
+interface Props { language: Language; id: string; board: Board; file: (name: string) => string }
+const { language, id, board, file } = Astro.props;
+const t = speak(language);
+// From the top of the board to its bottom. The masks cover the copper, so they are off at first.
+const order = ['front-silkscreen', 'front-mask', 'front-copper', 'back-copper', 'back-mask', 'back-silkscreen'] as const;
+if (order.length !== Object.keys(plan.layers).length || !order.every(name => name in plan.layers)) throw Error('A board layer has no place here');
+const layers = [...order, 'outline'] as const;
+const { frames, size, thickness, colour, finish, holes } = board;
+const mm = (...sides: number[]) => `${sides.join('\u00a0×\u00a0')}\u00a0mm`;
+const facts = [
+  ['size', mm(...size)],
+  ['thickness', mm(thickness)],
+  ['layers', board.layers],
+  // What a board file leaves open is free. The guides ask for HASL there.
+  ['colour', colour === 'Green' ? t('boards.green') : colour ?? t('boards.any')],
+  ['finish', !finish || finish.startsWith('HAL') ? 'HASL' : finish],
+  ['parts', board.parts],
+] as const;
+---
+<Look language={language} size={frames.outline} files={layers.map(file)} title={t('boards.stack')}>
+  {layers.map(name => (
+    <Fragment>
+      <input type="checkbox" id={`${id}-${name}`} class={`unseen show-${name}`} checked={!name.endsWith('mask')} autocomplete="off" />
+      <label for={`${id}-${name}`} style={`--ink: ${plan.layers[name] ?? '#000'}`}>{t(`boards.names.${name}`)}</label>
+    </Fragment>
+  ))}
+  <input type="checkbox" id={`${id}-turn`} class="unseen turn" autocomplete="off" />
+  <label for={`${id}-turn`}>{t('boards.turn')}</label>
+  <Fragment slot="note"><span class="above">{t('boards.above')}</span><span class="below">{t('boards.below')}</span></Fragment>
+</Look>
+{layers.map(name => {
+  const below = name.startsWith('back');
+  const note = t(below ? 'boards.below' : 'boards.above') + (name.endsWith('mask') ? `. ${t('boards.open')}` : '');
+  return <Look language={language} size={frames.outline} files={name === 'outline' ? [file(name)] : [file(name), file('outline')]} title={t(`boards.names.${name}`)} note={note} turned={below} />;
+})}
+<Look language={language} size={frames['front-parts']} files={[file('front-parts')]} title={t('boards.frontParts')} note={t('boards.above')} />
+<Look language={language} size={frames['back-parts']} files={[file('back-parts')]} title={t('boards.backParts')} note={t('boards.below')} />
+<Look language={language} size={frames.measures} files={[file('measures')]} title={t('boards.measures')} note={`${t('boards.above')}. ${t('boards.unit')}`} />
+<div class="tables">
+  <table>
+    <tbody>{facts.map(([name, value]) => <tr><th scope="row">{t(`boards.facts.${name}`)}</th><td>{value}</td></tr>)}</tbody>
+  </table>
+  <table>
+    <thead><tr><th>{t('boards.mark')}</th><th>{t('boards.hole')}</th><th>{t('boards.kind')}</th><th>{t('boards.count')}</th></tr></thead>
+    <tbody>{holes.map(({ mark, size, kind, count }) => <tr><td>{mark ?? '–'}</td><td>{mm(...size)}</td><td>{t(`boards.kinds.${kind}`)}</td><td class="figure">{count}</td></tr>)}</tbody>
+  </table>
+</div>
+<Look language={language} size={frames.circuit} files={[file('circuit')]} title={t('boards.circuit')} />

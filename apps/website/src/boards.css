@@ -1,0 +1,198 @@
+/* The board drawings, together with dimensions.css. */
+.boards figcaption {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.boards figure p {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+  color: var(--grey);
+}
+
+.boards figure button {
+  flex: none;
+  margin: -0.65rem -0.8rem 0 0;
+  color: #0000ee;
+}
+
+/* Each box has the colour of its layer. */
+.boards figure label {
+  display: inline-block;
+  margin-right: 1.25rem;
+  line-height: 2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.boards figure label::before {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.4rem;
+  border: 2px solid var(--ink, var(--grey));
+  border-radius: 3px;
+  vertical-align: -0.15em;
+  content: "";
+}
+
+.boards input:checked + label::before {
+  background: var(--ink, var(--grey));
+  box-shadow: inset 0 0 0 2px white;
+}
+
+.boards input:focus-visible + label {
+  outline: 2px solid;
+  outline-offset: 2px;
+}
+
+/* The frame, and the board in it: as wide as the page, but never higher than the window. */
+.boards .look {
+  max-height: 85vh;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.boards .plan {
+  position: relative;
+  width: 100%;
+  max-width: calc(80vh * var(--wide) / var(--high));
+  margin: 0 auto;
+  aspect-ratio: var(--wide) / var(--high);
+}
+
+/* Large enough for the thinnest tracks. */
+.boards .near {
+  overflow: auto;
+  cursor: zoom-out;
+}
+
+.boards .near .plan {
+  width: max(250%, var(--wide) * 8px);
+  max-width: none;
+}
+
+.boards .plan img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+/* Like inks on top of each other, so that no layer hides another and their order does not matter. */
+.boards .plan {
+  isolation: isolate;
+}
+
+.boards label ~ .look img {
+  mix-blend-mode: multiply;
+}
+
+.boards label ~ .look .front-copper, .boards label ~ .look .back-copper {
+  opacity: 0.55;
+}
+
+.boards .show-front-silkscreen:not(:checked) ~ .look .front-silkscreen,
+.boards .show-front-mask:not(:checked) ~ .look .front-mask,
+.boards .show-front-copper:not(:checked) ~ .look .front-copper,
+.boards .show-back-copper:not(:checked) ~ .look .back-copper,
+.boards .show-back-mask:not(:checked) ~ .look .back-mask,
+.boards .show-back-silkscreen:not(:checked) ~ .look .back-silkscreen,
+.boards .show-outline:not(:checked) ~ .look .outline,
+.boards .turn:checked ~ p .above,
+.boards .turn:not(:checked) ~ p .below {
+  display: none;
+}
+
+/* From below, left and right change places. */
+.boards .turned img, .boards .turn:checked ~ .look img {
+  transform: scaleX(-1);
+}
+
+.boards .tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem 4rem;
+  margin: 0 0 2.5rem;
+}
+
+.boards .tables table {
+  align-self: flex-start;
+}
+
+.boards section + section {
+  margin-top: 4rem;
+}
+
+.boards section:first-of-type {
+  margin-top: 2rem;
+}
+
+.boards .scale {
+  display: none;
+}
+
+/* On paper, and in the PDF that pdf.ts makes of it: each drawing at the scale that stands below it, as many as fit on an A3
+   sheet. The page and its margins are those of dimensions.css. */
+@media print {
+  html .boards > header, html .boards h2 {
+    display: block;
+  }
+
+  html .boards > header a, html .boards label, html .boards input, html .boards button {
+    display: none;
+  }
+
+  /* Each row of drawings is one line, and may be the only one on its page. */
+  .boards section {
+    orphans: 1;
+    widows: 1;
+  }
+
+  html .boards section:first-of-type {
+    margin-top: 6mm;
+  }
+
+  html .boards h2 {
+    margin: 0 0 4mm;
+    break-after: avoid;
+  }
+
+  .boards figure {
+    display: inline-block;
+    width: calc(var(--wide) * var(--scale) * 1mm);
+    margin: 0 6mm 7mm 0;
+    vertical-align: top;
+    break-inside: avoid;
+  }
+
+  .boards figcaption, .boards figure p {
+    margin: 0 0 2mm;
+  }
+
+  .boards .look {
+    max-height: none;
+    margin: 0;
+  }
+
+  .boards .plan {
+    max-width: none;
+  }
+
+  .boards .scale {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .boards .tables {
+    display: inline-flex;
+    margin: 0 6mm 7mm 0;
+    break-inside: avoid;
+  }
+}

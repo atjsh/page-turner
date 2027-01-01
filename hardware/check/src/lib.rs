@@ -1,4 +1,6 @@
 //! KiCad data shared by the electrical and mechanical checks.
+pub mod gerber;
+
 use anyhow::{Context, Result, ensure};
 use indexmap::IndexMap;
 use lexpr::Value;

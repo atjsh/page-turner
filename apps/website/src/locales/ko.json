@@ -3,8 +3,8 @@
   "home": "페이지 터너, 무선 키보드 등",
   "language": "언어 선택하기 (Choose your language)",
   "languageDescription": "제품 소개와 설명서를 한국어나 영어로 볼 수 있습니다.",
-  "pages": { "overview": "개요", "compare": "비교하기", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양", "dimensions": "치수 도면" },
-  "titles": { "language": "언어 선택하기", "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양", "dimensions": "{{name}} 치수 도면" },
+  "pages": { "overview": "개요", "compare": "비교하기", "guide": "사용 설명서", "assembly": "조립 안내", "specs": "제품 사양", "dimensions": "치수 도면", "boards": "기판 도면" },
+  "titles": { "language": "언어 선택하기", "guide": "{{name}} 사용 설명서", "assembly": "{{name}} 조립 안내", "specs": "{{name}} 제품 사양", "dimensions": "{{name}} 치수 도면", "boards": "{{name}} 기판 도면" },
   "menu": "메뉴",
   "back": "뒤로",
   "legal": {
@@ -196,6 +196,54 @@
     "nylon": "흰색 나일론"
   },
   "dimensions": { "description": "{{name}}의 외형과 세부, 단면, 허용 오차를 mm 단위로 그린 도면입니다.", "unit": "단위: mm, {{state}} 기준", "tolerances": "허용 오차, SLS PA12", "sheet": "도면 {{number}}, {{title}}" },
+  "boards": {
+    "description": "{{name}} 기판의 동박, 솔더 마스크, 실크스크린과 구멍을 층별로 보여 주는 도면입니다.",
+    "variant": "조립 안내에서 쓰는 기판, Prod2-TH",
+    "left": "왼쪽",
+    "right": "오른쪽",
+    "stack": "모든 층",
+    "above": "위에서 본 모습",
+    "below": "아래에서 본 모습",
+    "turn": "아래에서 보기",
+    "names": {
+      "front-silkscreen": "앞면 실크스크린",
+      "front-mask": "앞면 솔더 마스크",
+      "front-copper": "앞면 동박",
+      "back-copper": "뒷면 동박",
+      "back-mask": "뒷면 솔더 마스크",
+      "back-silkscreen": "뒷면 실크스크린",
+      "outline": "윤곽과 구멍"
+    },
+    "open": "색칠된 곳은 솔더 마스크가 없는 부분입니다.",
+    "enlarge": "크게 보기",
+    "reduce": "화면에 맞추기",
+    "frontParts": "앞면과 부품",
+    "backParts": "뒷면과 부품",
+    "measures": "윤곽과 구멍 위치",
+    "unit": "단위: mm, 왼쪽 아래 모서리 기준",
+    "circuit": "회로도",
+    "wiring": "키보드 배선",
+    "wiringOf": "{{half}} 배선",
+    "facts": {
+      "size": "크기",
+      "thickness": "두께",
+      "layers": "동박 층",
+      "colour": "색상",
+      "finish": "표면 처리",
+      "parts": "부품 수"
+    },
+    "green": "녹색",
+    "any": "자유",
+    "mark": "기호",
+    "hole": "구멍",
+    "kind": "종류",
+    "count": "개수",
+    "kinds": {
+      "bare": "도금 없음",
+      "plated": "도금",
+      "via": "비아"
+    }
+  },
   "families": {
     "comparison": "{{name}} 120, 에어, 프로의 스위치, 크기와 무게를 비교합니다.",
     "kinds": { "domes": "고무 돔", "islet": "로우 프로파일 스위치", "bubble": "MX 스위치" },

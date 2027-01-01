@@ -1,0 +1,24 @@
+---
+// A drawing that closer.ts makes larger. Several files lie on top of each other, and a class turns them over.
+import { speak, type Language } from './i18n';
+
+interface Props { language: Language; size: [number, number]; files: string[]; title?: string; note?: string; turned?: boolean }
+const { language, size: [width, height], files, title, note, turned } = Astro.props;
+const t = speak(language);
+// On paper as large as an A3 sheet allows, with room for the words.
+const scale = [4, 2, 1].find(scale => width * scale <= 400 && height * scale <= 220) ?? Math.floor(Math.min(400 / width, 220 / height) * 20) / 20;
+---
+<figure class:list={{ turned }} style={`--wide: ${width}; --high: ${height}; --scale: ${scale}`}>
+  {title && <figcaption>{title}</figcaption>}
+  <slot />
+  <div class="look">
+    <div class="plan">
+      {files.map(file => <img class={file.match(/([a-z-]+)[^/]*$/)![1]} src={file} alt="" loading="lazy" />)}
+    </div>
+  </div>
+  <p>
+    <span>{note}<slot name="note" /></span>
+    <span class="scale">{scale < 1 ? `${Math.round(scale * 100)} %` : `${scale} : 1`}</span>
+    <button type="button" data-near={t('boards.reduce')} hidden>{t('boards.enlarge')}</button>
+  </p>
+</figure>

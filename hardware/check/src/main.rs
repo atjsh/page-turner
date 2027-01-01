@@ -1,14 +1,13 @@
 //! Run `cargo run -p pcb-check` to verify KiCad 10 boards and hand-wired circuits.
 //! Regenerate the Gerbers with `cargo run -p pcb-check -- --write-gerbers`.
 mod geometry;
-mod gerber;
 mod pro;
 mod split;
 mod wires;
 
 use anyhow::{Context, Result, ensure};
 use geo::{BoundingRect, Coord, LineString};
-use gerber::{LAYERS, check_fills, check_gerbers};
+use pcb_check::gerber::{LAYERS, check_fills, check_gerbers};
 use pcb_check::kicad;
 use pro::Line;
 use roxmltree::{Document, Node};

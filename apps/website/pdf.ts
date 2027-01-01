@@ -1,5 +1,5 @@
-// The guides and the dimensional drawings as PDF files, like .../assembly.pdf beside .../assembly/. Chrome prints the page
-// itself: the guides on A4, in the print styles of src/manual.css, and the drawings at 1:1, in those of src/dimensions.css.
+// The guides and the drawings as PDF files, like .../assembly.pdf beside .../assembly/. Chrome prints the page itself: the
+// guides on A4, in the print styles of src/manual.css, and the drawings on A3, in those of src/dimensions.css and src/boards.css.
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
@@ -136,7 +136,7 @@ const pdf: AstroIntegration = {
     'astro:config:done': ({ config }) => { site = config; },
     'astro:server:setup': ({ server }) => {
       server.middlewares.use(({ headers, originalUrl }, response, next) => {
-        if (!/\/(guide|assembly|dimensions)\.pdf$/.test(originalUrl ?? '')) return next();
+        if (!/\/(guide|assembly|dimensions|boards)\.pdf$/.test(originalUrl ?? '')) return next();
         print([`http://${headers.host}${originalUrl!.replace(/\.pdf$/, '/')}`]).then(([pdf]) => {
           response.setHeader('Content-Type', 'application/pdf');
           response.end(pdf);
@@ -144,7 +144,7 @@ const pdf: AstroIntegration = {
       });
     },
     'astro:build:done': async ({ dir, pages, logger }) => {
-      const guides = pages.map(({ pathname }) => pathname).filter(path => /\/(guide|assembly|dimensions)\/$/.test(path));
+      const guides = pages.map(({ pathname }) => pathname).filter(path => /\/(guide|assembly|dimensions|boards)\/$/.test(path));
       const files = await print(guides.map(path => `${site.site}${site.base}/${path}`), { dir, base: site.base });
       await Promise.all(files.map((pdf, i) => writeFile(new URL(guides[i].replace(/\/$/, '.pdf'), dir), pdf)));
       logger.info(`${files.length} guides and drawings`);
