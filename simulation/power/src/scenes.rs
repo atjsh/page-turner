@@ -2,10 +2,10 @@
 //! The cases that `view` turns into videos.
 use crate::circuit::{AGAIN, Case, PAIR, PLUG, PULL, Supply, pwl, visit};
 use crate::judge::min_supply;
-use crate::parts::{Blocker, Board, Discharge, TH_LOW, U6};
+use crate::parts::{Board, Discharge, TH_LOW, U6};
 use crate::restart::{chip, runs};
 use crate::solve::{Trace, solve};
-use crate::usb::{AT, plug_cases, pull_cases, worst, xc8110};
+use crate::usb::{AT, plug_cases, pull_cases, worst};
 use anyhow::Result;
 use std::fmt::Write;
 
@@ -111,19 +111,13 @@ fn visits(board: Board) -> Result<[Scene; 4]> {
 pub const SETTLE: f64 = 600.;
 
 /// The most charge into the cell when USB comes and when it goes.
-fn charge(board: Board) -> Result<[Scene; 2]> {
-    let (part, title) = match board.blocker {
-        Blocker::Lp0701 { .. } => (TH_LOW, "USB plugged in just after a load, worst cell"),
-        _ => (
-            xc8110(&board, 2.),
-            "USB plugged in just after a load, slow XC8110",
-        ),
-    };
-    let (case, trace) = worst(&plug_cases(&part))?;
+fn charge() -> Result<[Scene; 2]> {
+    let (case, trace) = worst(&plug_cases(&TH_LOW))?;
+    let title = "USB plugged in just after a load, worst cell";
     let mut into = scene("usb-in-charge.mp4", title, &case, trace, (99., 130.));
     into.now = vec![(0., "on the cell"), (100., "USB in")];
     into.steady = Some(159.);
-    let (case, trace) = worst(&pull_cases(&part))?;
+    let (case, trace) = worst(&pull_cases(&TH_LOW))?;
     let title = "USB pulled out asleep, worst cell";
     let mut out = scene(
         "usb-out-charge.mp4",
@@ -268,7 +262,7 @@ pub fn movies(board: Board, jobs: std::ops::Range<usize>) -> Result<Vec<Scene>> 
         }
     }
     if (5..=6).any(selected) {
-        for (i, s) in charge(board)?.into_iter().enumerate() {
+        for (i, s) in charge()?.into_iter().enumerate() {
             if selected(i + 5) {
                 out.push(s);
             }

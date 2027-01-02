@@ -12,9 +12,9 @@ pub struct Trace {
     pub other_ma: Option<Vec<f64>>,
     /// Through the slider. The rest of the cell's current goes to the capacitor beside it.
     pub slide_ma: Vec<f64>,
-    /// Behind the slider, at the input of the XC8110 or the MOSFET.
+    /// Behind the slider, at the input of the MOSFET.
     pub feed_v: Vec<f64>,
-    /// Through the XC8110 or the MOSFET's channel to 3V3.
+    /// Through the MOSFET's channel to 3V3.
     pub pass_ma: Vec<f64>,
     /// Through the MOSFET's body diode to 3V3.
     pub body_ma: Vec<f64>,

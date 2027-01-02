@@ -1,4 +1,4 @@
-//! Parts of Prod2-TH for the drawings of the assembly guide and for the website. Everything on the
+//! Parts for the drawings of the assembly guide and for the website. Everything on the
 //! loose board is called "Board/...", with "Board/fine/..." for small detail.
 use crate::{case::*, check};
 use anyhow::{Context, Result, ensure};
@@ -197,7 +197,7 @@ fn bought() -> Result<Meshes> {
     let rename = |n: &str| match n {
         "SW1" | "SW1 lever" => Some(format!("Board/fine/{n}")),
         "M1.6 nut" => Some("Nut".into()),
-        "M1.6 x 6 screw" => Some("Screw".into()),
+        "M1.6 x 5 screw" => Some("Screw".into()),
         "XIAO board" | "XIAO shield" => Some(format!("Board/{n}")),
         "USB-C" => Some("Board/XIAO USB-C".into()),
         "USB-C tongue" | "USB-C contacts" => Some(format!("Board/fine/XIAO {n}")),
@@ -213,7 +213,7 @@ fn bought() -> Result<Meshes> {
         .any(|k| n.starts_with(k))
         .then(|| n.into()),
     };
-    let single = ["SW1", "SW1 lever", "M1.6 nut", "M1.6 x 6 screw"];
+    let single = ["SW1", "SW1 lever", "M1.6 nut", "M1.6 x 5 screw"];
     for name in leaded::XIAO.iter().chain(&single) {
         ensure!(
             source.contains_key(*name),
@@ -232,7 +232,7 @@ fn bought() -> Result<Meshes> {
         let mut mesh = mesh.clone();
         let of = |g: &&(&str, &[&str], &str, f64)| g.1.iter().any(|k| name.starts_with(k));
         if let Some((id, _, anchor, forward)) = groups.iter().find(of) {
-            let ([x, y, _], f) = (source[*anchor].centre(), &BOARDS["prod2-th"].parts[*id]);
+            let ([x, y, _], f) = (source[*anchor].centre(), &BOARD.parts[*id]);
             mesh.shift([-x, -y, 0.]);
             mesh.shift([f.x, f.y - forward, 0.]);
         }
@@ -243,7 +243,7 @@ fn bought() -> Result<Meshes> {
 
 /// The fitted board, purchased parts and prints for both the guide and the product page.
 pub fn assembly() -> Result<Meshes> {
-    let pcb = &BOARDS["prod2-th"];
+    let pcb = &*BOARD;
     let mut solids = Parts::new();
     solids.insert("Board/PCB".into(), pcb.solid(board()));
     for (id, f) in &pcb.parts {
@@ -273,7 +273,7 @@ pub fn assembly() -> Result<Meshes> {
     let mut parts = bought()?;
     parts.extend(solids.iter().map(|(name, q)| (name.clone(), Mesh::from(q))));
     // The nut and the screw where the case has them.
-    let fitted = check::assemble("prod2-th", bought::XIAO_BOARDS[0])?;
+    let fitted = check::assemble(bought::XIAO_BOARDS[0])?;
     for name in ["Nut", "Screw"] {
         let rear = fitted[name].bounding_box().context("Empty screw")?.max()[1];
         let mesh = &mut parts[name];

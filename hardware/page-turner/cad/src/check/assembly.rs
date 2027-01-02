@@ -1,16 +1,16 @@
-//! The soldered boards with screw and nut, as large as their datasheets allow.
+//! The soldered board with screw and nut, as large as their datasheets allow.
 //! In the frame of the finished keyboard, parts toward the floor.
 
 use anyhow::{Context, Result, ensure};
 
 use crate::case::*;
+use crate::check::LONGEST;
 use cad::{sweep::starts, *};
+use keyboard::fasteners::HEAD;
 
-/// The soldered board `name` with its screw and nut; `thick` is the board of the XIAO.
-pub fn assemble(name: &str, thick: f64) -> Result<Parts> {
-    let pcb = BOARDS
-        .get(name)
-        .with_context(|| format!("no board {name}"))?;
+/// The soldered board with its screw and nut; `thick` is the board of the XIAO.
+pub fn assemble(thick: f64) -> Result<Parts> {
+    let pcb = &*BOARD;
     let z = board();
     let mut out = Parts::new();
     out.insert("PCB".into(), pcb.solid(z));
@@ -48,7 +48,7 @@ pub fn assemble(name: &str, thick: f64) -> Result<Parts> {
                     add(format!("{id}.{}", p.number), rod(p.x, p.y, p.w, z - 1.0, z));
                 }
             }
-            _ if starts(&part.kind, &["TestPoint", "Tooling"]) => {}
+            _ if starts(&part.kind, &["TestPoint"]) => {}
             _ => {
                 ensure!(part.side == "B.Cu", "{id} is on the wrong side");
                 let small = bought::soldered(part, z).with_context(|| id.clone())?;
@@ -58,11 +58,7 @@ pub fn assemble(name: &str, thick: f64) -> Result<Parts> {
             }
         }
     }
-    let screw = union(&[
-        bar(1.6, HALF - 6.26, HALF - 1.0),
-        bar(3.0, HALF - 0.36, HALF - 0.26),
-        taper(1.6, HALF - 1.06, HALF - 0.36, 3.0),
-    ]);
+    let screw = &bar(1.6, SEAT - LONGEST, SEAT + 0.1) + &bar(3.2, SEAT, SEAT + HEAD);
     out.insert("Screw".into(), real(screw));
     let nut = &nut(NUT_FACE - 1.30, NUT_FACE, 3.20) - &bar(1.63, 15., HALF);
     out.insert("Nut".into(), real(nut));

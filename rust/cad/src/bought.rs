@@ -1,23 +1,17 @@
 //! Bought parts with their solder as large as their datasheets allow, for the checks of a case.
 //! The parts hang under a board whose lower side is at z.
 use crate::{
-    C, M, Part, Parts, Place, along_y, block, port, prism, rect, rod,
-    sweep::{between, starts},
-    union,
+    C, M, Part, Parts, Place, along_y, block, port, prism, rect, rod, sweep::between, union,
 };
 use anyhow::{Context, Result};
 
 /// Body width, depth and height by footprint, from the datasheets.
-const BODIES: [(&str, [f64; 3]); 7] = [
-    ("C_1206", [3.2, 1.6, 1.9]),
-    ("C_1210", [3.2, 2.5, 3.0]),
-    ("SOT-23-5", [1.7, 3.05, 1.45]),
+const BODIES: [(&str, [f64; 3]); 4] = [
     ("TWL", [12.5, 5.6, 5.6]),          // Rubycon, lying down
     ("FG24_FG26", [6.0, 5.5, 3.5]),     // TDK FG26 covers the smaller FG24
     ("R_Axial_MFR25", [6.8, 2.6, 2.6]), // Yageo MFR-25, maximum body
     ("TO92", [5.2, 5.2, 4.2]),
 ];
-const LEADED: [&str; 3] = ["TWL", "FG24_FG26", "TO92"];
 
 /// Thickness of the module's own board. Seeed's STEP file and KiCad file differ.
 pub const XIAO_BOARDS: [f64; 2] = [1.25, 1.60];
@@ -142,17 +136,15 @@ fn joints(part: &Part, [w, d, h]: [f64; 3], z: f64) -> M {
         }
         let q = block(-p.w / 2., p.w / 2., -p.d / 2., p.d / 2., z - 0.6, z);
         out.push(q.rotate(0., 0., p.turn - part.turn).translate(x, y, 0.));
-        if starts(&part.kind, &LEADED) {
-            // Leaves the body, spreads and bends down.
-            let mut a = [x.clamp(-w / 2., w / 2.), y.clamp(-d / 2., d / 2.)];
-            if part.kind.starts_with("TO92") {
-                a[0] = x / 2.;
-            }
-            let b = between(a, [x, y], 0.6);
-            let ends = [[a[0], a[1], mid], [b[0], b[1], mid], [x, y, z - 0.36]];
-            let ends = ends.map(|e| ball(0.35, 16, e));
-            out.extend(ends.windows(2).map(|e| (&e[0] + &e[1]).hull()));
+        // Leaves the body, spreads and bends down.
+        let mut a = [x.clamp(-w / 2., w / 2.), y.clamp(-d / 2., d / 2.)];
+        if part.kind.starts_with("TO92") {
+            a[0] = x / 2.;
         }
+        let b = between(a, [x, y], 0.6);
+        let ends = [[a[0], a[1], mid], [b[0], b[1], mid], [x, y, z - 0.36]];
+        let ends = ends.map(|e| ball(0.35, 16, e));
+        out.extend(ends.windows(2).map(|e| (&e[0] + &e[1]).hull()));
     }
     union(&out)
 }

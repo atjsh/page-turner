@@ -2088,7 +2088,7 @@
   "wirings": {
     "solid-keyboard-air/pcb/solid": {
       "sources": {
-        "solid-keyboard-air/pcb/solid/solid.kicad_sch": "09422237951c4502"
+        "solid-keyboard-air/pcb/solid/solid.kicad_sch": "f6fb3e3eb7495cab"
       },
       "frames": {
         "circuit": [
@@ -2099,7 +2099,7 @@
     },
     "split-keyboard-air/pcb/left": {
       "sources": {
-        "split-keyboard-air/pcb/left/left.kicad_sch": "57e870f8aa8aa282"
+        "split-keyboard-air/pcb/left/left.kicad_sch": "2ad8db755f09365b"
       },
       "frames": {
         "circuit": [
@@ -2110,7 +2110,7 @@
     },
     "split-keyboard-air/pcb/right": {
       "sources": {
-        "split-keyboard-air/pcb/right/right.kicad_sch": "516b40743c546b86"
+        "split-keyboard-air/pcb/right/right.kicad_sch": "9478198849520198"
       },
       "frames": {
         "circuit": [

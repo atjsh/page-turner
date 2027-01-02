@@ -20,7 +20,7 @@ for (const [slug, doors] of [['page-turner', 0], ['split-keyboard-air', 3], ['so
     const names = Object.keys(files(`${slug}-sls`));
     assert.equal(names.filter(name => /^(\w+-)?door/.test(name)).length, doors, 'battery doors');
     for (const way of ['mjf', 'fdm', 'resin']) assert.deepEqual(Object.keys(files(`${slug}-${way}`)), names, way);
-    const prints = readdirSync(`../../hardware/${slug}/enclosure/stl`).filter(name => !/^prod2-sm|-(tight|wide|flex|flat|resin)\.stl$/.test(name));
+    const prints = readdirSync(`../../hardware/${slug}/enclosure/stl`).filter(name => !/-(tight|wide|flex|flat|resin)\.stl$/.test(name));
     assert.deepEqual(names.filter(name => !name.includes('/')).sort(), [...prints.map(name => name.replace('prod2-th-', '')), ...common(slug).map(({ name }) => `${name}.stl`)].sort());
   });
 }

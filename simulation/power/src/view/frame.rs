@@ -1,4 +1,4 @@
-//! Animated trace and readouts. Run power view prod2-sm --part 2/10.
+//! Animated trace and readouts. Run power view prod2-th --part 2/10.
 use super::*;
 use sim_core::draw::{HD, video};
 
@@ -124,7 +124,7 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
 
     let (lx, rx, mx) = (170, 495, 332);
     let slide = now(&tr.slide_ma);
-    // What reaches 3V3 through the XC8110 or the MOSFET. Its input capacitor and own current are not part of it.
+    // What reaches 3V3 through the MOSFET. Its input capacitor and own current are not part of it.
     let (pass, body) = (now(&tr.pass_ma), now(&tr.body_ma));
     let through = pass + body - now(&tr.back_ma);
     let feed = now(&tr.feed_v);
@@ -186,10 +186,7 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
 
     // The MOSFET's channel is on as long as its gate, the 5V pad, is low enough, also without a current. Until then
     // the current takes its body diode.
-    let (circuit, on) = match s.board.blocker {
-        Blocker::Lp0701 { vth, .. } => ("MOSFET", vdd.max(feed) - vb > vth),
-        _ => ("XC8110 + 1 uF", pass > 0.001),
-    };
+    let on = matches!(s.board.blocker, Blocker::Lp0701 { vth, .. } if vdd.max(feed) - vb > vth);
     let state = if t_col == RED {
         "REVERSE"
     } else if body > pass.abs().max(0.001) {
@@ -240,7 +237,7 @@ fn frame(buf: &mut [u8], s: &Scene, t_now: f64) -> Result<()> {
             308,
             290,
             110,
-            circuit,
+            "MOSFET",
             state,
             t_col,
             through.abs() > 0.001,

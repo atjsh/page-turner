@@ -1,5 +1,5 @@
 //! Page Turner circuit and activity. Run power visit prod2-th.
-use crate::parts::{Board, Discharge, SM, U6, step};
+use crate::parts::{Board, Discharge, TH_TYPICAL, U6, step};
 use anyhow::Result;
 
 pub use sim_core::supply::{CPU, Supply, closes, plug, pwl};
@@ -17,7 +17,7 @@ pub const FAST: f64 = 10400.; // ms, 7.5 ms interval for 2 s, then 30 ms to the 
 pub const PLUG: f64 = 12600.; // ms, USB plugged in
 pub const PULL: f64 = 14000.; // ms, USB pulled out
 pub const END: f64 = 15500.; // ms, end of visit
-/// A radio packet starts this long after the pull, ms. At this moment 3V3 falls lowest on both boards.
+/// A radio packet starts this long after the pull, ms. At this moment 3V3 falls lowest.
 const PACKET: f64 = 4.5;
 /// Rested voltage and resistance under short pulses at room temperature, from fresh to nearly empty. Rounded up from
 /// Qoitech's CR2032 discharge measurements and Energizer's application manual.
@@ -57,7 +57,7 @@ pub struct Case {
 
 pub fn visit() -> Case {
     Case {
-        board: SM,
+        board: TH_TYPICAL,
         volt: 3.,
         ohm: 15.,
         usb: plug(PLUG, PULL),

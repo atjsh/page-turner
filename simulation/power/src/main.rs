@@ -20,7 +20,7 @@ use anyhow::Result;
 use circuit::{CELLS, Case, HARD, Use, visit};
 use clap::{CommandFactory, FromArgMatches, Parser, error::ErrorKind, parser::ValueSource};
 use judge::{PART, POF, phases};
-use parts::{Board, PAGE_TURNER, SM, TH_HIGH, TH_HOT, TH_LOW, TH_TYPICAL};
+use parts::{Board, PAGE_TURNER, TH_HIGH, TH_HOT};
 use rayon::prelude::*;
 use sim_core::{
     cli::{Part, Product, Product::*},
@@ -33,7 +33,7 @@ use std::{ffi::OsString, process::ExitCode};
 #[command(
     name = "power",
     about = "Coin cell and USB supply of all three products",
-    after_help = "Short sweeps on two CPUs (use every index from 1 through the total)\n  power restart prod2-th --part 1/48\n  power usb prod2-th --part 1/12\n  power visit prod2-th --part 1/5\n  power usb split-pair --part 1/6\n  power view prod2-sm --part 2/10\n\nReplay one half\n  radio air split-wake.1 again 900 --offset 17800 --device right > events.txt\n  power visit split-right --air events.txt"
+    after_help = "Short sweeps on two CPUs (use every index from 1 through the total)\n  power restart prod2-th --part 1/48\n  power usb prod2-th --part 1/12\n  power visit prod2-th --part 1/5\n  power usb split-pair --part 1/6\n  power view prod2-th --part 2/10\n\nReplay one half\n  radio air split-wake.1 again 900 --offset 17800 --device right > events.txt\n  power visit split-right --air events.txt"
 )]
 struct Cli {
     /// Run one slice of a sweep. See power --help for suggested sizes.
@@ -98,7 +98,7 @@ enum Command {
     /// Pictures and videos in var/view/power. For Page Turner, part 1/10 makes
     /// the stills. Parts 2 through 10 make one movie each.
     View {
-        #[arg(default_value = "prod2-sm")]
+        #[arg(default_value = "prod2-th")]
         product: Product,
         /// Draws a made-up fault, to see that the pictures would show one.
         #[arg(long, value_enum)]
@@ -111,10 +111,8 @@ enum Command {
 
 fn boards(product: Option<Product>) -> Vec<Board> {
     match product {
-        Some(Product::Prod2Sm) => vec![SM],
-        Some(Product::Prod2Th) => vec![TH_HIGH, TH_TYPICAL, TH_LOW],
+        None | Some(Prod2Th) => PAGE_TURNER.to_vec(),
         Some(_) => vec![parts::half(false, 3e6, 0.1)],
-        None => PAGE_TURNER.to_vec(),
     }
 }
 
@@ -211,9 +209,7 @@ fn run(cli: Cli) -> Result<bool> {
         } => split::single(p, false, true, part, None),
         Command::Usb { product } => {
             let mut list = boards(product);
-            if product != Some(Prod2Sm) {
-                list.push(TH_HOT);
-            }
+            list.push(TH_HOT);
             usb::run(&list, part)
         }
         Command::Restart {
@@ -229,7 +225,7 @@ fn run(cli: Cli) -> Result<bool> {
         Command::Life { product, firmware } => {
             match product {
                 Some(p @ (SplitPair | SplitLeft | SplitRight)) => battery::life(p, &firmware)?,
-                _ => life::run(product),
+                _ => life::run(),
             }
             Ok(false)
         }
@@ -240,13 +236,11 @@ fn run(cli: Cli) -> Result<bool> {
         } => {
             let dir = out.unwrap_or_else(|| {
                 sim_core::draw::folder("power", fault.is_some()).join(match product {
-                    Prod2Sm => "prod2-sm",
                     Prod2Th => "prod2-th",
                     _ => "split-keyboard-air",
                 })
             });
             match product {
-                Prod2Sm => view::run(SM, fault, &dir, part)?,
                 Prod2Th => view::run(TH_HIGH, fault, &dir, part)?,
                 _ => {
                     anyhow::ensure!(fault.is_none(), "fault requires a Page Turner scene");
@@ -332,7 +326,7 @@ mod tests {
             "power life prod2-th --studio-ua 646",
             "power life split-left --studio-key-us 50",
             "power solid --studio-ua -1",
-            "power life prod2-sm --halves 15/480",
+            "power life prod2-th --halves 15/480",
             "power view split-pair --part 1/2",
             "power visit split-pair --hard",
             "power restart split-pair --volt 2.8",
@@ -350,7 +344,7 @@ mod tests {
             "power life split-pair --off-after 10 --computer 15/15",
             "power life split-pair --studio-ua 646",
             "power solid --studio-key-us 50",
-            "power view prod2-sm --part 2/10",
+            "power view prod2-th --part 2/10",
             "power visit split-left --hard --part 1/2",
             "power visit --hard",
             "power usb split-pair --part 1/6",

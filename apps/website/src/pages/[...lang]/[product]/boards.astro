@@ -36,7 +36,6 @@ const wirings = (plan.wired[slug] ?? []).map(path => ({ ...place(path), size: pl
   <article class="dimensions boards">
     <header>
       <h1>{title}</h1>
-      {slug === 'page-turner' && <p>{t('boards.variant')}</p>}
       <a href={address(language, `/${slug}/boards.pdf`)} download={`${title}.pdf`}>{t('save')}</a>
     </header>
     {boards.map(({ side, board, file }) => (

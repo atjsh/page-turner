@@ -6,7 +6,7 @@
 //! The datasheet leaves U6's behaviour open here, so every combination that agrees with published readings of a XIAO
 //! fed through 3V3 is tried: github.com/ms0216/hhkb-split, docs/hardware/task-c4-c5-power.md.
 use crate::circuit::{Supply, closes, plug};
-use crate::parts::{Blocker, Board, Discharge, SM, U6, step};
+use crate::parts::{Blocker, Board, Discharge, TH_TYPICAL, U6, step};
 use crate::solve::{Trace, solve};
 use anyhow::Result;
 use rayon::prelude::*;
@@ -159,7 +159,10 @@ fn agreeing(part: sim_core::cli::Part) -> Result<Vec<U6>> {
         cell_uf: 0.,
         in_uf: 0.001,
         rail_uf: 0.,
-        ..SM
+        rail_esr: 0.01,
+        pull_ohm: 0.,
+        slide_ohm: 0.1,
+        ..TH_TYPICAL
     };
     let diode = Board {
         blocker: Blocker::Schottky,

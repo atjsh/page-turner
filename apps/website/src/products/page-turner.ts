@@ -40,8 +40,8 @@ const product: Product = {
       ['connection', 'Bluetooth LE · USB-C'],
       devices,
       ['battery', 'CR2032'],
-      // "power life" for 2.5 hours, 400 presses and a connected reader, left on: 377 days, 350 with the parts of prod2-sm.
-      ['life', { months: 11, reading: true }],
+      // "power life" for 2.5 hours, 400 presses and a connected reader, left on: 377 days.
+      ['life', { months: 12, reading: true }],
       ['bare', { word: 'over' }],
       ['case', { word: 'nylon' }],
       ['lanyard', '2.0 × 3.2 mm'],

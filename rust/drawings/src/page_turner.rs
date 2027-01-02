@@ -506,7 +506,13 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
     f.hatched = PRINTED.to_vec();
     f.frame = Span::of([f.at([0., y0, desk]), f.at([0., y1, top])]);
     f.middle(Right, [0., y1, desk], rear(s), 2.);
-    f.dim(Below, [0., bolt.low[1], desk], [0., bolt.high[1], desk]);
+    // The length of a screw counts from under its head.
+    let shank = m.cut(&["Screw"], 0, 0.)?;
+    let seat = (shank.iter().flat_map(|l| &l.points))
+        .filter(|q| (q[1] - s[1]).abs() > 1.2)
+        .map(|q| q[0])
+        .fold(f64::MAX, f64::min);
+    f.dim(Below, [0., bolt.low[1], desk], [0., seat, desk]);
     f.dim(Below, [0., bolt.high[1], desk], [0., y1, desk]);
     figures.push(f);
 

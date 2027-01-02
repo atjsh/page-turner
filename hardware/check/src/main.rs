@@ -39,7 +39,7 @@ fn through_hole_supply(map: &mut Nets, usb: &str) {
     connect(map, "NC", "SW1.1");
 }
 
-fn expected(mount: Mount) -> Nets {
+fn expected() -> Nets {
     let mut map = Nets::new();
     connect(&mut map, "CELL+", "BT1.1 TP1.1");
     connect(&mut map, "VSW", "TP2.1");
@@ -48,15 +48,7 @@ fn expected(mount: Mount) -> Nets {
     connect(&mut map, "LEFT", "A1.2 SW2.1");
     connect(&mut map, "RIGHT", "A1.4 SW3.1");
     connect(&mut map, "NC", "A1.9");
-    if mount == Mount::ThroughHole {
-        through_hole_supply(&mut map, "USB5");
-    } else {
-        connect(&mut map, "CELL+", "C1.1 C2.1 SW1.2");
-        connect(&mut map, "VSW", "SW1.3 C3.1 U1.1 U1.3");
-        connect(&mut map, "3V3", "A1.12 C4.1 U1.5");
-        connect(&mut map, "GND", "A1.13 C1.2 C2.2 C3.2 C4.2 U1.2");
-        connect(&mut map, "NC", "SW1.1 A1.3 A1.10 A1.11 U1.4");
-    }
+    through_hole_supply(&mut map, "USB5");
     map
 }
 
@@ -101,15 +93,9 @@ fn compare(source: &str, pins: &Nets, target: &Nets) -> Result<()> {
     Ok(())
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Mount {
-    Surface,
-    ThroughHole,
-}
-
 #[derive(Clone, Copy)]
 enum Board {
-    PageTurner(Mount),
+    PageTurner,
     Port,
 }
 
@@ -164,8 +150,7 @@ enum Project {
 impl Project {
     fn path(self) -> (&'static str, &'static str) {
         match self {
-            Self::Layout(Board::PageTurner(Mount::Surface)) => ("page-turner", "prod2-sm"),
-            Self::Layout(Board::PageTurner(Mount::ThroughHole)) => ("page-turner", "prod2-th"),
+            Self::Layout(Board::PageTurner) => ("page-turner", "prod2-th"),
             Self::Layout(Board::Port) => ("keyboard", "board"),
             Self::Wiring(Side::Whole) => ("solid-keyboard-air", "solid"),
             Self::Wiring(side) => ("split-keyboard-air", side.name()),
@@ -196,7 +181,6 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
             .with_context(|| format!("Missing {name}"))
     };
     let port = matches!(kind, Board::Port);
-    let sm = matches!(kind, Board::PageTurner(Mount::Surface));
     let mut pads = Vec::new();
     // Only the power switch of the shared board lies on the front alone.
     let front = layer("F.Cu")?
@@ -213,10 +197,8 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
         let net = net_name(name);
         let key = format!("{part}.{number}");
         let label = match (key.as_str(), net) {
-            ("C1.1" | "C1.2", _) if sm => continue,
             ("C1.1" | "BT1.1", _) => "+",
             ("C1.2" | "BT1.2", _) => "-",
-            ("TP1.1", "CELL+") if sm => "+",
             ("TP1.1", "CELL+") => "B+",
             ("TP2.1", "VSW") => "IN",
             ("TP3.1", "3V3") => "3V",
@@ -389,7 +371,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         Project::Layout(board) => board,
     };
     let target = match board_kind {
-        Board::PageTurner(mount) => expected(mount),
+        Board::PageTurner => expected(),
         Board::Port => split::port(&doc)?,
     };
     compare("schematic", &schematic(&doc)?, &target)?;
@@ -409,12 +391,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     legends(&ipc, board_kind)?;
     compare("PCB", &copper.pins, &target)?;
     copper.check(board_kind)?;
-    if matches!(
-        board_kind,
-        Board::PageTurner(Mount::ThroughHole) | Board::Port
-    ) {
-        check_gerbers(&pcb, &tmp.join("refilled"))?;
-    }
+    check_gerbers(&pcb, &tmp.join("refilled"))?;
     println!(
         "{name}: ERC, stored fills, DRC, parity and {} connections OK",
         target.len()
@@ -425,8 +402,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
 fn main() -> Result<()> {
     let hardware = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for project in [
-        Project::Layout(Board::PageTurner(Mount::Surface)),
-        Project::Layout(Board::PageTurner(Mount::ThroughHole)),
+        Project::Layout(Board::PageTurner),
         Project::Layout(Board::Port),
         Project::Wiring(Side::Left),
         Project::Wiring(Side::Right),
@@ -462,14 +438,11 @@ mod tests {
     }
 
     #[test]
-    fn reversed_mosfet_and_usb_on_the_wrong_board_are_rejected() {
-        let mut th = expected(Mount::ThroughHole);
+    fn a_reversed_mosfet_is_rejected() {
+        let mut th = expected();
         th.insert("Q1.1".into(), "VSW".into());
         th.insert("Q1.3".into(), "3V3".into());
-        assert!(compare("PCB", &th, &expected(Mount::ThroughHole)).is_err());
-        let mut q = expected(Mount::Surface);
-        q.insert("A1.14".into(), "USB5".into());
-        assert!(compare("PCB", &q, &expected(Mount::Surface)).is_err());
+        assert!(compare("PCB", &th, &expected()).is_err());
     }
 
     #[test]

@@ -3,7 +3,6 @@
 //! goes OFF, or the firmware switches off by itself after a pause.
 
 use crate::cells::{START_MC, WAIT_MC};
-use sim_core::cli::Product;
 
 /// Constant draw besides the blocker and its capacitors, typical and at the datasheet limit, uA.
 const REST: [(&str, f64, f64); 6] = [
@@ -31,16 +30,10 @@ const EVENT_UC: [f64; 6] = [5.5, 9.7, 10.1, 13.1, 16.2, 20.2];
 const DEFCONFIG: &str =
     include_str!("../../../firmware/page-turner/boards/page_turner/page_turner_defconfig");
 const PAUSE: &str = "CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=";
-/// Behind the slider: XC8110 p. 5, or the LP0701 at 0.1 uA at most and 4.7 uF of 106 megohm at least.
-const BOARDS: [(&str, f64, f64); 2] = [
-    ("prod2-sm: XC8110", 2.6, 6.5),
-    ("prod2-th: LP0701, 4.7 uF", 0.1, 0.1 + 0.03),
-];
-/// Across the cell, so also with the slider OFF: ceramics at 500 megohm x uF, 100 uF Rubycon TWL at 0.002 CV.
-const CELL_SIDE: [(&str, f64, f64); 2] = [
-    ("prod2-sm: 2 x 47 uF", 0.3, 2.8),
-    ("prod2-th: 100 uF", 1.26, 1.26),
-];
+/// Behind the slider: the LP0701 at 0.1 uA at most and 4.7 uF of 106 megohm at least.
+const BOARD: (&str, f64, f64) = ("LP0701, 4.7 uF", 0.1, 0.1 + 0.03);
+/// Across the cell, so also with the slider OFF: 100 uF Rubycon TWL at 0.002 CV.
+const CELL_SIDE: (&str, f64, f64) = ("100 uF", 1.26, 1.26);
 /// An advertising event sends 3 x 0.34 ms, 2.6 uC more than a connection event with a key. ZMK asks for 100 to 150 ms
 /// without an end. Zephyr takes the lower value and adds 0 to 10 ms.
 const ADVERTISING: (f64, f64) = (2.6, 105.);
@@ -55,7 +48,7 @@ enum Left {
     Alone,
 }
 
-pub fn run(product: Option<Product>) {
+pub fn run() {
     let pause_h = DEFCONFIG
         .lines()
         .find_map(|l| l.strip_prefix(PAUSE)?.parse::<f64>().ok())
@@ -65,7 +58,7 @@ pub fn run(product: Option<Product>) {
         REST.iter().map(|r| r.1).sum::<f64>(),
         REST.iter().map(|r| r.2).sum(),
     ];
-    for (name, typical, limit) in REST.into_iter().chain(BOARDS).chain(CELL_SIDE) {
+    for (name, typical, limit) in REST.into_iter().chain([BOARD, CELL_SIDE]) {
         println!("{name:58} {typical:6.3} {limit:6.3} uA");
     }
     println!(
@@ -77,44 +70,38 @@ pub fn run(product: Option<Product>) {
         "uC:",
         EVENT_UC.map(|uc| format!("{uc:7}")).concat()
     );
-    for (board, cell) in BOARDS.into_iter().zip(CELL_SIDE) {
-        if product.is_some_and(|p| (p == Product::Prod2Sm) != board.0.starts_with("prod2-sm")) {
-            continue;
-        }
-        for (k, case, mah, supply, cell) in [
-            (0, "typical, 180 mAh", 180., rest[0] + board.1, cell.1),
-            (1, "limits, 110 mAh", 110., rest[1] + board.2, cell.2),
+    for (k, case, mah, supply, cell) in [
+        (0, "typical, 180 mAh", 180., rest[0] + BOARD.1, CELL_SIDE.1),
+        (1, "limits, 110 mAh", 110., rest[1] + BOARD.2, CELL_SIDE.2),
+    ] {
+        for (state, left) in [
+            ("slider OFF after reading", Left::Off),
+            ("left ON, reader connected", Left::Connected),
+            ("left ON, reader gone", Left::Alone),
         ] {
-            for (state, left) in [
-                ("slider OFF after reading", Left::Off),
-                ("left ON, reader connected", Left::Connected),
-                ("left ON, reader gone", Left::Alone),
-            ] {
-                // Each key press adds 100 ms at 0.23 mA through the pull-up and one more event.
-                let day = |uc: f64| {
-                    let radio = match left {
-                        Left::Off => 0.,
-                        Left::Connected => uc / LINK_MS,
-                        Left::Alone => (uc + ADVERTISING.0) / ADVERTISING.1,
-                    };
-                    let (pause, on, start) = match left {
-                        Left::Off => (0., 2.5, WAIT_MC + START_MC),
-                        _ => (4. * pause_h, 24., START_MC),
-                    };
-                    2.5 * (uc / 45. + 0.022)
-                        + pause * (radio + ASLEEP[k] / 1000.)
-                        + (on - 2.5 - pause) * SWITCHED_OFF[k] / 1000.
-                        + on * supply / 1000.
-                        + 400. * (100. * 0.23 + uc) / 3.6e6
-                        + 4. * start / 3600.
-                        + 24. * cell / 1000.
+            // Each key press adds 100 ms at 0.23 mA through the pull-up and one more event.
+            let day = |uc: f64| {
+                let radio = match left {
+                    Left::Off => 0.,
+                    Left::Connected => uc / LINK_MS,
+                    Left::Alone => (uc + ADVERTISING.0) / ADVERTISING.1,
                 };
-                let name = board.0.split(':').next().unwrap();
-                println!(
-                    "{name:9} {case:17} {state:25}{}",
-                    EVENT_UC.map(|uc| format!("{:7.0}", mah / day(uc))).concat()
-                );
-            }
+                let (pause, on, start) = match left {
+                    Left::Off => (0., 2.5, WAIT_MC + START_MC),
+                    _ => (4. * pause_h, 24., START_MC),
+                };
+                2.5 * (uc / 45. + 0.022)
+                    + pause * (radio + ASLEEP[k] / 1000.)
+                    + (on - 2.5 - pause) * SWITCHED_OFF[k] / 1000.
+                    + on * supply / 1000.
+                    + 400. * (100. * 0.23 + uc) / 3.6e6
+                    + 4. * start / 3600.
+                    + 24. * cell / 1000.
+            };
+            println!(
+                "{case:17} {state:25}{}",
+                EVENT_UC.map(|uc| format!("{:7.0}", mah / day(uc))).concat()
+            );
         }
     }
 }

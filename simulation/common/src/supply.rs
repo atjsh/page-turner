@@ -1,4 +1,4 @@
-//! Cell pack, contacts, USB and radio loads. Run power visit prod2-sm.
+//! Cell pack, contacts, USB and radio loads. Run power visit prod2-th.
 use crate::parts::{Board, Charger, U6, xiao_supply};
 use anyhow::{Context, Result};
 use serde::Deserialize;
@@ -37,7 +37,7 @@ Bcable host vbus I=max(0,v(host,vbus))/.5
             s.board.slide_ohm,
             pwl(s.usb),
         );
-        // A small square wave makes the solver resolve every contact and the 5 ms after it, when the XC8110 opens and
+        // A small square wave makes the solver resolve every contact and the 5 ms after it, when
         // 3V3 rises. With longer steps there the solver overshoots, which trips U6's comparator by mistake.
         let mut edges: Vec<f64> = [s.usb, s.slider, s.contact]
             .iter()

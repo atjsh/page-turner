@@ -1,7 +1,7 @@
-//! Checks the released STL files and moves the parts of both keyboards by calculation.
+//! Checks the released STL files and moves the parts by calculation.
 //!
-//! `cargo run --release -p page-turner-cad -- check` compares them with the case, reads the two
-//! KiCad boards and tries the normal handling: closing, pressing, switching, plugging in,
+//! `cargo run --release -p page-turner-cad -- check` compares them with the case, reads the
+//! KiCad board and tries the normal handling: closing, pressing, switching, plugging in,
 //! assembling and changing the cell. Everything here is seen from the keys, as in the STL files:
 //! the power slider is at -x.
 
@@ -9,8 +9,9 @@ mod assembly;
 
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashSet};
+use std::f64::consts::PI;
 
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use rayon::prelude::*;
 
 use crate::case::*;
@@ -19,6 +20,7 @@ use cad::bought::{XIAO_BOARDS, XIAO_SOLDER, XIAO_USB};
 use cad::sweep::*;
 use cad::*;
 use glam::dvec3;
+use keyboard::fasteners::HEAD;
 
 const OFF: f64 = 1.7; // slider travel to its stop; the switch moves 1.5
 const PLAY: f64 = 0.2; // of the switch lever in the slider
@@ -31,8 +33,8 @@ const REACH: f64 = 5.0; // larger gaps are not measured
 struct Things {
     drawn: Parts,
     prints: Parts,
-    /// The assembled boards by name and thickness of the XIAO.
-    fitted: Vec<(&'static str, f64, Parts)>,
+    /// The assembled board by thickness of the XIAO.
+    fitted: Vec<(f64, Parts)>,
 }
 
 impl Things {
@@ -44,14 +46,11 @@ impl Things {
             Ok((name, q))
         };
         let prints: Vec<_> = names.into_par_iter().map(load).collect::<Result<_>>()?;
-        let kinds = BOARDS
-            .keys()
-            .flat_map(|name| XIAO_BOARDS.map(|thick| (name, thick)));
-        let fit = |(name, thick): (&'static String, f64)| {
-            Ok((name.as_str(), thick, assemble(name, thick)?))
-        };
-        let kinds: Vec<_> = kinds.collect();
-        let fitted = kinds.into_par_iter().map(fit).collect::<Result<_>>()?;
+        let fit = |thick: f64| Ok((thick, assemble(thick)?));
+        let fitted = XIAO_BOARDS
+            .into_par_iter()
+            .map(fit)
+            .collect::<Result<_>>()?;
         let prints = prints.into_iter().collect();
         Ok(Self {
             drawn,
@@ -64,11 +63,9 @@ impl Things {
         &self.prints[name]
     }
 
-    fn fitted(&self, name: &str, thick: f64) -> &Parts {
+    fn fitted(&self, thick: f64) -> &Parts {
         let mut all = self.fitted.iter();
-        &all.find(|f| f.0 == name && f.1 == thick)
-            .expect("a known board")
-            .2
+        &all.find(|f| f.0 == thick).expect("a known XIAO").1
     }
 }
 
@@ -98,16 +95,14 @@ fn check_cap(cap: &M, x: f64, width: f64) -> Result<()> {
 }
 
 /// Clearance of the left hooks and of the six board supports.
-fn check_base(base: &M, frames: &[&M], expected: f64) -> Result<()> {
-    for frame in frames {
-        for (y, w, tip) in LEFT {
-            let window = block(-tip + 0.05, -19.4, y + w - 1., y + w - 0.5, -8., -6.);
-            let gap = low(&(base ^ &window))?[2] - high(&(*frame ^ &window))?[2];
-            ensure!(
-                (gap - expected).abs() < 1e-5,
-                "gap of {gap:.5} over the hook at {y}"
-            );
-        }
+fn check_base(base: &M, frame: &M, expected: f64) -> Result<()> {
+    for (y, w, tip) in LEFT {
+        let window = block(-tip + 0.05, -19.4, y + w - 1., y + w - 0.5, -8., -6.);
+        let gap = low(&(base ^ &window))?[2] - high(&(frame ^ &window))?[2];
+        ensure!(
+            (gap - expected).abs() < 1e-5,
+            "gap of {gap:.5} over the hook at {y}"
+        );
     }
     let supports = [
         [0., 1.],
@@ -135,30 +130,50 @@ fn check_print_dimensions(on: &Things) -> Result<()> {
             check_cap(on.stl(&name), x, width).context(name)?;
         }
     }
-    let frames = BOARDS.keys().map(|name| on.stl(&format!("{name}-frame")));
-    let frames: Vec<_> = frames.collect();
     for (key, gap) in HOOK_GAPS {
-        check_base(on.stl(key), &frames, gap).context(key)?;
+        check_base(on.stl(key), on.stl("prod2-th-frame"), gap).context(key)?;
     }
     println!("ok    Cap slots, left hook clearances and board supports");
     Ok(())
 }
 
+/// M1.6 × 5 pan head: the longest and the shortest shank below the head, ISO 7045.
+const LONGEST: f64 = 5.24;
+const SHORTEST: f64 = 4.76;
+const PRINT: f64 = 0.30; // error of a printed size
+/// N, more than gentle tightening gives.
+const PULL: f64 = 100.;
+/// MPa: white PA12 of JLC3DP, and a third less across the layers.
+const STRENGTH: [f64; 2] = [46., 30.5];
+
 fn fastener(on: &Things) -> Result<()> {
-    // M1.6 × 6, 3 × 0.8 head at 90 degrees. Length includes the head.
-    let inset = 0.36 - (0.80 - (3.00 - 1.60) / 2.);
-    let grip = HALF - NUT_FACE;
-    let beyond = 6. - 0.24 + inset - 0.30 - (grip + 0.30) - 1.30;
+    let sunk = HALF - 0.02 - SEAT - HEAD;
+    ensure!(sunk >= 0.10, "the head lies only {sunk:.2} mm deep");
+    // The hole stops the thread before the recess touches the head.
+    ensure!(RECESS - 3.20 >= HOLE - 1.60, "the recess is too narrow");
+    let grip = SEAT - NUT_FACE;
+    let beyond = SHORTEST - (grip + PRINT) - 1.30;
     ensure!(
         beyond >= 0.35,
         "the screw ends {beyond:.2} mm beyond the nut"
     );
+    // The plastic between the head and the post of the base.
+    let wall = under_head(on.stl("prod2-th-frame"))?;
+    ensure!(wall >= 0.90, "the wall under the head has {wall:.2} mm");
+    let ring = |head: f64, hole: f64| (head * head - hole * hole) * PI / 4.;
+    let press = PULL / ring(3.20, HOLE + PRINT).min(ring(2.90, HOLE));
+    let shear = PULL / (PI * 3.20 * (wall - PRINT));
+    ensure!(press < STRENGTH[0], "{press:.0} MPa under the head");
+    ensure!(
+        shear < STRENGTH[1] / 3f64.sqrt(),
+        "{shear:.0} MPa round the head"
+    );
     // A 3.41 corner span can spin. Epoxy must fill the flats, even at nominal.
     ensure!(
-        NUT_SLOT - 0.30 > 3.20 && NUT_SLOT > 3.41,
+        NUT_SLOT - PRINT > 3.20 && NUT_SLOT > 3.41,
         "the nut slot is too narrow"
     );
-    let fill = (NUT_SLOT + 0.30 - 3.02) / 2.;
+    let fill = (NUT_SLOT + PRINT - 3.02) / 2.;
     ensure!(fill < 0.50, "epoxy would have to fill {fill:.2} mm");
     let gauge = real(nut(NUT_FACE - 1.60, NUT_FACE, 3.50));
     for (key, _) in HOOK_GAPS {
@@ -167,10 +182,10 @@ fn fastener(on: &Things) -> Result<()> {
             ensure!(hit < TOUCH, "{key}: the nut catches {z:.2} above its place");
         }
     }
-    // Furthest possible tip, including long screw, deep head and short grip.
-    let tip = real(bar(1.60, HALF - 6.24 - inset - 0.60, NUT_FACE));
+    // Furthest possible tip: long screw, deep seat and short grip.
+    let tip = real(bar(1.60, SEAT - LONGEST - 2. * PRINT, NUT_FACE));
     let mut near = vec![];
-    for (_, _, e) in &on.fitted {
+    for (_, e) in &on.fitted {
         near.extend(except(e, &["Screw", "Nut"]).into_values());
     }
     for (key, _) in TOES {
@@ -184,7 +199,28 @@ fn fastener(on: &Things) -> Result<()> {
     );
     println!("Nut needs epoxy on both flats, centred gap up to {fill:.2} mm per side");
     println!("Rear screw: {beyond:.2} mm beyond nut, {gap:.2} mm to parts");
+    println!(
+        "Under its head {wall:.2} mm, {press:.0} MPa pressed and {shear:.0} MPa sheared at {PULL} N"
+    );
     Ok(())
+}
+
+/// The thinnest wall between the head of the screw and the post of the base.
+fn under_head(frame: &M) -> Result<f64> {
+    let mut least = f64::MAX;
+    for r in [HOLE / 2. + 0.05, 1.37, 1.58] {
+        for a in (0..72).map(|i| f64::from(i) * PI / 36.) {
+            let at = |y| [r * a.sin(), y, SCREW_Z + r * a.cos()];
+            let hits = frame.ray_cast(at(HALF + 1.), at(JOINT - 1.));
+            let [seat, end, ..] = &hits[..] else {
+                bail!("no wall under the head of the screw")
+            };
+            let [seat, end] = [seat, end].map(|hit| hit.position[1]);
+            ensure!((seat - SEAT).abs() < 1e-4, "the seat lies at {seat:.3}");
+            least = least.min(seat - end);
+        }
+    }
+    Ok(least)
 }
 
 /// A doubled cord as it lies in the tunnel for the lanyard.
@@ -239,59 +275,53 @@ fn lanyard(on: &Things) -> Result<()> {
     let sliders = union(sliders.as_flattened());
     // The room of the shield, without the hook in front of it.
     let place = block(-18.96, -16.3, 13.6, 19.8, FLOOR + 0.01, 0.);
-    for (name, pcb) in BOARDS.iter() {
-        let frame = on.stl(&format!("{name}-frame"));
-        let fitted = on.fitted.iter().filter(|f| f.0 == name);
-        let electronics = union(&fitted.clone().map(|f| joined(&f.2)).collect::<Vec<_>>());
-        let pcb = pcb.solid(board());
-        let [x, y, _, z] = POST;
-        let within = C::circle(0.1, 8).translate(-x, y);
-        let corner = frame.slice_to_cross_section(z).decompose();
-        let post = corner.iter().find(|part| !(*part ^ &within).is_empty());
-        let post = post.map_or(0., |part| part.area());
-        ensure!(
-            (5.0..6.0).contains(&post),
-            "{name}: the post for the lanyard has {post:.2} mm2, not 5.3"
-        );
-        let solder: Vec<_> = fitted.clone().map(|f| &f.2["C1.joints"]).collect();
-        for (key, _) in HOOK_GAPS {
-            let base = on.stl(key);
-            let shield = base ^ &place;
-            for pose in opening() {
-                let gap = solder
-                    .iter()
-                    .map(|q| swing(&shield, pose).min_gap(q, REACH));
-                let gap = gap.fold(REACH, f64::min);
-                ensure!(
-                    gap >= 0.15,
-                    "{name}, {key}: shield to the solder of C1 {gap:.2} mm on the way off"
-                );
-            }
-            for (a, p, b, q, least) in [
-                ("cord", &cord, "frame", frame, 0.30),
-                ("cord", &cord, key, base, 0.30),
-                ("cord", &cord, "slider", &sliders, 1.0),
-                ("cord", &cord, "electronics", &electronics, 1.0),
-                ("shield", &shield, "slider", &sliders, 0.30),
-                ("shield", &shield, "board", &pcb, 0.30),
-                ("shield", &shield, "frame", frame, 0.29),
-            ] {
-                let gap = p.min_gap(q, REACH);
-                ensure!(gap >= least, "{name}, {key}: {a} to {b} {gap:.2} mm");
-            }
-            // The rest of the plan lies behind the shield.
-            let tunnel = &rect(10., 10., -21., 18.6, 0.) + &rect(2.75, 20., -20.6, 20., 0.);
-            for plan in reached(
-                &union(&[frame.clone(), base.clone(), pcb.clone()]),
-                frame,
-                0.5,
-            ) {
-                let out = &plan - &tunnel;
-                ensure!(
-                    out.area() < TOUCH,
-                    "{name}, {key}: the tunnel is open inside"
-                );
-            }
+    let frame = on.stl("prod2-th-frame");
+    let electronics = union(&on.fitted.iter().map(|f| joined(&f.1)).collect::<Vec<_>>());
+    let pcb = BOARD.solid(board());
+    let [x, y, _, z] = POST;
+    let within = C::circle(0.1, 8).translate(-x, y);
+    let corner = frame.slice_to_cross_section(z).decompose();
+    let post = corner.iter().find(|part| !(*part ^ &within).is_empty());
+    let post = post.map_or(0., |part| part.area());
+    ensure!(
+        (5.0..6.0).contains(&post),
+        "the post for the lanyard has {post:.2} mm2, not 5.3"
+    );
+    let solder: Vec<_> = on.fitted.iter().map(|f| &f.1["C1.joints"]).collect();
+    for (key, _) in HOOK_GAPS {
+        let base = on.stl(key);
+        let shield = base ^ &place;
+        for pose in opening() {
+            let gap = solder
+                .iter()
+                .map(|q| swing(&shield, pose).min_gap(q, REACH));
+            let gap = gap.fold(REACH, f64::min);
+            ensure!(
+                gap >= 0.15,
+                "{key}: shield to the solder of C1 {gap:.2} mm on the way off"
+            );
+        }
+        for (a, p, b, q, least) in [
+            ("cord", &cord, "frame", frame, 0.30),
+            ("cord", &cord, key, base, 0.30),
+            ("cord", &cord, "slider", &sliders, 1.0),
+            ("cord", &cord, "electronics", &electronics, 1.0),
+            ("shield", &shield, "slider", &sliders, 0.30),
+            ("shield", &shield, "board", &pcb, 0.30),
+            ("shield", &shield, "frame", frame, 0.29),
+        ] {
+            let gap = p.min_gap(q, REACH);
+            ensure!(gap >= least, "{key}: {a} to {b} {gap:.2} mm");
+        }
+        // The rest of the plan lies behind the shield.
+        let tunnel = &rect(10., 10., -21., 18.6, 0.) + &rect(2.75, 20., -20.6, 20., 0.);
+        for plan in reached(
+            &union(&[frame.clone(), base.clone(), pcb.clone()]),
+            frame,
+            0.5,
+        ) {
+            let out = &plan - &tunnel;
+            ensure!(out.area() < TOUCH, "{key}: the tunnel is open inside");
         }
     }
     println!("ok    Lanyard: doubled 1.2 mm cord, shield, tunnel closed to a cord of 0.5 mm");
@@ -405,22 +435,21 @@ fn track(name: &str, [from, to]: [f64; 2]) -> Result<Vec<[f64; 4]>> {
     Ok(way)
 }
 
-fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report> {
+fn handling(on: &Things, bottom: &str, thick: f64) -> Result<Report> {
     let (mut faults, mut notes) = (vec![], vec![]);
     let sliders = TOES.map(|(key, _)| on.stl(key));
     let [long, slider, _] = sliders; // the second one fits a print without error
-    let frame = format!("{name}-frame");
     let mut everything = Parts::new();
     for (part, file) in [
         ("cap-left", "cap-left"),
         ("cap-right", "cap-right"),
-        ("frame", &frame),
+        ("frame", "prod2-th-frame"),
         ("base", bottom),
     ] {
         everything.insert(part.into(), on.stl(file).clone());
     }
     everything.insert("slider".into(), slider.clone());
-    let e = on.fitted(name, thick);
+    let e = on.fitted(thick);
     everything.extend(e.clone());
 
     // Closed.
@@ -585,7 +614,7 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
             faults.push(format!("{a} to {b} is too close"));
         }
     }
-    let what = format!("{name}, {bottom} with a {thick:.2} mm XIAO");
+    let what = format!("{bottom} with a {thick:.2} mm XIAO");
     Ok(Report {
         what,
         faults,
@@ -597,10 +626,10 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
 ///
 /// Until the keys are soldered, and a little after, the board can move 0.5 sideways and
 /// takes the lever along. Both the middle and nearly the end of that way are tried.
-fn lock(on: &Things, name: &str, bottom: &str, key: &str, toe: f64) -> Result<Report> {
-    let e = on.fitted(name, XIAO_BOARDS[0]);
+fn lock(on: &Things, bottom: &str, key: &str, toe: f64) -> Result<Report> {
+    let e = on.fitted(XIAO_BOARDS[0]);
     let board = joined(&except(e, &["SW1.lever", "Nut", "Screw"]));
-    let case = [&format!("{name}-frame"), "cap-left", "cap-right"].map(|k| on.stl(k).clone());
+    let case = ["prod2-th-frame", "cap-left", "cap-right"].map(|k| on.stl(k).clone());
     let case = union(&case);
     let ways = [0., 0.45].map(|shift| [0., 0.75, 1.5].map(|travel| (shift, travel)));
     let search = |&(shift, travel): &(f64, f64)| {
@@ -628,7 +657,7 @@ fn lock(on: &Things, name: &str, bottom: &str, key: &str, toe: f64) -> Result<Re
             faults.push("base does not come off at OFF".into());
         }
     }
-    let what = format!("{name}, {bottom} with {key}, toe {toe:.2} mm");
+    let what = format!("{bottom} with {key}, toe {toe:.2} mm");
     Ok(Report {
         what,
         faults,
@@ -660,15 +689,13 @@ pub fn run() -> Result<()> {
     lanyard(&on)?;
     let mut faults = check_files(&on);
     let mut jobs = vec![];
-    for name in BOARDS.keys() {
-        for (bottom, _) in HOOK_GAPS {
-            jobs.extend(XIAO_BOARDS.map(|thick| (name, bottom, None, thick)));
-            jobs.extend(TOES.map(|(key, toe)| (name, bottom, Some(key), toe)));
-        }
+    for (bottom, _) in HOOK_GAPS {
+        jobs.extend(XIAO_BOARDS.map(|thick| (bottom, None, thick)));
+        jobs.extend(TOES.map(|(key, toe)| (bottom, Some(key), toe)));
     }
-    let run = |(name, bottom, key, size): (&String, _, _, _)| match key {
-        Some(key) => lock(&on, name, bottom, key, size),
-        None => handling(&on, name, bottom, size),
+    let run = |(bottom, key, size)| match key {
+        Some(key) => lock(&on, bottom, key, size),
+        None => handling(&on, bottom, size),
     };
     let reports: Vec<_> = jobs.into_par_iter().map(run).collect::<Result<_>>()?;
     for report in reports {
@@ -694,7 +721,7 @@ mod tests {
     }
 
     fn faults(on: &Things) -> Vec<String> {
-        handling(on, "prod2-sm", "base", 1.25).unwrap().faults
+        handling(on, "base", 1.25).unwrap().faults
     }
 
     fn finds(faults: &[String], expected: &str) {
@@ -730,7 +757,7 @@ mod tests {
     #[test]
     fn lump_behind_the_slider() {
         let lump = block(-9., -4., 18., 21., -9.0, -7.6);
-        let found = faults(&with("prod2-sm-frame", ON.stl("prod2-sm-frame") + &lump));
+        let found = faults(&with("prod2-th-frame", ON.stl("prod2-th-frame") + &lump));
         finds(&found, "slider at -0.14: frame");
         finds(&found, "slider in, 0.0 down: frame");
     }
@@ -739,7 +766,7 @@ mod tests {
     fn slider_without_a_bracket() {
         for x in [-16., -7.] {
             let bracket = block(x, x + 3., 18., HALF - 1.23, -5.6, -3.7);
-            let found = faults(&with("prod2-sm-frame", ON.stl("prod2-sm-frame") - &bracket));
+            let found = faults(&with("prod2-th-frame", ON.stl("prod2-th-frame") - &bracket));
             finds(&found, "nothing carries the slider");
         }
     }
@@ -748,7 +775,7 @@ mod tests {
     fn sill_without_its_bevel() {
         let x = a1().x;
         let edge = block(x - 5., x + 5., HALF - 2.05, HALF - 1.1, FLOOR, -8.865);
-        let on = with("prod2-sm-frame", ON.stl("prod2-sm-frame") + &edge);
+        let on = with("prod2-th-frame", ON.stl("prod2-th-frame") + &edge);
         assert!(faults(&on).iter().any(|f| f.starts_with("board in, ")));
     }
 
@@ -756,7 +783,7 @@ mod tests {
     fn blocked_usb_port() {
         let (x, z) = (a1().x, board() - XIAO_SOLDER - 1.25 - XIAO_USB);
         let bridge = block(x - 1., x + 1., 20., 21., z - 3., z + 3.);
-        let found = faults(&with("prod2-sm-frame", ON.stl("prod2-sm-frame") + &bridge));
+        let found = faults(&with("prod2-th-frame", ON.stl("prod2-th-frame") + &bridge));
         finds(&found, "USB plug: frame");
     }
 
@@ -771,9 +798,9 @@ mod tests {
     #[test]
     fn nut_or_post_too_high() {
         // By the error of a print, under the thicker XIAO.
-        let faults = |on: &Things| handling(on, "prod2-sm", "base", 1.60).unwrap().faults;
+        let faults = |on: &Things| handling(on, "base", 1.60).unwrap().faults;
         let mut on = ON.clone();
-        for (_, _, e) in &mut on.fitted {
+        for (_, e) in &mut on.fitted {
             let nut = e["Nut"].translate(0., 0., 0.3);
             e.insert("Nut".into(), nut);
         }
@@ -790,7 +817,7 @@ mod tests {
         let shield = block(-18.96, -17., 13.6, 19.8, FLOOR + 0.01, 0.);
         let on = with("base", ON.stl("base") - &shield);
         let found = lanyard(&on).unwrap_err().to_string();
-        assert_eq!(found, "prod2-sm, base: the tunnel is open inside");
+        assert_eq!(found, "base: the tunnel is open inside");
     }
 
     #[test]
@@ -799,7 +826,7 @@ mod tests {
             let post = block(x, -19.4, 16.5, 21., -8.3, -5.2);
             let on = with("prod2-th-frame", ON.stl("prod2-th-frame") - &post);
             let found = lanyard(&on).unwrap_err().to_string();
-            assert!(found.starts_with("prod2-th: the post"), "{found}");
+            assert!(found.starts_with("the post"), "{found}");
         }
     }
 
@@ -818,9 +845,7 @@ mod tests {
     fn slider_without_its_toe() {
         let toe = block(-20., 0., 14., 18.6, -9.45, -7.3);
         let on = with("slider-2", ON.stl("slider-2") - &toe);
-        let found = lock(&on, "prod2-sm", "base", "slider-2", 0.)
-            .unwrap()
-            .faults;
+        let found = lock(&on, "base", "slider-2", 0.).unwrap().faults;
         finds(&found, "base comes off with the lever at 0");
     }
 }

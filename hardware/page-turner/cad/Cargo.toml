@@ -10,5 +10,6 @@ glam.workspace = true
 indexmap.workspace = true
 clap.workspace = true
 cad.workspace = true
+keyboard.workspace = true
 rayon.workspace = true
 serde_json.workspace = true

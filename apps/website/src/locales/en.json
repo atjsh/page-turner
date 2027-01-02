@@ -109,7 +109,7 @@
       },
       "types": {
         "board": "For hand soldering",
-        "screw": "{{thread}} × {{length}}\u00a0mm, countersunk, head {{head}}\u00a0mm",
+        "screw": "{{thread}} × {{length}}\u00a0mm, pan head",
         "nut": "{{thread}}",
         "foot": "Self-adhesive, {{length}}\u00a0×\u00a0{{width}}\u00a0×\u00a0{{height}}\u00a0mm"
       }
@@ -204,7 +204,6 @@
   "dimensions": { "description": "Dimensional drawings of {{name}} with views, details, sections and tolerances, in mm.", "unit": "All measures in mm. State of {{state}}.", "tolerances": "Tolerances, SLS PA12", "sheet": "Sheet {{number}}, {{title}}" },
   "boards": {
     "description": "The layers of the circuit board of {{name}}: copper, solder mask, silkscreen and holes.",
-    "variant": "Prod2-TH, the board of the assembly guide",
     "left": "Left half",
     "right": "Right half",
     "stack": "All layers",

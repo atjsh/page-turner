@@ -173,11 +173,6 @@ Bstby vbus 0 I=1m*{usb}
 /// What stands between the slider (node `a`) and 3V3 (node `vdd`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Blocker {
-    /// XC8110AA01. `slow` multiplies its gate delays, `drop_v` is the forward drop it holds, 0 to 35 mV.
-    Xc8110 {
-        slow: f64,
-        drop_v: f64,
-    },
     /// LP0701N3-G, P-channel: drain on the slider, source on 3V3, gate on the XIAO's 5V pad.
     Lp0701 {
         vth: f64,
@@ -194,30 +189,6 @@ pub enum Blocker {
 impl Blocker {
     pub fn netlist(&self) -> String {
         match *self {
-            // XC8110 p. 5, 6, 11: 1.5 V floor, 150 mA for the first 0.5 ms, 30 mA minimum into a short, 0.2 ohm typical
-            // and 0.32 ohm at most, off once VOUT is within the drop of VIN, 0.1 uA at most backwards.
-            Blocker::Xc8110 { slow, drop_v } => format!(
-                "Bup1 up1 0 V={}*{}
-Rup up1 up 1k
-Cup up 0 {}n ic=0
-Btg tg 0 V={}*{}
-Bg tg g I=v(tg,g)*(v(tg)>v(g)?{}:{})
-Cg g 0 1n ic=0
-Rg g 0 1e12
-Bpass a vdd I=min((v(vdd)<1.1?.03:.15),v(a,vdd)*max(0,v(g))/.32)
-Bback vdd a I=.1u*{}
-Bidq a 0 I=3u*{}
-",
-                step("v(a)-1.5+.025", 20.),
-                step("v(a)-1.2+.025", 20.),
-                20. / 2.3,
-                step("v(up)-.9", 20.),
-                step(&format!("v(a,vdd)-{drop_v}"), 100.),
-                1e-3 / (5. * slow),
-                1e-3 / (8. * slow),
-                step("v(vdd,a)", 40.),
-                step("v(a)", 1.),
-            ),
             Blocker::Lp0701 {
                 vth,
                 k,

@@ -4,7 +4,7 @@
 enum { CELL_STOP_MV = 2450, CELL_START_MV = 2700, CELL_WARN_MV = 2770,
        PAIR_QUIET_MV = 2840, PAIR_LOAD_MV = 2600 };
 
-// Approximate charge of the CR2032 from the supply at rest, simulated with Energizer's cell between both boards.
+// Approximate charge of the CR2032 from the supply at rest, simulated with Energizer's cell.
 // Zero is 5 % of the charge, when a start still works. To be fitted to the first real unit.
 static inline uint8_t percentage(int mv) {
     static const struct point curve[] = {

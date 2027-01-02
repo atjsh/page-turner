@@ -104,7 +104,7 @@ function prints(slug: string, way: Way) {
   for (const end of special) if (!Object.keys(all).some(name => name.endsWith(`${end}.stl`))) throw Error(`${slug}: no print ends in ${end}`);
   for (const file of Object.keys(all)) {
     const [, name, fit] = file.match(/^(.+?)(?:-(tight|wide))?\.stl$/)!;
-    if (/^prod2-sm|-(flex|flat|resin)$/.test(name)) continue;
+    if (/-(flex|flat|resin)$/.test(name)) continue;
     const source = special.map(end => `${name}${end}.stl`).find(other => other in all) ?? file;
     files[`${fit ? `${fit}/` : ''}${name.replace('prod2-th-', '')}.stl`] = way === 'fdm' ? lay(all[source].stl, all[file].turned) : all[source].stl;
   }

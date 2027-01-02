@@ -1,7 +1,7 @@
 //! Read the two copper layers from KiCad 10's IPC-2581 export.
 //! Run `cargo run -p pcb-check`. Both products use mm with +Y toward USB.
 mod port;
-use super::{Board, Mount, Nets, net_name};
+use super::{Board, Nets, net_name};
 use anyhow::{Context, Result, bail, ensure};
 use geo::{
     Distance, Euclidean, Geometry, Line, LineString, MultiLineString, Point, Polygon, Rect, Rotate,
@@ -278,16 +278,15 @@ impl Copper {
         self.pads.iter().chain(&self.tracks_and_fills)
     }
 
-    fn page_turner_holes(&self, mount: Mount) -> Result<()> {
-        let mut drills = vec![
+    fn page_turner_holes(&self) -> Result<()> {
+        let drills = [
             ((-13.75, 5.), 1.30),
             ((-15.85, 0.), 1.30),
             ((4.95, -3.8), 1.30),
             ((9.95, -5.9), 1.30),
+            ((8.10, -8.35), 0.90), // R1
+            ((17.60, -8.35), 0.90),
         ];
-        if mount == Mount::ThroughHole {
-            drills.extend([((8.10, -8.35), 0.90), ((17.60, -8.35), 0.90)]); // R1
-        }
         ensure!(
             self.holes.len() == drills.len(),
             "Unexpected plated hole count"
@@ -319,7 +318,7 @@ impl Copper {
         let edge_gap = min_gap(self.copper(), &Shape(self.outline.clone().into(), 0.));
         let min_edge = match board {
             Board::Port => 0.20,
-            Board::PageTurner(_) => 0.25,
+            Board::PageTurner => 0.25,
         };
         ensure!(
             edge_gap >= min_edge - 1e-5,
@@ -327,23 +326,17 @@ impl Copper {
         );
         match board {
             Board::Port => port::check(self, via_gap, edge_gap),
-            Board::PageTurner(mount) => self.check_page_turner(mount, via_gap, edge_gap),
+            Board::PageTurner => self.check_page_turner(via_gap, edge_gap),
         }
     }
 
-    fn check_page_turner(&self, mount: Mount, via_gap: f64, edge_gap: f64) -> Result<()> {
-        self.page_turner_holes(mount)?;
+    fn check_page_turner(&self, via_gap: f64, edge_gap: f64) -> Result<()> {
+        self.page_turner_holes()?;
         // Seeed XIAO nRF52840 PCB v1.2, ANT1, BAT0/GND0, TP1/2/3/5, NFC and U4.
-        // The antenna body needs 3 mm on both layers. The TH board also clears its pads.
+        // The antenna and its pads need 3 mm on both layers.
         let gap = |p: Polygon| min_gap(self.copper(), &Shape(p.into(), 0.));
-        let ant = gap(rect(10.458325, -1.460121, 13.658325, 0.139879));
+        let ant = gap(rect(10.108325, -1.460121, 14.008325, 0.139879));
         ensure!(ant >= 3., "Antenna clearance {ant:.4} mm");
-        if mount == Mount::ThroughHole {
-            ensure!(
-                gap(rect(10.108325, -1.460121, 14.008325, 0.139879)) >= 3.,
-                "Antenna pad clearance"
-            );
-        }
         for (tag, p) in [
             ("BAT", rect(13.689, 8.555, 15.721, 11.476)),
             ("debug", rect(8.4185, 14.2065, 12.1015, 17.8895)),
@@ -351,21 +344,15 @@ impl Copper {
         ] {
             ensure!(gap(p) > 0., "Copper under XIAO {tag}");
         }
-        // On Q the shell and unused GPIO may lie over masked traces. No pad or
-        // via may touch them. USB shell bounds cover both v1.2 and v1.3.
-        let th = mount == Mount::ThroughHole;
-        let clear = |p: Polygon, all: bool| {
+        // Nothing may touch the USB shell, here of both v1.2 and v1.3, or unused GPIO.
+        let clear = |p: Polygon| {
             let area = Shape(p.into(), 0.);
-            self.pads
-                .iter()
-                .chain(&self.vias)
-                .all(|s| s.gap(&area) > 0.)
-                && (!all || self.tracks_and_fills.iter().all(|s| s.gap(&area) > 0.))
+            self.copper().chain(&self.vias).all(|s| s.gap(&area) > 0.)
         };
         for x in [5.951, 14.569] {
             for y in [13.931, 18.137] {
                 ensure!(
-                    clear(rect(x - 0.47, y - 0.915, x + 0.47, y + 0.915), th),
+                    clear(rect(x - 0.47, y - 0.915, x + 0.47, y + 0.915)),
                     "Copper conflict at USB shell"
                 );
             }
@@ -381,7 +368,7 @@ impl Copper {
             };
             let y = 8.7455 + 2.54 * f64::from(row);
             ensure!(
-                clear(rect(x, y - 0.813, x + 2.032, y + 0.813), th || i == 14),
+                clear(rect(x, y - 0.813, x + 2.032, y + 0.813)),
                 "Copper conflict at unused A1.{i}"
             );
         }

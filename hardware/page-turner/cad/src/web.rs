@@ -25,7 +25,7 @@ pub fn write() -> Result<()> {
     parts.retain(|name, _| {
         name.starts_with("Board/") || name.starts_with("Key joint ") || name.contains(" switch ")
     });
-    let copper = artwork(&BOARDS["prod2-th"], board(), "tracks")?;
+    let copper = artwork(&BOARD, board(), "tracks")?;
     parts.extend(["Top", "Bottom"].map(String::from).into_iter().zip(copper));
     let round = ["Board/PCB", "Board/fine/Pad ", "Board/Joint ", "Key joint "];
     for (name, mesh) in &mut parts {

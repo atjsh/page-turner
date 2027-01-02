@@ -1,6 +1,6 @@
 //! Run power check.
 //! Puts each modelled part through its own datasheet test circuit.
-use crate::parts::{Blocker, Charger, Discharge, SM, TH_HIGH, TH_TYPICAL, U6, power_tree};
+use crate::parts::{Blocker, Charger, Discharge, TH_HIGH, TH_TYPICAL, U6, power_tree};
 use crate::solve::raw;
 use anyhow::Result;
 
@@ -53,7 +53,7 @@ pub fn run() -> Result<bool> {
         );
         settle(&body, "vbus")
     };
-    let (xc, typical, high) = (SM.blocker, TH_TYPICAL.blocker, TH_HIGH.blocker);
+    let (typical, high) = (TH_TYPICAL.blocker, TH_HIGH.blocker);
     // Quantity, model, lowest and highest allowed, datasheet.
     let rows = [
         (
@@ -97,34 +97,6 @@ pub fn run() -> Result<bool> {
             55.,
             65.,
             "60 typical, SGM2040 p. 5",
-        ),
-        (
-            "XC8110 forward drop at 0.1 mA (mV)",
-            1e3 * drop(xc, 3.6, "Il vdd 0 .1m")?,
-            0.,
-            35.,
-            "20 typical, 35 at most, XC8110 p. 5",
-        ),
-        (
-            "XC8110 drop at 100 mA (mV)",
-            1e3 * drop(xc, 3.6, drain)?,
-            20.,
-            67.,
-            "0.20 typical, 0.32 ohm at most, XC8110 p. 6",
-        ),
-        (
-            "XC8110 back current, 3.6 V to 3.7 V (uA)",
-            1e6 * held(xc, 0., 3.6, 3.7, "@bback")?,
-            0.09,
-            0.11,
-            "0.1 at most, XC8110 p. 5",
-        ),
-        (
-            "XC8110 pass element, OUT = IN (uA)",
-            1e6 * held(xc, 0., 3.6, 3.6, "@bpass")?,
-            0.,
-            0.001,
-            "off, XC8110 p. 11",
         ),
         (
             "LP0701 typical, 2 V at the gate (ohm)",

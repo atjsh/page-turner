@@ -1,24 +1,6 @@
 //! Power paths and component tolerances. Run power check.
 pub use sim_core::parts::*;
 
-/// Prod2-SM: 2 x 47 uF 1210 across the cell, XC8110, 1 uF at its input and output.
-pub const SM: Board = Board {
-    name: "prod2-sm",
-    pair: None,
-    blocker: Blocker::Xc8110 {
-        slow: 1.,
-        drop_v: 0.02,
-    },
-    cell_uf: 72.,
-    cell_esr: 0.02,
-    in_uf: 1.,
-    rail_uf: 1.,
-    rail_esr: 0.01,
-    pull_ohm: 0.,
-    slide_ohm: 0.1,
-    accepted_uc: 10.9,
-};
-
 /// Prod2-TH: 100 uF across the cell, LP0701, 4.7 uF on 3V3 and 270 ohm that empty the 5V pad, the MOSFET's gate, when
 /// USB is pulled. This is the high end of the MOSFET's threshold, with the other parts at the end that is worse there.
 /// LP0701N3-G, DS20005447A p. 2: 2, 1.7 and 1.3 ohm typical at 2, 3 and 5 V, 4 and 2 ohm at most at 2 and 3 V,
@@ -71,7 +53,7 @@ pub const TH_LOW: Board = Board {
     ..TH_HIGH
 };
 
-pub const PAGE_TURNER: [Board; 4] = [SM, TH_HIGH, TH_TYPICAL, TH_LOW];
+pub const PAGE_TURNER: [Board; 3] = [TH_HIGH, TH_TYPICAL, TH_LOW];
 
 /// At 60 C. The leakage is our estimate between the limits at 25 C (0.1 uA) and 125 C (1 mA).
 pub const TH_HOT: Board = Board {

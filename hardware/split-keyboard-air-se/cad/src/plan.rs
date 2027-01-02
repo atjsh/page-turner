@@ -25,7 +25,7 @@ pub struct Body {
 pub fn socket(key: &Key) -> [Rect; 4] {
     let [x, y] = key.stem;
     let mut rects = seats::rects(key.turn);
-    // KH-PS-1702-35: centres are 2.20 apart, the switch blades 2.10.
+    // CPG135001S30: centres are 2.20 apart, the switch blades 2.10.
     for (i, [a, b, c, d]) in rects.iter_mut().enumerate() {
         let [u, v] = rot([if i % 2 == 0 { -0.05 } else { 0.05 }, 0.], key.turn);
         *a += x + u;

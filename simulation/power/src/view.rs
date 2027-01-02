@@ -1,4 +1,4 @@
-//! Page Turner plots. Run power view prod2-sm --part 1/10.
+//! Page Turner plots. Run power view prod2-th --part 1/10.
 mod frame;
 pub mod split;
 use frame::render_video;

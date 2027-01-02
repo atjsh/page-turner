@@ -1,7 +1,7 @@
 //! Run power usb prod2-th --part 1/12.
 //! What USB does to the cell and to 3V3: plugged in, pulled, slow, sagging or stuck low.
 use crate::circuit::{Case, Use, plug, visit};
-use crate::parts::{Blocker, Board, U6};
+use crate::parts::{Board, U6};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
@@ -44,36 +44,6 @@ fn shapes() -> Vec<(String, Vec<(f64, f64)>)> {
         ));
     }
     v
-}
-
-/// Worst charge into the cell when USB comes at the end of a short load, for each gate speed of the XC8110.
-/// Its datasheet gives no maximum for the opening delay: twice the typical one is our estimate.
-fn plugged(board: &Board) -> Result<Vec<(String, f64)>> {
-    let mut parts = vec![("", *board)];
-    if let Blocker::Xc8110 { .. } = board.blocker {
-        parts = vec![
-            (", typical XC8110", xc8110(board, 1.)),
-            (", slow XC8110", xc8110(board, 2.)),
-        ];
-    }
-    let mut out = Vec::new();
-    for (name, board) in parts {
-        let worst = worst(&plug_cases(&board))?;
-        out.push((
-            format!("plugged in under load{name}"),
-            worst.1.charge_into_cell().0,
-        ));
-    }
-    Ok(out)
-}
-
-/// An XC8110 with a small drop, which blocks later, and slower gates.
-pub fn xc8110(board: &Board, slow: f64) -> Board {
-    let drop_v = 0.005;
-    Board {
-        blocker: Blocker::Xc8110 { slow, drop_v },
-        ..*board
-    }
 }
 
 /// The case with the most charge into the cell.
@@ -166,10 +136,9 @@ pub fn run(boards: &[Board], part: sim_core::cli::Part) -> Result<bool> {
             board.name, board.accepted_uc
         );
         if start == 0 {
-            for (name, uc) in plugged(board)? {
-                over |= uc > board.accepted_uc;
-                println!("  {name:40} {uc:6.2} uC");
-            }
+            let uc = worst(&plug_cases(board))?.1.charge_into_cell().0;
+            over |= uc > board.accepted_uc;
+            println!("  {:40} {uc:6.2} uC", "plugged in under load");
         }
         let cases: Vec<_> = shapes
             .iter()

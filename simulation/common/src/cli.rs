@@ -5,9 +5,7 @@ use std::process::ExitCode;
 
 #[derive(Clone, Copy, PartialEq, ValueEnum)]
 pub enum Product {
-    /// XC8110. JLCPCB solders the small parts.
-    Prod2Sm,
-    /// LP0701 MOSFET at the high, typical and low end of its threshold.
+    /// Page Turner: LP0701 MOSFET at the high, typical and low end of its threshold.
     Prod2Th,
     SplitLeft,
     SplitRight,

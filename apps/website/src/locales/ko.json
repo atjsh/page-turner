@@ -109,7 +109,7 @@
       },
       "types": {
         "board": "손납땜용",
-        "screw": "{{thread}} × {{length}}\u00a0mm 접시머리, 머리 {{head}}\u00a0mm",
+        "screw": "{{thread}} × {{length}}\u00a0mm 둥근머리",
         "nut": "{{thread}}",
         "foot": "접착식, {{length}}\u00a0×\u00a0{{width}}\u00a0×\u00a0{{height}}\u00a0mm"
       }
@@ -204,7 +204,6 @@
   "dimensions": { "description": "{{name}}의 외형과 세부, 단면, 허용 오차를 mm 단위로 그린 도면입니다.", "unit": "단위: mm, {{state}} 기준", "tolerances": "허용 오차, SLS PA12", "sheet": "도면 {{number}}, {{title}}" },
   "boards": {
     "description": "{{name}} 기판의 동박, 솔더 마스크, 실크스크린과 구멍을 층별로 보여 주는 도면입니다.",
-    "variant": "조립 안내에서 쓰는 기판, Prod2-TH",
     "left": "왼쪽",
     "right": "오른쪽",
     "stack": "모든 층",

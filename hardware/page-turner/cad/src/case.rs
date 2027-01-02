@@ -2,7 +2,6 @@
 //! then mirror each finished part so the slider is on the left.
 use crate::cap::cap;
 use cad::{bought::holder_plan, *};
-use indexmap::IndexMap;
 use rayon::prelude::*;
 use std::{f64::consts::PI, path::PathBuf, sync::LazyLock};
 
@@ -12,53 +11,39 @@ pub fn here() -> PathBuf {
         .unwrap()
         .join("enclosure")
 }
-pub static BOARDS: LazyLock<IndexMap<String, Board>> = LazyLock::new(|| {
-    let mut boards = IndexMap::new();
-    for name in ["prod2-sm", "prod2-th"] {
-        let path = here()
-            .parent()
-            .unwrap()
-            .join("pcb")
-            .join(name)
-            .join(format!("{name}.kicad_pcb"));
-        let pcb = Board::read(&path, PAGE_ORIGIN).unwrap_or_else(|err| panic!("{name}: {err:#}"));
-        assert_eq!(
-            pcb.parts["A1"].fab.first(),
-            Some(&[-8.89, 8.89, -10.4775, 10.4775]),
-            "{name}: expected a centred XIAO"
-        );
-        boards.insert(name.to_owned(), pcb);
-    }
-    let (sm, th) = (&boards["prod2-sm"], &boards["prod2-th"]);
-    assert_eq!(sm.thickness, th.thickness, "Different board thicknesses");
+pub static BOARD: LazyLock<Board> = LazyLock::new(|| {
+    let path = here()
+        .parent()
+        .unwrap()
+        .join("pcb/prod2-th/prod2-th.kicad_pcb");
+    let pcb = Board::read(&path, PAGE_ORIGIN).unwrap_or_else(|err| panic!("{err:#}"));
+    assert_eq!(
+        pcb.parts["A1"].fab.first(),
+        Some(&[-8.89, 8.89, -10.4775, 10.4775]),
+        "expected a centred XIAO"
+    );
     for name in ["A1", "BT1", "SW1", "SW2", "SW3"] {
         let key = matches!(name, "SW2" | "SW3");
-        let (a, b) = (&sm.parts[name], &th.parts[name]);
-        assert!(
-            (a.x, a.y, a.turn, &a.side) == (b.x, b.y, b.turn, &b.side)
-                && (!key || a.pads == b.pads),
-            "{name}: prod2-sm and prod2-th disagree on placement, side or holes"
-        );
         assert_eq!(
-            a.side,
+            pcb.parts[name].side,
             if key { "F.Cu" } else { "B.Cu" },
             "{name}: wrong side for case"
         );
     }
     assert!(
-        th.parts["A1"].turn == 180. && th.parts["SW1"].turn == 0.,
+        pcb.parts["A1"].turn == 180. && pcb.parts["SW1"].turn == 0.,
         "A1 and SW1 must face rear openings"
     );
-    boards
+    pcb
 });
 pub fn a1() -> &'static Part {
-    &BOARDS["prod2-th"].parts["A1"]
+    &BOARD.parts["A1"]
 }
 pub fn bt1() -> &'static Part {
-    &BOARDS["prod2-th"].parts["BT1"]
+    &BOARD.parts["BT1"]
 }
 fn power_x() -> f64 {
-    -BOARDS["prod2-th"].parts["SW1"].x
+    -BOARD.parts["SW1"].x
 }
 /// Where x = 0 of the slider's own frame lies.
 fn slider_x() -> f64 {
@@ -70,7 +55,7 @@ pub const CORNER: f64 = 7.55; // superellipse, see POWER
 // Heights. The board lies with its parts toward the floor.
 pub const BOARD_TOP: f64 = -2.;
 pub fn board() -> f64 {
-    BOARD_TOP - BOARDS["prod2-th"].thickness
+    BOARD_TOP - BOARD.thickness
 }
 pub const DECK: f64 = 1.95; // plate over the board that carries the keys
 pub const FLOOR: f64 = -9.91; // inside of the base, and the seam
@@ -87,8 +72,13 @@ const LEAD: f64 = 2.70;
 const END_GAP: f64 = 0.492;
 // Rear screw in the middle, half way between the USB port and the slider.
 const SCREW_X: f64 = 0.;
-const SCREW_Z: f64 = -6.92;
-pub const NUT_FACE: f64 = HALF - 2.20 - 1.50;
+pub const SCREW_Z: f64 = -6.92;
+pub const SEAT: f64 = HALF - 1.45; // under its head
+pub const HOLE: f64 = 2.28; // for its thread, in the rear wall
+pub const RECESS: f64 = 3.90; // for its head
+/// Where the boss of the frame meets the post of the base.
+pub const JOINT: f64 = HALF - 2.50;
+pub const NUT_FACE: f64 = JOINT - 1.20;
 pub const NUT_SLOT: f64 = 3.56;
 /// Post for the lanyard: its axis, the round at its inside and the middle of the openings.
 pub const POST: [f64; 4] = [20.30, 17.40, 0.80, (USB_Z[0] + USB_Z[1]) / 2.];
@@ -104,10 +94,7 @@ const HOOKS: [(f64, f64); 2] = [(-11.8, 0.), (-0.75, 0.5)];
 pub const LEFT: [(f64, f64, f64); 3] = [(-15.5, 1.1, 19.95), (0.4, 1.7, 20.35), (10., 1.7, 20.35)];
 
 pub fn bar(d: f64, y: f64, end: f64) -> M {
-    taper(d, y, end, d)
-}
-pub fn taper(d: f64, y: f64, end: f64, d2: f64) -> M {
-    M::cylinder(end - y, d / 2., d2 / 2., 72, false)
+    M::cylinder(end - y, d / 2., d / 2., 72, false)
         .rotate(-90., 0., 0.)
         .translate(SCREW_X, y, SCREW_Z)
 }
@@ -192,7 +179,7 @@ fn recesses(board: &Board) -> (f64, f64, [[f64; 4]; 2]) {
         let shoulders = lines().filter(|(a, b)| a[1] == b[1] && -side * a[0] > width);
         let y: Vec<_> = shoulders.map(|(a, _)| a[1]).collect();
         let &[a, b] = &y[..] else {
-            panic!("{}: expected one tab at each side", board.name)
+            panic!("expected one tab at each side")
         };
         let (mut a, mut b) = (a.min(b), a.max(b));
         let mut reach = board.edge.iter().map(|p| -side * p[0]).fold(0., f64::max);
@@ -202,14 +189,8 @@ fn recesses(board: &Board) -> (f64, f64, [[f64; 4]; 2]) {
         }
         [side, a - LEAD, b + GAP, reach + GAP]
     };
-    // This order too keeps the files the same.
-    let sides = if board.name == "prod2-sm" {
-        [-1., 1.]
-    } else {
-        [1., -1.]
-    };
     let end = board.edge.iter().map(|p| p[1]).fold(f64::MIN, f64::max) + END_GAP;
-    (width + GAP, end, sides.map(tab))
+    (width + GAP, end, [1., -1.].map(tab))
 }
 
 /// The bend of the tunnel for a lanyard, wider by `more`, as a whole ring round the post.
@@ -430,21 +411,13 @@ fn frame(pcb: &Board) -> M {
         body.cut(&block(18.0, tip, front, y + w + 0.45, -7.23, -4.95));
     }
 
-    let boss = block(
-        SCREW_X - 2.3,
-        SCREW_X + 2.3,
-        HALF - 2.2,
-        HALF - 1.0,
-        FLOOR,
-        -4.25,
-    );
+    let boss = block(SCREW_X - 3., SCREW_X + 3., JOINT, HALF - 1.0, FLOOR, -4.10);
     // Room for the round corner of the XIAO.
     let r = 1.905;
     let corner = rod(-a1().x - a - r, a1().y + rear - r, 2. * r + 0.8, FLOOR, 0.);
     body.add(&(&(&boss ^ &within) - &corner));
-    body.cut(&bar(2.28, HALF - 3., HALF + 1.));
-    body.cut(&taper(2.28, HALF - 0.72, HALF - 0.36, 3.00));
-    body.cut(&bar(3.44, HALF - 0.36, HALF + 1.));
+    body.cut(&bar(HOLE, HALF - 3., HALF + 1.));
+    body.cut(&bar(RECESS, SEAT, HALF + 1.));
     for key in ["SW2", "SW3"] {
         let mut holes: Vec<_> = pcb.parts[key]
             .pads
@@ -537,7 +510,7 @@ fn base(hook_gap: f64) -> M {
 
     // Post between slider and XIAO. The nut drops in from above, the screw pulls the
     // post against the boss in the rear wall. Its higher part also holds up the board.
-    let y = HALF - 2.2;
+    let y = JOINT;
     // Leave 1.04 mm cheeks and step down below the XIAO board.
     let (half, a) = (NUT_SLOT / 2., SCREW_X - 2.82);
     // The far wall catches a loose nut. The board closes the top on assembly.
@@ -729,9 +702,7 @@ fn slider(toe: f64, n: usize) -> M {
 /// Every printed part by its STL name, as on the finished keyboard.
 pub fn parts() -> Parts {
     let mut jobs: Vec<(String, Box<dyn Fn() -> M + Send + Sync>)> = vec![];
-    for (name, pcb) in BOARDS.iter() {
-        jobs.push((format!("{name}-frame"), Box::new(|| frame(pcb))));
-    }
+    jobs.push(("prod2-th-frame".into(), Box::new(|| frame(&BOARD))));
     for (name, gap) in HOOK_GAPS {
         jobs.push((name.into(), Box::new(move || base(gap))));
     }
@@ -740,7 +711,7 @@ pub fn parts() -> Parts {
     }
     for (kind, slot) in [("", 1.22), ("-tight", 1.12), ("-wide", 1.32)] {
         for (side, key, turn) in [("left", "SW2", 0.), ("right", "SW3", 180.)] {
-            let key = &BOARDS["prod2-th"].parts[key];
+            let key = &BOARD.parts[key];
             let draw = move || cap(key, slot).rotate(0., 0., turn);
             jobs.push((format!("cap-{side}{kind}"), Box::new(draw)));
         }

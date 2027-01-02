@@ -1296,6 +1296,7 @@ dependencies = [
  "clap",
  "glam 0.34.4",
  "indexmap",
+ "keyboard",
  "rayon",
  "serde_json",
 ]

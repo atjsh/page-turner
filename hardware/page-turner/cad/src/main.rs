@@ -19,7 +19,7 @@ struct Args {
 enum Job {
     /// Regenerate the published STL files.
     Prints,
-    /// Check printed parts and assembly motion on both boards.
+    /// Check printed parts and assembly motion.
     Check,
     /// Write the parts for the drawings of the assembly guides to var/manual.
     Guide,

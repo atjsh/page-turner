@@ -353,7 +353,7 @@ pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
         let switch = parts.take(&sw, &label(side, key))?;
         field(switch, "ID", id)?;
         field(switch, "MPN", "CPG1353S01D01-07")?;
-        field(switch, "Socket", "KH-PS-1702-35")?;
+        field(switch, "Socket", "CPG135001S30")?;
         parts.take(&diode, "1N4148")?;
         key_pins(&mut map, id, position, r, c - offset);
         used += 1;

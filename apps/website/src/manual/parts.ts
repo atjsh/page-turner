@@ -41,8 +41,8 @@ const lists: Record<string, List> = {
     columns: ['count'],
     parts: on('prod2-th', 'count', th),
     items: turnerItems,
-    // The other board, the resin base and keycaps for a tighter or wider fit.
-    spare: /^prod2-sm|^base-resin$|-(tight|wide)$/,
+    // The resin base and keycaps for a tighter or wider fit.
+    spare: /^base-resin$|-(tight|wide)$/,
     prints: [
       { picture: 'frame', of: /^prod2-th-frame$/ },
       { picture: 'base', of: /^base$/ },
