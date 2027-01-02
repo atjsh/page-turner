@@ -1,0 +1,20 @@
+// Page Turner SE: two keys without diodes at the first two lines of the matrix.
+/delete-node/ &positions;
+#include "../../../page-turner/boards/page_turner/layout.dtsi"
+/ {
+    model = "Page Turner SE";
+    compatible = "atjsh,page-turner-se";
+    chosen {
+        /delete-property/ zmk,matrix-transform;
+        zmk,physical-layout = &layout;
+    };
+};
+&layout { display-name = "Page Turner SE"; };
+&keys {
+    compatible = "zmk,kscan-gpio-direct";
+    /delete-property/ diode-direction;
+    /delete-property/ row-gpios;
+    /delete-property/ col-gpios;
+    input-gpios = <&gpio0 0 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                  <&gpio0 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+};

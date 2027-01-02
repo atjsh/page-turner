@@ -111,7 +111,11 @@ export function shades(model: Group, parts: Pick<Part, 'id' | 'name'>[], still: 
   model.updateMatrixWorld(true);
   const apart = (mesh: Mesh) => new BufferGeometry().setIndex(mesh.geometry.index).setAttribute('position', (mesh.geometry.attributes.position as BufferAttribute).clone()).applyMatrix4(mesh.matrixWorld);
   const outer = closed(model, parts);
-  const shapes = outer.filter(({ material }) => !(material as Material).transparent).map(apart);
+  // From the rear one looks straight into the port.
+  const inside = still.angle === undefined ? [] : model.children.filter(({ name }) => parts.some(part => part.id === name && boards.parts.includes(part.name)));
+  const port: Mesh[] = [];
+  for (const board of inside) board.traverse(mesh => { if (mesh instanceof Mesh) port.push(mesh); });
+  const shapes = [...outer, ...port].filter(({ material }) => !(material as Material).transparent).map(apart);
   const bytes: number[] = [];
 
   const { middle, size } = under(outer, still);

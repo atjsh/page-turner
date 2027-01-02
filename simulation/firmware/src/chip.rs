@@ -66,6 +66,8 @@ pub struct Io {
     inputs: u32,
     /// Closed switches, a mask of rows for each column.
     pub keys: [u8; 8],
+    /// The keys of the first column close the first pins to ground instead, without a matrix.
+    pub direct: bool,
     /// Level at each ADC pin as a part of the supply.
     pub analog: [f64; 2],
     /// Offset and noise of the converter in counts.
@@ -185,6 +187,7 @@ impl Chip {
                 edges: 0,
                 inputs: 0,
                 keys: [0; 8],
+                direct: false,
                 analog: [0.; 2],
                 offset: 0.,
                 noise: 1.5,
@@ -391,7 +394,9 @@ impl Io {
             level |= u32::from(high) << pin;
         }
         for (c, rows) in self.keys.iter().enumerate() {
-            if self.output(COLUMNS + c as u32) == Some(true) {
+            if self.direct {
+                level &= !(u32::from(*rows) << (8 * c));
+            } else if self.output(COLUMNS + c as u32) == Some(true) {
                 level |= u32::from(*rows);
             }
         }

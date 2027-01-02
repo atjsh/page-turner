@@ -1,0 +1,6 @@
+{
+  "board": { "count": 1 },
+  "switch": { "count": 2 },
+  "screw": { "thread": "M1.6", "length": 5, "count": 2 },
+  "nut": { "thread": "M1.6", "count": 2 }
+}

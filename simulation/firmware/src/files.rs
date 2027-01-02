@@ -13,6 +13,8 @@ pub struct Images {
     pub receiver: u32,
     /// By position in the keymap.
     pub keys: Vec<Place>,
+    /// Page Turner: two keys without a matrix.
+    pub direct: bool,
 }
 
 #[derive(Clone, Copy, Default)]
@@ -192,6 +194,25 @@ impl Images {
             sender: 0,
             receiver: 0,
             keys: keys(root, true)?,
+            direct: false,
+        })
+    }
+    /// Left and right arrow at the first two pins.
+    pub fn page(boot: &Path, file: &Path) -> Result<Self> {
+        let key = |row, arrow| Place {
+            row,
+            usage: [arrow; 2],
+            ..Place::default()
+        };
+        Ok(Self {
+            rom: rom(boot)?,
+            right: uf2(&fs::read(file)?)?,
+            left: vec![],
+            received: None,
+            sender: 0,
+            receiver: 0,
+            keys: vec![key(0, 80), key(1, 79)],
+            direct: true,
         })
     }
     pub fn split(&self) -> bool {
@@ -215,6 +236,7 @@ impl Images {
             sender: find(&left, "chosen_tx_buf")?,
             receiver: find(&right, "rx_buf")?,
             keys: keys(root, false)?,
+            direct: false,
         })
     }
 }

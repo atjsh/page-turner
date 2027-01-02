@@ -36,7 +36,7 @@ fn bodies(under: &[foot::Body]) -> M {
     union(&under.iter().map(one).collect::<Vec<_>>())
 }
 
-fn switch() -> Pieces {
+pub fn switch() -> Pieces {
     let lower = union(&[
         mx::lower(),
         mx::flange(0.),
@@ -55,7 +55,7 @@ pub(super) fn socket_body() -> M {
     bodies(&foot::mx(Socket::Usual).under[..3])
 }
 
-fn socket() -> Pieces {
+pub fn socket() -> Pieces {
     let mut tabs = foot::mx(Socket::Usual).under.split_off(3);
     for tab in &mut tabs {
         tab[4] = 0.3;

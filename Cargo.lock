@@ -1303,6 +1303,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "page-turner-se-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "glam 0.34.4",
+ "keyboard",
+ "keyboard-pro",
+ "page-turner-cad",
+ "pcb-check",
+ "rayon",
+ "roxmltree",
+ "tempfile",
+]
+
+[[package]]
 name = "pathfinder_geometry"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

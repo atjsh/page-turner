@@ -132,3 +132,20 @@
      bool continue_scan = false;
 
      for (int r = 0; r < config->rows; r++) {
+--- a/app/src/physical_layouts.c
++++ b/app/src/physical_layouts.c
+@@ -294,6 +294,14 @@ static void zmk_physical_layouts_kscan_process_msgq(struct k_work *item) {
+ 
+         LOG_DBG("Row: %d, col: %d, position: %d, pressed: %s", ev.row, ev.column, position,
+                 (pressed ? "true" : "false"));
++#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_se)
++        // One page for each press, however long, as on Page Turner.
++        if (!pressed) continue;
++        raise_zmk_position_state_changed((struct zmk_position_state_changed){
++            .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL, .state = true,
++            .position = position, .timestamp = k_uptime_get()});
++        pressed = false;
++#endif
+         raise_zmk_position_state_changed(
+             (struct zmk_position_state_changed){.source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
+                                                 .state = pressed,

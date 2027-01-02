@@ -19,6 +19,35 @@ static void unlock(struct k_work *work) {
 }
 
 void se_recover(void) { k_work_schedule(&recovery, K_MSEC(5)); }
+
+#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_se)
+#include <zephyr/retention/bootmode.h>
+#include <zephyr/sys/reboot.h>
+#include "../page-turner/keys.h"
+
+// The setup gestures of Page Turner on USB, before the computer sees the keyboard.
+static int read_gesture(void) {
+    static const struct gpio_dt_spec left = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(keys), input_gpios, 0);
+    static const struct gpio_dt_spec right = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(keys), input_gpios, 1);
+    gpio_pin_configure_dt(&left, GPIO_INPUT);
+    gpio_pin_configure_dt(&right, GPIO_INPUT);
+    k_msleep(15);
+    enum startup action = gesture(true, true, gpio_pin_get_dt(&left), gpio_pin_get_dt(&right));
+    struct confirmation c = {0};
+    for (int i = 0; action != NORMAL && i < 300; ++i) {
+        k_msleep(10);
+        if (!confirm(&c, action, true, gpio_pin_get_dt(&left), gpio_pin_get_dt(&right))) continue;
+        if (action == UPDATE) {
+            bootmode_set(BOOT_MODE_TYPE_BOOTLOADER); // the boot ROM opens its USB drive
+            sys_reboot(SYS_REBOOT_WARM);
+        }
+        se_recover();
+        break;
+    }
+    return 0;
+}
+SYS_INIT(read_gesture, APPLICATION, 0);
+#endif
 #else
 static const struct device *const gpio = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 enum { TX_OFF = 14, ENABLE = 15, PROBE = 16 };

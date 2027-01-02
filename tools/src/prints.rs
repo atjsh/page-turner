@@ -37,6 +37,18 @@ pub fn check_files(folder: &Path, dims: &Dims) -> Result<()> {
     Ok(())
 }
 
+/// Compares files that have the names of the parts, each fit with the same part.
+pub fn check_named(folder: &Path, dims: &Dims) -> Result<()> {
+    for entry in fs::read_dir(folder).with_context(|| folder.display().to_string())? {
+        let path = entry?.path();
+        let stem = path.file_stem().and_then(|s| s.to_str());
+        let stem = stem.context("file name")?;
+        let fit = stem.strip_suffix("-tight").or(stem.strip_suffix("-wide"));
+        compare(&path, fit.unwrap_or(stem), 3, dims)?;
+    }
+    Ok(())
+}
+
 /// Compares the slider and the covers that keyboards share. `cases` are the ends of the names of the parts of each case.
 pub fn check_shared(
     folder: &Path,

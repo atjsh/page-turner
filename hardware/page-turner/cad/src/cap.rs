@@ -29,10 +29,9 @@ fn dish() -> Vec<[f64; 2]> {
         .collect()
 }
 
-/// `slot` is the channel at the free ends of the posts. Nearer the root it is wider, so a slot
-/// printed too narrow bends the posts gently. The disc over them rests on the ring
-/// round the cross, 5.7 to 6.5 across, and keeps the cap level.
-pub fn cap(key: &Part, slot: f64) -> M {
+/// The outside of the cap at +x. `lift` moves the heights of its drawing, for other switches.
+/// Also its plan at the lower edge.
+pub fn outside(lift: impl Fn(f64) -> f64) -> (M, Vec<[f64; 2]>) {
     let dish = dish();
     let mut rings: Vec<Vec<[f64; 3]>> = vec![];
     // From x = a to b and y either way, with the radii of the corners at a and b.
@@ -51,6 +50,7 @@ pub fn cap(key: &Part, slot: f64) -> M {
             .collect();
         let front = half.iter().map(|&[x, y]| [x, -y]);
         let ring = front.chain(half.iter().rev().copied());
+        let z = lift(z);
         let high = |x| z + dished * (interpolate(x, &dish) - 11.);
         rings.push(ring.map(|[x, y]| [x, y, high(x)]).collect());
     };
@@ -112,9 +112,15 @@ pub fn cap(key: &Part, slot: f64) -> M {
             faces.extend([[c, b, a], [a + top, b + top, c + top]]);
         }
     }
-    let mut q = solid(&rings.concat(), &faces);
+    let foot = rings[6].iter().map(|&[x, y, _]| [x, y]).collect();
+    (solid(&rings.concat(), &faces), foot)
+}
 
-    let foot: Vec<_> = rings[6].iter().map(|&[x, y, _]| [x, y]).collect();
+/// `slot` is the channel at the free ends of the posts. Nearer the root it is wider, so a slot
+/// printed too narrow bends the posts gently. The disc over them rests on the ring
+/// round the cross, 5.7 to 6.5 across, and keeps the cap level.
+pub fn cap(key: &Part, slot: f64) -> M {
+    let (mut q, foot) = outside(|z| z);
     let inside = offset(&C::from_simple_polygon(&foot).hull(), -1.25, 36);
     let inside = &inside + &rect(13.7, 32.8 + 2. * CAPS, 8.68, 0., 0.48);
     q.cut(&prism(&inside, 1.0, 6.67));

@@ -1,5 +1,6 @@
 import type { Product } from '../sequence';
 import { plan } from '../boards';
+import pageTurnerSE from './page-turner-se';
 import pageTurner from './page-turner';
 import solidKeyboard120SE from './solid-keyboard-120-se';
 import solidKeyboard120 from './solid-keyboard-120';
@@ -16,7 +17,7 @@ import splitKeyboardPro from './split-keyboard-pro';
 
 // All products, line by line, in the order of the menu and the home page.
 export const products: Product[] = [
-  pageTurner, splitKeyboard120SE, splitKeyboard120, solidKeyboard120SE, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir,
+  pageTurnerSE, pageTurner, splitKeyboard120SE, splitKeyboard120, solidKeyboard120SE, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir,
   splitKeyboardProSE, splitKeyboardPro, solidKeyboardProSE, solidKeyboardPro,
 ];
 

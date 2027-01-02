@@ -19,7 +19,7 @@ pub struct Key<'a> {
 
 fn kind(p: &Part) -> &str {
     match &p.id[..1] {
-        _ if p.id == super::se::BUTTON => "SW_Push",
+        _ if p.id.starts_with("SW") => "SW_Push",
         "C" => "C",
         "R" => "R",
         "D" => "D_Schottky",
@@ -256,6 +256,7 @@ pub fn schematic(name: &str, title: &str, library: &str, parts: &[Part], matrix:
             "D94" => [55., 174.],
             "J3" => [350., 60.],
             super::se::BUTTON => [545., 327.],
+            "SW2" | "SW3" => [330.2 + 43.18 * (i - 1) as f64, 50.8],
             _ if p.id.starts_with("TP") => [335. + 42. * i as f64, 327.],
             _ => [
                 32. + 48. * (i % 6) as f64,

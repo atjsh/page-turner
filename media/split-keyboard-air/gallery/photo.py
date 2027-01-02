@@ -54,39 +54,7 @@ def wire(slug):
         return []
     if not cables:
         raise ValueError("Use --cables, or nothing is connected")
-    known = set(bpy.data.objects)
-    bpy.ops.wm.obj_import(filepath=str(cables / f"{slug}.obj"), global_scale=1000)
-    found = [o for o in bpy.data.objects if o not in known]
-    # The colours are those of cables.ts.
-    for name, colour, metallic, rough in (("metal", 0xB9BCC2, 1, 0.35), ("rubber", 0x33363B, 0, 0.62), ("fading", 0x33363B, 0, 0.62)):
-        m = bpy.data.materials.new(f"Cable {name}")
-        m.use_nodes = True
-        surf = m.node_tree.nodes["Principled BSDF"].inputs
-        rgb = [((colour >> shift & 255) / 255 + 0.055) / 1.055 for shift in (16, 8, 0)]
-        surf["Base Color"].default_value = (*(c**2.4 for c in rgb), 1)
-        surf["Metallic"].default_value, surf["Roughness"].default_value = metallic, rough
-        if name == "fading":  # cable.ts says how much of it shows, of its outside only
-            nodes, link = m.node_tree.nodes, m.node_tree.links.new
-            across, side = nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeMath")
-            side.operation = "GREATER_THAN"
-            less = nodes.new("ShaderNodeMath")
-            less.operation = "MULTIPLY"
-            link(nodes.new("ShaderNodeUVMap").outputs[0], across.inputs[0])
-            side.inputs[0].default_value = 0.5
-            link(nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], side.inputs[1])
-            link(across.outputs["X"], less.inputs[0])
-            link(side.outputs[0], less.inputs[1])
-            link(less.outputs[0], surf["Alpha"])
-        for o in found:
-            if o.name.startswith(name):
-                o.data.materials.clear()
-                o.data.materials.append(m)
-    for o in found:
-        # A cable that fades has the shadow of a thinner one inside it.
-        o.visible_camera = not o.name.startswith("shadow")
-        o.visible_shadow = not o.name.startswith("fading")
-    bpy.context.view_layer.update()
-    return found
+    return photo.wires(cables / f"{slug}.obj")
 
 
 def model(s, halves, widest):
@@ -169,21 +137,10 @@ def model(s, halves, widest):
     place = Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)
     for o in parts:
         o.matrix_world = place @ o.matrix_world
-    nylon = bpy.data.materials[s["finish material"]]
-    for node in nylon.node_tree.nodes:
+    for node in bpy.data.materials[s["finish material"]].node_tree.nodes:
         if node.type == "BSDF_PRINCIPLED":  # the light enters less deep, too
             node.inputs["Subsurface Scale"].default_value *= scale / 1000
-    for mesh in {o.data for o in parts}:
-        # Shading for a still picture: flat faces stay flat, only the rounded edges turn the light.
-        mesh.normals_split_custom_set([(0, 0, 0)] * len(mesh.loops))
-        mesh.shade_smooth()
-        mesh.set_sharp_from_angle(angle=radians(38))
-        for i, material in enumerate(mesh.materials):
-            if material not in known and material.name.startswith("White nylon"):
-                mesh.materials[i] = nylon
-    for o in parts:
-        flat = o.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
-        flat.keep_sharp, flat.weight = True, 100
+    photo.finish(s, parts, known)
     s.objects["Backdrop"].location.z = -0.01
     return scale
 

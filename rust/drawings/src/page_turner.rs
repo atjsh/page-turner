@@ -1,9 +1,10 @@
 //! The sheets of Page Turner. Everything is measured on the model.
 use crate::bought::*;
 use crate::figure::Side::*;
-use crate::figure::{Crop, Figure, Words, around, contour, mm, same, words};
-use crate::model::{Loop, Model, P2, P3, Span, crossings};
+use crate::figure::{Crop, Figure, Words, around, mm, same, words};
+use crate::model::{Loop, Model, P2, P3, Span};
 use crate::sheet::{Area, Book, Sheet, grid, letter};
+use crate::two_keys::{corner, edge, lanyard, mouth, plug, press, ways};
 use crate::view::{BOTTOM, FRONT, LEFT, Look, REAR, TOP};
 use anyhow::{Context, Result};
 
@@ -89,7 +90,7 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
     let (u, p, s) = (usb.middle(), power.middle(), screw.middle());
     let rear = |q: P2| [q[0], y1, q[1]];
     // The hole for the lanyard goes through the corner, from the rear wall to the left one.
-    let cord = lanyard(m, [x0, y1])?;
+    let cord = lanyard(m, "Frame", [x0, y1])?;
 
     let mut figures = Vec::new();
     let view = |name: &str, en: &str, ko: &str, look: Look| {
@@ -173,134 +174,19 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
     }
 
     // Corner and edge.
-    let plan = m.cut(&["Right keycap"], 2, under + 1.5)?;
-    let crop = Crop::Box(Span::of([[x1 - 10., -y0], [x1, -y0 - 10.]]));
-    let mut f = Figure::detail(
-        m,
-        "corner",
-        letter(["Detail", "상세"], 'C'),
-        8.,
-        TOP,
-        &OUTSIDE,
-        crop,
-    )?;
-    let curve = contour(&plan, (0, 1.), 0.03, 0.8, |p| {
-        p[0] > x1 - 9. && p[1] < y0 + 9.
-    });
-    let curve: Vec<P3> = curve.iter().map(|p| [p[0], p[1], top]).collect();
-    f.steps(
-        Above,
-        [x1, y0, 0.],
-        &[&curve[..], &[[x1, y0 + 9., 0.]]].concat(),
-    );
-    f.steps(
-        Right,
-        [x1, y0, 0.],
-        &[&curve[..], &[[x1 - 9., y0, 0.]]].concat(),
-    );
-    figures.push(f);
+    figures.push(corner(m, "Right keycap", &OUTSIDE)?);
 
-    let across = m.cut(
-        &[&CASE[..], &["Right keycap"], &["Right foot"]].concat(),
-        1,
-        0.,
-    )?;
-    let crop = Crop::Box(Span::of([[x1 - 8., -desk], [x1 + 0.4, -top - 0.3]]));
     let parts: Vec<&str> = all
         .iter()
         .filter(|p| !p.starts_with("Board/fine"))
         .copied()
         .collect();
-    let mut f = Figure::section(
-        m,
-        "edge",
-        letter(["Detail", "상세"], 'D'),
-        5.,
-        FRONT,
-        &parts,
-        [0.; 3],
-        Some(crop),
-    )?;
-    f.hatched = PRINTED.to_vec();
-    f.frame.low[1] = -top;
-    let edge = contour(&across, (0, 1.), 0.05, 0.35, |p| {
-        p[0] > x1 - 2.4 && (p[1] < under - 0.3 || p[1] > under - 0.04)
-    });
-    let edge: Vec<P3> = edge.iter().map(|p| [p[0], 0., p[1]]).collect();
-    f.steps(
-        Right,
-        [0., 0., desk],
-        &[&edge[..], &[[feet.middle()[0], 0., desk]]].concat(),
-    );
-    f.steps(
-        Below,
-        [x1, 0., 0.],
-        &edge
-            .iter()
-            .filter(|p| p[2] < base.low[2] + 4.)
-            .copied()
-            .collect::<Vec<_>>(),
-    );
-    f.steps(
-        Above,
-        [x1, 0., 0.],
-        &edge
-            .iter()
-            .filter(|p| p[2] >= base.low[2] + 4.)
-            .copied()
-            .collect::<Vec<_>>(),
-    );
-    figures.push(f);
+    let foot = feet.middle()[0];
+    let solid = [&CASE[..], &["Right keycap", "Right foot"]].concat();
+    figures.push(edge(m, &solid, &parts, &PRINTED, foot)?);
 
     // The port.
-    let crop = Crop::Circle([-u[0], -u[1]], 8.5);
-    let mut f = Figure::detail(
-        m,
-        "port",
-        letter(["Detail", "상세"], 'E'),
-        5.,
-        REAR,
-        &OUTSIDE,
-        crop,
-    )?;
-    f.dim(Below, rear([usb.low[0], u[1]]), rear([usb.high[0], u[1]]));
-    f.dim(
-        Right,
-        rear([usb.low[0] + 2., usb.low[1]]),
-        rear([usb.low[0] + 2., usb.high[1]]),
-    );
-    let housing = crate::figure::round(
-        Span {
-            low: [u[0] - PLUG_WIDE / 2., u[1] - PLUG_HIGH / 2.],
-            high: [u[0] + PLUG_WIDE / 2., u[1] + PLUG_HIGH / 2.],
-        },
-        1.5,
-    );
-    let housing: Vec<P3> = housing.iter().map(|&p| rear(p)).collect();
-    f.ghost(&[&housing[..], &housing[..1]].concat());
-    f.dim(
-        Above,
-        rear([u[0] - PLUG_WIDE / 2., u[1]]),
-        rear([u[0] + PLUG_WIDE / 2., u[1]]),
-    );
-    f.dim(
-        Left,
-        rear([u[0], u[1] - PLUG_HIGH / 2.]),
-        rear([u[0], u[1] + PLUG_HIGH / 2.]),
-    );
-    let (at, r) = radius(u[0], u[1])?;
-    f.note(
-        rear(at),
-        [format!("4× R{}", mm(r)), format!("4× R{}", mm(r))],
-        [1., 1.],
-    );
-    f.flag(
-        rear([u[0] + 3., u[1] + PLUG_HIGH / 2.]),
-        2,
-        words("plug", "플러그"),
-        [-0.6, -1.],
-    );
-    figures.push(f);
+    figures.push(mouth(m, &OUTSIDE, usb, radius(u[0], u[1])?, y1, 2)?);
 
     let mut f = Figure::section(
         m,
@@ -318,18 +204,7 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
     f.hatched = PRINTED.to_vec();
     f.frame = Span::of([f.at([0., y0, desk]), f.at([0., y1, top])]);
     let (low, high) = (u[1] - PLUG_HIGH / 2., u[1] + PLUG_HIGH / 2.);
-    f.ghost(&[
-        [0., y1 + 16., low],
-        [0., y1, low],
-        [0., y1, high],
-        [0., y1 + 16., high],
-    ]);
-    let (tip, a, b) = (
-        y1 - SHELL_LONG,
-        u[1] - SHELL_HIGH / 2.,
-        u[1] + SHELL_HIGH / 2.,
-    );
-    f.ghost(&[[0., y1, a], [0., tip, a], [0., tip, b], [0., y1, b]]);
+    plug(&mut f, y1, u[1]);
     f.dim(Below, [0., port.high[1], desk], [0., y1, desk]);
     f.dim(Right, [0., y1, desk], [0., y1, low]);
     f.dim(Right, [0., y1, low], [0., y1, high]);
@@ -412,53 +287,7 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
     figures.push(f);
 
     // The hole for the lanyard from the side, and its way through the corner.
-    let side = [0., cord.side[0], cord.side[1]];
-    let crop = Crop::Circle(LEFT.flat(side), 3.4);
-    let mut f = Figure::detail(
-        m,
-        "lanyard",
-        letter(["Detail", "상세"], 'J'),
-        8.,
-        LEFT,
-        &OUTSIDE,
-        crop,
-    )?;
-    f.dim(
-        Below,
-        [x0, cord.channel[1][0], side[2]],
-        [x0, cord.channel[1][1], side[2]],
-    );
-    f.dim(
-        Right,
-        [x0, side[1], cord.height[0]],
-        [x0, side[1], cord.height[1]],
-    );
-    figures.push(f);
-
-    let crop = Crop::Box(Span::of([[x0 - 0.1, -y1 - 0.1], [x0 + 9., -y1 + 11.]]));
-    let mut f = Figure::section(
-        m,
-        "way",
-        letter(["Detail", "상세"], 'K'),
-        8.,
-        TOP,
-        &all,
-        [0., 0., u[1]],
-        Some(crop),
-    )?;
-    f.hatched = PRINTED.to_vec();
-    f.frame = Span::of([f.at([x0, y1 - 11., 0.]), f.at([x0 + 9., y1, 0.])]);
-    f.dim(
-        Above,
-        [cord.channel[0][0], y1 - 1.9, 0.],
-        [cord.channel[0][1], y1 - 1.9, 0.],
-    );
-    f.dim(
-        Left,
-        [x0 + 1.2, cord.channel[1][0], 0.],
-        [x0 + 1.2, cord.channel[1][1], 0.],
-    );
-    figures.push(f);
+    figures.extend(ways(m, &cord, &OUTSIDE, &all, &PRINTED, u[1], [x0, y1])?);
 
     // A foot in its groove.
     let crop = Crop::Box(Span::of([
@@ -534,38 +363,13 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
         [other.high[0] + 2., 0., desk + 2.5],
         'L',
     );
-    // The top of a key: its ends, its lowest point, and the same pressed.
-    let cap = m.cut(&["Right keycap"], 1, 0.)?;
-    let mut surface = contour(&cap, (1, 1.), 0.01, 0.05, |p| p[1] > under + 4.);
-    surface.sort_by(|a, b| a[0].total_cmp(&b[0]));
-    let face: Vec<P2> = surface
-        .iter()
-        .filter(|p| p[1] > top - 0.6)
-        .copied()
-        .collect();
-    let low = face
-        .iter()
-        .min_by(|a, b| a[1].total_cmp(&b[1]))
-        .context("no key top")?;
-    f.dim(Right, [low[0], 0., low[1]], [right.high[0], 0., top]);
-    let (from, to) = (face[0][0], face[face.len() - 1][0]);
-    f.dim(Above, [from, 0., top - 0.5], [to, 0., top - 0.5]);
-    let pressed: Vec<P3> = surface
-        .iter()
-        .map(|q| [q[0], 0., q[1] - ISLET.travel])
-        .collect();
-    f.ghost(&pressed);
-    f.dim(
-        Left,
-        [left.low[0], 0., top],
-        [left.low[0], 0., top - ISLET.travel],
-    );
-    let neck = m.cut(&["Frame"], 1, 0.)?;
-    let ledge = contour(&neck, (0, 1.), 0.05, 0.3, |p| {
-        p[1] > -4. && p[1] < under - 0.3
-    });
-    let ledge = ledge.iter().map(|p| p[1]).fold(f64::MIN, f64::max);
-    f.dim(Right, [x1, 0., ledge], [x1, 0., under]);
+    press(
+        &mut f,
+        m,
+        ["Left keycap", "Right keycap"],
+        "Frame",
+        ISLET.travel,
+    )?;
     figures.push(f);
 
     let mut f = Figure::view(
@@ -723,49 +527,5 @@ pub fn book(m: &Model, state: String) -> Result<Book> {
             ),
         ],
         tables: Vec::new(),
-    })
-}
-
-struct Cord {
-    /// The middle of the opening in the rear wall, x and z, and in the side, y and z.
-    rear: P2,
-    side: P2,
-    /// From where to where it is open in the rear wall and in the side.
-    channel: [P2; 2],
-    /// From where to where it is open upwards.
-    height: P2,
-}
-
-/// Where the hole through the corner opens: the gaps in the walls, a little inside of their faces.
-fn lanyard(m: &Model, [x0, y1]: P2) -> Result<Cord> {
-    let z = m.span(&["Lanyard in"])?.middle()[2].clamp(-9., -5.);
-    let level = m.cut(&["Frame"], 2, z)?;
-    // Free pieces of a line through the frame.
-    let free = |loops: &[Loop], axis: usize, at: f64, low: f64, high: f64| -> Result<P2> {
-        let all = crossings(loops, axis, at);
-        let gap = all
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .collect::<Vec<_>>()
-            .windows(2)
-            .map(|w| [w[0][1], w[1][0]])
-            .find(|g| g[0] > low && g[1] < high);
-        gap.context("no hole for the lanyard")
-    };
-    let rear = free(&level, 0, y1 - 1.9, x0, x0 + 8.)?;
-    let side = free(&level, 1, x0 + 1.2, y1 - 8.5, y1)?;
-    let height = |axis: usize, at: f64, place: f64| -> Result<P2> {
-        let cut = m.cut(&["Frame"], axis, at)?;
-        free(&cut, 1, place, -11., -3.)
-    };
-    let up = height(1, y1 - 1.9, (rear[0] + rear[1]) / 2.)?;
-    let other = height(0, x0 + 1.2, (side[0] + side[1]) / 2.)?;
-    let half = |g: P2| (g[0] + g[1]) / 2.;
-    Ok(Cord {
-        rear: [half(rear), half(up)],
-        side: [half(side), half(other)],
-        channel: [rear, side],
-        height: other,
     })
 }

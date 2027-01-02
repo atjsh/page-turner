@@ -31,9 +31,9 @@ export function angles(from: Vector3) {
   return { angle: 180 - MathUtils.radToDeg(theta), elevation: 90 - MathUtils.radToDeg(phi) };
 }
 
-/** The camera of the still pictures: 94 mm lens on a 36 mm frame, 3:2, from the front. */
-export const photo = ({ width, middle, elevation }: Still) => ({
-  angle: 180, elevation, distance: 0.001 * width * 94 / 36, target: new Vector3(0, 0.001 * middle, 0),
+/** The camera of the still pictures: 94 mm lens on a 36 mm frame, 3:2. */
+export const photo = ({ width, middle, elevation, angle = 180 }: Still) => ({
+  angle, elevation, distance: 0.001 * width * 94 / 36, target: new Vector3(0, 0.001 * middle, 0),
 });
 
 /** The studio of the still picture, for light from all sides. One lamp leaves a share of its light to the one with the shadows. */

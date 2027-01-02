@@ -105,16 +105,16 @@ const Q: usize = 16;
 fn letter_m(rig: &Rig) -> usize {
     if rig.images.split() { 50 } else { 49 }
 }
-const F12: u8 = 0x45;
+pub(super) const F12: u8 = 0x45;
 
-fn bind(rig: &mut Rig, behavior: u64, usage: u8) -> Result<()> {
+pub(super) fn bind(rig: &mut Rig, position: usize, behavior: u64, usage: u8) -> Result<()> {
     let binding = [
         studio::number(1, behavior),
         studio::number(2, 0x7_0000 | u64::from(usage)),
     ];
     let request = [
         studio::number(1, 0),
-        studio::number(2, Q as u64),
+        studio::number(2, position as u64),
         studio::message(3, &binding),
     ];
     let answer = studio::ask(rig, 5, studio::message(2, &request))?;
@@ -126,7 +126,7 @@ fn bind(rig: &mut Rig, behavior: u64, usage: u8) -> Result<()> {
     Ok(())
 }
 
-fn save(rig: &mut Rig) -> Result<()> {
+pub(super) fn save(rig: &mut Rig) -> Result<()> {
     let answer = studio::ask(rig, 5, studio::number(4, 1))?;
     ensure!(
         matches!(
@@ -139,7 +139,7 @@ fn save(rig: &mut Rig) -> Result<()> {
     Ok(())
 }
 
-fn is_open(rig: &mut Rig) -> Result<bool> {
+pub(super) fn is_open(rig: &mut Rig) -> Result<bool> {
     let answer = studio::ask(rig, 3, studio::number(2, 1))?;
     Ok(matches!(
         studio::find(&answer, &[2]),
@@ -165,7 +165,7 @@ pub fn held_at_start(images: &Arc<Images>) -> Result<bool> {
     Ok(open && received(&rig, 0).is_empty() && press_works(&mut rig, m))
 }
 
-/// Opens the serial port, holds Fn and M for 3 s and returns the number of the behavior of a plain key.
+/// Opens the serial port, holds Fn and M for 3 s and returns the number of the behavior of Q.
 fn unlock(rig: &mut Rig) -> Result<u64> {
     let t = rig.t;
     rig.right.io.host.port(true, t);
@@ -181,6 +181,11 @@ fn unlock(rig: &mut Rig) -> Result<u64> {
     rig.key(rig.t + 5 * MS, f, false);
     rig.run(50 * MS);
     ensure!(is_open(rig)?, "Studio stays locked");
+    plain(rig, Q)
+}
+
+/// The number of the behavior of a plain key.
+pub(super) fn plain(rig: &mut Rig, position: usize) -> Result<u64> {
     let map = studio::ask(rig, 5, studio::number(1, 1))?;
     let Some(studio::Value::Bytes(layer)) = studio::find(&map, &[1, 1]) else {
         anyhow::bail!("no layer")
@@ -194,7 +199,7 @@ fn unlock(rig: &mut Rig) -> Result<u64> {
         "{} bindings",
         bindings.len()
     );
-    let studio::Value::Bytes(q) = &bindings[Q].1 else {
+    let studio::Value::Bytes(q) = &bindings[position].1 else {
         anyhow::bail!("binding")
     };
     match studio::find(q, &[1]) {
@@ -207,7 +212,7 @@ fn unlock(rig: &mut Rig) -> Result<u64> {
 pub fn change_key(ready: &Rig) -> Result<bool> {
     let mut rig = ready.clone();
     let behavior = unlock(&mut rig)?;
-    bind(&mut rig, behavior, F12)?;
+    bind(&mut rig, Q, behavior, F12)?;
     save(&mut rig)?;
     rig.power_cycle();
     ensure!(
@@ -243,7 +248,7 @@ pub fn erase(ready: &Rig, slow: bool) -> Result<Wear> {
     let (begin, before) = (rig.t, rig.right.io.flash.erases.len());
     let mut saves = 0;
     while rig.right.io.flash.erases.len() == before {
-        bind(&mut rig, behavior, F12 - (saves % 2) as u8)?;
+        bind(&mut rig, Q, behavior, F12 - (saves % 2) as u8)?;
         save(&mut rig)?;
         saves += 1;
         ensure!(saves < 2000, "no erase after {saves} saves");
@@ -303,7 +308,7 @@ pub fn right_update(ready: &Rig, position: usize) -> Option<u64> {
     .then(|| rig.t - t)
 }
 
-fn is_boot_rom(seen: &Seen) -> bool {
+pub(super) fn is_boot_rom(seen: &Seen) -> bool {
     matches!(seen, Seen::Descriptor(0x100, d) if d.len() == 18 && d[8..12] == [0x8a, 0x2e, 3, 0])
 }
 

@@ -63,7 +63,7 @@ pub const FLOOR: f64 = -9.91; // inside of the base, and the seam
 pub const CAPS: f64 = HALF - 18.75;
 const POWER: f64 = 2.8; // superellipse corners
 const WALL: f64 = 1.02; // thinnest wall of the frame; the printer asks for 1.0
-const UNDER: f64 = FLOOR - 1.60;
+pub const UNDER: f64 = FLOOR - 1.60;
 const USB_Z: [f64; 2] = [-8.845, -4.625]; // opening
 const KNOB_Z: f64 = -7.04;
 // Clearance at the sides and rear, extra room at the front to tip the board in.
@@ -119,7 +119,7 @@ pub fn corner(t: f64) -> [f64; 2] {
     [a * f, b * f]
 }
 /// Four such corners of n points as (sign, corner) of x and y.
-fn corners(n: usize) -> impl Iterator<Item = [(f64, f64); 2]> {
+pub fn corners(n: usize) -> impl Iterator<Item = [(f64, f64); 2]> {
     [(1., 1.), (-1., 1.), (-1., -1.), (1., -1.)]
         .into_iter()
         .flat_map(move |(sx, sy)| {
@@ -130,7 +130,7 @@ fn corners(n: usize) -> impl Iterator<Item = [(f64, f64); 2]> {
             })
         })
 }
-fn neck(w: f64, d: f64, r: f64) -> C {
+pub fn neck(w: f64, d: f64, r: f64) -> C {
     let v: Vec<_> = corners(24)
         .map(|[(sx, a), (sy, b)]| [sx * (w / 2. - r + r * a), sy * (d / 2. - r + r * b)])
         .collect();
@@ -161,7 +161,7 @@ fn skin(rings: &[[f64; 3]], wall: bool) -> M {
     loft(&points, rings.len())
 }
 /// A solid through closed rings of points, the first and the last one flat.
-fn loft(points: &[[f64; 3]], rings: usize) -> M {
+pub fn loft(points: &[[f64; 3]], rings: usize) -> M {
     let n = points.len() / rings;
     let top = (points.len() - n) as u32;
     let ends = (1..n as u32 - 1).flat_map(|i| [[0, i + 1, i], [top, top + i, top + i + 1]]);
@@ -208,7 +208,7 @@ fn turned(q: &M) -> M {
 ///
 /// The post, floor and roof of the tunnel belong to the frame, which alone carries the lanyard.
 /// They end 0.5 before the cut corner of the board, which comes in from below.
-fn lanyard(outer: &M) -> [M; 2] {
+pub fn lanyard(outer: &M) -> [M; 2] {
     let ([x, y, r, z], [w, h]) = (POST, OPENING);
     let mid = r + w / 2.;
     // A straight end to the rear. Its edge outside is round and follows the skin.
@@ -259,7 +259,8 @@ fn shield() -> M {
     &(&prism(&plan, FLOOR - 0.1, board() - 0.60) - &room) - &tip
 }
 
-fn frame(pcb: &Board) -> M {
+/// The outside of the frame from the seam to its shoulder.
+pub fn frame_skin() -> M {
     let mut rings = vec![
         [FLOOR, 0.40, 0.50],
         [-9.68, 0.205, 0.42],
@@ -275,7 +276,10 @@ fn frame(pcb: &Board) -> M {
         let [a, b] = corner(t);
         [-1.41 + 0.86 * b, 0.86 * (1. - a), 0.35 * (1. - a)]
     }));
-    let outer = skin(&rings, true);
+    skin(&rings, true)
+}
+fn frame(pcb: &Board) -> M {
+    let outer = frame_skin();
     let mut body = outer.clone();
 
     let slot = |[side, y, end, reach]: [f64; 4]| {
@@ -458,7 +462,8 @@ fn root(x: f64, end: f64, y: f64, side: f64, radius: f64) -> M {
     along_x(&arc, x, end)
 }
 
-fn base(hook_gap: f64) -> M {
+/// The outside of the base below the seam.
+pub fn base_skin() -> M {
     // Rounded lower edge, a full wall up to the seam.
     let mut rings: Vec<_> = linspace(0., 1., 24)
         .map(|f| {
@@ -472,7 +477,10 @@ fn base(hook_gap: f64) -> M {
         })
         .collect();
     rings.extend([[FLOOR - 0.03, 0.56, 0.53], [FLOOR, 0.60, 0.58]]);
-    let mut s = skin(&rings, false);
+    skin(&rings, false)
+}
+fn base(hook_gap: f64) -> M {
+    let mut s = base_skin();
 
     for (y, d) in HOOKS {
         let (y, end) = (y - 1.9, y + 1.9);

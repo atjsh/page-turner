@@ -488,7 +488,8 @@ impl Board {
                     let (at, half) = (p.at[k] + q.at[k], (q.size[k] / 2. - inset).max(0.005));
                     [um(at - half), um(at + half)]
                 });
-                out += &format!("  (via_keepout v{i} (rect B.Cu {a} {c} {b} {d}))\n");
+                let layer = if se::front(p) { "F.Cu" } else { "B.Cu" };
+                out += &format!("  (via_keepout v{i} (rect {layer} {a} {c} {b} {d}))\n");
             }
         }
         if self.r != 0 {

@@ -1,11 +1,7 @@
 //! cargo run --release -p page-turner-cad -- prints | check | guide | web
-mod cap;
-mod case;
-mod check;
-mod guide;
-mod web;
 use anyhow::Result;
 use clap::{Parser, Subcommand};
+use page_turner_cad::{case, check, guide, web};
 
 #[derive(Parser)]
 struct Args {

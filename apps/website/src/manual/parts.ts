@@ -7,7 +7,9 @@ import right from '../../../../hardware/split-keyboard-air/pcb/right/right.kicad
 import solid from '../../../../hardware/solid-keyboard-air/pcb/solid/solid.kicad_sch?raw';
 import board from '../../../../hardware/keyboard/pcb/board/board.kicad_sch?raw';
 import layout from '../../../../hardware/keyboard/pcb/board/board.kicad_pcb?raw';
+import turnerSE from '../../../../hardware/page-turner-se/pcb/board/board.kicad_sch?raw';
 import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
+import turnerSEItems from '../../../../hardware/page-turner-se/manual/parts.json';
 import splitItems from '../../../../hardware/split-keyboard-air/manual/parts.json';
 import solidItems from '../../../../hardware/solid-keyboard-air/manual/parts.json';
 import solidKeys from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
@@ -63,6 +65,25 @@ const lists: Record<string, List> = {
       { picture: 'screw' },
       { picture: 'nut' },
       { picture: 'foot' },
+    ]],
+  },
+  // The assembled board comes with all parts that have an LCSC number.
+  'page-turner-se': {
+    columns: ['count'],
+    parts: on('board', 'count', turnerSE).filter(part => !part.LCSC && !String(part.Reference).startsWith('TP')),
+    items: turnerSEItems,
+    spare: /-(tight|wide)$/,
+    prints: [
+      { picture: 'frame', of: /^frame$/ },
+      { picture: 'base', of: /^base$/ },
+      { picture: 'caps', of: /^cap-(left|right)$/ },
+    ],
+    tables: [[
+      { picture: 'board' },
+      { picture: 'socket', of: / SW[23]$/, show: 'MPN', maker: 'Kailh' },
+      { picture: 'switch' },
+      { picture: 'screw' },
+      { picture: 'nut' },
     ]],
   },
   'split-keyboard-air': {
@@ -211,7 +232,7 @@ for (const { slug, viewer } of products) {
 
 // A new part or print must not be missed.
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-pro-se': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120', 'split-keyboard-120-se': 'solid-keyboard-120', 'solid-keyboard-120-se': 'solid-keyboard-120' };
+const like: Record<string, string> = { 'page-turner-se': 'page-turner', 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-pro-se': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120', 'split-keyboard-120-se': 'solid-keyboard-120', 'solid-keyboard-120-se': 'solid-keyboard-120' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
@@ -233,7 +254,7 @@ function type(part: Item, { show = 'Value', maker }: Row) {
 export function partTable(language: Language, slug: string, table: number | 'prints') {
   const t = speak(language, 'lists');
   const list = lists[slug];
-  const words = slug === 'page-turner' ? [slug] : [slug, slug.replace(/^split-/, 'solid-'), slug.replace(/^split-/, 'solid-').replace(/-se$/, ''), 'split-keyboard-air'];
+  const words = slug.startsWith('page-turner') ? [slug, 'page-turner', 'solid-keyboard-pro', 'split-keyboard-air'] : [slug, slug.replace(/^split-/, 'solid-'), slug.replace(/^split-/, 'solid-').replace(/-se$/, ''), 'split-keyboard-air'];
   const name = ({ picture, name = picture }: Row, refs = '') => t(words.map(id => `${id}.names.${name}`), { defaultValue: refs, refs });
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
@@ -259,7 +280,7 @@ export function partTable(language: Language, slug: string, table: number | 'pri
     return [name(row, refs), t(words.map(id => `${id}.types.${row.picture}`), { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
   };
 
-  const head = t(`${slug.replace(/-(pro|120|air)(-se)?$/, '-air')}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
+  const head = t(`${slug.replace(/-(pro|120|air)(-se)?$/, '-air').replace(/-se$/, '')}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
   const rows = table === 'prints' ? list.prints : list.tables[table];
   return {
     head,

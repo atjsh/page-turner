@@ -16,8 +16,8 @@ for (const slug of slugs) test(slug, () => {
   const [, deep, high] = specs.match(/(?:\['size', [`']|const size = .*?=> `).*? × ([\d.]+) × ([\d.]+) mm/)!;
   const widths = [...specs.matchAll(/'(\d+(?:\.\d)?)(?: × |')/g)].map(found => found[1]);
   for (const [x, y, z] of plan.size) {
-    // Air SE quotes the rear clearance rounded up to the next tenth.
-    const heightMatches = slug.endsWith('-se') ? Math.ceil(z * 10) === Number(high) * 10 : same(z, high);
+    // The wired keyboards quote the rear clearance rounded up to the next tenth.
+    const heightMatches = slug.endsWith('-se') && slug !== 'page-turner-se' ? Math.ceil(z * 10) === Number(high) * 10 : same(z, high);
     assert.ok(same(y, deep) && heightMatches, `${y} × ${z} for ${deep} × ${high}`);
     assert.ok(widths.some(said => same(x, said)), `${x} wide`);
   }

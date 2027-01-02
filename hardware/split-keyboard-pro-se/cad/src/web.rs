@@ -3,11 +3,12 @@ use crate::{
     board::Board,
     button,
     case::{self, JACK_Z, LOW, USB_Z, along},
+    fitted::fitted,
     places::*,
     se::BUTTON,
 };
 use anyhow::Result;
-use cad::{M, Shape as _, block, port, union};
+use cad::{Shape as _, block, port};
 use glam::dvec3;
 use keyboard::{
     guide::{Guide, desk},
@@ -20,11 +21,8 @@ use keyboard_pro::{
     board::socket,
     case::{Unit, fittings, frame},
     guide::{extras, moving, stabilisers},
-    mx::THICK,
-    web::{self, SOLDER, tag},
+    web::{self, tag},
 };
-
-const PAD: f64 = 0.03;
 
 /// The USB-C socket with its mouth where the board has it.
 fn usb(r: usize) -> Pieces {
@@ -58,48 +56,10 @@ fn press(b: &Board) -> Pieces {
     pieces([("Connector shield", cover), ("Gold flash", stem)])
 }
 
-/// Pads of all parts on the underside and the small parts themselves.
-fn fitted(b: &Board) -> Vec<(&'static str, M)> {
-    let mut all = vec![];
-    for p in &b.parts {
-        let ([x, y], [w, d, high]) = (p.at, p.body);
-        let pads = p.pads.iter().filter(|q| !q.n.is_empty()).map(|q| {
-            let ([u, v], [a, b]) = (q.at, q.size.map(|n| n / 2.));
-            // A leg goes through the board, and solder fills its slot.
-            let top = if q.drill.is_some() { THICK + PAD } else { 0. };
-            block(
-                x + u - a,
-                x + u + a,
-                y + v - b,
-                y + v + b,
-                LOW - PAD,
-                LOW + top,
-            )
-        });
-        all.push((SOLDER, union(&pads.collect::<Vec<_>>())));
-        if w == 0. || p.id.starts_with(['J', 'S']) {
-            continue;
-        }
-        // Two ends of solder, unless it has terminals all round.
-        let long = w.max(d);
-        let [a, b] = [long / 2., w.min(d) / 2.];
-        let body = block(-a, a, -b, b, -high, 0.);
-        let turn = if d > w { 90. } else { 0. };
-        let parts = if p.id.starts_with(['U', 'Y']) {
-            vec![("Package", body)]
-        } else {
-            web::soldered(&p.id, &body, [-a, a, -b, b]).into()
-        };
-        let place = |q: M| q.rotate(0., 0., turn).translate(x, y, LOW);
-        all.extend(parts.into_iter().map(|(name, q)| (name, place(q))));
-    }
-    all
-}
-
 /// The board with everything the factory puts on it, but the sockets of the keys. `apart` keeps the ports as parts of their own.
 fn board(model: &mut Model, b: &Board, side: &str, apart: bool) -> Result<()> {
     let drawing = pcb_check::Board::read(&b.file(&format!("{side}.kicad_pcb")), [20., 120.])?;
-    let mut all = web::plain(&drawing, LOW, fitted(b).into_iter());
+    let mut all = web::plain(&drawing, LOW, fitted(&b.parts, LOW).into_iter());
     let s = tag(design(b.r));
     let mut ports = vec![("USB", usb(b.r)), ("Button", press(b))];
     if b.r != SOLID {

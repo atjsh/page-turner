@@ -14,6 +14,14 @@ pub fn footprint(p: &Part) -> String {
     write(p, None)
 }
 
+/// On the front of a board, where nothing is mirrored.
+#[allow(dead_code)]
+pub fn front(p: &Part, board: &str) -> String {
+    write(p, Some(board))
+        .replace("\"B.", "\"F.")
+        .replace(" (justify mirror)", "")
+}
+
 pub fn write(p: &Part, board: Option<&str>) -> String {
     let fp = p.foot;
     let mut s = String::new();

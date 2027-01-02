@@ -1,4 +1,4 @@
-// The cables that are always in a closed product, as its 3D view has them, for the pictures of photo.py:
+// The cables of a closed product, as its 3D view has them, for the pictures of photo.py:
 // node cable.ts split-keyboard-air-se > FOLDER/split-keyboard-air-se.obj
 import { createRequire } from 'node:module';
 import { OBJExporter } from 'three/examples/jsm/exporters/OBJExporter.js';
@@ -26,7 +26,7 @@ function inLight(shown: number) {
   return (low + high) / 2;
 }
 const all = new Group();
-for (const name of connections[0]) {
+for (const name of connections.find((way: string[]) => way.length)) {
   const { object, show } = createCable(cables[name], halves(still.split));
   show(1);
   object.traverse((part: Mesh<Mesh['geometry'], MeshStandardMaterial>) => {

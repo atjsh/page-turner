@@ -36,6 +36,9 @@ struct Cli {
     /// Treat images as the UF2 file of the one-piece keyboard.
     #[arg(long)]
     solid: bool,
+    /// Treat images as the UF2 file of Page Turner SE.
+    #[arg(long)]
+    page: bool,
     /// Images with the wired transport as ZMK has it. Here keys must get stuck.
     #[arg(long)]
     stock: Option<PathBuf>,
@@ -437,6 +440,10 @@ fn stock_rows(
 fn run() -> Result<bool> {
     let cli = Cli::parse();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if cli.page {
+        page::run(&cli.rom, &cli.images, cli.seeds)?;
+        return Ok(false);
+    }
     if cli.solid {
         let images = Arc::new(Images::solid(&root, &cli.rom, &cli.images)?);
         let ready = Rig::alone(&images, 1);

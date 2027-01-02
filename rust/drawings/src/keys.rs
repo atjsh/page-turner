@@ -334,18 +334,19 @@ fn cap(m: &Model, half: &str, kind: Switch) -> Result<Vec<Figure>> {
     Ok(figures)
 }
 
-/// The round post with a cross in it that holds a keycap on its switch, at a height.
-fn cross(m: &Model, name: &str, stem: P3, z: f64, title: Words) -> Result<Figure> {
+/// The post with a cross in it, round or nearly square, that holds a keycap on its switch, at a height.
+pub fn cross(m: &Model, name: &str, stem: P3, z: f64, title: Words) -> Result<Figure> {
     let crop = Crop::Circle(BOTTOM.flat(stem), 4.);
     let mut f = Figure::detail(m, "cap-mount", title, 8., BOTTOM, &[name], crop)?;
-    // The cross leaves four quarters of the post.
+    // The cross leaves four quarters of the post. A lip of the keycap is narrow too, but long.
+    let small = |s: &Span<2>| s.size().iter().all(|v| *v < 3.);
     let quarters: Vec<Span<2>> = (m.cut(&[name], 2, z)?.iter())
         .map(Loop::span)
-        .filter(|s| s.size()[0] < 3.)
+        .filter(small)
         .collect();
     let post = Span::of(quarters.iter().flat_map(|s| [s.low, s.high]));
     let all = m.cut(&[name], 2, z)?;
-    let round = all.iter().filter(|l| l.span().size()[0] < 3.);
+    let round = all.iter().filter(|l| small(&l.span()));
     let radius = (round.flat_map(|l| &l.points))
         .map(|p| (p[0] - stem[0]).hypot(p[1] - stem[1]))
         .fold(0., f64::max);
@@ -363,6 +364,19 @@ fn cross(m: &Model, name: &str, stem: P3, z: f64, title: Words) -> Result<Figure
     );
     f.dim(Below, [x[0], post.high[1], 0.], [x[1], post.high[1], 0.]);
     f.dim(Right, [post.high[0], y[0], 0.], [post.high[0], y[1], 0.]);
+    if radius > post.size()[0] / 2. + 0.3 {
+        f.dim(
+            Above,
+            [post.low[0], post.low[1], 0.],
+            [post.high[0], post.low[1], 0.],
+        );
+        f.dim(
+            Left,
+            [post.low[0], post.low[1], 0.],
+            [post.low[0], post.high[1], 0.],
+        );
+        return Ok(f);
+    }
     let at = radius * 0.5_f64.sqrt();
     f.note(
         [stem[0] - at, stem[1] + at, 0.],

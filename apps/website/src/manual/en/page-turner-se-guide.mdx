@@ -1,0 +1,48 @@
+---
+description: Connect Page Turner SE, change its keys in ZMK Studio and update it over USB.
+---
+
+## Part names
+
+![Page Turner SE from the rear. On top the left key and the right key, at the rear USB-C](../page-turner-se/parts.en.svg)
+
+## Connect it
+
+### Connect by USB-C
+
+![Page Turner SE from the rear and the way a cable goes into its USB-C port](../page-turner-se/usb.svg)
+
+1. Connect the USB-C port to the computer.
+
+## Change the keys
+
+### Unlock ZMK Studio
+
+![Page Turner SE from the rear. Holding the left key while plugging in the USB cable](../page-turner-se/unlock.svg)
+
+1. Unplug the cable. Hold the left key while connecting Page Turner SE to the computer by USB-C.
+2. After 1 second let go, then press the left key again for about 1 second. Finish within 3 seconds.
+3. Open [ZMK Studio](https://zmk.studio/) in Chrome or Edge. Choose USB, select Page Turner SE, change the keys and choose **Save**.
+
+The drawings show the original keys. Firmware updates keep your changes, and **Restore Stock Settings** brings back the original keys.
+
+## Put on a lanyard
+
+### Thread the cord
+
+![Page Turner SE from the rear. A folded cord goes in at the rear corner and comes out at the side as a loop](../page-turner-se/lanyard-in.svg) ![The other end of the cord goes through this loop and is pulled away from the case](../page-turner-se/lanyard-on.svg)
+
+1. Take a cord no thicker than 1.2 mm and fold it. Push the fold into the hole at the rear until it comes out at the side as a loop.
+2. Put the other end through the loop and pull it tight.
+
+   **Important:** A hard jerk on the lanyard can break this corner of the case.
+
+## Update the firmware
+
+### Copy the new firmware
+
+![Page Turner SE from the rear. Holding the right key while plugging in the USB cable](../page-turner-se/update.svg)
+
+1. Unplug the cable and hold the right key.
+2. Keep holding it and plug the cable into the computer. After 1 second let go, then straight away press it again for about 1 second. Do all this within 3 seconds. A drive called `RPI-RP2` appears on the computer.
+3. From [`page-turner-se-firmware.zip`](../page-turner-se-firmware.zip), copy `page_turner_se.uf2` to the drive. The drive disappears by itself when the copy is done.

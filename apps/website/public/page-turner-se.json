@@ -1,0 +1,142 @@
+[
+  {
+    "id": "cap-left",
+    "name": "Left keycap",
+    "half": "",
+    "size": [
+      21.549,
+      42.499,
+      7.922
+    ]
+  },
+  {
+    "id": "cap-right",
+    "name": "Right keycap",
+    "half": "",
+    "size": [
+      21.549,
+      42.499,
+      7.922
+    ]
+  },
+  {
+    "id": "frame",
+    "name": "Frame",
+    "half": "",
+    "size": [
+      43.999,
+      42.499,
+      13.084
+    ]
+  },
+  {
+    "id": "base",
+    "name": "Base",
+    "half": "",
+    "size": [
+      42.882,
+      42.421,
+      4.424
+    ]
+  },
+  {
+    "id": "switch-left",
+    "name": "Left switch",
+    "half": "",
+    "size": [
+      15.574,
+      15.576,
+      18.518
+    ]
+  },
+  {
+    "id": "socket-left",
+    "name": "Socket",
+    "half": "",
+    "size": [
+      15.94,
+      5.95,
+      1.85
+    ],
+    "bare": [
+      14.8,
+      5.95,
+      1.85
+    ]
+  },
+  {
+    "id": "switch-right",
+    "name": "Right switch",
+    "half": "",
+    "size": [
+      15.574,
+      15.576,
+      18.518
+    ]
+  },
+  {
+    "id": "socket-right",
+    "name": "Socket",
+    "half": "",
+    "size": [
+      15.94,
+      5.95,
+      1.85
+    ],
+    "bare": [
+      14.8,
+      5.95,
+      1.85
+    ]
+  },
+  {
+    "id": "screw-0",
+    "name": "Screw",
+    "half": "",
+    "size": [
+      3.2,
+      3.2,
+      6.305
+    ]
+  },
+  {
+    "id": "nut-0",
+    "name": "Nut",
+    "half": "",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-1",
+    "name": "Screw",
+    "half": "",
+    "size": [
+      3.2,
+      3.2,
+      6.305
+    ]
+  },
+  {
+    "id": "nut-1",
+    "name": "Nut",
+    "half": "",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "board",
+    "name": "Board",
+    "half": "",
+    "size": [
+      37.25,
+      39.45,
+      4.89
+    ]
+  }
+]

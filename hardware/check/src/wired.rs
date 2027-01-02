@@ -34,6 +34,26 @@ fn controller() -> Nets {
     map
 }
 
+/// The port to the computer and the supply behind it.
+fn host(map: &mut Nets, parts: &mut Parts) -> Result<()> {
+    field(parts.take("J1", "TYPE-C-31-M-12")?, "LCSC", "C165948")?;
+    for (net, pins) in [
+        ("GND", "J1.A1 J1.A12 J1.SH U3.2 U5.2 U7.2 R6.2 R7.2 TP1.1"),
+        ("VBUS1", "J1.A4 J1.A9 R22.1 U5.5 U7.5"),
+        ("5V", "R22.2 U3.1 U3.3"),
+        ("3V3", "U3.5"),
+        ("IN1", "J1.A5 R6.1 U7.1 U7.6"),
+        ("IN2", "J1.B5 R7.1 U7.3 U7.4"),
+        ("USB_M", "J1.A7 J1.B7 U5.3 U5.4 R4.1"),
+        ("USB_P", "J1.A6 J1.B6 U5.1 U5.6 R5.1"),
+        ("DM", "U1.46 R4.2"),
+        ("DP", "U1.47 R5.2"),
+    ] {
+        connect(map, net, pins);
+    }
+    Ok(())
+}
+
 /// Rows and columns with their pins at the controller.
 fn matrix(map: &mut Nets, side: Side, rows: [bool; 8], columns: [bool; 8]) {
     let pins = if side == Side::Whole {
@@ -68,21 +88,7 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets, pro: bool) -> 
     let mut parts = Parts::read(doc);
     field(parts.take("SW1", "TS-1187A-B-A-B")?, "LCSC", "C318884")?;
     if side == Side::Whole {
-        field(parts.take("J1", "TYPE-C-31-M-12")?, "LCSC", "C165948")?;
-        for (net, pins) in [
-            ("GND", "J1.A1 J1.A12 J1.SH U3.2 U5.2 U7.2 R6.2 R7.2 TP1.1"),
-            ("VBUS1", "J1.A4 J1.A9 R22.1 U5.5 U7.5"),
-            ("5V", "R22.2 U3.1 U3.3"),
-            ("3V3", "U3.5"),
-            ("IN1", "J1.A5 R6.1 U7.1 U7.6"),
-            ("IN2", "J1.B5 R7.1 U7.3 U7.4"),
-            ("USB_M", "J1.A7 J1.B7 U5.3 U5.4 R4.1"),
-            ("USB_P", "J1.A6 J1.B6 U5.1 U5.6 R5.1"),
-            ("DM", "U1.46 R4.2"),
-            ("DP", "U1.47 R5.2"),
-        ] {
-            connect(&mut map, net, pins);
-        }
+        host(&mut map, &mut parts)?;
         ensure!(
             !got.keys().any(|pin| pin.starts_with("J2.")),
             "unexpected second port"
@@ -117,6 +123,21 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets, pro: bool) -> 
         key_pins(&mut map, &key.id, n, r, c);
     }
     matrix(&mut map, side, rows, columns);
+    compare(&map, got)?;
+    Ok(got.len())
+}
+
+/// Two switches to ground in sockets soldered by hand, each at a pin of its own.
+pub fn two(doc: &Document, got: &Nets) -> Result<usize> {
+    let mut map = controller();
+    let mut parts = Parts::read(doc);
+    field(parts.take("SW1", "TS-1187A-B-A-B")?, "LCSC", "C318884")?;
+    host(&mut map, &mut parts)?;
+    for (id, name, pin) in [("SW2", "LEFT", "U1.2"), ("SW3", "RIGHT", "U1.3")] {
+        field(parts.take(id, name)?, "MPN", "CPG151101S11-16")?;
+        connect(&mut map, name, &format!("{pin} {id}.1"));
+        connect(&mut map, "GND", &format!("{id}.2"));
+    }
     compare(&map, got)?;
     Ok(got.len())
 }

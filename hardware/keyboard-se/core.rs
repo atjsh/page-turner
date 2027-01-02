@@ -20,6 +20,12 @@ pub struct Part {
     pub pads: Vec<Pad>,
 }
 
+/// Whether a part is on the other side of the board than the controller. None is on the keyboards.
+#[allow(dead_code)]
+pub fn front(_: &Part) -> bool {
+    false
+}
+
 type S = &'static str;
 
 fn pad(n: S, net: S, at: P, size: P) -> Pad {

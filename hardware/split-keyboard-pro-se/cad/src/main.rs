@@ -3,6 +3,8 @@ mod board;
 #[path = "../../../keyboard-se/button.rs"]
 mod button;
 mod case;
+#[path = "../../../keyboard-se/fitted.rs"]
+mod fitted;
 
 #[path = "../../../keyboard-se/pcb.rs"]
 #[allow(dead_code)]

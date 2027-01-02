@@ -1,0 +1,342 @@
+# cargo run --release -p page-turner-se-cad -- guide
+# cargo run --release -p assembly-guide -- page-turner-se
+
+round = ["cap-*"]
+joint = ["solder/Joint/*"]
+wire = ["Lanyard *"]
+
+[korean]
+"Thick outline: the part in hand" = "굵은 윤곽선: 지금 다루는 부품"
+"Thick arrow: the way in" = "굵은 화살표: 끼우는 방향"
+"Black: solder here" = "검은색: 납땜할 곳"
+"Keycap" = "키캡"
+"Left key" = "왼쪽 키"
+"Right key" = "오른쪽 키"
+"Key switch" = "키 스위치"
+"Frame" = "프레임"
+"Board" = "기판"
+"Switch socket" = "스위치 소켓"
+"Nut" = "너트"
+"Base" = "하판"
+"Screw" = "나사"
+"Lanyard hole" = "랜야드 구멍"
+
+# The product picture, white.png, as a drawing: the same place of the camera.
+[[figure]]
+name = "hero"
+bend = 42
+view = [180, 14, 0]
+eye = [[0, 0, 0.35], 177.6]
+size = [400, 400]
+show = ["cap-*", "frame/*", "base/*", "usb/*"]
+
+[[figure]]
+name = "legend"
+square = false
+view = [-14, -58, 180]
+size = [620, 260]
+show = ["board/*", "usb/*", "button/*", "solder/fine/*", "socket-left/*"]
+focus = ["socket-left/*", "solder/fine/Pad left *"]
+frame = ["solder/fine/Pad left *", "socket-left/*"]
+crop = 4
+hand = ["socket-left/Socket plastic", "socket-left/Nickel"]
+black = ["solder/fine/Pad left *"]
+move = [{ parts = ["socket-left/*"], by = [0, 0, -12] }]
+arrow = [{ from = [-10.9, 3.8, -18], to = [-10.9, 3.8, -11] }]
+label = [
+  { text = "Thick outline: the part in hand", at = [["socket-left/Socket plastic", [0, 0.5, 0]]], to = [72.5, 0] },
+  { text = "Thick arrow: the way in", at = [[-10.9, 3.8, -14]], to = [140, 0] },
+  { text = "Black: solder here", at = [["solder/fine/Pad left 0", [0.5, 0.5, 0]]], to = [56, 0] },
+]
+
+[[figure]]
+name = "case-parts"
+view = [28, 20, 0]
+size = [290, 700]
+show = ["frame/*", "base/*", "cap-*", "switch-*", "socket-*", "board/*", "usb/*", "button/*", "screw-*", "nut-*"]
+move = [
+  { parts = ["cap-*"], by = [0, 0, 31] },
+  { parts = ["switch-*"], by = [0, 0, 18] },
+  { parts = ["nut-*"], by = [0, 0, -12] },
+  { parts = ["board/*", "usb/*", "button/*"], by = [0, 0, -22] },
+  { parts = ["socket-*"], by = [0, 0, -35] },
+  { parts = ["base/*"], by = [0, 0, -48] },
+  { parts = ["screw-*"], by = [0, 0, -62] },
+]
+label = [
+  { text = "Keycap", at = [["cap-right/White nylon", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Key switch", at = [["switch-right/Switch top", [1, 0.5, 0.5]]], to = [58, 0] },
+  { text = "Frame", at = [["frame/White nylon", [1, 0.5, 0.5]]], to = [40, 0] },
+  { text = "Nut", at = ["nut-1/Steel"], to = [70, 0] },
+  { text = "Board", at = [["board/Green resist", [1, 0.5, 0.5]]], to = [54, 0] },
+  { text = "Switch socket", at = [["socket-right/Socket plastic", [1, 0.5, 0.5]]], to = [64, 0] },
+  { text = "Base", at = [["base/White nylon", [1, 0.5, 0.2]]], to = [40, 0] },
+  { text = "Screw", at = ["screw-1/Steel"], to = [70, 0] },
+]
+
+# One keycap on a loose key switch, down and off again. A file of its own, for this step comes long before the others.
+[[figure]]
+name = "cap-trial"
+file = "trial"
+view = [24, 40, 0]
+size = [260, 330]
+show = ["switch-left/*", "cap-left/*"]
+hand = ["cap-left/*"]
+contact = [["cap-left/*", "switch-left/Pink stem", 1.2]]
+seconds = 3
+move = [{ parts = ["cap-left/*"], play = ["Cap trial", 0, 1], by = [0, 0, 30] }]
+arrow = [{ from = [-16, -24, 31], to = [-16, -24, 18] }]
+
+[[figure]]
+name = "usb-c"
+view = [200, 48, 0]
+size = [500, 360]
+show = ["board/*", "usb/*", "button/*"]
+frame = ["usb/*"]
+crop = 15
+focus = ["usb/*"]
+label = [{ text = "J1", at = [["usb/Connector shield", [0.5, 0.5, 1]]], to = [-110, 60] }]
+
+[[figure]]
+name = "sockets-in"
+view = [-14, -58, 180]
+size = [400, 400]
+show = ["board/*", "usb/*", "button/*", "solder/fine/*", "socket-*"]
+focus = ["socket-*", "solder/fine/*"]
+file = "board"
+hand = ["socket-*/Socket plastic", "socket-*/Nickel"]
+black = ["solder/fine/*"]
+contact = [["socket-*", "solder/fine/*", 0.23]]
+move = [
+  { parts = ["socket-left/*"], play = ["Socket in", 0, 1], by = [0, 0, -12], during = [0, 0.5] },
+  { parts = ["socket-right/*"], play = ["Socket in", 0, 1], by = [0, 0, -12], during = [0.5, 1] },
+]
+seconds = 2.4
+arrow = [
+  { from = [-10.9, 3.8, -23], to = [-10.9, 3.8, -14] },
+  { from = [9.7, 3.8, -23], to = [9.7, 3.8, -14] },
+]
+
+[[figure]]
+name = "sockets"
+view = [-14, -58, 180]
+size = [400, 400]
+show = ["board/*", "usb/*", "button/*", "solder/*", "socket-*"]
+focus = ["socket-*", "solder/Joint/*"]
+hand = ["socket-*/Socket plastic"]
+black = ["solder/Joint/*"]
+
+[[figure]]
+name = "boot"
+view = [200, 44, 0]
+size = [520, 360]
+show = ["board/*", "usb/*", "button/*"]
+focus = ["button/*", "usb/*"]
+label = [{ text = "BOOT", at = ["button/Gold flash"], to = [96, 62] }]
+
+[[figure]]
+name = "test"
+view = [-14, -58, 180]
+size = [400, 400]
+show = ["board/*", "usb/*", "button/*", "solder/*", "socket-*"]
+focus = ["socket-*", "solder/Joint/*", "usb/*"]
+black = ["socket-*/Nickel", "solder/Joint/*"]
+hand = ["usb/Connector shield"]
+arrow = [{ from = [0, 35, -5.5], to = [0, 25, -5.5] }]
+
+[[figure]]
+name = "nuts"
+view = [-24, -46, 180]
+size = [400, 400]
+show = ["frame/*", "nut-*"]
+focus = ["nut-*"]
+hand = ["nut-*"]
+file = "case"
+seconds = 3.2
+move = [
+  { parts = ["nut-0/*"], play = ["Nut 0 in", 0, 1], by = [5.2, 0, -12], during = [0, 0.5] },
+  { parts = ["nut-1/*"], play = ["Nut 1 in", 0, 1], by = [-5.2, 0, -12], during = [0.5, 1] },
+]
+arrow = [
+  { from = [-10.7, 14.1, -28], to = [-10.7, 14.1, -21.5] },
+  { from = [10.7, 14.1, -28], to = [10.7, 14.1, -21.5] },
+  { from = [-6, 14.1, -10.5], to = [-13, 14.1, -10.5] },
+  { from = [6, 14.1, -10.5], to = [13, 14.1, -10.5] },
+]
+
+[[figure]]
+name = "board-in"
+view = [32, -36, 180]
+size = [380, 420]
+show = ["frame/*", "nut-*", "board/*", "usb/*", "button/*", "socket-*", "solder/*"]
+focus = ["board/*", "usb/*", "button/*", "socket-*", "solder/*"]
+hand = ["board/Green resist"]
+file = "case"
+seconds = 2.6
+# The board rests against the frame.
+contact = [["board/Green resist", "frame/*", 0.015]]
+move = [{ parts = ["board/*", "usb/*", "button/*", "socket-*", "solder/*"], play = ["Board", 4.5, 4.02], turn = [[0, 21.25, -5.48], [1, 0, 0], 7], by = [0, -2.9, -16] }]
+arrow = [{ from = [25, 0, -34], to = [25, 4, -22] }]
+
+[[figure]]
+name = "base-on"
+view = [-24, -46, 180]
+size = [400, 460]
+show = ["frame/*", "nut-*", "board/*", "usb/*", "button/*", "socket-*", "solder/*", "base/*"]
+focus = ["base/*"]
+hand = ["base/*"]
+file = "case"
+seconds = 2.4
+move = [{ parts = ["base/*"], play = ["Base", 3.65, 3.05], turn = [[0, -20, -9.91], [1, 0, 0], -22], by = [0, 4, -3] }]
+arrow = [{ from = [25, 19, -31], around = [[25, -20, -9.91], [1, 0, 0], 17] }]
+mark = [
+  { text = "1", at = [-14.25, -25, -9] },
+  { text = "2", at = [-15, 22, -30] },
+]
+
+[[figure]]
+name = "screws"
+view = [-24, -46, 180]
+size = [400, 400]
+show = ["frame/*", "nut-*", "board/*", "usb/*", "button/*", "socket-*", "solder/*", "base/*", "screw-*"]
+focus = ["screw-*"]
+hand = ["screw-*"]
+file = "case"
+seconds = 2.2
+contact = [["screw-*", "nut-*", 0.01], ["screw-*", "base/*", 0.002]]
+move = [
+  { parts = ["screw-0/*"], play = ["Screw 0", 3, 2.05], by = [0, 0, -12] },
+  { parts = ["screw-1/*"], play = ["Screw 1", 3, 2.05], by = [0, 0, -12] },
+]
+arrow = [
+  { from = [-15.9, 14.1, -34], to = [-15.9, 14.1, -26] },
+  { from = [15.9, 14.1, -34], to = [15.9, 14.1, -26] },
+]
+
+[[figure]]
+name = "keys-in"
+view = [215, 32, 0]
+size = [320, 400]
+show = ["frame/*", "nut-*", "board/*", "usb/*", "button/*", "socket-*", "solder/*", "base/*", "screw-*", "switch-*"]
+focus = ["switch-*"]
+hand = ["switch-*"]
+file = "keys"
+seconds = 2.0
+contact = [
+  ["switch-*/Switch stem", "board/Green resist", 0.08],
+  ["switch-*/Gold flash", "socket-*/Socket plastic", 0.0001],
+  ["switch-*/Switch stem", "socket-*/Socket plastic", 0.0001],
+  ["switch-*/Switch stem", "frame/*", 0.0001],
+]
+move = [
+  { parts = ["switch-left/*"], by = [0, 0, 16], play = ["Left switch", 2, 1.05], during = [0, 0.5] },
+  { parts = ["switch-right/*"], by = [0, 0, 16], play = ["Right switch", 2, 1.05], during = [0.5, 1] },
+]
+arrow = [
+  { from = [-10.3, 0, 36], to = [-10.3, 0, 27] },
+  { from = [10.3, 0, 36], to = [10.3, 0, 27] },
+]
+
+[[figure]]
+name = "caps"
+view = [215, 32, 0]
+size = [320, 400]
+show = ["frame/*", "nut-*", "board/*", "usb/*", "button/*", "socket-*", "solder/*", "base/*", "screw-*", "switch-*", "cap-*"]
+focus = ["cap-*"]
+hand = ["cap-*"]
+file = "keys"
+contact = [["cap-*", "switch-*/Pink stem", 1.2]]
+move = [
+  { parts = ["cap-left/*"], by = [0, 0, 20], play = ["Left keycap", 1, 0.05], during = [0, 0.5] },
+  { parts = ["cap-right/*"], by = [0, 0, 20], play = ["Right keycap", 1, 0.05], during = [0.5, 1] },
+]
+arrow = [
+  { from = [-11, 0, 48], to = [-11, 0, 37] },
+  { from = [11, 0, 48], to = [11, 0, 37] },
+]
+
+[[figure]]
+name = "parts"
+bend = 36
+view = [215, 30, 0]
+size = [300, 300]
+show = ["frame/*", "cap-*", "base/*", "usb/*", "board/Green resist"]
+label = [
+  { text = "Right key", at = [["cap-right/White nylon", [0.5, 0.6, 1]]], to = [0, -86] },
+  { text = "Left key", at = [["cap-left/White nylon", [0.5, 0.6, 1]]], to = [0, -112] },
+  { text = "USB-C", at = [["usb/Connector shield", [0.5, 1, 0]]], to = [0, 58] },
+  { text = "Lanyard hole", at = [[-18.5, 21.2, -6.7]], to = [18, 62] },
+]
+
+[[figure]]
+name = "usb"
+bend = 36
+view = [215, 30, 0]
+size = [380, 260]
+show = ["frame/*", "cap-*", "base/*", "usb/*", "board/Green resist"]
+focus = ["usb/*"]
+hand = ["usb/Connector shield"]
+arrow = [{ from = [0, 48, -5.48], to = [0, 25, -5.48] }]
+
+[[figure]]
+name = "unlock"
+bend = 36
+view = [215, 30, 0]
+size = [380, 260]
+show = ["frame/*", "cap-*", "base/*", "usb/*", "board/Green resist"]
+focus = ["cap-left/*", "usb/*"]
+hand = ["cap-left/*", "usb/Connector shield"]
+arrow = [
+  { from = [-11, 0, 26], to = [-11, 0, 12.5] },
+  { from = [0, 48, -5.48], to = [0, 25, -5.48] },
+]
+mark = [
+  { text = "1", at = [-11, 0, 31] },
+  { text = "2", at = [0, 53, -5.48] },
+]
+
+[[figure]]
+name = "lanyard-in"
+bend = 36
+view = [215, 30, 0]
+size = [400, 340]
+show = ["frame/*", "cap-*", "base/*", "usb/*", "board/Green resist", "Lanyard in"]
+focus = ["Lanyard in"]
+frame = ["frame/*", "cap-*", "Lanyard *"]
+arrow = [{ from = [-23, 46, -9.7], to = [-23, 28, -9.7] }]
+
+[[figure]]
+name = "lanyard-on"
+bend = 36
+view = [215, 30, 0]
+size = [400, 340]
+show = ["frame/*", "cap-*", "base/*", "usb/*", "board/Green resist", "Lanyard on"]
+focus = ["Lanyard on"]
+frame = ["frame/*", "cap-*", "Lanyard *"]
+arrow = [{ from = [-34, 2, -1], to = [-46, -13, -1] }]
+
+[[figure]]
+name = "update"
+bend = 36
+view = [215, 30, 0]
+size = [380, 260]
+show = ["frame/*", "cap-*", "base/*", "usb/*", "board/Green resist"]
+focus = ["cap-right/*", "usb/*"]
+hand = ["cap-right/*", "usb/Connector shield"]
+arrow = [
+  { from = [11, 0, 26], to = [11, 0, 12.5] },
+  { from = [0, 48, -5.48], to = [0, 25, -5.48] },
+]
+mark = [
+  { text = "1", at = [11, 0, 31] },
+  { text = "2", at = [0, 53, -5.48] },
+]
+
+[table]
+part-frame = { show = ["frame/*"] }
+part-base = { show = ["base/*"] }
+part-caps = { show = ["cap-*"] }
+part-board = { show = ["board/*", "usb/*", "button/*"] }
+part-socket = { show = ["socket-left/Socket plastic", "socket-left/Nickel"], view = [-25, -40, 180] }
+part-switch = { show = ["switch-left/*"] }
+part-screw = { show = ["screw-0/*"] }

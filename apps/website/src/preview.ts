@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 const sharp = createRequire(import.meta.resolve('astro'))('sharp');
 
 /** The band of each 1920 × 1280 gallery picture that includes the shadow, and behind a wired keyboard its cables: top and height. */
-const band = (slug: string) => slug === 'page-turner' ? [192, 1072] : !slug.endsWith('-se') ? [460, 460] : slug.startsWith('solid-') ? [140, 780] : [230, 690];
+const band = (slug: string) => slug.startsWith('page-turner') ? [192, 1072] : !slug.endsWith('-se') ? [460, 460] : slug.startsWith('solid-') ? [140, 780] : [230, 690];
 
 async function row(slug: string, width: number, left: number, top: number) {
   const [from, height] = band(slug);
@@ -17,7 +17,7 @@ async function row(slug: string, width: number, left: number, top: number) {
 /** The families fit the middle square, each wired keyboard beside the wireless one. A product on its own has the full width. */
 export async function preview(slug: string, models: string[] = []): Promise<Uint8Array<ArrayBuffer>> {
   const all = models.length ? models : [slug], columns = models.length ? 2 : 1;
-  const width = models.length ? 330 : slug === 'page-turner' ? 820 : 1200;
+  const width = models.length ? 330 : slug.startsWith('page-turner') ? 820 : 1200;
   const height = (model: string) => Math.round(band(model)[1] * width / 1920);
   const lines = Array.from({ length: all.length / columns }, (_, i) => all.slice(i * columns, (i + 1) * columns));
   const heights = lines.map(line => Math.max(...line.map(height)));

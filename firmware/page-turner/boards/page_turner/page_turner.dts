@@ -1,8 +1,6 @@
 /dts-v1/;
 #include "../../../common/xiao.dtsi"
 #include "../../../common/cell.dtsi"
-#include <dt-bindings/zmk/matrix_transform.h>
-#include <physical_layouts.dtsi>
 
 // Seeed XIAO nRF52840 Plus, keys on D1 and D3.
 / {
@@ -15,20 +13,9 @@
     coin: coin {
         compatible = "atjsh,coin-cell";
     };
-    layout: layout {
-        compatible = "zmk,physical-layout";
-        display-name = "Page Turner";
-        transform = <&matrix>;
-        kscan = <&keys>;
-        keys = <&key_physical_attrs 100 180 0 0 0 0 0>,
-               <&key_physical_attrs 100 180 104 0 0 0 0>;
-    };
-    matrix: transform {
-        compatible = "zmk,matrix-transform";
-        columns = <2>;
-        rows = <1>;
-        map = <RC(0,0) RC(0,1)>;
-    };
+};
+#include "layout.dtsi"
+/ {
     keys: kscan {
         compatible = "zmk,kscan-gpio-direct";
         wakeup-source;

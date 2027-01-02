@@ -8,8 +8,8 @@ export type Still = {
   /** Placement of a closed Split Keyboard, about the two inner rear corners in mm, and how far from the middle between them the
    * shadow on the desk has all its width. */
   split?: { angle: number; left: number[]; right: number[]; apart: number; shift: number; clear: number };
-  /** Width of the picture at the model, the height that it looks at, and degrees above the desk. */
-  width: number; middle: number; elevation: number;
+  /** Width of the picture at the model, the height that it looks at, degrees above the desk, and from the rear if not from the front. */
+  width: number; middle: number; elevation: number; angle?: number;
   /** Height of the desk, and how far the shadow on it goes. */
   desk: number; contact: number;
   sky: number;

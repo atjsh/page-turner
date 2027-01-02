@@ -72,9 +72,9 @@ test('how the shared prints lie on the bed for FDM', () => {
   }
 });
 
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|pro-se|120|120-se|air-se)$/.test(d.slug))) {
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /(-(pro|pro-se|120|120-se|air-se)|^page-turner-se)$/.test(d.slug))) {
   test(`${name}: the assembly files and the Gerber ZIP come from one board`, () => {
-    const side = name.match(/-(left|right)-board$/)?.[1] ?? 'solid';
+    const side = name.match(/-(left|right)-board$/)?.[1] ?? (slug === 'page-turner-se' ? 'board' : 'solid');
     const path = `../../hardware/${slug}/pcb/${side}`;
     const order = files(name);
     for (const file of [`${side}-bom.csv`, `${side}-positions.csv`]) assert.deepEqual(order[file], readFileSync(`${path}/${file}`));
@@ -113,6 +113,7 @@ for (const { slug, name } of downloads.filter(d => /-120(-se)?-sls$/.test(d.name
 // Without the keycaps, which have tests of their own.
 const halves = ['left-base', 'left-deck', 'right-base', 'right-deck'];
 for (const [slug, prints] of Object.entries({
+  'page-turner-se': ['base', 'frame'],
   'split-keyboard-pro-se': halves,
   'split-keyboard-pro': [...halves, 'left-door-1', 'left-door-2-x2', 'right-door-2', 'power-slider-x2'],
   'solid-keyboard-pro-se': ['base', 'deck'],
@@ -145,6 +146,7 @@ for (const [slug, images] of Object.entries({
   'solid-keyboard-120-se': ['solid_keyboard_120_se'],
   'split-keyboard-pro-se': ['split_keyboard_pro_se_left', 'split_keyboard_pro_se_right'],
   'solid-keyboard-pro-se': ['solid_keyboard_pro_se'],
+  'page-turner-se': ['page_turner_se'],
 })) test(`${slug}: the firmware of every board`, () => {
   const all = files(`${slug}-firmware`);
   assert.deepEqual(Object.keys(all).filter(name => name.endsWith('.uf2')).sort(), images.map(name => `${name}.uf2`));

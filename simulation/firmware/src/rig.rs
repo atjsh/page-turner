@@ -84,12 +84,13 @@ fn ring_length(chip: &Chip, at: u32) -> u32 {
 
 impl Rig {
     pub fn new(images: &Arc<Images>, seed: u64) -> Self {
-        let right = Chip::new(
+        let mut right = Chip::new(
             &images.rom,
             Flash::new(images.right.clone()),
             0,
             seed * 2 + 1,
         );
+        right.io.direct = images.direct;
         Self {
             t: 0,
             right,
@@ -191,6 +192,7 @@ impl Rig {
         flash.restart();
         let seed = self.random.wrapping_add(1);
         self.right = Chip::new(&self.images.rom, flash, t, seed);
+        self.right.io.direct = self.images.direct;
         self.right.io.host.attach(true, t);
         self.analog = [0.; 2];
         self.enabled = false;

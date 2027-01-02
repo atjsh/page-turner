@@ -5,22 +5,23 @@ import { HEIGHT, KEY, type Keyboard } from './manual/caps';
 import { legends } from './manual/legends';
 import pageTurner from '../public/page-turner.json';
 
-interface Props { language: Language; product: Keyboard | 'page-turner' }
+interface Props { language: Language; product: Keyboard | `page-turner${'' | '-se'}` }
 const { language, product } = Astro.props;
 const t = speak(language, 'specs');
 const hold = (seconds: number) => speak(language)('guide.hold', { seconds });
-/** Of the whole Page Turner. */
+/** The two keys of a Page Turner, and its whole width. The wired one has the same. */
+const two = product.startsWith('page-turner');
 const WIDTH = 44;
 const [left, right] = pageTurner.filter(({ name }) => name.endsWith(' keycap')).map(({ size: [width, height] }) => ({ width, height }));
 const solid = product.startsWith('solid-');
-const maps = product === 'page-turner' ? [] : solid ? [legends(product)] : (['L', 'R'] as const).map(half => legends(product, half));
+const maps = two ? [] : solid ? [legends(product as Keyboard)] : (['L', 'R'] as const).map(half => legends(product as Keyboard, half));
 /** What takes longer, once each. */
 const held = [...new Map(maps.flatMap(({ keys }) => keys).filter(({ seconds }) => seconds).map(key => [key.base, key.seconds!]))];
 ---
 <section class:list={['legends', { joined: solid }]}>
   <h2>{t('layout')}</h2>
-  <p>{product !== 'page-turner' && t('fn')} {t('remap')}</p>
-  {product === 'page-turner' ? (
+  <p>{!two && t('fn')} {t('remap')}</p>
+  {two ? (
     <svg class="two" viewBox={`-1 -1 ${WIDTH + 2} ${left.height + 2}`} role="img" aria-label="←, →">
       {[{ ...left, x: 0, name: '←' }, { ...right, x: WIDTH - right.width, name: '→' }].map(({ x, width, height, name }) => (
         <>

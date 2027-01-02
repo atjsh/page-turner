@@ -224,7 +224,7 @@ fn under_head(frame: &M) -> Result<f64> {
 }
 
 /// A doubled cord as it lies in the tunnel for the lanyard.
-fn cord(d: f64) -> M {
+pub fn cord(d: f64) -> M {
     let ([x, y, r, z], out) = (POST, 6.);
     let r = r + OPENING[0] / 2.;
     let strand = |z: f64| {

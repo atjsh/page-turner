@@ -513,7 +513,7 @@ main.wide {
   text-decoration: underline;
 }
 
-/* A row for Page Turner and one for each line of keyboards. */
+/* A row for both Page Turners and one for each line of keyboards. */
 @media (min-width: 64rem) {
   .tiles {
     display: grid;
@@ -536,22 +536,23 @@ main.wide {
     background: none;
   }
 
-  /* The first picture spans all links of the row. Each link keeps its part of it. */
-  .tiles a + a picture {
+  /* The first picture of a line of keyboards spans all links of the row. Each link keeps its part of it. */
+  .tiles .shared a + a picture {
     display: none;
   }
 
   .tiles picture {
     position: absolute;
     inset: 0;
-    width: calc(100% * var(--count));
+    width: 93.34%;
+    margin: auto;
     overflow: hidden;
     z-index: -1;
   }
 
-  .tiles a:only-child picture {
-    width: 46.67%;
-    margin: auto;
+  .tiles .shared picture {
+    width: calc(100% * var(--count));
+    margin: 0;
   }
 
   .tiles picture img {

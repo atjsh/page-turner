@@ -21,7 +21,7 @@
   "license": {
     "title": "License",
     "description": "The MIT License covers the design files, firmware, guides and this website.",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120 SE, the Split Keyboard 120, the Solid Keyboard 120 SE, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro SE, the Split Keyboard Pro, the Solid Keyboard Pro SE and the Solid Keyboard Pro, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner SE, the Page Turner, the Split Keyboard 120 SE, the Split Keyboard 120, the Solid Keyboard 120 SE, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro SE, the Split Keyboard Pro, the Solid Keyboard Pro SE and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -90,6 +90,7 @@
     "each": "{{n}} each",
     "range": "<code>{{first}}</code> to <code>{{last}}</code>",
     "kinds": "{{n}} kinds, {{range}}",
+    "page-turner-se": { "types": { "board": "Assembled, JLCPCB" } },
     "page-turner": {
       "prints": ["Picture", "Printed part", "File", "Quantity"],
       "parts": ["Picture", "Part", "Type", "Quantity"],
@@ -274,6 +275,26 @@
     "photos": { "white": { "shows": "Solid Keyboard 120 SE, 120, Air SE, Air, Pro SE and Pro from top to bottom" } },
     "all": "Explore all Solid Keyboards",
     "compare": "Compare Solid Keyboards"
+  },
+  "page-turner-se": {
+    "name": "Page Turner SE",
+    "line": "A two-key wired keyboard with MX switches",
+    "description": "Two arrow keys turn pages on a computer over USB-C. You can replace the MX switches without soldering.",
+    "photos": { "white": { "shows": "The white Page Turner SE from behind, with the USB-C port in the middle" } },
+    "usage": "The left and right arrow keys press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Undo the screws", "Open the base", "Spread apart"],
+    "parts": {
+      "Left keycap": ["Left keycap", ""],
+      "Right keycap": ["Right keycap", ""],
+      "Left switch": ["Left switch", "MX key"],
+      "Right switch": ["Right switch", "MX key"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Frame": ["Frame", "case nylon"],
+      "Board": ["Board", "RP2040 PCB USB-C"],
+      "Base": ["Base", "case nylon bottom"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"]
+    }
   },
   "page-turner": {
     "name": "Page Turner",

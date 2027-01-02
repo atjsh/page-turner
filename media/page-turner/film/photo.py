@@ -78,6 +78,59 @@ def lights(s):
     strip.rotation_euler = (-strip.location).to_track_quat("-Z", "Y").to_euler()
 
 
+def wires(file):
+    """Cables from apps/website/cable.ts."""
+    known = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(filepath=str(file), global_scale=1000)
+    found = [o for o in bpy.data.objects if o not in known]
+    # The colours are those of cables.ts.
+    for name, colour, metallic, rough in (("metal", 0xB9BCC2, 1, 0.35), ("rubber", 0x33363B, 0, 0.62), ("fading", 0x33363B, 0, 0.62)):
+        m = bpy.data.materials.new(f"Cable {name}")
+        m.use_nodes = True
+        surf = m.node_tree.nodes["Principled BSDF"].inputs
+        rgb = [((colour >> shift & 255) / 255 + 0.055) / 1.055 for shift in (16, 8, 0)]
+        surf["Base Color"].default_value = (*(c**2.4 for c in rgb), 1)
+        surf["Metallic"].default_value, surf["Roughness"].default_value = metallic, rough
+        if name == "fading":  # cable.ts says how much of it shows, of its outside only
+            nodes, link = m.node_tree.nodes, m.node_tree.links.new
+            across, side = nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeMath")
+            side.operation = "GREATER_THAN"
+            less = nodes.new("ShaderNodeMath")
+            less.operation = "MULTIPLY"
+            link(nodes.new("ShaderNodeUVMap").outputs[0], across.inputs[0])
+            side.inputs[0].default_value = 0.5
+            link(nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], side.inputs[1])
+            link(across.outputs["X"], less.inputs[0])
+            link(side.outputs[0], less.inputs[1])
+            link(less.outputs[0], surf["Alpha"])
+        for o in found:
+            if o.name.startswith(name):
+                o.data.materials.clear()
+                o.data.materials.append(m)
+    for o in found:
+        # A cable that fades has the shadow of a thinner one inside it.
+        o.visible_camera = not o.name.startswith("shadow")
+        o.visible_shadow = not o.name.startswith("fading")
+    bpy.context.view_layer.update()
+    return found
+
+
+def finish(s, objects, known):
+    """A model of the website with the finish of the prints, for a still picture. The known materials are not its own."""
+    white = bpy.data.materials[s["finish material"]]
+    for mesh in {o.data for o in objects}:
+        # Flat faces stay flat, only the rounded edges turn the light.
+        mesh.normals_split_custom_set([(0, 0, 0)] * len(mesh.loops))
+        mesh.shade_smooth()
+        mesh.set_sharp_from_angle(angle=radians(38))
+        for i, material in enumerate(mesh.materials):
+            if material not in known and material.name.startswith("White nylon"):
+                mesh.materials[i] = white
+    for o in objects:
+        flat = o.modifiers.new("Flat faces", "WEIGHTED_NORMAL")
+        flat.keep_sharp, flat.weight = True, 100
+
+
 def ground(s, reach):
     """White paper that shows nothing but the contact shadow, up to a distance from the middle."""
     m = s.objects["Backdrop"].active_material
@@ -163,7 +216,7 @@ def record(s, product, scale, height, width, target):
         })
     sky = s.world.node_tree.nodes["Background"].inputs
     known[product] = {
-        "width": round(width / scale, 1), "middle": round(target[2] / scale, 2), "elevation": height,
+        "width": round(width / scale, 1), "middle": round(target[2] / scale, 2), "elevation": height, **({"angle": s["angle"]} if "angle" in s else {}),
         "contact": round(CONTACT / scale, 2), "desk": round(s.objects["Backdrop"].location.z / scale, 2),
         "sky": round(exposed * sky["Color"].default_value[0] * sky["Strength"].default_value, 3), "lamps": lamps,
     }

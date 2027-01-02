@@ -34,7 +34,8 @@ pub fn in_pads(pcb: &Path, thermal: bool) -> Result<BTreeSet<String>> {
     let mut found = BTreeSet::new();
     for (name, part) in &Board::read(pcb, [0., 0.])?.parts {
         for pad in part.pads.iter().filter(|p| {
-            (p.paste || (part.kind.contains("Choc_socket") && p.kind == "smd"))
+            let hand = ["Choc_socket", "MX_hand"];
+            (p.paste || (p.kind == "smd" && hand.iter().any(|k| part.kind.contains(k))))
                 && !(thermal && cools(part, p))
         }) {
             if vias.iter().any(|(v, r)| distance(pad, *v) < r + PLAY) {

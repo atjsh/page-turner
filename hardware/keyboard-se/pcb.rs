@@ -1,5 +1,5 @@
 //! Four layers. Outer layers for routes, In2 uninterrupted ground and In1 for 3V3.
-use super::se::{P, Part};
+use super::se::{P, Part, front};
 use super::sheet;
 use keyboard_pro::board::{
     jlc,
@@ -10,7 +10,16 @@ use std::collections::BTreeMap;
 #[path = "foot.rs"]
 mod foot;
 use foot::at;
-pub use foot::{LIB, TABLE, footprint};
+pub use foot::{LIB, TABLE};
+
+/// The land pattern for the library.
+pub fn footprint(p: &Part) -> String {
+    let mut p = p.clone();
+    if front(&p) {
+        p.pads.iter_mut().for_each(|q| q.at[1] = -q.at[1]);
+    }
+    foot::footprint(&p)
+}
 
 pub struct Board<'a> {
     pub name: &'a str,
@@ -61,7 +70,11 @@ impl Board<'_> {
         let mut s = HEAD.to_string();
         let id = |word: &str, i| uuid(&format!("{}/{word}/{i}", self.name));
         for p in self.parts {
-            s += &foot::write(p, Some(self.name));
+            s += &if front(p) {
+                foot::front(p, self.name)
+            } else {
+                foot::write(p, Some(self.name))
+            };
         }
         let mut count = 0;
         for path in std::iter::once(self.edge).chain(self.cuts.iter().map(Vec::as_slice)) {
@@ -207,14 +220,19 @@ impl Board<'_> {
                 }
                 let [w, h] = q.size.map(|v| um(v / 2.));
                 let through = q.drill.is_some();
-                let stack = format!("P{w}x{h}T{}", u8::from(through));
+                let (end, side) = match (through, front(p)) {
+                    (true, _) => ("T1", ""),
+                    (_, false) => ("T0", "B.Cu"),
+                    (_, true) => ("F", "F.Cu"),
+                };
+                let stack = format!("P{w}x{h}{end}");
                 let shape = |l: &str| format!("(shape (rect {l} -{w} -{h} {w} {h}))");
                 stacks.insert(
                     stack.clone(),
                     if through {
                         layers.map(shape).join(" ")
                     } else {
-                        shape("B.Cu")
+                        shape(side)
                     },
                 );
                 pins += &format!(" (pin {stack} {i}{})", xy(q.at));

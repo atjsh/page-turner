@@ -1,5 +1,6 @@
 //! What users do, and what the lead, the computer and wrong devices do.
 mod computer;
+pub mod page;
 use crate::{
     MS, US,
     files::Images,

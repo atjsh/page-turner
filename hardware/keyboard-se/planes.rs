@@ -3,6 +3,7 @@ use crate::{
     board::{Board, PLANES, alone},
     places::*,
     plan,
+    se::front,
 };
 use anyhow::{Context, Result};
 use keyboard_pro::board::router::{Tracks, Wire};
@@ -59,7 +60,8 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
                 net: q.net.to_owned(),
             });
             if PLANES.contains(&q.net) && q.drill.is_none() {
-                pads.push((p.id.clone(), i, q.net, at, q.size));
+                let layer = if front(p) { "F.Cu" } else { "B.Cu" };
+                pads.push((p.id.clone(), i, q.net, at, q.size, layer));
             }
         }
     }
@@ -78,7 +80,7 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
     // The narrow pads of the processor first.
     pads.sort_by_key(|a| a.0 != "U1");
     let (mut done, mut left) = (vec![], vec![]);
-    for (id, i, net, at, size) in pads {
+    for (id, i, net, at, size, layer) in pads {
         let name = if router {
             alone(net, &id, i)
         } else {
@@ -178,7 +180,7 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
         out.vias.push((name.clone(), to));
         out.wires.push(Wire {
             net: name,
-            layer: "B.Cu".into(),
+            layer: layer.into(),
             width,
             from: at,
             to,

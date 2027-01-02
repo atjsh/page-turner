@@ -147,6 +147,8 @@ enum Project {
     /// The wired Air with hand-soldered sockets.
     AirSe(Side),
     ProSe(Side),
+    /// The same controller with two switches.
+    PageTurnerSe,
 }
 
 impl Project {
@@ -166,6 +168,7 @@ impl Project {
             Self::Wired(Side::Whole) => ("solid-keyboard-120-se", "solid"),
             Self::Wired(side) => ("split-keyboard-120-se", side.name()),
             Self::AirSe(side) => ("split-keyboard-air-se", side.name()),
+            Self::PageTurnerSe => ("page-turner-se", "board"),
         }
     }
 }
@@ -325,7 +328,11 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         let list = found.iter().cloned().collect::<Vec<_>>().join(" ");
         // The boards made before this rule keep their vias and are only named.
         ensure!(
-            found.is_empty() || !matches!(project, Project::AirSe(_) | Project::ProSe(_)),
+            found.is_empty()
+                || !matches!(
+                    project,
+                    Project::AirSe(_) | Project::ProSe(_) | Project::PageTurnerSe
+                ),
             "Vias in solder pads: {list}"
         );
         println!(
@@ -369,6 +376,16 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             check_gerbers(&pcb, &tmp.join("refilled"))?;
             println!(
                 "{product} {name}: ERC, matrix, controller, stored fills, DRC, parity and {count} connections OK"
+            );
+            return Ok(());
+        }
+        Project::PageTurnerSe => {
+            let count = wired::two(&doc, &schematic(&doc)?)?;
+            check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste,In1.Cu,In2.Cu"))?;
+            check_rules(&pcb, tmp)?;
+            check_gerbers(&pcb, &tmp.join("refilled"))?;
+            println!(
+                "{product} {name}: ERC, switches, controller, stored fills, DRC, parity and {count} connections OK"
             );
             return Ok(());
         }
@@ -426,6 +443,7 @@ fn main() -> Result<()> {
         Project::ProSe(Side::Whole),
         Project::ProSe(Side::Left),
         Project::ProSe(Side::Right),
+        Project::PageTurnerSe,
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

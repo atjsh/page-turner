@@ -262,19 +262,13 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
     Ok(())
 }
 
-/// For the insertion paths keep seating faces at full precision and open the sockets and stems.
-pub fn moving(g: &mut Guide, u: &Unit) {
-    let s = tag(u.site.design);
-    for (name, q) in [("base", &u.base), ("deck", &u.deck)] {
-        let id = format!("{name}-{s}/White nylon");
-        g.parts.shift_remove(&id);
-        g.key(id, q);
-    }
+/// A switch and its socket with room for what moves in them: part, material and shape.
+pub fn open_switch() -> [(&'static str, &'static str, M); 5] {
     let collar = block(-3.5, 3.5, -2.9, 2.9, 0., mx::HOUSING + 1.);
     let pegs = mx::pegs(0.).translate(0., 0., LOW);
     let lower = union(&[mx::lower(), mx::flange(0.), pegs.clone()]);
     let socket = &crate::web::socket_body().translate(0., 0., LOW) - &(&pegs + &mx::pins());
-    let parts = [
+    [
         ("switch", "Switch stem", &lower - &collar),
         ("switch", "Gold flash", mx::pins()),
         ("switch", "Switch top", &mx::upper([0.; 2]) - &collar),
@@ -284,7 +278,18 @@ pub fn moving(g: &mut Guide, u: &Unit) {
             mx::stem().trim_by_plane([0., 0., 1.], 4.2),
         ),
         ("socket", "Socket plastic", socket),
-    ];
+    ]
+}
+
+/// For the insertion paths keep seating faces at full precision and open the sockets and stems.
+pub fn moving(g: &mut Guide, u: &Unit) {
+    let s = tag(u.site.design);
+    for (name, q) in [("base", &u.base), ("deck", &u.deck)] {
+        let id = format!("{name}-{s}/White nylon");
+        g.parts.shift_remove(&id);
+        g.key(id, q);
+    }
+    let parts = open_switch();
     for k in u.site.real() {
         let [x, y] = k.stem;
         for (kind, material, q) in &parts {

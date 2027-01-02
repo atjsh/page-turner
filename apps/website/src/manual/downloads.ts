@@ -23,6 +23,7 @@ const products: Record<string, Product> = {
     // Some ways need another shape of some parts. Their files end in these.
     special: { resin: ['-resin'] },
   },
+  'page-turner-se': { board: ['board'], bed: {}, special: {}, firmware: ['page_turner_se'] },
   'split-keyboard-air-se': {
     board: ['left', 'right'], bed: {}, special: {},
     keys: 'hardware/split-keyboard-air/enclosure/keys.csv',
@@ -115,7 +116,7 @@ function prints(slug: string, way: Way) {
 export const downloads = Object.entries(products).flatMap(([slug, { board, firmware }]) => [
   ...(Array.isArray(board) ? ['sls'] as const : ['sls', 'mjf', 'fdm', 'resin'] as const).map(way => ({ slug, name: `${slug}-${way}`, files: () => prints(slug, way) })),
   ...typeof board === 'string' ? [{ slug, name: `${slug}-board`, files: () => folder(`hardware/${board}/gerber`) }]
-    : board.map(side => ({ slug, name: `${slug}${side === 'solid' ? '' : `-${side}`}-board`, files: () => order(slug, side) })),
+    : board.map(side => ({ slug, name: `${slug}${board.length === 1 ? '' : `-${side}`}-board`, files: () => order(slug, side) })),
   {
     slug, name: `${slug}-firmware`,
     files: () => Object.fromEntries([...firmware.map(image => `${image}.uf2`), 'LICENSES.txt', ...slug.endsWith('-se') ? ['PICO-LICENSE.txt'] : []].map(name => [name, read(`firmware/images/${name}`)])),
