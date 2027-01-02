@@ -29,9 +29,6 @@ fn print(path: PathBuf, q: &M) -> Print {
         solid: q.translate(0., 0., -z),
     }
 }
-/// In the wireless keyboards a cell changes this cap, so it is no shared one.
-const LEFT_SHIFT: &str = "cap-2.25u-left";
-
 fn shared(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("stl/{name}.stl"))
 }
@@ -57,19 +54,15 @@ pub fn all(design: &Design, unit: &Unit) -> Vec<Print> {
     let mut out = vec![
         print(design.stl("base"), &world(&unit.base)),
         print(design.stl("deck"), &unit.deck),
+        print(shared("power-slider"), &world(&case::slider(0.))),
     ];
-    if design.wireless().is_some() {
-        let slider = world(&case::slider(0.));
-        out.push(print(shared("power-slider"), &slider));
-    }
     for (name, side) in [("door-left", -1.), ("door-right", 1.)] {
-        if design.cells().iter().any(|c| c.side == side) {
+        if design.cells.iter().any(|c| c.side == side) {
             out.push(print(shared(name), &world(&case::door(side))));
         }
     }
     for (k, (id, q, own)) in unit.site.real().zip(&unit.caps) {
-        let name = cap(&unit.site.cap(k));
-        let path = match name.filter(|name| !own && name != LEFT_SHIFT) {
+        let path = match cap(&unit.site.cap(k)).filter(|_| !own) {
             Some(name) => shared(&name),
             None => design.stl(&format!("cap-{id}")),
         };

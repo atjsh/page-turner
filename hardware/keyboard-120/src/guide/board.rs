@@ -9,7 +9,6 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
     let d = site.design;
     let s = tag(d);
     let path = d.file(&format!("{}.kicad_pcb", d.name));
-    let module = d.wireless().expect("a wireless board").module;
     let drawing = cad::Board::read(&path, pcb::sheet([0.; 2]))?;
     g.key(format!("{s}/PCB"), &u.others["board"]);
     g.key(format!("{s}/Gold"), web::contacts(site));
@@ -34,7 +33,7 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
                 let name = format!("{id} {}", pad.n);
                 g.key(format!("{s}/fine/Pad {name}"), &q);
                 if id == "A1" {
-                    let p = dvec3(module + pad.at[0].signum() * 8.95, y, BOARD_LOW - 0.17);
+                    let p = dvec3(d.module + pad.at[0].signum() * 8.95, y, BOARD_LOW - 0.17);
                     g.key(format!("{s}/Joint/{name}"), &blob(p, 0.85));
                 }
             } else {
@@ -90,7 +89,7 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
     let z = board.bounds()[1][2];
     let middle = site.board.parts.iter().find(|p| p.id == "A1").unwrap().at[1];
     let at = dvec3(
-        module - board.centre()[0],
+        d.module - board.centre()[0],
         middle - board.centre()[1],
         BOARD_LOW - z - 0.05,
     );
@@ -120,7 +119,7 @@ pub fn wires(g: &mut Guide, u: &Unit, out: &mut csv::Writer<fs::File>) -> Result
     let deck = below(&u.deck);
     let pcb = below(&u.others["board"]);
     let mut wires = Vec::<(String, cad::M)>::new();
-    for (i, c) in d.cells().iter().enumerate() {
+    for (i, c) in d.cells.iter().enumerate() {
         let id = format!("BT{}", i + 1);
         let joint = u.site.board.parts.iter().find(|p| p.id == id).unwrap();
         let holder = below(&u.others[&format!("holder {i}")]);

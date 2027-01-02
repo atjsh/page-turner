@@ -1,8 +1,8 @@
 //! The left half.
 use keyboard_120::{
-    Cell, Design, Inside,
+    Cell, Design,
     Pass::{Beside, Flat, Round},
-    Wireless, piece,
+    piece,
 };
 use keyboard_pro::board::circuit;
 
@@ -15,28 +15,26 @@ pub const DESIGN: Design = Design {
     side: "L",
     units: 7.25,
     column: 0,
-    inside: Inside::Wireless(Wireless {
-        module: 13.2,
-        symbol: "XIAO_Left",
-        pins: circuit::LEFT,
-        outlet: None,
-        switch: 37.1,
-        supply: 45.0,
-        cells: [
-            Cell {
-                x: 15.8,
-                side: -1.,
-                cut: [0., 31.0],
-                wires: 33.2,
-            },
-            Cell {
-                x: 84.2,
-                side: -1.,
-                cut: [69.0, 100.0],
-                wires: 66.6,
-            },
-        ],
-    }),
+    module: 13.2,
+    symbol: "XIAO_Left",
+    pins: circuit::LEFT,
+    outlet: None,
+    switch: 37.1,
+    supply: 45.0,
+    cells: [
+        Cell {
+            x: 15.8,
+            side: -1.,
+            cut: [0., 31.0],
+            wires: 33.2,
+        },
+        Cell {
+            x: 84.2,
+            side: -1.,
+            cut: [69.0, 100.0],
+            wires: 66.6,
+        },
+    ],
     screws: &[
         ([27.1, 58.5], Flat),
         ([105.3, 58.3], Round),

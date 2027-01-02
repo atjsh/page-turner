@@ -11,7 +11,7 @@ use std::path::Path;
 const ROWS: [usize; 6] = [4, 5, 6, 7, 8, 9];
 const COLUMNS: [usize; 6] = [11, 12, 13, 14, 15, 16];
 
-/// The controller alone, which both keyboards share.
+/// The controller alone, which all of them share.
 fn controller() -> Nets {
     let mut map = Nets::new();
     for (net, pins) in [

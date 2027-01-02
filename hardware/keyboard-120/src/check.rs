@@ -21,9 +21,6 @@ const CASE: Grid = Grid {
     least: 0.67,
     ..WALLS
 };
-/// The deck of a wired keyboard, measured along its own plate: a slanting ray that leaves just over the plate would meet
-/// only the foot of a wall there.
-const PLATE: Grid = Grid { tilt: 0., ..CASE };
 /// Lips end in 0.6, the hidden side of a sleeve behind one in 0.5. Space bars have an edge of 0.15 beside a groove.
 const CAPS: Grid = Grid {
     least: 0.49,
@@ -55,12 +52,12 @@ fn fixed(u: &Unit) -> Parts {
     let own = [
         ("deck", case::rear::pressed(&u.site, &u.deck)),
         ("base", u.base.clone()),
+        ("door 0", u.doors[0].clone()),
+        ("door 1", u.doors[1].clone()),
         ("dome feet", feet),
     ];
     let own = own.map(|(n, q)| (n.to_owned(), q)).into_iter();
-    let doors = u.doors.iter().enumerate();
-    let doors = doors.map(|(i, q)| (format!("door {i}"), q.clone()));
-    own.chain(doors).chain(u.others.clone()).collect()
+    own.chain(u.others.clone()).collect()
 }
 
 /// No two of them meet.
@@ -82,8 +79,6 @@ fn files(design: &Design, u: &Unit) -> Result<()> {
     let one = |p: &prints::Print| -> Result<Report> {
         let grid = if p.name().contains("cap-") {
             CAPS
-        } else if design.wired().is_some() && p.name().ends_with("deck") {
-            PLATE
         } else {
             CASE
         };

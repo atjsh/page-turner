@@ -1,10 +1,7 @@
 //! The base: floor, walls and the posts under the board.
 use super::*;
-use crate::{
-    Wireless,
-    board::foot::socket::{BODY, SOCKET},
-};
-use keyboard::{Frame, cyl, fasteners, seats};
+use crate::board::foot::socket::{BODY, SOCKET};
+use keyboard::{cyl, fasteners, seats};
 
 /// Thicker floor between the cells and the XIAO: from y, to y, thickness.
 const FLOOR: [f64; 3] = [34., 70., 1.5];
@@ -37,12 +34,8 @@ pub fn base(site: &Site) -> M {
     base.add(&(&(&union(&stands(site)) ^ &inner) ^ &floor));
     for &([x, y], pass) in design.screws {
         let [head, low] = heights(pass);
-        // Over a closed floor the hole ends just below the screw.
-        let deep = if pass == Pass::Post { 5.1 } else { 5.25 };
-        base.cut(&cyl(x, y, 1.0, head - deep, 9.));
-        if pass == Pass::Post {
-            base.cut(&wired::slot([x, y], low));
-        } else if y < 40. {
+        base.cut(&cyl(x, y, 1.0, head - 5.25, 9.));
+        if y < 40. {
             // Too little room over the floor: the nut goes in from below.
             let across = 3.5 / 3f64.sqrt();
             let hex = M::cylinder(20., across, across, 6, false);
@@ -60,21 +53,7 @@ pub fn base(site: &Site) -> M {
         base.add(&b.ledge);
     }
 
-    if let Some(w) = design.wireless() {
-        rear_openings(&mut base, frame, w);
-    }
-    if let Some(w) = design.wired() {
-        w.computer
-            .iter()
-            .for_each(|x| base.cut(&wired::opening(*x)));
-        base.cut(&wired::round_opening(w.link));
-    }
-    base.add(&rear::wall(site));
-    base.simplify(0.001)
-}
-
-/// Openings of the rear wall for the ports and the power switch.
-fn rear_openings(base: &mut M, frame: &Frame, design: &Wireless) {
+    // Openings of the rear wall.
     let (x, axis, end) = (design.module, BOARD_LOW - PORT, Y + 3.);
     base.cut(&port(x, axis, 10.36, 4.22, 91.5, end, 1.72));
     let behind = |x: f64, x2: f64, z: f64, top: f64| {
@@ -92,6 +71,8 @@ fn rear_openings(base: &mut M, frame: &Frame, design: &Wireless) {
         base.cut(&behind(x - 6.3, x + 6.3, -0.1, BOARD));
         base.cut(&frame.from_floor(&block(x - 5.45, x + 5.45, 86.2, 90.3, 0.8, 3.)));
     }
+    base.add(&rear::wall(site));
+    base.simplify(0.001)
 }
 
 /// What the board and the XIAO rest on.
@@ -102,37 +83,12 @@ fn stands(site: &Site) -> Vec<M> {
     for k in site.real() {
         let [x, y] = design.dome(k);
         let under = |a: f64, half: f64| (x - a).abs() < half && y > 70.;
-        if design
-            .wireless()
-            .is_some_and(|w| under(w.module, 13.) || w.outlet.is_some_and(|a| under(a, 10.)))
-        {
+        if under(design.module, 13.) || design.outlet.is_some_and(|a| under(a, 10.)) {
             continue;
         }
         let y = if y > 80. { y - 1.2 } else { y };
         stands.push(seats::post(&site.case, x, y, BOARD_LOW));
     }
-    if let Some(w) = design.wireless() {
-        stands.extend(under_module(w));
-    }
-    if let Some(w) = design.wired() {
-        stands.extend(wired::stands(site, w));
-    }
-    let posts = design.screws.iter();
-    stands.extend(posts.map(|&([x, y], pass)| {
-        let post = cyl(x, y, SLEEVE[1], -20., BOARD_LOW);
-        match pass {
-            // It reaches through the board, so that there is enough of it over the nut.
-            Pass::Beside => &post + &cyl(x, y, SLEEVE[0], -20., BOARD_TOP),
-            Pass::Post => &post + &wired::post(site, [x, y]),
-            _ => post,
-        }
-    }));
-    stands
-}
-
-/// Under the XIAO and the USB socket.
-fn under_module(design: &Wireless) -> Vec<M> {
-    let mut stands = vec![];
     let mut add = |x: f64, x2: f64, y: f64, y2: f64, deep: f64| {
         stands.push(block(x, x2, y, y2, -20., BOARD_LOW - deep));
     };
@@ -148,5 +104,14 @@ fn under_module(design: &Wireless) -> Vec<M> {
         // Under its front, so that the case takes the pull of a hanging cable.
         add(x - 4.35, x + 4.35, 90.8, 93., BODY + UNDER);
     }
+    let posts = design.screws.iter();
+    stands.extend(posts.map(|&([x, y], pass)| {
+        let post = cyl(x, y, SLEEVE[1], -20., BOARD_LOW);
+        match pass {
+            // It reaches through the board, so that there is enough of it over the nut.
+            Pass::Beside => &post + &cyl(x, y, SLEEVE[0], -20., BOARD_TOP),
+            _ => post,
+        }
+    }));
     stands
 }

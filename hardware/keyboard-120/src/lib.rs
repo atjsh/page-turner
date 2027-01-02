@@ -39,8 +39,6 @@ pub const fn piece(domes: &'static [&'static str], keys: &'static [&'static str]
 pub enum Pass {
     /// Where no sheet lies. A post of the base comes up through the board.
     Beside,
-    /// The same with the nut over a closed floor. The posts place the board.
-    Post,
     /// Through a hole that the K120 has for its own screws, in a sleeve of the deck. Two of them place the board:
     /// this one on all sides,
     Round,
@@ -48,12 +46,6 @@ pub enum Pass {
     Flat,
     /// and a further one not at all.
     Loose,
-}
-
-impl Pass {
-    pub fn beside(self) -> bool {
-        matches!(self, Self::Beside | Self::Post)
-    }
 }
 
 /// A coin cell in the floor.
@@ -66,38 +58,6 @@ pub struct Cell {
     pub cut: P,
     /// x of the pads of its two wires.
     pub wires: f64,
-}
-
-/// What a wireless board needs besides its keys.
-pub struct Wireless {
-    /// Middle of the XIAO, its symbol in hardware/library, and the net of each pin besides the supply.
-    pub module: f64,
-    pub symbol: &'static str,
-    pub pins: Nets,
-    /// Middle of the USB socket, if it has one.
-    pub outlet: Option<f64>,
-    /// Middle of the power switch, and of the first diode of the supply.
-    pub switch: f64,
-    pub supply: f64,
-    pub cells: [Cell; 2],
-}
-/// What a board without cells needs, which has its controller on it and lives on USB.
-pub struct Wired {
-    /// Middle of the chip with what belongs to it.
-    pub chip: P,
-    /// Middle of the USB socket for the computer, if it has one, and of the round jack for the other half.
-    pub computer: Option<f64>,
-    pub link: f64,
-    /// Parts beside their usual place.
-    pub moved: &'static [(&'static str, P)],
-    /// Line between the two data tracks of the computer, from the socket to the chip.
-    pub pair: &'static [P],
-    /// Middles of the cells of the wireless keyboard whose cutting plan it shares.
-    pub plan: P,
-}
-pub enum Inside {
-    Wireless(Wireless),
-    Wired(Wired),
 }
 
 /// One board with its case.
@@ -116,7 +76,16 @@ pub struct Design {
     pub units: f64,
     /// First column of its matrix in the table.
     pub column: usize,
-    pub inside: Inside,
+    /// Middle of the XIAO, its symbol in hardware/library, and the net of each pin besides the supply.
+    pub module: f64,
+    pub symbol: &'static str,
+    pub pins: Nets,
+    /// Middle of the USB socket, if it has one.
+    pub outlet: Option<f64>,
+    /// Middle of the power switch, and of the first diode of the supply.
+    pub switch: f64,
+    pub supply: f64,
+    pub cells: [Cell; 2],
     /// Screws of the case, and how each passes the sheet.
     pub screws: &'static [(P, Pass)],
     /// Dome of the Space bar, and the blades of the deck beside it.
@@ -133,29 +102,6 @@ pub struct Design {
 impl Design {
     pub fn width(&self) -> f64 {
         self.units * keyboard::U
-    }
-    pub fn wireless(&self) -> Option<&Wireless> {
-        match &self.inside {
-            Inside::Wireless(w) => Some(w),
-            Inside::Wired(_) => None,
-        }
-    }
-    pub fn wired(&self) -> Option<&Wired> {
-        match &self.inside {
-            Inside::Wireless(_) => None,
-            Inside::Wired(w) => Some(w),
-        }
-    }
-    /// The coin cells in its floor.
-    pub fn cells(&self) -> &[Cell] {
-        self.wireless().map_or(&[], |w| &w.cells)
-    }
-    /// x of the places that the cutting plan leaves free for cells.
-    pub const fn free(&self) -> P {
-        match &self.inside {
-            Inside::Wireless(w) => [w.cells[0].x, w.cells[1].x],
-            Inside::Wired(w) => w.plan,
-        }
     }
     /// Its keys and blank blocks.
     pub fn keys(&self) -> Result<Vec<Key>> {

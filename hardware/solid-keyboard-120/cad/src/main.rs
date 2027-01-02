@@ -1,8 +1,8 @@
 //! cargo run --release -p solid-keyboard-120-cad -- prints | check | boards | check-boards | web
 use keyboard_120::{
-    Cell, Design, Inside,
+    Cell, Design,
     Pass::{Beside, Flat, Loose, Round},
-    Wireless, piece,
+    piece,
 };
 use keyboard_pro::board::circuit;
 
@@ -21,28 +21,26 @@ const DESIGN: Design = Design {
     side: "",
     units: 15.0,
     column: 0,
-    inside: Inside::Wireless(Wireless {
-        module: WIDTH / 2.,
-        symbol: "XIAO_Solid",
-        pins: circuit::SOLID,
-        outlet: None,
-        switch: 19.95,
-        supply: 45.0,
-        cells: [
-            Cell {
-                x: 15.8,
-                side: -1.,
-                cut: [0., 31.0],
-                wires: 33.2,
-            },
-            Cell {
-                x: WIDTH - 15.8,
-                side: 1.,
-                cut: [254.75, WIDTH],
-                wires: 252.4,
-            },
-        ],
-    }),
+    module: WIDTH / 2.,
+    symbol: "XIAO_Solid",
+    pins: circuit::SOLID,
+    outlet: None,
+    switch: 19.95,
+    supply: 45.0,
+    cells: [
+        Cell {
+            x: 15.8,
+            side: -1.,
+            cut: [0., 31.0],
+            wires: 33.2,
+        },
+        Cell {
+            x: WIDTH - 15.8,
+            side: 1.,
+            cut: [254.75, WIDTH],
+            wires: 252.4,
+        },
+    ],
     screws: &[
         ([27.1, 58.5], Loose),
         ([105.3, 58.3], Flat),

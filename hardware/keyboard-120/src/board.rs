@@ -6,8 +6,7 @@ mod models;
 pub mod names;
 pub mod pcb;
 pub mod router;
-pub mod wired;
-use crate::{Design, P, Wired, Wireless};
+use crate::{Design, P};
 use anyhow::{Context, Result};
 use cad::{C, M, Shape, prism, rect, rod};
 use foot::{Foot, field, socket};
@@ -20,7 +19,6 @@ use keyboard_pro::board::{
 };
 use std::{
     collections::BTreeMap,
-    fs,
     path::{Path, PathBuf},
 };
 
@@ -93,8 +91,9 @@ pub struct Board<'a> {
     pub edge: Vec<P>,
     pub parts: Vec<Part>,
     pub keys: Vec<Key>,
-    /// x, x, y, y: no copper at the antenna of a XIAO, and none on the underside below it.
-    pub module: Option<[[f64; 4]; 2]>,
+    /// x, x, y, y: no copper at the antenna, and none on the underside below the XIAO.
+    pub antenna: [f64; 4],
+    pub under: [f64; 4],
 }
 
 /// Symbols, footprints and models lie beside those of the other products.
@@ -105,17 +104,12 @@ fn library() -> PathBuf {
 fn outline(design: &Design) -> Vec<P> {
     let (l, r) = (EDGE, design.width() - EDGE);
     let mut p = vec![];
-    let cut = |x: f64| {
-        design
-            .cells()
-            .iter()
-            .find(|c| c.cut[0] <= x && x <= c.cut[1])
-    };
+    let cut = |x: f64| design.cells.iter().find(|c| c.cut[0] <= x && x <= c.cut[1]);
     match cut(l) {
         Some(c) => p.extend([[l, NOTCH], [c.cut[1], NOTCH], [c.cut[1], EDGE]]),
         None => p.push([l, EDGE]),
     }
-    for [a, b] in design.cells().iter().map(|c| c.cut) {
+    for [a, b] in design.cells.iter().map(|c| c.cut) {
         if a > l && b < r {
             p.extend([[a, EDGE], [a, NOTCH], [b, NOTCH], [b, EDGE]]);
         }
@@ -125,10 +119,7 @@ fn outline(design: &Design) -> Vec<P> {
         None => p.push([r, EDGE]),
     }
     p.push([r, REAR]);
-    let outlet = design.wireless().and_then(|w| w.outlet);
-    let computer = design.wired().and_then(|w| w.computer);
-    // Against the clock, so from the right along the rear edge.
-    for x in outlet.into_iter().chain(computer) {
+    if let Some(x) = design.outlet {
         let [a, b, y] = TONGUE;
         let (a, b) = (x + a, x + b);
         p.extend([[b, REAR], [b, y], [a, y], [a, REAR]]);
@@ -198,54 +189,6 @@ impl Parts {
     }
 }
 
-/// The XIAO with its supply from two cells, and the USB socket for the other half.
-fn wireless(parts: &mut Parts, design: &Wireless) -> Result<()> {
-    let (value, mpn, nets) = circuit::xiao(design.pins);
-    let at = [design.module, MODULE];
-    parts.add(
-        "A1",
-        value,
-        foot::xiao(design.symbol, design.pins),
-        at,
-        &nets,
-        mpn,
-    );
-    parts.known("SW1", foot::slide(), [design.switch, SWITCH])?;
-
-    // The supply in one block between the two rear rows.
-    let x = design.supply;
-    let d1 = parts.known("D1", foot::diode(), [x, HIGH])?;
-    d1.beside(-3.5);
-    parts.known("D2", foot::diode(), [x, LOW])?.below();
-    parts.known("R4", foot::r0805(), [x + 4.3, MID])?;
-    parts.known("C1", foot::c1206(), [x + 8.6, HIGH])?;
-    let c3 = parts.known("C3", foot::c1206(), [x + 8.6, LOW])?;
-    c3.below();
-    parts.known("Q1", foot::mosfet(), [x + 14.6, MID])?;
-    let r1 = parts.known("R1", foot::r0805(), [x + 19.6, HIGH])?;
-    r1.beside(2.9);
-    let c2 = parts.known("C2", foot::c0805(), [x + 19.6, LOW])?;
-    c2.below();
-    if let Some(x) = design.outlet {
-        parts.known("K1", foot::relay(), [x + 20.15, MID])?;
-        parts.known("F1", foot::fuse(), [x + 30.65, HIGH])?;
-        parts.known("R3", foot::r0805(), [x + 36.15, HIGH])?;
-        let r2 = parts.known("R2", foot::r0805(), [x + 36.15, LOW])?;
-        r2.below();
-        parts.known("D21", foot::diode(), [x + 42.15, HIGH])?;
-        let d22 = parts.known("D22", foot::diode(), [x + 42.15, LOW])?;
-        d22.below();
-        let (at, nets) = ([x, socket::place()], circuit::part("USB")?.1);
-        parts.add("A3", "GT-USB-7040C", foot::socket(), at, nets, "");
-    }
-    for (c, id) in design.cells.iter().zip(["BT1", "BT2"]) {
-        // The names stand away from the opening over the cell.
-        let right = c.wires < c.cut[0];
-        parts.known(id, foot::cell_wires(right), [c.wires, WIRES])?;
-    }
-    Ok(())
-}
-
 impl<'a> Board<'a> {
     pub fn read(design: &'a Design) -> Result<Self> {
         Self::new(design, &design.keys()?)
@@ -253,19 +196,14 @@ impl<'a> Board<'a> {
     /// `all` are the keys of this board and its blank blocks.
     pub fn new(design: &'a Design, all: &[keys::Key]) -> Result<Self> {
         let matrix = key_table::read(Path::new(design.table))?;
-        let module = design.wireless().map(|w| {
-            let x = w.module;
-            [
-                [x - 5.5, x + 5.5, 71.0, 76.5],
-                [x - 5.3, x + 5.3, 71.0, 93.3],
-            ]
-        });
+        let x = design.module;
         let mut b = Self {
             design,
             edge: outline(design),
             parts: vec![],
             keys: vec![],
-            module,
+            antenna: [x - 5.5, x + 5.5, 71.0, 76.5],
+            under: [x - 5.3, x + 5.3, 71.0, 93.3],
         };
         for k in all.iter().filter(|k| !k.cover()) {
             let cell = matrix.iter().find(|m| m.id == k.id);
@@ -286,9 +224,8 @@ impl<'a> Board<'a> {
     /// The field of a key: a lead of full length needs board round its end, room for a track and no antenna. Over the
     /// XIAO no via may come through.
     fn field(&self, k: &Key, rear: bool) -> Foot {
-        let ([x, y], [a, b, c, d]) = (k.at, self.module.map_or([0.; 4], |m| m[0]));
-        let wireless = self.design.wireless();
-        let over = wireless.is_some_and(|w| (x - w.module).abs() < 9.5);
+        let ([x, y], [a, b, c, d]) = (k.at, self.antenna);
+        let over = (x - self.design.module).abs() < 9.5;
         let bad = |p: P, s: f64| {
             let copper = a < p[0] + 0.4 && p[0] - 0.4 < b && c < p[1] + 0.4 && p[1] - 0.4 < d;
             copper || !self.inside([p[0], p[1] + s * 1.5])
@@ -298,7 +235,7 @@ impl<'a> Board<'a> {
             let end = |d| [x + d, y + s * field::LEAD];
             !clear && [-0.5, 0., 0.5].iter().any(|&d| bad(end(d), s))
         });
-        let xiao = wireless.is_some_and(|w| w.outlet.is_some()) && over && y > 80.;
+        let xiao = self.design.outlet.is_some() && over && y > 80.;
         foot::field(rear, short, xiao)
     }
 
@@ -314,11 +251,48 @@ impl<'a> Board<'a> {
             let foot = self.field(k, rear);
             parts.put(&format!("SW{}", k.number), name, foot, k.at, col, "");
         }
-        if let Some(w) = design.wireless() {
-            wireless(&mut parts, w)?;
+        let (value, mpn, nets) = circuit::xiao(design.pins);
+        let at = [design.module, MODULE];
+        parts.add(
+            "A1",
+            value,
+            foot::xiao(design.symbol, design.pins),
+            at,
+            &nets,
+            mpn,
+        );
+        parts.known("SW1", foot::slide(), [design.switch, SWITCH])?;
+
+        // The supply in one block between the two rear rows.
+        let x = design.supply;
+        let d1 = parts.known("D1", foot::diode(), [x, HIGH])?;
+        d1.beside(-3.5);
+        parts.known("D2", foot::diode(), [x, LOW])?.below();
+        parts.known("R4", foot::r0805(), [x + 4.3, MID])?;
+        parts.known("C1", foot::c1206(), [x + 8.6, HIGH])?;
+        let c3 = parts.known("C3", foot::c1206(), [x + 8.6, LOW])?;
+        c3.below();
+        parts.known("Q1", foot::mosfet(), [x + 14.6, MID])?;
+        let r1 = parts.known("R1", foot::r0805(), [x + 19.6, HIGH])?;
+        r1.beside(2.9);
+        let c2 = parts.known("C2", foot::c0805(), [x + 19.6, LOW])?;
+        c2.below();
+        if let Some(x) = design.outlet {
+            parts.known("K1", foot::relay(), [x + 20.15, MID])?;
+            parts.known("F1", foot::fuse(), [x + 30.65, HIGH])?;
+            parts.known("R3", foot::r0805(), [x + 36.15, HIGH])?;
+            let r2 = parts.known("R2", foot::r0805(), [x + 36.15, LOW])?;
+            r2.below();
+            parts.known("D21", foot::diode(), [x + 42.15, HIGH])?;
+            let d22 = parts.known("D22", foot::diode(), [x + 42.15, LOW])?;
+            d22.below();
+            let (at, nets) = ([x, socket::place()], circuit::part("USB")?.1);
+            parts.add("A3", "GT-USB-7040C", foot::socket(), at, nets, "");
         }
-        if let Some(w) = design.wired() {
-            parts.0.extend(wired::parts(w));
+        for (c, id) in design.cells.iter().zip(["BT1", "BT2"]) {
+            // The names stand away from the opening over the cell.
+            let right = c.wires < c.cut[0];
+            parts.known(id, foot::cell_wires(right), [c.wires, WIRES])?;
         }
         for (i, at) in design.tooling.iter().enumerate() {
             let id = format!("TH{}", i + 1);
@@ -354,10 +328,6 @@ impl<'a> Board<'a> {
                 let ([x, y], [w, h]) = (p.place(*at), socket::SLOT.map(|v| v + 2. * socket::RIM));
                 q.cut(&prism(&rect(w, h, x, y, 0.), low - 1., top + 1.));
             }
-            for s in &p.foot.slots {
-                let ([x, y], [w, h]) = (p.place(s.at), s.size);
-                q.cut(&prism(&rect(w, h, x, y, 0.), low - 1., top + 1.));
-            }
             for &[x, y, w, h] in &p.foot.holes {
                 let [x, y] = p.place([x, y]);
                 q.cut(&if w == h {
@@ -374,40 +344,25 @@ impl<'a> Board<'a> {
     /// hardware/library.
     pub fn files(&self, tracks: &Tracks) -> Result<Vec<(PathBuf, String)>> {
         let name = self.design.name;
-        let stored = self.design.file(&format!("{name}.kicad_pcb"));
-        let fills = fs::read_to_string(stored).map_or(BTreeMap::new(), |s| pcb::fills(&s));
         let placed = || self.parts.iter().filter(|p| !p.lcsc.is_empty());
         let list = placed().map(|p| [&p.id[..], p.mpn, &p.foot.name, p.lcsc]);
-        let feet = table("fp_lib_table", "120", "120.pretty");
-        let symbols = table("sym_lib_table", "Pro", "Pro.kicad_sym");
-        let (feet, symbols) = match self.design.wired() {
-            // Two libraries in one table.
-            Some(_) => {
-                let more = wired::land::TABLE.split_once("(version 7)");
-                let more = more.context("a library table")?.1.trim_start();
-                let feet = feet.trim_end().trim_end_matches(')').trim_end();
-                (format!("{feet}\n  {more}"), wired::sheet::TABLE.to_owned())
-            }
-            None => (feet, symbols),
-        };
         let own = [
             (format!("{name}.kicad_sch"), self.sheet()?),
-            (format!("{name}.kicad_pcb"), pcb::pcb(self, tracks, &fills)),
+            (format!("{name}.kicad_pcb"), pcb::pcb(self, tracks)),
             (format!("{name}.kicad_pro"), pcb::project(self)),
-            ("fp-lib-table".into(), feet),
-            ("sym-lib-table".into(), symbols),
+            (
+                "fp-lib-table".into(),
+                table("fp_lib_table", "120", "120.pretty"),
+            ),
+            (
+                "sym-lib-table".into(),
+                table("sym_lib_table", "Pro", "Pro.kicad_sym"),
+            ),
             (format!("{name}-bom.csv"), jlc::list(list)),
             (format!("{name}-positions.csv"), pcb::positions(placed())),
         ];
         let own = own.map(|(file, text)| (self.design.file(&file), text));
-        let core = self.design.wired().map(wired::bought).unwrap_or_default();
-        let core = core.iter().map(|p| {
-            let path = library().join(format!("SE.pretty/{}.kicad_mod", p.foot));
-            (path, wired::land::footprint(p))
-        });
-        let core = BTreeMap::from_iter(core);
-        let feet = self.parts.iter().filter(|p| p.foot.library.is_empty());
-        let feet = feet.map(|p| (&p.foot.name, &p.foot));
+        let feet = self.parts.iter().map(|p| (&p.foot.name, &p.foot));
         let feet = BTreeMap::from_iter(feet).into_iter().map(|(name, f)| {
             let path = library().join(format!("120.pretty/{name}.kicad_mod"));
             (path, pcb::footprint(f, None, ""))
@@ -416,57 +371,10 @@ impl<'a> Board<'a> {
             let path = library().join(format!("models/{name}.wrl"));
             (path, text)
         });
-        Ok(own
-            .into_iter()
-            .chain(feet)
-            .chain(core)
-            .chain(models)
-            .collect())
-    }
-
-    /// The sheet of a board with its own controller.
-    fn wired_sheet(&self, design: &Wired) -> String {
-        use wired::sheet;
-        let foot = |id: String| {
-            let part = self.parts.iter().find(|p| p.id == id);
-            part.map_or("", |p| &p.foot.name)
-        };
-        let value = |id: String| {
-            let part = self.parts.iter().find(|p| p.id == id);
-            part.map_or("", |p| &p.value)
-        };
-        let keys = self.keys.iter().map(|k| sheet::Key {
-            id: &k.id,
-            number: k.number,
-            row: k.row,
-            col: k.col,
-            switch: value(format!("SW{}", k.number)),
-            foot: foot(format!("SW{}", k.number)),
-            mpn: "",
-            lcsc: "",
-            diode: foot(format!("D{}", k.number)),
-        });
-        let keys: Vec<_> = keys.collect();
-        let library = wired::land::LIB;
-        let mut s = sheet::schematic(
-            self.design.name,
-            self.design.title,
-            library,
-            &wired::bought(design),
-            &keys,
-        );
-        // The fields and the diodes of the keys come out of the library of this line.
-        for p in self.parts.iter().filter(|p| p.foot.library.is_empty()) {
-            let name = &p.foot.name;
-            s = s.replace(&format!("\"{library}:{name}\""), &format!("\"120:{name}\""));
-        }
-        s
+        Ok(own.into_iter().chain(feet).chain(models).collect())
     }
 
     fn sheet(&self) -> Result<String> {
-        if let Some(w) = self.design.wired() {
-            return Ok(self.wired_sheet(w));
-        }
         fn item(p: &Part) -> sch::Item<'_> {
             sch::Item {
                 id: &p.id,
@@ -483,14 +391,12 @@ impl<'a> Board<'a> {
             row: k.row,
             col: k.col,
         });
-        let wireless = self.design.wireless();
-        let wireless = wireless.context("a board with cells")?;
         sch::schematic(&sch::Drawing {
             name: self.design.name,
             title: self.design.title,
-            xiao: wireless.symbol,
+            xiao: self.design.symbol,
             diode: "D_Schottky",
-            outlet: wireless.outlet.map(|_| ["USB_C_7040C", "A3"]),
+            outlet: self.design.outlet.map(|_| ["USB_C_7040C", "A3"]),
             feet: "120",
             parts: self.parts.iter().map(item).collect(),
             keys: keys.collect(),

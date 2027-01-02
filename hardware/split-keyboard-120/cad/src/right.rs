@@ -1,8 +1,8 @@
 //! The right half, with the USB outlet for the left half.
 use keyboard_120::{
-    Cell, Design, Inside,
+    Cell, Design,
     Pass::{Beside, Flat, Round},
-    Wireless, piece,
+    piece,
 };
 use keyboard_pro::board::circuit;
 
@@ -17,28 +17,26 @@ pub const DESIGN: Design = Design {
     side: "R",
     units: 8.75,
     column: 6,
-    inside: Inside::Wireless(Wireless {
-        module: 153.5,
-        symbol: "XIAO_Right",
-        pins: circuit::RIGHT,
-        outlet: Some(10.85),
-        switch: 31.3,
-        supply: 90.0,
-        cells: [
-            Cell {
-                x: 73.2,
-                side: 1.,
-                cut: [57.8, 88.4],
-                wires: 55.4,
-            },
-            Cell {
-                x: 150.8875,
-                side: 1.,
-                cut: [135.7, WIDTH],
-                wires: 133.4,
-            },
-        ],
-    }),
+    module: 153.5,
+    symbol: "XIAO_Right",
+    pins: circuit::RIGHT,
+    outlet: Some(10.85),
+    switch: 31.3,
+    supply: 90.0,
+    cells: [
+        Cell {
+            x: 73.2,
+            side: 1.,
+            cut: [57.8, 88.4],
+            wires: 55.4,
+        },
+        Cell {
+            x: 150.8875,
+            side: 1.,
+            cut: [135.7, WIDTH],
+            wires: 133.4,
+        },
+    ],
     screws: &[
         ([62.7375, 58.3], Flat),
         ([139.3375, 58.5], Round),

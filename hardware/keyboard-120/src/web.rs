@@ -1,7 +1,7 @@
 //! The website model of a keyboard of the 120 line: var/manual/<product>-web.glb. See keyboard::web.
 use crate::{
     Design, P,
-    board::foot::{field::OPEN, jack, socket},
+    board::foot::{field::OPEN, socket},
     case::{self, PORT, Site, Unit, cell, heights},
     measured::*,
     prints,
@@ -126,7 +126,8 @@ fn mouth(x: f64, under: f64, body: impl Fn(f64, f64) -> M) -> [(&'static str, M)
 }
 
 /// The XIAO, soldered flat with its face down.
-fn controller(model: &mut Model, site: &Site, x: f64) {
+fn controller(model: &mut Model, site: &Site) {
+    let x = site.design.module;
     let z = BOARD_LOW - 1.3;
     let at = |a: &str| {
         site.board
@@ -184,31 +185,6 @@ fn outlet(model: &mut Model, x: f64) {
     );
 }
 
-/// A socket of a wired board.
-fn inlet(model: &mut Model, x: f64, id: &str) {
-    let [half, high, deep] = jack::SHELL;
-    let solids = mouth(x, jack::AXIS, |axis, _| {
-        port(
-            x,
-            axis,
-            2. * half,
-            high,
-            jack::MOUTH - deep,
-            jack::MOUTH,
-            1.5,
-        )
-    });
-    let at = tilted([x, 0., 0.], 0.);
-    model.add("USB-C socket", id.into(), "socket", at, pieces(solids));
-}
-
-/// The round jack for the other half.
-fn round(model: &mut Model, x: f64, id: &str) {
-    let solids = [("Package", case::link(x))];
-    let at = tilted([x, 0., 0.], 0.);
-    model.add("3.5 mm jack", id.into(), "jack", at, pieces(solids));
-}
-
 fn key(model: &mut Model, site: &Site, k: &Key, (id, cap, own): &(String, M, bool)) {
     let named = |name, word: &str| part(name, format!("{word}-{id}")).of(id);
     let drawn = site.cap(k);
@@ -257,7 +233,7 @@ fn unit(model: &mut Model, unit: &Unit) -> Result<()> {
         let [head, nut] = heights(pass);
         model.screw(i, [x, y, head], [x, y, nut], 0.);
     }
-    for (i, (c, bay)) in design.cells().iter().zip(&site.bays).enumerate() {
+    for (i, (c, bay)) in design.cells.iter().zip(&site.bays).enumerate() {
         let holder = Holder {
             x: c.x,
             turn: if c.side > 0. { 180. } else { 0. },
@@ -284,22 +260,13 @@ fn unit(model: &mut Model, unit: &Unit) -> Result<()> {
     }
     let id = format!("board-{name}");
     model.add("Main board", id.clone(), &id, here(), board(site)?);
-    if let Some(w) = design.wired() {
-        if let Some(x) = w.computer {
-            inlet(model, x, &format!("socket-{name}"));
-        }
-        round(model, w.link, &format!("link-{name}"));
-    }
-    let Some(w) = design.wireless() else {
-        return Ok(());
-    };
-    controller(model, site, w.module);
-    if let Some(x) = w.outlet {
+    controller(model, site);
+    if let Some(x) = design.outlet {
         outlet(model, x);
     }
     let switch = site.board.parts.iter().find(|p| p.id == "SW1");
     let [x, y] = switch.context("no switch")?.at;
-    let knob = case::slider(w.switch);
+    let knob = case::slider(design.switch);
     model.power(
         x,
         &knob,

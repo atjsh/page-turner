@@ -2,50 +2,20 @@
 use super::{
     Board, Part,
     foot::{Foot, LINE, TEXT, TOOLING, TOOLING_MASK, field::OPEN, socket},
-    router, wired,
+    router,
 };
 use crate::{P, cut};
 use keyboard_pro::board::{
     router::Tracks,
     sch,
-    text::{expression, n, uuid},
+    text::{n, uuid},
 };
-use std::collections::BTreeMap;
 
 /// Tracks, their gaps, and pad and drill of a via.
-pub struct Rules {
-    pub signal: f64,
-    pub power: f64,
-    pub gap: f64,
-    pub via: P,
-}
-/// Of a board of two layers. The vias of the contact fields are the same on all boards.
-pub const TWO: Rules = Rules {
-    signal: 0.25,
-    power: 0.50,
-    gap: 0.20,
-    via: VIA,
-};
+pub const SIGNAL: f64 = 0.25;
+pub const POWER: f64 = 0.50;
+pub const GAP: f64 = 0.20;
 pub const VIA: P = [0.6, 0.3];
-/// Of a board of four layers, whose controller has its pads 0.2 apart.
-const FOUR: Rules = Rules {
-    signal: 0.15,
-    power: 0.30,
-    gap: 0.13,
-    via: [0.45, 0.2],
-};
-pub fn rules(b: &Board) -> &'static Rules {
-    match b.design.wired() {
-        Some(_) => &FOUR,
-        None => &TWO,
-    }
-}
-/// Width and gap of the two data lines of the computer: 90 ohms over the ground of the stack below.
-pub const PAIR: P = [0.15, 0.17];
-/// Layers that are one plane each: the supply under the keys, and the ground next to the parts.
-pub const PLANES: [[&str; 2]; 2] = [["In1.Cu", "3V3"], ["In2.Cu", "GND"]];
-/// From a plane to copper of another net.
-const PLANE_GAP: f64 = 0.18;
 /// Rounding of the outline.
 const CORNER: f64 = 1.0;
 
@@ -364,83 +334,17 @@ fn squares(b: &Board) -> String {
     s
 }
 
-/// The head of a board of four layers, built like JLC04161H-3313.
-fn four() -> String {
-    let inner = PLANES.map(|[layer, _]| layer);
-    let order = format!(
-        "(0 \"F.Cu\" signal) (4 \"{}\" power) (6 \"{}\" power) (2",
-        inner[0], inner[1]
-    );
-    let core = "      (layer \"dielectric 1\" (type \"core\") (thickness 1.51) (material \"FR4\") (epsilon_r 4.5) (loss_tangent 0.02))\n";
-    let sheet = |i: usize, kind: &str, thick: f64, er: f64| {
-        format!(
-            "      (layer \"dielectric {i}\" (type \"{kind}\") (thickness {thick}) (material \"FR4\") (epsilon_r {er}) (loss_tangent 0.02))\n"
-        )
-    };
-    let copper = |i: usize| {
-        format!(
-            "      (layer \"{}\" (type \"copper\") (thickness 0.0152))\n",
-            inner[i]
-        )
-    };
-    let inside = [
-        sheet(1, "prepreg", 0.0994, 4.1),
-        copper(0),
-        sheet(2, "core", 1.265, 4.6),
-        copper(1),
-        sheet(3, "prepreg", 0.0994, 4.1),
-    ];
-    HEAD.replace("(0 \"F.Cu\" signal) (2", &order)
-        .replace(core, &inside.concat())
-}
-
-/// The planes, with the copper that KiCad has filled in.
-fn planes(b: &Board, fills: &BTreeMap<String, String>) -> String {
-    let edge: String = b.edge.iter().map(|p| format!("(xy {}) ", at(*p))).collect();
-    let plane = |[layer, word]: [&str; 2]| {
-        let (id, net) = (uuid(&format!("{}.{layer}", b.design.name)), net(word));
-        let fill = fills.get(layer).map_or("", |f| f);
-        format!(
-            "  (zone (net \"{net}\") (layer \"{layer}\") (uuid \"{id}\") (name \"{word}\") (hatch edge 0.5) (connect_pads yes (clearance {PLANE_GAP})) (min_thickness 0.2) (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts {edge})){fill})\n"
-        )
-    };
-    PLANES.map(plane).concat()
-}
-
-/// What KiCad has filled into the planes of a stored board, by layer.
-pub fn fills(text: &str) -> BTreeMap<String, String> {
-    let mut out = BTreeMap::new();
-    for (i, _) in text.match_indices("(filled_polygon") {
-        let Some(part) = expression(&text[i..], "(filled_polygon") else {
-            continue;
-        };
-        let Some(layer) = part.split('"').nth(1) else {
-            continue;
-        };
-        let words: Vec<_> = part.split_whitespace().collect();
-        let fill: &mut String = out.entry(layer.to_owned()).or_default();
-        *fill += &format!("\n    {}", words.join(" "));
-    }
-    out
-}
-
-pub fn pcb(b: &Board, tracks: &Tracks, fills: &BTreeMap<String, String>) -> String {
+pub fn pcb(b: &Board, tracks: &Tracks) -> String {
     let name = b.design.name;
-    let wired = b.design.wired();
-    let mut s = wired.map_or(HEAD.to_owned(), |_| four());
-    for p in b.parts.iter().filter(|p| p.foot.library.is_empty()) {
+    let mut s = HEAD.to_owned();
+    for p in &b.parts {
         s += &footprint(&p.foot, Some(p), name);
     }
-    if let Some(w) = wired {
-        for p in wired::bought(w) {
-            s += &wired::land::write(&p, Some(name));
-        }
-        s += &planes(b, fills);
-    }
     s += &outline(b);
-    let words = [("Antenna", "\"F.Cu\" \"B.Cu\""), ("XIAO", "\"B.Cu\"")];
-    let module = words.into_iter().zip(b.module.into_iter().flatten());
-    for ((word, layers), [x, x2, y, y2]) in module {
+    for (word, [x, x2, y, y2], layers) in [
+        ("Antenna", b.antenna, "\"F.Cu\" \"B.Cu\""),
+        ("XIAO", b.under, "\"B.Cu\""),
+    ] {
         let points = [[x, y], [x2, y], [x2, y2], [x, y2]].map(|p| format!("(xy {}) ", at(p)));
         let (id, points) = (uuid(&format!("{name}.{word}")), points.concat());
         s += &format!(
@@ -459,7 +363,7 @@ pub fn pcb(b: &Board, tracks: &Tracks, fills: &BTreeMap<String, String>) -> Stri
             net(&w.net)
         );
     }
-    let [d, hole] = rules(b).via;
+    let [d, hole] = VIA;
     for (i, (word, p)) in tracks.vias.iter().enumerate() {
         let id = uuid(&format!("{name}.v{i}"));
         s += &format!(
@@ -481,38 +385,31 @@ pub fn positions<'a>(parts: impl Iterator<Item = &'a Part>) -> String {
     s
 }
 
-/// Rules of JLCPCB for an ordinary board, or stricter.
+/// Rules of JLCPCB for an ordinary board of two layers, or stricter.
 pub fn project(b: &Board) -> String {
-    let Rules {
-        signal,
-        power,
-        gap,
-        via: [d, hole],
-    } = *rules(b);
-    let fine = b.design.wired().is_some();
-    let pick = |two: f64, four: f64| if fine { four } else { two };
     let rules = [
-        ("min_clearance", gap),
+        ("min_clearance", 0.2),
         ("min_copper_edge_clearance", 0.3),
-        ("min_hole_clearance", pick(0.25, 0.2)),
+        ("min_hole_clearance", 0.25),
         ("min_hole_to_hole", 0.25),
-        ("min_track_width", pick(0.2, signal)),
-        ("min_through_hole_diameter", hole),
-        ("min_via_annular_width", pick(0.15, 0.125)),
-        ("min_via_diameter", pick(0.5, d)),
+        ("min_track_width", 0.2),
+        ("min_through_hole_diameter", 0.3),
+        ("min_via_annular_width", 0.15),
+        ("min_via_diameter", 0.5),
         ("min_silk_clearance", 0.0),
         ("min_text_height", TEXT),
         ("min_text_thickness", LINE),
         ("solder_mask_to_copper_clearance", 0.0),
     ];
     let rules = rules.map(|(k, v)| format!("        \"{k}\": {v}"));
-    let wide = router::power(b).map(|n| {
+    let power = router::power(b).map(|n| {
         let net = net(n);
         format!("{{ \"netclass\": \"Power\", \"pattern\": \"{net}\" }}")
     });
+    let [d, hole] = VIA;
     let class = |name: &str, width: f64, priority: i64| {
         format!(
-            "{{ \"name\": \"{name}\", \"clearance\": {gap}, \"track_width\": {width}, \"via_diameter\": {d}, \"via_drill\": {hole}, \"priority\": {priority} }}"
+            "{{ \"name\": \"{name}\", \"clearance\": {GAP}, \"track_width\": {width}, \"via_diameter\": {d}, \"via_drill\": {hole}, \"priority\": {priority} }}"
         )
     };
     format!(
@@ -536,9 +433,9 @@ pub fn project(b: &Board) -> String {
 }}
 "#,
         rules.join(",\n"),
-        class("Default", signal, 2147483647),
-        class("Power", power, 0),
-        wide.collect::<Vec<_>>().join(",\n      "),
+        class("Default", SIGNAL, 2147483647),
+        class("Power", POWER, 0),
+        power.collect::<Vec<_>>().join(",\n      "),
         b.design.name
     )
 }

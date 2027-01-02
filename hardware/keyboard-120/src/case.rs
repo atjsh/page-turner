@@ -6,7 +6,6 @@ mod bought;
 pub(crate) mod cell;
 pub(crate) mod deck;
 pub mod rear;
-mod wired;
 use crate::{
     Design, P, Pass,
     caps::{self, Cap},
@@ -19,14 +18,12 @@ pub use bought::{HOLE, layers, slider};
 use cad::*;
 use cell::Bay;
 use keyboard::{Case, D, U, Y, keys::Key, shell};
-pub(crate) use wired::link;
 
 /// Bearing face of a case screw and the lower face of its nut. Near the front, where the floor is high, both lie higher. In a sleeve the head lies lower, so that the skirts of
 /// two rows pass over it.
 pub(crate) fn heights(pass: Pass) -> P {
     match pass {
         Pass::Beside => [0.2, -4.35],
-        Pass::Post => [1.15, -3.8],
         _ => [-1.25, -5.55],
     }
 }
@@ -48,7 +45,7 @@ pub struct Site<'a> {
     pub board: crate::board::Board<'a>,
     pub keys: Vec<Key>,
     pub case: Case,
-    pub(crate) bays: Vec<Bay>,
+    pub(crate) bays: [Bay; 2],
 }
 impl<'a> Site<'a> {
     pub fn new(design: &'a Design) -> Result<Self> {
@@ -57,10 +54,9 @@ impl<'a> Site<'a> {
             design,
             board: crate::board::Board::new(design, &keys)?,
             bays: design
-                .cells()
-                .iter()
-                .map(|c| cell::bay(&case, c.x, c.side))
-                .collect(),
+                .cells
+                .each_ref()
+                .map(|c| cell::bay(&case, c.x, c.side)),
             keys,
             case,
         })
@@ -76,7 +72,7 @@ impl<'a> Site<'a> {
     pub fn placed(&self, k: &Key) -> (M, bool) {
         let whole = caps::build(&self.cap(k), &fit(&k.edges)).translate(k.x, k.y, 0.);
         let mut q = whole.clone();
-        for (c, b) in self.design.cells().iter().zip(&self.bays) {
+        for (c, b) in self.design.cells.iter().zip(&self.bays) {
             if (c.x - k.x).abs() < 18. + k.span * U / 2. && k.y < 2. * U {
                 q.cut(&b.clear);
                 q.cut(&b.clear.translate(0., 0., STROKE));
@@ -96,8 +92,8 @@ pub struct Unit<'a> {
     pub site: Site<'a>,
     pub deck: M,
     pub base: M,
-    pub doors: Vec<M>,
-    /// Bought parts by name, and the printed slider of the power switch.
+    pub doors: [M; 2],
+    /// Bought parts by name, and the printed slider.
     pub others: Parts,
     /// The caps in the order of the keys, and whether a cell changes them.
     pub caps: Vec<(String, M, bool)>,
@@ -113,7 +109,7 @@ pub fn build(design: &Design) -> Result<Unit<'_>> {
         caps: caps.collect(),
         deck: deck::deck(&site),
         base: base::base(&site),
-        doors: site.bays.iter().map(|b| b.door.clone()).collect(),
+        doors: site.bays.each_ref().map(|b| b.door.clone()),
         others: bought::bought(&site),
         site,
     })

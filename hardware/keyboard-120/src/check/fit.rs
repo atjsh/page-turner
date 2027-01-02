@@ -102,17 +102,12 @@ fn ways(u: &Unit) -> Vec<String> {
     let [slider, cells] = [&["slider"][..], &["holder", "cell"]].map(|n| joined(u, n));
     let board = joined(u, &BOARD_PARTS);
     let mut stand = u.base.clone();
-    let mut out = vec![];
-    if !slider.is_empty() {
-        out.push(way("slider", &slider, &stand, 6.));
-        stand.add(&slider);
-    }
+    let mut out = vec![way("slider", &slider, &stand, 6.)];
+    stand.add(&slider);
     out.push(way("board", &board, &stand, 6.));
     stand.add(&board);
-    if !cells.is_empty() {
-        out.push(way("holders with cells", &cells, &stand, 1.));
-        stand.add(&cells);
-    }
+    out.push(way("holders with cells", &cells, &stand, 1.));
+    stand.add(&cells);
     // The sheet gives way by a tenth while the deck swings in under the teeth.
     let deck = rear::pressed(&u.site, &u.deck).translate(0., 0., -0.1);
     out.push(way("deck", &deck, &stand, 6.));
@@ -129,9 +124,7 @@ fn ways(u: &Unit) -> Vec<String> {
     out.into_iter().flatten().collect()
 }
 
-const BOARD_PARTS: [&str; 8] = [
-    "board", "module", "shield", "shell", "switch", "outlet", "socket", "link",
-];
+const BOARD_PARTS: [&str; 6] = ["board", "module", "shield", "shell", "switch", "outlet"];
 
 /// Board under every contact field and the foot of its dome, no post under a tooling hole, air round the small parts.
 fn board(u: &Unit) -> Vec<String> {
@@ -160,7 +153,7 @@ fn board(u: &Unit) -> Vec<String> {
     ];
     const AIR: f64 = 0.15;
     // XIAO, socket and power switch are in the case with their real shape.
-    let small = |p: &&crate::board::Part| !["A1", "A3", "SW1", "J1", "J2"].contains(&&p.id[..]);
+    let small = |p: &&crate::board::Part| !["A1", "A3", "SW1"].contains(&&p.id[..]);
     for p in site.board.parts.iter().filter(small) {
         let (Some([a, b, c, d]), Some((_, deep))) = (p.body(), p.foot.body) else {
             continue;

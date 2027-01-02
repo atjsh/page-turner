@@ -69,7 +69,7 @@ pub fn layers(site: &Site, air: f64) -> [(&'static str, M); 2] {
 
 pub fn bought(site: &Site) -> Parts {
     let (design, z) = (site.design, BOARD_LOW);
-    let mut others = Parts::new();
+    let mut others: Parts = module(design.module).map(|(n, q)| (n.to_owned(), q)).into();
     let mut put = |n: String, q: M| {
         others.insert(n, q);
     };
@@ -89,24 +89,13 @@ pub fn bought(site: &Site) -> Parts {
         let nut = fasteners::nut(3.2, 1.3);
         put(format!("nut {i}"), nut.translate(x, y, low));
     }
-    if let Some(w) = design.wireless() {
-        for (n, q) in module(w.module) {
-            put(n.into(), q);
-        }
-        let x = w.switch;
-        put("slider".into(), slider(x));
-        let switch = &block(x - 3.35, x + 3.35, 90., 92.1, z - 1.4, z)
-            + &block(x + 0.1, x + 1.4, 92., 93.3, z - 1.2, z - 0.1);
-        put("switch".into(), switch);
-        if let Some(x) = w.outlet {
-            put("outlet".into(), outlet(x));
-        }
-    }
-    if let Some(w) = design.wired() {
-        if let Some(x) = w.computer {
-            put("socket".into(), wired::socket(x));
-        }
-        put("link".into(), wired::link(w.link));
+    let x = design.switch;
+    put("slider".into(), slider(x));
+    let switch = &block(x - 3.35, x + 3.35, 90., 92.1, z - 1.4, z)
+        + &block(x + 0.1, x + 1.4, 92., 93.3, z - 1.2, z - 0.1);
+    put("switch".into(), switch);
+    if let Some(x) = design.outlet {
+        put("outlet".into(), outlet(x));
     }
     for k in site.real() {
         if let Some(q) = wire(&site.cap(k), [k.x, k.y], 0.) {
