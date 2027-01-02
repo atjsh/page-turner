@@ -6,6 +6,7 @@ import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
 import Lengths from '../Lengths.astro';
+import { placements } from '../placements';
 import Assembled from './keyboard/assembled.mdx';
 import Cutting from './keyboard-120/cutting.mdx';
 import Tools from './keyboard-120/wired-tools.mdx';
@@ -100,7 +101,7 @@ Print in PA12 nylon by SLS. The unit is mm. `x32` at the end of a file name mean
 
 <Assembled order="the board download" finish="ENIG" layers={4} />
 
-Check 94 placements.
+Check {placements('solid-keyboard-120-se/solid')} placements.
 
 ### Check J1 in the preview
 

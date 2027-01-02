@@ -5,6 +5,7 @@ description: 스플릿 키보드 프로 SE의 기판 두 장 주문부터 펌웨
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
+import { placements } from '../placements';
 import Trial from './keyboard/pro-trial.mdx';
 import Assembled from './keyboard/assembled.mdx';
 import Epoxy from './keyboard/epoxy.mdx';
@@ -64,7 +65,7 @@ import Print from './keyboard/pro-print.mdx';
 
 <Assembled order="두 기판 파일 각각" finish="HASL" layers={4} />
 
-실장할 부품이 오른쪽 131개, 왼쪽 103개인지 확인하세요. 미리보기에서 소켓과 구멍이 일치하는지 확인하세요.
+실장할 부품이 오른쪽 {placements('split-keyboard-pro-se/right')}개, 왼쪽 {placements('split-keyboard-pro-se/left')}개인지 확인하세요. 미리보기에서 소켓과 구멍이 일치하는지 확인하세요.
 
 ### 오른쪽: 미리보기에서 J2 확인하기
 

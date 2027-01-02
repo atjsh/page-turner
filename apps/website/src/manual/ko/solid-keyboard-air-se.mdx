@@ -5,6 +5,7 @@ description: 솔리드 키보드 에어 SE의 기판을 주문하고 소켓을 �
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
+import { placements } from '../placements';
 import Assembled from './keyboard/assembled.mdx';
 import Print from './keyboard/pro-print.mdx';
 import Grease from './keyboard/grease.mdx';
@@ -65,7 +66,7 @@ USB-C 단자와 작은 부품은 기판에 붙어 있습니다. 스위치 소켓
 
 <Assembled order={<a href="../../../solid-keyboard-air-se/solid-keyboard-air-se-board.zip"><code>solid-keyboard-air-se-board.zip</code></a>} finish="HASL" layers={4} />
 
-실장할 부품이 93개인지 확인하세요. 스위치 소켓은 실장에서 빼세요.
+실장할 부품이 {placements('solid-keyboard-air-se/solid')}개인지 확인하세요. 스위치 소켓은 실장에서 빼세요.
 
 ### 미리보기에서 J1 확인하기
 

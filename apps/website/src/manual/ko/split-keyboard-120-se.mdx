@@ -6,6 +6,7 @@ import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
 import Lengths from '../Lengths.astro';
+import { placements } from '../placements';
 import Assembled from './keyboard/assembled.mdx';
 import Cutting from './keyboard-120/cutting.mdx';
 import Open from './keyboard-120/open.mdx';
@@ -114,7 +115,7 @@ PA12 나일론으로 SLS 출력하세요. 단위는 mm입니다. 파일 이름 �
 
 <Assembled order="두 기판 파일 각각" finish="ENIG" layers={4} />
 
-실장할 부품이 오른쪽 98개, 왼쪽 76개인지 확인하세요.
+실장할 부품이 오른쪽 {placements('split-keyboard-120-se/right')}개, 왼쪽 {placements('split-keyboard-120-se/left')}개인지 확인하세요.
 
 ### 오른쪽: 미리보기에서 J2 확인하기
 

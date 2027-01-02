@@ -5,6 +5,7 @@ description: Order the boards, solder the sockets and assemble both halves of th
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
+import { placements } from '../placements';
 import Assembled from './keyboard/assembled.mdx';
 import Print from './keyboard/pro-print.mdx';
 import Grease from './keyboard/grease.mdx';
@@ -69,7 +70,7 @@ The left and right boards are separate orders.
 
 <Assembled order="each of the two board downloads" finish="HASL" layers={4} />
 
-Check 97 placements on the right and 75 on the left. Leave out the switch sockets.
+Check {placements('split-keyboard-air-se/right')} placements on the right and {placements('split-keyboard-air-se/left')} on the left. Leave out the switch sockets.
 
 ### Right: check J2 in the preview
 

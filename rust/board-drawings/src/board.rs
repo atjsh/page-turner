@@ -33,7 +33,8 @@ impl Label {
 const LETTER: f64 = 0.62;
 
 /// The designators of one side that its silkscreen does not show. Parts with an outline on both sides have one on each.
-pub fn labels(board: &Value, side: char) -> Result<Vec<Label>> {
+/// On a dense board those of parts without an outline are on the part, not below it.
+pub fn labels(board: &Value, side: char, dense: bool) -> Result<Vec<Label>> {
     let silk: Vec<_> = all(board, "gr_text")
         .filter(|t| on(t, &format!("{side}.SilkS")))
         .filter_map(|t| text(t, 1).ok()?.split_whitespace().next())
@@ -98,7 +99,7 @@ pub fn labels(board: &Value, side: char) -> Result<Vec<Label>> {
         let [[left, right], [top, mut bottom]] = [range(0), range(1)];
         let [u, mut v] = [(left + right) / 2., (top + bottom) / 2.];
         // Nothing but a row of holes: below them.
-        if bottom - top < 0.1 {
+        if bottom - top < 0.1 && !dense {
             v += 1.8;
             bottom = top + 1.2;
         }

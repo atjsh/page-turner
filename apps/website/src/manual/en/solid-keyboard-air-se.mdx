@@ -5,6 +5,7 @@ description: Order the board, solder the sockets and assemble the Solid Keyboard
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
+import { placements } from '../placements';
 import Assembled from './keyboard/assembled.mdx';
 import Print from './keyboard/pro-print.mdx';
 import Grease from './keyboard/grease.mdx';
@@ -65,7 +66,7 @@ The assembled board includes the USB-C socket and small parts. Solder only the 6
 
 <Assembled order={<a href="../solid-keyboard-air-se-board.zip"><code>solid-keyboard-air-se-board.zip</code></a>} finish="HASL" layers={4} />
 
-Check 93 placements. Leave out the switch sockets.
+Check {placements('solid-keyboard-air-se/solid')} placements. Leave out the switch sockets.
 
 ### Check J1 in the preview
 

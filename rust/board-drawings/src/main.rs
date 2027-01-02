@@ -68,6 +68,13 @@ const PRODUCTS: [(&str, &[&str]); 13] = [
     ("solid-keyboard-120", &["solid-keyboard-120/pcb/solid"]),
 ];
 
+/// Boards without room for a designator below each small part.
+const DENSE: [&str; 3] = [
+    "split-keyboard-pro-se/pcb/left",
+    "split-keyboard-pro-se/pcb/right",
+    "solid-keyboard-pro-se/pcb/solid",
+];
+
 /// The circuits that are wired by hand, round the board of the same product.
 const WIRINGS: [(&str, &[&str]); 2] = [
     (
@@ -299,7 +306,12 @@ fn make(root: &Path, folder: &'static str, out: &Path) -> Result<Board> {
             layer(&format!("{side}_Mask"))?,
         );
         let inks = [&copper, &mask, &silk[i], &fab[i], &edge].map(|inks| &inks[..]);
-        let drawing = figure::parts(&view, inks, &holes, &board::labels(&board, side)?);
+        let drawing = figure::parts(
+            &view,
+            inks,
+            &holes,
+            &board::labels(&board, side, DENSE.contains(&folder))?,
+        );
         pictures.write(
             ["front-parts", "back-parts"][i],
             &view.file(&drawing),

@@ -5,6 +5,7 @@ description: 솔리드 키보드 프로 SE의 기판 주문부터 펌웨어 설�
 import CapMap from '../CapMap.astro';
 import CapTable from '../CapTable.astro';
 import PartTable from '../PartTable.astro';
+import { placements } from '../placements';
 import Tools from './keyboard/pro-wired-tools.mdx';
 import Trial from './keyboard/pro-trial.mdx';
 import Assembled from './keyboard/assembled.mdx';
@@ -52,7 +53,7 @@ import Print from './keyboard/pro-print.mdx';
 
 <Assembled order="기판 파일" finish="HASL" layers={4} />
 
-실장할 부품이 153개인지 확인하세요. 미리보기에서 소켓과 구멍이 일치하는지 확인하세요.
+실장할 부품이 {placements('solid-keyboard-pro-se/solid')}개인지 확인하세요. 미리보기에서 소켓과 구멍이 일치하는지 확인하세요.
 
 ### 미리보기에서 J1 확인하기
 
