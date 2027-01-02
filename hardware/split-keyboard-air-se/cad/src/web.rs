@@ -183,21 +183,35 @@ pub fn guide() -> Result<()> {
     keyboard::guide::desk::computer(&mut g, usb);
     let ends = [LINK[0], RIGHT + LINK[1]];
     for (i, &x) in ends.iter().enumerate() {
-        g.key(
-            format!("Link/Plug {i}"),
-            &case::along(x, LINK_Z, [4.; 2], RIM, RIM + 18.),
-        );
+        let along =
+            |r: [f64; 2], from: f64, to: f64| case::along(x, LINK_Z, r, RIM + from, RIM + to);
+        let grip = &along([4.; 2], 0., 18.) + &along([2.5, 1.9], 18., 26.);
+        g.key(format!("Link/Plug {i}"), &grip);
+        // The four contacts of the pin, with a ring between each two. The last one is the tip.
+        let pin = [
+            along([1.75; 2], -3.6, 0.),
+            along([1.75; 2], -6.9, -4.1),
+            along([1.75; 2], -10.2, -7.4),
+            &along([0.7, 1.65], -14., -12.8)
+                + &(&along([1.65, 1.2], -12.8, -11.6) + &along([1.2, 1.75], -11.6, -10.7)),
+        ];
+        for (k, contact) in pin.iter().enumerate() {
+            g.key(format!("Link/Pin {i}{k}"), contact);
+        }
+        g.key(format!("Link/Rings {i}"), &along([1.5; 2], -10.8, 0.));
     }
-    // The cable lies on the desk in a wide loop behind the left half.
-    let plug = |x| g.frame.level([x, RIM + 17.5, LINK_Z].into());
+    // The cable lies on the desk in a loop, the same to both sides.
+    let plug = |x, y| g.frame.level([x, RIM + y, LINK_Z].into());
     let desk = |x, y| [x, y, 1.75 - g.frame.pocket].into();
     let way = [
-        plug(ends[0]),
-        desk(ends[0], 125.),
-        desk(18., 125.),
-        desk(18., 151.),
-        desk(ends[1], 151.),
-        plug(ends[1]),
+        plug(ends[0], 25.),
+        plug(ends[0], 32.),
+        desk(ends[0] - 2.5, 140.),
+        desk(ends[0] - 2.5, 153.),
+        desk(ends[1] + 2.5, 153.),
+        desk(ends[1] + 2.5, 140.),
+        plug(ends[1], 32.),
+        plug(ends[1], 25.),
     ];
     let cable = cad::leaded::skin(&keyboard::guide::wires::rounded(&way, 13.), 3.4, 16);
     g.floor("Link/Cable", cable);
