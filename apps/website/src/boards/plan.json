@@ -1271,19 +1271,19 @@
     },
     "split-keyboard-air-se/pcb/right": {
       "sources": {
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Cu.gbl": "1b3f87946099348b",
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Mask.gbs": "fc8888d4547ba137",
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Paste.gbp": "000bcae79e9e7fde",
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Silkscreen.gbo": "54ce3c0435941eb4",
-        "split-keyboard-air-se/pcb/right/gerber/right-Edge_Cuts.gm1": "77916d112db52d11",
-        "split-keyboard-air-se/pcb/right/gerber/right-F_Cu.gtl": "f26f495c2f899b3b",
-        "split-keyboard-air-se/pcb/right/gerber/right-F_Mask.gts": "a1a4f24c564ffbc2",
-        "split-keyboard-air-se/pcb/right/gerber/right-F_Silkscreen.gto": "190de84d2e3ec942",
-        "split-keyboard-air-se/pcb/right/gerber/right-In1_Cu.g1": "ff605973d8235b68",
-        "split-keyboard-air-se/pcb/right/gerber/right-In2_Cu.g2": "bacf0544f7803f44",
-        "split-keyboard-air-se/pcb/right/gerber/right-NPTH.drl": "9677de5cde4222b8",
-        "split-keyboard-air-se/pcb/right/gerber/right-PTH.drl": "765820de393a660a",
-        "split-keyboard-air-se/pcb/right/right.kicad_pcb": "922d485456ccd93d",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Cu.gbl": "6e2419477d4e693c",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Mask.gbs": "d56387353e86285b",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Paste.gbp": "8ff5f3654c025717",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Silkscreen.gbo": "5cf4ed8762870b31",
+        "split-keyboard-air-se/pcb/right/gerber/right-Edge_Cuts.gm1": "8f11f3e19767c7ff",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Cu.gtl": "ed80775bb5d38fea",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Mask.gts": "798e4ff9a893e496",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Silkscreen.gto": "8e6b723f60e0d6ed",
+        "split-keyboard-air-se/pcb/right/gerber/right-In1_Cu.g1": "5fd0e8830ab3e2ea",
+        "split-keyboard-air-se/pcb/right/gerber/right-In2_Cu.g2": "e4bb77eafb650bcf",
+        "split-keyboard-air-se/pcb/right/gerber/right-NPTH.drl": "7864fa5971d0b536",
+        "split-keyboard-air-se/pcb/right/gerber/right-PTH.drl": "93795e1940ddb279",
+        "split-keyboard-air-se/pcb/right/right.kicad_pcb": "6a1ac87fe1541baa",
         "split-keyboard-air-se/pcb/right/right.kicad_sch": "2b93776926ba0368"
       },
       "size": [
@@ -1414,7 +1414,7 @@
           "size": [
             0.2
           ],
-          "count": 245
+          "count": 226
         }
       ]
     },

@@ -6,7 +6,7 @@ pub const PLUG_HIGH: f64 = 6.5;
 pub const SHELL_HIGH: f64 = 2.4;
 pub const SHELL_LONG: f64 = 6.65;
 /// Maximum housing diameter of the four-pole cable between the halves.
-pub const LINK_PLUG: f64 = 8.;
+pub const LINK_PLUG: f64 = 10.;
 /// What holds a keycap: four holes for the stem of a switch, a cross in a post, or a sleeve round a guide of the case.
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mount {

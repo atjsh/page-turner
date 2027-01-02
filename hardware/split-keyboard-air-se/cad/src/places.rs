@@ -6,6 +6,9 @@ use keyboard::{
 };
 use std::{path::PathBuf, sync::LazyLock};
 
+#[path = "../../../keyboard-se/ports.rs"]
+mod ports;
+
 pub type P = [f64; 2];
 
 /// Case over the desk at the front: from the top of the board down to the bottom.
@@ -26,9 +29,9 @@ pub const MOUTH: [f64; 3] = [EAR[0] + 1.10, EAR[1] + 1.30, 94.44];
 /// Middle of a port below the top of the board.
 pub const PORT_Z: f64 = -THICK - 1.63;
 /// The service port stays inside the left base. The first gap after Esc is occupied by its socket.
-pub const USB: [f64; 3] = [95.25, 33.3375, 35.8];
+pub const USB: [f64; 3] = [95.25, ports::HOST_X, 35.8];
 /// The round jacks for the cable between the halves, as far from the inner end on both: x of the axis and its height.
-pub const LINK: [f64; 2] = [130.4125, 7.70];
+pub const LINK: [f64; 2] = [130.4125, ports::LINK_X];
 pub const LINK_Z: f64 = -THICK - 1.85;
 /// Its rim, the shoulder and the tail of its body, the two sides of the body from the axis, and its height.
 pub const RIM: f64 = 94.90;

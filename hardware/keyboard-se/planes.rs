@@ -84,7 +84,7 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
         } else {
             net.to_owned()
         };
-        if size[0] > 3. && crate::board::MX {
+        if size[0] > 3. && (crate::board::MX || b.r == 1) {
             // Fan out past the four corners of the RP2040 exposed pad, clear of the paste.
             for x in [-1., 1.] {
                 for y in [-1., 1.] {
