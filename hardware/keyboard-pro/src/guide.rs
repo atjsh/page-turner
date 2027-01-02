@@ -274,7 +274,7 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
 }
 
 /// For the insertion paths keep seating faces at full precision and open the sockets and stems.
-fn moving(g: &mut Guide, u: &Unit) {
+pub fn moving(g: &mut Guide, u: &Unit) {
     let s = tag(u.site.design);
     for (name, q) in [("base", &u.base), ("deck", &u.deck)] {
         let id = format!("{name}-{s}/White nylon");
@@ -307,7 +307,7 @@ fn moving(g: &mut Guide, u: &Unit) {
 }
 
 /// The model of a stand includes the screw head. It goes in separately, from underneath.
-fn stabilisers(g: &mut Guide, u: &Unit) {
+pub fn stabilisers(g: &mut Guide, u: &Unit) {
     for k in u.site.real() {
         let Some(ends) = k.stabiliser else { continue };
         let y = k.stem[1];
@@ -328,7 +328,8 @@ fn stabilisers(g: &mut Guide, u: &Unit) {
     }
 }
 
-fn extras(g: &mut Guide, u: &Unit) {
+/// Marks for the names of some keys and the poles of the cells, the ring and its stand.
+pub fn extras(g: &mut Guide, u: &Unit) {
     let d = u.site.design;
     let s = tag(d);
     for k in u
@@ -342,7 +343,10 @@ fn extras(g: &mut Guide, u: &Unit) {
         );
     }
     for i in 0..2 {
-        let [x, y, _] = g.parts[&format!("cell-{s}{i}/Nickel")].centre();
+        let Some(cell) = g.parts.get(&format!("cell-{s}{i}/Nickel")) else {
+            break;
+        };
+        let [x, y, _] = cell.centre();
         let plus =
             &block(-2., 2., -0.28, 0.28, 2.46, 2.52) + &block(-0.28, 0.28, -2., 2., 2.46, 2.52);
         g.floor(

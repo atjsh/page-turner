@@ -137,6 +137,13 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     }
     f.frame.low[1] = f.at([0., halves[0].body.high[1], 0.])[1];
     figures.push(f);
+    // Nothing to show below without screws or a magnet place.
+    if halves
+        .iter()
+        .all(|h| h.wired && !h.screws && h.magnet.is_none())
+    {
+        return Ok(figures);
+    }
 
     let shown = all(&["@/Base", "@/Door/*", "@/Door screw/*"]);
     let mut f = Figure::view(

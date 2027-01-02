@@ -30,6 +30,8 @@ struct Half<'a> {
     /// Without cells, and with a jack for the cable to the other half.
     wired: bool,
     jack: bool,
+    /// Its case screws go in from below.
+    screws: bool,
     knob: Span<3>,
     /// The outer side and the inner one, and where they stand in the view from above.
     outer: f64,
@@ -113,13 +115,10 @@ impl Half<'_> {
         let covers = self.parts(&["@/Cover/*"]);
         let deck = self.m.pick(&[&covers[0]]).is_empty();
         let more: &[&str] = if deck { &["@/Deck"] } else { &[] };
-        // Behind the keys a knob or a jack reaches furthest, or else the base.
-        let last = if self.wired && !self.jack {
-            "@/Base"
-        } else {
-            "@/PCB/Jack"
-        };
-        [&KEYS[..], &["@/Knob", last], more].concat()
+        // The rear wall where nothing reaches further.
+        let rear = self.span(&["@/Base"]).is_ok_and(|b| b.high[1] >= self.end);
+        let wall: &[&str] = if rear { &["@/Base"] } else { &[] };
+        [&KEYS[..], &["@/Knob", "@/PCB/Jack"], more, wall].concat()
     }
     fn span(&self, names: &[&str]) -> Result<Span<3>> {
         let parts = self.parts(names);
@@ -241,6 +240,7 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         end: 0.,
         wired: !m.pick(&[&format!("{mark}/PCB/Board")]).is_empty(),
         jack: !m.pick(&[&format!("{mark}/PCB/Jack")]).is_empty(),
+        screws: false,
         knob: zero,
         outer: 0.,
         inner: 0.,
@@ -270,17 +270,19 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
     };
     let port = h.span(&[first])?;
     // The wall leans. Follow its face from below a port on the board or above one on the floor.
-    let up = h.cut(&["@/Base"], 0, port.middle()[0])?;
-    let face = |z: f64| crossings(&up, 0, z).last().copied().context("no rear wall");
     let z0 = if h.wired {
         h.body.low[2] + 1.5
     } else {
         port.high[2] + 1.
     };
-    let low = face(z0)?;
-    let lean = face(z0 + 1.)? - low;
-    let wall = low + lean * (port.middle()[2] - z0) - 0.35;
-    h.wall = wall;
+    // How far back it is at `z0`, how much it leans, and where a plane cuts the opening at the height `z`.
+    let face = |x: f64, z: f64| -> Result<P3> {
+        let up = h.cut(&["@/Base"], 0, x)?;
+        let at = |z: f64| crossings(&up, 0, z).last().copied().context("no rear wall");
+        let (low, lean) = (at(z0)?, at(z0 + 1.)? - at(z0)?);
+        Ok([low, lean, low + lean * (z - z0) - 0.35])
+    };
+    let whole = face(port.middle()[0], port.middle()[2])?;
     // A socket may have more behind its mouth, so the place of each is that of its rear end.
     let mouth = |name: &str, whole: &Span<3>| {
         let parts = h.parts(&[name]);
@@ -292,7 +294,7 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         mouths.push(mouth(second, &h.span(&[second])?));
     }
     // An opening that leans with the keys is measured where it leaves the wall: followed from two planes to the face.
-    let open = |at: P2| -> Result<Span<2>> {
+    let open = |at: P2, [low, lean, wall]: P3| -> Result<Span<2>> {
         let mut a = m.opening(&base, 1, wall, at)?.span();
         let b = m.opening(&base, 1, wall - 0.2, at)?.span();
         let out = |z: f64, before: f64| {
@@ -305,17 +307,32 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         }
         Ok(a)
     };
-    h.ports = mouths
-        .iter()
-        .map(|p| open([p[0], p[2]]))
+    // The ports of a wired keyboard may lie in hollows of their own.
+    let faces: Vec<P3> = (mouths.iter())
+        .map(|p| if h.wired { face(p[0], p[2]) } else { Ok(whole) })
         .collect::<Result<_>>()?;
+    let ports = (mouths.iter().zip(&faces))
+        .map(|(p, &face)| open([p[0], p[2]], face))
+        .collect::<Result<_>>()?;
+    let wall = faces.last().context("no port")?[2];
+    (h.ports, h.wall) = (ports, wall);
     if h.wired {
         h.end = port.high[1].max(h.body.high[1]);
+        // No floor is under a screw that goes in from below.
+        let screws = h.parts(&["@/Screw/*"]);
+        let one = m
+            .pick(&[&screws[0]])
+            .into_iter()
+            .next()
+            .context("no screw")?;
+        let [x, y, z] = Span::of(one.points.iter().copied()).middle();
+        let floor = crossings(&h.cut(&["@/Base"], 0, x)?, 1, y);
+        h.screws = !floor.iter().any(|&f| f < z);
         return Ok(h);
     }
     h.knob = h.span(&["@/Knob"])?;
     h.end = h.knob.high[1];
-    h.power = open([h.knob.middle()[0], h.ports[0].middle()[1]])?;
+    h.power = open([h.knob.middle()[0], h.ports[0].middle()[1]], whole)?;
     h.button = h
         .cut(&["@/Knob"], 1, h.end - 0.5)?
         .first()
@@ -375,8 +392,10 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     let end = if h.jack {
         h.ports[0].middle()[0]
     } else if h.wired {
-        let names = h.parts(&["@/Base"]);
-        let points = h.m.pick(&[&names[0]]).into_iter().flat_map(|p| &p.points);
+        // The case itself reaches furthest.
+        let names = h.parts(&h.surface());
+        let parts = (h.m).pick(&names.iter().map(|s| &s[..]).collect::<Vec<_>>());
+        let points = parts.into_iter().flat_map(|p| &p.points);
         let last = points.max_by(|a, b| a[1].total_cmp(&b[1]));
         last.context("no case")?[0]
     } else {
@@ -498,7 +517,7 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
         f.dim(Left, [x1, y0, 0.], [x1, y1, 0.]);
     }
     if h.wired {
-        if left {
+        if left && h.screws {
             f.ring(h.span(&["@/Screw/0"])?.middle(), 3.5, 'G');
         }
         figures.push(f);

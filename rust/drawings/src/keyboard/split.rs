@@ -77,7 +77,12 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                     ]),
                 }
             },
-            if l.wired {
+            if l.wired && !l.screws {
+                Sheet {
+                    title: words("Magnet", "자석 자리"),
+                    area: Area::Row(vec![grid("l-magnet"), Area::Block]),
+                }
+            } else if l.wired {
                 Sheet {
                     title: words("Case screws and magnet", "케이스 나사, 자석 자리"),
                     area: Area::Column(vec![

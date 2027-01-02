@@ -28,6 +28,7 @@ pub fn keys(table: &str, one: bool) -> Result<HashMap<&str, String>> {
 pub fn named(m: Model, table: &str) -> Result<Model> {
     let one = !m.pick(&["base-S/*"]).is_empty();
     let keys = keys(table, one)?;
+    let wired = !m.pick(&["usb-*"]).is_empty();
     Ok(m.renamed(|name| {
         let (place, stuff) = name.split_once('/')?;
         let (kind, id) = place.rsplit_once('-')?;
@@ -56,6 +57,11 @@ pub fn named(m: Model, table: &str) -> Result<Model> {
             ("controller", "Shield steel") => format!("{half}/XIAO/Shield"),
             ("controller", "Connector shield") => format!("{half}/XIAO/USB-C"),
             ("controller", "Package") => format!("{half}/XIAO/fine/USB-C tongue"),
+            ("usb", "Connector shield") => format!("{half}/PCB/USB"),
+            ("usb", "Package") => format!("{half}/PCB/Tongue"),
+            ("jack", "Package") => format!("{half}/PCB/Jack"),
+            ("board", "Green resist") if wired => format!("{half}/PCB/Board"),
+            ("board", "Package") => format!("{half}/PCB/Components"),
             ("board", "Green resist") => format!("{board}/Board"),
             ("power-switch", "Nickel") => format!("{board}/SW1/Body"),
             ("power-switch", "Package") => format!("{board}/SW1/Lever"),

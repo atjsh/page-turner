@@ -17,6 +17,8 @@ test('the place for a MagSafe ring', () => {
     'solid-keyboard-air-se': !/let pocket = if r == SOLID \{ 0\. \}/.test(read('hardware/split-keyboard-air-se/cad/src/places.rs')),
     'split-keyboard-air': deep('hardware/split-keyboard-air/cad/src/case.rs'),
     'solid-keyboard-air': deep('hardware/solid-keyboard-air/cad/src/case.rs'),
+    // The wired one has the outline of the wireless one.
+    'solid-keyboard-pro-se': placed('hardware/solid-keyboard-pro/cad/src/design.rs'),
     'split-keyboard-pro': ['left', 'right'].every(half => placed(`hardware/split-keyboard-pro/cad/src/${half}.rs`)),
     'solid-keyboard-pro': placed('hardware/solid-keyboard-pro/cad/src/main.rs'),
   };

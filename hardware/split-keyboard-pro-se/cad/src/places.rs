@@ -52,7 +52,7 @@ pub const SCREWS: [&[P]; 3] = [
         solid::DESIGN.screws[4],
         solid::DESIGN.screws[5],
         solid::DESIGN.screws[6],
-        [51.0, 19.5],
+        [51.5, 18.6],
         [128.5, 11.7],
         [263.0, 21.5],
     ],
@@ -80,12 +80,19 @@ pub fn design(r: usize) -> &'static Design {
 pub fn side(r: usize) -> &'static str {
     design(r).name
 }
-pub fn root(r: usize) -> PathBuf {
-    PathBuf::from(design(r).root).join(if r == SOLID {
-        "../solid-keyboard-pro-se"
+/// Start of the names of its prints.
+pub fn prefix(r: usize) -> &'static str {
+    ["left-", "right-", ""][r]
+}
+pub fn product(r: usize) -> &'static str {
+    if r == SOLID {
+        "solid-keyboard-pro-se"
     } else {
-        "../split-keyboard-pro-se"
-    })
+        "split-keyboard-pro-se"
+    }
+}
+pub fn root(r: usize) -> PathBuf {
+    PathBuf::from(design(r).root).join("..").join(product(r))
 }
 static KEYS: LazyLock<[Vec<Key>; 3]> = LazyLock::new(|| {
     DESIGNS.each_ref().map(|d| {

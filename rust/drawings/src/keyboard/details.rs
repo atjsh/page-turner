@@ -109,7 +109,9 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
         if h.jack {
             figures.extend(jack(h)?);
         }
-        figures.extend(screw(h)?);
+        if h.screws {
+            figures.extend(screw(h)?);
+        }
         if let Some(p) = &h.magnet {
             figures.push(magnet(h, p)?);
         }

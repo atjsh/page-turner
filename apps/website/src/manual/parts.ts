@@ -15,7 +15,7 @@ import splitKeys from '../../../../hardware/split-keyboard-air/enclosure/keys.cs
 import { speak, type Language } from '../i18n';
 import { products } from '../products';
 import { parts, size } from './kicad';
-import { shared as sharedPrints } from './shared';
+import { isPro, shared as sharedPrints } from './shared';
 
 const pictures = import.meta.glob<ImageMetadata>(['./*/part-*.svg', './common/*.svg'], { eager: true, import: 'default' });
 // Only the names of the files count, so none is loaded.
@@ -143,21 +143,21 @@ const lists: Record<string, List> = {
 
 // On assembled boards the parts with an LCSC number come fitted, including the sockets.
 const hardware = '../../../../hardware';
-const orders = import.meta.glob<Record<string, Item>>('../../../../hardware/*-keyboard-{120,pro,air-se}/manual/parts.json', { eager: true, import: 'default' });
-const circuits = import.meta.glob<string>('../../../../hardware/*-keyboard-{120,pro,air-se}/pcb/*/*.kicad_sch', { eager: true, query: '?raw', import: 'default' });
+const orders = import.meta.glob<Record<string, Item>>('../../../../hardware/*-keyboard-{120,pro,air-se,pro-se}/manual/parts.json', { eager: true, import: 'default' });
+const circuits = import.meta.glob<string>('../../../../hardware/*-keyboard-{120,pro,air-se,pro-se}/pcb/*/*.kicad_sch', { eager: true, query: '?raw', import: 'default' });
 const tables = import.meta.glob<string>(['../../../../hardware/*-keyboard-pro/enclosure/keys.csv', '../../../../hardware/*-keyboard-120/manual/prints.json'], { eager: true, query: '?raw', import: 'default' });
 const keys: Record<string, string> = { 'split-keyboard-air': splitKeys, 'solid-keyboard-air': solidKeys };
 
 for (const [path, items] of Object.entries(orders)) {
   const slug = path.split('/').at(-3)!;
-  const split = slug.startsWith('split-'), pro = slug.endsWith('-pro');
+  const split = slug.startsWith('split-'), pro = isPro(slug);
   const sides = split ? ['left', 'right'] : ['solid'];
   const columns = split ? sides : ['count'];
   const all = sides.flatMap((side, i) => on(side, columns[i], circuits[`${hardware}/${slug}/pcb/${side}/${side}.kicad_sch`]));
   const switches = all.filter(part => /^SW\d{3}$/.test(String(part.Reference)));
   const counts = Object.fromEntries(columns.map(column => [column, switches.filter(part => part.column === column).length]));
   if (slug.endsWith('-se')) {
-    keys[slug] = split ? splitKeys : solidKeys;
+    keys[slug] = pro ? tables[`${hardware}/${slug.slice(0, -3)}/enclosure/keys.csv`] : split ? splitKeys : solidKeys;
     lists[slug] = {
       columns, spare: /^$/,
       parts: all.filter(part => !part.LCSC && !String(part.Reference).startsWith('TP')),
@@ -165,7 +165,7 @@ for (const [path, items] of Object.entries(orders)) {
       prints: lists[split ? 'split-keyboard-air' : 'solid-keyboard-air'].prints.filter(row => ['deck', 'base', 'caps'].includes(row.picture)),
       tables: [[
         { picture: 'board' },
-        { picture: 'socket', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh' },
+        ...pro ? [] : [{ picture: 'socket', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh' } as const],
         { picture: 'switch' }, { picture: 'stabiliser' }, { picture: 'screw' }, { picture: 'nut' },
       ]],
     };
@@ -201,7 +201,7 @@ for (const [path, items] of Object.entries(orders)) {
 // The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner).
 for (const { slug, viewer } of products) {
   if (!lists[slug]) continue;
-  if (/-(pro|120|air-se)$/.test(slug)) {
+  if (/-(pro|120|se)$/.test(slug)) {
     const { columns, items } = lists[slug];
     const total = columns.reduce((sum, side) => sum + Number(items.switch[side]), 0);
     if (total !== Object.values(viewer.codes).flat().length) throw Error(`${slug}: wrong switch count in the KiCad BOM`);
@@ -215,7 +215,7 @@ for (const { slug, viewer } of products) {
 
 // A new part or print must not be missed.
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120' };
+const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
@@ -237,7 +237,7 @@ function type(part: Item, { show = 'Value', maker }: Row) {
 export function partTable(language: Language, slug: string, table: number | 'prints') {
   const t = speak(language, 'lists');
   const list = lists[slug];
-  const words = slug === 'page-turner' ? [slug] : [slug, slug.replace(/^split-/, 'solid-'), 'split-keyboard-air'];
+  const words = slug === 'page-turner' ? [slug] : [slug, slug.replace(/^split-/, 'solid-'), slug.replace(/^split-/, 'solid-').replace(/-se$/, ''), 'split-keyboard-air'];
   const name = ({ picture, name = picture }: Row, refs = '') => t(words.map(id => `${id}.names.${name}`), { defaultValue: refs, refs });
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
@@ -263,7 +263,7 @@ export function partTable(language: Language, slug: string, table: number | 'pri
     return [name(row, refs), t(words.map(id => `${id}.types.${row.picture}`), { defaultValue: `${item.type}`, ...item }), ...counts.map(n => `${n || ''}`)];
   };
 
-  const head = t(`${slug.replace(/-(pro|120|air-se)$/, '-air')}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
+  const head = t(`${slug.replace(/-(pro|120|air)(-se)?$/, '-air')}.${table === 'prints' ? table : 'parts'}`, { returnObjects: true }) as string[];
   const rows = table === 'prints' ? list.prints : list.tables[table];
   return {
     head,

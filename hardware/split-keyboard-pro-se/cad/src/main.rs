@@ -16,6 +16,7 @@ mod se;
 mod sheet;
 #[path = "../../../keyboard-se/support.rs"]
 mod support;
+mod web;
 
 #[path = "../../../split-keyboard-pro/cad/src/left.rs"]
 mod left;
@@ -29,6 +30,10 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 #[derive(Parser)]
 struct Args {
+    /// Limit parallel CAD jobs (default: available cores).
+    #[arg(long, global = true)]
+    jobs: Option<std::num::NonZeroUsize>,
+    /// Build the one-piece Solid Keyboard Pro SE.
     #[arg(long)]
     solid: bool,
     #[command(subcommand)]
@@ -37,6 +42,13 @@ struct Args {
 #[derive(Subcommand)]
 enum Job {
     Prints,
+    /// Guide geometry and, with --exact, the dimensioned part geometry.
+    Guide {
+        #[arg(long)]
+        exact: bool,
+    },
+    /// Website parts for keyboard/web_model.py.
+    Web,
     Check,
     Caps,
     /// Regenerate the KiCad files, part lists and positions. The tracks stay.
@@ -61,6 +73,11 @@ enum Job {
 
 fn main() -> Result<()> {
     let args = Args::parse();
+    if let Some(n) = args.jobs {
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(n.get())
+            .build_global()?;
+    }
     let sides: &[usize] = if args.solid {
         &[places::SOLID]
     } else {
@@ -70,6 +87,13 @@ fn main() -> Result<()> {
         Job::Prints | Job::Check | Job::Caps | Job::Models { .. } => {
             sides.iter().try_for_each(|&r| case::run(r, &args.job))
         }
+        Job::Guide { exact } => {
+            if exact {
+                cad::keep_exact();
+            }
+            web::guide(sides)
+        }
+        Job::Web => web::write(sides),
         Job::CheckBoards => sides.iter().copied().try_for_each(board::check),
         Job::Boards { tracks, router } => sides.iter().copied().try_for_each(|r| {
             if let Some(folder) = &router {

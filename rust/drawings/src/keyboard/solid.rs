@@ -37,7 +37,11 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 area: Area::Row(vec![
                     Area::Column(vec![grid("above"), grid("below")]),
                     Area::Column(vec![
-                        grid("free/free-below"),
+                        grid(if h.wired && !h.screws {
+                            "free"
+                        } else {
+                            "free/free-below"
+                        }),
                         Area::Row(vec![Area::Notes(105.)]),
                         Area::Block,
                     ]),
@@ -124,6 +128,9 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
         },
         tables: keys.tables,
     };
+    if h.wired && !h.screws {
+        book.sheets.remove(4);
+    }
     if domes {
         book.sheets.splice(7..7, line120::sheets(false));
     }

@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 const sharp = createRequire(import.meta.resolve('astro'))('sharp');
 
 /** The band of each 1920 × 1280 gallery picture that includes the shadow, and behind a wired keyboard its cables: top and height. */
-const band = (slug: string) => slug === 'page-turner' ? [192, 1072] : slug.endsWith('-se') ? [230, 690] : [460, 460];
+const band = (slug: string) => slug === 'page-turner' ? [192, 1072] : !slug.endsWith('-se') ? [460, 460] : slug.startsWith('solid-') ? [140, 780] : [230, 690];
 
 async function row(slug: string, width: number, top: number) {
   const [from, height] = band(slug);

@@ -16,7 +16,7 @@ import { shade, shell } from './src/usdz.ts';
 process.chdir(import.meta.dirname);
 const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
 const products = [
-  'page-turner', 'split-keyboard-120', 'solid-keyboard-120', 'split-keyboard-air-se', 'split-keyboard-air', 'solid-keyboard-air-se', 'solid-keyboard-air', 'split-keyboard-pro', 'solid-keyboard-pro',
+  'page-turner', 'split-keyboard-120', 'solid-keyboard-120', 'split-keyboard-air-se', 'split-keyboard-air', 'solid-keyboard-air-se', 'solid-keyboard-air', 'split-keyboard-pro', 'solid-keyboard-pro-se', 'solid-keyboard-pro',
 ];
 
 test('Pages can serve a complete shade without its model, but tries to rebuild a partial one', async t => {
@@ -63,7 +63,7 @@ test('the halves turn out at the front and their plugs follow them', () => {
   }
 });
 
-for (const [slug, ...size] of [['page-turner', 44, 22.9], ['split-keyboard-120', 341.3, 20.6], ['solid-keyboard-120', 284.7, 20.6], ['split-keyboard-air-se', 341.1, 21.1], ['split-keyboard-air', 341.3, 23.2], ['solid-keyboard-air-se', 284.7, 21.1], ['solid-keyboard-air', 284.7, 21.3], ['split-keyboard-pro', 344.1, 27.2], ['solid-keyboard-pro', 286.1, 27.2]] as const) test(`${slug}: real size, and it stands on the ground`, async () => {
+for (const [slug, ...size] of [['page-turner', 44, 22.9], ['split-keyboard-120', 341.3, 20.6], ['solid-keyboard-120', 284.7, 20.6], ['split-keyboard-air-se', 341.1, 21.1], ['split-keyboard-air', 341.3, 23.2], ['solid-keyboard-air-se', 284.7, 21.1], ['solid-keyboard-air', 284.7, 21.3], ['split-keyboard-pro', 344.1, 27.2], ['solid-keyboard-pro-se', 286.1, 27.2], ['solid-keyboard-pro', 286.1, 27.2]] as const) test(`${slug}: real size, and it stands on the ground`, async () => {
   const box = new Box3().setFromObject(await shell(slug));
   const { x, y } = box.getSize(new Vector3());
   assert.deepEqual([x, y].map(side => Math.round(side * 10_000) / 10), size);

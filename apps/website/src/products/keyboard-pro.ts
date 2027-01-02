@@ -20,3 +20,15 @@ export const viewer = {
   stems: { Switch: 'Pink stem', Stabiliser: 'Switch stem' },
   travel: 4,
 } satisfies Partial<Viewer>;
+
+// A wired one has nothing in its base but the board. The nuts stay there, and the screws leave upwards on their own.
+const only: Record<string, Track> = { ...tracks };
+for (const name of ['Board', 'Socket', 'Stabiliser']) only[name] = up(33);
+only.Screw = { keys: [[2.05, 0, 0, 0, 0], [2.5, 1080, 0, 0, 20], [3.4, 1080, 0, 0, 20], [3.95, 1080, 0, 0, 50], [4.1, 1080, 0, 0, 50], [5, 1080, 0, 0, 84]] };
+/** The same without batteries. */
+export const wired = {
+  ...viewer,
+  order: [['Keycap'], ['Switch'], ['Screw'], ['Deck']],
+  nudges: { Keycap, Switch, Screw: [2.05, 2.15], Deck },
+  track: ({ name }) => only[name],
+} satisfies Partial<Viewer>;

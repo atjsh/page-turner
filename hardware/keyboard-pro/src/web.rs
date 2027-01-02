@@ -121,12 +121,12 @@ fn fitted(p: &Part) -> [(&'static str, M); 2] {
     [(SOLDER, up(union(&metal))), (body.0, up(body.1))]
 }
 
-/// A board, its lower side at `low`, with these solids and its white print.
-pub fn printed(
+/// A board without its print, its lower side at `low`, with these solids.
+pub fn plain(
     drawing: &cad::Board,
     low: f64,
     solids: impl Iterator<Item = (&'static str, M)>,
-) -> Result<Pieces> {
+) -> Pieces {
     let mut all = vec![("Green resist", drawing.drilled(low, 12))];
     for (material, q) in solids.filter(|(_, q)| !q.is_empty()) {
         match all.iter_mut().find(|(known, _)| *known == material) {
@@ -134,7 +134,16 @@ pub fn printed(
             None => all.push((material, q)),
         }
     }
-    let mut out: Pieces = all.iter().map(|(name, q)| (*name, q.into())).collect();
+    all.iter().map(|(name, q)| (*name, q.into())).collect()
+}
+
+/// And with its white print.
+pub fn printed(
+    drawing: &cad::Board,
+    low: f64,
+    solids: impl Iterator<Item = (&'static str, M)>,
+) -> Result<Pieces> {
+    let mut out = plain(drawing, low, solids);
     for (print, front) in artwork(drawing, low, "silkscreen")?
         .iter()
         .zip([true, false])
@@ -158,7 +167,8 @@ fn board(unit: &Unit) -> Result<Pieces> {
     printed(&drawing, LOW, site.board.parts.iter().flat_map(fitted))
 }
 
-fn key(model: &mut Model, k: &Key) -> Result<()> {
+/// Cap, switch, socket and stabiliser of a key.
+pub fn key(model: &mut Model, k: &Key) -> Result<()> {
     let id = &k.id;
     let named = |name, word: &str| part(name, format!("{word}-{id}"));
     let (shape, cap) = (format!("cap-{}", k.cap), caps::shape(&k.cap)?);
@@ -300,12 +310,21 @@ pub(super) fn unit(model: &mut Model, unit: &Unit, twin: &str) -> Result<()> {
 }
 
 /// Name of a case in the names of its parts.
-pub(super) fn tag(design: &Design) -> &'static str {
+pub fn tag(design: &Design) -> &'static str {
     if design.side.is_empty() {
         "S"
     } else {
         design.side
     }
+}
+
+/// x of the left ends of cases that stand side by side round the middle, in the frame of their keys.
+pub fn lefts(widths: &[f64]) -> Vec<f64> {
+    // The caps end 0.525 inside the pitch and stand out by the growth of the case.
+    let edge = 0.525 - GROW;
+    let widths: Vec<_> = widths.iter().map(|w| w - 2. * edge).collect();
+    let left = |x| x - edge;
+    beside(&widths).into_iter().map(left).collect()
 }
 
 pub fn write(designs: &[Design], guide: bool) -> Result<()> {
@@ -315,17 +334,14 @@ pub fn write(designs: &[Design], guide: bool) -> Result<()> {
     // A door that another half has is the one with two copies.
     let mut doors = designs.iter().flat_map(|d| d.doors).flatten();
     let twin = doors.find(|name| name.ends_with("-x2")).unwrap_or("");
-    // The caps end 0.525 inside the pitch and stand out by the growth of the case.
-    let edge = 0.525 - GROW;
-    let width = |d: &Design| d.width() - 2. * edge;
-    let widths: Vec<_> = designs.iter().map(width).collect();
-    let lefts = beside(&widths);
     if guide {
         return crate::guide::write(designs, &product, twin);
     }
-    let mut model = Model::new(tag(first), case::frame(), lefts[0] - edge);
+    let widths: Vec<_> = designs.iter().map(Design::width).collect();
+    let lefts = lefts(&widths);
+    let mut model = Model::new(tag(first), case::frame(), lefts[0]);
     for (design, left) in designs.iter().zip(lefts) {
-        model.next(tag(design), case::frame(), left - edge);
+        model.next(tag(design), case::frame(), left);
         unit(&mut model, &case::build(design)?, twin)?;
     }
     model.write(&product)

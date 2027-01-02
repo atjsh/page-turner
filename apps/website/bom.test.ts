@@ -11,7 +11,7 @@ const mac = '/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli';
 const cli = process.env.KICAD_CLI ?? (existsSync(mac) ? mac : 'kicad-cli');
 const fields = ['Reference', 'Value', 'MPN', 'Holder', 'Socket', 'Fit'];
 
-const assembled = ['split-keyboard-air-se', 'solid-keyboard-air-se', 'solid-keyboard-pro', 'split-keyboard-pro', 'solid-keyboard-120', 'split-keyboard-120'].filter(slug => existsSync(`${hardware}${slug}/manual/parts.json`));
+const assembled = ['split-keyboard-air-se', 'solid-keyboard-air-se', 'split-keyboard-pro', 'solid-keyboard-pro-se', 'solid-keyboard-pro', 'solid-keyboard-120', 'split-keyboard-120'].filter(slug => existsSync(`${hardware}${slug}/manual/parts.json`));
 const boards = assembled.flatMap(slug => (slug.startsWith('split-') ? ['left', 'right'] : ['solid']).map(side => `${slug}/pcb/${side}/${side}`));
 for (const board of [...boards, 'page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].map(name => `split-keyboard-air/pcb/${name}/${name}`), 'solid-keyboard-air/pcb/solid/solid', 'keyboard/pcb/board/board']) {
   test(board, () => {
