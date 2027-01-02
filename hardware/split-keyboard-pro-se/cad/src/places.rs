@@ -10,7 +10,7 @@ mod ports;
 
 pub const SOLID: usize = 2;
 /// Port coordinates from the left and front. The left service socket faces +x.
-pub const USB: [f64; 3] = [134.9, ports::HOST_X, 18.4];
+pub const USB: [f64; 3] = [134.9, ports::HOST_X, ports::SOLID_X];
 pub const LINK: P = [130.4, ports::LINK_X];
 /// The jack nose clears a straight grip at the drafted rear wall.
 pub const RIM: f64 = 95.04;
@@ -102,6 +102,10 @@ pub fn root(r: usize) -> PathBuf {
 static KEYS: LazyLock<[Vec<Key>; 3]> = LazyLock::new(|| {
     DESIGNS.each_ref().map(|d| {
         let mut keys = d.keys().expect("Pro keys");
+        if d.name == "solid" {
+            // Turn Del like the right half to clear the USB shield.
+            keys.iter_mut().find(|k| k.id == "R08").unwrap().turn = 180;
+        }
         if d.side == "L" {
             // Turn the 6 socket away from the jack. Pro caps have a symmetric cross.
             keys.iter_mut().find(|k| k.id == "L06").unwrap().turn = 90;

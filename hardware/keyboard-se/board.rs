@@ -101,6 +101,11 @@ fn quarter(p: &mut Part, foot: &'static str) {
     }
 }
 
+/// Translation of the right-hand controller and port layout onto the Solid.
+pub fn offset(r: usize) -> f64 {
+    if r == SOLID { USB[r] - USB[1] } else { 0. }
+}
+
 /// Processor, BOOTSEL pads and ports.
 pub fn electronics(r: usize) -> Vec<Part> {
     let port = [USB[r], MOUTH[r]];
@@ -125,8 +130,12 @@ pub fn electronics(r: usize) -> Vec<Part> {
                 q.at = q.at.map(|v| -v);
             }
         }
-        if let Some((_, at)) = MOVED[r].iter().chain(PORTS[r]).find(|(id, _)| *id == p.id) {
-            p.at = *at;
+        if let Some((_, at)) = MOVED[r.min(1)]
+            .iter()
+            .chain(PORTS[r])
+            .find(|(id, _)| *id == p.id)
+        {
+            p.at = [at[0] + offset(r), at[1]];
         }
         if r == 0 && MX && p.id == "J2" {
             quarter(p, "HRO16_90");
@@ -218,16 +227,16 @@ fn pair(r: usize) -> Tracks {
         lines.push((net, vec![a, offset(a), offset(b), b]));
     }
     // Centre lines of the pairs, around the switch bores and the pads of the keys.
-    let run = route(r);
+    let run: Vec<_> = route(r).iter().map(|&[x, y]| [x + offset(r), y]).collect();
     for (net, sign, socket, resistor) in [("USB_M", -1., "B7", "R4"), ("USB_P", 1., "B6", "R5")] {
         let y = pad(jack, socket)[1] - 1.1;
         let mut line = vec![pad(jack, socket), [x + sign * 0.75, y]];
         input(r, sign, by, &pad, &mut line);
-        line.extend(beside(run, -sign * by));
+        line.extend(beside(&run, -sign * by));
         line.push(pad(resistor, "1"));
         lines.push((net, line));
     }
-    if r == 1 {
+    if r != 0 {
         // Keep the short runs to the series resistors on the same side as the pair.
         for (net, pin, resistor) in [("DM", "46", "R4"), ("DP", "47", "R5")] {
             let [x, y] = pad("U1", pin);
@@ -461,7 +470,7 @@ impl Board {
         }
         .dsn(&tracks);
         // No hole of a via in a pad, nor at its edge.
-        let inset = if self.r == 1 { 0.17 } else { 0.24 };
+        let inset = if self.r != 0 { 0.17 } else { 0.24 };
         let mut out = String::new();
         let um = |v: f64| (v * 1000.).round() as i64;
         for (i, (p, q)) in self
@@ -470,7 +479,7 @@ impl Board {
             .flat_map(|p| p.pads.iter().map(move |q| (p, q)))
             .enumerate()
         {
-            if q.drill.is_none() && (q.n != "57" || MX || self.r == 1) {
+            if q.drill.is_none() && (q.n != "57" || MX || self.r != 0) {
                 let [[a, b], [c, d]] = [0, 1].map(|k| {
                     let (at, half) = (p.at[k] + q.at[k], (q.size[k] / 2. - inset).max(0.005));
                     [um(at - half), um(at + half)]
@@ -478,7 +487,7 @@ impl Board {
                 out += &format!("  (via_keepout v{i} (rect B.Cu {a} {c} {b} {d}))\n");
             }
         }
-        if self.r == 1 {
+        if self.r != 0 {
             // Leave the ground under the pair intact, including clearance around via barrels.
             for (i, w) in tracks.wires.iter().filter(|w| host(&w.net)).enumerate() {
                 let ([a, b], [c, d]) = (w.from, w.to);
@@ -558,7 +567,7 @@ impl Board {
                 .any(|f| near(f.from, w.from) && near(f.to, w.to))
         });
         t.wires.retain(|w| {
-            if self.r == 1 {
+            if self.r != 0 {
                 !host(&w.net)
             } else {
                 !w.net.starts_with("USB_")
@@ -847,7 +856,7 @@ pub fn check(r: usize) -> Result<()> {
         drawn.symmetric_difference(&pads)
     );
     // Both data lines stay on the underside, including the stubs at the processor.
-    if r == 1 {
+    if r != 0 {
         let length = |pair: &str, stub: &str| {
             tracks
                 .wires

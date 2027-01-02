@@ -5,9 +5,9 @@ pub use shared::*;
 /// Hot-swap socket soldered by hand, without paste or placement.
 pub const SOCKET: &str = "CPG135001S30";
 /// Middle of the processor.
-pub const CPU: [P; 3] = [[88.5, 14.2], [146., 14.2], [120.8, 14.2]];
+pub const CPU: [P; 3] = [[88.5, 14.2], [146., 14.2], [USB[SOLID] - 2., 14.2]];
 /// Places of the parts of the ports, between the sockets.
-pub const MOVED: [&[(&str, P)]; 3] = [
+pub const MOVED: [&[(&str, P)]; 2] = [
     &[
         ("R6", [92., 75.]),
         ("R7", [92., 74.]),
@@ -25,14 +25,6 @@ pub const MOVED: [&[(&str, P)]; 3] = [
         ("D91", [8.6, 68.0]),
         ("R20", [18.2, 77.6]),
     ],
-    &[
-        ("R26", [120.8, 5.5]),
-        ("U5", [34.3, 74.5]),
-        ("U7", [42., 74.5]),
-        ("R6", [45., 75.3]),
-        ("R7", [45., 74.2]),
-        ("R22", [48., 75.2]),
-    ],
 ];
 
 pub const PLACED: &str = "";
@@ -48,13 +40,17 @@ fn input(r: usize, sign: f64, by: f64, pad: &impl Fn(&str, &str) -> P, line: &mu
     let y = line[1][1];
     let (input, output) = if sign < 0. { ("4", "3") } else { ("6", "1") };
     let run = route(r);
-    let centre = run[0][0];
+    let centre = run[0][0] + offset(r);
     let lane = centre + sign * by;
     let slope = x - 0.75 - y;
-    if r == 1 {
+    if r != 0 {
         // Match the longer D+ fan-out in the space behind the Del socket.
         if sign < 0. {
-            line.extend([[143.2, 81.555], [143.2, 81.1], [lane, 79.86]]);
+            line.extend([
+                [143.2 + offset(r), 81.555 + (MOUTH[r] - MOUTH[1])],
+                [143.2 + offset(r), 81.1],
+                [lane, 79.86],
+            ]);
         } else {
             line.push([lane, y - (line[1][0] - lane)]);
         }
@@ -73,31 +69,18 @@ fn input(r: usize, sign: f64, by: f64, pad: &impl Fn(&str, &str) -> P, line: &mu
     }
     if r != 0 {
         let (a, b) = (pad("U5", input), pad("U5", output));
-        let fan = if r == SOLID { 77.05 } else { 77.5 };
+        let fan = 77.5;
         line.extend([
             [lane, fan],
             [a[0], fan - (a[0] - lane).abs()],
             a,
             b,
-            [b[0], if r == SOLID { 72.72 } else { 72.79 }],
+            [b[0], 72.79],
         ]);
     }
 }
 pub fn route(r: usize) -> &'static [P] {
-    if r == SOLID {
-        &[
-            [34.3, 72.0],
-            [28.3, 66.],
-            [27.6, 66.],
-            [27.6, 55.6],
-            [43.6, 39.6],
-            [125.4, 39.6],
-            [133., 32.],
-            [133., 16.5],
-            [131.95, 15.45],
-            [127.3, 15.45],
-        ]
-    } else if r == 0 {
+    if r == 0 {
         &[
             [93.15, 81.1],
             [93.15, 80.5],

@@ -1517,7 +1517,7 @@
 (symbol (lib_id "SE:SW_Push") (at 528.32 83.82 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e10aff1e-4882-5cb0-883c-da36aae0069b")
 (property "Reference" "SW115" (at 528.32 78.74 0) (effects (font (size 1.27 1.27))))
 (property "Value" "Del" (at 528.32 88.9 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "SE:MX_0" (at 528.32 83.82 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Footprint" "SE:MX_short_180" (at 528.32 83.82 0) (hide yes) (effects (font (size 1.27 1.27))))
 (property "MPN" "CPG151101S11-16" (at 528.32 83.82 0) (hide yes) (effects (font (size 1.27 1.27))))
 (property "LCSC" "C41430893" (at 528.32 83.82 0) (hide yes) (effects (font (size 1.27 1.27))))
 (instances (project "solid" (path "/0504ddb3-c966-5824-8e48-db5709124177" (reference "SW115") (unit 1)))))

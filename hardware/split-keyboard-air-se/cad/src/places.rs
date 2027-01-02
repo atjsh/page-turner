@@ -28,8 +28,8 @@ pub const EAR_HALF: f64 = 5.60;
 pub const MOUTH: [f64; 3] = [EAR[0] + 1.10, EAR[1] + 1.30, 94.44];
 /// Middle of a port below the top of the board.
 pub const PORT_Z: f64 = -THICK - 1.63;
-/// The service port stays inside the left base. The first gap after Esc is occupied by its socket.
-pub const USB: [f64; 3] = [95.25, ports::HOST_X, 35.8];
+/// The service port stays inside the left base.
+pub const USB: [f64; 3] = [95.25, ports::HOST_X, ports::SOLID_X];
 /// The round jacks for the cable between the halves, as far from the inner end on both: x of the axis and its height.
 pub const LINK: [f64; 2] = [130.4125, ports::LINK_X];
 pub const LINK_Z: f64 = -THICK - 1.85;

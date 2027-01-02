@@ -414,19 +414,19 @@
     },
     "solid-keyboard-air-se/pcb/solid": {
       "sources": {
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Cu.gbl": "96416ddf68e34abd",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Mask.gbs": "61f471752e328f9b",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Paste.gbp": "f4f07305aed487f1",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "20386f2ffe06211b",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-Edge_Cuts.gm1": "9c1f9761bf73660d",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Cu.gtl": "1df4ca8b83f8393d",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Mask.gts": "a4225fbe084981da",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Silkscreen.gto": "78a51d9c2a316fc7",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-In1_Cu.g1": "e092147d2143e62a",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-In2_Cu.g2": "5acbf231bd926b27",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-NPTH.drl": "3d63470a42dc2c4c",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-PTH.drl": "5d85e99fa447e03d",
-        "solid-keyboard-air-se/pcb/solid/solid.kicad_pcb": "f5d39bbccbef516b",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Cu.gbl": "aae8d0a9db4b813f",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Mask.gbs": "5dd47a2ea25ff072",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Paste.gbp": "f8e59769205aa208",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "d605b67528d2d6f7",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-Edge_Cuts.gm1": "f1be9f1bd590d696",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Cu.gtl": "58dc4e984464aca2",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Mask.gts": "bcb147d0d1479c5f",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Silkscreen.gto": "180ed580f33483ae",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-In1_Cu.g1": "04834f4085bd601b",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-In2_Cu.g2": "c573196d6457c09b",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-NPTH.drl": "17616721e3c37f6f",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-PTH.drl": "ec21fd097811b6bb",
+        "solid-keyboard-air-se/pcb/solid/solid.kicad_pcb": "69268ed1a677538f",
         "solid-keyboard-air-se/pcb/solid/solid.kicad_sch": "761e82cb1f25422d"
       },
       "size": [
@@ -549,26 +549,26 @@
           "size": [
             0.2
           ],
-          "count": 177
+          "count": 185
         }
       ]
     },
     "solid-keyboard-pro-se/pcb/solid": {
       "sources": {
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Cu.gbl": "213b4c55575b5df8",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Mask.gbs": "c390a2fed9fffe91",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Paste.gbp": "840dba415f5e9ac0",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "5a2b8bcbc7679d11",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-Edge_Cuts.gm1": "a79d160fac7a9726",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Cu.gtl": "fc4737d98b9639da",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Mask.gts": "d420121f30277cb4",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Silkscreen.gto": "94d207cc40138bec",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In1_Cu.g1": "b985ea7923578d93",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In2_Cu.g2": "a8822513e0f0db1f",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-NPTH.drl": "f8a56ec47b652933",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-PTH.drl": "1010db235a0e48f2",
-        "solid-keyboard-pro-se/pcb/solid/solid.kicad_pcb": "dc6c9aa00dde79a9",
-        "solid-keyboard-pro-se/pcb/solid/solid.kicad_sch": "8f111ada6b54497e"
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Cu.gbl": "928df3624ad1b3c9",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Mask.gbs": "6967a762c28d0d9a",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Paste.gbp": "786799b582e3159b",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "fa3b7035008eb92e",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-Edge_Cuts.gm1": "df92a919a15d6c70",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Cu.gtl": "139c8cc467f69ff7",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Mask.gts": "e67e2674f007d9eb",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Silkscreen.gto": "863990025a34b307",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In1_Cu.g1": "d2b1298fc2626b07",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In2_Cu.g2": "bbbf357d52f56bcb",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-NPTH.drl": "c3d60176a4ec8d7c",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-PTH.drl": "53d29c08a9a5a0fb",
+        "solid-keyboard-pro-se/pcb/solid/solid.kicad_pcb": "4ffcc636c3cc41aa",
+        "solid-keyboard-pro-se/pcb/solid/solid.kicad_sch": "797a0951dd3dc7da"
       },
       "size": [
         280.75,
@@ -706,7 +706,7 @@
           "size": [
             0.2
           ],
-          "count": 224
+          "count": 227
         }
       ]
     },

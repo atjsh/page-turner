@@ -353,7 +353,7 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         0 => [&[38.1, 76.2, 114.3], &[19.7, 57.15, 86.0]],
         SOLID => [
             &[38.1, 76.2, 114.3, 171.45, 209.55, 247.65],
-            &[26., 46., 95.25, 190.5, 228.6, 266.7],
+            &[26., 46., 95.25, 190.5, 228.6, 276.],
         ],
         _ => [&[19.0, 64.0, 119.1], &[43.0, 80.9, 109.5, 157.0]],
     };
@@ -361,6 +361,10 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         q.add(&land);
     }
     let floor = |y: f64| frame.floor(y) + 0.6;
+    if r == SOLID {
+        // Tie the long plain wall between the Esc and 3 hooks into the floor.
+        q.add(&block(24., 51., 89., 94., floor(89.), -4.));
+    }
     // Under the front rows the parts come close to the floor: a post beside them has no foot.
     let g = 0.35;
     let low: Vec<&plan::Body> = bodies.iter().filter(|b| b.at[3] + g < 40.).collect();

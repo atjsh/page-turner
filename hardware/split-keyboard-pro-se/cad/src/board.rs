@@ -11,8 +11,8 @@ pub const TITLES: [&str; 3] = [
     "Split Keyboard Pro SE, right half",
     "Solid Keyboard Pro SE",
 ];
-pub const CPU: [P; 3] = [[86., 12.4], [148., 12.4], [17.3, 14.2]];
-pub const MOVED: [&[(&str, P)]; 3] = [
+pub const CPU: [P; 3] = [[86., 12.4], [148., 12.4], [USB[SOLID], 12.4]];
+pub const MOVED: [&[(&str, P)]; 2] = [
     &[
         ("R6", [131.0, 43.]),
         ("R7", [131., 42.]),
@@ -30,28 +30,9 @@ pub const MOVED: [&[(&str, P)]; 3] = [
         ("D91", [5.9, 66.3]),
         ("R20", [17.9, 77.55]),
     ],
-    &[
-        ("R26", [17.3, 5.5]),
-        ("U5", [20.2, 75.]),
-        ("U7", [14.5, 75.]),
-        ("R6", [9.5, 75.3]),
-        ("R7", [9.5, 74.2]),
-        ("R22", [25., 75.2]),
-    ],
 ];
 pub fn route(r: usize) -> &'static [P] {
     match r {
-        SOLID => &[
-            [20.2, 72.5],
-            [24., 68.7],
-            [24., 60.],
-            [25.8, 58.2],
-            [25.8, 39.],
-            [28.35, 36.45],
-            [28.35, 17.],
-            [26.8, 15.45],
-            [23.8, 15.45],
-        ],
         0 => &[
             [124.8, 52.],
             [115.4, 52.],
@@ -89,16 +70,20 @@ pub fn route(r: usize) -> &'static [P] {
     }
 }
 pub fn input(r: usize, sign: f64, by: f64, pad: &impl Fn(&str, &str) -> P, line: &mut Vec<P>) {
-    let lane = route(r)[0][0] + sign * by;
+    let lane = route(r)[0][0] + offset(r) + sign * by;
     let [x, y] = line[1];
     if r == 0 {
         let [x, y] = line[0];
         line[1] = [x - 1.1, y];
         return;
     }
-    if r == 1 && sign < 0. {
+    if sign < 0. {
         // Match D+ before the pair passes between the switch pads.
-        line.extend([[146.24, 84.595], [146.24, 84.495], [lane, 83.295]]);
+        line.extend([
+            [146.24 + offset(r), 84.595],
+            [146.24 + offset(r), 84.495],
+            [lane, 83.295],
+        ]);
     } else {
         line.push([lane, y - (lane - x).abs()]);
     }

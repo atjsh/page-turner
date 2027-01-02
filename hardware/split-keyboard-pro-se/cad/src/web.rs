@@ -172,6 +172,9 @@ pub fn guide(sides: &[usize]) -> Result<()> {
             let pad = block(x - a, x + a, y - c, y + c, LOW - 2. * PAD, LOW);
             g.key(format!("{}/{}", tag(d), p.id), &pad);
         }
+        // Closes the gaps between the rear keycaps, or a plug behind them would show through.
+        let gaps = block(2., d.width() - 2., 93.2, 93.8, 10.3, 24.);
+        g.floor(format!("{}/Use/Gaps", tag(d)), &gaps);
         if r != 0 {
             let at = g.frame.level(dvec3(left + USB[r], MOUTH[r], USB_Z));
             desk::computer(&mut all, at);

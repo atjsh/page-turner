@@ -128,6 +128,11 @@ fn trial(p: Port, g: Grip, after: bool) {
             neighbour: ports::HOST_X - ports::LINK_X,
             ..p
         }
+    } else if changed && matches!(p.name, "Solid-Air-SE" | "Solid-Pro-SE") {
+        Port {
+            span: ports::SOLID_X - 285.75 / 2.,
+            ..p
+        }
     } else {
         p
     };

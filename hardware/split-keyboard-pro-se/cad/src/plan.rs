@@ -10,11 +10,13 @@ pub type Rect = [f64; 4];
 pub const DIODE: f64 = 1.35;
 
 pub fn switch(r: usize, k: &Key, n: usize, col: usize) -> Part {
-    let f = foot::mx(if matches!((r, k.id.as_str()), (0, "L35") | (1, "R08")) {
-        Socket::Cell
-    } else {
-        Socket::Usual
-    });
+    let f = foot::mx(
+        if matches!((r, k.id.as_str()), (0, "L35") | (1 | SOLID, "R08")) {
+            Socket::Cell
+        } else {
+            Socket::Usual
+        },
+    );
     let mid = rot(f.middle, k.turn);
     let pads = f
         .pads
@@ -157,6 +159,7 @@ pub fn diode(r: usize, k: &Key) -> [f64; 3] {
             "L00" => return [5., 75., 90.],
             "L01" => return [30., 75., 0.],
             "L10" => return [28., 66.675, 90.],
+            "R07" => return [251.7, 75.6, 0.],
             _ => {}
         }
     }
