@@ -25,7 +25,7 @@ function route(points: Vector3[], bend: number) {
 }
 
 /** A cable between two ports, or from one port into the distance, where it fades. */
-export function createCable({ ports, by, round, tilt = 0 }: Cable, split?: ReturnType<typeof halves>) {
+export function createCable({ ports, by, round, bend = 22, tilt = 0 }: Cable, split?: ReturnType<typeof halves>) {
   const rubber = new MeshStandardMaterial({ color: 0x33363b, roughness: 0.62 });
   const metal = new MeshStandardMaterial({ color: 0xb9bcc2, metalness: 1, roughness: 0.35 });
   const line = rubber.clone();
@@ -61,9 +61,8 @@ export function createCable({ ports, by, round, tilt = 0 }: Cable, split?: Retur
   });
   const corners = by.map(place);
   for (const point of corners) split?.port(point);
-  // The two TRRS jacks sit close together at the inner ends of the halves.
-  const way = route([first, ...corners, ...second ? [second] : []], round ? 0.007 : 0.022);
-  const tube = new TubeGeometry(way, 200, RADIUS / 1000, 14);
+  const way = route([first, ...corners, ...second ? [second] : []], bend / 1000);
+  const tube = new TubeGeometry(way, 300, RADIUS / 1000, 14);
   const along = tube.getAttribute('uv');
   const colours = new Float32Array(along.count * 4).fill(1);
   if (!second) for (let i = 0; i < along.count; i++) colours[4 * i + 3] = Math.min(1, 2.2 * (1 - along.getX(i)));

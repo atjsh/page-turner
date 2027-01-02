@@ -34,7 +34,11 @@ const product: Product = {
     connections: [[], ['halves'], ['halves', 'computer right']],
     cables: {
       'computer right': { ports: [[21.53, 46.88, 6.37]], by: [[21.53, 200, 7.60]], tilt: 3 },
-      halves: { round: true, tilt: 3, ports: [[-24.46, 47.39, 6.18], [-4.11, 47.39, 6.18]], by: [[-24.46, 112, 7.41], [-4.11, 112, 7.41]] },
+      // The jacks sit close together. The cable lies on the desk in a wide loop behind the left half.
+      halves: {
+        round: true, tilt: 3, bend: 30, ports: [[-24.46, 47.39, 6.18], [-4.11, 47.39, 6.18]],
+        by: [[-24.46, 104, 1.9], [-135, 104, 1.9], [-135, 168, 1.9], [-4.11, 168, 1.9]],
+      },
     },
     room: air.viewer.room,
     still: stills['split-keyboard-air-se'],

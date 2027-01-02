@@ -13,7 +13,7 @@ export type Part = { id: string; name: string; size: Point; bare?: Point; key?: 
 
 /** The openings of the ports it is plugged into, one or two, the corners on its way between them, or its far end, and how many
  * degrees the ports look up. */
-export type Cable = { ports: Point[]; by: Point[]; round?: boolean; tilt?: number };
+export type Cable = { ports: Point[]; by: Point[]; round?: boolean; bend?: number; tilt?: number };
 export type Product = {
   slug: string;
   /** One table, or one for each half, below a picture of it from the gallery. */

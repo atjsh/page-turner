@@ -188,17 +188,19 @@ pub fn guide() -> Result<()> {
             &case::along(x, LINK_Z, [4.; 2], RIM, RIM + 18.),
         );
     }
+    // The cable lies on the desk in a wide loop behind the left half.
+    let plug = |x| g.frame.level([x, RIM + 17.5, LINK_Z].into());
+    let desk = |x, y| [x, y, 1.75 - g.frame.pocket].into();
     let way = [
-        (ends[0], 18.),
-        (ends[0], 43.),
-        (ends[1], 43.),
-        (ends[1], 18.),
-    ]
-    .map(|(x, y)| [x, RIM + y, LINK_Z].into());
-    g.key(
-        "Link/Cable",
-        cad::leaded::skin(&keyboard::guide::wires::rounded(&way, 9.), 3.4, 16),
-    );
+        plug(ends[0]),
+        desk(ends[0], 125.),
+        desk(18., 125.),
+        desk(18., 151.),
+        desk(ends[1], 151.),
+        plug(ends[1]),
+    ];
+    let cable = cad::leaded::skin(&keyboard::guide::wires::rounded(&way, 13.), 3.4, 16);
+    g.floor("Link/Cable", cable);
     g.write(PRODUCT)
 }
 
