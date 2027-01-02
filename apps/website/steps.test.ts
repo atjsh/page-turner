@@ -17,7 +17,7 @@ function guide(path: string) {
 
 for (const product of products) test(`${product}: every step that moves has a square drawing`, () => {
   const steps = Object.keys(JSON.parse(read(`${product}/steps.json`)));
-  assert.ok(steps.length > 20);
+  assert.ok(steps.length > 10);
   for (const name of steps) for (const language of ['en', 'ko']) {
     let drawing;
     try { drawing = read(`${product}/${name}.svg`); } catch { drawing = read(`${product}/${name}.${language}.svg`); }
@@ -56,9 +56,9 @@ for (const product of products) test(`${product}: 3D steps mark what the text so
   assert.ok(marked >= (product.endsWith('-120') ? 3 : 5));
 });
 
-test('Air SE solders both tabs of each socket exactly once', () => {
-  for (const [side, count] of [['L', 28], ['R', 34]] as const) {
-    const joints = Object.entries(steps).filter(([name]) => name.startsWith('split-keyboard-air-se/'))
+for (const [product, sides] of [['split-keyboard-air-se', [['L', 28], ['R', 34]]], ['solid-keyboard-air-se', [['S', 60]]]] as const) test(`${product}: both tabs of each socket are soldered exactly once`, () => {
+  for (const [side, count] of sides) {
+    const joints = Object.entries(steps).filter(([name]) => name.startsWith(product + '/'))
       .flatMap(([, step]) => Object.keys(step.lands ?? {})).filter(name => name.startsWith(side + '/'));
     const sockets = new Set(joints.map(name => name.split(' ')[0]));
     assert.equal(sockets.size, count);

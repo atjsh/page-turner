@@ -54,19 +54,39 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 title: words("Underside and rear", "밑면, 뒷면"),
                 area: Area::Column(vec![grid("s-bottom/s-rear"), Area::Block]),
             },
-            Sheet {
-                title: words("Port and switch", "포트, 전원 스위치"),
-                area: Area::Column(vec![
-                    Area::Row(vec![grid("s-port"), grid("s-port-cut")]),
-                    Area::Row(vec![grid("s-power"), grid("s-power-cut"), Area::Block]),
-                ]),
+            if h.wired {
+                Sheet {
+                    title: words("Cable port", "케이블 단자"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("s-port"), grid("s-port-cut")]),
+                        Area::Block,
+                    ]),
+                }
+            } else {
+                Sheet {
+                    title: words("Port and switch", "포트, 전원 스위치"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("s-port"), grid("s-port-cut")]),
+                        Area::Row(vec![grid("s-power"), grid("s-power-cut"), Area::Block]),
+                    ]),
+                }
             },
-            Sheet {
-                title: words("Battery door", "배터리 문"),
-                area: Area::Column(vec![
-                    Area::Row(vec![grid("s-door"), grid("s-door-cut")]),
-                    Area::Block,
-                ]),
+            if h.wired {
+                Sheet {
+                    title: words("Case screw", "케이스 나사"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("s-screw"), grid("s-screw-cut")]),
+                        Area::Block,
+                    ]),
+                }
+            } else {
+                Sheet {
+                    title: words("Battery door", "배터리 문"),
+                    area: Area::Column(vec![
+                        Area::Row(vec![grid("s-door"), grid("s-door-cut")]),
+                        Area::Block,
+                    ]),
+                }
             },
             Sheet {
                 title: words("Sections", "단면"),
@@ -97,7 +117,11 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 area: keys.area,
             },
         ],
-        notes: notes(false, switch, false),
+        notes: if h.wired {
+            wired_notes(false, switch)
+        } else {
+            notes(false, switch, false)
+        },
         tables: keys.tables,
     };
     if domes {

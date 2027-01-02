@@ -1,0 +1,338 @@
+round = ["*/Cap/*"]
+
+[korean]
+"Thick outline: the part in hand" = "굵은 윤곽선: 지금 다루는 부품"
+"Thick arrow: the way to insert or slide it" = "굵은 화살표: 끼우거나 미는 방향"
+"Black: solder here" = "검은색: 납땜할 곳"
+"Deck" = "상판"
+"Board" = "기판"
+"Keycap" = "키캡"
+"Base" = "하판"
+"USB-C" = "USB-C"
+
+[[figure]]
+name = "hero"
+view = [0, 24, 0]
+eye = [[142.9, 47.7, 17], 960]
+size = [634, 400]
+show = ["S/Cap/*", "S/Deck", "S/Base"]
+thin = ["S/Cap/*"]
+
+[[figure]]
+name = "front"
+view = [0, 45, 0]
+size = [480, 260]
+show = ["S/Cap/*", "S/Deck", "S/Base"]
+thin = ["S/Cap/*"]
+label = [{ text = "Fn", at = [["S/Cap/Fn", [0.75, 0.5, 1]]], to = [22, 0] }]
+
+[[figure]]
+name = "rear"
+view = [180, 38, 0]
+size = [480, 260]
+show = ["S/Cap/*", "S/Deck", "S/Base", "S/PCB/USB", "S/PCB/Tongue"]
+thin = ["S/Cap/*"]
+label = [{ text = "USB-C", at = [["S/PCB/USB", [0.5, 1, 0]]], to = [0, 54] }]
+
+[[figure]]
+name = "usb"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["S/Cap/*", "S/Deck", "S/Base", "S/Use/Gaps", "Use/Computer/*", "Use/To the computer/*"]
+focus = ["Use/To the computer/*"]
+thin = ["S/Cap/*"]
+hand = ["Use/To the computer/*"]
+
+[[figure]]
+name = "fn-b"
+view = [-16, 44, 0]
+size = [600, 400]
+show = ["S/Cap/*", "S/Deck", "S/Base", "S/Cap name/R/Fn", "S/Cap name/L/B"]
+names = ["S/Cap name/L/*", "S/Cap name/R/*"]
+focus = ["S/Cap/Fn", "S/Cap/B"]
+hand = ["S/Cap/Fn", "S/Cap/B"]
+arrow = [{ from = [276.15, 28, 44], to = [276.15, 28, 25] }, { from = [128.51, 28, 44], to = [128.51, 28, 25] }]
+
+[[figure]]
+name = "legend"
+square = false
+view = [160, -48, 0]
+size = [620, 290]
+show = ["S/PCB/*", "S/Socket/R02/*", "S/fine/Pad R02 *"]
+frame = ["S/Socket/R02/*", "S/fine/Pad R02 *"]
+crop = 2
+focus = ["S/Socket/R02/*", "S/fine/Pad R02 *"]
+thin = ["S/PCB/*"]
+hand = ["S/Socket/R02/*"]
+black = ["S/fine/Pad R02 *"]
+move = [{ parts = ["S/Socket/R02/*"], by = [0, 0.78, -15] }]
+arrow = [{ from = [159.025, 80, -5], to = [159.025, 79.48, 5] }]
+label = [
+  { text = "Thick outline: the part in hand", at = [["S/Socket/R02/Body", [0, 0.5, 0.6]]], to = [70, 0] },
+  { text = "Thick arrow: the way to insert or slide it", at = [[159.025, 79.8, 0.5]], to = [110, 0] },
+  { text = "Black: solder here", at = [["S/fine/Pad R02 1", [0, 0.5, 0]]], to = [48, 0] },
+]
+
+[[figure]]
+name = "case-parts"
+view = [24, 28, 0]
+size = [480, 560]
+show = ["S/Cap/*", "S/Deck", "S/PCB/*", "S/Base", "S/Screw/*"]
+move = [
+  { parts = ["S/Cap/*"], by = [0, 0, 87] },
+  { parts = ["S/PCB/*"], by = [0, 0, -43] },
+  { parts = ["S/Base"], by = [0, 0, -89] },
+  { parts = ["S/Screw/*"], by = [0, 0, -117] },
+]
+label = [
+  { text = "Keycap", at = [["S/Cap/Backspace", [1, 0.5, 0.5]]], to = [31, 0] },
+  { text = "Deck", at = [["S/Deck", [1, 0.55, 0.58]]], to = [32, 0] },
+  { text = "Board", at = [["S/PCB/Board", [1, 0.55, 0.5]]], to = [32, 0] },
+  { text = "Base", at = [["S/Base", [1, 0.55, 0.3]]], to = [32, 0] },
+]
+
+[[figure]]
+name = "test-board"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["S/PCB/*", "S/Socket/*", "Use/Computer/*", "Use/To the computer/*"]
+focus = ["Use/To the computer/*"]
+thin = ["S/PCB/*"]
+hand = ["Use/To the computer/*"]
+
+[[figure]]
+name = "board-usb"
+view = [160, -48, 0]
+size = [500, 360]
+show = ["S/PCB/*"]
+frame = ["S/PCB/USB"]
+crop = 15
+focus = ["S/PCB/USB"]
+label = [{ text = "J1", at = [["S/PCB/USB", [0.5, 1, 0.5]]], to = [60, -30] }]
+
+[[figure]]
+name = "socket"
+view = [-30, -45, 180]
+size = [320, 240]
+frame = ["S/Socket/R02/*", "S/fine/Pad R02 *"]
+crop = 3
+show = ["S/PCB/*", "S/Socket/R02/*", "S/fine/Pad R02 *"]
+black = ["S/fine/Pad R02 *"]
+hand = ["S/Socket/R02/*"]
+move = [{ parts = ["S/Socket/R02/*"], by = [0, 0.36, -6.99] }]
+
+[[figure]]
+name = "sockets-0"
+view = [-12, -56, 180]
+size = [600, 400]
+show = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/fine/Pad L0*", "S/fine/Pad R0*"]
+file = "case"
+hand = ["S/Socket/L0*", "S/Socket/R0*"]
+focus = ["S/Socket/L0*", "S/Socket/R0*", "S/fine/Pad L0*", "S/fine/Pad R0*"]
+move = [{ parts = ["S/Socket/L0*", "S/Socket/R0*"], by = [0, 0.62803, -11.98355], play = ["Up", 0, 1] }]
+black = ["S/fine/Pad L0*", "S/fine/Pad R0*"]
+thin = ["S/PCB/*"]
+contact = [["S/Socket/L0*", "S/PCB/Pads", 0.33], ["S/Socket/L0*", "S/fine/Pad *", 0.16], ["S/Socket/L0*", "S/PCB/Board", 0.03], ["S/Socket/R0*", "S/PCB/Pads", 0.33], ["S/Socket/R0*", "S/fine/Pad *", 0.16], ["S/Socket/R0*", "S/PCB/Board", 0.03]]
+arrow = [{ from = [142.875, 86.46144, -3.32868], to = [142.875, 86.04275, 4.66035] }]
+
+[[figure]]
+name = "sockets-1"
+view = [-12, -56, 180]
+size = [600, 400]
+show = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*", "S/fine/Pad L1*", "S/fine/Pad R1*"]
+file = "case"
+hand = ["S/Socket/L1*", "S/Socket/R1*"]
+focus = ["S/Socket/L1*", "S/Socket/R1*", "S/fine/Pad L1*", "S/fine/Pad R1*"]
+move = [{ parts = ["S/Socket/L1*", "S/Socket/R1*"], by = [0, 0.62803, -11.98355], play = ["Up", 0, 1] }]
+black = ["S/fine/Pad L1*", "S/fine/Pad R1*"]
+thin = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*"]
+contact = [["S/Socket/L1*", "S/PCB/Pads", 0.33], ["S/Socket/L1*", "S/fine/Pad *", 0.16], ["S/Socket/L1*", "S/PCB/Board", 0.03], ["S/Socket/R1*", "S/PCB/Pads", 0.33], ["S/Socket/R1*", "S/fine/Pad *", 0.16], ["S/Socket/R1*", "S/PCB/Board", 0.03]]
+arrow = [{ from = [142.875, 67.43755, -4.32568], to = [142.875, 67.01886, 3.66335] }]
+
+[[figure]]
+name = "sockets-2"
+view = [-12, -56, 180]
+size = [600, 400]
+show = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*", "S/Socket/L2*", "S/Socket/R2*", "S/fine/Pad L2*", "S/fine/Pad R2*"]
+file = "case"
+hand = ["S/Socket/L2*", "S/Socket/R2*"]
+focus = ["S/Socket/L2*", "S/Socket/R2*", "S/fine/Pad L2*", "S/fine/Pad R2*"]
+move = [{ parts = ["S/Socket/L2*", "S/Socket/R2*"], by = [0, 0.62803, -11.98355], play = ["Up", 0, 1] }]
+black = ["S/fine/Pad L2*", "S/fine/Pad R2*"]
+thin = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*"]
+contact = [["S/Socket/L2*", "S/PCB/Pads", 0.33], ["S/Socket/L2*", "S/fine/Pad *", 0.16], ["S/Socket/L2*", "S/PCB/Board", 0.03], ["S/Socket/R2*", "S/PCB/Pads", 0.33], ["S/Socket/R2*", "S/fine/Pad *", 0.16], ["S/Socket/R2*", "S/PCB/Board", 0.03]]
+arrow = [{ from = [142.875, 48.41366, -5.32268], to = [142.875, 47.99497, 2.66635] }]
+
+[[figure]]
+name = "sockets-3"
+view = [-12, -56, 180]
+size = [600, 400]
+show = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*", "S/Socket/L2*", "S/Socket/R2*", "S/Socket/L3*", "S/Socket/R3*", "S/fine/Pad L3*", "S/fine/Pad R3*"]
+file = "case"
+hand = ["S/Socket/L3*", "S/Socket/R3*"]
+focus = ["S/Socket/L3*", "S/Socket/R3*", "S/fine/Pad L3*", "S/fine/Pad R3*"]
+move = [{ parts = ["S/Socket/L3*", "S/Socket/R3*"], by = [0, 0.62803, -11.98355], play = ["Up", 0, 1] }]
+black = ["S/fine/Pad L3*", "S/fine/Pad R3*"]
+thin = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*", "S/Socket/L2*", "S/Socket/R2*"]
+contact = [["S/Socket/L3*", "S/PCB/Pads", 0.33], ["S/Socket/L3*", "S/fine/Pad *", 0.16], ["S/Socket/L3*", "S/PCB/Board", 0.03], ["S/Socket/R3*", "S/PCB/Pads", 0.33], ["S/Socket/R3*", "S/fine/Pad *", 0.16], ["S/Socket/R3*", "S/PCB/Board", 0.03]]
+arrow = [{ from = [142.875, 29.38976, -6.31968], to = [142.875, 28.97108, 1.66935] }]
+
+[[figure]]
+name = "sockets-4"
+view = [-12, -56, 180]
+size = [600, 400]
+show = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*", "S/Socket/L2*", "S/Socket/R2*", "S/Socket/L3*", "S/Socket/R3*", "S/Socket/L4*", "S/Socket/R4*", "S/fine/Pad L4*", "S/fine/Pad R4*"]
+file = "case"
+hand = ["S/Socket/L4*", "S/Socket/R4*"]
+focus = ["S/Socket/L4*", "S/Socket/R4*", "S/fine/Pad L4*", "S/fine/Pad R4*"]
+move = [{ parts = ["S/Socket/L4*", "S/Socket/R4*"], by = [0, 0.62803, -11.98355], play = ["Up", 0, 1] }]
+black = ["S/fine/Pad L4*", "S/fine/Pad R4*"]
+thin = ["S/PCB/*", "S/Socket/L0*", "S/Socket/R0*", "S/Socket/L1*", "S/Socket/R1*", "S/Socket/L2*", "S/Socket/R2*", "S/Socket/L3*", "S/Socket/R3*"]
+contact = [["S/Socket/L4*", "S/PCB/Pads", 0.33], ["S/Socket/L4*", "S/fine/Pad *", 0.16], ["S/Socket/L4*", "S/PCB/Board", 0.03], ["S/Socket/R4*", "S/PCB/Pads", 0.33], ["S/Socket/R4*", "S/fine/Pad *", 0.16], ["S/Socket/R4*", "S/PCB/Board", 0.03]]
+arrow = [{ from = [142.875, 10.36587, -7.31668], to = [142.875, 9.94718, 0.67235] }]
+
+[[figure]]
+name = "boot"
+view = [-18, -62, 180]
+size = [600, 400]
+show = ["S/PCB/*", "S/Socket/*", "S/TP1", "S/TP6"]
+focus = ["S/TP*", "S/PCB/USB"]
+black = ["S/TP*"]
+label = [{ text = "GND", at = ["S/TP1"], to = [45, 32] }, { text = "BOOT", at = ["S/TP6"], to = [-45, 32] }]
+
+[[figure]]
+name = "pads"
+view = [0, -74, 180]
+size = [340, 230]
+frame = ["S/TP*"]
+crop = 6
+show = ["S/PCB/*", "S/Socket/*", "S/TP*"]
+black = ["S/TP*"]
+label = [{ text = "GND", at = ["S/TP1"], to = [43, 32] }, { text = "BOOT", at = ["S/TP6"], to = [-43, 32] }]
+
+[[figure]]
+name = "case-nuts"
+view = [-20, -48, 180]
+size = [600, 400]
+show = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4"]
+file = "case"
+hand = ["S/Case nut/*"]
+focus = ["S/Case nut/*"]
+move = [{ parts = ["S/Case nut/0"], by = [6, 0, 0], play = ["nut 0", 0, 1] }, { parts = ["S/Case nut/1"], by = [-6, 0, 0], play = ["nut 1", 0, 1] }, { parts = ["S/Case nut/2"], by = [6, 0, 0], play = ["nut 2", 0, 1] }, { parts = ["S/Case nut/3"], by = [-6, 0, 0], play = ["nut 3", 0, 1] }, { parts = ["S/Case nut/4"], by = [6, 0, 0], play = ["nut 4", 0, 1] }]
+arrow = [{ from = [18.6, 6.49413, 6.8501], to = [9.6, 6.49413, 6.8501] }, { from = [267.15, 6.49413, 6.8501], to = [276.15, 6.49413, 6.8501] }, { from = [102, 5.89496, 6.8187], to = [93, 5.89496, 6.8187] }, { from = [183.75, 5.89496, 6.8187], to = [192.75, 5.89496, 6.8187] }, { from = [18.6, 47.46291, 8.99718], to = [9.6, 47.46291, 8.99718] }]
+
+[[figure]]
+name = "stabilisers"
+view = [-20, -48, 180]
+size = [600, 400]
+show = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*"]
+file = "case"
+hand = ["S/Stab/*"]
+focus = ["S/Stab/*"]
+move = [{ parts = ["S/Stab/*"], by = [0, 0.62803, -11.98355], play = ["Up", 0, 1] }]
+contact = [["S/Stab/*/Frame", "S/Deck", 0.37]]
+
+[[figure]]
+name = "deck"
+contact = [["S/Deck", "S/PCB/Board", 0.0003], ["S/Stab/*/Frame", "S/PCB/Board", 0.00001]]
+view = [-25, 38, 0]
+size = [600, 400]
+show = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Socket/*"]
+file = "case"
+hand = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*"]
+focus = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*"]
+move = [{ parts = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*"], by = [0, -0.33325, 14.00175], play = ["Deck", 0, 1] }]
+arrow = [{ from = [142.875, 43.25933, 19.94219], to = [142.875, 43.88736, 7.95863] }]
+
+[[figure]]
+name = "switches"
+view = [-20, 44, 0]
+size = [600, 400]
+show = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Switch/*", "S/Socket/*"]
+file = "case"
+hand = ["S/Switch/*"]
+focus = ["S/Switch/*"]
+move = [{ parts = ["S/Switch/*"], by = [0, -0.7327, 13.98081], play = ["Down", 0, 1] }]
+contact = [["S/Switch/*/Base", "S/PCB/Board", 0.00003], ["S/Switch/*/Base", "S/Deck", 0.148], ["S/Switch/*/Pins", "S/Socket/*/Body", 2.09]]
+
+[[figure]]
+name = "close"
+contact = [["S/Deck", "S/Base", 0.00005]]
+view = [-21, 27, 0]
+size = [600, 400]
+show = ["S/Base", "S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Switch/*", "S/Socket/*"]
+file = "case"
+hand = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Switch/*", "S/Socket/*"]
+focus = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Switch/*", "S/Socket/*"]
+move = [{ parts = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Switch/*", "S/Socket/*"], by = [0, -3.72378, 11.82131], turn = [[0, 93.44104, 6.31979], [1, 0, 0], -24], play = ["Close", 0, 1] }]
+seconds = 3
+thin = ["S/PCB/*", "S/Switch/*", "S/Socket/*"]
+
+[[figure]]
+name = "top-nuts"
+view = [-20, 44, 0]
+size = [600, 400]
+show = ["S/Base", "S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3", "S/Case nut/4", "S/Stab/*", "S/PCB/*", "S/Switch/*", "S/Socket/*", "S/Case nut/5", "S/Case nut/6"]
+file = "case"
+hand = ["S/Case nut/5", "S/Case nut/6"]
+focus = ["S/Case nut/5", "S/Case nut/6"]
+thin = ["S/Switch/*"]
+move = [{ parts = ["S/Case nut/5", "S/Case nut/6"], by = [0, -0.62803, 11.98355], play = ["Nut down", 0, 1] }]
+arrow = [{ from = [261.45, 67.29264, 35.22093], to = [261.45, 67.816, 25.23464] }, { from = [154.25, 4.8783, 31.94993], to = [154.25, 5.40165, 21.96364] }]
+
+[[figure]]
+name = "screws"
+view = [-20, -48, 180]
+size = [600, 400]
+show = ["S/Base", "S/Screw/*"]
+file = "case"
+hand = ["S/Screw/*"]
+focus = ["S/Screw/*"]
+move = [{ parts = ["S/Screw/5"], by = [0, 0.62803, -11.98355], turn = [[261.45, 68.70571, 8.25793], [0, -0.052336, 0.99863], -1080], play = ["screw 5", 0, 1], during = [0, 0.34] }, { parts = ["S/Screw/6"], by = [0, 0.62803, -11.98355], turn = [[154.25, 6.29137, 4.98694], [0, -0.052336, 0.99863], -1080], play = ["screw 6", 0, 1], during = [0.11, 0.45] }, { parts = ["S/Screw/0"], by = [0, 0.62803, -11.98355], turn = [[6.6, 6.59095, 5.00264], [0, -0.052336, 0.99863], -1080], play = ["screw 0", 0, 1], during = [0.22, 0.56] }, { parts = ["S/Screw/1"], by = [0, 0.62803, -11.98355], turn = [[279.15, 6.59095, 5.00264], [0, -0.052336, 0.99863], -1080], play = ["screw 1", 0, 1], during = [0.33, 0.67] }, { parts = ["S/Screw/2"], by = [0, 0.62803, -11.98355], turn = [[90, 5.99178, 4.97124], [0, -0.052336, 0.99863], -1080], play = ["screw 2", 0, 1], during = [0.44, 0.78] }, { parts = ["S/Screw/3"], by = [0, 0.62803, -11.98355], turn = [[195.75, 5.99178, 4.97124], [0, -0.052336, 0.99863], -1080], play = ["screw 3", 0, 1], during = [0.55, 0.89] }, { parts = ["S/Screw/4"], by = [0, 0.62803, -11.98355], turn = [[6.6, 47.55973, 7.14972], [0, -0.052336, 0.99863], -1080], play = ["screw 4", 0, 1], during = [0.66, 1] }]
+seconds = 4
+arrow = [{ from = [6.6, 7.37599, -9.97681], to = [6.6, 7.00964, -2.9864] }, { from = [279.15, 7.37599, -9.97681], to = [279.15, 7.00964, -2.9864] }, { from = [90, 6.77682, -10.00821], to = [90, 6.41046, -3.0178] }, { from = [195.75, 6.77682, -10.00821], to = [195.75, 6.41046, -3.0178] }, { from = [6.6, 48.34477, -7.82972], to = [6.6, 47.97842, -0.83932] }, { from = [261.45, 69.49075, -6.72151], to = [261.45, 69.1244, 0.2689] }, { from = [154.25, 7.07641, -9.99251], to = [154.25, 6.71005, -3.0021] }]
+
+[[figure]]
+name = "caps-on"
+contact = [["S/Cap/*", "S/Switch/*/Stem", 0.093], ["S/Cap/*", "S/Stab/*/Stems", 1.14]]
+view = [-20, 44, 0]
+size = [600, 400]
+show = ["S/Deck", "S/Switch/*", "S/Stab/*", "S/Cap/*", "S/Cap dots/*", "S/Base"]
+file = "case"
+hand = ["S/Cap/*"]
+focus = ["S/Cap/*"]
+move = [{ parts = ["S/Cap/*", "S/Cap dots/*"], by = [0, -0.7327, 13.98081], play = ["Down", 0, 1] }]
+seconds = 2.5
+
+[[figure]]
+name = "keys-press"
+file = "case"
+view = [156, 36, 0]
+size = [600, 400]
+show = ["S/Base", "S/PCB/*", "S/Deck", "S/Stab/*", "S/Switch/*", "S/Screw/*", "S/Cap/*", "S/Cap dots/*"]
+hand = ["S/Cap/H", "S/Cap/J", "S/Cap/K"]
+seconds = 2.4
+move = [
+  { parts = ["S/Switch/H/Stem", "S/Cap/H"], play = ["Test key", 0, 1], during = [0, 0.33333333] },
+  { parts = ["S/Switch/J/Stem", "S/Cap/J"], play = ["Test key", 0, 1], during = [0.33333333, 0.66666667] },
+  { parts = ["S/Switch/K/Stem", "S/Cap/K"], play = ["Test key", 0, 1], during = [0.66666667, 1] },
+]
+focus = ["S/Cap/*", "S/PCB/USB"]
+thin = ["S/Cap/*", "S/Switch/*"]
+arrow = [{ from = [35.8, 122, 7.8], to = [35.8, 98, 6.47] }, { from = [138.11, 48.5, 34], to = [138.11, 48.5, 21] }, { from = [157.16, 48.5, 34], to = [157.16, 48.5, 21] }, { from = [176.21, 48.5, 34], to = [176.21, 48.5, 21] }]
+
+[table.part-deck]
+show = ["S/Deck"]
+size = [120, 90]
+[table.part-base]
+show = ["S/Base"]
+size = [120, 90]
+[table.part-board]
+show = ["S/PCB/*"]
+view = [-25, -40, 180]
+size = [120, 90]
+[table.part-socket]
+show = ["S/Socket/R02/*"]
+view = [-25, -40, 180]
+[table.part-screw]
+show = ["S/Screw/0"]

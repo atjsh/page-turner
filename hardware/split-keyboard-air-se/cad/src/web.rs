@@ -16,9 +16,8 @@ use keyboard::{
     },
 };
 
-const PRODUCT: &str = "split-keyboard-air-se";
 const RIGHT: f64 = 7.25 * U + 5.;
-const TAG: [&str; 2] = ["L", "R"];
+const TAG: [&str; 3] = ["L", "R", "S"];
 
 fn layout(r: usize, h: &Half) -> Layout<'_> {
     Layout {
@@ -27,7 +26,7 @@ fn layout(r: usize, h: &Half) -> Layout<'_> {
         deck: &h.deck,
         base: &h.base,
         keys: real(r).collect(),
-        both: false,
+        both: r == SOLID,
         lift: |_| 0.,
         dot: |_| None,
     }
@@ -80,23 +79,26 @@ fn board(r: usize) -> Vec<(&'static str, M)> {
             pads.push(block(u - a, u + a, v - b, v + b, -THICK - 0.04, -THICK));
         }
     }
-    vec![
+    let mut all = vec![
         ("Board", plan::board(r).light(0.06)),
         ("Pads", union(&pads)),
-        ("Jack", plan::link(r)),
         ("USB", &plan::shell(r) - &opening(8.48, 2.72, -5., 1., 1.28)),
         ("Tongue", opening(6.55, 0.68, -5., -0.65, 0.32)),
         ("Components", union(&parts)),
-    ]
+    ];
+    if r != SOLID {
+        all.push(("Jack", plan::link(r)));
+    }
+    all
 }
 
-pub fn guide() -> Result<()> {
+pub fn guide(sides: &[usize]) -> Result<()> {
     let kit = Kit::new(&root(0).join("../keyboard/key-names.json"))?;
-    let mut g = Guide::new(case(0).frame, |name| {
+    let mut g = Guide::new(case(sides[0]).frame, |name| {
         if name.starts_with("R/") { RIGHT } else { 0. }
     });
-    for (r, s) in TAG.into_iter().enumerate() {
-        let h = case::half(r);
+    for &r in sides {
+        let (h, s) = (case::half(r), TAG[r]);
         let unit = layout(r, &h);
         let mut nylon = h.base.volume() + h.deck.volume();
         for k in &unit.keys {
@@ -106,7 +108,7 @@ pub fn guide() -> Result<()> {
         let grams = nylon * 0.00095
             + h.parts["board"].volume() * 0.00185
             + unit.keys.len() as f64 * (1.4 + 18. / 62.)
-            + 3. * 0.26;
+            + SCREWS[r].len() as f64 * 0.26;
         println!("{s}: {grams:.2} g, {nylon:.0} mm³ nylon");
         g.key(format!("{s}/Deck"), &h.deck);
         g.key(format!("{s}/Base"), &h.base);
@@ -137,10 +139,12 @@ pub fn guide() -> Result<()> {
                 g.floor(format!("R/Use/Stand/{name}"), &shape.translate(x, y, 0.));
             }
         }
-        g.floor(
-            format!("{s}/Ring"),
-            &(&cyl(x, y, 28., -0.48, 0.) - &cyl(x, y, 23., -1., 1.)),
-        );
+        if r != SOLID {
+            g.floor(
+                format!("{s}/Ring"),
+                &(&cyl(x, y, 28., -0.48, 0.) - &cyl(x, y, 23., -1., 1.)),
+            );
+        }
         for k in &unit.keys {
             for (i, &[a, b, c, d]) in plan::socket(k)[2..].iter().enumerate() {
                 let tag = format!("{} {i}", k.id);
@@ -179,8 +183,23 @@ pub fn guide() -> Result<()> {
             g.key(format!("{s}/Case nut/{i}"), &nut);
         }
     }
-    let usb = g.frame.level([RIGHT + USB[1], MOUTH[1], PORT_Z].into());
+    let (main, left) = if sides[0] == SOLID {
+        (SOLID, 0.)
+    } else {
+        (1, RIGHT)
+    };
+    let usb = g
+        .frame
+        .level([left + USB[main], MOUTH[main], PORT_Z].into());
     keyboard::guide::desk::computer(&mut g, usb);
+    if sides[0] != SOLID {
+        link(&mut g);
+    }
+    g.write(product(sides[0]))
+}
+
+/// The cable between the halves with its two plugs.
+fn link(g: &mut Guide) {
     let ends = [LINK[0], RIGHT + LINK[1]];
     for (i, &x) in ends.iter().enumerate() {
         let along =
@@ -215,27 +234,32 @@ pub fn guide() -> Result<()> {
     ];
     let cable = cad::leaded::skin(&keyboard::guide::wires::rounded(&way, 13.), 3.4, 16);
     g.floor("Link/Cable", cable);
-    g.write(PRODUCT)
 }
 
-pub fn write() -> Result<()> {
-    let halves = [0, 1].map(case::half);
-    let units = [0, 1].map(|r| layout(r, &halves[r]));
+pub fn write(sides: &[usize]) -> Result<()> {
     let left = -(16. * U - 2.10 + 6.) / 2. - 0.525;
-    let stands = [0, 1].map(|r| Stand {
-        from: [0., RIGHT][r],
-        to: [left, left + 7.25 * U - 1.05 + 6.][r],
+    let stand = |r: usize| Stand {
+        from: [0., RIGHT, 0.][r],
+        to: [left, left + 7.25 * U - 1.05 + 6., -WIDTH[SOLID] * U / 2.][r],
         board: ("PCB", false),
         shift: [0.; 2],
-    });
-    let mut scene = Scene::new(PRODUCT, &units[0], stands[0])?;
-    for (r, s) in TAG.into_iter().enumerate() {
-        scene.layout(&units[r], stands[r], &Default::default())?;
+    };
+    let halves: Vec<_> = sides.iter().map(|&r| case::half(r)).collect();
+    let units: Vec<_> = sides
+        .iter()
+        .zip(&halves)
+        .map(|(&r, h)| layout(r, h))
+        .collect();
+    let product = product(sides[0]);
+    let mut scene = Scene::new(product, &units[0], stand(sides[0]))?;
+    for (&r, unit) in sides.iter().zip(&units) {
+        let s = TAG[r];
+        scene.layout(unit, stand(r), &Default::default())?;
         scene.model.shape("socket", || {
             let [body, tabs] = socket();
             pieces([("Socket plastic", body), ("Gold flash", tabs)])
         });
-        for key in &units[r].keys {
+        for key in &unit.keys {
             scene.model.put(
                 keyboard::web::model::part("Socket", format!("socket-{}", key.id)),
                 "socket",
@@ -244,13 +268,15 @@ pub fn write() -> Result<()> {
             );
         }
         let q = |name| scene.source(&format!("{s}/PCB/{name}"));
+        let black: Vec<_> = ["Jack", "Tongue", "Components"]
+            .into_iter()
+            .filter(|&name| r != SOLID || name != "Jack")
+            .map(q)
+            .collect();
         let parts = vec![
             ("Green resist", q("Board")),
             ("Solder finish", q("Pads")),
-            (
-                "Package",
-                Mesh::joined(["Jack", "Tongue", "Components"].map(q)),
-            ),
+            ("Package", Mesh::joined(black)),
             ("Connector shield", q("USB")),
         ];
         let id = format!("board-{s}");
@@ -264,9 +290,11 @@ pub fn write() -> Result<()> {
         if r != 0 {
             scene.model.port("usb", [USB[r], MOUTH[r], PORT_Z]);
         }
-        scene.model.port("halves", [LINK[r], RIM, LINK_Z]);
+        if r != SOLID {
+            scene.model.port("halves", [LINK[r], RIM, LINK_Z]);
+        }
         for (i, &[x, y, turn]) in SCREWS[r].iter().enumerate() {
-            let [screw, nut] = case::bolt(units[r].case, [x, y, 0.]);
+            let [screw, nut] = case::bolt(unit.case, [x, y, 0.]);
             for (name, part) in [("Screw", screw), ("Nut", nut)] {
                 let id = format!("{}-{s}{i}", name.to_lowercase());
                 let z = part.bounding_box().unwrap().min()[2];
@@ -280,5 +308,5 @@ pub fn write() -> Result<()> {
             }
         }
     }
-    scene.model.write(PRODUCT)
+    scene.model.write(product)
 }

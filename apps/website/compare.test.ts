@@ -14,6 +14,7 @@ test('the place for a MagSafe ring', () => {
     'split-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
     'solid-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
     'split-keyboard-air-se': /pub const POCKET: f64 = 0\.50;/.test(read('hardware/split-keyboard-air-se/cad/src/places.rs')),
+    'solid-keyboard-air-se': !/let pocket = if r == SOLID \{ 0\. \}/.test(read('hardware/split-keyboard-air-se/cad/src/places.rs')),
     'split-keyboard-air': deep('hardware/split-keyboard-air/cad/src/case.rs'),
     'solid-keyboard-air': deep('hardware/solid-keyboard-air/cad/src/case.rs'),
     'split-keyboard-pro': ['left', 'right'].every(half => placed(`hardware/split-keyboard-pro/cad/src/${half}.rs`)),

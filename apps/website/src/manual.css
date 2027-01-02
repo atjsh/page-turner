@@ -1195,7 +1195,7 @@
     margin: 0 auto;
   }
 
-  .manual .wide .large:has(.full) {
+  .manual .wide .large:has(.full:first-child) {
     width: var(--width);
     height: var(--height);
     margin: 2mm auto 0;

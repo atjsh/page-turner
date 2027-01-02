@@ -14,7 +14,8 @@ const minutes = (file: string) => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEE
 const assembled = ['solid-keyboard-pro', 'split-keyboard-pro', 'solid-keyboard-120', 'split-keyboard-120'].filter(slug => existsSync(new URL(`src/manual/en/${slug}.mdx`, import.meta.url)));
 const wireless = ['split-keyboard-air', 'solid-keyboard-air', ...assembled];
 
-const keyboards = [...wireless, 'split-keyboard-air-se'];
+const wired = ['split-keyboard-air-se', 'solid-keyboard-air-se'];
+const keyboards = [...wireless, ...wired];
 
 // Both keyboards have the same keymap, only the Split Keyboard Air has some keys twice.
 for (const product of keyboards) test(`${product}: the keymap names the keys as the keycaps do`, () => {
@@ -34,10 +35,10 @@ test('the keys that are held', () => {
     const studio = manual(`${language}/keyboard/studio`);
     assert.ok(studio.includes(language === 'ko' ? 'M을 3초 동안' : 'press M for 3 seconds'));
     for (const product of keyboards) {
-      assert.ok(manual(`${language}/${product}-guide`).includes(product.endsWith('-se') ? '<Studio split wired />' : product.startsWith('split-') ? '<Studio split />' : '<Studio />'));
+      assert.ok(manual(`${language}/${product}-guide`).includes(`<Studio${product.startsWith('split-') ? ' split' : ''}${wired.includes(product) ? ' wired' : ''} />`));
     }
   }
-  says('split-keyboard-air-se', 'B를 3초 동안', 'press B for 3 seconds');
+  for (const product of wired) says(product, 'B를 3초 동안', 'press B for 3 seconds');
   for (const product of wireless) says(product, 'N을 3초 동안', 'press N for 3 seconds');
   for (const product of wireless) says(product, 'B를 3초 동안', product.startsWith('split-') ? 'B of that half for 3 seconds' : 'press B for 3 seconds');
 });

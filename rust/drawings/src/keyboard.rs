@@ -27,7 +27,9 @@ struct Half<'a> {
     /// Case and keys without the knob, and with it.
     body: Span<3>,
     end: f64,
+    /// Without cells, and with a jack for the cable to the other half.
     wired: bool,
+    jack: bool,
     knob: Span<3>,
     /// The outer side and the inner one, and where they stand in the view from above.
     outer: f64,
@@ -111,7 +113,13 @@ impl Half<'_> {
         let covers = self.parts(&["@/Cover/*"]);
         let deck = self.m.pick(&[&covers[0]]).is_empty();
         let more: &[&str] = if deck { &["@/Deck"] } else { &[] };
-        [&KEYS[..], &["@/Knob", "@/PCB/Jack"], more].concat()
+        // Behind the keys a knob or a jack reaches furthest, or else the base.
+        let last = if self.wired && !self.jack {
+            "@/Base"
+        } else {
+            "@/PCB/Jack"
+        };
+        [&KEYS[..], &["@/Knob", last], more].concat()
     }
     fn span(&self, names: &[&str]) -> Result<Span<3>> {
         let parts = self.parts(names);
@@ -135,6 +143,10 @@ impl Half<'_> {
         let [x, y, _] = self.span(&["@/XIAO/Board"])?.low;
         let [low, high] = ANTENNA.map(|p| [x + p[0], y + p[1]]);
         Ok(Span { low, high })
+    }
+    /// The opening for USB-C, which comes after that for the other half.
+    fn usb(&self) -> Span<2> {
+        self.ports[self.ports.len() - 1]
     }
     /// With the knob, in two decimals.
     fn size(&self) -> P3 {
@@ -227,7 +239,8 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         title,
         body: zero,
         end: 0.,
-        wired: !m.pick(&[&format!("{mark}/PCB/Jack")]).is_empty(),
+        wired: !m.pick(&[&format!("{mark}/PCB/Board")]).is_empty(),
+        jack: !m.pick(&[&format!("{mark}/PCB/Jack")]).is_empty(),
         knob: zero,
         outer: 0.,
         inner: 0.,
@@ -248,13 +261,15 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
     // The openings in the rear wall, where their edges are straight.
     let base = h.parts(&["@/Base"]).remove(0);
     h.magnet = place(&h)?;
-    let (first, second) = if h.wired {
+    let (first, second) = if h.jack {
         ("@/PCB/Jack", "@/PCB/USB")
+    } else if h.wired {
+        ("@/PCB/USB", "")
     } else {
         ("@/XIAO/USB-C", "@Outlet/Shell")
     };
     let port = h.span(&[first])?;
-    // The wall leans. Follow its face from below the jack or above the USB port.
+    // The wall leans. Follow its face from below a port on the board or above one on the floor.
     let up = h.cut(&["@/Base"], 0, port.middle()[0])?;
     let face = |z: f64| crossings(&up, 0, z).last().copied().context("no rear wall");
     let z0 = if h.wired {
@@ -295,7 +310,7 @@ fn half<'a>(m: &'a Model, mark: &'static str, title: Words) -> Result<Half<'a>> 
         .map(|p| open([p[0], p[2]]))
         .collect::<Result<_>>()?;
     if h.wired {
-        h.end = port.high[1];
+        h.end = port.high[1].max(h.body.high[1]);
         return Ok(h);
     }
     h.knob = h.span(&["@/Knob"])?;
@@ -357,8 +372,13 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     f.anchor = f.at(mid);
     f.frame = Span::of([f.at([x0, y0, 0.]), f.at([x1, y1, 0.])]);
     f.dim(Below, [x0, y0, 0.], [x1, y0, 0.]);
-    let end = if h.wired {
+    let end = if h.jack {
         h.ports[0].middle()[0]
+    } else if h.wired {
+        let names = h.parts(&["@/Base"]);
+        let points = h.m.pick(&[&names[0]]).into_iter().flat_map(|p| &p.points);
+        let last = points.max_by(|a, b| a[1].total_cmp(&b[1]));
+        last.context("no case")?[0]
     } else {
         h.knob.middle()[0]
     };
@@ -370,7 +390,7 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
         f.plane([[x0, row[1], 0.], [x1, row[1], 0.]], 'N', [0., -1.]);
         f.plane([[row[0], y0, 0.], [row[0], y1, 0.]], 'M', [-1., 0.]);
     }
-    if h.wired && !left {
+    if h.jack && !left {
         let port = h.ports[1].middle()[0];
         f.plane([[port, y0, 0.], [port, y1, 0.]], 'A', [-1., 0.]);
     }
@@ -436,14 +456,12 @@ fn views(h: &Half) -> Result<Vec<Figure>> {
     if let Some(p) = other.min_by(|a, b| far(a).total_cmp(&far(b))) {
         f.middle(side(p[0]), [near(p[0]), y1, desk], rear(p), 5.2);
     }
-    if h.wired {
-        if left {
-            f.ring(rear(h.ports[0].middle()), 5., 'F');
-        } else {
-            f.ring(rear(h.ports[1].middle()), 7., 'E');
-        }
-    } else if left {
-        f.ring(rear(h.ports[0].middle()), 7., 'E');
+    if h.jack && left {
+        f.ring(rear(h.ports[0].middle()), 5., 'F');
+    } else if h.jack || left {
+        f.ring(rear(h.usb().middle()), 7., 'E');
+    }
+    if !h.wired && left {
         f.ring(rear(h.power.middle()), 5., 'F');
     }
     figures.push(f);
@@ -577,6 +595,34 @@ fn notes(halves: bool, switch: Switch, magnet: bool) -> Vec<Words> {
         format!("배터리 문, {ko}. 아래로 빠집니다."),
     ));
     if halves && magnet {
+        out.push(words(
+            "Magnet place, one under each half. No other metal between it and the stand.",
+            "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",
+        ));
+    }
+    out
+}
+
+/// The same for a keyboard without cells.
+fn wired_notes(halves: bool, switch: Switch) -> Vec<Words> {
+    let (wide, high, travel) = (mm(PLUG_WIDE), mm(PLUG_HIGH), mm(switch.travel));
+    let mut out = vec![
+        words(
+            &format!("USB-C plug. Housing up to {wide} × {high}."),
+            &format!("USB-C 플러그. 몸체는 최대 {wide} × {high}입니다."),
+        ),
+        words(
+            &format!("Keys. They go down {travel}."),
+            &format!("키. {travel} 내려갑니다."),
+        ),
+    ];
+    if halves {
+        let link = mm(LINK_PLUG);
+        let plugs = words(
+            &format!("Four-pole 3.5 mm plugs, 2×. Housing up to Ø{link}."),
+            &format!("3.5 mm 4극 플러그 2곳. 몸체 지름은 최대 {link}입니다."),
+        );
+        out.insert(0, plugs);
         out.push(words(
             "Magnet place, one under each half. No other metal between it and the stand.",
             "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",

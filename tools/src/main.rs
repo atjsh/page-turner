@@ -44,6 +44,7 @@ fn main() -> Result<()> {
                 ("solid-keyboard-120", &["S"], low),
                 ("split-keyboard-air-se", &["L", "R"], ["keycaps", ""]),
                 ("split-keyboard-air", &["L", "R"], air),
+                ("solid-keyboard-air-se", &["S"], ["keycaps", ""]),
                 ("solid-keyboard-air", &["S"], air),
                 ("split-keyboard-pro", &["L", "R"], pro),
                 ("solid-keyboard-pro", &["S"], pro),
@@ -58,7 +59,9 @@ fn main() -> Result<()> {
                 if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
                     let table = if slider.is_empty() {
-                        root.join("hardware/split-keyboard-air/enclosure/keys.csv")
+                        // An SE has the keys of the wireless one.
+                        let wireless = slug.trim_end_matches("-se");
+                        root.join(format!("hardware/{wireless}/enclosure/keys.csv"))
                     } else {
                         enclosure.join("keys.csv")
                     };

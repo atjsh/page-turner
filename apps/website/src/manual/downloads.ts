@@ -35,6 +35,11 @@ const products: Record<string, Product> = {
     firmware: ['split_keyboard_air_left', 'split_keyboard_air_right'],
     special: { mjf: ['-flex'], fdm: ['-flex', '-flat'], resin: ['-flex'] },
   },
+  'solid-keyboard-air-se': {
+    board: ['solid'], bed: {}, special: {},
+    keys: 'hardware/solid-keyboard-air/enclosure/keys.csv',
+    firmware: ['solid_keyboard_air_se'],
+  },
   'solid-keyboard-air': {
     bed: solidBed,
     keys: 'hardware/solid-keyboard-air/enclosure/keys.csv',

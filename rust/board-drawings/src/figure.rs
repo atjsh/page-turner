@@ -59,8 +59,9 @@ pub fn mark(n: usize) -> char {
     (b'A' + n as u8) as char
 }
 
-/// Places along one edge, and how far from each other their figures must be to stand side by side.
-fn spread(mut places: Vec<(f64, f64)>, gap: f64) -> Vec<(f64, f64, f64)> {
+/// Places along one edge, how far from each other their figures must be to stand side by side, and the first and the last place
+/// for one.
+fn spread(mut places: Vec<(f64, f64)>, gap: f64, [first, last]: Point) -> Vec<(f64, f64, f64)> {
     places.sort_by(|a, b| a.0.total_cmp(&b.0));
     places.dedup_by(|b, a| {
         let same = (a.0 - b.0).abs() < 0.015;
@@ -70,6 +71,8 @@ fn spread(mut places: Vec<(f64, f64)>, gap: f64) -> Vec<(f64, f64, f64)> {
         }
         same
     });
+    // Closer together if there are too many.
+    let gap = gap.min((last - first) / (places.len() as f64 - 1.).max(1.));
     // Groups of figures that would touch stay together round the middle of their places.
     let mut groups: Vec<(f64, usize)> = Vec::new();
     for (place, _) in &places {
@@ -85,10 +88,19 @@ fn spread(mut places: Vec<(f64, f64)>, gap: f64) -> Vec<(f64, f64, f64)> {
     let stands = groups.iter().flat_map(|(middle, n)| {
         (0..*n).map(move |i| middle + gap * (i as f64 - (*n as f64 - 1.) / 2.))
     });
+    let last = last - gap * (places.len() as f64 - 1.);
     places
         .iter()
         .zip(stands)
-        .map(|((place, from), stand)| (*place, *from, stand))
+        .enumerate()
+        .map(|(i, ((place, from), stand))| {
+            let before = gap * i as f64;
+            (
+                *place,
+                *from,
+                (stand - before).min(last).max(first) + before,
+            )
+        })
         .collect()
 }
 
@@ -121,7 +133,10 @@ pub fn measures(
             .map(|p| (p[i], sign * p[1 - i]))
             .collect::<Vec<_>>()
     };
-    for (x, from, stand) in spread(along(0, 1.), size * 1.15) {
+    // The figures stay in the picture, and those below to the right of those on the left.
+    let across = [a[0] - far + 0.6 * size, b[0] + 1.4 * size];
+    let down = [a[1] - 3.4 * size, b[1] + near];
+    for (x, from, stand) in spread(along(0, 1.), size * 1.15, across) {
         for (i, p) in [[x, from], [x, b[1] + near], [stand, b[1] + far]]
             .into_iter()
             .enumerate()
@@ -140,7 +155,7 @@ pub fn measures(
             &format!(r#" text-anchor="end" transform="rotate(-90 {x0} {y0})""#),
         );
     }
-    for (y, from, stand) in spread(along(1, -1.), size * 1.15) {
+    for (y, from, stand) in spread(along(1, -1.), size * 1.15, down) {
         for (i, p) in [[-from, y], [a[0] - near, y], [a[0] - far, stand]]
             .into_iter()
             .enumerate()

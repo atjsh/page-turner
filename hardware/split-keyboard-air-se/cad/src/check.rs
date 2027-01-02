@@ -241,6 +241,21 @@ fn closing(r: usize, h: &Half) -> Result<Vec<Report>> {
     )])
 }
 
+/// Slightly to the rear, so that the hook behind the socket of Esc passes it, then forward at the end.
+const LOWER: [Pose; 3] = [[0., 0., 0.4, 14.], [0., 0., 0.4, 0.6], [0.; 4]];
+
+fn lowering(_: usize, h: &Half) -> Result<Vec<Report>> {
+    let deck = &h.deck + &h.parts["stabilisers"];
+    let still = only(&h.parts, &["board", "electronics"]);
+    Ok(vec![path(
+        "deck onto the board",
+        &deck,
+        PIVOT,
+        &steps(&LOWER, 20),
+        still,
+    )])
+}
+
 fn stabilisers(r: usize, h: &Half) -> Result<Vec<Report>> {
     let keys = real(r).filter_map(|k| moves::stabiliser(k, 0., &h.deck, &h.parts["stabilisers"]));
     Ok(keys.map(|[first, _]| first).collect())
@@ -299,7 +314,16 @@ fn hooks(r: usize, h: &Half) -> Result<Vec<Report>> {
 }
 
 pub fn check(halves: &[usize]) -> Result<()> {
-    let tests: [Test; 7] = [files, room, gaps, closing, stabilisers, screws, hooks];
+    let tests: [Test; 8] = [
+        files,
+        room,
+        gaps,
+        lowering,
+        closing,
+        stabilisers,
+        screws,
+        hooks,
+    ];
     let built: Vec<_> = halves.par_iter().map(|&r| (r, half(r))).collect();
     let mut faults = 0;
     for (r, h) in &built {
