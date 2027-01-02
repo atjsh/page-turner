@@ -57,26 +57,17 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - name: Fingerprint the models and their viewer
-        id: models
-        shell: bash
-        run: |
-          # Include file names as well as contents, before installing dependencies.
-          inputs=$(git ls-files -z -- pnpm-lock.yaml pnpm-workspace.yaml package.json base.tsconfig.json \
-            'apps/website/*.ts' 'packages/*.ts' 'packages/*.json' apps/website/{package,tsconfig}.json \
-            'apps/website/public/*.glb*' 'apps/website/public/*.json' apps/website/src/ramp.png \
-            media/stills.json 'hardware/*/enclosure/keys.csv' 'hardware/*/manual/tracks.json' hardware/common/cell.json \
-            | xargs -0 sha256sum | sha256sum)
-          echo "key=models-${{ runner.os }}-${{ runner.arch }}-$(node -v)-${inputs%% *}" >> "$GITHUB_OUTPUT"
+      # 3D models and PDF files of earlier builds. The build itself checks which of them still fit.
       - uses: actions/cache@v5
         with:
-          key: ${{ steps.models.outputs.key }}
-          path: ${{ runner.temp }}/${{ steps.models.outputs.key }}
+          key: build-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: build-
+          path: ${{ runner.temp }}/build
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter website build
         env:
-          MODEL_CACHE: ${{ runner.temp }}/${{ steps.models.outputs.key }}
+          BUILD_CACHE: ${{ runner.temp }}/build
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/website/dist

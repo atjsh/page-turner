@@ -11,7 +11,7 @@ import { shades } from './src/air.ts';
 import { ink, share } from './src/light.ts';
 import { boards, halves, inner, pieces } from './src/outside.ts';
 import { shaded } from './src/shade.ts';
-import { shade, shell } from './src/usdz.ts';
+import { shade, shell, sources } from './src/usdz.ts';
 
 process.chdir(import.meta.dirname);
 const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
@@ -19,21 +19,34 @@ const products = [
   'page-turner', 'split-keyboard-120', 'solid-keyboard-120', 'split-keyboard-air-se', 'split-keyboard-air', 'solid-keyboard-air-se', 'solid-keyboard-air', 'split-keyboard-pro', 'solid-keyboard-pro-se', 'solid-keyboard-pro',
 ];
 
-test('Pages can serve a complete shade without its model, but tries to rebuild a partial one', async t => {
+test('Pages uses a shade again only if it is complete and nothing it was made from has changed', async t => {
   const folder = mkdtempSync(join(tmpdir(), 'models-'));
   const env = process.env;
   t.after(() => {
     process.env = env;
     rmSync(folder, { recursive: true });
   });
-  process.env = { ...env, GITHUB_ACTIONS: 'true', MODEL_CACHE: folder };
-  const file = join(folder, 'missing.shade');
-  const load = () => shade('missing', stills['page-turner']);
-  writeFileSync(file, 'complete');
-  writeFileSync(`${file}.sha256`, hash('sha256', 'complete'));
-  assert.deepEqual(await load(), Buffer.from('complete'));
-  writeFileSync(file, 'comp');
-  await assert.rejects(load, { code: 'ENOENT' });
+  process.env = { ...env, GITHUB_ACTIONS: 'true', BUILD_CACHE: folder };
+  const load = async () => Buffer.from(await shade('page-turner', stills['page-turner']));
+  const file = join(folder, 'page-turner.shade');
+  const made = await load();
+  const [key] = readFileSync(`${file}.key`, 'utf8').split(' ');
+  const other = (inputs: string) => {
+    writeFileSync(file, 'kept');
+    writeFileSync(`${file}.key`, `${inputs} ${hash('sha256', 'kept')}`);
+  };
+  other(key);
+  assert.equal(String(await load()), 'kept');
+  other('changed');
+  assert.deepEqual(await load(), made);
+  writeFileSync(file, made.subarray(9));
+  assert.deepEqual(await load(), made);
+});
+
+test('everything the models are made with counts for using them again', () => {
+  const used = new Set(['src/usdz.ts']);
+  for (const file of used) for (const [, path] of readFileSync(file, 'utf8').matchAll(/^import (?!type).* from '(\.\/[^']+)'/gm)) used.add(`src/${path.slice(2)}`);
+  assert.deepEqual([...used].filter(file => !sources.includes(file)), []);
 });
 
 test('the parts that are left out have these names', () => {

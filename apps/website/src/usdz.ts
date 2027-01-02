@@ -10,20 +10,26 @@ import type { Still } from './light.ts';
 import { outside } from './outside.ts';
 import { shaded } from './shade.ts';
 
-/** Only Pages supplies a directory keyed by all inputs. A partial restore is a miss. */
-async function modelFile(name: string, make: () => Promise<Uint8Array<ArrayBuffer>>) {
-  const folder = process.env.MODEL_CACHE;
+/** What every model depends on, beside its own files. usdz.test.ts compares them with the imports. */
+export const sources = ['usdz', 'air', 'light', 'outside', 'shade'].map(name => `src/${name}.ts`).concat('src/ramp.png', '../../pnpm-lock.yaml');
+const digest = (data: string | Uint8Array) => hash('sha256', data);
+
+/** Pages keeps the models of earlier builds. One is used again if it is complete and all it was made from is the same. */
+async function modelFile(slug: string, type: string, make: () => Promise<Uint8Array<ArrayBuffer>>) {
+  const folder = process.env.BUILD_CACHE;
   if (!folder || process.env.GITHUB_ACTIONS !== 'true' || import.meta.env?.DEV) return make();
-  const file = join(folder, name);
-  const checksum = `${file}.sha256`;
-  if (existsSync(file) && existsSync(checksum)) {
+  const file = join(folder, `${slug}.${type}`);
+  const inputs = [...sources, `public/${slug}.glb`, `public/${slug}.json`].map(input => digest(readFileSync(input)));
+  const stills: Record<string, unknown> = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
+  const key = digest([process.version, JSON.stringify(stills[slug]), ...inputs].join());
+  if (existsSync(file) && existsSync(`${file}.key`)) {
     const bytes = readFileSync(file);
-    if (hash('sha256', bytes) === readFileSync(checksum, 'utf8')) return bytes;
+    if (`${key} ${digest(bytes)}` === readFileSync(`${file}.key`, 'utf8')) return bytes;
   }
   const bytes = await make();
   mkdirSync(folder, { recursive: true });
   writeFileSync(file, bytes);
-  writeFileSync(checksum, hash('sha256', bytes));
+  writeFileSync(`${file}.key`, `${key} ${digest(bytes)}`);
   return bytes;
 }
 
@@ -45,7 +51,7 @@ async function load(slug: string) {
 export const shell = async (slug: string) => outside(...await load(slug), slug);
 
 /** The shade of a closed product, for the website. */
-export const shade = (slug: string, still: Still) => modelFile(`${slug}.shade`, async () => shades(...await load(slug), still));
+export const shade = (slug: string, still: Still) => modelFile(slug, 'shade', async () => shades(...await load(slug), still));
 
 /** The strip from black to white, dressed up as the canvas that the exporter would draw a picture on: Node has none. */
 class Strip {
@@ -55,7 +61,7 @@ class Strip {
   toBlob = (done: (file: Blob) => void) => done(new Blob([readFileSync('src/ramp.png')]));
 }
 
-export const usdz = (slug: string) => modelFile(`${slug}.usdz`, async () => {
+export const usdz = (slug: string) => modelFile(slug, 'usdz', async () => {
   Object.assign(globalThis, { OffscreenCanvas: Strip, document: { createElement: () => new Strip() } });
   try {
     return await new USDZExporter().parseAsync(shaded(await shell(slug), new Texture(new Strip() as unknown as OffscreenCanvas)), { quickLookCompatible: true });

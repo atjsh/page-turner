@@ -1,9 +1,10 @@
 // The guides and the drawings as PDF files, like .../assembly.pdf beside .../assembly/. Chrome prints the page itself: the
 // guides on A4, in the print styles of src/manual.css, and the drawings on A3, in those of src/dimensions.css and src/boards.css.
-import { readFile, writeFile } from 'node:fs/promises';
+import { hash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
-import { dirname, extname } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import type { AstroConfig, AstroIntegration } from 'astro';
 import puppeteer from 'puppeteer-core';
 
@@ -80,6 +81,47 @@ function places(pdf: Uint8Array): Record<string, number> {
   return Object.fromEntries([...text.matchAll(/\/(to-\d+) \[(\d+) 0 R/g)].map(([, name, object]) => [name, pages.indexOf(object) + 1]));
 }
 
+/** A file of the site as Chrome gets it: pages without what is never printed, as the menu changes with every new product. */
+async function served(path: string, { dir, base }: { dir: URL; base: string }) {
+  const body = await readFile(new URL(`.${path.replace(base, '').replace(/\/$/, '/index.html')}`, dir)).catch(() => undefined);
+  if (!body || !path.endsWith('/')) return body;
+  return Buffer.from(body.toString().replace(/<script[^]*?<\/script>|<link rel="icon"[^>]*>/g, '').replace(/<body>[^]*?<main/, '<body><main'));
+}
+
+/** Pages keeps the PDF files of earlier builds, each with a list of all the files that Chrome asked for. If every one of them is
+ * still the same, so is the PDF. */
+async function kept(folder: { dir: URL; base: string }, version: string) {
+  const store = process.env.GITHUB_ACTIONS === 'true' && process.env.BUILD_CACHE;
+  const tools = await Promise.all(['pdf.ts', '../../pnpm-lock.yaml'].map(file => readFile(new URL(file, import.meta.url)).catch(() => readFile(file))));
+  const maker = hash('sha256', [version, ...tools.map(file => hash('sha256', file))].join());
+  const digest = async (path: string) => {
+    const body = await served(path, folder);
+    return body ? hash('sha256', body) : '';
+  };
+  const place = (path: string) => join(store || '', `${path.replace(folder.base, '').replaceAll('/', '_')}.pdf`);
+  return {
+    async find(path: string) {
+      if (!store) return;
+      try {
+        const [pdf, list] = await Promise.all([readFile(place(path)), readFile(`${place(path)}.json`, 'utf8')]);
+        const { maker: by, sum, files } = JSON.parse(list) as { maker: string; sum: string; files: [string, string][] };
+        if (by !== maker || sum !== hash('sha256', pdf)) return;
+        for (const [file, before] of files) if (await digest(file) !== before) return;
+        return pdf;
+      } catch {
+        return;
+      }
+    },
+    async keep(path: string, pdf: Uint8Array, used: Set<string>) {
+      if (!store) return;
+      const files = await Promise.all([...used].map(async file => [file, await digest(file)]));
+      await mkdir(store, { recursive: true });
+      await writeFile(place(path), pdf);
+      await writeFile(`${place(path)}.json`, JSON.stringify({ maker, sum: hash('sha256', pdf), files }));
+    },
+  };
+}
+
 /** Print these addresses. With a folder, the site is read from there instead of from the net. */
 async function print(addresses: string[], folder?: { dir: URL; base: string }) {
   // On GitHub Chrome sometimes does not answer after its start. A second one does.
@@ -88,8 +130,17 @@ async function print(addresses: string[], folder?: { dir: URL; base: string }) {
   try {
     const [fonts, latin] = await Promise.all([lettering(), lettering('latin-')]);
     const files: Uint8Array[] = [];
+    const store = folder && await kept(folder, await browser.version());
+    let old = 0;
     const queue = addresses.entries();
     async function render(address: string) {
+      const start = decodeURIComponent(new URL(address).pathname);
+      const before = await store?.find(start);
+      if (before) {
+        old++;
+        return before;
+      }
+      const used = new Set<string>();
       const page = await browser.newPage();
       // As large as a page without its margins.
       await page.setViewport({ width: Math.round(170 / 25.4 * 96), height: Math.round(262 / 25.4 * 96) });
@@ -98,10 +149,11 @@ async function print(addresses: string[], folder?: { dir: URL; base: string }) {
       await page.setJavaScriptEnabled(false);
       await page.setRequestInterception(true);
       page.on('request', async request => {
-        if (!folder || request.url().startsWith('blob:')) return request.continue();
-        const path = decodeURIComponent(new URL(request.url()).pathname).replace(folder.base, '').replace(/\/$/, '/index.html');
-        const body = await readFile(new URL(`.${path}`, folder.dir)).catch(() => undefined);
-        return request.respond(body ? { body, contentType: types[extname(path)] ?? 'application/octet-stream' } : { status: 404 });
+        if (!folder || /^(blob|data):/.test(request.url())) return request.continue();
+        const path = decodeURIComponent(new URL(request.url()).pathname);
+        used.add(path);
+        const body = await served(path, folder);
+        return request.respond(body ? { body, contentType: types[extname(path) || '.html'] ?? 'application/octet-stream' } : { status: 404 });
       });
       await page.goto(address);
       await page.evaluate(prepare, fonts, latin);
@@ -116,13 +168,14 @@ async function print(addresses: string[], folder?: { dir: URL; base: string }) {
       }, places(await save(false)));
       const result = await save(true);
       await page.close();
+      await store?.keep(start, result, used);
       return result;
     }
     // Leave a core for serving the pages and their drawings to Chrome.
     await Promise.all(Array.from({ length: Math.max(1, workers - 1) }, async () => {
       for (const [i, address] of queue) files[i] = await render(address);
     }));
-    return files;
+    return { files, old };
   } finally {
     await browser.close();
   }
@@ -137,7 +190,7 @@ const pdf: AstroIntegration = {
     'astro:server:setup': ({ server }) => {
       server.middlewares.use(({ headers, originalUrl }, response, next) => {
         if (!/\/(guide|assembly|dimensions|boards)\.pdf$/.test(originalUrl ?? '')) return next();
-        print([`http://${headers.host}${originalUrl!.replace(/\.pdf$/, '/')}`]).then(([pdf]) => {
+        print([`http://${headers.host}${originalUrl!.replace(/\.pdf$/, '/')}`]).then(({ files: [pdf] }) => {
           response.setHeader('Content-Type', 'application/pdf');
           response.end(pdf);
         }, next);
@@ -145,9 +198,9 @@ const pdf: AstroIntegration = {
     },
     'astro:build:done': async ({ dir, pages, logger }) => {
       const guides = pages.map(({ pathname }) => pathname).filter(path => /\/(guide|assembly|dimensions|boards)\/$/.test(path));
-      const files = await print(guides.map(path => `${site.site}${site.base}/${path}`), { dir, base: site.base });
+      const { files, old } = await print(guides.map(path => `${site.site}${site.base}/${path}`), { dir, base: site.base });
       await Promise.all(files.map((pdf, i) => writeFile(new URL(guides[i].replace(/\/$/, '.pdf'), dir), pdf)));
-      logger.info(`${files.length} guides and drawings`);
+      logger.info(`${files.length} guides and drawings, ${old} of them from an earlier build`);
     },
   },
 };
