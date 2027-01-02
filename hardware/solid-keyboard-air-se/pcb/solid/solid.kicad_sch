@@ -1400,7 +1400,7 @@
 (symbol (lib_id "SE:D_Schottky") (at 561.34 68.58 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f11ebfbe-2f05-579a-8476-f14e32c941e3")
 (property "Reference" "D108" (at 561.34 63.5 0) (effects (font (size 1.27 1.27))))
 (property "Value" "BAT54W" (at 561.34 73.66 0) (effects (font (size 1.27 1.27))))
-(property "Footprint" "SE:SOD123_90" (at 561.34 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Footprint" "SE:SOD123" (at 561.34 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
 (property "MPN" "BAT54W" (at 561.34 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
 (property "LCSC" "C7502705" (at 561.34 68.58 0) (hide yes) (effects (font (size 1.27 1.27))))
 (instances (project "solid" (path "/0504ddb3-c966-5824-8e48-db5709124177" (reference "D108") (unit 1)))))

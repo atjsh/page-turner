@@ -23,11 +23,11 @@ pub const MOVED: [&[(&str, P)]; 3] = [
     ],
     &[
         ("R26", [120.8, 5.5]),
-        ("U5", [138.8, 74.5]),
-        ("U7", [147.8, 74.5]),
-        ("R6", [151., 75.3]),
-        ("R7", [151., 74.2]),
-        ("R22", [154., 75.2]),
+        ("U5", [34.3, 74.5]),
+        ("U7", [42., 74.5]),
+        ("R6", [45., 75.3]),
+        ("R7", [45., 74.2]),
+        ("R22", [48., 75.2]),
     ],
 ];
 
@@ -44,60 +44,42 @@ fn input(r: usize, sign: f64, by: f64, pad: &impl Fn(&str, &str) -> P, line: &mu
     let y = line[1][1];
     let (input, output) = if sign < 0. { ("4", "3") } else { ("6", "1") };
     let run = route(r);
-    if r == SOLID {
-        // Both traces pass between the USB lands and the peg of 7, then through U5.
-        let (a, b) = (pad("U5", input), pad("U5", output));
-        if sign > 0. {
-            line.push([x + 0.75, y - 0.32]);
-        }
-        line.extend(beside(
-            &[
-                [141.4, y - by],
-                [141., y - by],
-                [139.87, y - by - 1.13],
-                [139.87, 79.],
-                [138.8, 77.93],
-                [138.8, 77.8],
-            ],
-            -sign * by,
-        ));
-        line.extend([[a[0], 77.01], a, b, [b[0], 72.72]]);
-    } else {
-        let centre = run[0][0];
-        let lane = centre + sign * by;
-        let slope = x - 0.75 - y;
-        if sign > 0. {
-            line.extend([
-                [x + 0.75, y - 0.25],
-                [x + 0.45, y - 0.55],
-                [slope + 2. * by * 2f64.sqrt() + y - 0.55, y - 0.55],
-            ]);
-        }
-        line.push([
-            lane,
-            lane - slope - if sign > 0. { 2. * by * 2f64.sqrt() } else { 0. },
+    let centre = run[0][0];
+    let lane = centre + sign * by;
+    let slope = x - 0.75 - y;
+    if sign > 0. {
+        line.extend([
+            [x + 0.75, y - 0.25],
+            [x + 0.45, y - 0.55],
+            [slope + 2. * by * 2f64.sqrt() + y - 0.55, y - 0.55],
         ]);
-        if r != 0 {
-            let (a, b) = (pad("U5", input), pad("U5", output));
-            line.extend([
-                [lane, 79.],
-                [a[0], 79. - (a[0] - lane).abs()],
-                a,
-                b,
-                [b[0], 74.59],
-            ]);
-        }
+    }
+    line.push([
+        lane,
+        lane - slope - if sign > 0. { 2. * by * 2f64.sqrt() } else { 0. },
+    ]);
+    if r != 0 {
+        let (a, b) = (pad("U5", input), pad("U5", output));
+        let fan = if r == SOLID { 77.05 } else { 79. };
+        line.extend([
+            [lane, fan],
+            [a[0], fan - (a[0] - lane).abs()],
+            a,
+            b,
+            [b[0], if r == SOLID { 72.72 } else { 74.59 }],
+        ]);
     }
 }
 pub fn route(r: usize) -> &'static [P] {
     if r == SOLID {
         &[
-            [138.8, 72.0],
-            [139.5, 71.3],
-            [139.5, 58.],
-            [135.1, 53.6],
-            [135.1, 38.1],
-            [133., 36.],
+            [34.3, 72.0],
+            [28.3, 66.],
+            [27.6, 66.],
+            [27.6, 55.6],
+            [43.6, 39.6],
+            [125.4, 39.6],
+            [133., 32.],
             [133., 16.5],
             [131.95, 15.45],
             [127.3, 15.45],

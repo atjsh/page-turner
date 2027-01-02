@@ -20,13 +20,13 @@ pub const REAR: f64 = 92.40;
 pub const SIDE: f64 = 2.85;
 pub const THICK: f64 = 1.60;
 /// The board reaches this far to the rear at each port, with the mouth slightly beyond the edge.
-pub const EAR: [f64; 3] = [90.60, 93.10, 95.25];
+pub const EAR: [f64; 3] = [90.60, 93.10, 93.10];
 pub const EAR_HALF: f64 = 5.60;
-pub const MOUTH: [f64; 3] = [EAR[0] + 1.10, EAR[1] + 1.30, 96.70];
+pub const MOUTH: [f64; 3] = [EAR[0] + 1.10, EAR[1] + 1.30, 94.44];
 /// Middle of a port below the top of the board.
 pub const PORT_Z: f64 = -THICK - 1.63;
-/// The service port stays inside the left base. The Solid port stands proud to clear the peg of 7.
-pub const USB: [f64; 3] = [95.25, 33.3375, WIDTH[SOLID] * U / 2.];
+/// The service port stays inside the left base. The first gap after Esc is occupied by its socket.
+pub const USB: [f64; 3] = [95.25, 33.3375, 35.8];
 /// The round jacks for the cable between the halves, as far from the inner end on both: x of the axis and its height.
 pub const LINK: [f64; 2] = [130.4125, 7.70];
 pub const LINK_Z: f64 = -THICK - 1.85;
@@ -36,11 +36,15 @@ pub const SHOULDER: f64 = RIM - 1.90;
 pub const TAIL: f64 = SHOULDER - 12.10;
 pub const LINK_SIDES: [f64; 2] = [-3.35, 2.95];
 pub const LINK_HIGH: f64 = 3.70;
+/// The shallower notch behind the socket of Esc.
+pub const ESC_HOOK: f64 = 19.85;
 /// Toes of the deck behind the rear row, between two keys.
 pub const HOOKS: [&[f64]; 3] = [
     &[38.10, 76.20, 114.30],
     &[52.3875, 90.4875, 128.5875],
-    &[38.1, 76.2, 114.3, 133.35, 152.4, 171.45, 209.55, 247.65],
+    &[
+        ESC_HOOK, 57.15, 76.2, 114.3, 133.35, 152.4, 171.45, 209.55, 247.65,
+    ],
 ];
 /// Half the width of a toe and of its notch in the board.
 pub const TOE: f64 = 2.50;

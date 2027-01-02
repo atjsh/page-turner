@@ -147,6 +147,11 @@ fn hole(case: &Case, r: usize, key: &Key) -> Vec<M> {
     cuts
 }
 
+/// Back the rear wall between the Esc socket and the first board stop.
+fn rear_return(r: usize) -> P {
+    if r == SOLID { [14., 23.5] } else { [23., 51.] }
+}
+
 fn deck(case: &Case, r: usize) -> M {
     let mut cuts: Vec<M> = real(r).flat_map(|k| hole(case, r, k)).collect();
     for key in real(r) {
@@ -190,6 +195,7 @@ fn deck(case: &Case, r: usize) -> M {
     if r != 1 {
         rib(79., if r == SOLID { 100.25 } else { 101.7 }, 4.45, 16., 3.7);
         if r == SOLID {
+            rib(4., 58., 75.65, 76.75, 2.4);
             rib(185.5, 207., 4.45, 16., 3.7);
             rib(109.5, 133., 4.45, 16., 3.3);
             rib(152.75, 176.25, 4.45, 16., 3.3);
@@ -228,13 +234,14 @@ fn deck(case: &Case, r: usize) -> M {
         q.add(&block(138.4, 147.35, 2.8, 3.55, 1.1, 4.5));
     }
     // Widen the root of the first hook under a pull on Tab.
-    if r == 0 {
+    if r != 1 {
         q.add(&block(4., 51., 92.12, 93.20, NECK, shell::WALL_TOP));
     }
     q = q.trim_by_plane([0., 0., 1.], 0.);
-    if r == 0 {
-        q.add(&block(23., 51., 92.2, 93.2, 0., 0.6));
-        q.add(&block(23., 51., 92.705, 93.505, -1.55, 0.25));
+    if r != 1 {
+        let [a, b] = rear_return(r);
+        q.add(&block(a, b, 92.2, 93.2, 0., 0.6));
+        q.add(&block(a, b, 92.705, 93.505, -1.55, 0.25));
     }
     q.add(&union(&blanks(r).map(blank).collect::<Vec<_>>()));
     for &at in SCREWS[r] {
@@ -266,6 +273,11 @@ fn deck(case: &Case, r: usize) -> M {
 
 /// A toe of the deck, through its notch in the board and under the ledge of the base.
 fn toe(x: f64) -> M {
+    // Only the narrow stem passes between the switches above the Esc socket.
+    if x == ESC_HOOK {
+        return &block(18.5, 21.2, 90.30, 91.6, -5.58, 2.2)
+            + &block(x - TOE, x + TOE, 90.35, 93.05, -5.58, -4.30);
+    }
     let toe = &hook(x)[0] + &block(x - TOE, x + TOE, 89.05, 90.51, -2., 1.6);
     &toe ^ &block(x - TOE, x + TOE, 80., 99., -20., 9.)
 }
@@ -301,15 +313,12 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
     if r != 0 {
         let x = USB[r];
         let half = EAR_HALF + 0.35;
-        // The longer ear and socket sweep down through the rear wall.
-        if r == SOLID {
-            q.cut(&block(x - half, x + half, 92., 99., -3.3, 1.));
-        }
         lip.cut(&block(x - half, x + half, 90., 99., -2., 1.));
         q.cut(&block(x - half, x + half, 92., EAR[r] + 0.35, LOW_CUT, 1.));
-        q.cut(&port(x, 0.));
         if r == SOLID {
-            q.cut(&port(x, 0.).translate(0., 0., -0.85));
+            q.cut(&cad::port(x, PORT_Z, 10.36, 4.22, 91., 97., 1.72));
+        } else {
+            q.cut(&port(x, 0.));
         }
     }
     q.add(&lip);
@@ -355,7 +364,7 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         0 => [&[38.1, 76.2, 114.3], &[19.7, 57.15, 86.0]],
         SOLID => [
             &[38.1, 76.2, 114.3, 171.45, 209.55, 247.65],
-            &[19.7, 57.15, 95.25, 190.5, 228.6, 266.7],
+            &[26., 46., 95.25, 190.5, 228.6, 266.7],
         ],
         _ => [&[19.0, 64.0, 119.1], &[43.0, 80.9, 109.5, 157.0]],
     };
@@ -393,7 +402,11 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         q.add(&cyl(x, y, 3.10, floor(y), plan::LOW - 0.05));
     }
     for &x in HOOKS[r] {
-        q.add(&hook(x)[1]);
+        if x == ESC_HOOK {
+            q.add(&block(x - TOE, x + TOE, 92.02, 93.69, -3.775, -1.96));
+        } else {
+            q.add(&hook(x)[1]);
+        }
     }
     // Under the front row the floor gives way to sockets, never below 1.0.
     let least = frame.from_floor(&block(-9., w + 9., -9., 120., 1.01 - frame.pocket, 30.));
@@ -431,12 +444,19 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         q.cut(&cyl(x, y, 1.95, z - 9., z));
         q.cut(&cyl(x, y, 0.95, z - 1., 2.));
     }
-    if r == 0 {
+    if r != 1 {
         // Recess for the return under the left rear hook.
-        q.cut(&block(22.6, 51.4, 92.45, 93.69, -1.9, 0.5));
+        let [a, b] = rear_return(r);
+        q.cut(&block(a - 0.4, b + 0.4, 92.45, 93.69, -1.9, 0.5));
     }
     // Rounded outside last: nothing stands out of it.
-    &q ^ &shell::outer(case)
+    let base = &q ^ &shell::outer(case);
+    if r == SOLID {
+        // Keep the drafted top of the wall clear of the seated grip.
+        base.trim_by_plane([0., -1., 0.], -MOUTH[r] - 0.05)
+    } else {
+        base
+    }
 }
 /// Lower end of the pocket for the ear of the board in the rear wall.
 const LOW_CUT: f64 = plan::LOW - 0.25;

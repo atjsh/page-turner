@@ -73,7 +73,11 @@ pub fn edge(r: usize) -> Vec<P> {
     let mut p = vec![];
     // Along the rear from the right to the left: notches and ears.
     let mut rear: Vec<[f64; 3]> = vec![[USB[r], EAR_HALF, EAR[r]]];
-    rear.extend(HOOKS[r].iter().map(|&x| [x, NOTCH, NOTCH_Y]));
+    rear.extend(
+        HOOKS[r]
+            .iter()
+            .map(|&x| [x, NOTCH, if x == ESC_HOOK { 89.95 } else { NOTCH_Y }]),
+    );
     // The nose of the round jack and the lip behind its shoulder rise into the board.
     if r != SOLID {
         rear.push([LINK[r], 2.30, RIM - 2.80 - 0.25]);
@@ -120,9 +124,6 @@ pub fn diode(r: usize, key: &Key) -> [f64; 3] {
         let [a, b] = rot(p, t);
         [x + a, y + b, turn]
     };
-    if r == SOLID && key.id == "R01" {
-        return [149., 85.3, 90.];
-    }
     if r == 0 && key.id == "L06" {
         // Beside the round jack.
         let [a, b, turn] = place([4.3, 0.], 0.);
@@ -155,11 +156,15 @@ pub fn bodies(r: usize) -> Vec<Body> {
         add([x - a, x + a, y - b, y + b], high + 0.10);
     }
     let x = USB[r];
+    // The rear row's peg sits beside the signal lands, ahead of the shield tabs.
+    if r == SOLID {
+        add([x - 3.65, x + 3.65, MOUTH[r] - 8.5, EAR[r] - 0.3], 1.);
+    }
     add(
         [
             x - 5.35,
             x + 5.35,
-            MOUTH[r] - if r == SOLID { 8.5 } else { 9.0 },
+            MOUTH[r] - if r == SOLID { 7.95 } else { 9.0 },
             EAR[r] - 0.3,
         ],
         1.0,
