@@ -63,6 +63,12 @@ fn main() -> Result<()> {
             BUBBLE,
             state,
         )?,
+        "solid-keyboard-air-se" => keyboard::solid(
+            &model,
+            words("Solid Keyboard Air SE", "솔리드 키보드 에어 SE"),
+            ISLET,
+            state,
+        )?,
         "solid-keyboard-air" => keyboard::solid(
             &model,
             words("Solid Keyboard Air", "솔리드 키보드 에어"),

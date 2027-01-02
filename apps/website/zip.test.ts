@@ -122,17 +122,16 @@ for (const [slug, prints] of Object.entries({
   assert.deepEqual(names.sort(), prints.map(name => `${name}.stl`).sort());
 });
 
-test('Air SE has 62 caps per fit, four case prints and both USB images', () => {
-  const slug = 'split-keyboard-air-se';
+for (const [slug, count, sides] of [['split-keyboard-air-se', 62, ['left', 'right']], ['solid-keyboard-air-se', 60, ['']]] as const) test(`${slug}: ${count} caps per fit, the case and the USB images`, () => {
   const prints = Object.keys(files(slug + '-sls'));
-  assert.deepEqual(prints.filter(file => !file.includes('cap-')).sort(), ['left-base.stl', 'left-deck.stl', 'right-base.stl', 'right-deck.stl']);
+  assert.deepEqual(prints.filter(file => !file.includes('cap-')).sort(), sides.flatMap(side => ['base', 'deck'].map(part => `${side && side + '-'}${part}.stl`)));
   for (const fit of ['', 'tight/', 'wide/']) {
     const caps = prints.filter(file => file.startsWith(fit + 'cap-'));
-    assert.equal(caps.reduce((n, file) => n + Number(file.match(/-x(\d+)\.stl$/)![1]), 0), 62);
+    assert.equal(caps.reduce((n, file) => n + Number(file.match(/-x(\d+)\.stl$/)![1]), 0), count);
   }
   const firmware = files(slug + '-firmware');
-  for (const side of ['left', 'right']) {
-    const name = `split_keyboard_air_se_${side}.uf2`;
+  for (const side of sides) {
+    const name = `${[...slug.split('-'), side].filter(Boolean).join('_')}.uf2`;
     assert.deepEqual(Buffer.from(firmware[name]), readFileSync('../../firmware/images/' + name));
   }
 });

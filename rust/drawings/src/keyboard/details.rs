@@ -15,7 +15,7 @@ fn usb_port(h: &Half) -> Result<Vec<Figure>> {
         low.map(|a| (a.on, a.radius)).context("no round corner")
     };
 
-    let usb = h.ports[usize::from(h.wired)];
+    let usb = h.usb();
     let u = usb.middle();
     let crop = Crop::Circle([-u[0], -u[1]], 8.5);
     let mut f = h.detail(
@@ -55,7 +55,7 @@ fn usb_port(h: &Half) -> Result<Vec<Figure>> {
     f.note(rear(at), same(format!("4× R{}", mm(r))), [1., 1.]);
     f.flag(
         rear([u[0] + 3., u[1] + PLUG_HIGH / 2.]),
-        2,
+        if h.wired && !h.jack { 1 } else { 2 },
         words("plug", "플러그"),
         [-0.6, -1.],
     );
@@ -66,7 +66,7 @@ fn usb_port(h: &Half) -> Result<Vec<Figure>> {
     let crop = Crop::Box(Span::of([[y1 - 26., FLOOR - desk], [y1 + 17., -top - 0.8]]));
     let mut f = h.section(
         "port-cut",
-        letter(["Section", "단면"], if h.wired { 'A' } else { 'B' }),
+        letter(["Section", "단면"], if h.jack { 'A' } else { 'B' }),
         4.,
         RIGHT,
         [u[0], 0., 0.],
@@ -106,8 +106,13 @@ pub fn details(h: &Half, other: &Half) -> Result<Vec<Figure>> {
     let base = h.span(&["@/Base"])?;
     if h.wired {
         let mut figures = usb_port(other)?;
-        figures.extend(wired(h)?);
-        figures.push(magnet(h, h.magnet.as_ref().context("no magnet pocket")?)?);
+        if h.jack {
+            figures.extend(jack(h)?);
+        }
+        figures.extend(screw(h)?);
+        if let Some(p) = &h.magnet {
+            figures.push(magnet(h, p)?);
+        }
         figures.push(corner(other)?);
         return Ok(figures);
     }
@@ -377,9 +382,9 @@ fn hull(mut points: Vec<P2>) -> Vec<P2> {
     out.split_off(first.unwrap_or(0))
 }
 
-/// Jack and plug at the rear, then the screw under the front corner.
-fn wired(h: &Half) -> Result<Vec<Figure>> {
-    let ([x0, y0, desk], [_, y1, top]) = (h.body.low, h.body.high);
+/// Jack and plug at the rear.
+fn jack(h: &Half) -> Result<Vec<Figure>> {
+    let ([_, _, desk], [_, y1, top]) = (h.body.low, h.body.high);
     let jack = h.ports[0];
     let [x, z] = jack.middle();
     let r = LINK_PLUG / 2.;
@@ -419,6 +424,12 @@ fn wired(h: &Half) -> Result<Vec<Figure>> {
     ]);
     cut.dim(Right, [x, y1, desk], [x, y1, z - r]);
     cut.dim(Right, [x, y1, z - r], [x, y1, z + r]);
+    Ok(vec![f, cut])
+}
+
+/// The screw under the front corner.
+fn screw(h: &Half) -> Result<Vec<Figure>> {
+    let [x0, y0, desk] = h.body.low;
     let screw = h.span(&["@/Screw/0"])?;
     let s = screw.middle();
     let crop = Crop::Box(Span::of([[x0 - 0.2, y0 - 0.2], [x0 + 15., y0 + 15.]]));
@@ -454,5 +465,5 @@ fn wired(h: &Half) -> Result<Vec<Figure>> {
     bolt.frame = Span::of([bolt.at([0., y0, desk]), bolt.at([0., y0 + 23., desk + 12.])]);
     bolt.dim(Left, [0., s[1], screw.low[2]], [0., s[1], screw.high[2]]);
     bolt.dim(Left, [0., s[1], desk], [0., s[1], screw.low[2]]);
-    Ok(vec![f, cut, bottom, bolt])
+    Ok(vec![bottom, bolt])
 }

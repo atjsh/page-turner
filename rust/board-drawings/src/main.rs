@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use std::{collections::BTreeMap, fs, path::Path};
 
 /// The boards of each product, as folders below `hardware`.
-const PRODUCTS: [(&str, &[&str]); 8] = [
+const PRODUCTS: [(&str, &[&str]); 9] = [
     ("page-turner", &["page-turner/pcb/prod2-th"]),
     (
         "split-keyboard-air-se",
@@ -23,6 +23,10 @@ const PRODUCTS: [(&str, &[&str]); 8] = [
         ],
     ),
     ("split-keyboard-air", &["keyboard/pcb/board"]),
+    (
+        "solid-keyboard-air-se",
+        &["solid-keyboard-air-se/pcb/solid"],
+    ),
     ("solid-keyboard-air", &["keyboard/pcb/board"]),
     (
         "split-keyboard-pro",

@@ -12,7 +12,7 @@ import solidDomes from '../../../../hardware/solid-keyboard-120/manual/caps.csv?
 import splitDomes from '../../../../hardware/split-keyboard-120/manual/caps.csv?raw';
 import { rows } from './keymap';
 
-export type Keyboard = 'split-keyboard-air-se' | `${'split' | 'solid'}-keyboard-${'air' | 'pro' | '120'}`;
+export type Keyboard = `${'split' | 'solid'}-keyboard-${'air-se' | 'air' | 'pro' | '120'}`;
 export type Half = 'L' | 'R';
 export const PITCH = 19.05, HEIGHT = 5 * PITCH;
 /** The gap around a key in the drawings. */

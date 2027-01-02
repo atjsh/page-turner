@@ -21,7 +21,7 @@
   "license": {
     "title": "License",
     "description": "The MIT License covers the design files, firmware, guides and this website.",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -146,7 +146,7 @@
         "capacitor-pillow": "{{type}}, not polarised"
       }
     },
-    "split-keyboard-air-se": {
+    "solid-keyboard-air-se": {
       "types": { "board": "JLCPCB, underside assembled", "switch": "Kailh Islet" }
     },
     "solid-keyboard-120": {
@@ -253,8 +253,7 @@
     }
   },
   "families": {
-    "splitComparison": "Compare the switches, size and weight of the {{name}} 120, Air SE, Air and Pro.",
-    "comparison": "Compare the switches, size and weight of the {{name}} 120, Air and Pro.",
+    "comparison": "Compare the switches, size and weight of the {{name}} 120, Air SE, Air and Pro.",
     "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches" },
     "line": "{{kind}}, {{height}}\u00a0high",
     "each": "{{value}} in each half",
@@ -273,9 +272,9 @@
   },
   "solid-keyboard": {
     "name": "Solid Keyboard",
-    "line": "A 60-key wireless keyboard",
-    "description": "Solid Keyboard 120, Air and Pro each have 60 keys and connect by Bluetooth or USB-C.",
-    "photos": { "white": { "shows": "Solid Keyboard 120, Air and Pro from top to bottom" } },
+    "line": "A 60-key keyboard",
+    "description": "The 60 keys of each Solid Keyboard are in one piece. The Air SE connects by USB-C, the 120, Air and Pro by Bluetooth or USB-C.",
+    "photos": { "white": { "shows": "Solid Keyboard 120, Air SE, Air and Pro from top to bottom" } },
     "all": "Explore all Solid Keyboards",
     "compare": "Compare Solid Keyboards"
   },
@@ -421,6 +420,25 @@
       "Nut": ["Case nuts", "M1.6"],
       "Door screw": ["Battery door screws", "M1.6"],
       "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "solid-keyboard-air-se": {
+    "name": "Solid Keyboard Air SE",
+    "line": "A 60-key wired keyboard with low-profile switches",
+    "description": "It connects to the computer over USB-C. You can replace the low-profile switches without soldering.",
+    "photos": { "white": { "shows": "The white Solid Keyboard Air SE from the front" } },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Remove the screws", "Lift the deck", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Switch": ["Switches", "Kailh Islet key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Board": ["Boards", "RP2040 PCB USB-C"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"]
     }
   },
   "solid-keyboard-air": {

@@ -73,10 +73,10 @@ enum Job {
 
 /// The parts of a half to print by file name, in the key frame.
 pub fn printed(r: usize, half: &case::Half) -> Parts {
-    let name = |kind| format!("{}-{kind}", places::side(r));
+    let side = places::prefix(r);
     [
-        (name("base"), half.base.clone()),
-        (name("deck"), half.deck.clone()),
+        (format!("{side}base"), half.base.clone()),
+        (format!("{side}deck"), half.deck.clone()),
     ]
     .into()
 }
@@ -112,7 +112,7 @@ fn models(sides: &[usize], folder: &std::path::Path, cut: Option<f64>) -> Result
         parts.extend(
             printed(r, &half)
                 .into_iter()
-                .map(|(name, q)| (name[places::side(r).len() + 1..].to_owned(), q)),
+                .map(|(name, q)| (name[places::prefix(r).len()..].to_owned(), q)),
         );
         let mut caps = vec![];
         for k in places::real(r) {
@@ -157,11 +157,7 @@ fn main() -> Result<()> {
         &[0, 1]
     };
     ensure!(
-        !args.solid
-            || !matches!(
-                args.job,
-                Job::Web | Job::Guide { .. } | Job::Check { half: Some(_) }
-            ),
+        !args.solid || !matches!(args.job, Job::Check { half: Some(_) }),
         "Split only"
     );
     match args.job {
@@ -170,9 +166,9 @@ fn main() -> Result<()> {
             if exact {
                 cad::keep_exact();
             }
-            web::guide()
+            web::guide(sides)
         }
-        Job::Web => web::write(),
+        Job::Web => web::write(sides),
         Job::Check { half } => check::check(half.as_ref().map_or(sides, std::slice::from_ref)),
         Job::Caps => check::caps(sides),
         Job::Models { folder, cut } => models(sides, &folder, cut),

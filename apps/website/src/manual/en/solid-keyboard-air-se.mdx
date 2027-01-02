@@ -1,0 +1,221 @@
+---
+description: Order the board, solder the sockets and assemble the Solid Keyboard Air SE.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Print from './keyboard/pro-print.mdx';
+import Grease from './keyboard/grease.mdx';
+import Trial from './keyboard/trial.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand, an arrow the direction and black the solder joint](../solid-keyboard-air-se/legend.en.svg)
+
+## Warnings
+
+> **Soldering**
+>
+> Unplug the cable before soldering. Work in a ventilated room.
+
+## Part names and assembly order
+
+![The keyboard from the rear. The USB-C port is near one end](../solid-keyboard-air-se/rear.en.svg)
+
+Solder the sockets on the board first. Install the firmware and test the board before fitting the deck.
+
+## Parts and tools
+
+![Keycaps, deck, board, base and screws](../solid-keyboard-air-se/case-parts.en.svg)
+
+<PartTable language={props.language} product="solid-keyboard-air-se" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-air-se" table={0} />
+
+The assembled board includes the USB-C socket and small parts. Solder only the 60 switch sockets.
+
+| Picture | Tool or material | Use |
+|---|---|---|
+| ![](../common/iron.svg) | Soldering iron with a fine tip | Soldering |
+| ![](../common/solder.svg) | Solder | Soldering |
+| ![](../common/tweezers.svg) | Metal tweezers | Holding small parts and bridging pads |
+| ![](../common/screwdriver.svg) | Phillips screwdriver with a shank of 3 mm or less | Tightening screws |
+| ![](../common/grease.svg) | Thick grease that is safe for plastic, as sold for keyboard stabilisers | Greasing the stabiliser wires |
+| ![](../common/cable.svg) | USB-C data cable | Connecting to a computer |
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`solid-keyboard-air-se-sls.zip`](../solid-keyboard-air-se-sls.zip) |
+| Board | [`solid-keyboard-air-se-board.zip`](../solid-keyboard-air-se-board.zip) |
+| Firmware | [`solid-keyboard-air-se-firmware.zip`](../solid-keyboard-air-se-firmware.zip) |
+
+## Print the parts
+
+<Print />
+
+## Try a keycap first
+
+<Trial sls />
+
+## Order the board
+
+<Assembled order={<a href="../solid-keyboard-air-se-board.zip"><code>solid-keyboard-air-se-board.zip</code></a>} finish="HASL" layers={4} />
+
+Check 93 placements. Leave out the switch sockets.
+
+### Check J1 in the preview
+
+![USB-C socket J1](../solid-keyboard-air-se/board-usb.svg)
+
+1. The mouth of the USB-C socket J1 must point over the rear edge.
+
+## Solder the sockets
+
+### Fit a socket
+
+![Two round posts over the holes and two black pads for the socket tabs](../solid-keyboard-air-se/socket.svg)
+
+1. Lay the board with the components up and the port away from you. Fit the two posts into their holes. Leave the centre hole clear.
+2. Press the socket flat and solder both tabs to the black pads.
+
+### Row 1 from the rear
+
+![Positions of the 15 sockets in this row](../solid-keyboard-air-se/sockets-0.svg)
+
+1. Solder the 15 sockets as shown.
+
+### Row 2 from the rear
+
+![Positions of the 14 sockets in this row](../solid-keyboard-air-se/sockets-1.svg)
+
+1. Solder the 14 sockets as shown.
+
+### Row 3 from the rear
+
+![Positions of the 13 sockets in this row](../solid-keyboard-air-se/sockets-2.svg)
+
+1. Solder the 13 sockets as shown.
+
+### Row 4 from the rear
+
+![Positions of the 13 sockets in this row](../solid-keyboard-air-se/sockets-3.svg)
+
+1. Solder the 13 sockets as shown.
+
+### Row 5 from the rear
+
+![Positions of the 5 sockets in this row](../solid-keyboard-air-se/sockets-4.svg)
+
+1. Solder the 5 sockets as shown.
+
+## Install the firmware
+
+A new board with empty flash opens the drive automatically.
+
+### Install the firmware
+
+![USB-C and boot pads on the board](../solid-keyboard-air-se/boot.svg) ![GND and BOOT beside the processor](../solid-keyboard-air-se/pads.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+2. Copy `solid_keyboard_air_se.uf2` from [solid-keyboard-air-se-firmware.zip](../solid-keyboard-air-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Test the board
+
+![Cable connection on the board](../solid-keyboard-air-se/test-board.svg)
+
+1. Connect the USB-C port to the computer.
+2. With the board on a non-conductive surface, briefly touch both tabs of each socket with the tweezers. Check the key in a keyboard tester. Test Fn with a number key.
+3. Unplug the cable.
+
+## Fix the nuts
+
+### Fit the case nuts
+
+![Five nuts sliding into their slots](../solid-keyboard-air-se/case-nuts.svg)
+
+1. Slide a nut into each slot in the direction of the arrow. Align the threads with the screw holes.
+
+## Fit the stabilisers and switches
+
+<Grease />
+
+### Fit the stabilisers
+
+![Stabilisers entering the deck from below](../solid-keyboard-air-se/stabilisers.svg)
+
+1. Use the 76 mm wire for Space and a 24 mm wire for the left Shift, both facing the rear, and the other 24 mm wire for Enter, facing the front.
+2. Turn the deck over and press the three stabilisers in until they click.
+
+### Lower the deck onto the board
+
+![Deck above the board](../solid-keyboard-air-se/deck.svg)
+
+1. Set the board socket side down. Lower the deck onto it, lining up the rear hooks with the notches.
+
+### Fit the switches
+
+![Switch pins lined up with the holes](../solid-keyboard-air-se/switches.svg)
+
+1. Straighten bent pins. Match the two pins to their holes and support the socket from below while pressing the switch in. If it resists, stop and check the pins.
+
+## Close the case
+
+### Lower the deck into the base
+
+![The deck and board tilted into the rear of the base](../solid-keyboard-air-se/close.svg)
+
+1. Hold the deck and board together at 24°. Guide the port into place, hook the rear edge into the base and lower the front.
+
+### Fit the last two nuts
+
+![Two nuts entering the deck from above at Backspace and Space](../solid-keyboard-air-se/top-nuts.svg)
+
+1. Drop a nut into each of the two six-sided holes at <kbd>Backspace</kbd> and <kbd>Space</kbd>.
+2. Press each nut down with the tweezers and start its screw from below before turning the case over.
+
+### Fit the case screws
+
+![Seven screws entering from below](../solid-keyboard-air-se/screws.svg)
+
+1. Hold the two parts of the case together and turn it over. Tighten all seven M1.6 × 6 mm screws just until their heads seat.
+
+## Fit the keycaps
+
+### Press on the keycaps
+
+![Lowering the keycaps onto the switches](../solid-keyboard-air-se/caps-on.svg)
+
+1. Match the long sides to the thick lines in the map. Press each cap straight down.
+2. Press each stabilised key in the middle and at both ends. It must come back up freely.
+
+<CapMap language={props.language} product="solid-keyboard-air-se" />
+
+<CapTable language={props.language} product="solid-keyboard-air-se" />
+
+## Check the keys
+
+### Try the keys
+
+![Connecting USB-C and pressing three keys](../solid-keyboard-air-se/keys-press.svg)
+
+1. Connect the USB-C port to a computer. Do not press any key while you plug in the cable.
+2. Press every key and check that it types. If one does not, unplug the cable, undo the screws, open the case and check its socket and joints.
+
+   *Note:* For keys that type no character, use a key test web page. Hold <kbd>Fn</kbd> and press <kbd>7</kbd>, and check that <kbd>F7</kbd> appears.
+
+3. Unplug the cable.
+
+## Turn it on for the first time
+
+### Turn it on and try the keys
+
+![The keyboard connected to the computer](../solid-keyboard-air-se/usb.svg)
+
+1. Connect the USB-C port to the computer.
+2. Press some keys.
+
+How to use it is in the [user guide](../guide/).

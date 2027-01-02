@@ -95,16 +95,22 @@ pub fn table(r: usize) -> PathBuf {
         "../split-keyboard-air/enclosure/keys.csv"
     })
 }
-pub fn root(r: usize) -> PathBuf {
-    let hardware = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
-    hardware.join(if r == SOLID {
+pub fn product(r: usize) -> &'static str {
+    if r == SOLID {
         "solid-keyboard-air-se"
     } else {
         "split-keyboard-air-se"
-    })
+    }
+}
+pub fn root(r: usize) -> PathBuf {
+    PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../..")).join(product(r))
 }
 pub fn side(r: usize) -> &'static str {
     ["left", "right", "solid"][r]
+}
+/// Start of the names of its prints.
+pub fn prefix(r: usize) -> &'static str {
+    ["left-", "right-", ""][r]
 }
 /// Keys and blank blocks of a half, 0 is the left one.
 pub fn rows(r: usize) -> impl Iterator<Item = &'static Key> {

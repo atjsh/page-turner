@@ -5,12 +5,20 @@ import { devices, wire } from './shared';
 import { tracks, viewer } from './keyboard';
 import air, { half } from './split-keyboard-air';
 
-// The nuts stay in the deck. The six screws come out from below.
+// The nuts stay in the deck. The screws come out from below.
 const motion: Record<string, Track> = {
   Keycap: tracks.Keycap, Switch: tracks.Switch, Deck: tracks.Deck, Socket: tracks.Electronics,
   Stabiliser: tracks.Stabiliser, Nut: tracks.Deck, Base: tracks.Base, Board: tracks.Electronics,
   Screw: { keys: [[2.05, 0, 0, 0, 0], [2.5, -1080, 0, 0, -10], [3, -1080, 0, 0, -35], [5, -1080, 0, 0, -48]] },
 };
+
+/** How a wired keyboard comes apart. */
+export const wired = {
+  ...viewer,
+  order: [['Keycap'], ['Switch'], ['Screw'], ['Deck', 'Nut', 'Stabiliser']],
+  nudges: { ...viewer.nudges, Screw: [2.05, 2.15], Nut: [3.4, 3.5] },
+  track: part => motion[part.name],
+} satisfies Partial<Product['viewer']>;
 
 const size = (width: string) => `${width} × 95.0 × 21.1 mm`;
 
@@ -27,10 +35,7 @@ const product: Product = {
   ],
   ring: true,
   viewer: {
-    ...viewer,
-    order: [['Keycap'], ['Switch'], ['Screw'], ['Deck', 'Nut', 'Stabiliser']],
-    nudges: { ...viewer.nudges, Screw: [2.05, 2.15], Nut: [3.4, 3.5] },
-    track: part => motion[part.name],
+    ...wired,
     views: air.viewer.views,
     // It never works without its cables, so they are always there.
     connections: [['halves', 'computer']],

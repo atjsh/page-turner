@@ -1,4 +1,4 @@
-1. {props.wired ? '오른쪽 절반의 USB-C 포트를' : props.split ? '오른쪽 절반의 바깥쪽 USB-C 포트를' : '키보드의 USB-C 포트를'} 컴퓨터에 연결하세요.
+1. {props.split ? `오른쪽 절반의 ${props.wired ? '' : '바깥쪽 '}USB-C 포트를` : '키보드의 USB-C 포트를'} 컴퓨터에 연결하세요.
 2. Chrome이나 Edge에서 [ZMK Studio](https://zmk.studio/)를 열고 USB를 누른 다음 키보드를 고르세요.
 3. <kbd>Fn</kbd>을 누른 채 <kbd>M</kbd>을 3초 동안 누르세요. 키를 바꾸고 **Save**를 누르세요.
 

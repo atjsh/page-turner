@@ -1,0 +1,221 @@
+---
+description: 솔리드 키보드 에어 SE의 기판을 주문하고 소켓을 납땜해 조립하는 방법입니다.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Print from './keyboard/pro-print.mdx';
+import Grease from './keyboard/grease.mdx';
+import Trial from './keyboard/trial.mdx';
+
+## 범례
+
+![굵은 윤곽선은 지금 다루는 부품, 화살표는 끼우는 방향, 검은색은 납땜할 곳](../solid-keyboard-air-se/legend.ko.svg)
+
+## 경고
+
+> **납땜**
+>
+> 케이블을 뽑은 상태에서만 납땜하세요. 환기하면서 작업하세요.
+
+## 각부 명칭과 조립 순서
+
+![뒤에서 본 키보드. USB-C는 한쪽 끝 가까이에 있음](../solid-keyboard-air-se/rear.ko.svg)
+
+기판에 소켓부터 납땜하세요. 펌웨어를 넣고 확인한 다음 상판을 끼우세요.
+
+## 부품과 도구
+
+![키캡, 상판, 기판, 하판과 나사](../solid-keyboard-air-se/case-parts.ko.svg)
+
+<PartTable language={props.language} product="solid-keyboard-air-se" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-air-se" table={0} />
+
+USB-C 단자와 작은 부품은 기판에 붙어 있습니다. 스위치 소켓 60개만 납땜하세요.
+
+| 그림 | 도구와 재료 | 용도 |
+|---|---|---|
+| ![](../common/iron.svg) | 끝이 가는 인두기 | 납땜 |
+| ![](../common/solder.svg) | 실납 | 납땜 |
+| ![](../common/tweezers.svg) | 금속 핀셋 | 작은 부품 잡기, 패드 잇기 |
+| ![](../common/screwdriver.svg) | 축 지름 3 mm 이하인 십자드라이버 | 나사 조이기 |
+| ![](../common/grease.svg) | 플라스틱에 써도 되는 되직한 그리스(키보드 스태빌라이저용) | 스태빌라이저 철사 끝에 바르기 |
+| ![](../common/cable.svg) | USB-C 데이터 케이블 | 컴퓨터 연결 |
+
+## 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력물 | [`solid-keyboard-air-se-sls.zip`](../../../solid-keyboard-air-se/solid-keyboard-air-se-sls.zip) |
+| 기판 | [`solid-keyboard-air-se-board.zip`](../../../solid-keyboard-air-se/solid-keyboard-air-se-board.zip) |
+| 펌웨어 | [`solid-keyboard-air-se-firmware.zip`](../../../solid-keyboard-air-se/solid-keyboard-air-se-firmware.zip) |
+
+## 출력하기
+
+<Print />
+
+## 키캡 먼저 끼워 보기
+
+<Trial sls />
+
+## 기판 주문하기
+
+<Assembled order={<a href="../../../solid-keyboard-air-se/solid-keyboard-air-se-board.zip"><code>solid-keyboard-air-se-board.zip</code></a>} finish="HASL" layers={4} />
+
+실장할 부품이 93개인지 확인하세요. 스위치 소켓은 실장에서 빼세요.
+
+### 미리보기에서 J1 확인하기
+
+![USB-C 단자 J1](../solid-keyboard-air-se/board-usb.svg)
+
+1. USB-C 단자 J1의 입구가 기판 뒤쪽을 향하는지 확인하세요.
+
+## 소켓 납땜하기
+
+### 소켓 맞추기
+
+![구멍 위의 둥근 돌기 두 개와 소켓 단자를 납땜할 검은색 패드 두 개](../solid-keyboard-air-se/socket.svg)
+
+1. 부품이 위로, 단자가 몸에서 먼 쪽으로 가게 기판을 놓으세요. 가운데 구멍을 비워 두고 돌기 두 개를 구멍에 맞추세요.
+2. 소켓을 밀착시키고 양쪽 탭을 검은색 패드에 납땜하세요.
+
+### 뒤에서 첫째 줄
+
+![소켓 15개의 위치](../solid-keyboard-air-se/sockets-0.svg)
+
+1. 그림처럼 소켓 15개를 납땜하세요.
+
+### 뒤에서 둘째 줄
+
+![소켓 14개의 위치](../solid-keyboard-air-se/sockets-1.svg)
+
+1. 그림처럼 소켓 14개를 납땜하세요.
+
+### 뒤에서 셋째 줄
+
+![소켓 13개의 위치](../solid-keyboard-air-se/sockets-2.svg)
+
+1. 그림처럼 소켓 13개를 납땜하세요.
+
+### 뒤에서 넷째 줄
+
+![소켓 13개의 위치](../solid-keyboard-air-se/sockets-3.svg)
+
+1. 그림처럼 소켓 13개를 납땜하세요.
+
+### 뒤에서 다섯째 줄
+
+![소켓 5개의 위치](../solid-keyboard-air-se/sockets-4.svg)
+
+1. 그림처럼 소켓 5개를 납땜하세요.
+
+## 펌웨어 넣기
+
+비어 있는 새 기판은 드라이브가 바로 열립니다.
+
+### 펌웨어 넣기
+
+![기판의 USB-C와 펌웨어용 패드](../solid-keyboard-air-se/boot.svg) ![프로세서 옆의 GND와 BOOT 패드](../solid-keyboard-air-se/pads.svg)
+
+1. USB를 꽂으세요. 드라이브가 보이지 않으면 USB를 뽑으세요. 금속 핀셋으로 그림의 GND(TP1)와 BOOT(TP6) 패드만 서로 이으세요. 그 상태에서 USB를 꽂고 핀셋을 떼세요.
+2. 드라이브 `RPI-RP2`에 [solid-keyboard-air-se-firmware.zip](../../../solid-keyboard-air-se/solid-keyboard-air-se-firmware.zip)의 `solid_keyboard_air_se.uf2`를 복사하세요. 기판이 다시 시작되면 드라이브가 사라집니다. USB를 뽑으세요.
+
+### 기판 확인하기
+
+![기판에 케이블을 잇는 위치](../solid-keyboard-air-se/test-board.svg)
+
+1. USB-C를 컴퓨터에 연결하세요.
+2. 전기가 통하지 않는 곳에 기판을 놓으세요. 핀셋으로 소켓마다 단자 두 개를 잠깐 이어 키 테스트 화면에서 확인하세요. Fn은 숫자 키와 함께 시험하세요.
+3. 케이블을 빼세요.
+
+## 너트 고정하기
+
+### 케이스 너트 넣기
+
+![너트 다섯 개를 홈에 밀어 넣는 방향](../solid-keyboard-air-se/case-nuts.svg)
+
+1. 그림의 화살표 방향으로 홈마다 너트를 밀어 넣고 나사 구멍에 맞추세요.
+
+## 스태빌라이저와 스위치 끼우기
+
+<Grease />
+
+### 스태빌라이저 끼우기
+
+![상판 아래에서 스태빌라이저를 끼우는 그림](../solid-keyboard-air-se/stabilisers.svg)
+
+1. Space에는 76 mm 철사를, 왼쪽 Shift에는 24 mm 철사를 뒤쪽으로 향하게 하세요. Enter에는 나머지 24 mm 철사를 앞쪽으로 향하게 하세요.
+2. 상판을 뒤집고 스태빌라이저 세 개를 딸깍 소리가 날 때까지 눌러 끼우세요.
+
+### 기판에 상판 얹기
+
+![기판 위에 상판을 얹는 그림](../solid-keyboard-air-se/deck.svg)
+
+1. 소켓이 아래로 가게 기판을 놓으세요. 뒤쪽 걸쇠를 기판의 홈에 맞춰 상판을 얹으세요.
+
+### 스위치 끼우기
+
+![스위치 핀과 구멍을 맞춘 그림](../solid-keyboard-air-se/switches.svg)
+
+1. 구부러진 핀을 펴세요. 두 핀을 구멍에 맞추고 밑에서 소켓을 받친 채 스위치를 누르세요. 잘 들어가지 않으면 멈추고 핀을 확인하세요.
+
+## 케이스 닫기
+
+### 하판에 상판 끼우기
+
+![상판과 기판을 기울여 하판 뒤에 끼우는 그림](../solid-keyboard-air-se/close.svg)
+
+1. 상판과 기판을 함께 24° 기울이세요. 단자를 맞추고 뒤쪽 걸쇠를 하판에 건 다음 앞쪽을 내리세요.
+
+### 나머지 너트 두 개 넣기
+
+![Backspace와 Space 자리에 너트 두 개를 위에서 넣는 그림](../solid-keyboard-air-se/top-nuts.svg)
+
+1. <kbd>Backspace</kbd>와 <kbd>Space</kbd> 자리의 육각 구멍에 너트를 하나씩 넣으세요.
+2. 케이스를 뒤집기 전에 핀셋으로 너트를 누른 채 아래에서 나사를 조금씩 끼우세요.
+
+### 케이스 나사 끼우기
+
+![하판 아래에서 나사 일곱 개를 넣는 그림](../solid-keyboard-air-se/screws.svg)
+
+1. 상판과 하판을 맞잡고 뒤집으세요. M1.6 × 6 mm 나사 일곱 개를 머리가 닿을 때까지만 조이세요.
+
+## 키캡 끼우기
+
+### 키캡 누르기
+
+![스위치 위로 키캡을 내리는 그림](../solid-keyboard-air-se/caps-on.svg)
+
+1. 키캡의 긴 가장자리를 배치도의 굵은 선에 맞추고 곧게 눌러 끼우세요.
+2. 스태빌라이저가 있는 키는 가운데와 양 끝을 눌러 보세요. 걸리지 않고 올라와야 합니다.
+
+<CapMap language={props.language} product="solid-keyboard-air-se" />
+
+<CapTable language={props.language} product="solid-keyboard-air-se" />
+
+## 키 확인하기
+
+### 키 눌러 보기
+
+![USB-C를 연결하고 키 세 개를 누르는 그림](../solid-keyboard-air-se/keys-press.svg)
+
+1. USB-C를 컴퓨터에 연결하세요. 케이블을 꽂는 동안에는 키를 누르지 마세요.
+2. 키를 모두 눌러 입력되는지 확인하세요. 입력되지 않는 키가 있으면 케이블을 뽑고 나사를 풀어 케이스를 연 다음 소켓과 납땜한 곳을 보세요.
+
+   *참고:* 글자가 나오지 않는 키는 키 확인용 웹페이지에서 보세요. <kbd>Fn</kbd>을 누른 채 <kbd>7</kbd>을 눌러 <kbd>F7</kbd>이 나오는지 보세요.
+
+3. 케이블을 빼세요.
+
+## 처음 켜기
+
+### 켜고 키 눌러 보기
+
+![키보드를 컴퓨터에 연결한 그림](../solid-keyboard-air-se/usb.svg)
+
+1. USB-C를 컴퓨터에 연결하세요.
+2. 키를 눌러 보세요.
+
+쓰는 방법은 [사용 설명서](../guide/)에 있습니다.
