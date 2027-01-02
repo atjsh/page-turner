@@ -58,7 +58,7 @@ export type Viewer = {
   views: View[];
   /** Height to width of the parts on the screen. A flat product comes closer in a wide window. */
   flat?: number;
-  /** The cables of each way to connect it, the first without any. The closed product shows them in turn. */
+  /** The cables of each way to connect it. The closed product shows them in turn. Those of the first are in its still, too. */
   connections?: string[][];
   cables?: Record<string, Cable>;
   /** How far the camera steps back for a cable, and the shift of what it looks at, in mm. */

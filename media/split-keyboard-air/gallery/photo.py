@@ -3,6 +3,7 @@ light and with the lens of Page Turner's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
 Add --pair before the Split Keyboard name for the home page, with the other keyboards of its line to the right.
+A wired keyboard also needs --cable and the file from apps/website/cable.ts before its name.
 """
 
 import sys
@@ -18,6 +19,9 @@ from mathutils import Matrix, Vector
 
 product = sys.argv[-1]
 pair = "--pair" in sys.argv
+cable = sys.argv[sys.argv.index("--cable") + 1] if "--cable" in sys.argv else None
+if product.endswith("-se") and not cable:
+    raise ValueError("Use --cable, or the halves are not connected")
 root = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(root / "media/page-turner/film"))
 import photo
@@ -43,6 +47,27 @@ if pair:
         raise ValueError("Use --pair with a Split Keyboard")
     photo.CONTACT /= 2  # Keep the shadow close to each case when two keyboards share the frame.
     PHOTOS = {"pair": ("LR", "LR")}
+
+
+def wire():
+    """The cable between the halves, which already lies where the still has them."""
+    known = set(bpy.data.objects)
+    bpy.ops.wm.obj_import(filepath=cable, global_scale=1000)
+    found = [o for o in bpy.data.objects if o not in known]
+    # The colours are those of cables.ts.
+    for name, colour, metallic, rough in (("metal", 0xB9BCC2, 1, 0.35), ("rubber", 0x33363B, 0, 0.62)):
+        m = bpy.data.materials.new(f"Cable {name}")
+        m.use_nodes = True
+        surf = m.node_tree.nodes["Principled BSDF"].inputs
+        rgb = [((colour >> shift & 255) / 255 + 0.055) / 1.055 for shift in (16, 8, 0)]
+        surf["Base Color"].default_value = (*(c**2.4 for c in rgb), 1)
+        surf["Metallic"].default_value, surf["Roughness"].default_value = metallic, rough
+        for o in found:
+            if o.name.startswith(name):
+                o.data.materials.clear()
+                o.data.materials.append(m)
+    bpy.context.view_layer.update()
+    return found
 
 
 def model(s, halves, widest):
@@ -93,6 +118,7 @@ def model(s, halves, widest):
     for o in every:
         if o not in parts:
             bpy.data.objects.remove(o)
+    wires = wire() if cable and halves == "LR" else []
     if pair:
         line = product.removesuffix("-se")
         groups = [parts]
@@ -106,7 +132,7 @@ def model(s, halves, widest):
         scale = FRAME / (1155 if len(groups) == 3 else PAIR_WIDTH)
         parts = []
         for i, (group, (a, b)) in enumerate(zip(groups, bounds)):
-            for o in group:
+            for o in group + (wires if i == 0 else []):
                 o.location.x += x - a.x
                 o.location.y += low.y - a.y
             if i < len(gaps):
@@ -114,6 +140,7 @@ def model(s, halves, widest):
             x += b.x - a.x + GAP
             parts.extend(group)
         bpy.context.view_layer.update()
+    parts += wires
     if halves == "LR":
         s["gap"] = [CLEAR * scale, *(x * scale for x in (gaps if pair else [between]))]
     place = Matrix.Scale(scale, 4) @ Matrix.Translation(-middle)

@@ -119,7 +119,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
   let single = false;
 
   // Cables show at the closed product only: whoever opens it has unplugged it.
-  const cables = Object.entries(viewer.cables ?? {}).map(([name, cable]) => ({ name, ...createCable(cable, split), amount: 0 }));
+  const resting = (name: string) => viewer.connections?.[0].includes(name) ?? false;
+  const cables = Object.entries(viewer.cables ?? {}).map(([name, cable]) => ({ name, ...createCable(cable, split), amount: Number(resting(name)) }));
   for (const { object } of cables) model.add(object);
   const plugged = (amount: number) => single ? 0 : amount * smooth(Math.max(0, 1 - at / (split ? 0.1 : 0.3)));
   // Unplug, bring the halves together, then lift the caps. Stops after the first stay unchanged.
@@ -190,7 +191,8 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
     const { still, views, flat, room: [times, ...shift] = [1, 0, 0, 0] } = viewer;
     const { radius, ...next } = view(views, at);
     const guide = mix(photo(still), { ...next, distance: stage.reach(radius, flat) }, smooth(Math.min(1, at / views[0][0])));
-    const cabled = plugged(Math.max(0, ...cables.map(({ amount }) => amount)));
+    // The still has room for the cables that are always there.
+    const cabled = plugged(Math.max(0, ...cables.map(({ name, amount }) => resting(name) ? 0 : amount)));
     guide.angle += turn;
     guide.distance *= 1 + (times - 1) * cabled;
     guide.target.addScaledVector(toModel(shift), cabled);
@@ -313,7 +315,7 @@ export async function mount(product: Product, words: Words, weak: boolean, lost:
 
   /**
    * The closed product turns slowly and shows every way to connect it once in each round. After the last round it rests
-   * without cables, as at the start. A touch stops the turn only, and taking it apart ends all of it.
+   * as at the start. A touch stops the turn only, and taking it apart ends all of it.
    */
   function tour(ways: string[][]) {
     const ROUND = 24_000, ROUNDS = 2, EASE = 1500;

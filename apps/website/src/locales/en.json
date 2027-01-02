@@ -259,7 +259,7 @@
     "line": "{{kind}}, {{height}}\u00a0high",
     "each": "{{value}} in each half",
     "of": "{{half}} {{value}}",
-    "halves": "Left {{left}}, right {{right}}",
+    "halves": "Left {{left}}, right\u00a0{{right}}",
     "yes": "Yes",
     "no": "No"
   },

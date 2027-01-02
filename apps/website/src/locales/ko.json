@@ -259,7 +259,7 @@
     "line": "{{kind}}, 높이\u00a0{{height}}",
     "each": "한쪽에 {{value}}",
     "of": "{{half}} {{value}}",
-    "halves": "왼쪽 {{left}}, 오른쪽 {{right}}",
+    "halves": "왼쪽 {{left}}, 오른쪽\u00a0{{right}}",
     "yes": "지원",
     "no": "미지원"
   },
