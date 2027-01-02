@@ -1,6 +1,7 @@
+import ports from '../../../../hardware/split-keyboard-air-se/enclosure/ports.json';
 import stills from '../../../../media/stills.json';
-import type { Product, Track } from '../sequence';
-import { devices } from './shared';
+import type { Point, Product, Track } from '../sequence';
+import { devices, wire } from './shared';
 import { tracks, viewer } from './keyboard';
 import air, { half } from './split-keyboard-air';
 
@@ -31,17 +32,16 @@ const product: Product = {
     nudges: { ...viewer.nudges, Screw: [2.05, 2.15], Nut: [3.4, 3.5] },
     track: part => motion[part.name],
     views: air.viewer.views,
-    // It never works without the cable between the halves, so that one is always there.
-    connections: [['halves'], ['halves', 'computer right']],
+    // It never works without its cables, so they are always there.
+    connections: [['halves', 'computer']],
     cables: {
-      'computer right': { ports: [[21.53, 46.88, 6.37]], by: [[21.53, 200, 7.60]], tilt: 3 },
+      computer: wire(ports.usb[0] as Point),
       // The jacks sit close together. The cable lies on the desk in a loop, the same to both sides.
       halves: {
-        round: true, tilt: 3, bend: 21, ports: [[-24.46, 47.39, 6.18], [-4.11, 47.39, 6.18]],
+        round: true, tilt: 3, bend: 21, ports: ports.halves as Point[],
         by: [[-27.5, 106, 1.9], [-33, 146, 1.9], [4.43, 146, 1.9], [-1.07, 106, 1.9]],
       },
     },
-    room: air.viewer.room,
     still: stills['split-keyboard-air-se'],
     codes: air.viewer.codes,
   },

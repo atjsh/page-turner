@@ -12,7 +12,7 @@ use cad::{
 };
 use indexmap::{IndexMap, IndexSet};
 use serde::Serialize;
-use std::f64::consts::PI;
+use std::{f64::consts::PI, path::Path};
 
 pub const NYLON: &str = "White nylon";
 pub const STEEL: &str = "Steel";
@@ -159,6 +159,8 @@ pub struct Model {
     /// Materials of each shape.
     layout: IndexMap<String, Vec<&'static str>>,
     nodes: Vec<Node>,
+    /// The middle of the mouth of each port.
+    ports: IndexMap<&'static str, Vec<[f64; 3]>>,
     side: &'static str,
     frame: Frame,
     left: f64,
@@ -173,6 +175,7 @@ impl Model {
             meshes: Meshes::new(),
             layout: IndexMap::new(),
             nodes: vec![],
+            ports: IndexMap::new(),
             side,
             frame,
             left,
@@ -214,6 +217,28 @@ impl Model {
             .bounds(),
         )
     }
+    /// The place of an origin on the website.
+    fn stand(&self, &At { origin, level, .. }: &At) -> [f64; 3] {
+        let (sin, cos) = (PI / 60.).sin_cos();
+        let (s, c) = if level { (0., 1.) } else { (sin, cos) };
+        let [x, y, z] = origin;
+        let lift = if level { 0. } else { self.frame.height() };
+        let p = dvec3(
+            x + self.left,
+            y * c - z * s - D * cos / 2.,
+            y * s + z * c + self.frame.pocket + lift,
+        );
+        let Some((y, pitch)) = self.floor_tilt else {
+            return p.to_array();
+        };
+        let pivot = dvec3(0., y - D * cos / 2., 0.);
+        (glam::DMat3::from_rotation_x(pitch) * (p - pivot) + pivot).to_array()
+    }
+    /// A port on the board, for the cables of the website.
+    pub fn port(&mut self, name: &'static str, mouth: [f64; 3]) {
+        let at = round(self.stand(&tilted(mouth, 0.)), 2);
+        self.ports.entry(name).or_default().push(at);
+    }
     /// Puts a shape. `bare` are the materials of the loose part as the parts list describes it.
     pub fn put(&mut self, mut part: Part, shape: &str, at: At, bare: &[&str]) {
         part.half = self.side;
@@ -232,18 +257,9 @@ impl Model {
         let place = |p: [f64; 3], m: &[[f64; 3]; 3]| {
             [0, 1, 2].map(|i| m[i][0] * p[0] + m[i][1] * p[1] + m[i][2] * p[2])
         };
-        let to = [
-            self.left,
-            -D * (PI / 60.).cos() / 2.,
-            self.frame.pocket + if at.level { 0. } else { self.frame.height() },
-        ];
-        let tilt = [[1., 0., 0.], [0., c, -s], [0., s, c]];
-        let origin = place(at.origin, &tilt);
-        let mut position = [0, 1, 2].map(|k| origin[k] + to[k]);
-        if let Some((y, pitch)) = self.floor_tilt {
-            let pivot = dvec3(0., y + to[1], 0.);
+        let position = self.stand(&at);
+        if let Some((_, pitch)) = self.floor_tilt {
             let turn = glam::DMat3::from_rotation_x(pitch);
-            position = (turn * (DVec3::from(position) - pivot) + pivot).to_array();
             if part.name == "Base" && at.level && at.turn == 0. {
                 // Like its print it lies as on the desk, and it has that size.
                 for mat in &self.layout[shape] {
@@ -437,6 +453,11 @@ impl Model {
         let file = |end: &str| folder().join(format!("{product}-web.{end}"));
         glb::write(&file("glb"), &self.meshes)?;
         std::fs::write(file("json"), serde_json::to_vec(&self.nodes)?)?;
+        if !self.ports.is_empty() {
+            let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join(format!("../{product}/enclosure/ports.json"));
+            std::fs::write(file, serde_json::to_string(&self.ports)? + "\n")?;
+        }
         println!("{} shapes, {} parts", self.layout.len(), self.nodes.len());
         Ok(())
     }

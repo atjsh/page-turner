@@ -1,7 +1,14 @@
-import type { Row } from '../sequence';
+import type { Cable, Point, Row } from '../sequence';
 
 /** Each keyboard connects to one computer at a time. */
 export const devices: Row = ['devices', { word: 'device' }];
+
+/** The cable to the computer, which is always in a wired keyboard. It comes down to the desk and runs straight to the rear, where it
+ * fades inside every picture. */
+export const wire = ([x, y, z]: Point): Cable => ({
+  ports: [[x, y, z]], tilt: 3, bend: 60, fade: [65, 245],
+  by: [[x, y + 40, z + 2.1], [x, y + 105, 1.75], [x, y + 272, 1.75]],
+});
 
 // What the specifications say about the batteries, for all kinds of a family.
 // They last so many whole months, rounded down: the median of an office day of 8 hours, with the keyboard off 15 minutes

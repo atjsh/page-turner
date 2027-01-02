@@ -3,7 +3,7 @@ light and with the lens of Page Turner's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
 Add --pair before the Split Keyboard name for the home page, with the other keyboards of its line to the right.
-A wired keyboard also needs --cable and the file from apps/website/cable.ts before its name.
+A wired keyboard also needs --cables and the folder with the files from apps/website/cable.ts before its name.
 """
 
 import sys
@@ -19,10 +19,11 @@ from mathutils import Matrix, Vector
 
 product = sys.argv[-1]
 pair = "--pair" in sys.argv
-cable = sys.argv[sys.argv.index("--cable") + 1] if "--cable" in sys.argv else None
-if product.endswith("-se") and not cable:
-    raise ValueError("Use --cable, or the halves are not connected")
+cables = Path(sys.argv[sys.argv.index("--cables") + 1]) if "--cables" in sys.argv else None
+if product.endswith("-se") and not cables:
+    raise ValueError("Use --cables, or nothing is connected")
 root = Path(__file__).resolve().parents[3]
+PUBLIC = root / "apps/website/public"
 sys.path.insert(0, str(root / "media/page-turner/film"))
 import photo
 
@@ -34,7 +35,7 @@ MIDDLE = 3.2  # what it looks at, in mm above the ground
 TURN = 7  # degrees per half, about the inner rear corners
 REAR_GAP = 18  # mm between the cases at the rear
 CLEAR = 30  # mm from the middle between the halves, where the shadow begins to get narrower
-PAIR_WIDTH = 740  # width in real mm, the same for all three lines
+PAIR_WIDTH = {2: 740, 3: 1330, 4: 1494}  # width in real mm by the number of keyboards, the same margin for all lines
 GAP = 54  # mm between keyboards, wider than the opening at the front of the Split
 PAIR_HEIGHT = 42
 # The halves in the picture, and what fills the width. Both halves alone have the same scale.
@@ -49,23 +50,41 @@ if pair:
     PHOTOS = {"pair": ("LR", "LR")}
 
 
-def wire():
-    """The cable between the halves, which already lies where the still has them."""
+def wire(slug):
+    """The cables of a wired keyboard, which already lie where its still has them."""
+    if not slug.endswith("-se"):
+        return []
     known = set(bpy.data.objects)
-    bpy.ops.wm.obj_import(filepath=cable, global_scale=1000)
+    bpy.ops.wm.obj_import(filepath=str(cables / f"{slug}.obj"), global_scale=1000)
     found = [o for o in bpy.data.objects if o not in known]
     # The colours are those of cables.ts.
-    for name, colour, metallic, rough in (("metal", 0xB9BCC2, 1, 0.35), ("rubber", 0x33363B, 0, 0.62)):
+    for name, colour, metallic, rough in (("metal", 0xB9BCC2, 1, 0.35), ("rubber", 0x33363B, 0, 0.62), ("fading", 0x33363B, 0, 0.62)):
         m = bpy.data.materials.new(f"Cable {name}")
         m.use_nodes = True
         surf = m.node_tree.nodes["Principled BSDF"].inputs
         rgb = [((colour >> shift & 255) / 255 + 0.055) / 1.055 for shift in (16, 8, 0)]
         surf["Base Color"].default_value = (*(c**2.4 for c in rgb), 1)
         surf["Metallic"].default_value, surf["Roughness"].default_value = metallic, rough
+        if name == "fading":  # cable.ts says how much of it shows, of its outside only
+            nodes, link = m.node_tree.nodes, m.node_tree.links.new
+            across, side = nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeMath")
+            side.operation = "GREATER_THAN"
+            less = nodes.new("ShaderNodeMath")
+            less.operation = "MULTIPLY"
+            link(nodes.new("ShaderNodeUVMap").outputs[0], across.inputs[0])
+            side.inputs[0].default_value = 0.5
+            link(nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"], side.inputs[1])
+            link(across.outputs["X"], less.inputs[0])
+            link(side.outputs[0], less.inputs[1])
+            link(less.outputs[0], surf["Alpha"])
         for o in found:
             if o.name.startswith(name):
                 o.data.materials.clear()
                 o.data.materials.append(m)
+    for o in found:
+        # A cable that fades has the shadow of a thinner one inside it.
+        o.visible_camera = not o.name.startswith("shadow")
+        o.visible_shadow = not o.name.startswith("fading")
     bpy.context.view_layer.update()
     return found
 
@@ -74,7 +93,7 @@ def model(s, halves, widest):
     known = set(bpy.data.materials)
 
     def load(slug):
-        bpy.ops.import_scene.gltf(filepath=str(root / f"apps/website/public/{slug}.glb"), merge_vertices=True)
+        bpy.ops.import_scene.gltf(filepath=str(PUBLIC / f"{slug}.glb"), merge_vertices=True)
         return [o for o in bpy.context.selected_objects if o.type == "MESH"]
 
     def of(names):
@@ -118,27 +137,31 @@ def model(s, halves, widest):
     for o in every:
         if o not in parts:
             bpy.data.objects.remove(o)
-    wires = wire() if cable and halves == "LR" else []
+    wires = wire(product) if len(halves) > 1 else []
     if pair:
         line = product.removesuffix("-se")
-        groups = [parts]
-        gaps = [between]
-        if line != product:
-            groups.append(load(line))
-            gaps.append(split(groups[-1]))
-        groups.append(load(line.replace("split-", "solid-")))
+        groups, gaps, beside = [parts], [between], [wires]
+        solids = (name.replace("split-", "solid-") for name in (product, line))
+        for slug in dict.fromkeys((line, *solids)):
+            if slug == product or not (PUBLIC / f"{slug}.glb").exists():
+                continue
+            groups.append(load(slug))
+            beside.append(wire(slug))
+            if slug == line:
+                gaps.append(split(groups[-1]))
         bounds = [box(group) for group in groups]
         x = -(sum(b.x - a.x for a, b in bounds) + GAP * (len(groups) - 1)) / 2
-        scale = FRAME / (1155 if len(groups) == 3 else PAIR_WIDTH)
+        scale = FRAME / PAIR_WIDTH[len(groups)]
         parts = []
         for i, (group, (a, b)) in enumerate(zip(groups, bounds)):
-            for o in group + (wires if i == 0 else []):
+            for o in group + beside[i]:
                 o.location.x += x - a.x
                 o.location.y += low.y - a.y
             if i < len(gaps):
                 gaps[i] += x - a.x
             x += b.x - a.x + GAP
             parts.extend(group)
+        wires = sum(beside, [])
         bpy.context.view_layer.update()
     parts += wires
     if halves == "LR":
@@ -180,8 +203,8 @@ def scene(s, halves, widest):
     return scale
 
 
-# Small keys need a cleaner picture than two large ones.
+# Small keys need a cleaner picture than two large ones, and a cable that fades all samples everywhere.
 for name, (halves, widest) in PHOTOS.items():
     view = (PAIR_HEIGHT, FRAME, (0, 0, 1.5)) if pair else (HEIGHT, FRAME, (0, 0, MIDDLE))
-    photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01,
+    photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01, least=256,
                 product=product if name == "white" else None)
