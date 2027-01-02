@@ -212,7 +212,7 @@ fn chip(
     }
 }
 
-/// 1N4148W and BAT54W. 1 is the cathode, at the left also in the library of JLCPCB.
+/// BAT54W. 1 is the cathode, at the left also in the library of JLCPCB.
 pub fn diode() -> Foot {
     let body = [1.9, 0.9, 1.35];
     let file = "Diode_SMD.3dshapes/D_SOD-123";

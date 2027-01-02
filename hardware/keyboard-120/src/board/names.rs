@@ -48,8 +48,7 @@ fn words(p: &Part) -> Vec<Word<'_>> {
 fn pads(p: &Part) -> Vec<Rect> {
     let f = &p.foot;
     let pads = f.pads.iter().map(|q| (q.at, q.size));
-    let leg = socket::SLOT.map(|v| v + 2. * socket::RIM);
-    let legs = f.legs.iter().map(|l| (l.1, leg));
+    let legs = f.legs.iter().map(|l| (l.1, socket::ring(l.2)));
     let holes = f.holes.iter().map(|&[x, y, w, h]| ([x, y], [w, h]));
     let all = pads.chain(legs).chain(holes);
     all.map(|(at, size)| round(p.place(at), size)).collect()

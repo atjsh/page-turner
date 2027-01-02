@@ -3,9 +3,9 @@ use super::*;
 use crate::board::{
     SWITCH,
     foot::Kind,
-    socket::{self, BODY, LEGS, MOUTH, SIZE, SOCKET},
+    socket::{self, LEG, LEGS, RIM},
 };
-use cad::{C, Shape as _, knob, loft, port, prism, rr, union};
+use cad::{C, Shape as _, knob, loft, prism, rr, union};
 use keyboard::{PORT_Z, cyl, xiao};
 
 /// The bare board.
@@ -97,38 +97,14 @@ pub fn bought(site: &Site, wired: bool) -> (Parts, Vec<M>) {
     (bought, stems)
 }
 
-/// The USB socket under the board: its body, its mouth, and the joints of its legs.
+/// The USB socket under the board: its shell, and the joints of its legs.
 pub fn outlet(x: f64) -> M {
-    let (y, rear) = (MOUTH - SIZE[2], socket::place() + socket::rear());
-    let mut all = vec![
-        block(
-            x - SIZE[0],
-            x + SIZE[0],
-            MOUTH - SIZE[1],
-            y,
-            LOW - BODY,
-            LOW,
-        ),
-        block(
-            x - 4.,
-            x + 4.,
-            MOUTH - SIZE[1] - 0.8,
-            MOUTH - SIZE[1] + 0.1,
-            LOW - 0.5,
-            LOW,
-        ),
-        port(x, LOW - SOCKET, 8.94, 3.2, y - 0.05, MOUTH, 1.5),
-    ];
-    for (a, b) in [(-1., 0.), (-1., 1.), (1., 0.), (1., 1.)] {
-        let (x, y) = (x + a * LEGS[2], rear - b * LEGS[1]);
-        all.push(block(
-            x - 0.7,
-            x + 0.7,
-            y - 1.05,
-            y + 1.05,
-            LOW - 0.5,
-            BOARD + 0.3,
-        ));
+    let mut all = vec![socket::shell(x, LOW)];
+    for s in [-1., 1.] {
+        all.extend(LEGS.map(|[y, long]| {
+            let (x, y, h) = (x + s * LEG, socket::place() + y, long / 2. + RIM);
+            block(x - 0.5, x + 0.5, y - h, y + h, LOW - 0.5, BOARD + 0.05)
+        }));
     }
     union(&all)
 }

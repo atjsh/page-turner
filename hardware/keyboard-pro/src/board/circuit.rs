@@ -22,20 +22,13 @@ pub const SOLID: Nets = &[
     ("7", "C0"), ("8", "C1"), ("D17", "C2"), ("9", "C3"), ("D18", "C4"), ("10", "C5"), ("D19", "C6"), ("11", "C7"),
 ];
 
-/// Value and number at Seeed of the XIAO with these pins, and all its nets. Only the Plus has pads beside its two rows.
-pub fn xiao(
-    pins: Nets,
-) -> (
-    &'static str,
-    &'static str,
-    Vec<(&'static str, &'static str)>,
-) {
+/// Value and number at Seeed of the XIAO, the same in every keyboard.
+pub const XIAO: (&str, &str) = ("XIAO nRF52840 Plus", "102010672");
+/// All nets of a XIAO with these pins.
+pub fn xiao(pins: Nets) -> Vec<(&'static str, &'static str)> {
     let mut nets = pins.to_vec();
     nets.extend([("12", "3V3"), ("13", "GND"), ("14", "5V")]);
-    match pins.iter().any(|p| p.0.starts_with('D')) {
-        true => ("XIAO nRF52840 Plus", "102010672", nets),
-        false => ("XIAO nRF52840", "102010448", nets),
-    }
+    nets
 }
 
 /// Supply, then the USB outlet for the left half. A USB socket has its nets by the names of its contacts.
@@ -59,7 +52,9 @@ const PARTS: [(&str, &str, Nets); 18] = [
     ("R2", "10k", &[("1", "GND"), ("2", "OUT")]),
     ("D21", "BAT54W", &[("1", "CC1"), ("2", "D4")]),
     ("D22", "BAT54W", &[("1", "CC2"), ("2", "D5")]),
-    ("USB", "", &[("V", "OUT"), ("CC1", "CC1"), ("CC2", "CC2"), ("G", "GND")]),
+    ("USB", "", &[
+        ("A4", "OUT"), ("A9", "OUT"), ("A5", "CC1"), ("B5", "CC2"), ("A1", "GND"), ("A12", "GND"), ("SH", "GND"),
+    ]),
 ];
 /// Value and nets of a part of the circuit.
 pub fn part(id: &str) -> Result<(&'static str, Nets)> {
@@ -69,8 +64,7 @@ pub fn part(id: &str) -> Result<(&'static str, Nets)> {
 }
 
 /// What JLCPCB places: our value, part, number at LCSC.
-const PLACED: [(&str, &str, &str); 13] = [
-    ("1N4148W", "1N4148W", "C81598"),
+const PLACED: [(&str, &str, &str); 12] = [
     ("BAT54W", "BAT54W", "C7502705"),
     ("SI2301CDS", "SI2301CDS-T1-GE3", "C10487"),
     ("270R", "0805W8F2700T5E", "C17590"),
@@ -82,7 +76,7 @@ const PLACED: [(&str, &str, &str); 13] = [
     ("0.16A 30V", "JK-nSMD016-30", "C369156"),
     ("AQY211EHAX", "AQY211EHAX", "C129282"),
     ("SSSS811101", "SSSS811101", "C109335"),
-    ("GT-USB-7040C", "GT-USB-7040C", "C5447091"),
+    ("TYPE-C-31-M-12", "TYPE-C-31-M-12", "C165948"),
 ];
 /// Part and number at LCSC of a value that JLCPCB places.
 pub fn placed(value: &str) -> Option<(&'static str, &'static str)> {

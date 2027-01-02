@@ -8,7 +8,7 @@ use crate::{
     stack::*,
 };
 use anyhow::{Context, Result};
-use cad::{C, M, block, bought, glb::Mesh, port, prism, rect, triangulate_polygons, union};
+use cad::{C, M, block, bought, glb::Mesh, prism, rect, triangulate_polygons, union};
 use glam::dvec3;
 use keyboard::{
     keys::Key,
@@ -90,10 +90,10 @@ fn board(site: &Site) -> Result<keyboard::web::model::Pieces> {
             block(x - w, x + w, y - h, y + h, -THIN, 0.)
         });
         let mut metal: Vec<_> = pads.collect();
-        for &(_, [x, y]) in &p.foot.legs {
-            let [w, h] = socket::SLOT.map(|v| v + 2. * socket::RIM);
-            let ring = |z: f64| prism(&rect(w, h, x, y, 0.7), z, z + THIN);
-            let [w, h] = socket::SLOT;
+        for &(_, [x, y], long) in &p.foot.legs {
+            let [w, h] = socket::ring(long);
+            let ring = |z: f64| prism(&rect(w, h, x, y, 0.49), z, z + THIN);
+            let [w, h] = [socket::SLOT, long];
             let core = block(
                 x - w / 2.,
                 x + w / 2.,
@@ -137,7 +137,7 @@ fn controller(model: &mut Model, site: &Site) {
     let solder = rows().map(|(s, y)| bead(dvec3(s * 9.1, y, BOARD_LOW), 0.5));
     let below = block(-20., 20., 0., 99., -20., BOARD_LOW);
     let solder = &union(&solder.collect::<Vec<_>>()) ^ &below;
-    // The shared tongue and contacts are drawn at the GT mouth.
+    // The shared tongue and contacts are drawn at the mouth of the outlet.
     let dy = socket::MOUTH - case::MOUTH;
     let [(steel, shell), package, (gold, tongue)] = mouth(0., case::THIN + case::AXIS, |_, _| {
         body.translate(0., dy, 0.)
@@ -164,10 +164,7 @@ fn controller(model: &mut Model, site: &Site) {
 }
 
 fn outlet(model: &mut Model, x: f64) {
-    let solids = mouth(x, socket::SOCKET, |axis, z| {
-        let body = block(x - 5., x + 5., 86.7, 93.35, z - socket::BODY, z);
-        &body + &port(x, axis, 8.94, 3.2, 93.3, socket::MOUTH, 1.5)
-    });
+    let solids = mouth(x, socket::SOCKET, |_, low| socket::shell(x, low));
     let at = tilted([x, 0., 0.], 0.);
     model.add(
         "USB-C outlet",

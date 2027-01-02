@@ -332,19 +332,19 @@ impl Copper {
 
     fn check_page_turner(&self, via_gap: f64, edge_gap: f64) -> Result<()> {
         self.page_turner_holes()?;
-        // Seeed XIAO nRF52840 PCB v1.2, ANT1, BAT0/GND0, TP1/2/3/5, NFC and U4.
+        // Seeed XIAO nRF52840 Plus PCB v1.1, ANT1, BAT0/GND0, TP1/2/3/5 and U4. The pads that only the Plus has lie
+        // beside the lands of pins 1 to 11, and the firmware leaves them alone.
         // The antenna and its pads need 3 mm on both layers.
         let gap = |p: Polygon| min_gap(self.copper(), &Shape(p.into(), 0.));
         let ant = gap(rect(10.108325, -1.460121, 14.008325, 0.139879));
         ensure!(ant >= 3., "Antenna clearance {ant:.4} mm");
         for (tag, p) in [
-            ("BAT", rect(13.689, 8.555, 15.721, 11.476)),
+            ("BAT", rect(8.754, 2.697, 11.770, 4.729)),
             ("debug", rect(8.4185, 14.2065, 12.1015, 17.8895)),
-            ("NFC", rect(4.037, -1.478, 6.958, 0.554)),
         ] {
             ensure!(gap(p) > 0., "Copper under XIAO {tag}");
         }
-        // Nothing may touch the USB shell, here of both v1.2 and v1.3, or unused GPIO.
+        // Nothing may touch the USB shell or unused GPIO.
         let clear = |p: Polygon| {
             let area = Shape(p.into(), 0.);
             self.copper().chain(&self.vias).all(|s| s.gap(&area) > 0.)

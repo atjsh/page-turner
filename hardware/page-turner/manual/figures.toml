@@ -1020,7 +1020,7 @@ part-base = { show = ["Base"] }
 part-caps = { show = ["* keycap"] }
 part-slider = { show = ["Slider 1"], bend = 15 }
 part-board = { show = ["Board/PCB", "Board/fine/Pad*", "Board/fine/Letters"], black = ["Board/fine/Letters"], view = [-25, -40, 180] }
-part-xiao = { show = ["Board/XIAO*", "Board/fine/XIAO*"], view = [-25, -40, 180] }
+part-xiao-plus = { show = ["Board/XIAO*", "Board/fine/XIAO*"], view = [-25, -40, 180] }
 part-sw1 = { show = ["Board/fine/SW1", "Board/fine/SW1 lever"], view = [-25, -40, 180] }
 part-holder = { show = ["Board/Holder", "Board/fine/Holder *"], view = [-25, -40, 180] }
 part-switch = { show = ["Left switch*"] }

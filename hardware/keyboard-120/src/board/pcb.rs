@@ -157,10 +157,11 @@ fn pads(w: &mut Writer, f: &Foot, part: Option<&Part>) {
     let net = |k: &str| match part {
         // A pin of the sheet without a net.
         Some(p) if p.id == "SW1" && k == "3" => " (net \"unconnected-(SW1-C-Pad3)\")".into(),
-        Some(p) => p
-            .nets
-            .get(k)
-            .map_or(String::new(), |t| format!(" (net \"{}\")", net(t))),
+        Some(p) => match (p.nets.get(k), socket::open(k).filter(|_| p.id == "A3")) {
+            (Some(t), _) => format!(" (net \"{}\")", net(t)),
+            (_, Some(t)) => format!(" (net \"unconnected-({}-{t}-Pad{k})\")", p.id),
+            _ => String::new(),
+        },
         None => String::new(),
     };
     // Paste only where JLCPCB fits the part: pads for the iron stay flat.
@@ -181,9 +182,9 @@ fn pads(w: &mut Writer, f: &Foot, part: Option<&Part>) {
             q.n
         ));
     }
-    for (i, (k, p)) in f.legs.iter().enumerate() {
+    for (i, (k, p, long)) in f.legs.iter().enumerate() {
         let (at, id, net) = (w.at(*p), w.id(&format!("leg{i}")), net(k));
-        let ([a, b], [x, y]) = (socket::SLOT, socket::SLOT.map(|v| n(v + 2. * socket::RIM)));
+        let ([a, b], [x, y]) = ([socket::SLOT, *long], socket::ring(*long).map(n));
         w.add(&format!(
             "(pad \"{k}\" thru_hole oval (at {at}) (size {x} {y}) (drill oval {a} {b}) (layers \"*.Cu\" \"*.Mask\"{paste}) (remove_unused_layers no){net} (uuid \"{id}\"))"
         ));

@@ -27,8 +27,6 @@ pub const EDGE: f64 = 3.0;
 pub const REAR: f64 = 92.25;
 /// End of the notches over the cells.
 const NOTCH: f64 = 23.5;
-/// The tongue that carries the USB socket: x from its middle, end in y.
-const TONGUE: [f64; 3] = [-5.95, 5.95, 93.25];
 /// Middle of the XIAO, of the power switch and of the pads for the wires of a cell.
 pub(crate) const MODULE: f64 = 82.40;
 const SWITCH: f64 = REAR - 2.15;
@@ -120,8 +118,8 @@ fn outline(design: &Design) -> Vec<P> {
     }
     p.push([r, REAR]);
     if let Some(x) = design.outlet {
-        let [a, b, y] = TONGUE;
-        let (a, b) = (x + a, x + b);
+        // The tongue that carries the USB socket.
+        let (a, b, y) = (x - socket::TONGUE, x + socket::TONGUE, socket::EDGE);
         p.extend([[b, REAR], [b, y], [a, y], [a, REAR]]);
     }
     p.push([l, REAR]);
@@ -253,7 +251,8 @@ impl<'a> Board<'a> {
             let foot = self.field(k, rear);
             parts.put(&format!("SW{}", k.number), name, foot, k.at, col, "");
         }
-        let (value, mpn, nets) = circuit::xiao(design.pins);
+        let (value, mpn) = circuit::XIAO;
+        let nets = circuit::xiao(design.pins);
         let at = [design.module, MODULE];
         parts.add(
             "A1",
@@ -289,7 +288,7 @@ impl<'a> Board<'a> {
             let d22 = parts.known("D22", foot::diode(), [x + 42.15, LOW])?;
             d22.below();
             let (at, nets) = ([x, socket::place()], circuit::part("USB")?.1);
-            parts.add("A3", "GT-USB-7040C", foot::socket(), at, nets, "");
+            parts.add("A3", socket::VALUE, foot::socket(), at, nets, "");
         }
         for (c, id) in design.cells.iter().zip(["BT1", "BT2"]) {
             // The names stand away from the opening over the cell.
@@ -326,8 +325,8 @@ impl<'a> Board<'a> {
         );
         for p in &self.parts {
             // The joints of a socket fill its slots.
-            for (_, at) in &p.foot.legs {
-                let ([x, y], [w, h]) = (p.place(*at), socket::SLOT.map(|v| v + 2. * socket::RIM));
+            for &(_, at, long) in &p.foot.legs {
+                let ([x, y], [w, h]) = (p.place(at), socket::ring(long));
                 q.cut(&prism(&rect(w, h, x, y, 0.), low - 1., top + 1.));
             }
             for &[x, y, w, h] in &p.foot.holes {
@@ -397,8 +396,7 @@ impl<'a> Board<'a> {
             name: self.design.name,
             title: self.design.title,
             xiao: self.design.symbol,
-            diode: "D_Schottky",
-            outlet: self.design.outlet.map(|_| ["USB_C_7040C", "A3"]),
+            outlet: self.design.outlet.map(|_| ["USB_C", "A3"]),
             feet: "120",
             parts: self.parts.iter().map(item).collect(),
             keys: keys.collect(),

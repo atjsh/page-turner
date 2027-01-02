@@ -15,9 +15,9 @@
     (symbol "PolarCell_1_1"
         (pin passive line (at 0 3.81 270) (length 2.794) (name "" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
         (pin passive line (at 0 -3.81 90) (length 2.794) (name "" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))))
-(symbol "XIAO_nRF52840_Standard_Wired"(pin_names(offset 1.0))(in_bom yes)(on_board yes)(property "Reference" "A"(at 0 31.75 0)(effects(font(size 1.27 1.27))))(property "Value" "XIAO_nRF52840_Standard_Wired"(at 0 29.209999999999997 0)(effects(font(size 1.27 1.27))))
- (symbol "XIAO_nRF52840_Standard_Wired_0_1"(rectangle(start -19.05 25.4)(end 19.05 -25.4)(stroke(width 0.254)(type default))(fill(type background))))
- (symbol "XIAO_nRF52840_Standard_Wired_1_1"
+(symbol "XIAO_nRF52840_Plus_Left"(pin_names(offset 1.0))(in_bom yes)(on_board yes)(property "Reference" "A"(at 0 31.75 0)(effects(font(size 1.27 1.27))))(property "Value" "XIAO_nRF52840_Plus_Left"(at 0 29.209999999999997 0)(effects(font(size 1.27 1.27))))
+ (symbol "XIAO_nRF52840_Plus_Left_0_1"(rectangle(start -19.05 25.4)(end 19.05 -25.4)(stroke(width 0.254)(type default))(fill(type background))))
+ (symbol "XIAO_nRF52840_Plus_Left_1_1"
   (pin power_out line (at -22.86 20.32 0)(length 3.81)(name "5V  /  VBUS"(effects(font(size 1.15 1.15))))(number "14"(effects(font(size 1.05 1.05)))))
   (pin passive line (at -22.86 15.24 0)(length 3.81)(name "3V3"(effects(font(size 1.15 1.15))))(number "12"(effects(font(size 1.05 1.05)))))
   (pin passive line (at -22.86 10.16 0)(length 3.81)(name "GND"(effects(font(size 1.15 1.15))))(number "13"(effects(font(size 1.05 1.05)))))

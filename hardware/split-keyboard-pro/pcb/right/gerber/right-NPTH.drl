@@ -4,9 +4,9 @@ M48
 FMAT,2
 METRIC
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T1C0.900
+T1C0.650
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
-T2C0.950
+T2C0.900
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
 T3C1.152
 ; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill
@@ -23,11 +23,11 @@ T8C4.000
 G90
 G05
 T1
+X17.96Y-21.7
+X23.74Y-21.7
+T2
 X40.55Y-20.87
 X43.55Y-20.87
-T2
-X17.6Y-21.45
-X24.1Y-21.45
 T3
 X15.0Y-101.75
 X30.5Y-20.0

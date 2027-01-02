@@ -1,8 +1,8 @@
 //! The base: pan with its lip, posts under the board, and the places of the cells and the XIAO.
 use super::*;
 use crate::{
-    board::socket::{BODY, MOUTH, SIZE, SOCKET, TONGUE},
-    seat,
+    board::socket::{EDGE, FACE, SOCKET, TONGUE},
+    grip, seat,
 };
 use anyhow::ensure;
 use cad::{Shape as _, knob, port, union};
@@ -193,43 +193,29 @@ fn clear(site: &Site, base: &mut M, wired: bool) {
     }
 }
 
-/// Air under the body of the USB socket, and round it.
-const UNDER: f64 = 0.17;
+/// Air round the tongue of the board in the wall.
 const AIR: f64 = 0.30;
 
 /// The USB socket of the board: its opening in the rear wall, and what takes the forces of a plug.
 fn outlet(site: &Site, base: &mut M, x: f64) {
-    let (half, rear) = (SIZE[0] + AIR, MOUTH - SIZE[2] + AIR);
-    let low = LOW - BODY - UNDER;
     let floor = site.case.frame.floor(D) - 9.;
-    // A seat of the board on each side, with a cheek at the body below the joints of its legs.
+    // A seat of the board on each side, beside the joints of the legs.
     for s in [-1., 1.] {
-        let b =
-            |a: f64, b: f64, top: f64| between([x + s * a, x + s * b], [86.3, 91.2], [floor, top]);
-        base.add(&(&b(half + 0.65, half + 2.45, LOW - 0.10) + &b(half, half + 1., LOW - 1.0)));
+        let x = [x + s * 5.4, x + s * 7.2];
+        base.add(&between(x, [86.3, 91.2], [floor, LOW - 0.10]));
     }
-    // A rib under its mouth for a cable that hangs. Nothing may stand before the body, which swings in from there.
-    base.add(&block(x - 4.35, x + 4.35, 90.8, 93.6, floor, low));
-    // Room of the body and of the tongue of the board in the wall, which stops a plug that is pulled.
-    // Lower down the wall is thinner outside: 0.25 behind the body leave 0.82 of it.
-    base.cut(&block(x - half, x + half, 90., rear - 0.05, low, LOW));
+    // Room of the tongue of the board in the wall, which stops a plug that is pulled.
+    let (half, end, z) = (TONGUE + AIR, EDGE + AIR + 0.05, LOW - SOCKET);
     base.cut(&block(
-        x - TONGUE - AIR,
-        x + TONGUE + AIR,
+        x - half,
+        x + half,
         90.,
-        rear,
+        end,
         LOW - 0.10,
         BOARD + AIR,
     ));
-    base.cut(&port(
-        x,
-        LOW - SOCKET,
-        10.36,
-        4.22,
-        91.5,
-        keyboard::Y + 3.,
-        1.72,
-    ));
+    base.cut(&grip::usb(x, z, FACE));
+    base.cut(&port(x, z, 10.36, 4.22, 90., keyboard::Y + 3., 1.72));
 }
 
 pub fn base(site: &Site) -> Result<M> {

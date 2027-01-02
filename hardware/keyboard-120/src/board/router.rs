@@ -111,10 +111,10 @@ impl<'a> Library<'a> {
             let shape = format!("(shape (rect B.Cu -{w} -{h} {w} {h}))");
             pin(format!("R{w}x{h}"), shape, q.n, q.at);
         }
-        for (n, at) in &p.foot.legs {
-            let [w, h] = socket::SLOT.map(|v| um(v / 2. + socket::RIM));
+        for &(n, at, long) in &p.foot.legs {
+            let [w, h] = socket::ring(long).map(|v| um(v / 2.));
             let shape = SIDES.map(|l| format!("(shape (rect {l} -{w} -{h} {w} {h}))"));
-            pin("Leg".into(), shape.join(" "), n, *at);
+            pin(format!("Leg{h}"), shape.join(" "), n, at);
         }
         for (n, comb) in ["1", "2"]
             .into_iter()

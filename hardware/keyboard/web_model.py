@@ -130,7 +130,7 @@ def publish(product, dest):
     assert len(doc["meshes"]) == len(layout)
     triangles = sum(len(meshes[node["shape"]].polygons) for node in nodes)
     print(len(layout), "distinct meshes,", triangles, "drawn triangles")
-    assert triangles <= 290000 and path.stat().st_size <= 5500000
+    assert triangles <= 291000 and path.stat().st_size <= 5500000
     # A trial export keeps its table to itself.
     table = ROOT / "hardware" / product / "enclosure"
     if dest.resolve() != PUBLIC.resolve():

@@ -143,9 +143,9 @@ arrow = [{ from = [2, 29, -8], to = [2, 29, 3] }]
 name = "xiao-reset"
 view = [0, 60, 0]
 size = [150, 260]
-show = ["Loose/XIAO/*"]
+show = ["Loose/XIAO Plus/*"]
 thin = ["*/fine/*"]
-label = [{ text = "RESET", at = [[-247.2, 8.9, 1.9]], to = [-40, 0] }]
+label = [{ text = "RESET", at = [[-213.2, 8.9, 1.9]], to = [-40, 0] }]
 
 [[figure]]
 name = "xiao-keys"
@@ -2265,7 +2265,6 @@ cap-1u-left-under = { show = ["R/Cap/B", "R/Cap dots/B"], black = ["R/Cap dots/B
 "cap-2.25u-under" = { show = ["L/Cap/Shift"], view = [-25, -50, 180], size = [146, 200] }
 "cap-4.75u-top" = { show = ["R/Cap/Space"], view = [-25, 40, 0], size = [146, 200] }
 "cap-4.75u-under" = { show = ["R/Cap/Space"], view = [-25, -50, 180], size = [146, 200] }
-part-xiao = { show = ["Loose/XIAO/*"] }
 part-xiao-plus = { show = ["Loose/XIAO Plus/*"] }
 part-4396 = { show = ["Loose/4396/*"] }
 part-board = { show = ["Loose/board/*"], hide = ["Loose/board/fine/Letters back"], black = ["Loose/board/fine/Letters *front"], focus = ["Loose/board/Board"] }

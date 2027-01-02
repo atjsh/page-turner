@@ -244,17 +244,6 @@ fn wires(g: &mut Guide, cuts: &mut Cuts, u: &Unit) -> Result<()> {
     }
     if d.outlet.is_some() {
         let part = |id| u.site.board.parts.iter().find(|p| p.id == id).unwrap();
-        // The legs of the USB socket, seen on the upper side of the board.
-        let usb = part("J2");
-        let legs = usb.foot.pads.iter();
-        let legs = legs.filter(|q| matches!(q.kind, foot::Kind::Slot(..)));
-        for (i, q) in legs.enumerate() {
-            let [a, b, c, e] = usb.rect(q.rect());
-            g.key(
-                format!("J2/Leg/{i}"),
-                &block(a, b, c, e, BOARD, BOARD + 0.05),
-            );
-        }
         let relay = part("K1");
         let [x, y] = relay.place([-2., -1.27]);
         // The white relay is a part of its own beside the white print of the board.

@@ -20,7 +20,7 @@ const ZERO: f64 = 5.;
 /// As in pair.h: the first reading, 10 ms after the load of the start, less the one at rest.
 const NO_RADIO_MV: f64 = -80.;
 /// ms: a start without the DC/DC converter, typing, the last key, the link rests, and the reading.
-/// The wait of the plain XIAO after new cells, 500 ms, lowers it by at most 6 mV more.
+/// The wait of the XIAO after new cells, 500 ms, lowers it by at most 6 mV more.
 const BOOT: f64 = 60.;
 const TYPING: f64 = 600.;
 const LAST: f64 = 1_600.;

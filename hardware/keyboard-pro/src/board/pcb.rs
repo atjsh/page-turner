@@ -4,7 +4,7 @@ use super::{
     foot::{Foot, Kind, TOOLING},
     names,
     router::Tracks,
-    sch,
+    sch, socket,
     text::{n, uuid},
 };
 use crate::P;
@@ -135,10 +135,14 @@ pub fn footprint(f: &Foot, part: Option<&Part>, board: &str) -> String {
         let name = match part {
             // A pin of the sheet without a net.
             Some(q) if q.id == "SW1" && p.n == "3" => " (net \"unconnected-(SW1-C-Pad3)\")".into(),
-            Some(q) => q
-                .nets
-                .get(p.n)
-                .map_or(String::new(), |t| format!(" (net \"{}\")", net(t))),
+            Some(q) => match (
+                q.nets.get(p.n),
+                socket::open(p.n).filter(|_| f.name == socket::NAME),
+            ) {
+                (Some(t), _) => format!(" (net \"{}\")", net(t)),
+                (_, Some(t)) => format!(" (net \"unconnected-({}-{t}-Pad{})\")", q.id, p.n),
+                _ => String::new(),
+            },
             None => String::new(),
         };
         let [x, y, w, h] = [p.x, -p.y, p.w, p.h].map(n);

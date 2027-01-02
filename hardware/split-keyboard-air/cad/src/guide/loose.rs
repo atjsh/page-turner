@@ -116,7 +116,6 @@ fn shift_of(g: &Guide, new: &str, old: &str) -> DVec3 {
 
 /// The parts for the lists at the start.
 pub fn loose(g: &mut Guide, kit: &Kit) -> Result<()> {
-    controller(g, "Loose/XIAO", &kit.xiao, dvec3(0., 10.5, 1.25), false);
     g.floor("Loose/F1/Body", &fuse());
     let leads = [-2.5, 2.5].map(|x| keyboard::cyl(x, 0., 0.25, -16.6, -8.8));
     g.floor("Loose/F1/Leads", &union(&leads));
@@ -128,13 +127,7 @@ pub fn loose(g: &mut Guide, kit: &Kit) -> Result<()> {
         .collect();
     let head = &screw(0., 0., 0.) ^ &block(-3., 3., -3., 3., -3., 0.05);
     g.floor("Loose/Screw", &(&head + &union(&thread)));
-    controller(
-        g,
-        "Loose/XIAO Plus",
-        &kit.xiao,
-        dvec3(34., 10.5, 1.25),
-        true,
-    );
+    controller(g, "Loose/XIAO Plus", &kit.xiao, dvec3(34., 10.5, 1.25));
     copy(g, "Outlet/", "4396/", 66., 0., AS_IS);
     g.parts.retain(|n, _| !n.starts_with("Loose/4396/Joint"));
     copy(g, "Port/Board", "board/Board", 40., -26., AS_IS);

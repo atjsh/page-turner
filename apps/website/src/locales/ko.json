@@ -99,7 +99,7 @@
         "caps": "키캡",
         "slider": "전원 슬라이더",
         "board": "기판",
-        "xiao": "XIAO",
+        "xiao-plus": "XIAO Plus",
         "holder": "배터리 홀더",
         "switch": "키 스위치",
         "cell": "배터리",
@@ -124,7 +124,6 @@
         "door": "배터리 문",
         "covers": "덮개",
         "caps": "키캡",
-        "xiao": "XIAO",
         "xiao-plus": "XIAO Plus",
         "4396": "4396",
         "board": "기판",
@@ -135,8 +134,7 @@
         "stabiliser": "스태빌라이저",
         "screw": "나사",
         "nut": "너트",
-        "cell": "배터리",
-        "diode-1n4148": "키 다이오드"
+        "cell": "배터리"
       },
       "types": {
         "4396": "{{type}} USB-C 단자",

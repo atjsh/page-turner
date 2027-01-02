@@ -51,7 +51,7 @@ const lists: Record<string, List> = {
     ],
     tables: [[
       { picture: 'board' },
-      { picture: 'xiao', of: / A1$/, maker: 'Seeed' },
+      { picture: 'xiao-plus', of: / A1$/, maker: 'Seeed' },
       { picture: 'transistor', of: / Q1$/ },
       { picture: 'resistor', of: / R1$/, show: 'Value, MPN' },
       { picture: 'capacitor-can', of: / C1$/, show: 'Value, MPN' },
@@ -80,8 +80,7 @@ const lists: Record<string, List> = {
       { picture: 'caps', of: /^cap-/ },
     ],
     tables: [[
-      { picture: 'xiao', of: /^left A1$/, maker: 'Seeed' },
-      { picture: 'xiao-plus', of: /^right A1$/, maker: 'Seeed' },
+      { picture: 'xiao-plus', of: / A1$/, maker: 'Seeed' },
       { picture: '4396', of: / A3$/ },
       { picture: 'board', of: / A2$/ },
       { picture: 'power-switch', of: / SW1$/, maker: 'Alps' },
@@ -93,9 +92,7 @@ const lists: Record<string, List> = {
       { picture: 'nut' },
       { picture: 'cell', of: / BT/ },
     ], [
-      { picture: 'diode-1n4148', of: / D\d{3}$/ },
-      { picture: 'diode-bat85s', of: /^board D[12]$/ },
-      { picture: 'diode-bat85s', of: /^board D2[12]$/ },
+      { picture: 'diode-bat85s', of: / D\d+$/ },
       { picture: 'resistor', of: /^board R1$/, show: 'Value, MPN' },
       { picture: 'resistor', of: /^board R3$/ },
       { picture: 'resistor-10k', of: /^board R2$/ },
@@ -131,8 +128,7 @@ const lists: Record<string, List> = {
       { picture: 'nut' },
       { picture: 'cell', of: / BT/ },
     ], [
-      { picture: 'diode-1n4148', of: / D\d{3}$/ },
-      { picture: 'diode-bat85s', of: / D[12]$/ },
+      { picture: 'diode-bat85s', of: / D\d+$/ },
       { picture: 'resistor', of: / R1$/, show: 'Value, MPN' },
       { picture: 'capacitor-can', of: / C1$/, show: 'Value, MPN' },
       { picture: 'capacitor-pillow', of: / C2$/, show: 'Value, MPN' },
@@ -187,8 +183,7 @@ for (const [path, items] of Object.entries(orders)) {
     ],
     tables: [[
       { picture: 'board' },
-      ...split ? [{ picture: 'xiao', of: /^left A1$/, maker: 'Seeed' }] : [],
-      { picture: 'xiao-plus', of: /^(solid|right) A1$/, maker: 'Seeed' },
+      { picture: 'xiao-plus', of: / A1$/, maker: 'Seeed' },
       { picture: 'holder', of: / BT/, show: 'MPN' },
       ...pro ? [{ picture: 'switch' }, { picture: 'stabiliser' }] : [],
       { picture: 'screw' },

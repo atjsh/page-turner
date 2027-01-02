@@ -18,8 +18,8 @@ pub struct Foot {
     pub text: &'static str,
     /// Pads on the underside.
     pub pads: Vec<Pad>,
-    /// Legs soldered into slots through the board, see `socket`.
-    pub legs: Vec<(&'static str, P)>,
+    /// Legs soldered into slots through the board, and the length of these, see `socket`.
+    pub legs: Vec<(&'static str, P, f64)>,
     /// Bare holes: x, y, width, depth.
     pub holes: Vec<[f64; 4]>,
     /// Lines of printing on the underside, and words.

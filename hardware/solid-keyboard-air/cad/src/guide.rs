@@ -42,7 +42,6 @@ pub fn unit<'a>(case: &'a Case, all: &'a Solid) -> Unit<'a> {
             ("D18", 1.09, -3.81),
             ("D19", 1.09, -1.27),
         ],
-        plus: true,
         doors: ["0", "1"],
     }
 }

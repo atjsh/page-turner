@@ -272,22 +272,21 @@ impl Kit {
     }
 }
 
-pub fn controller(g: &mut Guide, name: &str, xiao: &[(String, Mesh)], at: DVec3, plus: bool) {
+/// A XIAO nRF52840 Plus with the pads on its edges.
+pub fn controller(g: &mut Guide, name: &str, xiao: &[(String, Mesh)], at: DVec3) {
     for (part, mesh) in xiao {
         g.floor(format!("{name}/{part}"), placed(mesh.clone(), at, 0.));
     }
-    if plus {
-        let pads = [(-1., 0..6), (1., 3..6)].into_iter().flat_map(|(s, some)| {
-            some.map(move |i| {
-                let (a, b): (f64, f64) = (s * 8.35, s * 8.93);
-                let v = 7.62 - 1.27 - 2.54 * i as f64;
-                block(a.min(b), a.max(b), v - 0.45, v + 0.45, -1.2, 0.04)
-            })
-        });
-        let pads = union(&pads.collect::<Vec<_>>());
-        let at = at.with_y(at.y + 1.525 - 12.);
-        g.floor(format!("{name}/fine/Edge pads"), placed(&pads, at, 0.));
-    }
+    let pads = [(-1., 0..6), (1., 3..6)].into_iter().flat_map(|(s, some)| {
+        some.map(move |i| {
+            let (a, b): (f64, f64) = (s * 8.35, s * 8.93);
+            let v = 7.62 - 1.27 - 2.54 * i as f64;
+            block(a.min(b), a.max(b), v - 0.45, v + 0.45, -1.2, 0.04)
+        })
+    });
+    let pads = union(&pads.collect::<Vec<_>>());
+    let at = at.with_y(at.y + 1.525 - 12.);
+    g.floor(format!("{name}/fine/Edge pads"), placed(&pads, at, 0.));
 }
 
 /// A socket at the switch, and where the diode is soldered to it. The tab nearest to `tab` gets the diode.

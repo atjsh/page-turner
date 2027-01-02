@@ -4,7 +4,7 @@
 #include <dt-bindings/zmk/matrix_transform.h>
 #include <physical_layouts.dtsi>
 
-// Seeed XIAO nRF52840, keys on D1 and D3.
+// Seeed XIAO nRF52840 Plus, keys on D1 and D3.
 / {
     model = "Page Turner";
     compatible = "atjsh,page-turner", "atjsh,xiao-on-cells";

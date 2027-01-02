@@ -1,11 +1,11 @@
 //! Board and bought parts in the case, and the printed slider of the power switch.
 use super::*;
 use crate::{
-    board::foot::socket::{self, BODY, SOCKET},
+    board::foot::socket,
     cut,
     measured::{FOIL, FOOT},
 };
-use keyboard::{cyl, fasteners};
+use keyboard::fasteners;
 
 /// XIAO nRF52840, soldered flat with its face down, its port in the rear wall.
 pub(crate) fn module(x: f64, thickness: f64) -> [(&'static str, M); 3] {
@@ -24,18 +24,21 @@ pub(crate) fn module(x: f64, thickness: f64) -> [(&'static str, M); 3] {
         ),
     ]
 }
-/// The USB socket under the board.
+/// The USB socket under the board, and the joints of its legs.
 fn outlet(x: f64) -> M {
     let z = BOARD_LOW;
-    let mut all = vec![
-        block(x - 5., x + 5., 86.7, 93.35, z - BODY, z),
-        block(x - 4., x + 4., 85.9, 86.8, z - 0.5, z),
-        port(x, z - SOCKET, 8.94, 3.2, 93.3, 94.55, 1.5),
-    ];
-    let legs = socket::legs()
-        .into_iter()
-        .map(|[a, y]| cyl(x + a, y, 0.7, z - 0.5, BOARD_TOP + 0.3));
-    all.extend(legs);
+    let mut all = vec![socket::shell(x, z)];
+    all.extend(socket::legs().into_iter().map(|([a, y], long)| {
+        let [w, h] = socket::ring(long).map(|v| v / 2.);
+        block(
+            x + a - w,
+            x + a + w,
+            y - h,
+            y + h,
+            z - 0.5,
+            BOARD_TOP + 0.05,
+        )
+    }));
     union(&all)
 }
 /// The knob of the power switch at x with the lever at ON.

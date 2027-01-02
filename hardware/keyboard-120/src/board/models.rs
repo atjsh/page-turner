@@ -1,5 +1,6 @@
 //! Simple 3D models of the parts under the board that KiCad has none of, out of blocks, in mm as one looks at the part.
-use super::foot::socket::{SOCKET, socket};
+
+use super::foot::socket::socket;
 
 type Color = [f64; 3];
 const METAL: Color = [0.8, 0.8, 0.82];
@@ -19,13 +20,13 @@ fn block(color: Color, [a, b, c, d, z, t]: [f64; 6]) -> String {
     )
 }
 
+/// The models by name.
 pub fn models() -> [(&'static str, String); 3] {
     let build = |blocks: &[(Color, [f64; 6])]| {
         let blocks = blocks.iter().map(|(c, b)| block(*c, *b));
         "#VRML V2.0 utf8\n".to_owned() + &blocks.collect::<String>()
     };
-    let ([a, b, c, d], deep) = socket().body.expect("a body");
-    let port = 1.6;
+    let ([a, b, c, d], high) = socket().body.expect("a body");
     [
         (
             "xiao-flat",
@@ -37,17 +38,10 @@ pub fn models() -> [(&'static str, String); 3] {
             ]),
         ),
         (
-            "GT-USB-7040C",
+            "USB_C_HRO",
             build(&[
-                (DARK, [a, b, c, d, 0.02, deep]),
-                (
-                    METAL,
-                    [a + 0.1, b - 0.1, c + 1.2, d - 1.4, 0.03, deep + 0.02],
-                ),
-                (
-                    METAL,
-                    [-4.47, 4.47, d, d + 1.2, SOCKET - port, SOCKET + port],
-                ),
+                (METAL, [a, b, c, d, 0.02, high]),
+                (DARK, [a + 0.4, b - 0.4, d, d + 0.02, 0.4, high - 0.4]),
             ]),
         ),
         (

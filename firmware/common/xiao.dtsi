@@ -1,4 +1,4 @@
-// Seeed XIAO nRF52840 and nRF52840 Plus, fed by coin cells on the 3V3 pin or by USB.
+// Seeed XIAO nRF52840 Plus, fed by coin cells on the 3V3 pin or by USB.
 // Only what a keyboard uses is switched on. Included first by the boards of all three products.
 #include <nordic/nrf52840_qiaa.dtsi>
 #include <nordic/nrf52840_partition_uf2_sdv7.dtsi>

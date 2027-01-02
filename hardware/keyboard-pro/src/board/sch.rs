@@ -5,10 +5,9 @@ use anyhow::{Context, Result};
 use std::{collections::BTreeMap, fs};
 
 /// Symbols of every board in Pro.kicad_sym. Its XIAO comes on top, and the parts of a USB outlet beside its socket.
-const USED: [&str; 8] = [
+const USED: [&str; 7] = [
     "R",
     "C",
-    "D",
     "D_Schottky",
     "Battery_Cell",
     "SW_Push",
@@ -21,9 +20,8 @@ const OUTLET: [&str; 2] = ["Polyfuse", "AQY211EH"];
 pub struct Drawing<'a> {
     pub name: &'a str,
     pub title: &'a str,
-    /// Symbols of the XIAO, of the diode of a key and of the USB socket for the left half, this one with its name.
+    /// Symbols of the XIAO and of the USB socket for the left half, this one with its name.
     pub xiao: &'static str,
-    pub diode: &'static str,
     pub outlet: Option<[&'static str; 2]>,
     /// Library of the footprints.
     pub feet: &'static str,
@@ -260,7 +258,7 @@ impl Sheet<'_> {
             let above = [[0., -7.24], [long, -4.7]];
             let beside = [[4.6, -1.27], [6.6, 1.27]];
             self.symbol("SW_Push", part("SW")?, [x + 5.08, y], 0., above);
-            self.symbol(b.diode, part("D")?, [x + 10.16, y + 3.81], 90., beside);
+            self.symbol("D_Schottky", part("D")?, [x + 10.16, y + 3.81], 90., beside);
             self.label(&format!("K_{}", k.id), [x + 10.16, y], 0.);
             if b.keys.iter().any(|q| q.col == k.col && q.row > k.row) || k.row > 0 {
                 self.dot([x, y]);

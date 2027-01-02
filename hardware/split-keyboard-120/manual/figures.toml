@@ -78,16 +78,16 @@ name = "r-board"
 file = "case"
 view = [14, 46, 0]
 size = [440, 360]
-show = ["R/Base", "R/Knob", "R/Nut/*", "R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"]
-hand = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"]
+show = ["R/Base", "R/Knob", "R/Nut/*", "R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"]
+hand = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"]
 move = [
-  { parts = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"], play = ["Board", 0, 1], turn = [[0, 93.95696, 7.19046], [1, 0, 0], -8], by = [0, -5.72408, 17.6747] },
+  { parts = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"], play = ["Board", 0, 1], turn = [[0, 93.95696, 7.19046], [1, 0, 0], -8], by = [0, -5.72408, 17.6747] },
 ]
 arrow = [
   { from = [297.5, 48.72, 26.51], to = [297.5, 48.91, 8.51] },
 ]
 contact = [["R/PCB", "R/Base", 0.0001]]
-focus = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"]
+focus = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Gold", "R/Holder/*"]
 thin = ["R/Gold", "R/fine/*"]
 seconds = 2.3
 
@@ -149,7 +149,7 @@ name = "r-close"
 file = "case"
 view = [14, 44, 0]
 size = [440, 360]
-show = ["R/Base", "R/Knob", "R/Nut/*", "R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Foil/*", "R/Sheet/*", "R/Domes/*", "R/Holder/*", "R/Wire/*", "R/Deck", "R/door nut/*"]
+show = ["R/Base", "R/Knob", "R/Nut/*", "R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Foil/*", "R/Sheet/*", "R/Domes/*", "R/Holder/*", "R/Wire/*", "R/Deck", "R/door nut/*"]
 hand = ["R/Deck", "R/door nut/*"]
 move = [
   { parts = ["R/Deck", "R/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -17], by = [0, -2.25714, 19.89737] },
@@ -188,7 +188,7 @@ name = "r-xiao"
 file = "case"
 view = [17, -46, 180]
 size = [440, 360]
-show = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Letters/1"]
+show = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Letters/1"]
 hand = ["R/XIAO/*"]
 move = [
   { parts = ["R/XIAO/*"], play = ["Up", 0, 1], by = [0, 0.88138, -13.97221] },
@@ -299,7 +299,7 @@ seconds = 2.6
 name = "r-holders"
 view = [18, -50, 180]
 size = [440, 360]
-show = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Holder/*"]
+show = ["R/PCB", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Switch/*", "R/XIAO/*", "R/Holder/*"]
 hand = ["R/Holder/*"]
 move = [
   { parts = ["R/Holder/*"], by = [0, 0.88138, -13.97221] },
@@ -904,7 +904,7 @@ label = [
 name = "r-supply"
 view = [9, -50, 180]
 size = [440, 360]
-show = ["R/PCB", "R/Switch/*", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Letters/1", "R/XIAO/*", "R/Joint/A1 *"]
+show = ["R/PCB", "R/Switch/*", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Letters/1", "R/XIAO/*", "R/Joint/A1 *"]
 frame = ["R/XIAO/*"]
 crop = 7
 focus = ["R/XIAO/*", "R/Joint/A1 12", "R/Joint/A1 13", "R/Joint/A1 14"]
@@ -961,7 +961,7 @@ name = "r-lead-1"
 file = "wires"
 view = [8, -48, 180]
 size = [440, 360]
-show = ["R/PCB", "R/Switch/*", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Letters/1", "R/Holder/0/*", "R/Wire/BT1 *", "R/Joint/BT1 *", "R/Tab/BT1 *"]
+show = ["R/PCB", "R/Switch/*", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Letters/1", "R/Holder/0/*", "R/Wire/BT1 *", "R/Joint/BT1 *", "R/Tab/BT1 *"]
 focus = ["R/Holder/0/*", "R/fine/Pad BT1 *", "R/Wire/BT1 *", "R/Joint/BT1 *"]
 frame = ["R/Holder/0/*", "R/fine/Pad BT1 *"]
 crop = 6
@@ -1001,7 +1001,7 @@ name = "r-lead-2"
 file = "wires"
 view = [8, -48, 180]
 size = [440, 360]
-show = ["R/PCB", "R/Switch/*", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/Leg/*", "R/fine/*", "R/Letters/1", "R/Holder/1/*", "R/Wire/BT2 *", "R/Joint/BT2 *", "R/Tab/BT2 *"]
+show = ["R/PCB", "R/Switch/*", "R/Fitted", "R/K1", "R/Pin1", "R/Socket", "R/fine/*", "R/Letters/1", "R/Holder/1/*", "R/Wire/BT2 *", "R/Joint/BT2 *", "R/Tab/BT2 *"]
 focus = ["R/Holder/1/*", "R/fine/Pad BT2 *", "R/Wire/BT2 *", "R/Joint/BT2 *"]
 frame = ["R/Holder/1/*", "R/fine/Pad BT2 *"]
 crop = 6
@@ -1043,16 +1043,6 @@ label = [
   { text = "D13", at = ["R/Joint/A1 D13"], to = [54, 0] },
   { text = "D17", at = ["R/Joint/A1 D17"], to = [54, 0] },
 ]
-
-[[figure]]
-name = "r-legs"
-view = [21, 42, 0]
-size = [440, 360]
-show = ["R/PCB", "R/Gold", "R/Leg/*", "R/Socket"]
-frame = ["R/Leg/*"]
-crop = 12
-focus = ["R/Leg/*", "R/Socket"]
-black = ["R/Leg/*"]
 
 [[figure]]
 name = "singles"
@@ -1242,6 +1232,6 @@ show = ["R/Door/0"]
 show = ["R/PCB", "R/Gold"]
 size = [120, 90]
 
-[table."part-xiao"]
+[table."part-xiao-plus"]
 show = ["L/XIAO/*"]
 view = [-22, -42, 180]

@@ -107,9 +107,8 @@ pub struct Unit<'a> {
     pub port: f64,
     /// Side of the wall beside the XIAO. Wires leave it the other way.
     pub wall: Option<f64>,
-    /// The pads on the edges of a XIAO Plus that have a wire: name, side and row, D0 is row 0.
+    /// The pads on the edges of the XIAO Plus that have a wire: name, side and row, D0 is row 0.
     pub edge: &'a [(&'a str, f64, f64)],
-    pub plus: bool,
     /// Names of the prints of the battery doors.
     pub doors: [&'static str; 2],
 }
@@ -185,7 +184,7 @@ impl Unit<'_> {
             g.key(format!("{s}/Nut out/{i}"), &b.nut.translate(0., 7., 0.));
         }
         let at = dvec3(self.port, frame.rear() - 1.525, 2.72);
-        controller(g, &format!("{s}/XIAO"), &kit.xiao, at, self.plus);
+        controller(g, &format!("{s}/XIAO"), &kit.xiao, at);
     }
 
     /// The wires as they leave the XIAO.

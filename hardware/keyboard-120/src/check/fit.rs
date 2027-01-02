@@ -136,7 +136,7 @@ fn plug_and_viewer_coordinates() {
     };
     assert_eq!(at(case::MOUTH, case::THIN + case::AXIS), [4698., 43366.]);
     assert_eq!(at(case::MOUTH, case::THICK + case::AXIS), [4700., 40372.]);
-    assert_eq!(at(socket::MOUTH, socket::SOCKET), [4709., 48698.]);
+    assert_eq!(at(socket::MOUTH, socket::SOCKET), [4705., 56183.]);
 }
 
 /// Only the underside changes with the thicker XIAO.

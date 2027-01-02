@@ -69,7 +69,7 @@ pub fn port(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
         let d = if side.abs() == 1. { 1.5 } else { 0.9 };
         g.floor(format!("Reach/Joint/{n}"), &blob(a, d));
     }
-    controller(g, "Reach/XIAO", &kit.xiao, dvec3(rx, ry, 2.72), true);
+    controller(g, "Reach/XIAO", &kit.xiao, dvec3(rx, ry, 2.72));
     board::parts(g);
     outlet(g, wires)?;
     board::letters(g)?;
@@ -254,7 +254,6 @@ pub fn power_wires(g: &mut Guide, kit: &Kit, wires: &[Wire]) -> Result<()> {
         "Reach left/XIAO",
         &kit.xiao,
         dvec3(37., reach()[1], 2.72),
-        false,
     );
     Ok(())
 }

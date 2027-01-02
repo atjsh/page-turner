@@ -6,7 +6,7 @@ import { codes } from './keyboard';
 import { behind, tilt, viewer, xiao } from './keyboard-120';
 
 // The three USB-C openings, all at the rear: one on each controller, and the outlet that feeds the left half.
-const [LEFT, OUTLET, RIGHT]: Point[] = [xiao(-141.68), [-0.96, 47.09, 4.87], xiao(141.69)];
+const [LEFT, OUTLET, RIGHT]: Point[] = [xiao(-141.68), [-0.96, 47.05, 5.62], xiao(141.69)];
 const cables: Record<string, Cable> = {
   'computer right': { ports: [RIGHT], by: [behind(RIGHT, 200)], tilt },
   'computer left': { ports: [LEFT], by: [behind(LEFT, 200)], tilt },

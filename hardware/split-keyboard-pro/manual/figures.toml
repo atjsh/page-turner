@@ -301,16 +301,6 @@ black = ["board-R/Silkscreen"]
 label = [{ text = "J2", at = [["outlet-R/Connector shield", [0.5, 1, 0.5]]], to = [60, -30] }]
 
 [[figure]]
-name = "legs"
-view = [21, 42, 0]
-size = [440, 360]
-show = ["board-R/Green resist", "board-R/Solder finish", "J2/Leg/*"]
-frame = ["J2/Leg/*"]
-crop = 12
-focus = ["J2/Leg/*"]
-black = ["J2/Leg/*"]
-
-[[figure]]
 name = "join-right-1"
 view = [180, -87, 0]
 size = [320, 320]
@@ -1023,7 +1013,7 @@ arrow = [{ from = [241.5725, 57.7, 29], to = [233.4725, 57.7, 6.6] }]
 "part-deck" = { show = ["deck-R/*"], size = [120, 90] }
 "part-base" = { show = ["base-R/*"], size = [120, 90] }
 "part-board" = { show = ["board-R/Green resist", "board-R/Package", "outlet-R/*", "socket-R*"], view = [-25, -46, 180], size = [120, 90] }
-"part-xiao" = { show = ["controller-L/*"], hide = ["controller-L/Solder finish"] }
+"part-xiao-plus" = { show = ["controller-L/*"], hide = ["controller-L/Solder finish"] }
 "cap-3.25u-top" = { show = ["keycap-L44/White nylon"], view = [-25, 40, 0], size = [78, 110] }
 "cap-3.25u-under" = { show = ["keycap-L44/White nylon"], view = [-25, -50, 180], size = [78, 110] }
 "cap-4.75u-top" = { show = ["keycap-R40/White nylon"], view = [-25, 40, 0], size = [114, 110] }

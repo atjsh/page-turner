@@ -68,7 +68,7 @@ pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets>
             Line::Dome => "A3",
         };
         fitted.extend([
-            (socket, "GT-USB-7040C", "C5447091"),
+            (socket, "TYPE-C-31-M-12", "C165948"),
             ("F1", "0.16A 30V", "C369156"),
             ("K1", "AQY211EHAX", "C129282"),
             ("R2", "10k", "C17414"),
@@ -81,12 +81,13 @@ pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets>
             ("A", "R3.1 K1.1"),
             ("5V", "F1.1"),
             ("FUSED", "F1.2 K1.4"),
-            ("OUT", "K1.3 J2.V R2.2"),
-            ("GND", "J2.G K1.2 R2.1"),
+            ("OUT", "K1.3 J2.A4 J2.A9 R2.2"),
+            ("GND", "J2.A1 J2.A12 J2.SH K1.2 R2.1"),
             ("D4", "D21.2"),
-            ("CC1", "J2.CC1 D21.1"),
+            ("CC1", "J2.A5 D21.1"),
             ("D5", "D22.2"),
-            ("CC2", "J2.CC2 D22.1"),
+            ("CC2", "J2.B5 D22.1"),
+            ("NC", "J2.A6 J2.A7 J2.A8 J2.B6 J2.B7 J2.B8"),
         ] {
             connect(&mut map, net, &pins.replace("J2", socket));
         }
@@ -94,12 +95,8 @@ pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets>
     for (id, value, lcsc) in fitted {
         field(parts.take(id, value)?, "LCSC", lcsc)?;
     }
-    let (plus, first) = match side {
-        Side::Left => ("", 0),
-        Side::Right => (" Plus", 6),
-        Side::Whole => (" Plus", 0),
-    };
-    parts.take("A1", &format!("XIAO nRF52840{plus}"))?;
+    let first = if side == Side::Right { 6 } else { 0 };
+    field(parts.take("A1", "XIAO nRF52840 Plus")?, "MPN", "102010672")?;
 
     let firmware = root.join("../../firmware");
     let (product, matrix) = match side {
@@ -138,9 +135,9 @@ pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets>
         // The parts of a board are counted along the rows, the left side first.
         order.sort_by_key(|(key, _)| &key.side);
     }
-    let (switch, diode) = match line {
-        Line::Pro => ("C41430893", ["1N4148W", "C81598"]),
-        Line::Dome => ("", ["BAT54W", "C7502705"]),
+    let switch = match line {
+        Line::Pro => "C41430893",
+        Line::Dome => "",
     };
     let mut n = 0;
     for (key, place) in order {
@@ -160,9 +157,9 @@ pub fn nets(doc: &Document, root: &Path, line: Line, side: Side) -> Result<Nets>
             switch,
         )?;
         field(
-            parts.take(&format!("D{}", 101 + n), diode[0])?,
+            parts.take(&format!("D{}", 101 + n), "BAT54W")?,
             "LCSC",
-            diode[1],
+            "C7502705",
         )?;
         key_pins(&mut map, id, n, r, c - first);
         n += 1;

@@ -11,7 +11,7 @@ use crate::{
     mx::{self, BOARD, PLATE, THICK},
 };
 use anyhow::{Context, Result};
-use cad::{BoardSolid as _, M, Shape as _, artwork, block, glb::Mesh, port, union};
+use cad::{BoardSolid as _, M, Shape as _, artwork, block, glb::Mesh, union};
 use glam::dvec3;
 use keyboard::{
     Frame, PORT_Z,
@@ -257,11 +257,9 @@ pub fn mouth(
 
 /// The USB socket under the board.
 fn outlet(model: &mut Model, unit: &Unit, x: f64) {
-    let solids = mouth(&unit.site.case.frame, LOW, x, socket::SOCKET, |axis, z| {
-        let [half, long, out] = socket::SIZE;
-        let (y, rear) = (socket::MOUTH - long, socket::MOUTH - out);
-        let body = block(x - half, x + half, y, rear, z - socket::BODY, z);
-        &body + &port(x, axis, 8.94, 3.2, rear - 0.05, socket::MOUTH, 1.5)
+    let frame = &unit.site.case.frame;
+    let solids = mouth(frame, LOW, x, socket::SOCKET, |_, low| {
+        socket::shell(x, low)
     });
     let id = format!("outlet-{}", unit.site.design.side);
     let at = tilted([x, 0., 0.], 0.);

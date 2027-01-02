@@ -68,20 +68,6 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
         }
         if id == "A3" {
             g.key(format!("{s}/Socket"), &u.others["outlet"]);
-            for (i, (_, at)) in p.foot.legs.iter().enumerate() {
-                let [x, y] = p.place(*at);
-                g.key(
-                    format!("{s}/Leg/{i}"),
-                    &block(
-                        x - 0.65,
-                        x + 0.65,
-                        y - 1.,
-                        y + 1.,
-                        BOARD_TOP,
-                        BOARD_TOP + 0.05,
-                    ),
-                );
-            }
         }
     }
     g.key(format!("{s}/Fitted"), Mesh::joined(small));

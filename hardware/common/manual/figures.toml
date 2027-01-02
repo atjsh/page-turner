@@ -21,7 +21,6 @@ toothpick = { show = ["Toothpick/*"] }
 pencil = { show = ["Pencil/*"], black = ["Pencil/Lead"] }
 pen = { show = ["Pen/*"] }
 grease = { show = ["Grease/*"] }
-diode-1n4148 = { show = ["1N4148/*"] }
 diode-bat85s = { show = ["BAT85S/*"] }
 resistor = { show = ["330/*"] }
 resistor-10k = { show = ["10k/*"] }

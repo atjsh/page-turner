@@ -197,7 +197,7 @@ fn pads(doc: &Document, side: Side) -> Result<Pads> {
 /// Symbol of its XIAO in Carrier.kicad_sym.
 pub fn xiao(side: Side) -> &'static str {
     match side {
-        Side::Left => "XIAO_nRF52840_Standard_Wired",
+        Side::Left => "XIAO_nRF52840_Plus_Left",
         Side::Right => "XIAO_nRF52840_Plus_Wired",
         Side::Whole => "XIAO_nRF52840_Plus_All",
     }
@@ -305,12 +305,12 @@ pub fn label(side: Side, key: &Key) -> String {
 
 pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
     let mut parts = Parts::read(doc);
-    let (offset, count, module_value) = match side {
-        Side::Right => (6, 34, "XIAO nRF52840 Plus"),
-        Side::Left => (0, 28, "XIAO nRF52840"),
-        Side::Whole => (0, 60, "XIAO nRF52840 Plus"),
+    let (offset, count) = match side {
+        Side::Right => (6, 34),
+        Side::Left => (0, 28),
+        Side::Whole => (0, 60),
     };
-    parts.take("A1", module_value)?;
+    field(parts.take("A1", "XIAO nRF52840 Plus")?, "MPN", "102010672")?;
     let mut map = power(&mut parts, side)?;
     let firmware = root.join("../../firmware");
     let (text, positions, matrix) = if side == Side::Whole {
@@ -354,7 +354,7 @@ pub fn wiring(doc: &Document, root: &Path, side: Side) -> Result<usize> {
         field(switch, "ID", id)?;
         field(switch, "MPN", "CPG1353S01D01-07")?;
         field(switch, "Socket", "CPG135001S30")?;
-        parts.take(&diode, "1N4148")?;
+        field(parts.take(&diode, "BAT85S")?, "MPN", "BAT85S-TAP")?;
         key_pins(&mut map, id, position, r, c - offset);
         used += 1;
     }

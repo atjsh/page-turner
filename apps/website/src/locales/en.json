@@ -99,7 +99,7 @@
         "caps": "Keycap",
         "slider": "Power slider",
         "board": "Board",
-        "xiao": "XIAO",
+        "xiao-plus": "XIAO Plus",
         "holder": "Battery holder",
         "switch": "Key switch",
         "cell": "Battery",
@@ -124,7 +124,6 @@
         "door": "Battery door",
         "covers": "Cover",
         "caps": "Keycap",
-        "xiao": "XIAO",
         "xiao-plus": "XIAO Plus",
         "4396": "4396",
         "board": "Board",
@@ -135,8 +134,7 @@
         "stabiliser": "Stabiliser",
         "screw": "Screw",
         "nut": "Nut",
-        "cell": "Battery",
-        "diode-1n4148": "Key diode"
+        "cell": "Battery"
       },
       "types": {
         "4396": "{{type}} USB-C port",

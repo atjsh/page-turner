@@ -77,7 +77,6 @@ pub fn unit<'a>(r: usize, case: &'a Case, all: &'a Half) -> Unit<'a> {
                 ("D17", 1.09, -6.35),
             ],
         ][r],
-        plus: r == 1,
         // Both inner doors use the same print.
         doors: [["L", "inner"], ["inner", "R"]][r],
     }

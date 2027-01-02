@@ -6,6 +6,8 @@ pub mod caps;
 pub mod case;
 pub mod check;
 pub mod cli;
+#[path = "../../keyboard-se/grip.rs"]
+pub mod grip;
 pub mod guide;
 pub mod mx;
 pub mod prints;

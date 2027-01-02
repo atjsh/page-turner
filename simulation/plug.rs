@@ -70,17 +70,17 @@ const PORTS: [Port; 25] = [
     port("Split-Air-R", false, 0.077, 0.077, -0.04191, 4.825, 73., INF),
     port("Solid-Pro", false, 0.090, 0.090, -0.04191, 4.325, 0., INF),
     port("Split-Air-4396", false, 0.077, 0.17, -0.04191, 4.825, 73., 145.),
-    port("Split-Pro-GT", false, 0.100, 0.100, 0.01047, 5.78, 73., 144.),
+    port("Split-Pro-outlet", false, 0.100, 0.19, 0.01047, 6.53, 73., 144.),
     port("Split-Pro-L", false, 0.090, 0.090, -0.04191, 4.325, 58., INF),
     port("Split-Pro-R", false, 0.090, 0.090, -0.04191, 4.325, 72., 144.),
-    // keyboard_120::desk(frame.level(...)) at y=82.40+12.004 for both XIAOs and 94.55 for GT.
+    // keyboard_120::desk(frame.level(...)) at y=82.40+12.004 for both XIAOs and 94.55 for the outlet.
     port("Solid-120", false, -0.055, -0.055, 0.01047, 4.3366, 0., INF),
     port("Split-120-L", false, -0.055, -0.055, 0.01047, 4.3366, 56., INF),
     port("Split-120-R", false, -0.055, -0.055, 0.01047, 4.3366, 70., 142.65),
     port("Solid-120-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 0., INF),
     port("Split-120-L-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 56., INF),
     port("Split-120-R-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 70., 142.65),
-    port("Split-120-GT", false, 0.086, 0.086, 0.01047, 4.8698, 73., 142.65),
+    port("Split-120-outlet", false, 0.086, 0.19, 0.01047, 5.6183, 73., 142.65),
     port("Page-Turner", false, -0.50, -0.50, 0., 4.775, 10., INF),
 ];
 const fn port(
@@ -152,7 +152,7 @@ fn trial(p: Port, g: Grip, after: bool) {
     // Seeed XIAO nRF52840 v15 STEP: CHAMFER9 to CUT-EXTRUDE5 = 12.004 - 6.704.
     // A short receptacle needs the physical stop here, not the system reference.
     let xiao =
-        level && p.name != "Split-Air-4396" || p.name.contains("120") && !p.name.ends_with("GT");
+        level && p.name != "Split-Air-4396" || p.name.contains("120") && !p.name.ends_with("outlet");
     let depth = if xiao { 5.30 } else { 6.20 };
     let raised = p.name.contains("120");
     let tilt = if level {

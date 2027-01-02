@@ -223,11 +223,7 @@ impl<'a> Scene<'a> {
     /// Controller, power switch and the shared board.
     fn rear(&mut self, unit: &Unit) {
         let (side, case) = (self.side(), self.case());
-        let lands = if unit.plus {
-            to_solid(&self.source(&format!("{side}/XIAO/fine/Edge pads")))
-        } else {
-            M::empty()
-        };
+        let lands = to_solid(&self.source(&format!("{side}/XIAO/fine/Edge pads")));
         let joints = self.names(&[&format!("{side}/Joint/XIAO/")]);
         let solder: Vec<_> = joints
             .iter()

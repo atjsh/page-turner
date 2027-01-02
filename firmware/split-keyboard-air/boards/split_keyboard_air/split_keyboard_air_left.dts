@@ -4,7 +4,7 @@
 #include <common/nordic/nrf52840_uf2_boot_mode.dtsi>
 #include "split_keyboard_air.dtsi"
 
-// Left half: XIAO nRF52840, rows on D0 to D4, columns on D5 to D10, diodes towards the rows.
+// Left half: XIAO nRF52840 Plus, rows on D0 to D4, columns on D5 to D10, diodes towards the rows.
 / {
     model = "Split Keyboard Air, left";
     compatible = "atjsh,split-keyboard-air", "atjsh,xiao-on-cells";

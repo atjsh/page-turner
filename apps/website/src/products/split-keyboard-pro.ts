@@ -7,12 +7,12 @@ import { viewer } from './keyboard-pro';
 import { half as air } from './split-keyboard-air';
 
 // The three USB-C openings, all at the rear: one on each controller, and the outlet that feeds the left half.
-const port = (x: number, y = 47.3): Point => [x, y, 4.33];
-const [LEFT, OUTLET, RIGHT] = [port(-144.45), port(-0.26), port(144.08)];
+const port = (x: number, y = 47.3, z = 4.33): Point => [x, y, z];
+const [LEFT, OUTLET, RIGHT] = [port(-144.45), port(-0.26, 47.2, 6.53), port(144.08)];
 const cables: Record<string, Cable> = {
   'computer right': { ports: [RIGHT], by: [port(144.08, 200)] },
   'computer left': { ports: [LEFT], by: [port(-144.45, 200)] },
-  halves: { ports: [OUTLET, LEFT], by: [port(-0.26, 112), port(-144.45, 112)] },
+  halves: { ports: [OUTLET, LEFT], by: [port(-0.26, 112, 6.53), port(-144.45, 112)] },
 };
 
 /** Those of Air but for the switches. */

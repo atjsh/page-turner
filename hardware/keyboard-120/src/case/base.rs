@@ -1,12 +1,11 @@
 //! The base: floor, walls and the posts under the board.
 use super::*;
-use crate::board::foot::socket::{BODY, SOCKET};
+use crate::board::foot::socket::{EDGE, FACE, SOCKET, TONGUE};
 use keyboard::{cyl, fasteners, seats};
+use keyboard_pro::grip;
 
 /// Thicker floor between the cells and the XIAO: from y, to y, thickness.
 const FLOOR: [f64; 3] = [34., 70., 1.5];
-/// Air under the body of the USB socket.
-const UNDER: f64 = 0.17;
 
 /// Lip of the base between the wall and the deck.
 fn lip(case: &Case) -> M {
@@ -72,10 +71,12 @@ pub fn base(site: &Site) -> M {
     base.cut(&behind(x - 0.3, x + 1.8, -1.6, 0.1));
     base.cut(&knob::opening(x, BOARD_LOW - SWITCH_DROP, 91., end));
     if let Some(x) = design.outlet {
-        base.cut(&port(x, BOARD_LOW - SOCKET, 10.36, 4.22, 91.5, end, 1.72));
-        base.cut(&behind(x - 5.35, x + 5.35, -BODY - UNDER, 0.));
-        base.cut(&behind(x - 6.3, x + 6.3, -0.1, BOARD));
-        base.cut(&frame.from_floor(&block(x - 5.45, x + 5.45, 86.2, 90.3, 0.8, 3.)));
+        // The tongue of the board in the wall, the seat of a plug, and the opening.
+        let (half, axis) = (TONGUE + 0.35, BOARD_LOW - SOCKET);
+        let (low, top) = (BOARD_LOW - 0.1, BOARD_TOP);
+        base.cut(&block(x - half, x + half, 90., EDGE + 0.4, low, top));
+        base.cut(&grip::usb(x, axis, FACE));
+        base.cut(&port(x, axis, 10.36, 4.22, 90., end, 1.72));
     }
     base.add(&rear::wall(site));
     base.simplify(0.001)
@@ -106,10 +107,8 @@ fn stands(site: &Site) -> Vec<M> {
     add(x - 7., x + 7., 70.8, 74., 3.5);
     if let Some(x) = design.outlet {
         // A seat on each side of the socket takes the push of a plug from the side and from above.
-        add(x - 7.45, x - 5.95, 86., 91., 0.);
-        add(x + 6.15, x + 7.95, 86., 91., 0.);
-        // Under its front, so that the case takes the pull of a hanging cable.
-        add(x - 4.35, x + 4.35, 90.8, 93., BODY + UNDER);
+        add(x - 7.45, x - 5.45, 86., 91., 0.);
+        add(x + 5.45, x + 7.45, 86., 91., 0.);
     }
     let posts = design.screws.iter();
     stands.extend(posts.map(|&([x, y], pass)| {
