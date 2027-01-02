@@ -513,14 +513,34 @@ pub fn compact(centre: P, input: P, output: Option<P>) -> Vec<Part> {
     p
 }
 
-/// Short BOOT to ground through this resistor at power-up for ROM recovery.
-pub fn bootsel(parts: &mut Vec<Part>, at: P) {
-    let probe = parts
-        .iter_mut()
-        .find(|p| p.id == "TP6")
-        .expect("CS test pad");
-    probe.pads[0].net = "BOOT";
-    parts.push(passive("R26", "1k", "BOOT", "CS", at));
+/// The button that starts the boot ROM when it is held while the power comes on. Beside the processor on the side of
+/// the parts, open to a finger or a pen while the board is out of the case.
+pub const BUTTON: &str = "SW1";
+/// Its body, cover and stem: width and height from the board. The stem moves by 0.2 and is round.
+pub const BUTTON_SHAPE: [[f64; 2]; 3] = [[5.1, 0.9], [3.8, 1.2], [2.0, 1.5]];
+
+/// BOOT to ground through the button and a resistor at the chip select of the flash.
+pub fn bootsel(parts: &mut Vec<Part>, button: P, resistor: P) {
+    parts.retain(|p| p.id != "TP6");
+    parts.push(passive("R26", "1k", "BOOT", "CS", resistor));
+    let lands = [
+        ("1", "BOOT", -3., 1.875),
+        ("1", "BOOT", 3., 1.875),
+        ("2", "GND", -3., -1.875),
+        ("2", "GND", 3., -1.875),
+    ];
+    let [[wide, _], _, [_, high]] = BUTTON_SHAPE;
+    parts.push(chip(
+        BUTTON,
+        "TS-1187A-B-A-B",
+        "TS1187",
+        "C318884",
+        button,
+        [wide, wide, high],
+        lands
+            .map(|(n, net, x, y)| pad(n, net, [x, y], [1., 0.75]))
+            .into(),
+    ));
 }
 
 /// One USB host connection, GPIO 0–7 for rows and 8–15 for columns.

@@ -6,6 +6,12 @@ pub use shared::*;
 pub const SOCKET: &str = "CPG135001S30";
 /// Middle of the processor.
 pub const CPU: [P; 3] = [[88.5, 14.2], [146., 14.2], [USB[SOLID] - 2., 14.2]];
+/// Middle of the BOOT button from the processor, and whether its leads run from front to rear.
+pub const BUTTON_AT: [(P, bool); 3] = [
+    ([-12.75, 5.5], true),
+    ([-4.5, 11.], false),
+    ([-4.5, 10.5], false),
+];
 /// Places of the parts of the ports, between the sockets.
 pub const MOVED: [&[(&str, P)]; 2] = [
     &[

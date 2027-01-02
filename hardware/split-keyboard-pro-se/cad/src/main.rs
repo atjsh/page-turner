@@ -1,5 +1,7 @@
 //! cargo run --release -p split-keyboard-pro-se-cad -- [--solid] prints | check | caps
 mod board;
+#[path = "../../../keyboard-se/button.rs"]
+mod button;
 mod case;
 
 #[path = "../../../keyboard-se/pcb.rs"]
@@ -112,12 +114,12 @@ mod tests {
 
     #[test]
     fn all_components_are_placed() -> Result<()> {
-        for (r, count) in [103, 131, 153].into_iter().enumerate() {
+        for (r, count) in [104, 132, 154].into_iter().enumerate() {
             let b = board::Board::new(r)?;
             let fitted = b.parts.iter().filter(|p| !p.lcsc.is_empty()).count();
             assert_eq!(fitted, count);
             for p in &b.parts {
-                if p.id.starts_with("SW") {
+                if p.id.starts_with("SW") && p.id != se::BUTTON {
                     assert_eq!(p.lcsc, "C41430893");
                 }
                 if p.pads.iter().any(|q| !q.n.is_empty()) && !p.id.starts_with("TP") {

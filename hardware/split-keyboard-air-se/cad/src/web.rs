@@ -1,9 +1,11 @@
 //! Parts for the two guides and the website viewer, in the same frames as the Air.
 use crate::{
     board::electronics,
+    button,
     case::{self, Half},
     places::*,
     plan,
+    se::BUTTON,
 };
 use anyhow::Result;
 use cad::{glb::Mesh, *};
@@ -61,9 +63,16 @@ fn board(r: usize) -> Vec<(&'static str, M)> {
             pads.push(block(a, b, c, d, -THICK - 0.04, -THICK));
         }
     }
+    let mut press = vec![];
     for p in electronics(r) {
         let ([x, y], [w, d, h]) = (p.at, p.body);
-        if !p.id.starts_with('J') && h > 0. {
+        if p.id == BUTTON {
+            press.extend(
+                ["Button", "Stem"]
+                    .into_iter()
+                    .zip(button::solids(&p, -THICK)),
+            );
+        } else if !p.id.starts_with('J') && h > 0. {
             parts.push(block(
                 x - w / 2.,
                 x + w / 2.,
@@ -86,6 +95,7 @@ fn board(r: usize) -> Vec<(&'static str, M)> {
         ("Tongue", opening(6.55, 0.68, -5., -0.65, 0.32)),
         ("Components", union(&parts)),
     ];
+    all.extend(press);
     if r != SOLID {
         all.push(("Jack", plan::link(r)));
     }
@@ -113,16 +123,6 @@ pub fn guide(sides: &[usize]) -> Result<()> {
         g.key(format!("{s}/Deck"), &h.deck);
         g.key(format!("{s}/Base"), &h.base);
         let socket = socket();
-        for p in electronics(r)
-            .into_iter()
-            .filter(|p| matches!(p.id.as_str(), "TP1" | "TP6"))
-        {
-            let [x, y] = p.at;
-            g.key(
-                format!("{s}/{}", p.id),
-                &block(x - 0.5, x + 0.5, y - 0.5, y + 0.5, -THICK - 0.06, -THICK),
-            );
-        }
         keyboard::guide::desk::gaps(&mut g, s, [0.725, h.case.width - 0.725]);
         let [x, y] = ring(r);
         if r == 1 {
@@ -277,7 +277,11 @@ pub fn write(sides: &[usize]) -> Result<()> {
             ("Green resist", q("Board")),
             ("Solder finish", q("Pads")),
             ("Package", Mesh::joined(black)),
-            ("Connector shield", q("USB")),
+            (
+                "Connector shield",
+                Mesh::joined(vec![q("USB"), q("Button")]),
+            ),
+            ("Gold flash", q("Stem")),
         ];
         let id = format!("board-{s}");
         scene.model.add(

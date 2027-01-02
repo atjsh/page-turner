@@ -1,5 +1,5 @@
 //! The key boards with everything they carry on the underside. x to the right, y to the rear, seen from above.
-use super::{CPU, MOVED, MX, PLACED, SOCKET, TITLES, input, route};
+use super::{BUTTON_AT, CPU, MOVED, MX, PLACED, SOCKET, TITLES, input, route};
 use crate::{pcb, places::*, plan, planes, se, sheet};
 use anyhow::{Result, ensure};
 use keyboard::keys::Key;
@@ -20,13 +20,12 @@ use std::{
 const TURNED: [&str; 9] = ["R4", "R5", "C8", "C10", "C11", "C12", "C13", "C14", "C17"];
 
 /// Parts that stand elsewhere round the processor, from its middle.
-const BESIDE: [(&str, P); 15] = [
+const BESIDE: [(&str, P); 14] = [
     ("U2", [8.6, -1.9]),
     ("C8", [5.6, -0.5]),
     ("C10", [5.6, -3.9]),
     ("C17", [3.4, -5.9]),
     ("TP5", [1., -7.]),
-    ("TP6", [3., -7.]),
     ("TP3", [-8.6, 3.2]),
     ("TP4", [-8.6, 4.8]),
     ("R3", [-6.0, 3.0]),
@@ -106,7 +105,7 @@ pub fn offset(r: usize) -> f64 {
     if r == SOLID { USB[r] - USB[1] } else { 0. }
 }
 
-/// Processor, BOOTSEL pads and ports.
+/// Processor, BOOT button and ports.
 pub fn electronics(r: usize) -> Vec<Part> {
     let port = [USB[r], MOUTH[r]];
     let mut all = if r == SOLID {
@@ -114,7 +113,9 @@ pub fn electronics(r: usize) -> Vec<Part> {
     } else {
         split(r, port)
     };
-    se::bootsel(&mut all, CPU[r]);
+    let (from, turned) = BUTTON_AT[r];
+    let button = [CPU[r][0] + from[0], CPU[r][1] + from[1]];
+    se::bootsel(&mut all, button, CPU[r]);
     for p in &mut all {
         if TURNED.contains(&p.id.as_str()) {
             let first = p.pads[0].net;
@@ -136,6 +137,9 @@ pub fn electronics(r: usize) -> Vec<Part> {
             .find(|(id, _)| *id == p.id)
         {
             p.at = [at[0] + offset(r), at[1]];
+        }
+        if p.id == se::BUTTON && turned {
+            quarter(p, "TS1187_90");
         }
         if r == 0 && MX && p.id == "J2" {
             quarter(p, "HRO16_90");
@@ -386,7 +390,7 @@ impl Board {
             cuts: &self.cuts,
             parts: &self.parts,
             keepouts: &[],
-            names: vec![],
+            names: vec![("BOOT".into(), label(self), true)],
         }
     }
     fn sheet(&self) -> String {
@@ -632,6 +636,30 @@ pub fn rooms(b: &Board) -> Vec<(String, plan::Rect, bool)> {
     }
     out
 }
+/// Place for the name of the button: the nearest one without pads, parts and holes.
+fn label(b: &Board) -> P {
+    let [x, y] = b.part(se::BUTTON).at;
+    let taken: Vec<_> = rooms(b)
+        .into_iter()
+        .map(|p| p.1)
+        .chain(real(b.r).flat_map(plan::stand))
+        .collect();
+    let free = |&[u, v]: &P| {
+        let gap = |q: &plan::Rect| {
+            let (across, along) = ((q[0] - u).max(u - q[1]), (q[2] - v).max(v - q[3]));
+            (across - 1.7).max(along - 0.6)
+        };
+        taken.iter().all(|q| gap(q) > 0.15)
+    };
+    let steps = |n: i32| (-n..=n).map(|i| 0.25 * f64::from(i));
+    let spots = steps(32).flat_map(|u| steps(32).map(move |v| [u, v]));
+    let way = |p: &P| (p[0] - x).hypot(p[1] - y);
+    spots
+        .map(|[u, v]| [x + u, y + v])
+        .filter(free)
+        .min_by(|p, q| way(p).total_cmp(&way(q)))
+        .expect("room for a name")
+}
 /// Parts that lie on each other or on a hole.
 fn crowded(b: &Board) -> Vec<String> {
     let all = rooms(b);
@@ -672,7 +700,10 @@ fn crowded(b: &Board) -> Vec<String> {
     {
         for q in p.pads.iter().filter(|q| q.drill.is_none()) {
             let [a, c] = [p.at[0] + q.at[0], p.at[1] + q.at[1]];
-            for (name, [x, y, u, v], _) in all.iter().filter(|(id, _, _)| !id.starts_with("SW")) {
+            for (name, [x, y, u, v], _) in all
+                .iter()
+                .filter(|(id, _, _)| id == se::BUTTON || !id.starts_with("SW"))
+            {
                 let gap = ((a - y).max(x - a) - q.size[0] / 2.)
                     .max(0.)
                     .hypot(((c - v).max(u - c) - q.size[1] / 2.).max(0.));
@@ -706,6 +737,9 @@ fn turn(p: &Part) -> i32 {
 
     let zero: &[(&str, f64, f64)] = match p.foot {
         "SOD123" | "SOD123_90" | "SOD123_270" => &[("1", -1.635, 0.), ("2", 1.635, 0.)],
+        // Leads to the left and the right. Both halves of the part are alike.
+        "TS1187" => return 0,
+        "TS1187_90" => return 90,
         _ => {
             return match p.id.as_str() {
                 "U5" if p.foot == "SOT23-6_90" => 0,

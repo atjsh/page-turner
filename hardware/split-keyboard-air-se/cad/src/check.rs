@@ -1,6 +1,6 @@
 //! Checks the prints, the room of all parts in the closed case and how they go together. An error is one
 //! displacement of 0.30 mm between two parts, not a sum of several.
-use crate::{case::*, places::*, plan, printed};
+use crate::{button, case::*, places::*, plan, printed, se::BUTTON};
 use anyhow::{Result, ensure};
 use cad::{sweep::*, walls::Grid, *};
 use keyboard::{
@@ -94,6 +94,10 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
         &h.base,
         0.30,
     );
+    let all = crate::board::electronics(r);
+    let button = all.iter().find(|p| p.id == BUTTON).expect("a button");
+    let [_, stem] = button::solids(button, plan::LOW);
+    gap(out, "BOOT button to base", &stem, &h.base, button::AIR);
     gap(out, "pegs to base", q("pegs"), &h.base, 0.30);
     gap(out, "stabilisers to base", q("stabilisers"), &h.base, 0.30);
     gap(out, "screws to board", q("screws"), q("board"), 0.25);

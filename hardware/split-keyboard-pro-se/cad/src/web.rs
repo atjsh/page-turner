@@ -1,8 +1,10 @@
 //! Parts for the two guides and the website viewer, in the frames and with the names of the wireless Pro keyboards.
 use crate::{
     board::Board,
+    button,
     case::{self, JACK_Z, LOW, USB_Z, along},
     places::*,
+    se::BUTTON,
 };
 use anyhow::Result;
 use cad::{M, Shape as _, block, port, union};
@@ -49,6 +51,13 @@ fn jack(r: usize) -> Pieces {
     )])
 }
 
+/// The BOOT button.
+fn press(b: &Board) -> Pieces {
+    let part = b.parts.iter().find(|p| p.id == BUTTON).expect("a button");
+    let [cover, stem] = button::solids(part, LOW);
+    pieces([("Connector shield", cover), ("Gold flash", stem)])
+}
+
 /// Pads of all parts on the underside and the small parts themselves.
 fn fitted(b: &Board) -> Vec<(&'static str, M)> {
     let mut all = vec![];
@@ -92,7 +101,7 @@ fn board(model: &mut Model, b: &Board, side: &str, apart: bool) -> Result<()> {
     let drawing = pcb_check::Board::read(&b.file(&format!("{side}.kicad_pcb")), [20., 120.])?;
     let mut all = web::plain(&drawing, LOW, fitted(b).into_iter());
     let s = tag(design(b.r));
-    let mut ports = vec![("USB", usb(b.r))];
+    let mut ports = vec![("USB", usb(b.r)), ("Button", press(b))];
     if b.r != SOLID {
         ports.push(("Jack", jack(b.r)));
     }
@@ -163,15 +172,6 @@ pub fn guide(sides: &[usize]) -> Result<()> {
         moving(&mut g, &u);
         stabilisers(&mut g, &u);
         extras(&mut g, &u);
-        for p in b
-            .parts
-            .iter()
-            .filter(|p| matches!(&p.id[..], "TP1" | "TP6"))
-        {
-            let ([x, y], [a, c]) = (p.at, p.pads[0].size.map(|n| n / 2.));
-            let pad = block(x - a, x + a, y - c, y + c, LOW - 2. * PAD, LOW);
-            g.key(format!("{}/{}", tag(d), p.id), &pad);
-        }
         // Closes the gaps between the rear keycaps, or a plug behind them would show through.
         let gaps = block(2., d.width() - 2., 93.2, 93.8, 10.3, 24.);
         g.floor(format!("{}/Use/Gaps", tag(d)), &gaps);

@@ -5,8 +5,11 @@ mod grip;
 use crate::{
     Job,
     board::{self, Board},
+    button,
     places::*,
-    plan, support,
+    plan,
+    se::BUTTON,
+    support,
 };
 use anyhow::{Result, ensure};
 use cad::{C, M, Shape as _, block, port, prism, sweep, union, write};
@@ -180,6 +183,12 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
         }
         Job::Check => {
             let mut faults = check::clearances(pieces(&u));
+            let button = b.parts.iter().find(|p| p.id == BUTTON).expect("a button");
+            let gap = button::solids(button, LOW)[1].min_gap(&u.base, 5.);
+            println!("BOOT button {gap:.2} mm over the base");
+            if gap < button::AIR {
+                faults.push("The base comes close to the BOOT button".into());
+            }
 
             // The Pro nut slot roofs and radiused toe edges cross the 0.79 mm grid.
             let thin = [

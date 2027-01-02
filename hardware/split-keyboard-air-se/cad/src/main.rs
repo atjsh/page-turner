@@ -1,5 +1,7 @@
 //! cargo run --release -p split-keyboard-air-se-cad -- [--solid] prints | check | caps
 mod board;
+#[path = "../../../keyboard-se/button.rs"]
+mod button;
 mod case;
 mod check;
 #[path = "../../../keyboard-se/pcb.rs"]

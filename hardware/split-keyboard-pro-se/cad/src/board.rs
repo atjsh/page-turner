@@ -12,6 +12,8 @@ pub const TITLES: [&str; 3] = [
     "Solid Keyboard Pro SE",
 ];
 pub const CPU: [P; 3] = [[86., 12.4], [148., 12.4], [USB[SOLID], 12.4]];
+/// Middle of the BOOT button from the processor, and whether its leads run from front to rear.
+pub const BUTTON_AT: [(P, bool); 3] = [([4., 9.5], true), ([0.5, 10.5], false), ([2., 9.], true)];
 pub const MOVED: [&[(&str, P)]; 2] = [
     &[
         ("R6", [131.0, 43.]),

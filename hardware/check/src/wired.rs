@@ -20,13 +20,14 @@ fn controller() -> Nets {
             "U1.1 U1.10 U1.22 U1.33 U1.42 U1.43 U1.44 U1.48 U1.49",
         ),
         ("1V1", "U1.23 U1.45 U1.50"),
-        ("GND", "U1.19 U1.57"),
+        ("GND", "U1.19 U1.57 SW1.2"),
         ("IO0", "U1.53 U2.5"),
         ("IO1", "U1.55 U2.2"),
         ("IO2", "U1.54 U2.3"),
         ("IO3", "U1.51 U2.7"),
         ("CLK", "U1.52 U2.6"),
-        ("CS", "U1.56 U2.1"),
+        ("CS", "U1.56 U2.1 R26.2"),
+        ("BOOT", "SW1.1 R26.1"),
     ] {
         connect(&mut map, net, pins);
     }
@@ -65,6 +66,7 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets, pro: bool) -> 
         _ => 0,
     };
     let mut parts = Parts::read(doc);
+    field(parts.take("SW1", "TS-1187A-B-A-B")?, "LCSC", "C318884")?;
     if side == Side::Whole {
         field(parts.take("J1", "TYPE-C-31-M-12")?, "LCSC", "C165948")?;
         for (net, pins) in [
@@ -78,8 +80,6 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets, pro: bool) -> 
             ("USB_P", "J1.A6 J1.B6 U5.1 U5.6 R5.1"),
             ("DM", "U1.46 R4.2"),
             ("DP", "U1.47 R5.2"),
-            ("BOOT", "TP6.1 R26.1"),
-            ("CS", "R26.2"),
         ] {
             connect(&mut map, net, pins);
         }
