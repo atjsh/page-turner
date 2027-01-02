@@ -32,6 +32,7 @@ U7,280.062mm,-45.000mm,Bottom,270
 R6,276.062mm,-44.700mm,Bottom,0
 R7,276.062mm,-45.800mm,Bottom,0
 R26,287.062mm,-115.750mm,Bottom,0
+SW1,289.062mm,-98.600mm,Bottom,90
 SW101,31.260mm,-39.185mm,Bottom,180
 D101,25.000mm,-45.000mm,Bottom,270
 SW102,49.210mm,-39.185mm,Bottom,180

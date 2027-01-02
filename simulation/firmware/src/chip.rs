@@ -76,7 +76,7 @@ pub struct Io {
     /// Time until the crystal swings, before the counter of the chip starts.
     pub crystal: u64,
     steady: u64,
-    /// The BOOT pad is held to ground.
+    /// The BOOT button is held.
     pub boot: bool,
     reset: Option<Reset>,
     dog: u64,

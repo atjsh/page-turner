@@ -195,20 +195,19 @@ arrow = [{ from = [142.875, 10.36587, -7.31668], to = [142.875, 9.94718, 0.67235
 name = "boot"
 view = [-18, -62, 180]
 size = [600, 400]
-show = ["S/PCB/*", "S/Socket/*", "S/TP1", "S/TP6"]
-focus = ["S/TP*", "S/PCB/USB"]
-black = ["S/TP*"]
-label = [{ text = "GND", at = ["S/TP1"], to = [30, 54] }, { text = "BOOT", at = ["S/TP6"], to = [-6, 54] }]
+show = ["S/PCB/*", "S/Socket/*"]
+focus = ["S/PCB/Button", "S/PCB/Stem", "S/PCB/USB"]
+label = [{ text = "BOOT", at = ["S/PCB/Stem"], to = [-6, 54] }]
 
 [[figure]]
-name = "pads"
-view = [0, -74, 180]
+name = "button"
+view = [-30, -48, 180]
 size = [340, 230]
-frame = ["S/TP*"]
-crop = 6
-show = ["S/PCB/*", "S/Socket/*", "S/TP*"]
-black = ["S/TP*"]
-label = [{ text = "GND", at = ["S/TP1"], to = [43, 32] }, { text = "BOOT", at = ["S/TP6"], to = [-43, 32] }]
+frame = ["S/PCB/Button"]
+crop = 7
+show = ["S/PCB/*", "S/Socket/*"]
+focus = ["S/PCB/Button", "S/PCB/Stem"]
+label = [{ text = "BOOT", at = ["S/PCB/Stem"], to = [28, -44] }]
 
 [[figure]]
 name = "case-nuts"

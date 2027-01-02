@@ -54,11 +54,11 @@ label = [
 name = "case-parts"
 view = [22, 29, 0]
 size = [500, 560]
-show = ["keycap-R*", "base-R/*", "deck-R/*", "board-R/Green resist", "usb-R/*", "jack-R/*", "screw-R*"]
+show = ["keycap-R*", "base-R/*", "deck-R/*", "board-R/Green resist", "usb-R/*", "button-R/*", "jack-R/*", "screw-R*"]
 move = [
   { parts = ["keycap-R*"], by = [0, 0, 87] },
   { parts = ["base-R/*"], by = [0, 0, -89] },
-  { parts = ["board-R/Green resist", "usb-R/*", "jack-R/*"], by = [0, 0, -43] },
+  { parts = ["board-R/Green resist", "usb-R/*", "button-R/*", "jack-R/*"], by = [0, 0, -43] },
   { parts = ["screw-R*"], by = [0, 0, 28] },
 ]
 label = [
@@ -87,7 +87,7 @@ label = [
 name = "right-jack"
 view = [160, -48, 0]
 size = [500, 360]
-show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*"]
+show = ["board-R/*", "usb-R/*", "button-R/*", "jack-R/*", "socket-R*"]
 frame = ["jack-R/*"]
 crop = 15
 focus = ["jack-R/*"]
@@ -97,7 +97,7 @@ label = [{ text = "J2", at = [["jack-R/Package", [0.5, 1, 0.5]]], to = [60, -30]
 name = "right-usb"
 view = [160, -48, 0]
 size = [500, 360]
-show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*"]
+show = ["board-R/*", "usb-R/*", "button-R/*", "jack-R/*", "socket-R*"]
 frame = ["usb-R/*"]
 crop = 15
 focus = ["usb-R/*"]
@@ -107,7 +107,7 @@ label = [{ text = "J1", at = [["usb-R/Package", [0.5, 1, 0.5]]], to = [60, -30] 
 name = "left-jack"
 view = [160, -48, 0]
 size = [500, 360]
-show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*"]
+show = ["board-L/*", "usb-L/*", "button-L/*", "jack-L/*", "socket-L*"]
 frame = ["jack-L/*"]
 crop = 15
 focus = ["jack-L/*"]
@@ -117,7 +117,7 @@ label = [{ text = "J1", at = [["jack-L/Package", [0.5, 1, 0.5]]], to = [60, -30]
 name = "left-usb"
 view = [160, -48, 0]
 size = [500, 360]
-show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*"]
+show = ["board-L/*", "usb-L/*", "button-L/*", "jack-L/*", "socket-L*"]
 frame = ["usb-L/*"]
 crop = 15
 focus = ["usb-L/*"]
@@ -127,39 +127,37 @@ label = [{ text = "J2", at = [["usb-L/Package", [0.5, 1, 0.5]]], to = [60, -30] 
 name = "right-boot"
 view = [-18, -62, 180]
 size = [520, 360]
-show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*", "R/TP1", "R/TP6"]
-focus = ["R/TP*", "usb-R/*"]
-black = ["R/TP*"]
-label = [{ text = "GND", at = ["R/TP1"], to = [45, 52] }, { text = "BOOT", at = ["R/TP6"], to = [-45, 32] }]
+show = ["board-R/*", "usb-R/*", "button-R/*", "jack-R/*", "socket-R*"]
+focus = ["button-R/*", "usb-R/*"]
+label = [{ text = "BOOT", at = ["button-R/Gold flash"], to = [-6, 54] }]
 
 [[figure]]
-name = "right-pads"
-view = [0, -74, 180]
+name = "right-button"
+view = [-30, -48, 180]
 size = [340, 230]
-frame = ["R/TP*"]
-crop = 6
-show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*", "R/TP*"]
-black = ["R/TP*"]
-label = [{ text = "GND", at = ["R/TP1"], to = [43, 32] }, { text = "BOOT", at = ["R/TP6"], to = [-43, 32] }]
+frame = ["button-R/*"]
+crop = 7
+show = ["board-R/*", "usb-R/*", "button-R/*", "jack-R/*", "socket-R*"]
+focus = ["button-R/*"]
+label = [{ text = "BOOT", at = ["button-R/Gold flash"], to = [62, 12] }]
 
 [[figure]]
 name = "left-boot"
 view = [-18, -62, 180]
 size = [520, 360]
-show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*", "L/TP1", "L/TP6"]
-focus = ["L/TP*", "usb-L/*"]
-black = ["L/TP*"]
-label = [{ text = "GND", at = ["L/TP1"], to = [45, 52] }, { text = "BOOT", at = ["L/TP6"], to = [-45, 32] }]
+show = ["board-L/*", "usb-L/*", "button-L/*", "jack-L/*", "socket-L*"]
+focus = ["button-L/*", "usb-L/*"]
+label = [{ text = "BOOT", at = ["button-L/Gold flash"], to = [-6, 54] }]
 
 [[figure]]
-name = "left-pads"
-view = [0, -74, 180]
+name = "left-button"
+view = [-30, -48, 180]
 size = [340, 230]
-frame = ["L/TP*"]
-crop = 6
-show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*", "L/TP*"]
-black = ["L/TP*"]
-label = [{ text = "GND", at = ["L/TP1"], to = [43, 32] }, { text = "BOOT", at = ["L/TP6"], to = [-43, 32] }]
+frame = ["button-L/*"]
+crop = 7
+show = ["board-L/*", "usb-L/*", "button-L/*", "jack-L/*", "socket-L*"]
+focus = ["button-L/*"]
+label = [{ text = "BOOT", at = ["button-L/Gold flash"], to = [56, 32] }]
 
 [[figure]]
 name = "case-nut"
@@ -284,7 +282,7 @@ arrow = [{ from = [118.45, 13.9099, 21.0627], to = [118.45, 13.9099, 13.0627] }]
 name = "deck"
 view = [-24, 34, 0]
 size = [600, 400]
-show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*"]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*"]
 file = "keys"
 hand = ["deck-R/*"]
 focus = ["deck-R/*"]
@@ -296,7 +294,7 @@ arrow = [{ from = [227.4562, -6, 39], to = [227.4562, -6, 10] }]
 name = "switch"
 view = [-8, 20, 0]
 size = [500, 360]
-show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R08/*"]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-R08/*"]
 hand = ["switch-R08/*"]
 focus = ["switch-R08/*"]
 move = [{ parts = ["switch-R08/*"], by = [0, -0.837376, 15.97807] }]
@@ -310,7 +308,7 @@ label = [{ text = "Del", at = ["switch-R08/Pink stem"], to = [74, -24] }]
 name = "switches"
 view = [-22, 45, 0]
 size = [600, 400]
-show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-R*"]
 file = "keys"
 seconds = 3.6
 hand = ["switch-R*"]
@@ -334,7 +332,7 @@ arrow = [{ from = [227.4562, -5, 28], to = [227.4562, -5, 8] }]
 name = "test"
 view = [-12, 48, 0]
 size = [600, 640]
-show = ["deck-*", "board-L/Green resist", "socket-L*", "board-L/Package", "board-L/Ceramic", "usb-L/*", "jack-L/*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-*", "stabiliser-*", "Use/Computer/*", "Use/To the computer/*", "Link/*"]
+show = ["deck-*", "board-L/Green resist", "socket-L*", "board-L/Package", "board-L/Ceramic", "usb-L/*", "button-L/*", "jack-L/*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-*", "stabiliser-*", "Use/Computer/*", "Use/To the computer/*", "Link/*"]
 focus = ["Link/*", "Use/To the computer/*"]
 thin = ["switch-*", "stabiliser-*"]
 hand = ["Link/*", "Use/To the computer/*"]
@@ -365,11 +363,11 @@ arrow = [
 name = "close"
 view = [45, 28, 0]
 size = [600, 400]
-show = ["base-R/*", "nut-R*", "deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"]
+show = ["base-R/*", "nut-R*", "deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-R*"]
 file = "close"
-hand = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"]
+hand = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-R*"]
 focus = ["deck-R/*", "switch-R*"]
-move = [{ parts = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"], play = ["Close", 0, 1], by = [0, -4.0781, 13.8055], turn = [[0, 93.5876, 6.4692], [1, 0, 0], -10] }]
+move = [{ parts = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-R*"], play = ["Close", 0, 1], by = [0, -4.0781, 13.8055], turn = [[0, 93.5876, 6.4692], [1, 0, 0], -10] }]
 seconds = 2.6
 contact = [["deck-R/*", "base-R/*", 0.0001]]
 arrow = [{ from = [227.4562, -4, 34], to = [227.4562, -4, 13] }]
@@ -378,7 +376,7 @@ arrow = [{ from = [227.4562, -4, 34], to = [227.4562, -4, 13] }]
 name = "case-screws-right"
 view = [12, 55, 0]
 size = [600, 400]
-show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*", "base-R/*", "nut-R*", "screw-R*"]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "button-R/*", "jack-R/*", "switch-R*", "base-R/*", "nut-R*", "screw-R*"]
 hand = ["screw-R*"]
 focus = ["screw-R*"]
 move = [
@@ -407,7 +405,7 @@ contact = [["screw-R*", "deck-R/*", 0.02]]
 name = "case-screws-left"
 view = [12, 55, 0]
 size = [600, 400]
-show = ["deck-L/*", "stabiliser-L*", "fastener-L*", "board-L/Green resist", "socket-L*", "board-L/Package", "board-L/Ceramic", "usb-L/*", "jack-L/*", "switch-L*", "base-L/*", "nut-L*", "screw-L*"]
+show = ["deck-L/*", "stabiliser-L*", "fastener-L*", "board-L/Green resist", "socket-L*", "board-L/Package", "board-L/Ceramic", "usb-L/*", "button-L/*", "jack-L/*", "switch-L*", "base-L/*", "nut-L*", "screw-L*"]
 hand = ["screw-L*"]
 focus = ["screw-L*"]
 move = [{ parts = ["screw-L*"], by = [0, -1.309, 24.966] }]
@@ -535,4 +533,4 @@ show = ["Link/*"]
 [table]
 "part-deck" = { show = ["deck-R/*"], size = [120, 90] }
 "part-base" = { show = ["base-R/*"], size = [120, 90] }
-"part-board" = { show = ["board-R/Green resist", "board-R/Package", "usb-R/*", "jack-R/*", "socket-R*"], view = [-25, -46, 180], size = [120, 90] }
+"part-board" = { show = ["board-R/Green resist", "board-R/Package", "usb-R/*", "button-R/*", "jack-R/*", "socket-R*"], view = [-25, -46, 180], size = [120, 90] }

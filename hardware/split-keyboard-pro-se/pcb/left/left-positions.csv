@@ -46,6 +46,7 @@ J2,151.250mm,-67.800mm,Bottom,270
 R22,150.000mm,-61.500mm,Bottom,0
 D94,150.000mm,-59.000mm,Bottom,0
 R26,106.000mm,-115.750mm,Bottom,0
+SW1,110.000mm,-98.100mm,Bottom,90
 SW101,31.260mm,-39.185mm,Bottom,180
 D101,47.000mm,-44.400mm,Bottom,0
 SW102,49.210mm,-39.185mm,Bottom,180

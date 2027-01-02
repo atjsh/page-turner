@@ -280,10 +280,9 @@ arrow = [{ from = [226.1125, 10.13998, -7.32787], to = [226.1125, 9.72129, 0.661
 name = "right-boot"
 view = [-18, -62, 180]
 size = [520, 360]
-show = ["R/PCB/*", "R/Socket/*", "R/TP1", "R/TP6"]
-focus = ["R/TP*", "R/PCB/USB"]
-black = ["R/TP*"]
-label = [{ text = "GND", at = ["R/TP1"], to = [30, 54] }, { text = "BOOT", at = ["R/TP6"], to = [-6, 54] }]
+show = ["R/PCB/*", "R/Socket/*"]
+focus = ["R/PCB/Button", "R/PCB/Stem", "R/PCB/USB"]
+label = [{ text = "BOOT", at = ["R/PCB/Stem"], to = [-6, 54] }]
 
 [[figure]]
 name = "right-nuts"
@@ -441,10 +440,9 @@ arrow = [{ from = [69, 10.13998, -7.32787], to = [69, 9.72129, 0.66117] }]
 name = "left-boot"
 view = [-18, -62, 180]
 size = [520, 360]
-show = ["L/PCB/*", "L/Socket/*", "L/TP1", "L/TP6"]
-focus = ["L/TP*", "L/PCB/USB"]
-black = ["L/TP*"]
-label = [{ text = "GND", at = ["L/TP1"], to = [30, 54] }, { text = "BOOT", at = ["L/TP6"], to = [-6, 54] }]
+show = ["L/PCB/*", "L/Socket/*"]
+focus = ["L/PCB/Button", "L/PCB/Stem", "L/PCB/USB"]
+label = [{ text = "BOOT", at = ["L/PCB/Stem"], to = [-6, 54] }]
 
 [[figure]]
 name = "left-nuts"
@@ -490,24 +488,24 @@ hand = ["R/Ring"]
 move = [{ parts = ["R/Ring"], by = [0, 0, -12], play = ["Ring", 0, 1] }]
 
 [[figure]]
-name = "right-pads"
-view = [0, -74, 180]
+name = "right-button"
+view = [-30, -48, 180]
 size = [340, 230]
-frame = ["R/TP*"]
-crop = 6
-show = ["R/PCB/*", "R/Socket/*", "R/TP*"]
-black = ["R/TP*"]
-label = [{ text = "GND", at = ["R/TP1"], to = [43, 32] }, { text = "BOOT", at = ["R/TP6"], to = [-43, 32] }]
+frame = ["R/PCB/Button"]
+crop = 7
+show = ["R/PCB/*", "R/Socket/*"]
+focus = ["R/PCB/Button", "R/PCB/Stem"]
+label = [{ text = "BOOT", at = ["R/PCB/Stem"], to = [28, -44] }]
 
 [[figure]]
-name = "left-pads"
-view = [0, -74, 180]
+name = "left-button"
+view = [-30, -48, 180]
 size = [340, 230]
-frame = ["L/TP*"]
-crop = 6
-show = ["L/PCB/*", "L/Socket/*", "L/TP*"]
-black = ["L/TP*"]
-label = [{ text = "GND", at = ["L/TP1"], to = [43, 32] }, { text = "BOOT", at = ["L/TP6"], to = [-43, 32] }]
+frame = ["L/PCB/Button"]
+crop = 7
+show = ["L/PCB/*", "L/Socket/*"]
+focus = ["L/PCB/Button", "L/PCB/Stem"]
+label = [{ text = "BOOT", at = ["L/PCB/Stem"], to = [60, 32] }]
 
 [[figure]]
 name = "socket"

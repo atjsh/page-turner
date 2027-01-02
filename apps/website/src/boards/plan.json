@@ -414,20 +414,20 @@
     },
     "solid-keyboard-air-se/pcb/solid": {
       "sources": {
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Cu.gbl": "aae8d0a9db4b813f",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Mask.gbs": "5dd47a2ea25ff072",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Paste.gbp": "f8e59769205aa208",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "d605b67528d2d6f7",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Cu.gbl": "bc5d0ef6b0d5f528",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Mask.gbs": "6bb13dce0bd36439",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Paste.gbp": "bd66f68605f1c570",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "15e1df3450a59e06",
         "solid-keyboard-air-se/pcb/solid/gerber/solid-Edge_Cuts.gm1": "f1be9f1bd590d696",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Cu.gtl": "58dc4e984464aca2",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Cu.gtl": "54b45de0e61377d2",
         "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Mask.gts": "bcb147d0d1479c5f",
         "solid-keyboard-air-se/pcb/solid/gerber/solid-F_Silkscreen.gto": "180ed580f33483ae",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-In1_Cu.g1": "04834f4085bd601b",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-In2_Cu.g2": "c573196d6457c09b",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-In1_Cu.g1": "883b30e150ecd7c0",
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-In2_Cu.g2": "8c5d93bf40fffa72",
         "solid-keyboard-air-se/pcb/solid/gerber/solid-NPTH.drl": "17616721e3c37f6f",
-        "solid-keyboard-air-se/pcb/solid/gerber/solid-PTH.drl": "ec21fd097811b6bb",
-        "solid-keyboard-air-se/pcb/solid/solid.kicad_pcb": "69268ed1a677538f",
-        "solid-keyboard-air-se/pcb/solid/solid.kicad_sch": "761e82cb1f25422d"
+        "solid-keyboard-air-se/pcb/solid/gerber/solid-PTH.drl": "d8f09d8b32f9eb5f",
+        "solid-keyboard-air-se/pcb/solid/solid.kicad_pcb": "b4107e12a550ff1d",
+        "solid-keyboard-air-se/pcb/solid/solid.kicad_sch": "810d60e0ffbf927c"
       },
       "size": [
         280.05,
@@ -443,6 +443,10 @@
           91.25
         ],
         "back-parts": [
+          281.05,
+          91.25
+        ],
+        "back-silkscreen": [
           281.05,
           91.25
         ],
@@ -483,7 +487,7 @@
       "thickness": 1.6,
       "colour": null,
       "finish": null,
-      "parts": 153,
+      "parts": 154,
       "holes": [
         {
           "mark": "A",
@@ -549,26 +553,26 @@
           "size": [
             0.2
           ],
-          "count": 185
+          "count": 189
         }
       ]
     },
     "solid-keyboard-pro-se/pcb/solid": {
       "sources": {
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Cu.gbl": "928df3624ad1b3c9",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Mask.gbs": "6967a762c28d0d9a",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Paste.gbp": "786799b582e3159b",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "fa3b7035008eb92e",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Cu.gbl": "5bf3f9bda80049ff",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Mask.gbs": "2fdcaf77e40f23c9",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Paste.gbp": "fdd17a749d20d78f",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-B_Silkscreen.gbo": "4ca511ffd5283011",
         "solid-keyboard-pro-se/pcb/solid/gerber/solid-Edge_Cuts.gm1": "df92a919a15d6c70",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Cu.gtl": "139c8cc467f69ff7",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Cu.gtl": "43c0c9a3139edf02",
         "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Mask.gts": "e67e2674f007d9eb",
         "solid-keyboard-pro-se/pcb/solid/gerber/solid-F_Silkscreen.gto": "863990025a34b307",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In1_Cu.g1": "d2b1298fc2626b07",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In2_Cu.g2": "bbbf357d52f56bcb",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In1_Cu.g1": "d019d1e2b98b3a71",
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-In2_Cu.g2": "21b504fe5e19e8dc",
         "solid-keyboard-pro-se/pcb/solid/gerber/solid-NPTH.drl": "c3d60176a4ec8d7c",
-        "solid-keyboard-pro-se/pcb/solid/gerber/solid-PTH.drl": "53d29c08a9a5a0fb",
-        "solid-keyboard-pro-se/pcb/solid/solid.kicad_pcb": "4ffcc636c3cc41aa",
-        "solid-keyboard-pro-se/pcb/solid/solid.kicad_sch": "797a0951dd3dc7da"
+        "solid-keyboard-pro-se/pcb/solid/gerber/solid-PTH.drl": "26779c7c35a5cf5d",
+        "solid-keyboard-pro-se/pcb/solid/solid.kicad_pcb": "0e256e658114c2de",
+        "solid-keyboard-pro-se/pcb/solid/solid.kicad_sch": "47c4d8211ef12663"
       },
       "size": [
         280.75,
@@ -584,6 +588,10 @@
           91.0
         ],
         "back-parts": [
+          281.75,
+          91.0
+        ],
+        "back-silkscreen": [
           281.75,
           91.0
         ],
@@ -624,7 +632,7 @@
       "thickness": 1.6,
       "colour": null,
       "finish": null,
-      "parts": 153,
+      "parts": 154,
       "holes": [
         {
           "mark": "A",
@@ -706,7 +714,7 @@
           "size": [
             0.2
           ],
-          "count": 227
+          "count": 231
         }
       ]
     },
@@ -1135,20 +1143,20 @@
     },
     "split-keyboard-air-se/pcb/left": {
       "sources": {
-        "split-keyboard-air-se/pcb/left/gerber/left-B_Cu.gbl": "eea9ed6c7a542a26",
-        "split-keyboard-air-se/pcb/left/gerber/left-B_Mask.gbs": "aec634e77731689b",
-        "split-keyboard-air-se/pcb/left/gerber/left-B_Paste.gbp": "8ff00fa2a4704e4f",
-        "split-keyboard-air-se/pcb/left/gerber/left-B_Silkscreen.gbo": "dd142adaf958cf47",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Cu.gbl": "75f670a444632c19",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Mask.gbs": "29c070c46a61d52d",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Paste.gbp": "c2a5364acd4c0c00",
+        "split-keyboard-air-se/pcb/left/gerber/left-B_Silkscreen.gbo": "33b9a8bb27c93320",
         "split-keyboard-air-se/pcb/left/gerber/left-Edge_Cuts.gm1": "e5564d536d723c13",
-        "split-keyboard-air-se/pcb/left/gerber/left-F_Cu.gtl": "7f450d8dbd688f00",
+        "split-keyboard-air-se/pcb/left/gerber/left-F_Cu.gtl": "b5c9a3b412a93aaa",
         "split-keyboard-air-se/pcb/left/gerber/left-F_Mask.gts": "0796fb208d61c4ac",
         "split-keyboard-air-se/pcb/left/gerber/left-F_Silkscreen.gto": "deb8a8e2c9f417e8",
-        "split-keyboard-air-se/pcb/left/gerber/left-In1_Cu.g1": "d47a5afa4fca814e",
-        "split-keyboard-air-se/pcb/left/gerber/left-In2_Cu.g2": "cb40698bafcae18f",
+        "split-keyboard-air-se/pcb/left/gerber/left-In1_Cu.g1": "cf8b1438b9ae723c",
+        "split-keyboard-air-se/pcb/left/gerber/left-In2_Cu.g2": "ecfd3d0d0ea19674",
         "split-keyboard-air-se/pcb/left/gerber/left-NPTH.drl": "7b4ef37e95261275",
-        "split-keyboard-air-se/pcb/left/gerber/left-PTH.drl": "30bf98c1650a0a16",
-        "split-keyboard-air-se/pcb/left/left.kicad_pcb": "6c197aa32226c83b",
-        "split-keyboard-air-se/pcb/left/left.kicad_sch": "7725b3dc35e50d4e"
+        "split-keyboard-air-se/pcb/left/gerber/left-PTH.drl": "b35bb8c2b34b7ebe",
+        "split-keyboard-air-se/pcb/left/left.kicad_pcb": "e6481316e6759ea9",
+        "split-keyboard-air-se/pcb/left/left.kicad_sch": "b98fe3ecbedc1060"
       },
       "size": [
         132.41,
@@ -1167,8 +1175,12 @@
           133.41,
           90.55
         ],
+        "back-silkscreen": [
+          133.41,
+          90.55
+        ],
         "circuit": [
-          537.95,
+          537.14,
           388.08
         ],
         "front-copper": [
@@ -1204,7 +1216,7 @@
       "thickness": 1.6,
       "colour": null,
       "finish": null,
-      "parts": 103,
+      "parts": 104,
       "holes": [
         {
           "mark": "A",
@@ -1278,26 +1290,26 @@
           "size": [
             0.2
           ],
-          "count": 190
+          "count": 198
         }
       ]
     },
     "split-keyboard-air-se/pcb/right": {
       "sources": {
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Cu.gbl": "6e2419477d4e693c",
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Mask.gbs": "d56387353e86285b",
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Paste.gbp": "8ff5f3654c025717",
-        "split-keyboard-air-se/pcb/right/gerber/right-B_Silkscreen.gbo": "5cf4ed8762870b31",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Cu.gbl": "7a2734525696a21b",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Mask.gbs": "a13373996247aa0c",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Paste.gbp": "981bf83005e103b3",
+        "split-keyboard-air-se/pcb/right/gerber/right-B_Silkscreen.gbo": "6862e2572b70fad2",
         "split-keyboard-air-se/pcb/right/gerber/right-Edge_Cuts.gm1": "8f11f3e19767c7ff",
-        "split-keyboard-air-se/pcb/right/gerber/right-F_Cu.gtl": "ed80775bb5d38fea",
+        "split-keyboard-air-se/pcb/right/gerber/right-F_Cu.gtl": "30bf0ee274a4b32b",
         "split-keyboard-air-se/pcb/right/gerber/right-F_Mask.gts": "798e4ff9a893e496",
         "split-keyboard-air-se/pcb/right/gerber/right-F_Silkscreen.gto": "8e6b723f60e0d6ed",
-        "split-keyboard-air-se/pcb/right/gerber/right-In1_Cu.g1": "5fd0e8830ab3e2ea",
-        "split-keyboard-air-se/pcb/right/gerber/right-In2_Cu.g2": "e4bb77eafb650bcf",
+        "split-keyboard-air-se/pcb/right/gerber/right-In1_Cu.g1": "8b4329af34888d64",
+        "split-keyboard-air-se/pcb/right/gerber/right-In2_Cu.g2": "c9fdcdf918aa110e",
         "split-keyboard-air-se/pcb/right/gerber/right-NPTH.drl": "7864fa5971d0b536",
-        "split-keyboard-air-se/pcb/right/gerber/right-PTH.drl": "93795e1940ddb279",
-        "split-keyboard-air-se/pcb/right/right.kicad_pcb": "6a1ac87fe1541baa",
-        "split-keyboard-air-se/pcb/right/right.kicad_sch": "2b93776926ba0368"
+        "split-keyboard-air-se/pcb/right/gerber/right-PTH.drl": "ffe3b7790a9623ee",
+        "split-keyboard-air-se/pcb/right/right.kicad_pcb": "b4ec01570e1a3ff1",
+        "split-keyboard-air-se/pcb/right/right.kicad_sch": "14acf91c2ca54085"
       },
       "size": [
         160.99,
@@ -1316,8 +1328,12 @@
           161.99,
           91.25
         ],
+        "back-silkscreen": [
+          161.99,
+          91.25
+        ],
         "circuit": [
-          537.95,
+          537.44,
           386.69
         ],
         "front-copper": [
@@ -1353,7 +1369,7 @@
       "thickness": 1.6,
       "colour": null,
       "finish": null,
-      "parts": 131,
+      "parts": 132,
       "holes": [
         {
           "mark": "A",
@@ -1427,26 +1443,26 @@
           "size": [
             0.2
           ],
-          "count": 226
+          "count": 232
         }
       ]
     },
     "split-keyboard-pro-se/pcb/left": {
       "sources": {
-        "split-keyboard-pro-se/pcb/left/gerber/left-B_Cu.gbl": "0a27397c5d513ac0",
-        "split-keyboard-pro-se/pcb/left/gerber/left-B_Mask.gbs": "bd6b3e0abb6f8e99",
-        "split-keyboard-pro-se/pcb/left/gerber/left-B_Paste.gbp": "ec66473f62ff2f16",
-        "split-keyboard-pro-se/pcb/left/gerber/left-B_Silkscreen.gbo": "a195fad9c84fe000",
+        "split-keyboard-pro-se/pcb/left/gerber/left-B_Cu.gbl": "867023921e354ddf",
+        "split-keyboard-pro-se/pcb/left/gerber/left-B_Mask.gbs": "3237344b46869641",
+        "split-keyboard-pro-se/pcb/left/gerber/left-B_Paste.gbp": "2795b0037ef25641",
+        "split-keyboard-pro-se/pcb/left/gerber/left-B_Silkscreen.gbo": "921a467307286e8a",
         "split-keyboard-pro-se/pcb/left/gerber/left-Edge_Cuts.gm1": "7b6bd9a670149873",
-        "split-keyboard-pro-se/pcb/left/gerber/left-F_Cu.gtl": "b6f7d9b33fe465bf",
+        "split-keyboard-pro-se/pcb/left/gerber/left-F_Cu.gtl": "5f17955859daee72",
         "split-keyboard-pro-se/pcb/left/gerber/left-F_Mask.gts": "7e1e79feb6c29f5e",
         "split-keyboard-pro-se/pcb/left/gerber/left-F_Silkscreen.gto": "95afc0d456fbf25d",
-        "split-keyboard-pro-se/pcb/left/gerber/left-In1_Cu.g1": "404aea37e335481a",
-        "split-keyboard-pro-se/pcb/left/gerber/left-In2_Cu.g2": "92365f7fd9771ac1",
+        "split-keyboard-pro-se/pcb/left/gerber/left-In1_Cu.g1": "d395c90f907d13a8",
+        "split-keyboard-pro-se/pcb/left/gerber/left-In2_Cu.g2": "38d323d185427d0f",
         "split-keyboard-pro-se/pcb/left/gerber/left-NPTH.drl": "e72ee2e1024af91b",
-        "split-keyboard-pro-se/pcb/left/gerber/left-PTH.drl": "840e44908e83730b",
-        "split-keyboard-pro-se/pcb/left/left.kicad_pcb": "5811cf8dcf6ed742",
-        "split-keyboard-pro-se/pcb/left/left.kicad_sch": "861c8e2fdc121edd"
+        "split-keyboard-pro-se/pcb/left/gerber/left-PTH.drl": "3f94e22460701729",
+        "split-keyboard-pro-se/pcb/left/left.kicad_pcb": "1125ff84d341ed21",
+        "split-keyboard-pro-se/pcb/left/left.kicad_sch": "5bb7c5ddd43fa4f0"
       },
       "size": [
         133.11,
@@ -1465,8 +1481,12 @@
           134.11,
           90.4
         ],
+        "back-silkscreen": [
+          134.11,
+          90.4
+        ],
         "circuit": [
-          537.95,
+          537.14,
           388.08
         ],
         "front-copper": [
@@ -1502,7 +1522,7 @@
       "thickness": 1.6,
       "colour": null,
       "finish": null,
-      "parts": 103,
+      "parts": 104,
       "holes": [
         {
           "mark": "A",
@@ -1592,26 +1612,26 @@
           "size": [
             0.2
           ],
-          "count": 201
+          "count": 207
         }
       ]
     },
     "split-keyboard-pro-se/pcb/right": {
       "sources": {
-        "split-keyboard-pro-se/pcb/right/gerber/right-B_Cu.gbl": "e51a7db3f9e961c3",
-        "split-keyboard-pro-se/pcb/right/gerber/right-B_Mask.gbs": "1fa96eb3138ef3c6",
-        "split-keyboard-pro-se/pcb/right/gerber/right-B_Paste.gbp": "b0db58b694636937",
-        "split-keyboard-pro-se/pcb/right/gerber/right-B_Silkscreen.gbo": "81bbb160be613d44",
+        "split-keyboard-pro-se/pcb/right/gerber/right-B_Cu.gbl": "ec87dfed0b063d2b",
+        "split-keyboard-pro-se/pcb/right/gerber/right-B_Mask.gbs": "c3ae88e763b4f1cf",
+        "split-keyboard-pro-se/pcb/right/gerber/right-B_Paste.gbp": "b8cba7da6a2ee8bf",
+        "split-keyboard-pro-se/pcb/right/gerber/right-B_Silkscreen.gbo": "a2811b59c44e64cc",
         "split-keyboard-pro-se/pcb/right/gerber/right-Edge_Cuts.gm1": "2b7549a16461512d",
-        "split-keyboard-pro-se/pcb/right/gerber/right-F_Cu.gtl": "10466e04c789dd6c",
+        "split-keyboard-pro-se/pcb/right/gerber/right-F_Cu.gtl": "43ae098e3d311b33",
         "split-keyboard-pro-se/pcb/right/gerber/right-F_Mask.gts": "7bf7f25254080bb5",
         "split-keyboard-pro-se/pcb/right/gerber/right-F_Silkscreen.gto": "713e361874977603",
-        "split-keyboard-pro-se/pcb/right/gerber/right-In1_Cu.g1": "11b7137b9fbaafa8",
-        "split-keyboard-pro-se/pcb/right/gerber/right-In2_Cu.g2": "6c3e02d3b9271273",
+        "split-keyboard-pro-se/pcb/right/gerber/right-In1_Cu.g1": "59d603e793ec2953",
+        "split-keyboard-pro-se/pcb/right/gerber/right-In2_Cu.g2": "09199a0a6e79752a",
         "split-keyboard-pro-se/pcb/right/gerber/right-NPTH.drl": "8b110b3d7ce3e9df",
-        "split-keyboard-pro-se/pcb/right/gerber/right-PTH.drl": "ccb1d87a210273a6",
-        "split-keyboard-pro-se/pcb/right/right.kicad_pcb": "678abd57795731b1",
-        "split-keyboard-pro-se/pcb/right/right.kicad_sch": "008665b0617be49f"
+        "split-keyboard-pro-se/pcb/right/gerber/right-PTH.drl": "db4636ea9469f26f",
+        "split-keyboard-pro-se/pcb/right/right.kicad_pcb": "6648abcfd29bc57f",
+        "split-keyboard-pro-se/pcb/right/right.kicad_sch": "b1698e5eec5fc41c"
       },
       "size": [
         161.69,
@@ -1630,8 +1650,12 @@
           162.69,
           91.0
         ],
+        "back-silkscreen": [
+          162.69,
+          91.0
+        ],
         "circuit": [
-          537.95,
+          537.44,
           386.69
         ],
         "front-copper": [
@@ -1667,7 +1691,7 @@
       "thickness": 1.6,
       "colour": null,
       "finish": null,
-      "parts": 131,
+      "parts": 132,
       "holes": [
         {
           "mark": "A",
@@ -1757,7 +1781,7 @@
           "size": [
             0.2
           ],
-          "count": 269
+          "count": 273
         }
       ]
     },

@@ -133,9 +133,14 @@ pub fn read(path: &Path, right: bool) -> Result<Board> {
             "{id} nets"
         );
     }
+    let button = &board["SW1"].pins;
+    ensure!(
+        button["1"] == "boot" && button["2"] == "gnd",
+        "BOOT button nets"
+    );
     let mut keys = 0;
     for (id, switch) in &board {
-        if let Some(number) = id.strip_prefix("SW") {
+        if let Some(number) = id.strip_prefix("SW").filter(|_| id != "SW1") {
             let diode = board
                 .get(&format!("D{number}"))
                 .context("missing key diode")?;

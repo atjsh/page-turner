@@ -173,6 +173,7 @@ L{s}usb {s}cord {s}vbus1 {}u",
         };
         let v = p.value.as_str();
         match v {
+            "TS-1187A-B-A-B" => (),                           // open in use
             "Probe" | "PJ-3585-SMT" | "TYPE-C-31-M-12" => (), // ports terminated by fixture
             "X322512MSB4SI" | "ABM8-272-T3" => writeln!(d, "C{n} {a} {} 3p", pin("3"))?,
             "BAT54W" => writeln!(d, "D{n} {z} {a} bat")?,
