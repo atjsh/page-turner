@@ -1,7 +1,7 @@
 // The guides and the drawings as PDF files, like .../assembly.pdf beside .../assembly/. Chrome prints the page itself: the
 // guides on A4, in the print styles of src/manual.css, and the drawings on A3, in those of src/dimensions.css and src/boards.css.
 import { hash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
 import { dirname, extname, join } from 'node:path';
@@ -94,9 +94,12 @@ async function kept(folder: { dir: URL; base: string }, version: string) {
   const store = process.env.GITHUB_ACTIONS === 'true' && process.env.BUILD_CACHE;
   const tools = await Promise.all(['pdf.ts', '../../pnpm-lock.yaml'].map(file => readFile(new URL(file, import.meta.url)).catch(() => readFile(file))));
   const maker = hash('sha256', [version, ...tools.map(file => hash('sha256', file))].join());
+  // A drawing without words is one file for both languages, and has the name of either by chance: front.en.1a2b.svg.
+  const plain = (text: string) => text.replace(/(\/_astro\/[^"/]+)\.(?:en|ko)(\.[^"/]+)/g, '$1$2');
+  const drawings = new Map((await readdir(new URL('_astro/', folder.dir))).map(name => `${folder.base}/_astro/${name}`).map(path => [plain(path), path]));
   const digest = async (path: string) => {
-    const body = await served(path, folder);
-    return body ? hash('sha256', body) : '';
+    const body = await served(drawings.get(plain(path)) ?? path, folder);
+    return body ? hash('sha256', path.endsWith('/') ? plain(body.toString()) : body) : '';
   };
   const place = (path: string) => join(store || '', `${path.replace(folder.base, '').replaceAll('/', '_')}.pdf`);
   return {
