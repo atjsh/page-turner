@@ -1986,6 +1986,7 @@ dependencies = [
  "rstar",
  "serde",
  "serde_json",
+ "tempfile",
 ]
 
 [[package]]

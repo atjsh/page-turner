@@ -2,10 +2,12 @@
 //!
 //! cargo run -p tools -- model            the models in apps/website/public against the CAD sizes and prints
 //! cargo run -p tools -- images <folder>  the hex and uf2 files in a folder
+//! cargo run -p tools -- se <zmk> <out>   keymaps and link test before firmware/keyboard-se/build.sh
 
 mod images;
 mod model;
 mod prints;
+mod se;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -13,8 +15,15 @@ use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 enum Cli {
-    Images { folder: PathBuf },
+    Images {
+        folder: PathBuf,
+    },
     Model,
+    /// The pinned ZMK checkout without changes, and the output folder of build.sh.
+    Se {
+        zmk: PathBuf,
+        out: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -23,6 +32,7 @@ fn main() -> Result<()> {
         .context("root")?;
     match Cli::parse() {
         Cli::Images { folder } => images::check_folder(&folder),
+        Cli::Se { zmk, out } => se::prepare(root, &zmk, &out),
         Cli::Model => {
             let public = root.join("apps/website/public");
             // The ends of the names of the parts of each case, and where its keycaps and its slider are.

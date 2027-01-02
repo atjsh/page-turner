@@ -14,3 +14,4 @@ key-table.workspace = true
 rstar.workspace = true
 serde.workspace = true
 serde_json = "1"
+tempfile = "3"
