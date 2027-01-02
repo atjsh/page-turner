@@ -132,10 +132,10 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
             0.30,
         );
     }
-    if r == SOLID {
+    if r != 0 {
         // 15 × 8 mm grip on a 6.51 mm exposed shell at the deepest 6.40 mm datum.
         let [x, y] = [USB[r], MOUTH[r]];
-        let face = grip::USB_FACE + 0.04;
+        let face = if r == SOLID { 94.25 } else { grip::USB_FACE };
         // An uninterrupted rim around the opening, measured from the seat floor.
         let hole = cad::port(x, PORT_Z, 10.36, 4.22, face - 0.80, y + 1., 1.72);
         let rim = &cad::port(x, PORT_Z, 11.96, 5.82, face - 0.80, face, 2.52) - &hole;
@@ -161,8 +161,12 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
             .expect("plug")
             .min()[2];
         note(out, "USB plug above desk", desk, 0.30);
-        return Ok(vec![report]);
+        if r == SOLID {
+            return Ok(vec![report]);
+        }
     }
+    let grip = crate::case::along(LINK[r], LINK_Z, [5.; 2], RIM, RIM + 25.);
+    gap(out, "Jack grip to base", &grip, &h.base, 0.60);
     let link = plan::link(r);
     gap(out, "round jack to base", &link, &h.base, 0.14);
     let middle = link

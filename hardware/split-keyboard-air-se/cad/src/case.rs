@@ -26,9 +26,6 @@ const SLOT: f64 = 1.65;
 const PLAY: f64 = 0.10;
 /// Air before and behind the round jack.
 const PUSH: f64 = 0.15;
-/// Opening of a port round its shell.
-pub const OPENING: [f64; 2] = [9.80, 4.10];
-
 pub struct Half {
     pub case: Case,
     pub deck: M,
@@ -285,20 +282,6 @@ fn toe(x: f64) -> M {
     &toe ^ &block(x - TOE, x + TOE, 80., 99., -20., 9.)
 }
 
-/// Opening in the rear wall for a port, along the board.
-fn port(x: f64, grow: f64) -> M {
-    let [w, h] = OPENING;
-    cad::port(
-        x,
-        PORT_Z,
-        w + 2. * grow,
-        h + 2. * grow,
-        91.0,
-        97.,
-        1.60 + grow,
-    )
-}
-
 /// Round hole for a plug of the cable between the halves, its edge broken.
 const LINK_HOLE: f64 = 2.81;
 /// A cylinder along y.
@@ -317,12 +300,15 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         let x = USB[r];
         let half = EAR_HALF + 0.35;
         lip.cut(&block(x - half, x + half, 90., 99., -2., 1.));
-        q.cut(&block(x - half, x + half, 92., EAR[r] + 0.35, LOW_CUT, 1.));
-        if r == SOLID {
-            q.cut(&cad::port(x, PORT_Z, 10.36, 4.22, 91., 97., 1.72));
-        } else {
-            q.cut(&port(x, 0.));
-        }
+        q.cut(&block(
+            x - half,
+            x + half,
+            92.,
+            EAR[r] + if r == 1 { 0.30 } else { 0.35 },
+            LOW_CUT,
+            1.,
+        ));
+        q.cut(&cad::port(x, PORT_Z, 10.36, 4.22, 91., 97., 1.72));
     }
     q.add(&lip);
     // The round jack: its shoulder pulls on the wall, its tail pushes on a rib.
@@ -458,6 +444,10 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         &base.trim_by_plane([0., -1., 0.], -MOUTH[r] - 0.05)
             - &grip::usb(USB[r], PORT_Z, grip::USB_FACE + 0.04)
     } else {
+        let mut base = &base - &grip::jack(LINK[r], LINK_Z, 94.25);
+        if r == 1 {
+            base.cut(&grip::usb(USB[r], PORT_Z, grip::USB_FACE));
+        }
         base
     }
 }
