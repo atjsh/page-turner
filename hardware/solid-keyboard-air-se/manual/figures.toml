@@ -218,7 +218,7 @@ show = ["S/Deck", "S/Case nut/0", "S/Case nut/1", "S/Case nut/2", "S/Case nut/3"
 file = "case"
 hand = ["S/Case nut/*"]
 focus = ["S/Case nut/*"]
-move = [{ parts = ["S/Case nut/0"], by = [6, 0, 0], play = ["nut 0", 0, 1] }, { parts = ["S/Case nut/1"], by = [-6, 0, 0], play = ["nut 1", 0, 1] }, { parts = ["S/Case nut/2"], by = [6, 0, 0], play = ["nut 2", 0, 1] }, { parts = ["S/Case nut/3"], by = [-6, 0, 0], play = ["nut 3", 0, 1] }, { parts = ["S/Case nut/4"], by = [6, 0, 0], play = ["nut 4", 0, 1] }]
+move = [{ parts = ["S/Case nut/0"], by = [6, -0.018318, 0.34952], play = ["nut 0", 0, 1] }, { parts = ["S/Case nut/1"], by = [-6, -0.018318, 0.34952], play = ["nut 1", 0, 1] }, { parts = ["S/Case nut/2"], by = [6, -0.018318, 0.34952], play = ["nut 2", 0, 1] }, { parts = ["S/Case nut/3"], by = [-6, -0.018318, 0.34952], play = ["nut 3", 0, 1] }, { parts = ["S/Case nut/4"], by = [6, -0.018318, 0.34952], play = ["nut 4", 0, 1] }]
 arrow = [{ from = [18.6, 6.49413, 6.8501], to = [9.6, 6.49413, 6.8501] }, { from = [267.15, 6.49413, 6.8501], to = [276.15, 6.49413, 6.8501] }, { from = [102, 5.89496, 6.8187], to = [93, 5.89496, 6.8187] }, { from = [183.75, 5.89496, 6.8187], to = [192.75, 5.89496, 6.8187] }, { from = [18.6, 47.46291, 8.99718], to = [9.6, 47.46291, 8.99718] }]
 
 [[figure]]

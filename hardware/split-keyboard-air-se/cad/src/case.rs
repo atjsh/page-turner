@@ -9,18 +9,21 @@ use keyboard::{
     Case, U,
     covers::shell as block_shell,
     cyl,
-    fasteners::{ACROSS, hook, nut},
+    fasteners::{ACROSS, hook, nut, screw},
     keys::Key,
     seats,
     shell::{self, NECK, lands, lip, pan, plate, relief, wall},
 };
 
-/// Screw M1.6 x 6 pan head: length below the head, and the head.
-pub const LENGTH: f64 = 6.0;
-const HEAD: [f64; 2] = [1.60, 0.82];
-/// Deck between board and nut.
-const SHELF: f64 = 1.10;
-/// Height of the slot of a nut.
+/// Length of the case screw below its head, the M1.6 x 5 of all keyboards.
+pub const LENGTH: f64 = 5.0;
+/// Deck between board and nut. The nut sits in a shallow pocket of the floor of its slot.
+pub const SHELF: f64 = 0.85;
+/// Height of a nut, and of the thread that stands out of it.
+pub const NUT: f64 = 1.30;
+const OUT: f64 = 0.35;
+/// Floor and height of the slot of a nut.
+const FLOOR: f64 = 1.10;
 const SLOT: f64 = 1.65;
 /// Tops of the posts stay this much below the board, so that the deck closes first.
 const PLAY: f64 = 0.10;
@@ -65,8 +68,8 @@ fn foot(key: &Key) -> M {
     }
     // At the edges of the case a ledge stands on the board.
     let (high, low) = (hollow(3.05), hollow(3.92));
-    &(&solid - &loft(&[(&high, SHELF), (&high, 7.95)]))
-        - &loft(&[(&low, -1.), (&low, SHELF + 0.01)])
+    &(&solid - &loft(&[(&high, FLOOR), (&high, 7.95)]))
+        - &loft(&[(&low, -1.), (&low, FLOOR + 0.01)])
 }
 /// A blank block: the look of the sliding cover of the Air, one piece with the deck and open below.
 pub fn blank(key: &Key) -> M {
@@ -74,34 +77,31 @@ pub fn blank(key: &Key) -> M {
     q.translate(key.start, key.y - U / 2., 0.)
 }
 
-/// Bearing face of the head of a case screw: 1.5 over the bottom, or higher where the nut needs the thread.
-pub fn bearing(case: &Case, y: f64) -> f64 {
-    (bottom(case, y) + 1.50).max(SHELF + SLOT + 0.30 - LENGTH)
+/// Bearing face of the head of a case screw: as low as the nut allows.
+pub const BEARING: f64 = SHELF + NUT + OUT - LENGTH;
+/// A case screw from below and its nut, tightened.
+pub fn bolt([x, y, turn]: [f64; 3]) -> [M; 2] {
+    let nut = nut(3.2, NUT).rotate(0., 0., turn).translate(x, y, SHELF);
+    [screw(x, y, BEARING), nut]
 }
-/// A case screw from below and its nut.
-pub fn bolt(case: &Case, [x, y, turn]: [f64; 3]) -> [M; 2] {
-    let z = bearing(case, y);
-    let [r, h] = HEAD;
-    let cross = &block(-1.1, 1.1, -0.2, 0.2, -1., -0.3) + &block(-0.2, 0.2, -1.1, 1.1, -1., -0.3);
-    let head = &cyl(0., 0., r, -h, 0.) - &cross;
-    let screw = &head + &cyl(0., 0., 0.8, -0.1, LENGTH);
-    let nut = nut(3.2, 1.30)
-        .rotate(0., 0., turn)
-        .translate(x, y, SHELF + 0.10);
-    [screw.translate(x, y, z), nut]
+/// Room for a nut at the origin.
+fn hex(across: f64, low: f64, high: f64) -> M {
+    nut(across, high - low).hull().translate(0., 0., low)
 }
 /// The block of the deck that holds a nut, and its room. Under a key it is `open`: the nut goes in from above.
 fn nest([x, y, turn]: [f64; 3], open: bool) -> [M; 2] {
-    let top = SHELF + SLOT + 0.95;
+    let top = FLOOR + SLOT + 0.95;
     let step = ACROSS / (2. * 3f64.sqrt());
     // Tied to the walls in front and behind, not at the way of the nut.
     let mut body = cyl(0., 0., 3.0, 0., top);
     if !open {
         body.add(&block(-3.9, 0.6, -3.9, 3.9, 0., top));
+        // The floor of the slot goes on to these walls, under the way of the nut.
+        body.add(&block(0., 3.9, -3.9, 3.9, 0., FLOOR));
     }
-    let (low, high) = (SHELF, SHELF + SLOT);
+    let (low, high) = (FLOOR, FLOOR + SLOT);
     let mut room = block(-step, 6., -ACROSS / 2., ACROSS / 2., low, high);
-    room.add(&nut(ACROSS, SLOT).hull().translate(0., 0., low));
+    room.add(&hex(ACROSS, SHELF, high));
     room.add(&cyl(0., 0., 1.0, -1., 4.2));
     if open {
         room.add(&block(3.2, 8.2, -2.2, 2.2, low, 9.));
@@ -250,12 +250,13 @@ fn deck(case: &Case, r: usize) -> M {
         };
         let [body, room] = if vertical(at) {
             let [x, y, angle] = at;
+            // A wall of 0.80 stays to the throat of the switch.
+            let tight = hex(ACROSS - 0.14, SHELF, 2.);
             [
                 cyl(x, y, 2., 0., 1.),
-                &nut(ACROSS, 6.)
-                    .hull()
+                &(&hex(ACROSS, FLOOR, 7.) + &tight)
                     .rotate(0., 0., angle)
-                    .translate(x, y, SHELF)
+                    .translate(x, y, 0.)
                     + &cyl(x, y, 1., -1., 4.2),
             ]
         } else {
@@ -433,9 +434,8 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
         q.cut(&frame.local(&ring.translate(x, y, 0.)));
     }
     for &[x, y, _] in SCREWS[r] {
-        let z = bearing(case, y);
-        q.cut(&cyl(x, y, 1.95, z - 9., z));
-        q.cut(&cyl(x, y, 0.95, z - 1., 2.));
+        q.cut(&cyl(x, y, 1.95, BEARING - 9., BEARING));
+        q.cut(&cyl(x, y, 0.95, BEARING - 1., 2.));
     }
     if r != 1 {
         // Recess for the return under the left rear hook.
@@ -463,7 +463,7 @@ pub fn half(r: usize) -> Half {
     let posts = plan::posts(r);
     let base = base(&case, r, &posts);
     let deck = deck(&case, r);
-    let bolts = SCREWS[r].iter().map(|&at| bolt(&case, at));
+    let bolts = SCREWS[r].iter().map(|&at| bolt(at));
     let (screws, nuts): (Vec<M>, Vec<M>) = bolts.map(|[a, b]| (a, b)).unzip();
     let stands = real(r).filter_map(|k| {
         let stand = stabiliser::stab(k.stabiliser?, k.stem[1], k.wire_rear(), switch::SEAT);

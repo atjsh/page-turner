@@ -293,7 +293,7 @@ show = ["R/Deck", "R/Case nut/*"]
 file = "right"
 hand = ["R/Case nut/*"]
 focus = ["R/Case nut/*"]
-move = [{ parts = ["R/Case nut/0"], by = [-6, 0, 0], play = ["right nut 0", 0, 1] }, { parts = ["R/Case nut/1"], by = [0, 5.991777, 0.314016], play = ["right nut 1", 0, 1] }, { parts = ["R/Case nut/2"], by = [6, 0, 0], play = ["right nut 2", 0, 1] }]
+move = [{ parts = ["R/Case nut/0"], by = [-6, -0.018318, 0.34952], play = ["right nut 0", 0, 1] }, { parts = ["R/Case nut/1"], by = [0, 5.973459, 0.663536], play = ["right nut 1", 0, 1] }, { parts = ["R/Case nut/2"], by = [6, -0.018318, 0.34952], play = ["right nut 2", 0, 1] }]
 arrow = [{ from = [291.2, 6.49413, 6.35007], to = [300.2, 6.49413, 6.35007] }, { from = [148.6625, 59.44646, 9.12518], to = [148.6625, 50.4588, 8.65416] }, { from = [199.7125, 5.89496, 6.31866], to = [190.7125, 5.89496, 6.31866] }]
 
 [[figure]]
@@ -454,7 +454,7 @@ show = ["L/Deck", "L/Case nut/*"]
 file = "left"
 hand = ["L/Case nut/*"]
 focus = ["L/Case nut/*"]
-move = [{ parts = ["L/Case nut/0"], by = [6, 0, 0], play = ["left nut 0", 0, 1] }, { parts = ["L/Case nut/1"], by = [0, 5.991777, 0.314016], play = ["left nut 1", 0, 1] }, { parts = ["L/Case nut/2"], by = [-6, 0, 0], play = ["left nut 2", 0, 1] }]
+move = [{ parts = ["L/Case nut/0"], by = [6, -0.018318, 0.34952], play = ["left nut 0", 0, 1] }, { parts = ["L/Case nut/1"], by = [0, 5.973459, 0.663536], play = ["left nut 1", 0, 1] }, { parts = ["L/Case nut/2"], by = [-6, -0.018318, 0.34952], play = ["left nut 2", 0, 1] }]
 arrow = [{ from = [18.6, 6.49413, 6.35007], to = [9.6, 6.49413, 6.35007] }, { from = [132.55, 59.44646, 9.12518], to = [132.55, 50.4588, 8.65416] }, { from = [87, 5.89496, 6.31866], to = [96, 5.89496, 6.31866] }]
 
 [[figure]]

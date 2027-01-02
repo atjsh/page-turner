@@ -1,5 +1,5 @@
 {
   "stabiliser": { "type": "Kailh Choc V1", "size": "5 × 24 mm + 1 × 76 mm", "left": 2, "right": 2 },
-  "screw": { "thread": "M1.6", "length": 6, "left": 3, "right": 3 },
+  "screw": { "thread": "M1.6", "length": 5, "left": 3, "right": 3 },
   "nut": { "thread": "M1.6", "left": 3, "right": 3 }
 }

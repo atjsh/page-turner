@@ -261,37 +261,42 @@ fn stabilisers(r: usize, h: &Half) -> Result<Vec<Report>> {
     Ok(keys.map(|[first, _]| first).collect())
 }
 
-/// The screw holds 1.3 of thread in its nut, and its head has a seat and hides in the base.
+/// The screw goes through the whole nut, its head has a seat and hides in the base, and the nut gets to its place.
 fn screws(r: usize, h: &Half) -> Result<Vec<Report>> {
     let mut report = Report::new("Case screws");
     let out = &mut report;
+    let (z, base) = (BEARING, plan::LOW - 0.05 - BEARING);
+    note(out, "thread beyond the nut", z + LENGTH - SHELF - NUT, 0.30);
+    out.notes.push(format!(
+        "nylon {base:.2} under the head, {SHELF:.2} under the nut"
+    ));
+    out.expect(base.min(SHELF) >= 0.80, "thin seat".to_owned());
     for &[x, y, turn] in SCREWS[r] {
-        let z = bearing(&h.case, y);
         let what = format!("screw at {x:.1}, {y:.1}");
-        out.notes.push(format!(
-            "{what}: head {:.2} under the bottom, tip {:.2} over the nut",
-            z - 0.82 - bottom(&h.case, y),
-            z + LENGTH - 2.5
-        ));
-        out.expect(z + LENGTH >= 2.5 + 0.3, format!("{what}: short in the nut"));
-        let seat = &cyl(x, y, 1.60, z + 0.01, z + 1.0) - &cyl(x, y, 0.97, z, z + 2.);
+        let deep = z - keyboard::fasteners::HEAD - bottom(&h.case, y);
+        note(out, &format!("{what}: head under the bottom"), deep, 0.30);
+        let seat = &cyl(x, y, 1.60, z + 0.01, z + base - 0.01) - &cyl(x, y, 0.97, z, 2.);
         let full = (&seat ^ &h.base).volume() / seat.volume();
         out.expect(full > 0.98, format!("{what}: seat of the head {full:.3}"));
-        let seat = &cyl(x, y, 1.55, 0.05, 1.05) - &cyl(x, y, 1.02, 0., 2.);
+        let seat = &cyl(x, y, 1.55, 0.05, SHELF - 0.05) - &cyl(x, y, 1.02, 0., 2.);
         let full = (&seat ^ &h.deck).volume() / seat.volume();
         out.expect(full > 0.98, format!("{what}: seat of the nut {full:.3}"));
-        // The nut slides in from the room of the block.
+        // The nut slides in from the room of the block over the floor of the slot, then drops into its pocket.
         let (s, c) = turn.to_radians().sin_cos();
-        let nut = keyboard::fasteners::nut(3.2, 1.30)
+        let nut = keyboard::fasteners::nut(3.2, NUT)
             .rotate(0., 0., turn)
-            .translate(x, y, 1.20);
+            .translate(x, y, SHELF);
         let way = (0..=12).map(|i| f64::from(i) * 0.5);
-        let [u, v, w] = if vertical([x, y, turn]) {
-            [0., 0., 1.]
-        } else {
-            [c, s, 0.]
-        };
-        let hit = way.filter(|d| overlap(&nut.translate(u * d, v * d, w * d), &h.deck) > TOUCH);
+        let up = 0.40;
+        let drop = linspace(0., up, 5).map(|w| [0., 0., w]);
+        let way = drop.chain(way.map(|d| {
+            if vertical([x, y, turn]) {
+                [0., 0., d]
+            } else {
+                [c * d, s * d, up]
+            }
+        }));
+        let hit = way.filter(|[u, v, w]| overlap(&nut.translate(*u, *v, *w), &h.deck) > TOUCH);
         let hit: Vec<_> = hit.collect();
         out.expect(hit.is_empty(), format!("{what}: nut hits at {hit:.1?}"));
     }

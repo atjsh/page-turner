@@ -178,7 +178,7 @@ pub fn guide(sides: &[usize]) -> Result<()> {
             g.key(format!("{s}/PCB/{name}"), &q);
         }
         for (i, &at) in SCREWS[r].iter().enumerate() {
-            let [screw, nut] = case::bolt(&h.case, at);
+            let [screw, nut] = case::bolt(at);
             g.key(format!("{s}/Screw/{i}"), &screw);
             g.key(format!("{s}/Case nut/{i}"), &nut);
         }
@@ -294,7 +294,7 @@ pub fn write(sides: &[usize]) -> Result<()> {
             scene.model.port("halves", [LINK[r], RIM, LINK_Z]);
         }
         for (i, &[x, y, turn]) in SCREWS[r].iter().enumerate() {
-            let [screw, nut] = case::bolt(unit.case, [x, y, 0.]);
+            let [screw, nut] = case::bolt([x, y, 0.]);
             for (name, part) in [("Screw", screw), ("Nut", nut)] {
                 let id = format!("{}-{s}{i}", name.to_lowercase());
                 let z = part.bounding_box().unwrap().min()[2];
