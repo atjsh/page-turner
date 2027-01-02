@@ -1,0 +1,19 @@
+// Two keys side by side, for Page Turner Air and Page Turner Pro SE.
+#include <dt-bindings/zmk/matrix_transform.h>
+#include <physical_layouts.dtsi>
+/ {
+    layout: layout {
+        compatible = "zmk,physical-layout";
+        display-name = "Page Turner Air";
+        transform = <&matrix>;
+        kscan = <&keys>;
+        keys = <&key_physical_attrs 100 180 0 0 0 0 0>,
+               <&key_physical_attrs 100 180 104 0 0 0 0>;
+    };
+    matrix: transform {
+        compatible = "zmk,matrix-transform";
+        columns = <2>;
+        rows = <1>;
+        map = <RC(0,0) RC(0,1)>;
+    };
+};

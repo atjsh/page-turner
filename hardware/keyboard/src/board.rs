@@ -9,7 +9,7 @@ pub const BOARD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/pcb/board/board.ki
 /// Height of the lower face of the board in the floor frame.
 pub const BOTTOM: f64 = 1.60;
 /// Rear end of the slider's knob in the frame of the board, and the height of its middle: 1.08 outside the wall
-/// of the Split Keyboard Air and 1.22 outside that of the Solid Keyboard Air, as in the Page Turner.
+/// of the Split Keyboard Air and 1.22 outside that of the Solid Keyboard Air, as in the Page Turner Air.
 const KNOB: [f64; 2] = [95.837, PORT_Z];
 
 pub static PCB: LazyLock<Board> = LazyLock::new(|| {

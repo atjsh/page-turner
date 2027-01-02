@@ -22,7 +22,7 @@ export type Product = {
   whole?: Row[];
   /** The weights are only known to 10 g. */
   tens?: boolean;
-  /** There is a round place for a MagSafe ring in the bottom, as the CAD has it. */
+  /** Whether a keyboard has a round place for a MagSafe ring in the bottom, as the CAD has it. */
   ring?: boolean;
   viewer: Viewer;
 };

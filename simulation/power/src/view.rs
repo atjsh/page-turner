@@ -1,11 +1,11 @@
-//! Page Turner plots. Run power view prod2-th --part 1/10.
+//! Page Turner Air plots. Run power view prod2-th --part 1/10.
 mod frame;
 pub mod split;
 use frame::render_video;
 
 use crate::circuit::{AGAIN, CELLS, Case, END, FAST, PAIR, PLUG, PULL, visit};
 use crate::judge::{PART, PHASE_FROM, POF, min_supply, phases};
-use crate::parts::{Blocker, Board, PAGE_TURNER};
+use crate::parts::{Blocker, Board, PAGE_TURNER_AIR};
 use crate::scenes::{SETTLE, Scene, movies};
 use crate::solve::{Trace, solve};
 use anyhow::{Context, Result};
@@ -264,7 +264,7 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
     let ttl = "Lowest 3V3 of a visit (red border below 1.90 V)";
     put(&root, ttl, (40, 42), 30, DARK, Left)?;
     let (gx0, gy0, cw, ch, nc) = (260, 125, 225, 118, CELLS.len());
-    for (ci, board) in PAGE_TURNER.iter().enumerate() {
+    for (ci, board) in PAGE_TURNER_AIR.iter().enumerate() {
         let p = (gx0 + ci as i32 * cw + cw / 2, gy0 - 24);
         let name = board.name.trim_end_matches(" threshold");
         put(&root, name, p, 22, DARK, Center)?;
@@ -307,7 +307,7 @@ fn render_cells(path: &Path, grid: &[Option<(f64, &'static str)>]) -> Result<()>
 
 fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
     let nc = CELLS.len();
-    let cases: Vec<Case> = PAGE_TURNER
+    let cases: Vec<Case> = PAGE_TURNER_AIR
         .iter()
         .flat_map(|&board| {
             CELLS.map(|(volt, ohm)| Case {
@@ -318,7 +318,7 @@ fn stills(board: Board, fault: Option<Fault>, dir: &Path) -> Result<f64> {
             })
         })
         .collect();
-    let first = PAGE_TURNER
+    let first = PAGE_TURNER_AIR
         .iter()
         .position(|b| b.name == board.name)
         .context("board")?

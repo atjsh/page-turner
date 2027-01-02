@@ -130,7 +130,7 @@ pub struct Copper {
 impl Copper {
     pub fn read(doc: &Document, board: Board, drawing: &pcb_check::Board) -> Result<Self> {
         let is_port = matches!(board, Board::Port);
-        // Page Turner coordinates are centred between the keys. The port
+        // Page Turner Air coordinates are centred between the keys. The port
         // uses the enclosure's desk datum at the front left of the right half.
         let [ox, oy] = drawing.origin;
         let frame = Frame(ox, oy);
@@ -278,7 +278,7 @@ impl Copper {
         self.pads.iter().chain(&self.tracks_and_fills)
     }
 
-    fn page_turner_holes(&self) -> Result<()> {
+    fn page_turner_air_holes(&self) -> Result<()> {
         let drills = [
             ((-13.75, 5.), 1.30),
             ((-15.85, 0.), 1.30),
@@ -318,7 +318,7 @@ impl Copper {
         let edge_gap = min_gap(self.copper(), &Shape(self.outline.clone().into(), 0.));
         let min_edge = match board {
             Board::Port => 0.20,
-            Board::PageTurner => 0.25,
+            Board::PageTurnerAir => 0.25,
         };
         ensure!(
             edge_gap >= min_edge - 1e-5,
@@ -326,12 +326,12 @@ impl Copper {
         );
         match board {
             Board::Port => port::check(self, via_gap, edge_gap),
-            Board::PageTurner => self.check_page_turner(via_gap, edge_gap),
+            Board::PageTurnerAir => self.check_page_turner_air(via_gap, edge_gap),
         }
     }
 
-    fn check_page_turner(&self, via_gap: f64, edge_gap: f64) -> Result<()> {
-        self.page_turner_holes()?;
+    fn check_page_turner_air(&self, via_gap: f64, edge_gap: f64) -> Result<()> {
+        self.page_turner_air_holes()?;
         // Seeed XIAO nRF52840 Plus PCB v1.1, ANT1, BAT0/GND0, TP1/2/3/5 and U4. The pads that only the Plus has lie
         // beside the lands of pins 1 to 11, and the firmware leaves them alone.
         // The antenna and its pads need 3 mm on both layers.

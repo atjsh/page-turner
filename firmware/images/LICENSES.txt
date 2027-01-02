@@ -1,4 +1,4 @@
-Licences of the software in page_turner.uf2, split_keyboard_air_left.uf2, split_keyboard_air_right.uf2, solid_keyboard_air.uf2,
+Licences of the software in page_turner_air.uf2, split_keyboard_air_left.uf2, split_keyboard_air_right.uf2, solid_keyboard_air.uf2,
 split_keyboard_pro_left.uf2, split_keyboard_pro_right.uf2, solid_keyboard_pro.uf2, split_keyboard_120_left.uf2,
 split_keyboard_120_right.uf2 and solid_keyboard_120.uf2
 
@@ -17,7 +17,7 @@ split_keyboard_120_right.uf2 and solid_keyboard_120.uf2
   libgcc                           GPL-3.0 with the GCC Runtime Library Exception, which lets it be part of any program
 
 ================================================================================
-Page Turner, Split Keyboard 120, Solid Keyboard 120, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and
+Page Turner Air, Split Keyboard 120, Solid Keyboard 120, Split Keyboard Air, Solid Keyboard Air, Split Keyboard Pro and
 Solid Keyboard Pro
 ================================================================================
 
@@ -127,7 +127,7 @@ LPCUSB, an USB device driver for LPC microcontrollers
  THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ================================================================================
-USB device code of Zephyr (cdc_acm.c, in page_turner.uf2 only)
+USB device code of Zephyr (cdc_acm.c, in page_turner_air.uf2 only)
 ================================================================================
 
 Copyright(c) 2015-2019 Intel Corporation.

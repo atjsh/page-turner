@@ -14,8 +14,8 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 /// The boards of each product, as folders below `hardware`.
 const PRODUCTS: [(&str, &[&str]); 14] = [
-    ("page-turner-se", &["page-turner-se/pcb/board"]),
-    ("page-turner", &["page-turner/pcb/prod2-th"]),
+    ("page-turner-pro-se", &["page-turner-pro-se/pcb/board"]),
+    ("page-turner-air", &["page-turner-air/pcb/prod2-th"]),
     (
         "split-keyboard-air-se",
         &[
@@ -71,7 +71,7 @@ const PRODUCTS: [(&str, &[&str]); 14] = [
 
 /// Boards without room for a designator below each small part.
 const DENSE: [&str; 4] = [
-    "page-turner-se/pcb/board",
+    "page-turner-pro-se/pcb/board",
     "split-keyboard-pro-se/pcb/left",
     "split-keyboard-pro-se/pcb/right",
     "solid-keyboard-pro-se/pcb/solid",

@@ -14,7 +14,7 @@ jobs:
           persist-credentials: false
       - name: Check startup, input policy, leakage and cell readings
         run: |
-          for test in page-turner/tests/keys page-turner/tests/leak common/tests/pair split-keyboard-air/tests/port; do
+          for test in page-turner-air/tests/keys page-turner-air/tests/leak common/tests/pair split-keyboard-air/tests/port; do
             cc -std=c11 -Wall -Wextra -Werror -Ifirmware/common firmware/$test.c -o /tmp/check
             /tmp/check
           done
@@ -42,7 +42,7 @@ jobs:
       - name: Check the keys of all products
         working-directory: zmk/app
         run: |
-          ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner/tests/arrows"
+          ./run-test.sh "$GITHUB_WORKSPACE/firmware/page-turner-air/tests/arrows"
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/split-keyboard-air/tests/keys"
           ./run-test.sh "$GITHUB_WORKSPACE/firmware/solid-keyboard-air/tests/keys"
           bash "$GITHUB_WORKSPACE/firmware/common/tests/studio/run.sh"

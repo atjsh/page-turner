@@ -27,8 +27,9 @@ const SWITCHED_OFF: [f64; 2] = [0.4, 5.];
 const EVENT_UC: [f64; 6] = [5.5, 9.7, 10.1, 13.1, 16.2, 20.2];
 
 /// The firmware's own setting, in ms.
-const DEFCONFIG: &str =
-    include_str!("../../../firmware/page-turner/boards/page_turner/page_turner_defconfig");
+const DEFCONFIG: &str = include_str!(
+    "../../../firmware/page-turner-air/boards/page_turner_air/page_turner_air_defconfig"
+);
 const PAUSE: &str = "CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=";
 /// Behind the slider: the LP0701 at 0.1 uA at most and 4.7 uF of 106 megohm at least.
 const BOARD: (&str, f64, f64) = ("LP0701, 4.7 uF", 0.1, 0.1 + 0.03);

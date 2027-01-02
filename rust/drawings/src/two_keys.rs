@@ -1,4 +1,4 @@
-//! What the drawings of Page Turner and Page Turner SE have in common. The port is in the rear wall, the right key at +x.
+//! What the drawings of Page Turner Air and Page Turner Pro SE have in common. The port is in the rear wall, the right key at +x.
 use crate::bought::*;
 use crate::figure::Side::*;
 use crate::figure::{Crop, Figure, contour, mm, round, same, words};

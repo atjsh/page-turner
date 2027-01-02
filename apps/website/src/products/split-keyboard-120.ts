@@ -40,6 +40,7 @@ const product: Product = {
     devices,
   ],
   tens: true,
+  ring: false,
   viewer: {
     ...viewer,
     views: [

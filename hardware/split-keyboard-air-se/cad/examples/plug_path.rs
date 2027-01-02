@@ -66,7 +66,7 @@ fn main() -> anyhow::Result<()> {
         };
         let dz = if jack {
             0.80
-        } else if name == "Page-Turner" {
+        } else if name == "Page-Turner-Air" {
             0.875
         } else {
             0.70

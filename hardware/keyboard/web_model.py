@@ -1,4 +1,4 @@
-"""Website model of a keyboard. Build the Page Turner web palette first. From the repository root run, for example
+"""Website model of a keyboard. Build the Page Turner Air web palette first. From the repository root run, for example
 
 cargo run --release -p split-keyboard-air-cad -- guide
 cargo run --release -p split-keyboard-air-cad -- web
@@ -40,10 +40,10 @@ def publish(product, dest):
     for name, mesh in glb.read(source).items():
         key, mat = name.split("/")
         layout.setdefault(key, []).append((mat, mesh))
-    # Reuse the Page Turner palette without baking the other product's shadows.
-    palette = dest / "page-turner.glb"
+    # Reuse the Page Turner Air palette without baking the other product's shadows.
+    palette = dest / "page-turner-air.glb"
     if not palette.is_file():
-        palette = PUBLIC / "page-turner.glb"
+        palette = PUBLIC / "page-turner-air.glb"
     with palette.open("rb") as f:
         f.seek(12)
         n = int.from_bytes(f.read(4), "little")

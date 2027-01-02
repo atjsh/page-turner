@@ -44,9 +44,9 @@ test('the keys that are held', () => {
 });
 
 test('the times of the automatic switch-off', () => {
-  const page = minutes('firmware/page-turner/boards/page_turner/page_turner_defconfig');
+  const page = minutes('firmware/page-turner-air/boards/page_turner_air/page_turner_air_defconfig');
   const keyboard = minutes('firmware/common/keyboard.conf');
-  says('page-turner', `${page}분 동안`, `after ${page} minutes`);
+  says('page-turner-air', `${page}분 동안`, `after ${page} minutes`);
   for (const product of wireless) says(product, `${keyboard}분 동안`, `after ${keyboard} minutes`);
 });
 
@@ -55,7 +55,7 @@ test('the names in the list of Bluetooth devices', () => {
     const image = read(`firmware/images/${slug.replaceAll('-', '_')}${slug.startsWith('split-') ? '_right' : ''}.uf2`);
     says(slug, '`' + image.match(/(Solid|Split) Keyboard (Pro|120)/)![0] + '`');
   }
-  for (const [product, file] of [['page-turner', 'firmware/page-turner/boards/page_turner/page_turner_defconfig'], ['split-keyboard-air', 'firmware/split-keyboard-air/right.conf'],
+  for (const [product, file] of [['page-turner-air', 'firmware/page-turner-air/boards/page_turner_air/page_turner_air_defconfig'], ['split-keyboard-air', 'firmware/split-keyboard-air/right.conf'],
     ['solid-keyboard-air', 'firmware/solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air_defconfig']])
     says(product, `\`${read(file).match(/^CONFIG_ZMK_KEYBOARD_NAME="(.+)"$/m)![1]}\``);
 });

@@ -1,5 +1,5 @@
 # Pictures of the tools for the lists in both assembly guides. The parts come from rust/cad/src/tools.rs.
-# cargo run --release -p page-turner-cad -- guide   writes them to var/manual/common.glb
+# cargo run --release -p page-turner-air-cad -- guide   writes them to var/manual/common.glb
 # cargo run --release -p assembly-guide -- common
 
 [table]

@@ -89,7 +89,7 @@ fn pins() -> M {
 
 static PARTS: LazyLock<Parts> = LazyLock::new(|| {
     // A shape still in use is joined as a whole, otherwise by its pieces. That changes the triangles
-    // of the stem, which must be those in page-turner.blend, so keep these three to the end.
+    // of the stem, which must be those in page-turner-air.blend, so keep these three to the end.
     let (arms, wall, cross) = (clips(), wall(), cross());
     [
         ("Base", &skirt(&arms) + &peg()),

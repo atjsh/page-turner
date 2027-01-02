@@ -12,7 +12,7 @@ export CCACHE_DIR=/work/ccache
 cd /work/zmk/app
 
 # All three products use the same PHY and result layout. Device IDs follow the array order.
-# Page Turner has always kept the host log as log2 even though its PHY ID is 1.
+# Page Turner Air has always kept the host log as log2 even though its PHY ID is 1.
 run_devices() {
     local id=$1 seed=$2 duration=$3 phy=$4
     local i out="/work/results/$1" n=${#images[@]}
@@ -95,7 +95,7 @@ run)
             images=("$keyboard" host)
             logs=(0 2)
             seeds=()
-            args=("$drift" "-disconnect_and_reconnect -page_turner $host")
+            args=("$drift" "-disconnect_and_reconnect -page_turner_air $host")
             run_devices "$name.$seed" "$seed" "${SIM_US:-45e6}" "$phy"
         done
     done < "$2"
@@ -120,7 +120,7 @@ split)
             # The computer grants no skipped events before the third request.
             refuse) images=(split_pause_{right,left} split_host) length=405e6 host+=" -refuse=2" ;;
             order) images=(split_order_{right,left} split_host) length=1185e6 ;;
-            level) images=(split_level_{right,left} split_host) length=260e6 host+=" -page_turner" ;;
+            level) images=(split_level_{right,left} split_host) length=260e6 host+=" -page_turner_air" ;;
             # The new computer starts after the previous bond has been cleared.
             forget) images[0]=split_forget seeds[2]=$((seed + 1000)) host="$flash/new -wait_on_start=15000" ;;
             esac
@@ -144,7 +144,7 @@ solid)
             pause) images[0]=solid_pause length=405e6 ;;
             refuse) images[0]=solid_pause length=405e6 host+=" -refuse=2" ;;
             order) images[0]=solid_order length=1185e6 ;;
-            level) images[0]=solid_level length=260e6 host+=" -page_turner" ;;
+            level) images[0]=solid_level length=260e6 host+=" -page_turner_air" ;;
             forget) images[0]=solid_forget seeds[1]=$((seed + 1000)) host="$flash/new -wait_on_start=15000" ;;
             esac
             args=("-flash=$flash/keyboard" "-flash=$host -interval=12 -timeout=500 -accept_max=3200")

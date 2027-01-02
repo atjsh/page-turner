@@ -574,7 +574,7 @@ main.wide {
   color: #0000ee;
 }
 
-/* The products of a family, with the pictures of the home page: below each other, or in pairs. */
+/* The products of a family, with the pictures of the home page: below each other, or three in a row. */
 .family {
   display: grid;
   grid-gap: 2rem 0.75rem;
@@ -602,10 +602,10 @@ main.wide {
 }
 
 @media (min-width: 46rem) {
-  /* A column for each line, the wired keyboard above the wireless one. */
+  /* A column for each line, the wired keyboard above the wireless one where a line has both. */
   .family {
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: 1fr;
+    grid-template-rows: repeat(var(--rows), auto);
+    grid-template-columns: repeat(3, 1fr);
     grid-auto-flow: column;
   }
 }
@@ -650,6 +650,13 @@ main.wide {
 .compare td span {
   display: block;
   line-height: 1.4;
+}
+
+@media (min-width: 46rem) {
+  /* No picture is wider than on the page of the family. */
+  .compare {
+    width: calc((100% + 0.75rem) * min(1, var(--columns) / 3));
+  }
 }
 
 /* On a narrow screen two and a half columns show. The page itself slides, as one piece, and stops at a column: bars, title, names

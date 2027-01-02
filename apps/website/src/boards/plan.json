@@ -10,11 +10,11 @@
     "inner-two-copper": "#aa487d"
   },
   "products": {
-    "page-turner": [
-      "page-turner/pcb/prod2-th"
+    "page-turner-air": [
+      "page-turner-air/pcb/prod2-th"
     ],
-    "page-turner-se": [
-      "page-turner-se/pcb/board"
+    "page-turner-pro-se": [
+      "page-turner-pro-se/pcb/board"
     ],
     "solid-keyboard-120": [
       "solid-keyboard-120/pcb/solid"
@@ -171,22 +171,151 @@
         }
       ]
     },
-    "page-turner-se/pcb/board": {
+    "page-turner-air/pcb/prod2-th": {
       "sources": {
-        "page-turner-se/pcb/board/board.kicad_pcb": "f88c1a52ee2cb4ae",
-        "page-turner-se/pcb/board/board.kicad_sch": "c74d16d713de115d",
-        "page-turner-se/pcb/board/gerber/board-B_Cu.gbl": "e5d40c17f983134a",
-        "page-turner-se/pcb/board/gerber/board-B_Mask.gbs": "f2207c91f8e649d2",
-        "page-turner-se/pcb/board/gerber/board-B_Paste.gbp": "d5a777a6f8c126b1",
-        "page-turner-se/pcb/board/gerber/board-B_Silkscreen.gbo": "3b1e0dccd25853bb",
-        "page-turner-se/pcb/board/gerber/board-Edge_Cuts.gm1": "6655de3a164fafff",
-        "page-turner-se/pcb/board/gerber/board-F_Cu.gtl": "b1b9616b139be903",
-        "page-turner-se/pcb/board/gerber/board-F_Mask.gts": "d5483373e0917b0e",
-        "page-turner-se/pcb/board/gerber/board-F_Silkscreen.gto": "9a2d39e26cb1bfe3",
-        "page-turner-se/pcb/board/gerber/board-In1_Cu.g1": "aa2816d4ff526ec8",
-        "page-turner-se/pcb/board/gerber/board-In2_Cu.g2": "98a16b37f97771b6",
-        "page-turner-se/pcb/board/gerber/board-NPTH.drl": "224350f80d81e37c",
-        "page-turner-se/pcb/board/gerber/board-PTH.drl": "4e379dad34c22e73"
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-B_Cu.gbl": "9eb7e9954fc71b2f",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-B_Mask.gbs": "d312e6fdaaa325fb",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-B_Silkscreen.gbo": "4c4cd28d678f7816",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-Edge_Cuts.gm1": "b5e40659623cd82b",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-F_Cu.gtl": "6eacc032ce7b1edf",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-F_Mask.gts": "0d359505313bcdd1",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-F_Silkscreen.gto": "64b751ecf8aaff6a",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-NPTH.drl": "ea26b6da1455a345",
+        "page-turner-air/pcb/prod2-th/gerber/prod2-th-PTH.drl": "3776027fab2c8060",
+        "page-turner-air/pcb/prod2-th/prod2-th.kicad_pcb": "a51034c908b726cc",
+        "page-turner-air/pcb/prod2-th/prod2-th.kicad_sch": "51b6ce1a9aaa8eb9"
+      },
+      "size": [
+        40.52,
+        39.4
+      ],
+      "frames": {
+        "back-copper": [
+          41.52,
+          40.4
+        ],
+        "back-mask": [
+          41.52,
+          40.4
+        ],
+        "back-parts": [
+          41.52,
+          42.32
+        ],
+        "back-silkscreen": [
+          41.52,
+          40.4
+        ],
+        "circuit": [
+          257.54,
+          151.41
+        ],
+        "front-copper": [
+          41.52,
+          40.4
+        ],
+        "front-mask": [
+          41.52,
+          40.4
+        ],
+        "front-parts": [
+          41.52,
+          42.32
+        ],
+        "front-silkscreen": [
+          41.52,
+          40.4
+        ],
+        "measures": [
+          50.02,
+          50.9
+        ],
+        "outline": [
+          41.52,
+          40.4
+        ]
+      },
+      "layers": 2,
+      "thickness": 1.6,
+      "colour": null,
+      "finish": null,
+      "parts": 9,
+      "holes": [
+        {
+          "mark": "A",
+          "kind": "bare",
+          "size": [
+            0.9
+          ],
+          "count": 2
+        },
+        {
+          "mark": "B",
+          "kind": "bare",
+          "size": [
+            1.6,
+            2.0
+          ],
+          "count": 2
+        },
+        {
+          "mark": "C",
+          "kind": "bare",
+          "size": [
+            2.0
+          ],
+          "count": 4
+        },
+        {
+          "mark": "D",
+          "kind": "bare",
+          "size": [
+            5.1
+          ],
+          "count": 2
+        },
+        {
+          "mark": "E",
+          "kind": "plated",
+          "size": [
+            0.9
+          ],
+          "count": 2
+        },
+        {
+          "mark": "F",
+          "kind": "plated",
+          "size": [
+            1.3
+          ],
+          "count": 4
+        },
+        {
+          "mark": null,
+          "kind": "via",
+          "size": [
+            0.3
+          ],
+          "count": 26
+        }
+      ]
+    },
+    "page-turner-pro-se/pcb/board": {
+      "sources": {
+        "page-turner-pro-se/pcb/board/board.kicad_pcb": "f88c1a52ee2cb4ae",
+        "page-turner-pro-se/pcb/board/board.kicad_sch": "2cdb30e5643a7705",
+        "page-turner-pro-se/pcb/board/gerber/board-B_Cu.gbl": "e5d40c17f983134a",
+        "page-turner-pro-se/pcb/board/gerber/board-B_Mask.gbs": "f2207c91f8e649d2",
+        "page-turner-pro-se/pcb/board/gerber/board-B_Paste.gbp": "d5a777a6f8c126b1",
+        "page-turner-pro-se/pcb/board/gerber/board-B_Silkscreen.gbo": "3b1e0dccd25853bb",
+        "page-turner-pro-se/pcb/board/gerber/board-Edge_Cuts.gm1": "6655de3a164fafff",
+        "page-turner-pro-se/pcb/board/gerber/board-F_Cu.gtl": "b1b9616b139be903",
+        "page-turner-pro-se/pcb/board/gerber/board-F_Mask.gts": "d5483373e0917b0e",
+        "page-turner-pro-se/pcb/board/gerber/board-F_Silkscreen.gto": "9a2d39e26cb1bfe3",
+        "page-turner-pro-se/pcb/board/gerber/board-In1_Cu.g1": "aa2816d4ff526ec8",
+        "page-turner-pro-se/pcb/board/gerber/board-In2_Cu.g2": "98a16b37f97771b6",
+        "page-turner-pro-se/pcb/board/gerber/board-NPTH.drl": "224350f80d81e37c",
+        "page-turner-pro-se/pcb/board/gerber/board-PTH.drl": "4e379dad34c22e73"
       },
       "size": [
         37.25,
@@ -313,135 +442,6 @@
             0.2
           ],
           "count": 83
-        }
-      ]
-    },
-    "page-turner/pcb/prod2-th": {
-      "sources": {
-        "page-turner/pcb/prod2-th/gerber/prod2-th-B_Cu.gbl": "9eb7e9954fc71b2f",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-B_Mask.gbs": "d312e6fdaaa325fb",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-B_Silkscreen.gbo": "4c4cd28d678f7816",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-Edge_Cuts.gm1": "b5e40659623cd82b",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-F_Cu.gtl": "6eacc032ce7b1edf",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-F_Mask.gts": "0d359505313bcdd1",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-F_Silkscreen.gto": "64b751ecf8aaff6a",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-NPTH.drl": "ea26b6da1455a345",
-        "page-turner/pcb/prod2-th/gerber/prod2-th-PTH.drl": "3776027fab2c8060",
-        "page-turner/pcb/prod2-th/prod2-th.kicad_pcb": "a51034c908b726cc",
-        "page-turner/pcb/prod2-th/prod2-th.kicad_sch": "51b6ce1a9aaa8eb9"
-      },
-      "size": [
-        40.52,
-        39.4
-      ],
-      "frames": {
-        "back-copper": [
-          41.52,
-          40.4
-        ],
-        "back-mask": [
-          41.52,
-          40.4
-        ],
-        "back-parts": [
-          41.52,
-          42.32
-        ],
-        "back-silkscreen": [
-          41.52,
-          40.4
-        ],
-        "circuit": [
-          257.54,
-          151.41
-        ],
-        "front-copper": [
-          41.52,
-          40.4
-        ],
-        "front-mask": [
-          41.52,
-          40.4
-        ],
-        "front-parts": [
-          41.52,
-          42.32
-        ],
-        "front-silkscreen": [
-          41.52,
-          40.4
-        ],
-        "measures": [
-          50.02,
-          50.9
-        ],
-        "outline": [
-          41.52,
-          40.4
-        ]
-      },
-      "layers": 2,
-      "thickness": 1.6,
-      "colour": null,
-      "finish": null,
-      "parts": 9,
-      "holes": [
-        {
-          "mark": "A",
-          "kind": "bare",
-          "size": [
-            0.9
-          ],
-          "count": 2
-        },
-        {
-          "mark": "B",
-          "kind": "bare",
-          "size": [
-            1.6,
-            2.0
-          ],
-          "count": 2
-        },
-        {
-          "mark": "C",
-          "kind": "bare",
-          "size": [
-            2.0
-          ],
-          "count": 4
-        },
-        {
-          "mark": "D",
-          "kind": "bare",
-          "size": [
-            5.1
-          ],
-          "count": 2
-        },
-        {
-          "mark": "E",
-          "kind": "plated",
-          "size": [
-            0.9
-          ],
-          "count": 2
-        },
-        {
-          "mark": "F",
-          "kind": "plated",
-          "size": [
-            1.3
-          ],
-          "count": 4
-        },
-        {
-          "mark": null,
-          "kind": "via",
-          "size": [
-            0.3
-          ],
-          "count": 26
         }
       ]
     },

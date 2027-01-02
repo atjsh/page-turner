@@ -39,8 +39,8 @@ fn main() -> Result<()> {
             let (air, pro) = (["keycaps", "keyboard"], ["keyboard-pro"; 2]);
             let low = ["keyboard-120"; 2];
             for (slug, cases, [caps, slider]) in [
-                ("page-turner", &[][..], air),
-                ("page-turner-se", &[][..], ["keyboard-pro", ""]),
+                ("page-turner-air", &[][..], air),
+                ("page-turner-pro-se", &[][..], ["keyboard-pro", ""]),
                 ("split-keyboard-120-se", &["L", "R"], ["keyboard-120", ""]),
                 ("split-keyboard-120", &["L", "R"], low),
                 ("solid-keyboard-120-se", &["S"], ["keyboard-120", ""]),
@@ -60,10 +60,10 @@ fn main() -> Result<()> {
                     &public.join(format!("{slug}.json")),
                     &enclosure.join("dimensions.csv"),
                 )?;
-                if slug == "page-turner-se" {
+                if slug == "page-turner-pro-se" {
                     prints::check_named(&enclosure.join("stl"), &dims)?;
                 }
-                // Page Turner's web_model.py compares its prints itself.
+                // Page Turner Air's web_model.py compares its prints itself.
                 if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
                     let wireless = slug.trim_end_matches("-se");

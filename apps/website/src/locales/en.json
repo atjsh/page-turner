@@ -21,16 +21,16 @@
   "license": {
     "title": "License",
     "description": "The MIT License covers the design files, firmware, guides and this website.",
-    "scope": "It covers the design files, firmware and guides of the Page Turner SE, the Page Turner, the Split Keyboard 120 SE, the Split Keyboard 120, the Solid Keyboard 120 SE, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro SE, the Split Keyboard Pro, the Solid Keyboard Pro SE and the Solid Keyboard Pro, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner Pro SE, the Page Turner Air, the Split Keyboard 120 SE, the Split Keyboard 120, the Solid Keyboard 120 SE, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro SE, the Split Keyboard Pro, the Solid Keyboard Pro SE and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
-    "description": "The credits list the licenses for the website, firmware, board library and music in the Page Turner film.",
+    "description": "The credits list the licenses for the website, firmware, board library and music in the Page Turner Air film.",
     "website": "Website",
     "firmware": "Firmware",
     "hardware": "Board part library",
     "redrawn": "The name, the outline and the 3D model were changed, and the silkscreen was removed.",
-    "music": "Music of the Page Turner film",
+    "music": "Music of the Page Turner Air film",
     "text": "Full license texts",
     "changed": "The samples were edited and mixed."
   },
@@ -90,8 +90,8 @@
     "each": "{{n}} each",
     "range": "<code>{{first}}</code> to <code>{{last}}</code>",
     "kinds": "{{n}} kinds, {{range}}",
-    "page-turner-se": { "types": { "board": "Assembled, JLCPCB" } },
-    "page-turner": {
+    "page-turner-pro-se": { "types": { "board": "Assembled, JLCPCB" } },
+    "page-turner-air": {
       "prints": ["Picture", "Printed part", "File", "Quantity"],
       "parts": ["Picture", "Part", "Type", "Quantity"],
       "names": {
@@ -196,6 +196,7 @@
     "angle": "Typing angle",
     "ring": "MagSafe ring recess",
     "islet": "Kailh Islet, low-profile, hot-swap",
+    "soldered": "Kailh Islet, low-profile",
     "bubble": "Wingtree Bubble, MX, hot-swap",
     "domes": "Rubber domes",
     "nylon": "White nylon"
@@ -251,8 +252,8 @@
     }
   },
   "families": {
-    "comparison": "Compare the switches, size and weight of the {{name}} 120 SE, 120, Air SE, Air, Pro SE and Pro.",
-    "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches" },
+    "comparison": "Compare the switches, size and weight of the {{name}} {{models}}.",
+    "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches", "soldered": "Low-profile switches" },
     "line": "{{kind}}, {{height}}\u00a0high",
     "each": "{{value}} in each half",
     "of": "{{half}} {{value}}",
@@ -260,8 +261,18 @@
     "yes": "Yes",
     "no": "No"
   },
+  "page-turner": {
+    "name": "Page Turner",
+    "models": "Pro SE and Air",
+    "line": "A two-key keyboard",
+    "description": "Each Page Turner has two arrow keys that turn pages. The Pro SE connects by USB-C, the Air by Bluetooth or USB-C.",
+    "photos": { "white": { "shows": "Page Turner Pro SE and Air side by side" } },
+    "all": "Explore all Page Turners",
+    "compare": "Compare Page Turners"
+  },
   "split-keyboard": {
     "name": "Split Keyboard",
+    "models": "120 SE, 120, Air SE, Air, Pro SE and Pro",
     "line": "A 62-key keyboard in two halves",
     "description": "The 62 keys of each Split Keyboard are in two halves, joined by a cable on the 120 SE, Air SE and Pro SE and by Bluetooth on the 120, Air and Pro.",
     "photos": { "white": { "shows": "Split Keyboard 120 SE, 120, Air SE, Air, Pro SE and Pro from top to bottom, each in two halves" } },
@@ -270,17 +281,18 @@
   },
   "solid-keyboard": {
     "name": "Solid Keyboard",
+    "models": "120 SE, 120, Air SE, Air, Pro SE and Pro",
     "line": "A 60-key keyboard",
     "description": "The 60 keys of each Solid Keyboard are in one piece. The 120 SE, Air SE and Pro SE connect by USB-C, the 120, Air and Pro by Bluetooth or USB-C.",
     "photos": { "white": { "shows": "Solid Keyboard 120 SE, 120, Air SE, Air, Pro SE and Pro from top to bottom" } },
     "all": "Explore all Solid Keyboards",
     "compare": "Compare Solid Keyboards"
   },
-  "page-turner-se": {
-    "name": "Page Turner SE",
+  "page-turner-pro-se": {
+    "name": "Page Turner Pro SE",
     "line": "A two-key wired keyboard with MX switches",
     "description": "Two arrow keys turn pages on a computer over USB-C. You can replace the MX switches without soldering.",
-    "photos": { "white": { "shows": "The white Page Turner SE from behind, with the USB-C port in the middle" } },
+    "photos": { "white": { "shows": "The white Page Turner Pro SE from behind, with the USB-C port in the middle" } },
     "usage": "The left and right arrow keys press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.",
     "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Undo the screws", "Open the base", "Spread apart"],
     "parts": {
@@ -296,11 +308,11 @@
       "Nut": ["Case nuts", "M1.6"]
     }
   },
-  "page-turner": {
-    "name": "Page Turner",
+  "page-turner-air": {
+    "name": "Page Turner Air",
     "line": "A two-key keyboard for e-readers",
     "description": "Two arrow keys turn pages on an e-reader over Bluetooth LE or USB-C.",
-    "photos": { "white": { "shows": "The white Page Turner with its two keys, from the front" } },
+    "photos": { "white": { "shows": "The white Page Turner Air with its two keys, from the front" } },
     "usage": "The left and right arrow keys press the keycaps. With Shift they turn the model. Up and down tilt it, + and − zoom.",
     "steps": ["Closed", "Power off", "Undo the screw", "Open the base", "Take out the battery", "Spread apart"],
     "parts": {

@@ -3,7 +3,7 @@ use crate::{C, M, glb::Mesh, union};
 use glam::{DVec3, dvec3};
 use std::f64::consts::TAU;
 
-/// What page-turner.blend calls the parts of the XIAO.
+/// What page-turner-air.blend calls the parts of the XIAO.
 pub const XIAO: [&str; 8] = [
     "XIAO board",
     "XIAO shield",

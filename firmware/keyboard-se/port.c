@@ -20,12 +20,12 @@ static void unlock(struct k_work *work) {
 
 void se_recover(void) { k_work_schedule(&recovery, K_MSEC(5)); }
 
-#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_se)
+#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_pro_se)
 #include <zephyr/retention/bootmode.h>
 #include <zephyr/sys/reboot.h>
-#include "../page-turner/keys.h"
+#include "../page-turner-air/keys.h"
 
-// The setup gestures of Page Turner on USB, before the computer sees the keyboard.
+// The setup gestures of Page Turner Air on USB, before the computer sees the keyboard.
 static int read_gesture(void) {
     static const struct gpio_dt_spec left = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(keys), input_gpios, 0);
     static const struct gpio_dt_spec right = GPIO_DT_SPEC_GET_BY_IDX(DT_NODELABEL(keys), input_gpios, 1);

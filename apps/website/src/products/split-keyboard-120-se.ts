@@ -32,6 +32,7 @@ const product: Product = {
     ['overallWeight', '280 g'],
     devices,
   ],
+  ring: false,
   viewer: {
     ...wired,
     views: [

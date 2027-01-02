@@ -16,7 +16,7 @@ import { shade, shell, sources } from './src/usdz.ts';
 process.chdir(import.meta.dirname);
 const stills = JSON.parse(readFileSync('../../media/stills.json', 'utf8'));
 const products = [
-  'page-turner-se', 'page-turner', 'split-keyboard-120-se', 'split-keyboard-120', 'solid-keyboard-120-se', 'solid-keyboard-120', 'split-keyboard-air-se', 'split-keyboard-air', 'solid-keyboard-air-se', 'solid-keyboard-air', 'split-keyboard-pro-se', 'split-keyboard-pro', 'solid-keyboard-pro-se', 'solid-keyboard-pro',
+  'page-turner-pro-se', 'page-turner-air', 'split-keyboard-120-se', 'split-keyboard-120', 'solid-keyboard-120-se', 'solid-keyboard-120', 'split-keyboard-air-se', 'split-keyboard-air', 'solid-keyboard-air-se', 'solid-keyboard-air', 'split-keyboard-pro-se', 'split-keyboard-pro', 'solid-keyboard-pro-se', 'solid-keyboard-pro',
 ];
 
 test('Pages uses a shade again only if it is complete and nothing it was made from has changed', async t => {
@@ -27,8 +27,8 @@ test('Pages uses a shade again only if it is complete and nothing it was made fr
     rmSync(folder, { recursive: true });
   });
   process.env = { ...env, GITHUB_ACTIONS: 'true', BUILD_CACHE: folder };
-  const load = async () => Buffer.from(await shade('page-turner', stills['page-turner']));
-  const file = join(folder, 'page-turner.shade');
+  const load = async () => Buffer.from(await shade('page-turner-air', stills['page-turner-air']));
+  const file = join(folder, 'page-turner-air.shade');
   const made = await load();
   const [key] = readFileSync(`${file}.key`, 'utf8').split(' ');
   const other = (inputs: string) => {
@@ -76,7 +76,7 @@ test('the halves turn out at the front and their plugs follow them', () => {
   }
 });
 
-for (const [slug, ...size] of [['page-turner-se', 44, 22.9], ['page-turner', 44, 22.9], ['split-keyboard-120-se', 341.2, 21.2], ['split-keyboard-120', 341.3, 20.6], ['solid-keyboard-120-se', 284.7, 20.6], ['solid-keyboard-120', 284.7, 20.6], ['split-keyboard-air-se', 341.1, 21.1], ['split-keyboard-air', 341.3, 23.2], ['solid-keyboard-air-se', 284.7, 21.1], ['solid-keyboard-air', 284.7, 21.3], ['split-keyboard-pro-se', 344, 27.2], ['split-keyboard-pro', 344.1, 27.2], ['solid-keyboard-pro-se', 286.1, 27.2], ['solid-keyboard-pro', 286.1, 27.2]] as const) test(`${slug}: real size, and it stands on the ground`, async () => {
+for (const [slug, ...size] of [['page-turner-pro-se', 44, 22.9], ['page-turner-air', 44, 22.9], ['split-keyboard-120-se', 341.2, 21.2], ['split-keyboard-120', 341.3, 20.6], ['solid-keyboard-120-se', 284.7, 20.6], ['solid-keyboard-120', 284.7, 20.6], ['split-keyboard-air-se', 341.1, 21.1], ['split-keyboard-air', 341.3, 23.2], ['solid-keyboard-air-se', 284.7, 21.1], ['solid-keyboard-air', 284.7, 21.3], ['split-keyboard-pro-se', 344, 27.2], ['split-keyboard-pro', 344.1, 27.2], ['solid-keyboard-pro-se', 286.1, 27.2], ['solid-keyboard-pro', 286.1, 27.2]] as const) test(`${slug}: real size, and it stands on the ground`, async () => {
   const box = new Box3().setFromObject(await shell(slug));
   const { x, y } = box.getSize(new Vector3());
   assert.deepEqual([x, y].map(side => Math.round(side * 10_000) / 10), size);
@@ -85,7 +85,7 @@ for (const [slug, ...size] of [['page-turner-se', 44, 22.9], ['page-turner', 44,
 
 test('the shade: dark between the keys, light on top of them', async () => {
   const strip = new Texture();
-  const model = shaded(await shell('page-turner'), strip);
+  const model = shaded(await shell('page-turner-air'), strip);
   const shades = model.children.flatMap(mesh => {
     const { geometry, material } = mesh as Mesh<BufferGeometry, MeshStandardMaterial>;
     return material.map === strip ? Array.from({ length: geometry.attributes.uv.count }, (_, i) => geometry.attributes.uv.getX(i)) : [];
@@ -117,8 +117,8 @@ test('the desk shadow stays soft across the turned edge of a case', () => {
 
 test('the website: a camera and lamps for every product, and a shade that is dark below and light on top', async () => {
   assert.deepEqual(Object.keys(stills).sort(), [...products].sort());
-  const bytes = gunzipSync(await shade('page-turner', stills['page-turner']));
-  const [columns, rows] = pieces(stills['page-turner']);
+  const bytes = gunzipSync(await shade('page-turner-air', stills['page-turner-air']));
+  const [columns, rows] = pieces(stills['page-turner-air']);
   const desk = bytes.subarray(0, columns * rows);
   assert.equal(desk[0], 0);
   assert.ok(desk[(rows / 2 + 0.5) * columns] > 100);

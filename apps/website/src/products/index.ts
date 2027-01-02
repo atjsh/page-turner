@@ -1,7 +1,7 @@
 import type { Product } from '../sequence';
 import { plan } from '../boards';
-import pageTurnerSE from './page-turner-se';
-import pageTurner from './page-turner';
+import pageTurnerProSE from './page-turner-pro-se';
+import pageTurnerAir from './page-turner-air';
 import solidKeyboard120SE from './solid-keyboard-120-se';
 import solidKeyboard120 from './solid-keyboard-120';
 import solidKeyboardAirSE from './solid-keyboard-air-se';
@@ -17,16 +17,14 @@ import splitKeyboardPro from './split-keyboard-pro';
 
 // All products, line by line, in the order of the menu and the home page.
 export const products: Product[] = [
-  pageTurnerSE, pageTurner, splitKeyboard120SE, splitKeyboard120, solidKeyboard120SE, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir,
+  pageTurnerProSE, pageTurnerAir, splitKeyboard120SE, splitKeyboard120, solidKeyboard120SE, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir,
   splitKeyboardProSE, splitKeyboardPro, solidKeyboardProSE, solidKeyboardPro,
 ];
 
-/** The keyboards that come in several kinds. Each family has a page of its own and one that compares its products. */
-export const families = ['split-keyboard', 'solid-keyboard'].map(slug => ({
+/** The products in their families. Each family has a page of its own and one that compares its products. */
+export const families = ['page-turner', 'split-keyboard', 'solid-keyboard'].map(slug => ({
   slug, products: products.filter(product => product.slug.startsWith(`${slug}-`)),
 }));
-/** The products that stand alone. */
-export const single = products.filter(product => !families.some(family => family.products.includes(product)));
 
 /** How to use a product, and how to build it. */
 export const manuals = ['guide', 'assembly'] as const;

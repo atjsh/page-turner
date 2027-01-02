@@ -1,4 +1,4 @@
-//! Page Turner SE: two keys, each press turns one page.
+//! Page Turner Pro SE: two keys, each press turns one page.
 use super::{computer::*, each, left_update, ms};
 use crate::{MS, files::Images, judge::received, rig::Rig, usb::Seen};
 use anyhow::{Result, ensure};

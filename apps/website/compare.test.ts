@@ -41,7 +41,7 @@ test('the weight without batteries', () => {
 
 test('one device at a time', () => {
   const paired = (path: string) => Number(read(`firmware/${path}`).match(/^CONFIG_BT_MAX_PAIRED=(\d+)$/m)![1]);
-  assert.equal(paired('page-turner/boards/page_turner/page_turner_defconfig'), 1);
+  assert.equal(paired('page-turner-air/boards/page_turner_air/page_turner_air_defconfig'), 1);
   assert.equal(paired('solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air_defconfig'), 1);
   // One of the two is the left half.
   assert.equal(paired('split-keyboard-air/right.conf'), 2);

@@ -13,7 +13,7 @@ const fields = ['Reference', 'Value', 'MPN', 'Holder', 'Socket', 'Fit'];
 
 const assembled = ['split-keyboard-air-se', 'solid-keyboard-air-se', 'split-keyboard-pro-se', 'split-keyboard-pro', 'solid-keyboard-pro-se', 'solid-keyboard-pro', 'solid-keyboard-120-se', 'solid-keyboard-120', 'split-keyboard-120-se', 'split-keyboard-120'].filter(slug => existsSync(`${hardware}${slug}/manual/parts.json`));
 const boards = assembled.flatMap(slug => (slug.startsWith('split-') ? ['left', 'right'] : ['solid']).map(side => `${slug}/pcb/${side}/${side}`));
-for (const board of [...boards, 'page-turner-se/pcb/board/board', 'page-turner/pcb/prod2-th/prod2-th', ...['left', 'right'].map(name => `split-keyboard-air/pcb/${name}/${name}`), 'solid-keyboard-air/pcb/solid/solid', 'keyboard/pcb/board/board']) {
+for (const board of [...boards, 'page-turner-pro-se/pcb/board/board', 'page-turner-air/pcb/prod2-th/prod2-th', ...['left', 'right'].map(name => `split-keyboard-air/pcb/${name}/${name}`), 'solid-keyboard-air/pcb/solid/solid', 'keyboard/pcb/board/board']) {
   test(board, () => {
     const file = `${hardware}${board}.kicad_sch`;
     const options = ['--fields', fields, '--labels', fields, '--group-by', '', '--exclude-dnp', '--field-delimiter', '\t', '--string-delimiter', ''];

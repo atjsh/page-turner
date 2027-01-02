@@ -105,7 +105,7 @@ static int fetch(const struct device *dev, enum sensor_channel channel) {
     LOG_DBG("CELLS own %u left %u level %u", own, left, level);
     if (level != UNKNOWN) return 0;
 #if IS_ENABLED(CONFIG_BT_BAS)
-    // Zephyr starts at 100. Show zero until the cells have been read, as Page Turner does.
+    // Zephyr starts at 100. Show zero until the cells have been read, as Page Turner Air does.
     if (bt_bas_get_battery_level()) bt_bas_set_battery_level(0);
 #endif
     return -ENODATA;

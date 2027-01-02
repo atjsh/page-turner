@@ -1,4 +1,4 @@
-//! Page Turner rail minima. Run power visit prod2-th.
+//! Page Turner Air rail minima. Run power visit prod2-th.
 use crate::circuit::{AGAIN, FAST, PAIR, PLUG, PULL};
 use crate::solve::Trace;
 

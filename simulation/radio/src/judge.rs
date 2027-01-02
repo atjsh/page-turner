@@ -1,4 +1,4 @@
-//! Page Turner report and timing checks. Run radio judge <results> stock-.
+//! Page Turner Air report and timing checks. Run radio judge <results> stock-.
 use std::{collections::HashMap, fs, path::Path, process::ExitCode};
 
 use anyhow::{Context, Result};
@@ -197,7 +197,7 @@ fn charges(uses: &[RadioUse]) -> Vec<(f64, f64)> {
         .collect()
 }
 
-/// Radio events with charge for the supply model. Page Turner: 7.2 uC base + 5.5 mA * on-time.
+/// Radio events with charge for the supply model. Page Turner Air: 7.2 uC base + 5.5 mA * on-time.
 pub fn run_air(
     dir: &Path,
     part: AirPart,

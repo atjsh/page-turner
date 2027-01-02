@@ -9,7 +9,7 @@
 
 enum { FIRST_S = 20, LONGEST_S = 1280, ENOUGH_MS = 100 };
 
-// First what ZMK asked for, then the slower link of Page Turner. Both follow Apple's rules for accessories.
+// First what ZMK asked for, then the slower link of Page Turner Air. Both follow Apple's rules for accessories.
 static const struct bt_le_conn_param wishes[] = {
     BT_LE_CONN_PARAM_INIT(12, 12, 30, 400),
     BT_LE_CONN_PARAM_INIT(24, 36, 4, 500),

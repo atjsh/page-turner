@@ -1,15 +1,15 @@
 // The lists of parts in the guides. What to buy is in the schematics and, for the rest, in hardware/<product>/manual/parts.json.
 // What to print is in hardware/<product>/enclosure/stl, the shared prints in the key table. Here are only the rows: their order, pictures and what belongs in each.
 import type { ImageMetadata } from 'astro';
-import th from '../../../../hardware/page-turner/pcb/prod2-th/prod2-th.kicad_sch?raw';
+import th from '../../../../hardware/page-turner-air/pcb/prod2-th/prod2-th.kicad_sch?raw';
 import left from '../../../../hardware/split-keyboard-air/pcb/left/left.kicad_sch?raw';
 import right from '../../../../hardware/split-keyboard-air/pcb/right/right.kicad_sch?raw';
 import solid from '../../../../hardware/solid-keyboard-air/pcb/solid/solid.kicad_sch?raw';
 import board from '../../../../hardware/keyboard/pcb/board/board.kicad_sch?raw';
 import layout from '../../../../hardware/keyboard/pcb/board/board.kicad_pcb?raw';
-import turnerSE from '../../../../hardware/page-turner-se/pcb/board/board.kicad_sch?raw';
-import turnerItems from '../../../../hardware/page-turner/manual/parts.json';
-import turnerSEItems from '../../../../hardware/page-turner-se/manual/parts.json';
+import turnerSE from '../../../../hardware/page-turner-pro-se/pcb/board/board.kicad_sch?raw';
+import turnerItems from '../../../../hardware/page-turner-air/manual/parts.json';
+import turnerSEItems from '../../../../hardware/page-turner-pro-se/manual/parts.json';
 import splitItems from '../../../../hardware/split-keyboard-air/manual/parts.json';
 import solidItems from '../../../../hardware/solid-keyboard-air/manual/parts.json';
 import solidKeys from '../../../../hardware/solid-keyboard-air/enclosure/keys.csv?raw';
@@ -39,7 +39,7 @@ const fitted = (column: string, outlet = false) => on('board', column, board).fi
 });
 
 const lists: Record<string, List> = {
-  'page-turner': {
+  'page-turner-air': {
     columns: ['count'],
     parts: on('prod2-th', 'count', th),
     items: turnerItems,
@@ -68,7 +68,7 @@ const lists: Record<string, List> = {
     ]],
   },
   // The assembled board comes with all parts that have an LCSC number.
-  'page-turner-se': {
+  'page-turner-pro-se': {
     columns: ['count'],
     parts: on('board', 'count', turnerSE).filter(part => !part.LCSC && !String(part.Reference).startsWith('TP')),
     items: turnerSEItems,
@@ -215,7 +215,7 @@ for (const [path, items] of Object.entries(orders)) {
   };
 }
 
-// The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner).
+// The viewer names every fitted key by its ID (keys.csv) or its label (Page Turner Air).
 for (const { slug, viewer } of products) {
   if (!lists[slug]) continue;
   if (/-(pro|120|se)$/.test(slug)) {
@@ -232,7 +232,7 @@ for (const { slug, viewer } of products) {
 
 // A new part or print must not be missed.
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'page-turner-se': 'page-turner', 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-pro-se': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120', 'split-keyboard-120-se': 'solid-keyboard-120', 'solid-keyboard-120-se': 'solid-keyboard-120' };
+const like: Record<string, string> = { 'page-turner-pro-se': 'page-turner-air', 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-pro-se': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120', 'split-keyboard-120-se': 'solid-keyboard-120', 'solid-keyboard-120-se': 'solid-keyboard-120' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],
@@ -254,7 +254,7 @@ function type(part: Item, { show = 'Value', maker }: Row) {
 export function partTable(language: Language, slug: string, table: number | 'prints') {
   const t = speak(language, 'lists');
   const list = lists[slug];
-  const words = slug.startsWith('page-turner') ? [slug, 'page-turner', 'solid-keyboard-pro', 'split-keyboard-air'] : [slug, slug.replace(/^split-/, 'solid-'), slug.replace(/^split-/, 'solid-').replace(/-se$/, ''), 'split-keyboard-air'];
+  const words = slug.startsWith('page-turner') ? [slug, 'page-turner-air', 'solid-keyboard-pro', 'split-keyboard-air'] : [slug, slug.replace(/^split-/, 'solid-'), slug.replace(/^split-/, 'solid-').replace(/-se$/, ''), 'split-keyboard-air'];
   const name = ({ picture, name = picture }: Row, refs = '') => t(words.map(id => `${id}.names.${name}`), { defaultValue: refs, refs });
   const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 

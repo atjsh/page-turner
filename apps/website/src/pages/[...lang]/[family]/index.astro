@@ -17,7 +17,7 @@ const name = t(`${slug}.name`);
 <Layout language={language} path={`/${slug}/`} title={name} description={t(`${slug}.description`)}>
   <h1>{name}</h1>
   <p>{t(`${slug}.line`)}</p>
-  <ul class="family">
+  <ul class="family" style={`--rows: ${products.length > 3 ? 2 : 1}`}>
     {products.map(product => (
       <li>
         <a href={address(language, `/${product.slug}/`)}>

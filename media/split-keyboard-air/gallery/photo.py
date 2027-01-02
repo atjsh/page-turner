@@ -1,5 +1,5 @@
 """Render the pictures of a Split Keyboard, all of it as white.png and each half, or white.png of a Solid Keyboard, in the
-light and with the lens of Page Turner's.
+light and with the lens of Page Turner Air's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
 Add --pair before the Split Keyboard name for the home page, with the other keyboards of its line to the right.
@@ -22,12 +22,12 @@ pair = "--pair" in sys.argv
 cables = Path(sys.argv[sys.argv.index("--cables") + 1]) if "--cables" in sys.argv else None
 root = Path(__file__).resolve().parents[3]
 PUBLIC = root / "apps/website/public"
-sys.path.insert(0, str(root / "media/page-turner/film"))
+sys.path.insert(0, str(root / "media/page-turner-air/film"))
 import photo
 
-FRAME = 68  # width of Page Turner's picture in mm; the keyboard shrinks into it, so the light keeps its proportions
+FRAME = 68  # width of Page Turner Air's picture in mm; the keyboard shrinks into it, so the light keeps its proportions
 FILL = 0.84  # how much of the width it takes
-HEIGHT = 24  # camera height in degrees, above Page Turner's 14, as this one is so flat
+HEIGHT = 24  # camera height in degrees, above Page Turner Air's 14, as this one is so flat
 LAMPS = {"Silk": 1.07, "Rim": 0.8, "Card": 0.3, "Low edge": 0.95, "Thumb fill": 0.83}
 MIDDLE = 3.2  # what it looks at, in mm above the ground
 TURN = 7  # degrees per half, about the inner rear corners
@@ -146,7 +146,7 @@ def model(s, halves, widest):
 
 
 def scene(s, halves, widest):
-    """Page Turner's lamps, further away and smaller, so that the small steps of the caps show."""
+    """Page Turner Air's lamps, further away and smaller, so that the small steps of the caps show."""
     scale = model(s, halves, widest)
     photo.lights(s)
     bpy.context.view_layer.update()

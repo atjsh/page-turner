@@ -28,7 +28,7 @@ fn connect(map: &mut Nets, net: &str, pins: &str) {
     }
 }
 
-// Page Turner Prod2-TH and both keyboard halves share the same
+// Page Turner Air Prod2-TH and both keyboard halves share the same
 // slide, drain/source orientation, USB gate drive and ground return.
 fn through_hole_supply(map: &mut Nets, usb: &str) {
     connect(map, "CELL+", "C1.1 SW1.2");
@@ -95,7 +95,7 @@ fn compare(source: &str, pins: &Nets, target: &Nets) -> Result<()> {
 
 #[derive(Clone, Copy)]
 enum Board {
-    PageTurner,
+    PageTurnerAir,
     Port,
 }
 
@@ -148,13 +148,13 @@ enum Project {
     AirSe(Side),
     ProSe(Side),
     /// The same controller with two switches.
-    PageTurnerSe,
+    PageTurnerProSe,
 }
 
 impl Project {
     fn path(self) -> (&'static str, &'static str) {
         match self {
-            Self::Layout(Board::PageTurner) => ("page-turner", "prod2-th"),
+            Self::Layout(Board::PageTurnerAir) => ("page-turner-air", "prod2-th"),
             Self::Layout(Board::Port) => ("keyboard", "board"),
             Self::Wiring(Side::Whole) => ("solid-keyboard-air", "solid"),
             Self::Wiring(side) => ("split-keyboard-air", side.name()),
@@ -168,7 +168,7 @@ impl Project {
             Self::Wired(Side::Whole) => ("solid-keyboard-120-se", "solid"),
             Self::Wired(side) => ("split-keyboard-120-se", side.name()),
             Self::AirSe(side) => ("split-keyboard-air-se", side.name()),
-            Self::PageTurnerSe => ("page-turner-se", "board"),
+            Self::PageTurnerProSe => ("page-turner-pro-se", "board"),
         }
     }
 }
@@ -272,7 +272,7 @@ fn legends(doc: &Document, kind: Board) -> Result<()> {
                 .iter()
                 .min_by(|a, b| distance(&a.1).total_cmp(&distance(&b.1)))
                 .context("No lettering")?;
-            // The furthest labels are the Page Turner battery signs at 3.41 mm.
+            // The furthest labels are the Page Turner Air battery signs at 3.41 mm.
             let gap = distance(centre);
             ensure!(
                 got == want && gap < 3.5,
@@ -331,7 +331,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             found.is_empty()
                 || !matches!(
                     project,
-                    Project::AirSe(_) | Project::ProSe(_) | Project::PageTurnerSe
+                    Project::AirSe(_) | Project::ProSe(_) | Project::PageTurnerProSe
                 ),
             "Vias in solder pads: {list}"
         );
@@ -379,7 +379,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
-        Project::PageTurnerSe => {
+        Project::PageTurnerProSe => {
             let count = wired::two(&doc, &schematic(&doc)?)?;
             check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste,In1.Cu,In2.Cu"))?;
             check_rules(&pcb, tmp)?;
@@ -392,7 +392,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
         Project::Layout(board) => board,
     };
     let target = match board_kind {
-        Board::PageTurner => expected(),
+        Board::PageTurnerAir => expected(),
         Board::Port => split::port(&doc)?,
     };
     compare("schematic", &schematic(&doc)?, &target)?;
@@ -423,7 +423,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
 fn main() -> Result<()> {
     let hardware = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     for project in [
-        Project::Layout(Board::PageTurner),
+        Project::Layout(Board::PageTurnerAir),
         Project::Layout(Board::Port),
         Project::Wiring(Side::Left),
         Project::Wiring(Side::Right),
@@ -443,7 +443,7 @@ fn main() -> Result<()> {
         Project::ProSe(Side::Whole),
         Project::ProSe(Side::Left),
         Project::ProSe(Side::Right),
-        Project::PageTurnerSe,
+        Project::PageTurnerProSe,
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

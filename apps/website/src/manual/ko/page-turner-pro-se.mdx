@@ -1,0 +1,163 @@
+---
+description: 페이지 터너 프로 SE의 기판 주문부터 스위치 소켓 납땜, 펌웨어 설치, 조립까지 그림으로 설명합니다.
+---
+
+import PartTable from '../PartTable.astro';
+import { placements } from '../placements';
+import Assembled from './keyboard/assembled.mdx';
+
+## 범례
+
+![스위치 소켓을 기판에 놓는 그림. 굵은 윤곽선은 지금 다루는 부품, 화살표는 끼우는 방향, 검은색은 납땜할 곳](../page-turner-pro-se/legend.ko.svg)
+
+## 각부 명칭
+
+![뒤에서 본 페이지 터너 프로 SE. 위에 왼쪽 키와 오른쪽 키, 뒤에 USB-C가 있음](../page-turner-pro-se/parts.ko.svg)
+
+## 부품과 도구
+
+![부품을 위에서부터 키캡, 키 스위치, 프레임, 너트, 기판, 스위치 소켓, 하판, 나사 순서로 펼친 그림](../page-turner-pro-se/case-parts.ko.svg)
+
+<PartTable language={props.language} product="page-turner-pro-se" table="prints" />
+
+<PartTable language={props.language} product="page-turner-pro-se" table={0} />
+
+USB-C 단자와 작은 부품은 기판에 붙어 있습니다. 스위치 소켓 두 개만 납땜하세요.
+
+| 그림 | 도구와 재료 | 용도 |
+|---|---|---|
+| ![](../common/iron.svg) | 인두기 | 납땜 |
+| ![](../common/solder.svg) | 가는 실납 | 납땜 |
+| ![](../common/tweezers.svg) | 금속 핀셋 | 작은 부품 잡기 |
+| ![](../common/screwdriver.svg) | 십자드라이버 | 나사 조이기 |
+| ![](../common/epoxy.svg) | 5~10분 만에 굳고 틈을 메우는 2액형 에폭시 | 너트 고정 |
+| ![](../common/toothpick.svg) | 이쑤시개 | 에폭시 바르기 |
+| ![](../common/grease.svg) | 그리스 | 나사 끝에 바르기 |
+| ![](../common/cable.svg) | USB-C 데이터 케이블 | 컴퓨터 연결 |
+
+## 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력물 | [`page-turner-pro-se-sls.zip`](../../../page-turner-pro-se/page-turner-pro-se-sls.zip) |
+| 기판 | [`page-turner-pro-se-board.zip`](../../../page-turner-pro-se/page-turner-pro-se-board.zip) |
+| 펌웨어 | [`page-turner-pro-se-firmware.zip`](../../../page-turner-pro-se/page-turner-pro-se-firmware.zip) |
+
+## 출력하기
+
+흰색 PA12 나일론을 SLS 방식으로 출력하세요. 단위는 mm입니다. 파일마다 하나씩 출력하세요. 키캡은 먼저 하나만 끼워 보세요.
+
+## 키캡 먼저 끼워 보기
+
+### 맞는 키캡 파일 고르기
+
+![따로 놓인 키 스위치 위에서 키캡을 내리는 그림](../page-turner-pro-se/cap-trial.svg)
+
+1. 기본 폴더와 `tight`, `wide` 폴더에서 `cap-left`를 하나씩 출력하세요.
+2. 아직 끼우지 않은 키 스위치에 하나씩 끼워 보세요. 손으로 끼우고 빼도 갈라지지 않는 것 중 가장 꼭 맞는 것을 고르세요.
+3. 같은 폴더의 `cap-right`를 출력하세요.
+
+## 기판 주문하기
+
+<Assembled order={<a href="../../../page-turner-pro-se/page-turner-pro-se-board.zip"><code>page-turner-pro-se-board.zip</code></a>} finish="HASL" layers={4} />
+
+실장할 부품이 {placements('page-turner-pro-se/board')}개인지 확인하세요. 스위치 소켓은 실장에서 빼세요.
+
+### 미리보기에서 J1 확인하기
+
+![USB-C 단자 J1](../page-turner-pro-se/usb-c.svg)
+
+1. USB-C 단자 J1의 입구가 기판 뒤쪽을 향하는지 확인하세요.
+
+## 스위치 소켓 납땜하기
+
+### 소켓 두 개 납땜하기
+
+![기판 위로 소켓 두 개를 내리는 그림](../page-turner-pro-se/sockets-in.svg) ![기판에 놓인 소켓 두 개와 검은색으로 표시한 탭 네 개](../page-turner-pro-se/sockets.svg)
+
+1. 작은 부품이 아래로, USB-C 단자가 몸에서 먼 쪽으로 가게 기판을 놓으세요. 소켓마다 돌기 두 개를 구멍에 맞추세요.
+2. 소켓을 밀착시키고 양쪽 탭을 패드에 납땜하세요.
+
+## 펌웨어 넣기
+
+비어 있는 새 기판은 드라이브가 바로 열립니다.
+
+### 펌웨어 넣기
+
+![기판의 USB-C와 BOOT 버튼](../page-turner-pro-se/boot.svg)
+
+1. USB를 꽂으세요. 드라이브가 보이지 않으면 USB를 뽑으세요. BOOT 버튼을 누른 채 USB를 꽂고 손을 떼세요.
+2. 드라이브 `RPI-RP2`에 [`page-turner-pro-se-firmware.zip`](../../../page-turner-pro-se/page-turner-pro-se-firmware.zip)의 `page_turner_pro_se.uf2`를 복사하세요. 기판이 다시 시작되면 드라이브가 사라집니다. USB를 뽑으세요.
+
+### 기판 확인하기
+
+![USB-C 단자에 케이블을 꽂는 방향과 검은색으로 표시한 소켓의 탭](../page-turner-pro-se/test.svg)
+
+1. USB-C를 컴퓨터에 연결하세요.
+2. 전기가 통하지 않는 곳에 기판을 놓으세요. 핀셋으로 소켓마다 탭 두 개를 잠깐 이으세요. 왼쪽과 오른쪽 화살표가 입력되어야 합니다.
+3. 케이블을 뽑으세요.
+
+## 너트 고정하기
+
+프레임을 뒤집어 놓으세요. 너트는 넓고 평평한 면이 위를 향하게 하세요.
+
+### 너트 넣기
+
+![뒤집은 프레임에 너트 두 개를 내려놓고 바깥쪽으로 미는 그림](../page-turner-pro-se/nuts.svg)
+
+1. 기둥마다 가운데 쪽 옆자리에 너트를 내려놓으세요.
+2. 너트를 바깥쪽으로 밀어 홈에 끼우세요. 너트 구멍과 기둥 구멍이 일치해야 합니다.
+
+### 에폭시로 너트 고정하기
+
+![너트에 끼운 나사와 너트 옆 틈에 댄 이쑤시개](../split-keyboard-air/door-glue.svg)
+
+1. 나사 끝에만 그리스를 아주 얇게 바르고, 너트마다 손으로 세 바퀴 돌려 끼우세요. 너트가 평평하게 앉고 나사가 구멍 가운데에 있어야 합니다.
+2. 에폭시를 조금 섞어 이쑤시개로 너트의 평평한 옆면과 홈 사이를 메우세요. 나사산에는 묻지 않게 하세요.
+3. 에폭시가 굳기 직전에 나사가 붙지 않게 조금 돌리고, 완전히 굳으면 나사를 빼세요.
+
+## 케이스 닫기
+
+### 기판 넣기
+
+![기판을 기울여 USB-C 단자부터 뒤집은 프레임에 넣는 그림](../page-turner-pro-se/board-in.svg)
+
+1. 기판을 조금 기울여 USB-C 단자부터 구멍에 넣고, 반대쪽을 내려 앉히세요.
+
+### 하판 걸기
+
+![하판의 고리 두 개를 프레임 앞쪽에 걸고 뒤쪽을 내리는 그림](../page-turner-pro-se/base-on.svg)
+
+1. 하판 앞쪽의 고리 두 개를 프레임 앞쪽에 거세요.
+2. 뒤쪽을 내리세요.
+
+### 나사 끼우기
+
+![하판 뒤쪽 구멍 위에 있는 나사 두 개](../page-turner-pro-se/screws.svg)
+
+1. 나사 두 개를 넣고 머리가 닿을 때까지만 조이세요.
+
+## 키 스위치와 키캡 끼우기
+
+### 키 스위치 끼우기
+
+![키 스위치 두 개를 위에서 프레임에 끼우는 그림](../page-turner-pro-se/keys-in.svg)
+
+1. 키 스위치의 금속 핀 두 개를 구멍에 맞추고 양쪽 걸쇠가 걸릴 때까지 곧게 누르세요.
+2. 잘 들어가지 않으면 빼서 핀을 확인하세요.
+
+### 키캡 끼우기
+
+![키 스위치 위로 키캡 두 개를 누르는 그림](../page-turner-pro-se/caps.svg)
+
+1. 키캡을 스위치에 똑바로 대고 눌러 끼우세요. 크게 둥근 모서리가 바깥쪽입니다.
+
+## 처음 켜기
+
+### 켜고 키 눌러 보기
+
+![뒤에서 본 페이지 터너 프로 SE의 USB-C에 케이블을 꽂는 방향](../page-turner-pro-se/usb.svg)
+
+1. USB-C를 컴퓨터에 연결하고 두 키를 눌러 보세요.
+
+쓰는 방법은 [사용 설명서](../guide/)에 있습니다.

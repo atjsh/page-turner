@@ -53,7 +53,7 @@ pub const TH_LOW: Board = Board {
     ..TH_HIGH
 };
 
-pub const PAGE_TURNER: [Board; 3] = [TH_HIGH, TH_TYPICAL, TH_LOW];
+pub const PAGE_TURNER_AIR: [Board; 3] = [TH_HIGH, TH_TYPICAL, TH_LOW];
 
 /// At 60 C. The leakage is our estimate between the limits at 25 C (0.1 uA) and 125 C (1 mA).
 pub const TH_HOT: Board = Board {
@@ -76,7 +76,7 @@ const fn low(leak_ua: f64) -> Blocker {
 /// Each half has the parts and values of Prod2-TH behind two cells with a Schottky diode each.
 pub fn half(weak: bool, loss_ohm: f64, leak: f64) -> Board {
     let mut board = if weak { TH_HIGH } else { TH_TYPICAL };
-    // TH leakage limits belong to Page Turner. Report simulated terminal currents for the pair.
+    // TH leakage limits belong to Page Turner Air. Report simulated terminal currents for the pair.
     board.name = if weak {
         "Split Keyboard Air, high threshold"
     } else {

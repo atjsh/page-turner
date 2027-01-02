@@ -1,4 +1,4 @@
-//! Page Turner circuit and activity. Run power visit prod2-th.
+//! Page Turner Air circuit and activity. Run power visit prod2-th.
 use crate::parts::{Board, Discharge, TH_TYPICAL, U6, step};
 use anyhow::Result;
 
@@ -75,7 +75,7 @@ pub fn visit() -> Case {
 }
 
 impl Case {
-    /// firmware/page-turner/coin.h allows pairing at 2.84 V rested and 2.60 V with the processor busy. Settled values.
+    /// firmware/page-turner-air/coin.h allows pairing at 2.84 V rested and 2.60 V with the processor busy. Settled values.
     pub fn pairs(&self) -> bool {
         let rail = |cpu_ma: f64| {
             let mut v = self.volt - 0.02;

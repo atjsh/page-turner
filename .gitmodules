@@ -1,13 +1,13 @@
 [submodule "cad/music/instruments/SalamanderGrandPiano"]
-	path = media/page-turner/music/instruments/SalamanderGrandPiano
+	path = media/page-turner-air/music/instruments/SalamanderGrandPiano
 	url = https://github.com/sfzinstruments/SalamanderGrandPiano.git
 	shallow = true
 	ignore = dirty
 [submodule "cad/music/instruments/DRSKit"]
-	path = media/page-turner/music/instruments/DRSKit
+	path = media/page-turner-air/music/instruments/DRSKit
 	url = https://github.com/sfzinstruments/DrumGizmo.DRSKit.git
 	shallow = true
 [submodule "cad/music/instruments/Growlybass"]
-	path = media/page-turner/music/instruments/Growlybass
+	path = media/page-turner-air/music/instruments/Growlybass
 	url = https://github.com/sfzinstruments/karoryfer.growlybass.git
 	shallow = true

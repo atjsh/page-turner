@@ -156,7 +156,7 @@ pub fn write(designs: &[Design]) -> Result<()> {
         if name.starts_with("R/") { 144. } else { 0. }
     });
     let product = Path::new(designs[0].root).canonicalize()?;
-    let bought = glb::read(&folder().join("page-turner-blend.glb"))?;
+    let bought = glb::read(&folder().join("page-turner-air-blend.glb"))?;
     let folder = product.join("manual");
     fs::create_dir_all(&folder)?;
     let mut files = csv::Writer::from_path(folder.join("caps.csv"))?;

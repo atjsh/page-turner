@@ -2,7 +2,7 @@
 +++ b/app/tests/ble/central/src/main.c
 @@ -48,10 +48,12 @@
  static bool subscribe_to_pointer_report = false;
- static bool page_turner;
+ static bool page_turner_air;
  #include "central.h"
 +#include "host.h"
  static int32_t wait_on_start = 0;
@@ -10,8 +10,8 @@
  static void ble_central_native_posix_options(void) {
      static struct args_struct_t options[] = {
 +        HOST_OPTIONS
-         {.is_switch = true, .option = "page_turner", .type = 'b',
-          .dest = (void *)&page_turner, .descript = "Check HID and BAS"},
+         {.is_switch = true, .option = "page_turner_air", .type = 'b',
+          .dest = (void *)&page_turner_air, .descript = "Check HID and BAS"},
          {.is_switch = true,
 @@ -115,7 +117,6 @@
 
@@ -23,7 +23,7 @@
  static struct bt_gatt_discover_params discover_params;
 @@ -133,6 +134,15 @@
 
-     if (page_turner && params == &subscribe_params && length == 8)
+     if (page_turner_air && params == &subscribe_params && length == 8)
          LOG_DBG("PAGE_TEST key %u", ((const uint8_t *)data)[2]);
 +    if (IS_ENABLED(CONFIG_BT_SETTINGS) && params == &subscribe_params) {
 +        const uint8_t *hid = data;
@@ -50,7 +50,7 @@
              } else {
                  LOG_DBG("[CONSUMER SUBSCRIBED]");
 +                host_discovered();
-                 if (page_turner) check_battery(conn);
+                 if (page_turner_air) check_battery(conn);
              }
          } else {
 @@ -282,7 +294,7 @@

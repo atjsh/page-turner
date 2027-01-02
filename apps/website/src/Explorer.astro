@@ -7,7 +7,7 @@ import type { Product, Words } from './sequence';
 
 const { language, product } = Astro.props as { language: Language; product: Product };
 const t = speak(language, 'viewer');
-const about = speak(language, product.slug as 'page-turner');
+const about = speak(language, product.slug as 'page-turner-air');
 const words: Words = {
   steps: about('steps'), parts: about('parts'), pieces: t('pieces', { number: '#' }),
 };

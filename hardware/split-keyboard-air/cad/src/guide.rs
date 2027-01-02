@@ -1,6 +1,6 @@
 //! Parts of the Split Keyboard Air for the drawings and 3D steps of its guides: var/manual/split-keyboard-air.glb and
 //! split-keyboard-air.routes.json. The XIAO, power switch and cell come from the copy that the Blender run of
-//! hardware/page-turner/manual/bought.py leaves in var/manual. Run that first.
+//! hardware/page-turner-air/manual/bought.py leaves in var/manual. Run that first.
 //!
 //! All in the floor frame, so the desk is at z = -0.5. The left half starts at x = 0, the right one at x = RIGHT.
 //! Names begin with L/, R/, Port/ (right board), Power/ (left board), Outlet/ (Adafruit 4396) or Under/ (4396 turned

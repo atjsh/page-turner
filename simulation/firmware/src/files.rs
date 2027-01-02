@@ -13,7 +13,7 @@ pub struct Images {
     pub receiver: u32,
     /// By position in the keymap.
     pub keys: Vec<Place>,
-    /// Page Turner: two keys without a matrix.
+    /// Page Turner Air: two keys without a matrix.
     pub direct: bool,
 }
 

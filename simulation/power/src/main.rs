@@ -20,7 +20,7 @@ use anyhow::Result;
 use circuit::{CELLS, Case, HARD, Use, visit};
 use clap::{CommandFactory, FromArgMatches, Parser, error::ErrorKind, parser::ValueSource};
 use judge::{PART, POF, phases};
-use parts::{Board, PAGE_TURNER, TH_HIGH, TH_HOT};
+use parts::{Board, PAGE_TURNER_AIR, TH_HIGH, TH_HOT};
 use rayon::prelude::*;
 use sim_core::{
     cli::{Part, Product, Product::*},
@@ -55,7 +55,7 @@ enum Command {
         /// Cells with the resistance of a cold or worn one, for information.
         #[arg(long)]
         hard: bool,
-        /// Page Turner recording name or a 900 ms radio air output file for one half.
+        /// Page Turner Air recording name or a 900 ms radio air output file for one half.
         #[arg(long)]
         air: Option<String>,
     },
@@ -95,7 +95,7 @@ enum Command {
         #[arg(default_value = "split-pair")]
         product: Product,
     },
-    /// Pictures and videos in var/view/power. For Page Turner, part 1/10 makes
+    /// Pictures and videos in var/view/power. For Page Turner Air, part 1/10 makes
     /// the stills. Parts 2 through 10 make one movie each.
     View {
         #[arg(default_value = "prod2-th")]
@@ -111,7 +111,7 @@ enum Command {
 
 fn boards(product: Option<Product>) -> Vec<Board> {
     match product {
-        None | Some(Prod2Th) => PAGE_TURNER.to_vec(),
+        None | Some(Prod2Th) => PAGE_TURNER_AIR.to_vec(),
         Some(_) => vec![parts::half(false, 3e6, 0.1)],
     }
 }
@@ -243,7 +243,7 @@ fn run(cli: Cli) -> Result<bool> {
             match product {
                 Prod2Th => view::run(TH_HIGH, fault, &dir, part)?,
                 _ => {
-                    anyhow::ensure!(fault.is_none(), "fault requires a Page Turner scene");
+                    anyhow::ensure!(fault.is_none(), "fault requires a Page Turner Air scene");
                     view::split::render(&dir, product)?;
                 }
             }

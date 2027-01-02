@@ -1,5 +1,5 @@
 //! Analyse BabbleSim packets. Run radio judge <results> --split 1 or --solid 1 for the pair, wake and forget stages.
-//! For Page Turner use radio judge <results> stock-. Use radio air and radio view for one run.
+//! For Page Turner Air use radio judge <results> stock-. Use radio air and radio view for one run.
 mod judge;
 mod parse;
 mod pause;

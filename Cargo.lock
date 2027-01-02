@@ -1289,7 +1289,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "04744f49eae99ab78e0d5c0b603ab218f515ea8cfe5a456d7629ad883a3b6e7d"
 
 [[package]]
-name = "page-turner-cad"
+name = "page-turner-air-cad"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -1303,7 +1303,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "page-turner-se-cad"
+name = "page-turner-pro-se-cad"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -1312,7 +1312,7 @@ dependencies = [
  "glam 0.34.4",
  "keyboard",
  "keyboard-pro",
- "page-turner-cad",
+ "page-turner-air-cad",
  "pcb-check",
  "rayon",
  "roxmltree",

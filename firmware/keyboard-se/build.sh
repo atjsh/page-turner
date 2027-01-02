@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # In the pinned ZMK container, with Zephyr's hal_rpi_pico checkout installed.
-# build.sh <clean zmk> <output> [model_side ...] [page_turner]
+# build.sh <clean zmk> <output> [model_side ...] [page_turner_pro]
 # First, outside the container: cargo run -p tools -- se <clean zmk> <output>. It makes the keymaps in the output folder.
 # If west omitted modules/hal/rpi_pico, set PICO_HAL to the 7b57b24588797e6e7bf18b6bda168e6b96374264 checkout.
 set -euo pipefail
@@ -18,7 +18,7 @@ cp -R app "$tmp/"
 (cd "$tmp" && git apply "$here/zmk.patch")
 west zephyr-export >/dev/null
 common=$here/../common
-[ "$#" -gt 0 ] || set -- {air,pro,120}_{right,left,solid} page_turner
+[ "$#" -gt 0 ] || set -- {air,pro,120}_{right,left,solid} page_turner_pro
 # One of the keyboards: its layout, settings and keymap.
 keyboard() {
     local model=${name%_*} family=split count=62 row=3 col=2 domes=
@@ -48,17 +48,17 @@ keyboard() {
     file=${family}_keyboard_${model}_se
     if [ "$side" != solid ]; then file=${file}_$side; fi
 }
-# The circuit of the one-piece keyboards with two keys, and the keymap of Page Turner.
-page_turner() {
-    side=solid title="Page Turner SE" file=page_turner_se overlay=$board/page.overlay
+# The circuit of the one-piece keyboards with two keys, and the keymap of Page Turner Air.
+page_turner_pro() {
+    side=solid title="Page Turner Pro SE" file=page_turner_pro_se overlay=$board/page.overlay
     extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/solid.conf;$common/studio.conf" -DDTS_EXTRA_CPPFLAGS=-DSOLID_SE)
-    keymap=$here/../page-turner/boards/page_turner/page_turner.keymap
+    keymap=$here/../page-turner-air/boards/page_turner_air/page_turner_air.keymap
 }
 for name; do
     build=$out/build-$name
     mkdir -p "$build"
     overlay=$build/layout.overlay
-    if [ "$name" = page_turner ]; then page_turner; else keyboard; fi
+    if [ "$name" = page_turner_pro ]; then page_turner_pro; else keyboard; fi
     test -s "$keymap"
     cp "$keymap" "$build/se.keymap"
     west build -s "$tmp/app" -p always -d "$build/app" -b split_se "${extra[@]}" -DBOARD_ROOT="$here" \

@@ -1,5 +1,5 @@
 //! Parts of the keyboards for the drawings and 3D steps of their guides. The XIAO, power switch and cell come from the
-//! copy that the Blender run of hardware/page-turner/manual/bought.py leaves in var/manual. Run that first.
+//! copy that the Blender run of hardware/page-turner-air/manual/bought.py leaves in var/manual. Run that first.
 //!
 //! All in the floor frame, so the desk is at z = 0 less the place for a magnet ring. The names of a unit begin with
 //! its tag. Of them, Open/ are the wires while the deck stands up behind the base, Back/ is the open base behind the
@@ -183,15 +183,15 @@ pub struct Kit {
 }
 
 impl Kit {
-    /// Parts of the Page Turner model, each in a frame that suits this keyboard, and the caps.
+    /// Parts of the Page Turner Air model, each in a frame that suits this keyboard, and the caps.
     /// `names` is a table of short key names.
     pub fn new(names: &Path) -> Result<Self> {
-        let source = glb::read(&folder().join("page-turner-blend.glb"))
-            .context("Run blender -b -P hardware/page-turner/manual/bought.py first")?;
+        let source = glb::read(&folder().join("page-turner-air-blend.glb"))
+            .context("Run blender -b -P hardware/page-turner-air/manual/bought.py first")?;
         let part = |n: &str| {
             source
                 .get(n)
-                .with_context(|| format!("page-turner.blend has no {n}"))
+                .with_context(|| format!("page-turner-air.blend has no {n}"))
         };
         // Turned over by half a turn about y. The file has single precision, and so have the sums.
         let over = |n: &str, by: [f64; 3]| -> Result<Mesh> {

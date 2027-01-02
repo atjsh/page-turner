@@ -1,0 +1,25 @@
+/dts-v1/;
+#include "../../../common/xiao.dtsi"
+#include "../../../common/cell.dtsi"
+
+// Seeed XIAO nRF52840 Plus, keys on D1 and D3.
+/ {
+    model = "Page Turner Air";
+    compatible = "atjsh,page-turner-air", "atjsh,xiao-on-cells";
+    chosen {
+        zmk,battery = &coin;
+        zmk,physical-layout = &layout;
+    };
+    coin: coin {
+        compatible = "atjsh,coin-cell";
+    };
+};
+#include "layout.dtsi"
+/ {
+    keys: kscan {
+        compatible = "zmk,kscan-gpio-direct";
+        wakeup-source;
+        input-gpios = <&gpio0 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                      <&gpio0 29 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+};

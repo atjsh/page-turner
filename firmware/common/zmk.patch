@@ -117,7 +117,7 @@ index 0f77382..d6f6aa9 100644
  
  #endif
  
-+#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner)
++#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_air)
 +#include "keys.h"
 +#include <hal/nrf_gpio.h>
 +#include <zmk/ble.h>
@@ -130,7 +130,7 @@ index 0f77382..d6f6aa9 100644
  #if IS_ENABLED(CONFIG_SETTINGS)
      settings_subsys_init();
      settings_load();
-+#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner)
++#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_air)
 +    uint32_t command = NRF_POWER->GPREGRET2;
 +    NRF_POWER->GPREGRET2 = 0;
 +    extern bool page_may_pair(void);
@@ -155,7 +155,7 @@ index ba21ae3..18a1fcd 100644
 +#include "keys.h"
 +extern uint32_t page_ticket(void);
 +static uint8_t held;
-+#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner)
++#if DT_NODE_HAS_COMPAT(DT_ROOT, atjsh_page_turner_air)
 +#include <hal/nrf_gpio.h>
 +static atomic_t enabled;
 +void page_enable(void) {
@@ -384,14 +384,14 @@ index f33d50e..5454cfc 100644
  static bool read_directly_on_discovery = false;
  static bool write_hid_indicators_on_discovery = false;
  static bool subscribe_to_pointer_report = false;
-+static bool page_turner;
++static bool page_turner_air;
 +#include "central.h"
  static int32_t wait_on_start = 0;
  
  static void ble_central_native_posix_options(void) {
      static struct args_struct_t options[] = {
-+        {.is_switch = true, .option = "page_turner", .type = 'b',
-+         .dest = (void *)&page_turner, .descript = "Check HID and BAS"},
++        {.is_switch = true, .option = "page_turner_air", .type = 'b',
++         .dest = (void *)&page_turner_air, .descript = "Check HID and BAS"},
          {.is_switch = true,
           .option = "disconnect_and_reconnect",
           .type = 'b',
@@ -399,7 +399,7 @@ index f33d50e..5454cfc 100644
          return BT_GATT_ITER_STOP;
      }
  
-+    if (page_turner && params == &subscribe_params && length == 8)
++    if (page_turner_air && params == &subscribe_params && length == 8)
 +        LOG_DBG("PAGE_TEST key %u", ((const uint8_t *)data)[2]);
      LOG_HEXDUMP_DBG(data, length, "payload");
  
@@ -408,7 +408,7 @@ index f33d50e..5454cfc 100644
                  LOG_DBG("[Subscribe failed] (err %d)", err);
              } else {
                  LOG_DBG("[CONSUMER SUBSCRIBED]");
-+                if (page_turner) check_battery(conn);
++                if (page_turner_air) check_battery(conn);
              }
          } else {
              pointer_subscribe_params.notify = notify_func;

@@ -22,6 +22,7 @@ const product: Product = {
     ],
   }],
   tens: true,
+  ring: false,
   viewer: {
     ...viewer,
     views: [

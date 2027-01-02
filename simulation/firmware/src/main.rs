@@ -36,7 +36,7 @@ struct Cli {
     /// Treat images as the UF2 file of the one-piece keyboard.
     #[arg(long)]
     solid: bool,
-    /// Treat images as the UF2 file of Page Turner SE.
+    /// Treat images as the UF2 file of Page Turner Pro SE.
     #[arg(long)]
     page: bool,
     /// Images with the wired transport as ZMK has it. Here keys must get stuck.

@@ -20,6 +20,7 @@ const product: Product = {
       ['angle', '3°'],
     ],
   }],
+  ring: false,
   viewer: {
     ...viewer,
     views: [

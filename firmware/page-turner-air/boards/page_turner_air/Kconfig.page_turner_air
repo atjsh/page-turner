@@ -1,0 +1,2 @@
+config BOARD_PAGE_TURNER_AIR
+    select SOC_NRF52840_QIAA

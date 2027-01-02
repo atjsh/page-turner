@@ -3,16 +3,16 @@
 import { speak, type Language } from './i18n';
 import { HEIGHT, KEY, type Keyboard } from './manual/caps';
 import { legends } from './manual/legends';
-import pageTurner from '../public/page-turner.json';
+import pageTurnerAir from '../public/page-turner-air.json';
 
-interface Props { language: Language; product: Keyboard | `page-turner${'' | '-se'}` }
+interface Props { language: Language; product: Keyboard | `page-turner-${'pro-se' | 'air'}` }
 const { language, product } = Astro.props;
 const t = speak(language, 'specs');
 const hold = (seconds: number) => speak(language)('guide.hold', { seconds });
-/** The two keys of a Page Turner, and its whole width. The wired one has the same. */
+/** The two keys of a Page Turner, and its whole width. All have the same. */
 const two = product.startsWith('page-turner');
 const WIDTH = 44;
-const [left, right] = pageTurner.filter(({ name }) => name.endsWith(' keycap')).map(({ size: [width, height] }) => ({ width, height }));
+const [left, right] = pageTurnerAir.filter(({ name }) => name.endsWith(' keycap')).map(({ size: [width, height] }) => ({ width, height }));
 const solid = product.startsWith('solid-');
 const maps = two ? [] : solid ? [legends(product as Keyboard)] : (['L', 'R'] as const).map(half => legends(product as Keyboard, half));
 /** What takes longer, once each. */

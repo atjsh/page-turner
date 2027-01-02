@@ -3,10 +3,10 @@
 import favicon from './favicon.png';
 import { address, languages, speak, type Language } from './i18n';
 import { notice } from './legal';
-import { families, pages, products, single } from './products';
+import { families, pages, products } from './products';
 import './style.css';
 
-/** The path is the same in all languages, like "/page-turner/specs/". The product, or a family of them, is for the second bar.
+/** The path is the same in all languages, like "/page-turner-air/specs/". The product, or a family of them, is for the second bar.
     With columns the page itself slides sideways on a narrow screen. */
 interface Props { language: Language; path: string; title: string; description: string; wide?: boolean; product?: { slug: string }; columns?: number }
 const { language, path, title, description, wide, product, columns } = Astro.props;
@@ -55,9 +55,6 @@ const pageTitle = slug || path === '/' ? title : `${title} · atjsh`;
       <nav id="menu" aria-label={t('menu')}>
         <div class="level shown" tabindex="-1">
           <ul>
-            {single.map(({ slug }) => (
-              <li><a href={address(language, `/${slug}/`)} aria-current={current(`/${slug}/`)}>{t(`${slug}.name`)}</a></li>
-            ))}
             {families.map(({ slug }) => (
               <li>
                 <button type="button" aria-expanded="false" aria-controls={`menu-${slug}`}>

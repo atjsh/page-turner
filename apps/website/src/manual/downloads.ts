@@ -7,7 +7,7 @@ import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import sharedBed from '../../../../hardware/keyboard/bed.json' with { type: 'json' };
 import keycapBed from '../../../../hardware/keycaps/bed.json' with { type: 'json' };
-import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with { type: 'json' };
+import turnerBed from '../../../../hardware/page-turner-air/enclosure/bed.json' with { type: 'json' };
 import solidBed from '../../../../hardware/solid-keyboard-air/enclosure/bed.json' with { type: 'json' };
 import splitBed from '../../../../hardware/split-keyboard-air/enclosure/bed.json' with { type: 'json' };
 import { hasDomes, shared } from './shared.ts';
@@ -16,14 +16,14 @@ type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
 /** `board` is the folder of the files to order. `keys` is the key table of a product with the shared prints. */
 type Product = { bed: Record<string, number[]>; keys?: string; board: string | string[]; firmware: string[]; special: Partial<Record<Way, string[]>> };
 const products: Record<string, Product> = {
-  'page-turner': {
+  'page-turner-air': {
     bed: turnerBed,
-    board: 'page-turner/pcb/prod2-th',
-    firmware: ['page_turner'],
+    board: 'page-turner-air/pcb/prod2-th',
+    firmware: ['page_turner_air'],
     // Some ways need another shape of some parts. Their files end in these.
     special: { resin: ['-resin'] },
   },
-  'page-turner-se': { board: ['board'], bed: {}, special: {}, firmware: ['page_turner_se'] },
+  'page-turner-pro-se': { board: ['board'], bed: {}, special: {}, firmware: ['page_turner_pro_se'] },
   'split-keyboard-air-se': {
     board: ['left', 'right'], bed: {}, special: {},
     keys: 'hardware/split-keyboard-air/enclosure/keys.csv',

@@ -8,8 +8,8 @@ mod figure;
 mod keyboard;
 mod keys;
 mod model;
-mod page_turner;
-mod page_turner_se;
+mod page_turner_air;
+mod page_turner_pro_se;
 mod sheet;
 mod two_keys;
 mod view;
@@ -33,7 +33,7 @@ fn main() -> Result<()> {
     let Args { product } = Args::parse();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let file = match &product[..] {
-        "page-turner" | "page-turner-se" => format!("{product}.glb"),
+        "page-turner-air" | "page-turner-pro-se" => format!("{product}.glb"),
         _ => format!("{product}.exact.glb"),
     };
     let model = model::Model::load(&root.join("var/manual").join(file))?;
@@ -46,8 +46,8 @@ fn main() -> Result<()> {
         .output()?;
     let state = String::from_utf8(log.stdout)?.trim().to_string();
     let mut book = match &product[..] {
-        "page-turner" => page_turner::book(&model, state)?,
-        "page-turner-se" => page_turner_se::book(&page_turner_se::named(model), state)?,
+        "page-turner-air" => page_turner_air::book(&model, state)?,
+        "page-turner-pro-se" => page_turner_pro_se::book(&page_turner_pro_se::named(model), state)?,
         "split-keyboard-air-se" => keyboard::split(
             &model,
             words("Split Keyboard Air SE", "스플릿 키보드 에어 SE"),

@@ -37,7 +37,7 @@ struct Cap {
 }
 const CAPS: [Cap; 2] = [
     Cap {
-        product: "Page Turner",
+        product: "Page Turner Air",
         corner: 0.105,
         seat: 6.20,
         z: 8.55,

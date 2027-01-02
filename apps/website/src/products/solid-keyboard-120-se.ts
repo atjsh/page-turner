@@ -20,6 +20,7 @@ const product: Product = {
       ['angle', `${tilt.toFixed(1)}°`],
     ],
   }],
+  ring: false,
   viewer: {
     ...wired,
     views: [

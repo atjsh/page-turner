@@ -86,7 +86,7 @@ const PORTS: [Port; 29] = [
     port("Split-120-SE", false, -0.072, 0.19, 0.01047, 6.207, 64.65625, 140.15),
     port("SE-120-L", true, 0.08, 0.62, 0.01047, 6.03, 61.2, INF),
     port("SE-120-R", true, 0.08, 0.62, 0.01047, 6.03, 75.5, 140.15),
-    port("Page-Turner", false, -0.50, -0.50, 0., 4.775, 10., INF),
+    port("Page-Turner-Air", false, -0.50, -0.50, 0., 4.775, 10., INF),
 ];
 const fn port(
     name: &'static str,
@@ -144,9 +144,9 @@ fn trial(p: Port, g: Grip, after: bool) {
     let lip = if changed { p.next } else { p.lip };
     let recessed = changed && !matches!(p.name, "Pro-L" | "Pro-R" | "SE-120-L" | "SE-120-R");
     let slope = if recessed { 0. } else { p.slope };
-    let level = p.slope < 0. || p.name == "Page-Turner";
+    let level = p.slope < 0. || p.name == "Page-Turner-Air";
     // Rear depth is under 100 mm. Optional extra warp sensitivity across the full wedge.
-    let sls = if std::env::args().any(|s| s == "--warp") && p.name != "Page-Turner" {
+    let sls = if std::env::args().any(|s| s == "--warp") && p.name != "Page-Turner-Air" {
         0.38
     } else {
         0.30
@@ -211,7 +211,7 @@ fn trial(p: Port, g: Grip, after: bool) {
             + rng.err(0.20)
             + rng.err(0.10)
             + rng.err(if p.jack { 0.20 } else { 0.10 })
-            + if p.name == "Page-Turner" {
+            + if p.name == "Page-Turner-Air" {
                 if rng.uniform() < 0.5 { 0.175 } else { -0.175 }
             } else {
                 0.

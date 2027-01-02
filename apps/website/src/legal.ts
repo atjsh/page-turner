@@ -11,6 +11,6 @@ export const license = text.trim().split(/\n{2,}/).map(paragraph => paragraph.re
 export function notice(language: Language, product?: string) {
   const { marks, wired, magsafe, other, site, product: own, family } = i18next.getResource(language.code, 'translation', 'legal') as typeof en.legal;
   if (product?.endsWith('-se')) return [marks[1], ...(products.find(({ slug }) => slug === product)?.ring ? [magsafe] : []), other, own[0], wired];
-  const several = families.some(({ slug }) => slug === product);
-  return [...marks, ...(several || product === 'split-keyboard-air' ? [magsafe] : []), other, ...(several ? family : product ? own : [site])];
+  const several = families.find(({ slug }) => slug === product)?.products;
+  return [...marks, ...(several?.some(({ ring }) => ring !== undefined) || product === 'split-keyboard-air' ? [magsafe] : []), other, ...(several ? family : product ? own : [site])];
 }

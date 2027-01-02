@@ -21,6 +21,7 @@ const product: Product = {
     ],
   }],
   tens: true,
+  ring: false,
   viewer: {
     ...wired,
     views: [

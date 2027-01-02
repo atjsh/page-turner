@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the images of all products inside a ZMK container: build.sh <workspace from prepare.sh> <output> [image...]
-#   page_turner                                      Page Turner
-#   sleep_test_rule_on, sleep_test_rule_off          sleep current of a bare XIAO, see page-turner/sleep_test
+#   page_turner_air                                      Page Turner Air
+#   sleep_test_rule_on, sleep_test_rule_off          sleep current of a bare XIAO, see page-turner-air/sleep_test
 #   split_keyboard_air_left, split_keyboard_air_right
 #                                                    Split Keyboard Air, one image per half
 #   split_keyboard_air_left_reset, split_keyboard_air_right_reset
@@ -24,7 +24,7 @@ work=$(CDPATH= cd -- "$1" && pwd)
 mkdir -p -- "$2"
 out=$(CDPATH= cd -- "$2" && pwd)
 shift 2
-[ $# -gt 0 ] || set -- page_turner sleep_test_rule_{on,off} split_keyboard_air_{left,right}{,_reset} solid_keyboard_air{,_reset} \
+[ $# -gt 0 ] || set -- page_turner_air sleep_test_rule_{on,off} split_keyboard_air_{left,right}{,_reset} solid_keyboard_air{,_reset} \
     split_keyboard_pro_{left,right} solid_keyboard_pro split_keyboard_120_{left,right} solid_keyboard_120
 
 # The checkout may belong to another user than the container's.
@@ -71,10 +71,10 @@ for name; do
         ;;
     esac
     case $name in
-    page_turner)
-        image "$name" page_turner -S studio-rpc-usb-uart -- -DBOARD_ROOT="$root/page-turner" \
+    page_turner_air)
+        image "$name" page_turner_air -S studio-rpc-usb-uart -- -DBOARD_ROOT="$root/page-turner-air" \
             -DEXTRA_CONF_FILE="$root/common/xiao.conf" \
-            -DKEYMAP_FILE="$root/page-turner/boards/page_turner/page_turner.keymap"
+            -DKEYMAP_FILE="$root/page-turner-air/boards/page_turner_air/page_turner_air.keymap"
         for want in MIN_INT=24 MAX_INT=36 LATENCY=4 TIMEOUT=500; do
             grep -qx "CONFIG_BT_PERIPHERAL_PREF_$want" "$work/build/$name/zephyr/.config"
         done
@@ -84,7 +84,7 @@ for name; do
         file=zephyr
         rule=0
         [ "$name" = sleep_test_rule_off ] || rule=1
-        image "$name" xiao_ble/nrf52840 "$root/page-turner/sleep_test" -- -DRULE=$rule
+        image "$name" xiao_ble/nrf52840 "$root/page-turner-air/sleep_test" -- -DRULE=$rule
         ;;
     split_keyboard_air_*_reset)
         image "$name" "${name%_reset}" -- -DBOARD_ROOT="$root/split-keyboard-air" \
