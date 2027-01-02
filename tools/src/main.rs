@@ -46,6 +46,7 @@ fn main() -> Result<()> {
                 ("split-keyboard-air", &["L", "R"], air),
                 ("solid-keyboard-air", &["S"], air),
                 ("split-keyboard-pro", &["L", "R"], pro),
+                ("solid-keyboard-pro-se", &["S"], ["keyboard-pro", ""]),
                 ("solid-keyboard-pro", &["S"], pro),
             ] {
                 let enclosure = root.join(format!("hardware/{slug}/enclosure"));
@@ -57,11 +58,8 @@ fn main() -> Result<()> {
                 // Page Turner's web_model.py compares its prints itself.
                 if !cases.is_empty() {
                     prints::check_files(&enclosure.join("stl"), &dims)?;
-                    let table = if slider.is_empty() {
-                        root.join("hardware/split-keyboard-air/enclosure/keys.csv")
-                    } else {
-                        enclosure.join("keys.csv")
-                    };
+                    let wireless = slug.trim_end_matches("-se");
+                    let table = root.join(format!("hardware/{wireless}/enclosure/keys.csv"));
                     // The blank blocks of the others are part of their deck.
                     let covers = match slider {
                         "keyboard" => key_table::shared_covers(&table)?,

@@ -8,11 +8,14 @@ export type Shared = {
   fits: string[];
 };
 
+/** With MX switches, and so with the caps of the Pro keyboards. */
+export const isPro = (slug: string) => /-pro(-se)?$/.test(slug);
+
 /** What a product takes of them, by its key table. */
 export function shared(slug: string, table: string): Shared[] {
   if (slug.endsWith('-120')) return JSON.parse(table) as Shared[];
   const wired = slug.endsWith('-se');
-  const pro = slug.endsWith('-pro');
+  const pro = isPro(slug);
   const sliders = slug.startsWith('split-') ? 2 : 1;
   const capsFolder = pro ? 'keyboard-pro' : 'keycaps';
   const caseFolder = pro ? 'keyboard-pro' : 'keyboard';

@@ -16,9 +16,12 @@ use keyboard_pro::{
     mx::{BOARD, THICK},
     prints,
 };
-const LOW: f64 = BOARD - THICK;
-const USB_Z: f64 = LOW - 1.63;
-const JACK_Z: f64 = LOW - 1.85;
+/// Lower side of the board, and the axes of the ports.
+pub const LOW: f64 = BOARD - THICK;
+pub const USB_Z: f64 = LOW - 1.63;
+pub const JACK_Z: f64 = LOW - 1.85;
+/// Radius of the head of a case screw. The guide asks for a driver of 3 mm, which is thinner.
+const SCREW_HEAD: f64 = 1.6;
 
 fn board(b: &Board) -> M {
     let mut outline = C::from_simple_polygon(&b.edge);
@@ -39,7 +42,8 @@ fn board(b: &Board) -> M {
     }
     prism(&outline, LOW, BOARD)
 }
-fn along(x: f64, r: f64, y: f64, end: f64) -> M {
+/// A round solid in line with the jack.
+pub fn along(x: f64, r: f64, y: f64, end: f64) -> M {
     M::cylinder(end - y, r, r, 96, false)
         .rotate(-90., 0., 0.)
         .translate(x, y, JACK_Z)
@@ -73,7 +77,7 @@ fn electronics(b: &Board) -> M {
     }
     union(&parts)
 }
-fn build(b: &Board) -> Result<(Unit<'static>, Vec<P>)> {
+pub fn build(b: &Board) -> Result<(Unit<'static>, Vec<P>)> {
     let r = b.r;
     let mut u = case::assemble(design(r), Some((board(b), keys(r))))?;
     let mut keep: Vec<_> = board::rooms(b).into_iter().map(|p| p.1).collect();
@@ -152,7 +156,7 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
     let stls: Vec<_> = [("base", &u.base), ("deck", &u.deck)]
         .map(|(kind, q)| {
             (
-                dir.join(format!("{name}-{kind}.stl")),
+                dir.join(format!("{}{kind}.stl", prefix(r))),
                 prints::rest(&f.world(q)),
             )
         })
@@ -173,7 +177,7 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
             let thin = [
                 [[0, 0, 7390], [21, 96, 0]],
                 [[0, 0, 8552], [18, 72, 0]],
-                [[0, 0, 12421], [34, 169, 0]],
+                [[0, 0, 12422], [34, 169, 0]],
             ][r];
             for ((file, q), spare) in stls.into_iter().zip(thin) {
                 let grid = cad::walls::Grid {
@@ -248,6 +252,22 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
                     .translate(5.2, 0., 0.);
                 if cad::overlap(&(&slide + &down), &u.base) > cad::TOUCH {
                     faults.push(format!("Nut at {p:?} cannot slide in"));
+                }
+            }
+            let fitted =
+                ["switches", "stabilisers", "wire arms"].map(|name| u.bought[name].clone());
+            let fitted = &union(&fitted) + &union(&u.stems);
+            for &[x, y] in SCREWS[r] {
+                let way = |radius| cyl(x, y, radius, case::fittings::HEAD, 20.);
+                let gap = way(SCREW_HEAD).min_gap(&fitted, 5.);
+                println!(
+                    "Screw at [{x}, {y}]: head {gap:.2} mm beside the fitted parts, shaft up to {:.1} mm",
+                    2. * (SCREW_HEAD + gap)
+                );
+                if gap < 0.10 {
+                    faults.push(format!(
+                        "Screw at [{x}, {y}] cannot go in past the switches"
+                    ));
                 }
             }
             for fault in &faults {

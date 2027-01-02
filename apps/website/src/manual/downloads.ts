@@ -49,12 +49,12 @@ const read = (path: string): Uint8Array => readFileSync(root + path);
 const folder = (path: string) => Object.fromEntries(readdirSync(root + path).map(name => [name, read(`${path}/${name}`)]));
 
 // A factory-assembled keyboard has a separate order for each board.
-for (const slug of readdirSync(root + 'hardware').filter(name => /^(split|solid)-keyboard-(pro|120)$/.test(name))) {
+for (const slug of readdirSync(root + 'hardware').filter(name => /^(split|solid)-keyboard-(pro(-se)?|120)$/.test(name))) {
   if (!existsSync(`${root}hardware/${slug}/manual/parts.json`)) continue;
   const board = slug.startsWith('split-') ? ['left', 'right'] : ['solid'];
   products[slug] = {
     board, bed: {}, special: {},
-    keys: `hardware/${slug}/${slug.endsWith('-120') ? 'manual/prints.json' : 'enclosure/keys.csv'}`,
+    keys: `hardware/${slug.replace(/-se$/, '')}/${slug.endsWith('-120') ? 'manual/prints.json' : 'enclosure/keys.csv'}`,
     firmware: board.map(side => slug.replaceAll('-', '_') + (side === 'solid' ? '' : `_${side}`)),
   };
 }

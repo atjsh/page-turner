@@ -77,7 +77,12 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                     ]),
                 }
             },
-            if l.wired {
+            if l.wired && !l.screws {
+                Sheet {
+                    title: words("Magnet", "자석 자리"),
+                    area: Area::Row(vec![grid("l-magnet"), Area::Block]),
+                }
+            } else if l.wired {
                 Sheet {
                     title: words("Case screws and magnet", "케이스 나사, 자석 자리"),
                     area: Area::Column(vec![
@@ -138,30 +143,7 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
             },
         ],
         notes: if l.wired {
-            let (link, wide, high, travel) = (
-                mm(LINK_PLUG),
-                mm(PLUG_WIDE),
-                mm(PLUG_HIGH),
-                mm(switch.travel),
-            );
-            vec![
-                words(
-                    &format!("Four-pole 3.5 mm plugs, 2×. Housing up to Ø{link}."),
-                    &format!("3.5 mm 4극 플러그 2곳. 몸체 지름은 최대 {link}입니다."),
-                ),
-                words(
-                    &format!("USB-C plug. Housing up to {wide} × {high}."),
-                    &format!("USB-C 플러그. 몸체는 최대 {wide} × {high}입니다."),
-                ),
-                words(
-                    &format!("Keys. They go down {travel}."),
-                    &format!("키. {travel} 내려갑니다."),
-                ),
-                words(
-                    "Magnet place, one under each half. No other metal between it and the stand.",
-                    "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",
-                ),
-            ]
+            wired_notes(true, switch)
         } else {
             notes(true, switch, l.magnet.is_some())
         },

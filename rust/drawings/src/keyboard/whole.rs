@@ -47,30 +47,34 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     for h in halves {
         let (y1, left) = (h.body.high[1], h.mark != "R");
         if h.wired {
-            for (port, width) in h.ports.iter().zip([LINK_PLUG, PLUG_WIDE]) {
+            let first = if h.jack { LINK_PLUG } else { PLUG_WIDE };
+            for (port, width) in h.ports.iter().zip([first, PLUG_WIDE]) {
                 let x = port.middle()[0];
                 f.area(&square(
                     [x - width / 2., y1 + 0.3],
                     [x + width / 2., y1 + 16.],
                 ));
             }
-            if left {
+            if h.jack && left {
                 f.flag(
                     [h.ports[0].middle()[0] - LINK_PLUG / 2., y1 + 11., 0.],
                     1,
                     words("link", "연결선"),
                     [-1., 0.],
                 );
+            }
+            if left {
                 f.flag(
                     h.span(&["@/Cap/D"])?.middle(),
-                    3,
+                    if h.jack { 3 } else { 2 },
                     words("keys", "키"),
                     [1., 0.3],
                 );
-            } else {
+            }
+            if !(h.jack && left) {
                 f.flag(
-                    [h.ports[1].middle()[0] + PLUG_WIDE / 2., y1 + 11., 0.],
-                    2,
+                    [h.usb().middle()[0] + PLUG_WIDE / 2., y1 + 11., 0.],
+                    if h.jack { 2 } else { 1 },
                     same("USB-C"),
                     [1., 0.],
                 );
@@ -133,6 +137,9 @@ pub fn whole(m: &Model, halves: &[Half]) -> Result<Vec<Figure>> {
     }
     f.frame.low[1] = f.at([0., halves[0].body.high[1], 0.])[1];
     figures.push(f);
+    if halves.iter().all(|h| h.wired && h.magnet.is_none()) {
+        return Ok(figures);
+    }
 
     let shown = all(&["@/Base", "@/Door/*", "@/Door screw/*"]);
     let mut f = Figure::view(

@@ -11,8 +11,9 @@ import split from '../../../../hardware/split-keyboard-air/enclosure/keys.csv?ra
 import solidDomes from '../../../../hardware/solid-keyboard-120/manual/caps.csv?raw';
 import splitDomes from '../../../../hardware/split-keyboard-120/manual/caps.csv?raw';
 import { rows } from './keymap';
+import { isPro } from './shared';
 
-export type Keyboard = 'split-keyboard-air-se' | `${'split' | 'solid'}-keyboard-${'air' | 'pro' | '120'}`;
+export type Keyboard = 'split-keyboard-air-se' | `${'split' | 'solid'}-keyboard-${'air' | 'pro' | 'pro-se' | '120'}`;
 export type Half = 'L' | 'R';
 export const PITCH = 19.05, HEIGHT = 5 * PITCH;
 /** The gap around a key in the drawings. */
@@ -32,7 +33,7 @@ export type Key = {
 /** The keys as drawn from above, in mm. Without a half the whole keyboard. A keyboard in one piece is cut through Space. */
 export function plan(product: Keyboard, half?: Half) {
   const whole = product.startsWith('solid-');
-  const table = rows(product.endsWith('-pro') ? whole ? solidPro : splitPro : whole ? solid : split);
+  const table = rows(isPro(product) ? whole ? solidPro : splitPro : whole ? solid : split);
   const start = (key: typeof table[number]) => Number(key.x_start);
   const end = (key: typeof table[number]) => start(key) + Number(key.span_u) * PITCH;
   const cut = ({ key }: typeof table[number]) => whole && !!half && key === 'Space';
@@ -66,7 +67,7 @@ export function caps(product: Keyboard): Cap[] {
     const key = keys.find(key => key.cap === cap)!;
     const top: Cap['top'] = cap === '1u-bar' ? 'Bar' : key.name === 'Space' ? 'Flat' : 'Dish';
     return { cap, top, dots: 0, units: (key.width + GAP) / PITCH };
-  }) : shapes(product.endsWith('-pro') ? pro : cad);
+  }) : shapes(isPro(product) ? pro : cad);
   const found = types.map(shape => {
     const own = keys.filter(({ cap }) => cap === shape.cap);
     return { product, ...shape, keys: own, long: [...new Map(own.map(({ long }) => [long.join(), long])).values()] };
@@ -77,7 +78,7 @@ export function caps(product: Keyboard): Cap[] {
 /** Without the lips. */
 const growth = Number(proCase.match(/const GROW: f64 = ([\d.]+);/)![1]);
 export const across = ({ product, units, long }: Cap) => {
-  const wider = product.endsWith('-pro') && long.some(sides => sides.some(side => side === 'l' || side === 'r'));
+  const wider = isPro(product) && long.some(sides => sides.some(side => side === 'l' || side === 'r'));
   return `${(units * PITCH - 1.05 + (wider ? growth : 0) + 1e-9).toFixed(1)} mm`;
 };
 
@@ -97,6 +98,6 @@ const prints = import.meta.glob<string>([
 ], { eager: true, import: 'default', query: '?url' });
 export function print(cap: Cap) {
   const { product } = cap;
-  const folder = product.includes('-air') ? 'keycaps' : product.slice(product.indexOf('-') + 1);
+  const folder = product.includes('-air') ? 'keycaps' : product.slice(product.indexOf('-') + 1).replace(/-se$/, '');
   return prints[`../../../../hardware/${product}/enclosure/stl/${file(cap)}.stl`] ?? prints[`../../../../hardware/${folder}/stl/${file(cap)}.stl`];
 }

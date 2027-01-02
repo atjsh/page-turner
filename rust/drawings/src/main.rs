@@ -57,6 +57,12 @@ fn main() -> Result<()> {
             ISLET,
             state,
         )?,
+        "split-keyboard-pro-se" => keyboard::split(
+            &keyboard::named(model, SPLIT_PRO)?,
+            words("Split Keyboard Pro SE", "스플릿 키보드 프로 SE"),
+            BUBBLE,
+            state,
+        )?,
         "split-keyboard-pro" => keyboard::split(
             &keyboard::named(model, SPLIT_PRO)?,
             words("Split Keyboard Pro", "스플릿 키보드 프로"),
@@ -67,6 +73,12 @@ fn main() -> Result<()> {
             &model,
             words("Solid Keyboard Air", "솔리드 키보드 에어"),
             ISLET,
+            state,
+        )?,
+        "solid-keyboard-pro-se" => keyboard::solid(
+            &keyboard::named(model, SOLID_PRO)?,
+            words("Solid Keyboard Pro SE", "솔리드 키보드 프로 SE"),
+            BUBBLE,
             state,
         )?,
         "solid-keyboard-pro" => keyboard::solid(

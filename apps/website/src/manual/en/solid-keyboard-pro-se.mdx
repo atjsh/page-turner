@@ -1,0 +1,165 @@
+---
+description: How to order the assembled board, install the firmware and fit the MX switches and keycaps of the Solid Keyboard Pro SE.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Tools from './keyboard/pro-wired-tools.mdx';
+import Trial from './keyboard/pro-trial.mdx';
+import Assembled from './keyboard/assembled.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import Fasten from './keyboard/pro-fasten.mdx';
+import Print from './keyboard/pro-print.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand and an arrow the direction](../solid-keyboard-pro-se/legend.en.svg)
+
+## Part names
+
+![The USB-C port seen from the rear](../solid-keyboard-pro-se/rear.svg)
+
+## Parts and tools
+
+![Keycaps, deck, board and base](../solid-keyboard-pro-se/case-parts.en.svg)
+
+<PartTable language={props.language} product="solid-keyboard-pro-se" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-pro-se" table={0} />
+
+The assembled board includes the switch sockets, the USB-C socket and the small parts.
+
+<Tools />
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`solid-keyboard-pro-se-sls.zip`](../solid-keyboard-pro-se-sls.zip) |
+| Board | [`solid-keyboard-pro-se-board.zip`](../solid-keyboard-pro-se-board.zip) |
+| Firmware | [`solid-keyboard-pro-se-firmware.zip`](../solid-keyboard-pro-se-firmware.zip) |
+
+## Print the parts
+
+<Print />
+
+## Try a keycap first
+
+<Trial count="31" />
+
+## Order the board
+
+<Assembled order="the board download" finish="HASL" layers={4} />
+
+Check 153 placements. In the preview, check that the sockets line up with the holes.
+
+### Check J1 in the preview
+
+![USB-C socket J1](../solid-keyboard-pro-se/usb-c.svg)
+
+1. The mouth of the USB-C socket J1 must point over the rear edge.
+
+## Fix the nuts
+
+The broad flat face of each nut faces up.
+
+### Insert the case nuts
+
+![Lowering a nut beside a post and sliding it into the slot](../solid-keyboard-pro-se/case-nut.svg) ![The nuts above the posts in the base](../solid-keyboard-pro-se/case-nuts.svg)
+
+1. Lower each of the ten nuts to the right of its post in the base.
+2. Slide it to the left into the slot. The hole in the nut must line up with the hole in the post.
+
+<Epoxy portion="only as much as you can use in that time" />
+
+## Install the firmware
+
+A new board with empty flash opens the drive automatically.
+
+### Install the firmware
+
+![USB-C and boot pads on the board](../solid-keyboard-pro-se/boot.svg) ![GND and BOOT beside the processor](../solid-keyboard-pro-se/pads.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+2. Copy `solid_keyboard_pro_se.uf2` from [`solid-keyboard-pro-se-firmware.zip`](../solid-keyboard-pro-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+## Fit the stabilisers and switches
+
+Grease the ends of each stabiliser wire and clip them into the stems. Both stems must move together.
+
+### Fit the short stabilisers
+
+![A 2u stabiliser above the board](../solid-keyboard-pro-se/stabilisers.svg) ![The stabilisers with the wires at the rear](../solid-keyboard-pro-se/stabilisers-all.svg)
+
+1. Lay the board with the sockets down. Hook the feet of the 2u stabilisers into the larger holes at the left <kbd>Shift</kbd> and <kbd>Enter</kbd>. The wires face the rear.
+
+<Fasten />
+
+### Fit <kbd>Space</kbd>
+
+![The Space stabiliser above the front row](../solid-keyboard-pro-se/space.svg)
+
+1. Hook the 7u stabiliser into the board with the wire at the rear.
+2. **Leave out the screws and washers for <kbd>Space</kbd>.** The deck holds the feet down.
+
+### Fit the deck over the board
+
+![Lowering the deck over the stabilisers](../solid-keyboard-pro-se/deck.svg)
+
+1. Lower the deck onto the board. Check that the stabiliser stems move freely through the openings.
+
+### Insert the switches
+
+![The switches above the deck](../solid-keyboard-pro-se/switches.svg) ![Lining up the two metal pins with the holes](../solid-keyboard-pro-se/switch.svg)
+
+1. Support each socket from below. Line up the two metal pins with their holes and push the switch straight down until both catches click.
+2. If it resists, take it out and check the pins. Leave the keycaps off.
+
+## Check the board
+
+### Try the keys
+
+![Pressing the bare switch stems](../solid-keyboard-pro-se/keys-press.svg)
+
+1. Connect the board to a computer without pressing a key.
+2. Press each switch and check its key. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+3. Unplug USB. If a key did not work, check for a bent pin and check its socket.
+
+## Close the case
+
+### Lower the deck into the base
+
+![Fitting the rear edge first and lowering the front](../solid-keyboard-pro-se/close.svg)
+
+1. Hold the deck and board together with the front raised by 10°. Guide the USB-C socket into its opening and fit the rear hooks under the lip.
+2. Lower the front. If the edges do not meet, lift the deck and start again at the rear.
+
+### Fit the case screws
+
+![Screws between the switches](../solid-keyboard-pro-se/case-screws.svg)
+
+1. Insert the screws from above. Tighten each only until its head touches.
+
+## Fit the keycaps
+
+### Press on the keycaps
+
+![Lowering the keycaps onto the switches](../solid-keyboard-pro-se/caps-on.svg)
+
+1. Match the long sides to the thick lines in the map. Press each cap straight down.
+2. Press each stabilised key in the middle and at both ends. It must come back up freely.
+
+<CapMap language={props.language} product="solid-keyboard-pro-se" />
+
+<CapTable language={props.language} product="solid-keyboard-pro-se" />
+
+## Turn it on for the first time
+
+### Turn it on and try the keys
+
+![The USB-C port of the keyboard joined to a laptop with a cable](../solid-keyboard-pro-se/usb.svg)
+
+1. Connect the USB-C port to the computer and press some keys.
+
+How to use it is in the [user guide](../guide/).

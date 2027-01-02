@@ -17,7 +17,7 @@ function guide(path: string) {
 
 for (const product of products) test(`${product}: every step that moves has a square drawing`, () => {
   const steps = Object.keys(JSON.parse(read(`${product}/steps.json`)));
-  assert.ok(steps.length > 20);
+  assert.ok(steps.length > (product.endsWith('-pro-se') ? 8 : 20));
   for (const name of steps) for (const language of ['en', 'ko']) {
     let drawing;
     try { drawing = read(`${product}/${name}.svg`); } catch { drawing = read(`${product}/${name}.${language}.svg`); }
@@ -53,7 +53,9 @@ for (const product of products) test(`${product}: 3D steps mark what the text so
     assert.equal(marks, /solder/i.test(text), names.join());
     if (marks) marked++;
   }
-  assert.ok(marked >= (product.endsWith('-120') ? 3 : 5));
+  // The boards of a Pro SE come with everything soldered.
+  if (product.endsWith('-pro-se')) assert.equal(marked, 0);
+  else assert.ok(marked >= (product.endsWith('-120') ? 3 : 5));
 });
 
 test('Air SE solders both tabs of each socket exactly once', () => {

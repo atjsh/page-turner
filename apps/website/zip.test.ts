@@ -72,7 +72,7 @@ test('how the shared prints lie on the bed for FDM', () => {
   }
 });
 
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|120|air-se)$/.test(d.slug))) {
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|pro-se|120|air-se)$/.test(d.slug))) {
   test(`${name}: the assembly files and the Gerber ZIP come from one board`, () => {
     const side = name.match(/-(left|right)-board$/)?.[1] ?? 'solid';
     const path = `../../hardware/${slug}/pcb/${side}`;
@@ -84,9 +84,9 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && 
   });
 }
 
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-pro-sls'))) test(`${slug}: one cap per key in each fit`, () => {
+for (const { slug, name } of downloads.filter(d => /-pro(-se)?-sls$/.test(d.name))) test(`${slug}: one cap per key in each fit`, () => {
   const all = files(name);
-  const rows = readFileSync(`../../hardware/${slug}/enclosure/keys.csv`, 'utf8').trim().split('\n').slice(1).filter(line => !line.includes(',cover,'));
+  const rows = readFileSync(`../../hardware/${slug.replace(/-se$/, '')}/enclosure/keys.csv`, 'utf8').trim().split('\n').slice(1).filter(line => !line.includes(',cover,'));
   const caps = rows.map(row => row.split(',').at(-1)!);
   for (const cap of new Set(caps)) {
     const count = caps.filter(c => c === cap).length;
@@ -114,6 +114,7 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls')))
 const halves = ['left-base', 'left-deck', 'right-base', 'right-deck'];
 for (const [slug, prints] of Object.entries({
   'split-keyboard-pro': [...halves, 'left-door-1', 'left-door-2-x2', 'right-door-2', 'power-slider-x2'],
+  'solid-keyboard-pro-se': ['base', 'deck'],
   'solid-keyboard-pro': ['base', 'deck', 'door-1', 'door-2', 'power-slider-x1'],
   'split-keyboard-120': [...halves, 'door-left-x2', 'door-right-x2', 'power-slider-x2'],
   'solid-keyboard-120': ['base', 'deck', 'door-left', 'door-right', 'power-slider'],
@@ -135,4 +136,12 @@ test('Air SE has 62 caps per fit, four case prints and both USB images', () => {
     const name = `split_keyboard_air_se_${side}.uf2`;
     assert.deepEqual(Buffer.from(firmware[name]), readFileSync('../../firmware/images/' + name));
   }
+});
+
+for (const [slug, images] of Object.entries({
+  'solid-keyboard-pro-se': ['solid_keyboard_pro_se'],
+})) test(`${slug}: the firmware of every board`, () => {
+  const all = files(`${slug}-firmware`);
+  assert.deepEqual(Object.keys(all).filter(name => name.endsWith('.uf2')).sort(), images.map(name => `${name}.uf2`));
+  for (const name of images) assert.deepEqual(Buffer.from(all[`${name}.uf2`]), readFileSync(`../../firmware/images/${name}.uf2`));
 });

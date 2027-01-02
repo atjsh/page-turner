@@ -14,7 +14,7 @@ const cables: Record<string, Cable> = {
 };
 
 /** The halves differ in these; the rest is the same. */
-export const half = (photo: 'left' | 'right', size: string, weight: string, connection: string, wired = false): Product['specs'][number] => ({
+export const half = (photo: 'left' | 'right', size: string, weight: string, connection: string, wired = false, switches = 'islet'): Product['specs'][number] => ({
   photo,
   rows: [
     ['keys', photo === 'left' ? '28' : '34'],
@@ -23,7 +23,7 @@ export const half = (photo: 'left' | 'right', size: string, weight: string, conn
     ['connection', connection],
     ...wired ? [] : split(photo),
     ['case', { word: 'nylon' }],
-    ['switches', { word: 'islet' }],
+    ['switches', { word: switches }],
     ['angle', '3°'],
   ],
 });

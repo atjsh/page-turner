@@ -3,7 +3,7 @@ light and with the lens of Page Turner's.
 
 blender -b --factory-startup --python-exit-code 1 -P media/split-keyboard-air/gallery/photo.py -- split-keyboard-air
 Add --pair before the Split Keyboard name for the home page, with the other keyboards of its line to the right.
-A wired keyboard also needs --cables and the folder with the files from apps/website/cable.ts before its name.
+A wired keyboard in the picture also needs --cables and the folder with the files from apps/website/cable.ts.
 """
 
 import sys
@@ -20,8 +20,6 @@ from mathutils import Matrix, Vector
 product = sys.argv[-1]
 pair = "--pair" in sys.argv
 cables = Path(sys.argv[sys.argv.index("--cables") + 1]) if "--cables" in sys.argv else None
-if product.endswith("-se") and not cables:
-    raise ValueError("Use --cables, or nothing is connected")
 root = Path(__file__).resolve().parents[3]
 PUBLIC = root / "apps/website/public"
 sys.path.insert(0, str(root / "media/page-turner/film"))
@@ -54,6 +52,8 @@ def wire(slug):
     """The cables of a wired keyboard, which already lie where its still has them."""
     if not slug.endswith("-se"):
         return []
+    if not cables:
+        raise ValueError("Use --cables, or nothing is connected")
     known = set(bpy.data.objects)
     bpy.ops.wm.obj_import(filepath=str(cables / f"{slug}.obj"), global_scale=1000)
     found = [o for o in bpy.data.objects if o not in known]
@@ -141,8 +141,8 @@ def model(s, halves, widest):
     if pair:
         line = product.removesuffix("-se")
         groups, gaps, beside = [parts], [between], [wires]
-        solids = (name.replace("split-", "solid-") for name in (product, line))
-        for slug in dict.fromkeys((line, *solids)):
+        solid = line.replace("split-", "solid-")
+        for slug in (line, f"{solid}-se", solid):
             if slug == product or not (PUBLIC / f"{slug}.glb").exists():
                 continue
             groups.append(load(slug))

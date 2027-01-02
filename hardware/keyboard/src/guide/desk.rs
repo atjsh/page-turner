@@ -27,6 +27,46 @@ pub fn cable(g: &mut Guide, name: &str, mut points: Vec<DVec3>, plugs: [f64; 2])
     );
 }
 
+/// The cable between two wired halves with its plugs: `ends` are their middles from left to right, the mouths of both
+/// jacks at [`rim`, `z`] on the plane of the keys.
+pub fn link(g: &mut Guide, ends: [f64; 2], [rim, z]: [f64; 2]) {
+    for (i, &x) in ends.iter().enumerate() {
+        let along = |r: [f64; 2], from: f64, to: f64| {
+            M::cylinder(to - from, r[0], r[1], 96, false)
+                .rotate(-90., 0., 0.)
+                .translate(x, rim + from, z)
+        };
+        let grip = &along([4.; 2], 0., 18.) + &along([2.5, 1.9], 18., 26.);
+        g.key(format!("Link/Plug {i}"), &grip);
+        // The four contacts of the pin, with a ring between each two. The last one is the tip.
+        let pin = [
+            along([1.75; 2], -3.6, 0.),
+            along([1.75; 2], -6.9, -4.1),
+            along([1.75; 2], -10.2, -7.4),
+            &along([0.7, 1.65], -14., -12.8)
+                + &(&along([1.65, 1.2], -12.8, -11.6) + &along([1.2, 1.75], -11.6, -10.7)),
+        ];
+        for (k, contact) in pin.iter().enumerate() {
+            g.key(format!("Link/Pin {i}{k}"), contact);
+        }
+        g.key(format!("Link/Rings {i}"), &along([1.5; 2], -10.8, 0.));
+    }
+    // The cable lies on the desk in a loop, the same to both sides.
+    let plug = |x, y| g.frame.level(dvec3(x, rim + y, z));
+    let desk = |x, y| dvec3(x, y, 1.75 - g.frame.pocket);
+    let way = [
+        plug(ends[0], 25.),
+        plug(ends[0], 32.),
+        desk(ends[0] - 2.5, 140.),
+        desk(ends[0] - 2.5, 153.),
+        desk(ends[1] + 2.5, 153.),
+        desk(ends[1] + 2.5, 140.),
+        plug(ends[1], 32.),
+        plug(ends[1], 25.),
+    ];
+    g.floor("Link/Cable", skin(&rounded(&way, 13.), 3.4, 16));
+}
+
 /// Closes the gaps between the rear keycaps, or a plug behind them would show through as black dots.
 pub fn gaps(g: &mut Guide, tag: &str, x: [f64; 2]) {
     g.floor(
