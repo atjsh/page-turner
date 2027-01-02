@@ -185,6 +185,7 @@
     "life": "배터리 수명",
     "months": "{{months}}개월",
     "calculated": "하루 8시간 사무용 기준 계산값",
+    "reading": "하루 2시간 30분 읽기 기준 계산값",
     "bare": "배터리 없이 사용",
     "over": "USB-C로 연결하면 가능",
     "overBoth": "가능. 양쪽을 USB-C로 연결",

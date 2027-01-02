@@ -185,6 +185,7 @@
     "life": "Battery life",
     "months": "{{months}} months",
     "calculated": "Calculated for an 8-hour office\u00a0day",
+    "reading": "Calculated for 2.5 hours of reading a\u00a0day",
     "bare": "Use without batteries",
     "over": "Yes, over USB-C",
     "overBoth": "Yes, with both halves on USB-C",

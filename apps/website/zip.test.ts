@@ -110,6 +110,18 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls')))
   assert.deepEqual(prints.sort(), caps.map(row => row.file).sort());
 });
 
+// Without the keycaps, which have tests of their own.
+const halves = ['left-base', 'left-deck', 'right-base', 'right-deck'];
+for (const [slug, prints] of Object.entries({
+  'split-keyboard-pro': [...halves, 'left-door-1', 'left-door-2-x2', 'right-door-2', 'power-slider-x2'],
+  'solid-keyboard-pro': ['base', 'deck', 'door-1', 'door-2', 'power-slider-x1'],
+  'split-keyboard-120': [...halves, 'door-left-x2', 'door-right-x2', 'power-slider-x2'],
+  'solid-keyboard-120': ['base', 'deck', 'door-left', 'door-right', 'power-slider'],
+})) test(`${slug}: all prints of the case`, () => {
+  const names = Object.keys(files(`${slug}-sls`)).filter(name => !name.includes('cap-'));
+  assert.deepEqual(names.sort(), prints.map(name => `${name}.stl`).sort());
+});
+
 test('Air SE has 62 caps per fit, four case prints and both USB images', () => {
   const slug = 'split-keyboard-air-se';
   const prints = Object.keys(files(slug + '-sls'));

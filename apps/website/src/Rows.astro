@@ -14,7 +14,7 @@ const t = speak(language, 'specs');
       <dd>
         {typeof value === 'string' ? value : 'word' in value ? t(value.word) : t('months', value)}
         {(name === 'weight' || name === 'overallWeight') && tables.some(hasBattery) && <small>{t('without', without(tables, value as string, tens))}</small>}
-        {name === 'life' && <small>{t('calculated')}</small>}
+        {typeof value === 'object' && 'months' in value && <small>{t(value.reading ? 'reading' : 'calculated')}</small>}
       </dd>
     </Fragment>
   ))}
