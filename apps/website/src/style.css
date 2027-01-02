@@ -475,9 +475,10 @@ a:hover {
   }
 }
 
-/* Home: one picture per product. Only wide screens group them by line. */
+/* Home: one picture per product. Only wide screens group them by line. Here the pictures go on to 160rem, past the bar. */
 main.wide {
-  padding-top: 0;
+  padding: 0 1rem;
+  padding: 0 max(var(--gutter), calc(50% - 80rem));
 }
 
 .tiles > div {
@@ -547,7 +548,7 @@ main.wide {
   }
 
   .tiles a:only-child picture {
-    width: 28rem;
+    width: 46.67%;
     margin: auto;
   }
 
