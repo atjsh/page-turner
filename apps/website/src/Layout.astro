@@ -6,9 +6,10 @@ import { notice } from './legal';
 import { families, pages, products, single } from './products';
 import './style.css';
 
-/** The path is the same in all languages, like "/page-turner/specs/". The product, or a family of them, is for the second bar. */
-interface Props { language: Language; path: string; title: string; description: string; wide?: boolean; product?: { slug: string } }
-const { language, path, title, description, wide, product } = Astro.props;
+/** The path is the same in all languages, like "/page-turner/specs/". The product, or a family of them, is for the second bar.
+    With columns the page itself slides sideways on a narrow screen. */
+interface Props { language: Language; path: string; title: string; description: string; wide?: boolean; product?: { slug: string }; columns?: number }
+const { language, path, title, description, wide, product, columns } = Astro.props;
 const t = speak(language);
 const current = (to: string) => path === to ? 'page' as const : undefined;
 // The way to the other languages, in the menu and the footer.
@@ -22,10 +23,10 @@ const preview = slug ?? 'split-keyboard-air';
 const pageTitle = slug || path === '/' ? title : `${title} · atjsh`;
 ---
 <!doctype html>
-<html lang={language.code}>
+<html lang={language.code} class:list={{ sideways: columns }} style={columns && `--columns: ${columns}`}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={`width=device-width, initial-scale=1${columns ? ', minimum-scale=1' : ''}`} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />

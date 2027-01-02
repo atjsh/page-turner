@@ -603,61 +603,10 @@ main.wide {
   }
 }
 
-/* One column per product. The name of a row stands above its values. On a narrow screen two and a half columns show, and the rest
-   slides in from the side: the names of the products stay at the top, those of the rows at the left. */
+/* One column per product. The name of a row stands above its values, those of the products stay below the bar. */
 .compare {
-  --column: clamp(8.5rem, calc((100vw - var(--gutter)) / 2.5), 10rem);
-  margin: 1.5rem -1rem 0;
-  margin: 1.5rem calc(-1 * var(--edge)) 0;
-}
-
-.slide {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.slide::-webkit-scrollbar {
-  display: none;
-}
-
-.slide > * {
-  width: 100%;
-  min-width: calc(var(--columns) * var(--column) + 2 * var(--edge) - 0.75rem);
-  padding: 0 calc(var(--edge) - 0.375rem);
-}
-
-.columns {
-  display: flex;
-}
-
-.columns a {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 0 0.375rem;
-}
-
-.compare img {
-  margin-bottom: 0.25rem;
-}
-
-.names {
-  position: -webkit-sticky;
-  position: sticky;
-  top: 3rem;
-  z-index: 1;
-  border-bottom: 1px solid #d2d2d7;
-  background: white;
-}
-
-.names a {
-  padding-top: 0.625rem;
-  padding-bottom: 0.625rem;
-  line-height: 1.35;
-}
-
-.compare table {
+  width: calc(100% + 0.75rem);
+  margin: 1.5rem -0.375rem 0;
   border-spacing: 0;
   table-layout: fixed;
 }
@@ -669,17 +618,26 @@ main.wide {
   vertical-align: top;
 }
 
+.compare img {
+  margin-bottom: 0.25rem;
+}
+
+.compare thead th {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 3rem;
+  z-index: 1;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid #d2d2d7;
+  background: white;
+  line-height: 1.35;
+}
+
 .compare tbody th {
   padding-top: 1.75rem;
   padding-bottom: 0.25rem;
   color: var(--grey);
-}
-
-.compare tbody th div {
-  display: inline-block;
-  position: -webkit-sticky;
-  position: sticky;
-  left: var(--gutter);
 }
 
 .compare td span {
@@ -687,18 +645,35 @@ main.wide {
   line-height: 1.4;
 }
 
-@media (min-width: 64rem) {
-  .compare {
-    margin: 1.5rem -0.375rem 0;
+/* On a narrow screen two and a half columns show. The page itself slides, as one piece, and stops at a column: bars, title, names
+   of the rows and footer stay where they are. */
+@media (max-width: 63.99rem) {
+  .sideways {
+    --edge: var(--gutter);
+    --column: clamp(8.5rem, calc((100vw - var(--gutter)) / 2.5), 10rem);
+    scroll-padding-left: calc(var(--gutter) - 0.375rem);
+    scroll-snap-type: x mandatory;
   }
 
-  .slide > * {
-    min-width: 0;
-    padding: 0;
+  .sideways body {
+    width: calc(var(--columns) * var(--column) + 2 * var(--gutter) - 0.75rem);
+    min-width: 100%;
   }
 
-  .compare tbody th div {
-    position: static;
+  .sideways:not(.menu-open) .bar, .sideways .local, .sideways h1, .sideways footer, .compare tbody th div {
+    position: -webkit-sticky;
+    position: sticky;
+    left: 0;
+    width: 100vw;
+  }
+
+  .sideways h1, .sideways footer, .compare tbody th div {
+    left: var(--gutter);
+    width: calc(100vw - 2 * var(--gutter));
+  }
+
+  .compare td {
+    scroll-snap-align: start;
   }
 }
 
