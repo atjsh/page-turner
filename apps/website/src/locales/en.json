@@ -21,7 +21,7 @@
   "license": {
     "title": "License",
     "description": "The MIT License covers the design files, firmware, guides and this website.",
-    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro, the Solid Keyboard Pro SE and the Solid Keyboard Pro, and this website."
+    "scope": "It covers the design files, firmware and guides of the Page Turner, the Split Keyboard 120, the Solid Keyboard 120, the Split Keyboard Air SE, the Split Keyboard Air, the Solid Keyboard Air SE, the Solid Keyboard Air, the Split Keyboard Pro SE, the Split Keyboard Pro, the Solid Keyboard Pro SE and the Solid Keyboard Pro, and this website."
   },
   "openSource": {
     "title": "Open source software",
@@ -253,7 +253,6 @@
     }
   },
   "families": {
-    "splitComparison": "Compare the switches, size and weight of the {{name}} 120, Air SE, Air and Pro.",
     "comparison": "Compare the switches, size and weight of the {{name}} 120, Air SE, Air, Pro SE and Pro.",
     "kinds": { "domes": "Rubber domes", "islet": "Low-profile switches", "bubble": "MX switches" },
     "line": "{{kind}}, {{height}}\u00a0high",
@@ -266,8 +265,8 @@
   "split-keyboard": {
     "name": "Split Keyboard",
     "line": "A 62-key keyboard in two halves",
-    "description": "The 62 keys of each Split Keyboard are in two halves, joined by a cable on the Air SE and Bluetooth on the 120, Air and Pro.",
-    "photos": { "white": { "shows": "Split Keyboard 120, Air SE, Air and Pro from top to bottom, each in two halves" } },
+    "description": "The 62 keys of each Split Keyboard are in two halves, joined by a cable on the Air SE and Pro SE and by Bluetooth on the 120, Air and Pro.",
+    "photos": { "white": { "shows": "Split Keyboard 120, Air SE, Air, Pro SE and Pro from top to bottom, each in two halves" } },
     "all": "Explore all Split Keyboards",
     "compare": "Compare Split Keyboards"
   },
@@ -470,6 +469,29 @@
       "Nut": ["Case nuts", "M1.6"],
       "Door screw": ["Battery door screws", "M1.6"],
       "Door nut": ["Battery door nuts", "M1.6"]
+    }
+  },
+  "split-keyboard-pro-se": {
+    "name": "Split Keyboard Pro SE",
+    "line": "A 62-key wired keyboard in two halves, with MX switches",
+    "description": "A 3.5 mm cable joins the two halves. The right half connects to the computer over USB-C. You can replace the MX switches without soldering.",
+    "photos": {
+      "white": { "shows": "The left and right halves of the white Split Keyboard Pro SE, from the front" },
+      "left": { "name": "Left", "shows": "The left half from the front" },
+      "right": { "name": "Right", "shows": "The right half from the front" }
+    },
+    "usage": "Keys on your keyboard press the same keycaps. The arrow keys turn and tilt the model.",
+    "steps": ["Closed", "Take off the keycaps", "Take out the switches", "Remove the screws", "Lift the deck", "Spread apart"],
+    "parts": {
+      "Keycap": ["Keycaps", "key nylon"],
+      "Switch": ["Switches", "MX key"],
+      "Stabiliser": ["Stabilisers", "space shift wire"],
+      "Socket": ["Switch sockets", "Kailh hot-swap"],
+      "Deck": ["Decks", "case nylon frame"],
+      "Base": ["Bases", "case nylon bottom"],
+      "Board": ["Boards", "RP2040 PCB USB-C TRRS 3.5 mm"],
+      "Screw": ["Case screws", "M1.6"],
+      "Nut": ["Case nuts", "M1.6"]
     }
   },
   "split-keyboard-pro": {

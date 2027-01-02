@@ -1,0 +1,220 @@
+---
+description: How to order the two assembled boards, install the firmware and fit the MX switches and keycaps of the Split Keyboard Pro SE.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Trial from './keyboard/pro-trial.mdx';
+import Assembled from './keyboard/assembled.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import Fasten from './keyboard/pro-fasten.mdx';
+import Print from './keyboard/pro-print.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand and an arrow the direction](../split-keyboard-pro-se/legend.en.svg)
+
+## Part names and assembly order
+
+![Rear view with a 3.5 mm jack on each half and USB-C on the right half](../split-keyboard-pro-se/rear.en.svg)
+
+Install the firmware on both boards, then finish the right half first. Check the left keys with the two halves joined. A step without “Right” or “Left” is for both halves, and its drawing shows the right half.
+
+## Parts and tools
+
+![Keycaps, deck, board and base of the right half](../split-keyboard-pro-se/case-parts.en.svg)
+
+<PartTable language={props.language} product="split-keyboard-pro-se" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-pro-se" table={0} />
+
+The assembled boards include the switch sockets, the 3.5 mm jacks, the USB-C sockets and the small parts.
+
+| Picture | Tool or material | Use |
+|---|---|---|
+| ![](../common/tweezers.svg) | Metal tweezers | Holding small parts and bridging pads |
+| ![](../common/screwdriver.svg) | Phillips screwdriver with a shank of 3 mm or less | Tightening screws |
+| ![](../common/epoxy.svg) | Two-part epoxy that sets in 5–10 minutes and fills gaps | Fixing the nuts |
+| ![](../common/toothpick.svg) | Toothpick | Applying the epoxy |
+| ![](../common/grease.svg) | Thick grease that is safe for plastic, as sold for keyboard stabilisers | For the ends of the screws and of the stabiliser wires |
+| ![](../common/cable.svg) | USB-C data cable | Connecting to a computer |
+| ![](../split-keyboard-pro-se/cable.svg) | Straight-through four-pole 3.5 mm cable (TRRS), plug bodies up to 10 mm across | Joining the halves |
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`split-keyboard-pro-se-sls.zip`](../split-keyboard-pro-se-sls.zip) |
+| Left board | [`split-keyboard-pro-se-left-board.zip`](../split-keyboard-pro-se-left-board.zip) |
+| Right board | [`split-keyboard-pro-se-right-board.zip`](../split-keyboard-pro-se-right-board.zip) |
+| Firmware | [`split-keyboard-pro-se-firmware.zip`](../split-keyboard-pro-se-firmware.zip) |
+
+## Print the parts
+
+<Print />
+
+## Try a keycap first
+
+<Trial count="30" />
+
+## Order the boards
+
+The left and right boards are separate orders.
+
+<Assembled order="each of the two board downloads" finish="HASL" layers={4} />
+
+Check 131 placements on the right and 103 on the left. In the preview, check that the sockets line up with the holes.
+
+### Right: check J2 in the preview
+
+![3.5 mm jack J2](../split-keyboard-pro-se/right-jack.svg)
+
+1. The mouth of the 3.5 mm jack J2 must point over the rear edge.
+
+### Right: check J1 in the preview
+
+![USB-C socket J1](../split-keyboard-pro-se/right-usb.svg)
+
+1. The mouth of the USB-C socket J1 must point over the rear edge.
+
+### Left: check J1 in the preview
+
+![3.5 mm jack J1](../split-keyboard-pro-se/left-jack.svg)
+
+1. The mouth of the 3.5 mm jack J1 must point over the rear edge.
+
+### Left: check J2 in the preview
+
+![USB-C socket J2](../split-keyboard-pro-se/left-usb.svg)
+
+1. The mouth of the USB-C socket J2 must point towards the nearer side edge.
+
+## Fix the nuts
+
+The broad flat face of each nut faces up.
+
+### Insert the case nuts
+
+![Lowering a nut beside a post and sliding it into the slot](../split-keyboard-pro-se/case-nut.svg) ![The nuts above the posts in the right base](../split-keyboard-pro-se/case-nuts-right.svg) ![The nuts above the posts in the left base](../split-keyboard-pro-se/case-nuts-left.svg)
+
+1. Lower each of the nuts to the right of its post, seven in the right base and six in the left.
+2. Slide it to the left into the slot. The hole in the nut must line up with the hole in the post.
+
+<Epoxy portion="only as much as you can use in that time" />
+
+## Install the firmware
+
+Keep the boards separate. Connect only the board you are updating. A new board with empty flash opens the drive automatically.
+
+### Right: install the firmware
+
+![USB-C and boot pads on the right board](../split-keyboard-pro-se/right-boot.svg) ![GND and BOOT beside the processor](../split-keyboard-pro-se/right-pads.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+2. Copy `split_keyboard_pro_se_right.uf2` from [split-keyboard-pro-se-firmware.zip](../split-keyboard-pro-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Left: install the firmware
+
+![USB-C and boot pads on the left board](../split-keyboard-pro-se/left-boot.svg) ![GND and BOOT beside the processor](../split-keyboard-pro-se/left-pads.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+2. Copy `split_keyboard_pro_se_left.uf2` from [split-keyboard-pro-se-firmware.zip](../split-keyboard-pro-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+## Fit the stabilisers and switches
+
+Grease the ends of each stabiliser wire and clip them into the stems. Both stems must move together.
+
+### Fit the short stabilisers
+
+![A 2u stabiliser above the right board](../split-keyboard-pro-se/stabilisers.svg) ![The stabiliser at Enter on the right board](../split-keyboard-pro-se/stabilisers-right.svg) ![The stabiliser at Shift on the left board](../split-keyboard-pro-se/stabilisers-left.svg)
+
+1. Lay the board with the sockets down. Hook the feet of a 2u stabiliser into the larger holes, at <kbd>Enter</kbd> on the right and at <kbd>Shift</kbd> on the left. The wire faces the rear.
+
+<Fasten />
+
+### Fit <kbd>Space</kbd>
+
+![The Space stabiliser above the front row of the right board](../split-keyboard-pro-se/space-right.svg) ![The Space stabiliser above the front row of the left board](../split-keyboard-pro-se/space-left.svg)
+
+1. Hook the 3u stabiliser into the right board and the last 2u stabiliser into the left board, with the wire at the rear.
+2. **Leave out the screws and washers for <kbd>Space</kbd>.** The deck holds the feet down.
+
+### Fit the deck over the board
+
+![Lowering the deck over the stabilisers](../split-keyboard-pro-se/deck.svg)
+
+1. Lower the deck onto the board. Check that the stabiliser stems move freely through the openings.
+
+### Insert the switches
+
+![The switches above the deck](../split-keyboard-pro-se/switches.svg) ![Lining up the two metal pins with the holes](../split-keyboard-pro-se/switch.svg)
+
+1. Support each socket from below. Line up the two metal pins with their holes and push the switch straight down until both catches click.
+2. If it resists, take it out and check the pins. Leave the keycaps off.
+
+## Check the boards
+
+### Try the keys
+
+![Pressing the bare switch stems](../split-keyboard-pro-se/keys-press.svg) ![Both boards with their decks and switches, joined with the 3.5 mm cable, the right one connected to a laptop](../split-keyboard-pro-se/test.svg)
+
+1. Connect the USB-C port of the right half to a computer without pressing a key. For the left half, join the two with the 3.5 mm cable. Either cable can go in first.
+2. Press each switch and check its key. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+3. Unplug both cables. If a key did not work, check for a bent pin and check its socket.
+
+## Close the case
+
+### Lower the deck into the base
+
+![Fitting the rear edge first and lowering the front](../split-keyboard-pro-se/close.svg)
+
+1. Hold the deck and board together with the front raised by 10°. Guide the ports into their openings and fit the rear hooks under the lip.
+2. Lower the front. If the edges do not meet, lift the deck and start again at the rear.
+
+### Fit the case screws
+
+![Screws between the switches of the right half](../split-keyboard-pro-se/case-screws-right.svg) ![Screws between the switches of the left half](../split-keyboard-pro-se/case-screws-left.svg)
+
+1. Insert the screws from above. Tighten each only until its head touches.
+
+## Fit the keycaps
+
+### Press on the right keycaps
+
+![Lowering the keycaps onto the switches of the right half](../split-keyboard-pro-se/caps-on-right.svg)
+
+1. Match the long sides to the thick lines in the map. Press each cap straight down.
+2. Press each stabilised key in the middle and at both ends. It must come back up freely.
+
+<CapMap language={props.language} product="split-keyboard-pro-se" half="R" />
+
+### Press on the left keycaps
+
+![Lowering the keycaps onto the switches of the left half](../split-keyboard-pro-se/caps-on-left.svg)
+
+1. Press them on in the same way.
+
+<CapMap language={props.language} product="split-keyboard-pro-se" half="L" />
+
+<CapTable language={props.language} product="split-keyboard-pro-se" />
+
+## Stick on the rings (optional)
+
+### Stick on the ring for a magnetic stand
+
+![Sticking a ring into the round place in the underside of the right half](../split-keyboard-pro-se/ring.svg)
+
+1. Clean the round place in the underside and stick a metal ring for MagSafe accessories, 55 to 56 mm across, in its middle.
+2. If the ring is thicker than 0.5 mm, also stick on rubber feet near the corners. They must be thicker than the part of the ring that stands out.
+
+## Turn it on for the first time
+
+### Turn it on and try the keys
+
+![The two halves joined and the right half connected to the computer](../split-keyboard-pro-se/usb-both.svg)
+
+1. Join the halves with the 3.5 mm cable and connect the right half to the computer by USB-C. Either cable can go in first.
+2. Press keys on both halves.
+
+How to use it is in the [user guide](../guide/).

@@ -15,7 +15,7 @@ const { language, family, family: { slug, products } } = Astro.props as { langua
 const t = speak(language);
 const title = t(`${slug}.compare`);
 ---
-<Layout language={language} path={`/${slug}/compare/`} title={title} description={t(slug === 'split-keyboard' ? 'families.splitComparison' : 'families.comparison', { name: t(`${slug}.name`) })} product={family} columns={products.length}>
+<Layout language={language} path={`/${slug}/compare/`} title={title} description={t('families.comparison', { name: t(`${slug}.name`) })} product={family} columns={products.length}>
   <h1>{title}</h1>
   <table class="compare">
     <thead>

@@ -1,0 +1,538 @@
+# cargo run --release -p split-keyboard-pro-se-cad -- guide
+# cargo run --release -p assembly-guide -- split-keyboard-pro-se
+
+round = ["keycap-*"]
+
+[korean]
+"Thick outline: the part in hand" = "굵은 윤곽선: 지금 다루는 부품"
+"Thick arrow: the way in" = "굵은 화살표: 끼우는 방향"
+"Keycap" = "키캡"
+"Deck" = "상판"
+"Board" = "기판"
+"Base" = "하판"
+"Left half" = "왼쪽 절반"
+"Right half" = "오른쪽 절반"
+
+[[figure]]
+name = "hero"
+view = [0, 24, 0]
+size = [634, 400]
+show = ["keycap-*", "base-*", "deck-*"]
+eye = [
+  [153.9375, 47.7, 17],
+  970,
+]
+thin = ["keycap-*"]
+
+[[figure]]
+name = "rear"
+view = [180, 38, 0]
+size = [570, 340]
+show = ["keycap-*", "base-*", "deck-*", "usb-R/*", "jack-*"]
+thin = ["keycap-*"]
+label = [
+  { text = "Right half", at = [["deck-R/White nylon", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "Left half", at = [["deck-L/White nylon", [0.5, 0, 1]]], to = [0, -34] },
+  { text = "USB-C", at = [["usb-R/Connector shield", [0.5, 1, 0]]], to = [-32, 32] },
+  { text = "3.5 mm", at = [["jack-R/Package", [0.5, 1, 0.5]]], to = [-6, 54] },
+  { text = "3.5 mm", at = [["jack-L/Package", [0.5, 1, 0.5]]], to = [28, 54] },
+]
+
+[[figure]]
+name = "front"
+view = [0, 45, 0]
+size = [570, 340]
+show = ["keycap-*", "base-*", "deck-*"]
+thin = ["keycap-*"]
+label = [
+  { text = "Left half", at = [["deck-L/White nylon", [0.5, 1, 1]]], to = [0, -34] },
+  { text = "Right half", at = [["deck-R/White nylon", [0.5, 1, 1]]], to = [0, -34] },
+  { text = "Fn", at = [["keycap-R37/White nylon", [0.75, 0.5, 1]]], to = [30, 0] },
+]
+
+[[figure]]
+name = "case-parts"
+view = [22, 29, 0]
+size = [500, 560]
+show = ["keycap-R*", "base-R/*", "deck-R/*", "board-R/Green resist", "usb-R/*", "jack-R/*", "screw-R*"]
+move = [
+  { parts = ["keycap-R*"], by = [0, 0, 87] },
+  { parts = ["base-R/*"], by = [0, 0, -89] },
+  { parts = ["board-R/Green resist", "usb-R/*", "jack-R/*"], by = [0, 0, -43] },
+  { parts = ["screw-R*"], by = [0, 0, 28] },
+]
+label = [
+  { text = "Keycap", at = [["keycap-R08/White nylon", [1, 0.5, 0.5]]], to = [31, 0] },
+  { text = "Deck", at = [["deck-R/White nylon", [1, 0.55, 0.58]]], to = [32, 0] },
+  { text = "Board", at = [["board-R/Green resist", [1, 0.55, 0.5]]], to = [32, 0] },
+  { text = "Base", at = [["base-R/White nylon", [1, 0.5, 0.3]]], to = [36, 0] },
+]
+
+[[figure]]
+name = "legend"
+view = [-25, 40, 0]
+size = [500, 250]
+show = ["keycap-R22/White nylon", "switch-R22/*"]
+square = false
+hand = ["keycap-R22/White nylon"]
+focus = ["keycap-R22/White nylon"]
+move = [{ parts = ["keycap-R22/White nylon"], by = [0, -0.837376, 15.97807] }]
+arrow = [{ from = [182.2125, 31.0838, 36], to = [182.2125, 31.4838, 27.5] }]
+label = [
+  { text = "Thick outline: the part in hand", at = [["keycap-R22/White nylon", [1, 0.5, 0.5]]], to = [50, 0] },
+  { text = "Thick arrow: the way in", at = [[182.2125, 31.2838, 31.5]], to = [100, 0] },
+]
+
+[[figure]]
+name = "right-jack"
+view = [160, -48, 0]
+size = [500, 360]
+show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*"]
+frame = ["jack-R/*"]
+crop = 15
+focus = ["jack-R/*"]
+label = [{ text = "J2", at = [["jack-R/Package", [0.5, 1, 0.5]]], to = [60, -30] }]
+
+[[figure]]
+name = "right-usb"
+view = [160, -48, 0]
+size = [500, 360]
+show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*"]
+frame = ["usb-R/*"]
+crop = 15
+focus = ["usb-R/*"]
+label = [{ text = "J1", at = [["usb-R/Package", [0.5, 1, 0.5]]], to = [60, -30] }]
+
+[[figure]]
+name = "left-jack"
+view = [160, -48, 0]
+size = [500, 360]
+show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*"]
+frame = ["jack-L/*"]
+crop = 15
+focus = ["jack-L/*"]
+label = [{ text = "J1", at = [["jack-L/Package", [0.5, 1, 0.5]]], to = [60, -30] }]
+
+[[figure]]
+name = "left-usb"
+view = [160, -48, 0]
+size = [500, 360]
+show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*"]
+frame = ["usb-L/*"]
+crop = 15
+focus = ["usb-L/*"]
+label = [{ text = "J2", at = [["usb-L/Package", [0.5, 1, 0.5]]], to = [60, -30] }]
+
+[[figure]]
+name = "right-boot"
+view = [-18, -62, 180]
+size = [520, 360]
+show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*", "R/TP1", "R/TP6"]
+focus = ["R/TP*", "usb-R/*"]
+black = ["R/TP*"]
+label = [{ text = "GND", at = ["R/TP1"], to = [45, 52] }, { text = "BOOT", at = ["R/TP6"], to = [-45, 32] }]
+
+[[figure]]
+name = "right-pads"
+view = [0, -74, 180]
+size = [340, 230]
+frame = ["R/TP*"]
+crop = 6
+show = ["board-R/*", "usb-R/*", "jack-R/*", "socket-R*", "R/TP*"]
+black = ["R/TP*"]
+label = [{ text = "GND", at = ["R/TP1"], to = [43, 32] }, { text = "BOOT", at = ["R/TP6"], to = [-43, 32] }]
+
+[[figure]]
+name = "left-boot"
+view = [-18, -62, 180]
+size = [520, 360]
+show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*", "L/TP1", "L/TP6"]
+focus = ["L/TP*", "usb-L/*"]
+black = ["L/TP*"]
+label = [{ text = "GND", at = ["L/TP1"], to = [45, 52] }, { text = "BOOT", at = ["L/TP6"], to = [-45, 32] }]
+
+[[figure]]
+name = "left-pads"
+view = [0, -74, 180]
+size = [340, 230]
+frame = ["L/TP*"]
+crop = 6
+show = ["board-L/*", "usb-L/*", "jack-L/*", "socket-L*", "L/TP*"]
+black = ["L/TP*"]
+label = [{ text = "GND", at = ["L/TP1"], to = [43, 32] }, { text = "BOOT", at = ["L/TP6"], to = [-43, 32] }]
+
+[[figure]]
+name = "case-nut"
+view = [33, 42, 0]
+size = [320, 320]
+show = ["base-R/*", "nut-R3/*"]
+file = "case"
+hand = ["nut-R3/*"]
+focus = ["nut-R3/*"]
+move = [{ parts = ["nut-R3/*"], play = ["Case nut", 0, 1], by = [6, 0, 15] }]
+frame = ["nut-R3/*"]
+crop = 12
+seconds = 2.1
+arrow = [
+  { from = [268.1125, 37.555, 15.2631], to = [268.1125, 37.555, 7.2631] },
+  { from = [273.5625, 37.555, 3.7131], to = [265.8625, 37.555, 3.7131] },
+]
+mark = [
+  { text = "1", at = [265.0625, 37.555, 11.7131] },
+  { text = "2", at = [275.5625, 37.555, 3.7131] },
+]
+
+[[figure]]
+name = "case-nuts-right"
+view = [23, 45, 0]
+size = [600, 400]
+show = ["base-R/*", "nut-R*"]
+hand = ["nut-R*"]
+focus = ["nut-R*"]
+move = [{ parts = ["nut-R*"], by = [6, 0, 15] }]
+arrow = [
+  { from = [173.9125, 57.8272, 16.7756], to = [173.9125, 57.8272, 8.7756] },
+  { from = [292.0125, 59.425, 16.8593], to = [292.0125, 59.425, 8.8593] },
+  { from = [188.2125, 37.8546, 15.7288], to = [188.2125, 37.8546, 7.7288] },
+  { from = [268.1125, 37.555, 15.7131], to = [268.1125, 37.555, 7.7131] },
+  { from = [164.1125, 12.789, 14.4152], to = [164.1125, 12.789, 6.4152] },
+  { from = [234.1125, 12.789, 14.4152], to = [234.1125, 12.789, 6.4152] },
+  { from = [292.6125, 23.2746, 14.9647], to = [292.6125, 23.2746, 6.9647] },
+]
+
+[[figure]]
+name = "case-nuts-left"
+view = [23, 45, 0]
+size = [600, 400]
+show = ["base-L/*", "nut-L*"]
+hand = ["nut-L*"]
+focus = ["nut-L*"]
+move = [{ parts = ["nut-L*"], by = [6, 0, 15] }]
+arrow = [
+  { from = [33.4, 57.3778, 16.752], to = [33.4, 57.3778, 8.752] },
+  { from = [128.3, 57.3778, 16.752], to = [128.3, 57.3778, 8.752] },
+  { from = [67.9, 37.8546, 15.7288], to = [67.9, 37.8546, 7.7288] },
+  { from = [124.5, 37.8546, 15.7288], to = [124.5, 37.8546, 7.7288] },
+  { from = [56, 18.2815, 14.703], to = [56, 18.2815, 6.703] },
+  { from = [106.5, 12.789, 14.4152], to = [106.5, 12.789, 6.4152] },
+]
+
+[[figure]]
+name = "stabilisers"
+view = [-18, 47, 0]
+size = [600, 400]
+show = ["board-R/Green resist", "stabiliser-R27/*"]
+file = "keys"
+hand = ["stabiliser-R27/*"]
+focus = ["stabiliser-R27/*"]
+move = [{ parts = ["stabiliser-R27/*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807] }]
+seconds = 1.5
+contact = [["stabiliser-*/Socket plastic", "board-*/Green resist", 0.14]]
+frame = ["stabiliser-R27/*"]
+crop = 11
+arrow = [{ from = [292.1685, 49.7579, 22.9416], to = [292.1685, 49.7579, 14.9416] }]
+
+[[figure]]
+name = "stabilisers-right"
+view = [-10, 41, 0]
+size = [500, 360]
+show = ["board-R/Green resist", "stabiliser-R27/*"]
+focus = ["stabiliser-R27/*"]
+hand = ["stabiliser-R27/*"]
+move = [{ parts = ["stabiliser-R27/*"], by = [0, -1.42, 27] }]
+arrow = [{ from = [292.1685, 49.7579, 33.9416], to = [292.1685, 49.7579, 15.9416] }]
+
+[[figure]]
+name = "space-right"
+view = [-12, 44, 0]
+size = [600, 400]
+show = ["board-R/Green resist", "stabiliser-R*"]
+file = "keys"
+hand = ["stabiliser-R40/*"]
+focus = ["stabiliser-R40/*"]
+move = [{ parts = ["stabiliser-R40/*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807] }]
+frame = ["stabiliser-R40/*"]
+contact = [["stabiliser-*/Socket plastic", "board-*/Green resist", 0.14]]
+crop = 13
+arrow = [{ from = [171.1125, 13.9099, 21.0627], to = [171.1125, 13.9099, 13.0627] }]
+
+[[figure]]
+name = "stabilisers-left"
+view = [-10, 41, 0]
+size = [500, 360]
+show = ["board-L/Green resist", "stabiliser-L30/*"]
+focus = ["stabiliser-L30/*"]
+hand = ["stabiliser-L30/*"]
+move = [{ parts = ["stabiliser-L30/*"], by = [0, -1.42, 27] }]
+arrow = [{ from = [18.631, 32.931, 33.0597], to = [18.631, 32.931, 15.0597] }]
+
+[[figure]]
+name = "space-left"
+view = [-12, 44, 0]
+size = [600, 400]
+show = ["board-L/Green resist", "stabiliser-L*"]
+file = "keys"
+hand = ["stabiliser-L44/*"]
+focus = ["stabiliser-L44/*"]
+move = [{ parts = ["stabiliser-L44/*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807] }]
+frame = ["stabiliser-L44/*"]
+contact = [["stabiliser-*/Socket plastic", "board-*/Green resist", 0.14]]
+crop = 13
+arrow = [{ from = [118.45, 13.9099, 21.0627], to = [118.45, 13.9099, 13.0627] }]
+
+[[figure]]
+name = "deck"
+view = [-24, 34, 0]
+size = [600, 400]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*"]
+file = "keys"
+hand = ["deck-R/*"]
+focus = ["deck-R/*"]
+move = [{ parts = ["deck-R/*"], play = ["Deck down", 0, 1], by = [0, -1.884, 35.95] }]
+seconds = 2.2
+arrow = [{ from = [227.4562, -6, 39], to = [227.4562, -6, 10] }]
+
+[[figure]]
+name = "switch"
+view = [-8, 20, 0]
+size = [500, 360]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R08/*"]
+hand = ["switch-R08/*"]
+focus = ["switch-R08/*"]
+move = [{ parts = ["switch-R08/*"], by = [0, -0.837376, 15.97807] }]
+frame = ["switch-R08/*"]
+crop = 16
+arrow = [{ from = [300.175, 84.284, 19.3023], to = [300.175, 84.284, 12.3023] }]
+black = ["switch-R08/Gold flash"]
+label = [{ text = "Del", at = ["switch-R08/Pink stem"], to = [74, -24] }]
+
+[[figure]]
+name = "switches"
+view = [-22, 45, 0]
+size = [600, 400]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"]
+file = "keys"
+seconds = 3.6
+hand = ["switch-R*"]
+focus = ["switch-R*"]
+move = [
+  { parts = ["switch-R0*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0, 0.3] },
+  { parts = ["switch-R1*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.175, 0.475] },
+  { parts = ["switch-R2*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.35, 0.65] },
+  { parts = ["switch-R3*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.525, 0.825] },
+  { parts = ["switch-R4*"], play = ["Down", 0, 1], by = [0, -0.837376, 15.97807], during = [0.7, 1] },
+]
+contact = [
+  ["switch-*/Switch stem", "board-*/Green resist", 0.08],
+  ["switch-*/Gold flash", "socket-*/Socket plastic", 0.0001],
+  ["switch-*/Switch stem", "socket-*/Socket plastic", 0.00001],
+  ["switch-*/Switch stem", "deck-*", 0.00001],
+]
+arrow = [{ from = [227.4562, -5, 28], to = [227.4562, -5, 8] }]
+
+[[figure]]
+name = "test"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["deck-*", "board-L/Green resist", "socket-L*", "board-L/Package", "board-L/Ceramic", "usb-L/*", "jack-L/*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-*", "stabiliser-*", "Use/Computer/*", "Use/To the computer/*", "Link/*"]
+focus = ["Link/*", "Use/To the computer/*"]
+thin = ["switch-*", "stabiliser-*"]
+hand = ["Link/*", "Use/To the computer/*"]
+
+[[figure]]
+name = "keys-press"
+view = [-14, 45, 0]
+size = [500, 360]
+show = ["deck-R/*", "switch-R*", "stabiliser-R*"]
+file = "keys"
+seconds = 3.2
+focus = ["switch-R21/*", "switch-R22/*", "switch-R23/*", "switch-R24/*"]
+hand = ["switch-R21/Pink stem", "switch-R22/Pink stem", "switch-R23/Pink stem", "switch-R24/Pink stem"]
+move = [
+  { parts = ["switch-R21/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0, 0.25] },
+  { parts = ["switch-R22/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0.25, 0.5] },
+  { parts = ["switch-R23/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0.5, 0.75] },
+  { parts = ["switch-R24/Pink stem"], play = ["Press", 0, 1], by = [0, 0, 0], during = [0.75, 1] },
+]
+arrow = [
+  { from = [163.1625, 47.3347, 40.3658], to = [163.1625, 47.3347, 25.3658] },
+  { from = [182.2125, 47.3347, 40.3658], to = [182.2125, 47.3347, 25.3658] },
+  { from = [201.2625, 47.3347, 40.3658], to = [201.2625, 47.3347, 25.3658] },
+  { from = [220.3125, 47.3347, 40.3658], to = [220.3125, 47.3347, 25.3658] },
+]
+
+[[figure]]
+name = "close"
+view = [45, 28, 0]
+size = [600, 400]
+show = ["base-R/*", "nut-R*", "deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"]
+file = "close"
+hand = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"]
+focus = ["deck-R/*", "switch-R*"]
+move = [{ parts = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*"], play = ["Close", 0, 1], by = [0, -4.0781, 13.8055], turn = [[0, 93.5876, 6.4692], [1, 0, 0], -10] }]
+seconds = 2.6
+contact = [["deck-R/*", "base-R/*", 0.0001]]
+arrow = [{ from = [227.4562, -4, 34], to = [227.4562, -4, 13] }]
+
+[[figure]]
+name = "case-screws-right"
+view = [12, 55, 0]
+size = [600, 400]
+show = ["deck-R/*", "stabiliser-R*", "fastener-R*", "board-R/Green resist", "socket-R*", "board-R/Package", "board-R/Ceramic", "usb-R/*", "jack-R/*", "switch-R*", "base-R/*", "nut-R*", "screw-R*"]
+hand = ["screw-R*"]
+focus = ["screw-R*"]
+move = [
+  { parts = ["screw-R0/*"], play = ["Screw 0", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R1/*"], play = ["Screw 1", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R2/*"], play = ["Screw 2", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R3/*"], play = ["Screw 3", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R4/*"], play = ["Screw 4", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R5/*"], play = ["Screw 5", 0, 1], by = [0, -1.309, 24.966] },
+  { parts = ["screw-R6/*"], play = ["Screw 6", 0, 1], by = [0, -1.309, 24.966] },
+]
+arrow = [
+  { from = [167.9125, 57.8272, 25.7756], to = [167.9125, 57.8272, 10.7756] },
+  { from = [286.0125, 59.425, 25.8593], to = [286.0125, 59.425, 10.8593] },
+  { from = [182.2125, 37.8546, 24.7288], to = [182.2125, 37.8546, 9.7288] },
+  { from = [262.1125, 37.555, 24.7131], to = [262.1125, 37.555, 9.7131] },
+  { from = [158.1125, 12.789, 23.4152], to = [158.1125, 12.789, 8.4152] },
+  { from = [228.1125, 12.789, 23.4152], to = [228.1125, 12.789, 8.4152] },
+  { from = [286.6125, 23.2746, 23.9647], to = [286.6125, 23.2746, 8.9647] },
+]
+file = "keys"
+seconds = 2.3
+contact = [["screw-R*", "deck-R/*", 0.02]]
+
+[[figure]]
+name = "case-screws-left"
+view = [12, 55, 0]
+size = [600, 400]
+show = ["deck-L/*", "stabiliser-L*", "fastener-L*", "board-L/Green resist", "socket-L*", "board-L/Package", "board-L/Ceramic", "usb-L/*", "jack-L/*", "switch-L*", "base-L/*", "nut-L*", "screw-L*"]
+hand = ["screw-L*"]
+focus = ["screw-L*"]
+move = [{ parts = ["screw-L*"], by = [0, -1.309, 24.966] }]
+arrow = [
+  { from = [27.4, 57.3778, 25.752], to = [27.4, 57.3778, 10.752] },
+  { from = [122.3, 57.3778, 25.752], to = [122.3, 57.3778, 10.752] },
+  { from = [61.9, 37.8546, 24.7288], to = [61.9, 37.8546, 9.7288] },
+  { from = [118.5, 37.8546, 24.7288], to = [118.5, 37.8546, 9.7288] },
+  { from = [50, 18.2815, 23.703], to = [50, 18.2815, 8.703] },
+  { from = [100.5, 12.789, 23.4152], to = [100.5, 12.789, 8.4152] },
+]
+
+[[figure]]
+name = "caps-on-right"
+view = [-20, 41, 0]
+size = [600, 400]
+show = ["base-R/*", "deck-R/*", "switch-R*", "stabiliser-R*", "keycap-R*", "screw-R*"]
+file = "caps"
+hand = ["keycap-R*"]
+focus = ["keycap-R*"]
+move = [
+  { parts = ["keycap-R0*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0, 0.3] },
+  { parts = ["keycap-R1*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.175, 0.475] },
+  { parts = ["keycap-R2*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.35, 0.65] },
+  { parts = ["keycap-R3*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.525, 0.825] },
+  { parts = ["keycap-R4*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.7, 1] },
+]
+seconds = 3.6
+thin = ["keycap-R*"]
+arrow = [{ from = [227.4562, -4, 44], to = [227.4562, -4, 20] }]
+contact = [
+  ["keycap-*", "switch-*/Pink stem", 1.2],
+  ["keycap-*", "stabiliser-*/Switch stem", 3.6],
+]
+
+[[figure]]
+name = "caps-on-left"
+view = [-20, 41, 0]
+size = [600, 400]
+show = ["base-L/*", "deck-L/*", "switch-L*", "stabiliser-L*", "keycap-L*", "screw-L*"]
+file = "caps"
+hand = ["keycap-L*"]
+focus = ["keycap-L*"]
+move = [
+  { parts = ["keycap-L0*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0, 0.3] },
+  { parts = ["keycap-L1*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.175, 0.475] },
+  { parts = ["keycap-L2*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.35, 0.65] },
+  { parts = ["keycap-L3*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.525, 0.825] },
+  { parts = ["keycap-L4*"], play = ["Keycap row", 0, 1], by = [0, -1.835, 34.952], during = [0.7, 1] },
+]
+seconds = 3.6
+thin = ["keycap-L*"]
+arrow = [{ from = [68.9587, -4, 44], to = [68.9587, -4, 20] }]
+contact = [
+  ["keycap-*", "switch-*/Pink stem", 1.2],
+  ["keycap-*", "stabiliser-*/Switch stem", 3.6],
+]
+
+[[figure]]
+name = "fn-b"
+view = [-14, 48, 0]
+size = [600, 400]
+show = ["keycap-*", "base-*", "deck-*", "Name/R/Fn", "Name/L/B", "Name/R/B"]
+names = ["Name/L/*", "Name/R/*"]
+focus = ["keycap-L35/White nylon", "keycap-R30/White nylon", "keycap-R37/White nylon"]
+hand = ["keycap-L35/White nylon", "keycap-R30/White nylon", "keycap-R37/White nylon"]
+
+[[figure]]
+name = "usb"
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["keycap-*", "base-*", "deck-*", "board-L/Green resist", "board-R/Green resist", "Use/Computer/*", "Use/To the computer/*"]
+focus = ["Use/To the computer/*"]
+hand = ["Use/To the computer/*"]
+thin = ["keycap-*"]
+
+[[figure]]
+name = "usb-both"
+file = "connect"
+landed = true
+seconds = 2
+move = [{ parts = ["Link/*"], by = [0, 20, 1.04816], play = ["Join", 0, 1] }]
+view = [-12, 48, 0]
+size = [600, 640]
+show = ["keycap-*", "base-*", "deck-*", "board-L/Green resist", "board-R/Green resist", "Use/Computer/*", "Use/To the computer/*", "Link/*"]
+focus = ["Use/To the computer/*", "Link/*"]
+hand = ["Link/*"]
+thin = ["keycap-*"]
+
+[[figure]]
+name = "ring"
+view = [-28, -48, 180]
+size = [560, 420]
+show = ["base-R/*", "deck-R/*", "keycap-R*", "screw-R*", "Ring-R"]
+file = "case"
+hand = ["Ring-R"]
+focus = ["Ring-R"]
+move = [{ parts = ["Ring-R"], play = ["Ring", 0, 1], by = [0, 0, -10] }]
+contact = [["base-R/*", "Ring-R", 0.03]]
+seconds = 1.8
+arrow = [{ from = [231.0725, 57.7, -26], to = [231.0725, 57.7, -9] }]
+
+[[figure]]
+name = "stand"
+view = [-24, 16, 0]
+size = [560, 420]
+show = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R", "Stand-R"]
+file = "case"
+hand = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R"]
+focus = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R"]
+move = [
+  { parts = ["base-R/*", "deck-R/*", "keycap-R*", "Ring-R"], play = ["Stand", 0, 1], by = [13.6808, 0, 37.5877], turn = [[231.0725, 57.7, 0], [0, 1, 0], 20] },
+  { parts = ["Stand-R"], by = [0, 0, 0], turn = [[231.0725, 57.7, 0], [0, 1, 0], 20] },
+]
+seconds = 1.8
+thin = ["keycap-R*"]
+arrow = [{ from = [241.5725, 57.7, 29], to = [233.4725, 57.7, 6.6] }]
+
+[[figure]]
+name = "cable"
+view = [-24, 45, 0]
+size = [120, 90]
+show = ["Link/*"]
+
+[table]
+"part-deck" = { show = ["deck-R/*"], size = [120, 90] }
+"part-base" = { show = ["base-R/*"], size = [120, 90] }
+"part-board" = { show = ["board-R/Green resist", "board-R/Package", "usb-R/*", "jack-R/*", "socket-R*"], view = [-25, -46, 180], size = [120, 90] }
