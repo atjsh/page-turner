@@ -1,0 +1,51 @@
+---
+description: Connect the Split Keyboard 120 SE, use Fn, change keys in ZMK Studio and update each half over USB.
+---
+
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
+
+## Part names
+
+![The left half and the right half of the keyboard from the front. The Fn key is at the lower right of the right half](../split-keyboard-120-se/front.svg)
+
+![Rear view with a 3.5 mm jack on each half and USB-C on the right half](../split-keyboard-120-se/rear.en.svg)
+
+## Connect it
+
+Use a straight-through four-pole 3.5 mm cable (TRRS) with plug bodies up to 10 mm across.
+
+### Connect by USB-C
+
+![The USB-C port of the right half joined to a laptop with a cable](../split-keyboard-120-se/usb.svg) ![A second cable joining the halves](../split-keyboard-120-se/usb-both.svg)
+
+1. Connect the USB-C port of the right half to the computer.
+2. Join the halves with the 3.5 mm cable. Either cable can go in first.
+
+## The <kbd>Fn</kbd> key
+
+<Fn wired language={props.language} product="split-keyboard-120-se" />
+
+## Change the keys
+
+<Studio split wired />
+
+## Update the firmware
+
+### Right: copy the new firmware
+
+![Fn on the right half and B on both halves](../split-keyboard-120-se/fn-b.svg)
+
+1. Connect the right half to a computer with the USB cable.
+2. Hold <kbd>Fn</kbd> and press <kbd>B</kbd> for 3 seconds. A drive called `RPI-RP2` appears on the computer.
+3. From [`split-keyboard-120-se-firmware.zip`](../split-keyboard-120-se-firmware.zip), copy `split_keyboard_120_se_right.uf2` to the drive. The drive disappears by itself when the copy is done.
+
+### Left: copy the new firmware
+
+![USB-C and the BOOT button on the left board](../split-keyboard-120-se/l-boot.svg) ![The BOOT button](../split-keyboard-120-se/l-button.svg)
+
+1. The left USB-C port is inside the case. Unplug both cables. Pull the keycaps off the left half and remove its [four screws](../assembly/#insert-the-case-screws). Take the deck off, front edge first.
+2. Lift off the rubber sheet and the single pieces. Lift out the board with the foil taped to it, front edge first.
+3. Hold BOOT, plug in USB, then let go.
+4. Copy `split_keyboard_120_se_left.uf2` from [`split-keyboard-120-se-firmware.zip`](../split-keyboard-120-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts.
+5. Unplug USB. [Seat the board](../assembly/#left-seat-the-board), [lay the rubber sheet](../assembly/#left-lay-the-rubber-sheet) and [close the case](../assembly/#left-lower-the-deck). Fit the keycaps.

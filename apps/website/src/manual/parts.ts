@@ -15,7 +15,7 @@ import splitKeys from '../../../../hardware/split-keyboard-air/enclosure/keys.cs
 import { speak, type Language } from '../i18n';
 import { products } from '../products';
 import { parts, size } from './kicad';
-import { isPro, shared as sharedPrints } from './shared';
+import { hasDomes, isPro, shared as sharedPrints } from './shared';
 
 const pictures = import.meta.glob<ImageMetadata>(['./*/part-*.svg', './common/*.svg'], { eager: true, import: 'default' });
 // Only the names of the files count, so none is loaded.
@@ -139,30 +139,31 @@ const lists: Record<string, List> = {
 
 // On assembled boards the parts with an LCSC number come fitted, including the sockets.
 const hardware = '../../../../hardware';
-const orders = import.meta.glob<Record<string, Item>>('../../../../hardware/*-keyboard-{120,pro,air-se,pro-se}/manual/parts.json', { eager: true, import: 'default' });
-const circuits = import.meta.glob<string>('../../../../hardware/*-keyboard-{120,pro,air-se,pro-se}/pcb/*/*.kicad_sch', { eager: true, query: '?raw', import: 'default' });
-const tables = import.meta.glob<string>(['../../../../hardware/*-keyboard-pro/enclosure/keys.csv', '../../../../hardware/*-keyboard-120/manual/prints.json'], { eager: true, query: '?raw', import: 'default' });
+const orders = import.meta.glob<Record<string, Item>>('../../../../hardware/*-keyboard-{120,pro,120-se,air-se,pro-se}/manual/parts.json', { eager: true, import: 'default' });
+const circuits = import.meta.glob<string>('../../../../hardware/*-keyboard-{120,pro,120-se,air-se,pro-se}/pcb/*/*.kicad_sch', { eager: true, query: '?raw', import: 'default' });
+const tables = import.meta.glob<string>(['../../../../hardware/*-keyboard-pro/enclosure/keys.csv', '../../../../hardware/*-keyboard-{120,120-se}/manual/prints.json'], { eager: true, query: '?raw', import: 'default' });
 const keys: Record<string, string> = { 'split-keyboard-air': splitKeys, 'solid-keyboard-air': solidKeys };
 
 for (const [path, items] of Object.entries(orders)) {
   const slug = path.split('/').at(-3)!;
-  const split = slug.startsWith('split-'), pro = isPro(slug);
+  const split = slug.startsWith('split-'), pro = isPro(slug), domes = hasDomes(slug);
   const sides = split ? ['left', 'right'] : ['solid'];
   const columns = split ? sides : ['count'];
   const all = sides.flatMap((side, i) => on(side, columns[i], circuits[`${hardware}/${slug}/pcb/${side}/${side}.kicad_sch`]));
   const switches = all.filter(part => /^SW\d{3}$/.test(String(part.Reference)));
   const counts = Object.fromEntries(columns.map(column => [column, switches.filter(part => part.column === column).length]));
   if (slug.endsWith('-se')) {
-    keys[slug] = pro ? tables[`${hardware}/${slug.slice(0, -3)}/enclosure/keys.csv`] : split ? splitKeys : solidKeys;
+    keys[slug] = domes ? tables[`${hardware}/${slug}/manual/prints.json`] : pro ? tables[`${hardware}/${slug.slice(0, -3)}/enclosure/keys.csv`] : split ? splitKeys : solidKeys;
     lists[slug] = {
       columns, spare: /^$/,
-      parts: all.filter(part => !part.LCSC && !String(part.Reference).startsWith('TP')),
+      parts: all.filter(part => !part.LCSC && !String(part.Reference).startsWith('TP') && !(domes && switches.includes(part))),
       items: { ...items, board: Object.fromEntries(columns.map(column => [column, 1])), switch: counts },
-      prints: lists[split ? 'split-keyboard-air' : 'solid-keyboard-air'].prints.filter(row => ['deck', 'base', 'caps'].includes(row.picture)),
+      prints: lists[split ? 'split-keyboard-air' : 'solid-keyboard-air'].prints.filter(row => ['deck', 'base', 'caps'].includes(row.picture)).map(row => domes && row.picture === 'caps' ? { ...row, of: /(^|-)cap-/ } : row),
       tables: [[
         { picture: 'board' },
-        ...pro ? [] : [{ picture: 'socket', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh' } as const],
-        { picture: 'switch' }, { picture: 'stabiliser' }, { picture: 'screw' }, { picture: 'nut' },
+        ...pro || domes ? [] : [{ picture: 'socket', of: / SW\d{3}$/, show: 'MPN', maker: 'Kailh' } as const],
+        ...domes ? [] : [{ picture: 'switch' }, { picture: 'stabiliser' }],
+        { picture: 'screw' }, { picture: 'nut' },
       ]],
     };
     continue;
@@ -210,7 +211,7 @@ for (const { slug, viewer } of products) {
 
 // A new part or print must not be missed.
 /** Words and pictures that a product does not have itself are those of the other one. */
-const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-pro-se': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120' };
+const like: Record<string, string> = { 'solid-keyboard-air': 'split-keyboard-air', 'split-keyboard-pro': 'solid-keyboard-pro', 'split-keyboard-pro-se': 'solid-keyboard-pro', 'solid-keyboard-pro-se': 'solid-keyboard-pro', 'split-keyboard-120': 'solid-keyboard-120', 'split-keyboard-120-se': 'solid-keyboard-120', 'solid-keyboard-120-se': 'solid-keyboard-120' };
 const files = (slug: string) => [
   ...prints.filter(path => path.includes(`/${slug}/`)).map(path => path.split('/').at(-1)!.slice(0, -4)),
   ...slug in keys ? sharedPrints(slug, keys[slug]).map(({ name }) => name) : [],

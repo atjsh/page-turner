@@ -1,0 +1,32 @@
+{
+  "board": { "design_settings": {
+      "rules": {
+        "min_clearance": 0.13,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "min_track_width": 0.15,
+        "min_through_hole_diameter": 0.2,
+        "min_via_annular_width": 0.125,
+        "min_via_diameter": 0.45,
+        "min_silk_clearance": 0,
+        "min_text_height": 1,
+        "min_text_thickness": 0.15,
+        "solder_mask_to_copper_clearance": 0
+      }
+  } },
+  "net_settings": {
+    "classes": [
+      { "name": "Default", "clearance": 0.13, "track_width": 0.15, "via_diameter": 0.45, "via_drill": 0.2, "priority": 2147483647 },
+      { "name": "Power", "clearance": 0.13, "track_width": 0.3, "via_diameter": 0.45, "via_drill": 0.2, "priority": 0 }
+    ],
+    "netclass_patterns": [
+      { "netclass": "Power", "pattern": "/5V" },
+      { "netclass": "Power", "pattern": "/RING2" },
+      { "netclass": "Power", "pattern": "/SERVICE" },
+      { "netclass": "Power", "pattern": "/VBUS1" }
+    ],
+    "meta": { "version": 5 }
+  },
+  "meta": { "filename": "left.kicad_pro", "version": 3 }
+}

@@ -1,6 +1,6 @@
 //! The fitted underside, hand pads and controller.
 use super::*;
-use crate::board::pcb;
+use crate::{Wireless, board::pcb};
 use cad::{artwork, bought, glb::Mesh};
 use keyboard::{guide::blob, web::board::flat};
 
@@ -32,8 +32,8 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
             if p.foot.hand {
                 let name = format!("{id} {}", pad.n);
                 g.key(format!("{s}/fine/Pad {name}"), &q);
-                if id == "A1" {
-                    let p = dvec3(d.module + pad.at[0].signum() * 8.95, y, BOARD_LOW - 0.17);
+                if let Some(w) = d.wireless().filter(|_| id == "A1") {
+                    let p = dvec3(w.module + pad.at[0].signum() * 8.95, y, BOARD_LOW - 0.17);
                     g.key(format!("{s}/Joint/{name}"), &blob(p, 0.85));
                 }
             } else {
@@ -42,6 +42,7 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
         }
         if let (Some([a, b, c, e]), Some((_, h))) = (p.body(), p.foot.body)
             && !matches!(id, "SW1" | "A1" | "A3")
+            && !(d.wired().is_some() && id.starts_with('J'))
         {
             let q = block(a, b, c, e, BOARD_LOW - h, BOARD_LOW);
             if id == "K1" {
@@ -55,7 +56,7 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
                 small.push(Mesh::from(&q));
             }
         }
-        if id == "SW1" {
+        if id == "SW1" && d.wireless().is_some() {
             for (n, q) in ["Body", "Lever"]
                 .into_iter()
                 .zip(bought::slide_switch(BOARD_LOW))
@@ -71,11 +72,27 @@ pub fn parts(g: &mut Guide, u: &Unit, bought: &Meshes) -> Result<()> {
         }
     }
     g.key(format!("{s}/Fitted"), Mesh::joined(small));
+    if let Some(w) = d.wired() {
+        let parts = crate::board::wired::bought(w);
+        let button = parts.iter().find(|p| p.id == crate::se::BUTTON);
+        let solids = crate::button::solids(button.context("no BOOT button")?, BOARD_LOW);
+        for (n, q) in ["Button", "Stem"].into_iter().zip(solids) {
+            g.key(format!("{s}/{n}"), &q);
+        }
+    }
+    for (name, part) in [("USB", "socket"), ("USB", "service"), ("Jack", "link")] {
+        if let Some(q) = u.others.get(part) {
+            g.key(format!("{s}/{name}"), q);
+        }
+    }
+    let Some(Wireless { module, .. }) = d.wireless() else {
+        return Ok(());
+    };
     let board = &bought["XIAO board"];
     let z = board.bounds()[1][2];
     let middle = site.board.parts.iter().find(|p| p.id == "A1").unwrap().at[1];
     let at = dvec3(
-        d.module - board.centre()[0],
+        module - board.centre()[0],
         middle - board.centre()[1],
         BOARD_LOW - z - 0.05,
     );
@@ -105,7 +122,7 @@ pub fn wires(g: &mut Guide, u: &Unit, out: &mut csv::Writer<fs::File>) -> Result
     let deck = below(&u.deck);
     let pcb = below(&u.others["board"]);
     let mut wires = Vec::<(String, cad::M)>::new();
-    for (i, c) in d.cells.iter().enumerate() {
+    for (i, c) in d.cells().iter().enumerate() {
         let id = format!("BT{}", i + 1);
         let joint = u.site.board.parts.iter().find(|p| p.id == id).unwrap();
         let holder = below(&u.others[&format!("holder {i}")]);

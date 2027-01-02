@@ -19,6 +19,8 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
     ]
     .concat();
     let domes = switch.mount == Mount::Guide;
+    // Nothing of it shows below.
+    let plain = l.wired && !l.screws && l.magnet.is_none();
     if domes {
         let k = line120::level(m, slope);
         figures.extend([
@@ -43,7 +45,7 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
                 area: Area::Row(vec![
                     Area::Column(vec![grid("above"), grid("below")]),
                     Area::Column(vec![
-                        grid("free/free-below"),
+                        grid(if plain { "free" } else { "free/free-below" }),
                         Area::Row(vec![Area::Notes(105.)]),
                         Area::Block,
                     ]),
@@ -143,14 +145,18 @@ pub fn split(m: &Model, product: Words, switch: Switch, state: String) -> Result
             },
         ],
         notes: if l.wired {
-            wired_notes(true, switch)
+            wired_notes(true, switch, l.magnet.is_some())
         } else {
             notes(true, switch, l.magnet.is_some())
         },
         tables: keys.tables,
     };
+    if plain {
+        book.sheets.remove(4);
+    }
     if domes {
-        book.sheets.splice(7..7, line120::sheets(true));
+        let keys = book.sheets.len() - 3;
+        book.sheets.splice(keys..keys, line120::sheets(true));
     }
     Ok(book)
 }

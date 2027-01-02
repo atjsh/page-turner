@@ -4,7 +4,8 @@ mod bend;
 mod board;
 mod track;
 use crate::{
-    Design,
+    Design, Inside,
+    board::foot::{jack, round, socket},
     caps::wire::Wire,
     case::{self, Site, Unit, cell, rear},
     cut::{self, SQUARE},
@@ -13,7 +14,7 @@ use crate::{
     stack::*,
     web::{self, tag},
 };
-use anyhow::Result;
+use anyhow::{Context, Result};
 use cad::{
     Shape, block,
     glb::{self, Meshes},
@@ -80,7 +81,8 @@ fn unit(
     let site = &u.site;
     let d = site.design;
     let s = tag(d);
-    if s == "S" {
+    // A wired keyboard shows these in the pictures of the wireless one.
+    if s == "S" && d.wireless().is_some() {
         contact(g, site);
         first(g, site);
         bench::pieces(g, site)?;
@@ -89,15 +91,17 @@ fn unit(
     }
     g.key(format!("{s}/Deck"), &rear::pressed(&u.site, &u.deck));
     g.key(format!("{s}/Base"), &u.base);
-    *counts.entry("power-slider".into()).or_default() += 1;
-    g.key(format!("{s}/Knob"), &u.others["slider"]);
+    if let Some(q) = u.others.get("slider") {
+        *counts.entry("power-slider".into()).or_default() += 1;
+        g.key(format!("{s}/Knob"), q);
+    }
     for (i, _) in d.screws.iter().enumerate() {
         g.key(format!("{s}/Screw/{i}"), &u.others[&format!("screw {i}")]);
         g.key(format!("{s}/Nut/{i}"), &u.others[&format!("nut {i}")]);
     }
     let seat = cell::YC + g.frame.height() * keyboard::slope().1 / keyboard::slope().0;
     let [x, y, _] = bought["CR2032 positive case"].centre();
-    for (i, c) in d.cells.iter().enumerate() {
+    for (i, c) in d.cells().iter().enumerate() {
         let side = if c.side < 0. { "left" } else { "right" };
         *counts.entry(format!("door-{side}")).or_default() += 1;
         g.key(format!("{s}/Door/{i}"), &u.doors[i]);
@@ -123,8 +127,7 @@ fn unit(
     }
     for (k, (id, cap, own)) in site.real().zip(&u.caps) {
         let spec = site.cap(k);
-        let file = prints::cap(&spec)
-            .filter(|_| !own)
+        let file = prints::shared_cap(&spec, *own)
             .inspect(|file| *counts.entry(file.clone()).or_default() += 1)
             .unwrap_or_else(|| format!("{}cap-{id}", d.prefix));
         let width = spec.wire.map(|w| 2. * w.half);
@@ -158,15 +161,21 @@ pub fn write(designs: &[Design]) -> Result<()> {
     fs::create_dir_all(&folder)?;
     let mut files = csv::Writer::from_path(folder.join("caps.csv"))?;
     files.write_record(["id", "file", "wire_mm"])?;
-    let mut wires = csv::Writer::from_path(folder.join("wires.csv"))?;
-    wires.write_record(["side", "holder", "tab", "mm"])?;
+    let mut wires = None;
+    if designs[0].wireless().is_some() {
+        let mut out = csv::Writer::from_path(folder.join("wires.csv"))?;
+        out.write_record(["side", "holder", "tab", "mm"])?;
+        wires = Some(out);
+    }
     let mut counts = BTreeMap::new();
     cut::guide::layers(&mut g, designs)?;
     bench::whole(&mut g, &designs[0])?;
     for d in designs {
         let u = case::build(d)?;
         unit(&mut g, &u, &bought, &mut files, &mut counts)?;
-        board::wires(&mut g, &u, &mut wires)?;
+        if let Some(out) = &mut wires {
+            board::wires(&mut g, &u, out)?;
+        }
     }
     let shared = counts
         .into_iter()
@@ -185,33 +194,56 @@ pub fn write(designs: &[Design]) -> Result<()> {
         format!("[\n  {}\n]\n", shared.join(",\n  ")),
     )?;
     files.flush()?;
-    wires.flush()?;
+    if let Some(out) = &mut wires {
+        out.flush()?;
+    }
+    // The cable between the wired halves, with its plugs in the plane of the keys.
+    let taper = designs[0].taper();
+    let last = designs.last().unwrap();
+    let link = |d: &Design| Some(g.place(&format!("{}/", tag(d))) + d.wired()?.link?);
+    let ends = [&designs[0], last].map(link);
+    if let [Some(a), Some(b)] = ends {
+        desk::link(&mut g, [a, b], [round::MOUTH, BOARD_LOW - round::AXIS]);
+        let slope = taper.atan().tan();
+        for p in &mut g.parts["Link/Cable"].points {
+            // It leaves the plugs as they are tilted and comes down to the desk.
+            let near = ((140. - p[1]) / 20.).clamp(0., 1.);
+            p[2] += near * slope * (p[1] - crate::PIVOT);
+        }
+    }
     // Tilt the assembled parts and their wire paths together, leaving the donor and bench level.
-    let assembled = |s: &str| s.starts_with("S/") || s.starts_with("L/") || s.starts_with("R/");
+    let groups = ["S/", "L/", "R/", "Link/P", "Link/R"];
+    let assembled = |s: &str| groups.iter().any(|group| s.starts_with(group));
     for (name, mesh) in &mut g.parts {
         if assembled(name) {
             for p in &mut mesh.points {
-                *p = crate::desk((*p).into()).to_array();
+                *p = crate::desk((*p).into(), taper).to_array();
             }
         }
     }
     for (name, route) in &mut g.routes {
         if assembled(name) {
             for p in &mut route.points {
-                *p = crate::desk((*p).into()).to_array();
+                *p = crate::desk((*p).into(), taper).to_array();
             }
         }
     }
     let port = |d: &Design, x: f64, y: f64, depth: f64| {
         let p = dvec3(x + g.place(&format!("{}/", tag(d))), y, BOARD_LOW - depth);
-        crate::desk(g.frame.level(p))
+        crate::desk(g.frame.level(p), taper)
     };
-    let last = designs.last().unwrap();
-    let xiao = |d: &Design| port(d, d.module, case::MOUTH, case::THIN + case::AXIS);
-    let computer = xiao(last);
-    if let Some(x) = last.outlet {
-        use crate::board::foot::socket;
-        let a = xiao(&designs[0]);
+    let xiao = |d: &Design, x: f64| port(d, x, case::MOUTH, case::THIN + case::AXIS);
+    let computer = match &last.inside {
+        Inside::Wireless(w) => xiao(last, w.module),
+        Inside::Wired(w) => {
+            let x = w.computer.context("no port for the computer")?;
+            port(last, x, jack::MOUTH, jack::AXIS)
+        }
+    };
+    if let (Some(first), Some(last_inside)) = (designs[0].wireless(), last.wireless())
+        && let Some(x) = last_inside.outlet
+    {
+        let a = xiao(&designs[0], first.module);
         let b = port(last, x, socket::MOUTH, socket::SOCKET);
         desk::cable(
             &mut g,

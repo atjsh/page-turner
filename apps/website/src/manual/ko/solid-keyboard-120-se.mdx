@@ -1,0 +1,302 @@
+---
+description: 고무 돔과 접점 필름, 출력한 케이스로 솔리드 키보드 120 SE를 만드는 방법을 그림으로 설명합니다.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Lengths from '../Lengths.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Cutting from './keyboard-120/cutting.mdx';
+import Tools from './keyboard-120/wired-tools.mdx';
+import Open from './keyboard-120/open.mdx';
+import Trial from './keyboard-120/trial.mdx';
+import First from './keyboard-120/first.mdx';
+import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
+
+## 범례
+
+![굵은 윤곽선은 지금 다루는 부품, 화살표는 끼우는 방향](../solid-keyboard-120-se/legend.ko.svg)
+
+## 경고
+
+<Cutting />
+
+## 각부 명칭
+
+![뒤에서 본 USB-C 단자](../solid-keyboard-120-se/rear.svg)
+
+## 부품과 도구
+
+![키캡, 넓은 키의 철사, 나사, 상판, 기판과 하판](../solid-keyboard-120-se/case-parts.ko.svg)
+
+<PartTable language={props.language} product="solid-keyboard-120-se" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-120-se" table={0} />
+
+USB-C 단자와 작은 부품은 기판에 붙어 있습니다. 납땜은 하지 않습니다.
+
+<Tools />
+
+## 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력물 | [`solid-keyboard-120-se-sls.zip`](../../../solid-keyboard-120-se/solid-keyboard-120-se-sls.zip) |
+| 실제 크기 재단 도면 | [`solid-keyboard-120-se-cut.pdf`](../../../solid-keyboard-120-se/solid-keyboard-120-se-cut.pdf) |
+| 기판 | [`solid-keyboard-120-se-board.zip`](../../../solid-keyboard-120-se/solid-keyboard-120-se-board.zip) |
+| 펌웨어 | [`solid-keyboard-120-se-firmware.zip`](../../../solid-keyboard-120-se/solid-keyboard-120-se-firmware.zip) |
+
+## 부품 꺼내기
+
+<Open product="solid-keyboard-120-se" />
+
+## 넓은 키의 철사
+
+<Lengths language={props.language} product="solid-keyboard-120-se" />
+
+### 철사 만들기
+
+그림은 <kbd>Ctrl</kbd> 철사입니다.
+
+1. ![표시 두 개를 한 곧은 철사. 15 mm, 21 mm, 15 mm](../solid-keyboard-120/wire-piece.svg)
+
+   지름 1.2 mm 강선을 표의 너비보다 29 mm 길게 자르세요. 끝에서 15 mm인 곳에 표시하고, 거기서 너비보다 1.2 mm 짧은 거리에 하나 더 표시하세요.
+
+2. ![첫째 표시에 집게를 맞추고 철사 끝을 집게 옆면에 붙게 누르는 모습](../solid-keyboard-120/wire-first.svg)
+
+   두 표시 사이를 집게로 잡고 집게 모서리를 첫째 표시에 맞추세요. 철사 끝을 집게 옆면에 완전히 붙게 누르세요.
+
+3. ![먼저 구부린 다리 바깥쪽에서 22.2 mm 떨어진 둘째 표시에 집게를 맞춘 모습](../solid-keyboard-120/wire-second.svg)
+
+   구부린 다리의 바깥쪽에서 둘째 표시까지 재세요. 표의 너비와 같아야 합니다. 다르면 표시를 옮기세요. 그 자리에서 반대쪽 끝도 똑같이 구부리세요.
+
+4. ![버니어 캘리퍼스로 두 다리 바깥쪽을 재면 23.4 mm](../solid-keyboard-120/wire-width.svg)
+
+   두 다리의 바깥쪽을 재서 1.2 mm를 빼면 너비입니다. 표와 0.3 mm 넘게 다르면 새 철사에 둘째 표시를 그 차이만큼 옮겨서 다시 구부리세요.
+
+5. ![가로대 바깥쪽에서 10.9 mm인 곳을 자르는 모습](../solid-keyboard-120/wire-cut.svg)
+
+   두 다리를 가로대 바깥쪽에서 10.9 mm만 남기고 자르세요.
+
+6. ![바닥에 평평하게 놓인 완성된 철사](../solid-keyboard-120/wire-flat.svg)
+
+   평평한 곳에 놓아 보세요. 가로대와 두 다리가 모두 바닥에 닿아야 합니다.
+
+## 재단 도면 확인하기
+
+[`solid-keyboard-120-se-cut.pdf`](../../../solid-keyboard-120-se/solid-keyboard-120-se-cut.pdf)를 A4 용지에 가로 방향으로 **100%** 크기로 인쇄하세요. 용지에 맞추는 설정은 끄세요. 쪽마다 기준선 두 개의 길이가 모두 **100 mm**여야 합니다.
+
+시트와 필름을 한 장씩 도면에 겹쳐 보세요. 돔이나 인쇄된 점이 원에서 0.5 mm 넘게 벗어나면 자르지 마세요. 원이 없는 점은 그냥 두세요.
+
+## 부품 출력하기
+
+PA12 나일론으로 SLS 출력하세요. 단위는 mm입니다. 파일 이름 끝의 `x32`는 32개를 뜻합니다. `x`가 없으면 하나만 출력하세요. 나머지는 아래 단계를 마친 뒤에 출력하고, 먼저 출력한 부품도 수량에 포함하세요.
+
+<Trial deck={<code>deck</code>} />
+
+## 기판 주문하기
+
+<Assembled order="기판 파일" finish="ENIG" layers={4} />
+
+실장할 부품이 94개인지 확인하세요.
+
+### 미리보기에서 J1 확인하기
+
+![USB-C 단자 J1](../solid-keyboard-120-se/usb-c.svg)
+
+1. USB-C 단자 J1의 입구가 기판 뒤쪽을 향하는지 확인하세요.
+
+## 너트 고정하기
+
+### 케이스 너트 넣기
+
+![기둥 옆에 너트를 내려놓고 홈에 밀어 넣는 모습](../solid-keyboard-120-se/case-nut.svg) ![하판의 홈 여덟 곳](../solid-keyboard-120-se/nuts.svg)
+
+1. 빈 하판의 기둥 여덟 개 오른쪽에 너트를 하나씩 내려놓으세요. 너트를 왼쪽으로 밀어 홈에 넣으세요.
+
+## 펌웨어 넣기
+
+비어 있는 새 기판은 드라이브가 바로 열립니다.
+
+### 펌웨어 넣기
+
+![기판의 USB-C와 BOOT 버튼](../solid-keyboard-120-se/boot.svg) ![BOOT 버튼](../solid-keyboard-120-se/button.svg)
+
+1. USB를 꽂으세요. 드라이브가 보이지 않으면 USB를 뽑으세요. BOOT 버튼을 누른 채 USB를 꽂고 손을 떼세요.
+2. 드라이브 `RPI-RP2`에 [`solid-keyboard-120-se-firmware.zip`](../../../solid-keyboard-120-se/solid-keyboard-120-se-firmware.zip)의 `solid_keyboard_120_se.uf2`를 복사하세요. 기판이 다시 시작되면 드라이브가 사라집니다. USB를 뽑으세요.
+
+### 기판 확인하기
+
+![기판을 연결하고 핀셋으로 접점을 잇는 그림](../solid-keyboard-120-se/test.svg)
+
+1. 전기가 통하지 않는 곳에 금빛 접점이 위로 오게 기판을 놓으세요. USB-C를 컴퓨터에 연결하세요.
+2. 금속 핀셋으로 접점을 하나씩 잠깐 이어 키 테스트 화면에서 확인하세요. <kbd>Fn</kbd>은 숫자 키와 함께 시험하세요.
+3. 케이블을 빼세요.
+
+## 하판에 기판 넣기
+
+### 기판 넣기
+
+![단자 쪽부터 하판에 기판을 넣는 모습](../solid-keyboard-120-se/board.svg)
+
+1. 기판을 금빛 접점이 위로 오게 뒤집으세요. 앞을 살짝 들고 USB-C 단자를 뒤쪽 구멍에 넣으세요.
+2. 기판이 평평하게 놓일 때까지 앞쪽을 내리세요.
+
+## 자르기 전에 확인하기
+
+### 빈 케이스 닫아 보기
+
+![필름과 고무 시트 없이 기판 위에 상판을 덮는 모습](../solid-keyboard-120-se/empty.svg) ![상판 뒤쪽 가장자리가 하판의 턱 밑으로 들어가는 모습](../solid-keyboard-120/teeth.svg)
+
+1. 앞쪽을 들고 상판 뒤쪽 가장자리를 하판의 턱 밑으로 밀어 넣으면서 앞쪽을 내리세요.
+2. 둘레의 이음새가 고른지 확인하세요. 앞쪽부터 들어 상판을 다시 빼세요.
+
+### 상판에 고무 시트 맞춰 보기
+
+![뒤집어 놓은 상판 위에 자르지 않은 고무 시트를 올리는 모습](../solid-keyboard-120-se/whole.svg)
+
+1. 상판을 뒤집고 **돔이 아래로 가게** 고무 시트를 올리고 손으로 평평하게 누르세요. 맨 앞줄과 <kbd>Caps Lock</kbd>, <kbd>Backspace</kbd>, 오른쪽 <kbd>Shift</kbd>의 돔은 들어갈 가이드가 없습니다. 도면에서 크게 남는 흰 부분의 돔은 모두 가이드에 들어가야 합니다. 들어가지 않는 돔이 있으면 자르지 마세요.
+
+<First name="D" />
+
+## 시트와 필름 자르기
+
+세 장 모두 점선을 따라 번호 순서대로 자르세요. 흰 부분을 남깁니다. 십자 표시가 있는 둥근 구멍으로 케이스 나사가 지나갑니다. 자르는 선은 두 키보드가 같습니다.
+
+<div class="plan along"><div>
+
+**한국어판 K120**
+
+![키 이름과 자르는 순서를 적은 한국어판 K120의 고무 시트 전체](../solid-keyboard-120/cut-korean.svg)
+
+**영문판 K120**
+
+![키 이름과 자르는 순서를 적은 영문판 K120의 고무 시트 전체](../solid-keyboard-120/cut-us.svg)
+
+</div></div>
+
+치수는 모두 돔 한가운데에서 잰 거리이며 단위는 mm입니다.
+
+### 바깥쪽 자르기
+
+1. 돔은 위로, 인쇄된 점은 아래로 향하게 한 장을 도면 위에 놓으세요. 돔과 인쇄된 점, 간격 필름의 구멍을 원 가운데에 맞추고 모서리를 테이프로 붙이세요.
+2. 1번 자리를 잘라 내고 2번 선을 따라 자르세요. 오른쪽 부분은 낱개 조각을 잘라 낼 때 쓰세요.
+3. 뒤쪽 3번, 왼쪽 4번, 앞쪽 5번을 자르세요. 앞쪽에서 잘라 낸 띠도 낱개 조각에 쓰니 버리지 마세요.
+4. 작은 고무 돌기는 바닥에 맞춰 자르세요.
+
+<div class="plan two">
+
+![왼쪽 부분의 치수](../solid-keyboard-120/cut-left.svg)
+
+![오른쪽 부분의 치수](../solid-keyboard-120/cut-right.svg)
+
+</div>
+
+### 낱개 조각 자르기
+
+1. 6번 조각 7개를 세 장 모두에서 잘라 내세요. 돔 아래의 이름이 그 돔을 놓을 키입니다. L은 왼쪽, R은 오른쪽입니다.
+2. 세 장씩 모아 키 이름을 적어 두세요.
+
+<div class="plan">
+
+![낱개 조각의 세 가지 모양과 치수. 돔 두 개짜리, 정사각형, 한쪽 모서리를 자른 Fn 조각](../solid-keyboard-120/cut-pieces.svg)
+
+![기판에서 낱개 조각을 놓을 자리](../solid-keyboard-120-se/cut-places.svg)
+
+</div>
+
+### 접점 필름의 인쇄선 끊기
+
+접점 필름의 점들은 가는 인쇄선으로 이어져 있습니다. 모든 점이 따로 떨어지도록 이 선을 끊으세요.
+
+1. ![점과 점을 가는 인쇄선이 잇는 접점 필름의 한 부분](../solid-keyboard-120/track-whole.svg)
+
+   간격 필름을 걷어 내고 접점 필름을 인쇄면이 위로 오게 놓으세요.
+
+2. ![두 줄 사이에 댄 자를 따라 칼로 인쇄선을 가로질러 긁는 모습](../solid-keyboard-120/track-long.svg)
+
+   <div class="plan">
+
+   ![접점 필름의 점과 줄 사이마다 인쇄선을 끊을 굵은 선](../solid-keyboard-120/cut-scratch.svg)
+
+   </div>
+
+   도면의 굵은 선마다 자를 대고 칼로 두세 번 가볍게 긁으세요. 인쇄만 벗기고 필름은 자르지 마세요.
+
+3. ![같은 줄의 두 점 사이에 남은 인쇄선을 칼로 끊는 모습](../solid-keyboard-120/track-short.svg)
+
+   옆 점과 아직 이어진 인쇄선을 찾아 같은 방법으로 끊으세요. 돔 두 개짜리 조각도 똑같이 하세요.
+
+4. ![인쇄선마다 틈이 있고 멀티미터의 두 탐침이 이웃한 두 점에 닿은 모습](../solid-keyboard-120/track-check.svg)
+
+   멀티미터를 저항에 맞추세요. 범위를 고르는 제품이면 200 kΩ에 맞추세요. 두 탐침을 이웃한 두 점에 대도 표시가 바뀌지 않아야 합니다. 모든 점을 둘레의 점들과 확인하세요.
+
+<Contact />
+
+## 접점 필름과 고무 시트 올리기
+
+### 접점 필름 뒤집기
+
+![간격 필름을 접점 필름에 테이프로 붙이면 구멍 가운데로 인쇄된 점이 보입니다. 두 장을 함께 뒤집어 구리 접점 위에 놓습니다](../solid-keyboard-120/foil.ko.svg) ![기판에 가장자리와 나사 구멍을 맞춘 모습](../solid-keyboard-120-se/main-foil.svg)
+
+1. 테이프로 붙인 두 장을 함께 뒤집어 뒤쪽 가장자리를 하판 뒤쪽 벽의 턱 밑에 넣으세요. **인쇄된 점이 아래쪽 구리 접점을 향하고, 인쇄된 점과 기판 사이에 간격 필름이 와야 합니다.**
+2. 낱개 조각을 키 이름에 맞춰 놓고 인쇄된 점을 접점 한가운데에 맞추세요. 네 모서리와 가운데에서 점 둘레로 금빛 접점이 고르게 보이는지 확인하세요.
+
+<Edges />
+
+### 고무 시트 올리기
+
+![돔이 위로 오게 놓은 고무 시트와 낱개 조각 일곱 개](../solid-keyboard-120-se/sheet.svg) ![기판에서 낱개 조각을 놓을 자리와 키 이름](../solid-keyboard-120-se/singles.svg)
+
+1. **돔이 위로 솟게** 접점 필름 위에 고무 시트를 놓고 뒤쪽 가장자리를 턱 밑에 넣으세요. 낱개 조각을 키 이름에 맞춰 인쇄된 점 위에 하나씩 놓으세요.
+2. 돔 60개가 모두 인쇄된 점 위에 있고 나사 구멍이 가려지지 않았는지 확인하세요.
+
+## 케이스 닫기
+
+### 상판 덮기
+
+![뒤쪽부터 비스듬히 끼우며 상판을 덮는 모습](../solid-keyboard-120-se/close.svg) ![상판 뒤쪽 가장자리가 하판의 턱 밑으로 들어가는 모습](../solid-keyboard-120/teeth.svg)
+
+1. 앞쪽을 들고 상판 뒤쪽 가장자리를 하판의 턱 밑으로 밀어 넣으면서 앞쪽을 내리세요.
+2. 돔이 가이드 한가운데에 있고 시트 가장자리가 끼지 않았는지 확인하세요.
+
+### 케이스 나사 넣기
+
+![상판 위에서 나사를 넣는 모습](../solid-keyboard-120-se/screw.svg) ![나사 여덟 개의 자리. 번호가 있는 두 곳부터 끼웁니다](../solid-keyboard-120-se/screws.svg)
+
+1. 그림의 1번과 2번 자리에 먼저 나사를 끼우세요. 나머지 여섯 개도 위에서 끼우세요.
+2. 양쪽을 번갈아 조금씩 조이세요. 나사 머리가 닿고 이음새가 고르면 그만 조이세요.
+
+## 키캡 끼우기
+
+### 철사 끼우기
+
+![철사 다섯 개가 들어갈 자리](../solid-keyboard-120-se/bars.svg) ![가이드 양옆 구멍에 앞에서 철사 다리를 끼우는 모습](../solid-keyboard-120/bar.svg)
+
+1. 키캡보다 철사를 먼저 끼우세요. 앞에서 철사의 두 다리를 양쪽 구멍에 밀어 넣으세요. 두 <kbd>Shift</kbd> 키는 가로대를 살짝 들고 밀어 넣으면서 가이드 앞의 기둥 두 개 위로 내리세요.
+2. 다섯 곳 모두 [철사 표](#넓은-키의-철사)와 맞는지 확인하세요.
+
+### 키캡 눌러 끼우기
+
+![상판 위에 놓을 키캡](../solid-keyboard-120-se/caps.svg) ![Ctrl 키캡을 가이드와 철사 위에 눌러 끼우는 모습](../solid-keyboard-120/cap.svg)
+
+1. 키캡은 파일별로 구분해 두세요. 길게 내려온 가장자리를 배치도의 굵은 선에 맞추세요. <kbd>F</kbd>와 <kbd>J</kbd>의 돌기는 앞쪽으로 놓으세요.
+2. 넓은 키캡을 똑바로 누르세요. 철사 양 끝 위를 차례로 눌러 양쪽 걸쇠에 딸깍 끼우세요. 손을 떼면 양 끝이 함께 올라와야 합니다.
+3. 나머지 키캡도 가이드에 맞춰 똑바로 눌러 끼우세요. 모든 키를 가운데와 양쪽에서 눌러 보세요.
+
+<CapMap language={props.language} product="solid-keyboard-120-se" />
+
+<CapTable language={props.language} product="solid-keyboard-120-se" />
+
+## 키 확인하기
+
+### 키 눌러 보기
+
+![H, J, K 키를 차례로 누르는 모습](../solid-keyboard-120-se/keys-press.svg) ![USB-C 단자를 컴퓨터에 연결한 모습](../solid-keyboard-120-se/usb.svg)
+
+1. 키를 누르지 않은 채 키보드를 컴퓨터에 연결하세요. 키를 하나씩 확인하세요. <kbd>Fn</kbd>을 누른 채 <kbd>7</kbd>을 눌러 <kbd>F7</kbd>이 입력되는지 확인하세요.
+2. 케이블을 뽑으세요. 입력되지 않는 키는 인쇄된 점이 구리 쪽을 향하고 돔과 맞는지 확인하세요. 세 키를 누르고 있을 때 다른 글자가 더 나오면 덜 끊긴 인쇄선을 찾아 끊으세요.
+
+쓰는 방법은 [사용 설명서](../guide/)에 있습니다.

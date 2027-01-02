@@ -6,12 +6,18 @@ use super::*;
 pub fn named(m: Model, table: &str) -> Result<Model> {
     let one = !m.pick(&["S/Base"]).is_empty();
     let keys = pro::keys(table, one)?;
+    let wired = m.pick(&["?/XIAO/*"]).is_empty();
     Ok(m.renamed(|name| {
         let (half, rest) = name.split_once('/')?;
         if !["L", "R", "S"].contains(&half) {
             return None;
         }
-        let board = if half == "R" { "Port" } else { "Power" };
+        let own = format!("{half}/PCB");
+        let board = match half {
+            _ if wired => &own[..],
+            "R" => "Port",
+            _ => "Power",
+        };
         let (kind, id) = rest.split_once('/').unwrap_or((rest, ""));
         let number = || Some(id.split('/').next()?.parse::<u8>().ok()? + 1);
         let tail = || id.split_once('/').map_or("", |(_, tail)| tail);
@@ -34,6 +40,7 @@ pub fn named(m: Model, table: &str) -> Result<Model> {
             ("XIAO", "USB-C") => name.into(),
             ("XIAO", "USB-C tongue") => format!("{half}/XIAO/fine/USB-C tongue"),
             ("PCB", "") => format!("{board}/Board"),
+            ("USB" | "Jack", "") => format!("{half}/PCB/{kind}"),
             ("Socket", "") => "Outlet/Shell".into(),
             ("Switch", "Body") => format!("{board}/SW1/Body"),
             ("Switch", "Lever") => format!("{board}/SW1/Lever"),

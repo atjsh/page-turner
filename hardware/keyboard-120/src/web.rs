@@ -1,14 +1,14 @@
 //! The website model of a keyboard of the 120 line: var/manual/<product>-web.glb. See keyboard::web.
 use crate::{
     Design, P,
-    board::foot::{field::OPEN, socket},
+    board::foot::{field::OPEN, jack, round, socket},
     case::{self, Site, Unit, cell, heights},
     measured::*,
     prints,
     stack::*,
 };
 use anyhow::{Context, Result};
-use cad::{C, M, block, bought, glb::Mesh, prism, rect, triangulate_polygons, union};
+use cad::{C, M, block, bought, glb::Mesh, port, prism, rect, triangulate_polygons, union};
 use glam::dvec3;
 use keyboard::{
     keys::Key,
@@ -78,7 +78,7 @@ pub(crate) fn contacts(site: &Site) -> Mesh {
     }
 }
 
-/// The board with what JLCPCB places on it, but for the switch and the outlet.
+/// The board with what JLCPCB places on it, but for the switch and the sockets.
 fn board(site: &Site) -> Result<keyboard::web::model::Pieces> {
     let path = site.design.file(&format!("{}.kicad_pcb", site.design.name));
     let origin = crate::board::pcb::sheet([0.; 2]);
@@ -107,6 +107,7 @@ fn board(site: &Site) -> Result<keyboard::web::model::Pieces> {
         let mut body = None;
         if let Some(([a, b, c, d], high)) = p.foot.body.filter(|_| !p.lcsc.is_empty())
             && !["SW1", "A3"].contains(&&p.id[..])
+            && !(site.design.wired().is_some() && p.id.starts_with('J'))
         {
             let whole = block(a, b, c, d, -high, 0.);
             let [ends, rest] = soldered(&p.id, &whole, [a, b, c, d]);
@@ -115,8 +116,17 @@ fn board(site: &Site) -> Result<keyboard::web::model::Pieces> {
         }
         body.into_iter().chain([(SOLDER, up(union(&metal), p.at))])
     });
-    let mut out = printed(&drawing, BOARD_LOW, solids)?;
-    out.push(("Gold flash", contacts(site)));
+    let mut gold = contacts(site);
+    let mut cover = None;
+    if let Some(w) = site.design.wired() {
+        let parts = crate::board::wired::bought(w);
+        let button = parts.iter().find(|p| p.id == crate::se::BUTTON);
+        let [lid, stem] = crate::button::solids(button.expect("a button"), BOARD_LOW);
+        gold = Mesh::joined([gold, Mesh::from(&stem)]);
+        cover = Some(("Connector shield", lid));
+    }
+    let mut out = printed(&drawing, BOARD_LOW, solids.chain(cover))?;
+    out.push(("Gold flash", gold));
     Ok(out)
 }
 
@@ -126,8 +136,7 @@ fn mouth(x: f64, under: f64, body: impl Fn(f64, f64) -> M) -> [(&'static str, M)
 }
 
 /// The XIAO, soldered flat with its face down.
-fn controller(model: &mut Model, site: &Site) {
-    let x = site.design.module;
+fn controller(model: &mut Model, site: &Site, x: f64) {
     let z = BOARD_LOW - case::THIN;
     let middle = crate::board::MODULE;
     let [(_, pcb), (_, shield), (_, body)] = case::module(0., case::THIN);
@@ -173,6 +182,34 @@ fn outlet(model: &mut Model, x: f64) {
         at,
         pieces(solids),
     );
+}
+
+/// A socket of a wired board.
+fn inlet(model: &mut Model, x: f64, y: f64, id: &str) {
+    let [half, high, deep] = jack::SHELL;
+    // The shared tongue and contacts are drawn at the mouth of the outlet.
+    let dy = socket::MOUTH - y;
+    let solids = mouth(x, jack::AXIS, |axis, _| {
+        port(
+            x,
+            axis,
+            2. * half,
+            high,
+            socket::MOUTH - deep,
+            socket::MOUTH,
+            1.5,
+        )
+    })
+    .map(|(name, q)| (name, q.translate(0., -dy, 0.)));
+    let at = tilted([x, 0., 0.], 0.);
+    model.add("USB-C socket", id.into(), "socket", at, pieces(solids));
+}
+
+/// The round jack for the other half.
+fn round(model: &mut Model, x: f64, id: &str) {
+    let solids = [("Package", case::link(0.))];
+    let at = tilted([x, 0., 0.], 0.);
+    model.add("3.5 mm jack", id.into(), "jack", at, pieces(solids));
 }
 
 fn key(model: &mut Model, site: &Site, k: &Key, (id, cap, own): &(String, M, bool)) {
@@ -223,7 +260,7 @@ fn unit(model: &mut Model, unit: &Unit) -> Result<()> {
         let [head, nut] = heights(pass);
         model.screw(i, [x, y, head], [x, y, nut], 0.);
     }
-    for (i, (c, bay)) in design.cells.iter().zip(&site.bays).enumerate() {
+    for (i, (c, bay)) in design.cells().iter().zip(&site.bays).enumerate() {
         let holder = Holder {
             x: c.x,
             turn: if c.side > 0. { 180. } else { 0. },
@@ -250,13 +287,29 @@ fn unit(model: &mut Model, unit: &Unit) -> Result<()> {
     }
     let id = format!("board-{name}");
     model.add("Main board", id.clone(), &id, here(), board(site)?);
-    controller(model, site);
-    if let Some(x) = design.outlet {
+    if let Some(w) = design.wired() {
+        if let Some(x) = w.computer {
+            inlet(model, x, jack::MOUTH, &format!("socket-{name}"));
+            model.port("usb", [x, jack::MOUTH, BOARD_LOW - jack::AXIS]);
+        }
+        if let Some(x) = w.service {
+            inlet(model, x, jack::INSIDE, &format!("service-{name}"));
+        }
+        if let Some(x) = w.link {
+            round(model, x, &format!("link-{name}"));
+            model.port("halves", [x, round::MOUTH, BOARD_LOW - round::AXIS]);
+        }
+    }
+    let Some(w) = design.wireless() else {
+        return Ok(());
+    };
+    controller(model, site, w.module);
+    if let Some(x) = w.outlet {
         outlet(model, x);
     }
     let switch = site.board.parts.iter().find(|p| p.id == "SW1");
     let [x, y] = switch.context("no switch")?.at;
-    let knob = case::slider(design.switch);
+    let knob = case::slider(w.switch);
     model.power(
         x,
         &knob,
@@ -281,7 +334,7 @@ pub fn write(designs: &[Design]) -> Result<()> {
     let widths: Vec<_> = designs.iter().map(|d| d.width() - 2. * EDGE).collect();
     let lefts = beside(&widths);
     let mut model = Model::new(tag(first), crate::frame(), lefts[0] - EDGE);
-    model.floor_tilt = Some((crate::PIVOT, crate::TAPER.atan()));
+    model.floor_tilt = Some((crate::PIVOT, first.taper().atan()));
     for (design, left) in designs.iter().zip(lefts) {
         model.next(tag(design), crate::frame(), left - EDGE);
         unit(&mut model, &case::build(design)?)?;

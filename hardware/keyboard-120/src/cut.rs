@@ -139,7 +139,7 @@ pub(crate) fn shift(design: &Design) -> f64 {
 }
 /// A cell between two domes of the front row, in the frame of the sheet.
 fn wedges(design: &Design) -> impl Iterator<Item = [P; 3]> {
-    let cells = design.cells.iter().map(|c| c.x + shift(design));
+    let cells = design.free().map(|x| x + shift(design)).into_iter();
     let [half, deep] = WEDGE;
     cells
         .filter(|x| (40. ..230.).contains(x))
@@ -236,7 +236,7 @@ fn frame(at: &[P]) -> (P, P) {
 }
 fn cells(design: &Design) -> Vec<P> {
     let y = crate::case::cell::YC;
-    design.cells.iter().map(|c| [c.x, y]).collect()
+    design.free().map(|x| [x, y]).into()
 }
 /// Outline of a single piece: a rectangle, with one corner cut off where it lies over a cell.
 fn piece([x, y]: P, [w, h]: P, cells: &[P]) -> Vec<P> {
@@ -432,10 +432,19 @@ impl<'a> Plan<'a> {
             for (p, pass) in h.screws() {
                 // The holes of the K120 are known to half a millimetre.
                 let r = match pass {
-                    Pass::Beside => deck::BOSS,
+                    Pass::Beside | Pass::Post => deck::BOSS,
                     _ => deck::COLLAR + 0.5,
                 };
-                let lies = |q: &C| (&(q ^ &picture::original()) ^ &disc(p, r)).area() > 1e-6;
+                let mut boss = disc(p, r);
+                if pass == Pass::Post && p[1] < deck::BESIDE {
+                    // Beside a cap of the front row the boss ends where the cap comes down.
+                    let reach = crate::key::SLEEVE + crate::key::ROOM;
+                    for k in &h.board.keys {
+                        let [x, y] = [k.at[0] + h.x, k.at[1]];
+                        boss = &boss - &rectangle([x - reach, x + reach, y - reach, y + reach]);
+                    }
+                }
+                let lies = |q: &C| (&(q ^ &picture::original()) ^ &boss).area() > 1e-6;
                 if all.iter().any(lies) {
                     bad.push(format!("{name}: the sheet at the screw at {p:.1?}"));
                 }
@@ -511,7 +520,7 @@ impl<'a> Plan<'a> {
 }
 
 /// The plan of a keyboard with these boards as files: the print on paper and the pictures of the guide.
-pub fn drawings(designs: &[Design]) -> Result<Vec<(std::path::PathBuf, Vec<u8>)>> {
+fn drawings(designs: &[Design]) -> Result<Vec<(std::path::PathBuf, Vec<u8>)>> {
     let boards = designs.iter().map(Board::read);
     let boards = boards.collect::<Result<Vec<_>>>()?;
     let domes = domes()?;
@@ -525,9 +534,15 @@ pub fn drawings(designs: &[Design]) -> Result<Vec<(std::path::PathBuf, Vec<u8>)>
         site.join(format!("public/{slug}/{slug}-cut.pdf")),
         plan.print(title)?,
     )];
+    // The guide of a wired keyboard shows the pictures of the wireless one where both are the same.
+    let wireless = slug.strip_suffix("-se");
     for (name, svg) in plan.pictures() {
-        let file = site.join(format!("src/manual/{slug}/cut-{name}.svg"));
-        files.push((file, svg.into_bytes()));
+        let file = |slug: &str| site.join(format!("src/manual/{slug}/cut-{name}.svg"));
+        if wireless.is_some_and(|slug| fs::read(file(slug)).is_ok_and(|old| old == svg.as_bytes()))
+        {
+            continue;
+        }
+        files.push((file(&slug), svg.into_bytes()));
     }
     println!(
         "{slug}: {} domes stay in the sheet, {} pieces beside it",
@@ -543,6 +558,7 @@ pub fn drawings(designs: &[Design]) -> Result<Vec<(std::path::PathBuf, Vec<u8>)>
 }
 pub fn write(designs: &[Design]) -> Result<()> {
     for (path, file) in drawings(designs)? {
+        fs::create_dir_all(path.parent().context("a folder")?)?;
         fs::write(path, file)?;
     }
     Ok(())

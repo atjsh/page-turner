@@ -7,11 +7,13 @@ import { hasBattery, solid, split, without } from './src/products/shared.ts';
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
 test('the place for a MagSafe ring', () => {
-  // How deep it is, or where its middle is. Both 120 keyboards have the same frame.
+  // How deep it is, or where its middle is. All 120 keyboards have the same frame.
   const deep = (path: string) => Number(read(path).match(/pocket: ([\d.]+)/)![1]) > 0;
   const placed = (path: string) => /ring: Some/.test(read(path));
   const cad = {
+    'split-keyboard-120-se': deep('hardware/keyboard-120/src/lib.rs'),
     'split-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
+    'solid-keyboard-120-se': deep('hardware/keyboard-120/src/lib.rs'),
     'solid-keyboard-120': deep('hardware/keyboard-120/src/lib.rs'),
     'split-keyboard-air-se': /pub const POCKET: f64 = 0\.50;/.test(read('hardware/split-keyboard-air-se/cad/src/places.rs')),
     'solid-keyboard-air-se': !/let pocket = if r == SOLID \{ 0\. \}/.test(read('hardware/split-keyboard-air-se/cad/src/places.rs')),

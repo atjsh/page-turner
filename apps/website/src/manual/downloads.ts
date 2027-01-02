@@ -10,7 +10,7 @@ import keycapBed from '../../../../hardware/keycaps/bed.json' with { type: 'json
 import turnerBed from '../../../../hardware/page-turner/enclosure/bed.json' with { type: 'json' };
 import solidBed from '../../../../hardware/solid-keyboard-air/enclosure/bed.json' with { type: 'json' };
 import splitBed from '../../../../hardware/split-keyboard-air/enclosure/bed.json' with { type: 'json' };
-import { shared } from './shared.ts';
+import { hasDomes, shared } from './shared.ts';
 
 type Way = 'sls' | 'mjf' | 'fdm' | 'resin';
 /** `board` is the folder of the files to order. `keys` is the key table of a product with the shared prints. */
@@ -54,12 +54,12 @@ const read = (path: string): Uint8Array => readFileSync(root + path);
 const folder = (path: string) => Object.fromEntries(readdirSync(root + path).map(name => [name, read(`${path}/${name}`)]));
 
 // A factory-assembled keyboard has a separate order for each board.
-for (const slug of readdirSync(root + 'hardware').filter(name => /^(split|solid)-keyboard-(pro(-se)?|120)$/.test(name))) {
+for (const slug of readdirSync(root + 'hardware').filter(name => /^(split|solid)-keyboard-(pro|120)(-se)?$/.test(name))) {
   if (!existsSync(`${root}hardware/${slug}/manual/parts.json`)) continue;
   const board = slug.startsWith('split-') ? ['left', 'right'] : ['solid'];
   products[slug] = {
     board, bed: {}, special: {},
-    keys: `hardware/${slug.replace(/-se$/, '')}/${slug.endsWith('-120') ? 'manual/prints.json' : 'enclosure/keys.csv'}`,
+    keys: hasDomes(slug) ? `hardware/${slug}/manual/prints.json` : `hardware/${slug.replace(/-se$/, '')}/enclosure/keys.csv`,
     firmware: board.map(side => slug.replaceAll('-', '_') + (side === 'solid' ? '' : `_${side}`)),
   };
 }

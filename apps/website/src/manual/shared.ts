@@ -11,9 +11,12 @@ export type Shared = {
 /** With MX switches, and so with the caps of the Pro keyboards. */
 export const isPro = (slug: string) => /-pro(-se)?$/.test(slug);
 
+/** With rubber domes. Its table is a list of the shared prints, which its case program writes. */
+export const hasDomes = (slug: string) => /-120(-se)?$/.test(slug);
+
 /** What a product takes of them, by its key table. */
 export function shared(slug: string, table: string): Shared[] {
-  if (slug.endsWith('-120')) return JSON.parse(table) as Shared[];
+  if (hasDomes(slug)) return JSON.parse(table) as Shared[];
   const wired = slug.endsWith('-se');
   const pro = isPro(slug);
   const sliders = slug.startsWith('split-') ? 2 : 1;

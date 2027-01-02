@@ -1,0 +1,302 @@
+---
+description: Drawings show how to build the Solid Keyboard 120 SE with rubber domes, contact foil and a printed case.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Lengths from '../Lengths.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Cutting from './keyboard-120/cutting.mdx';
+import Tools from './keyboard-120/wired-tools.mdx';
+import Open from './keyboard-120/open.mdx';
+import Trial from './keyboard-120/trial.mdx';
+import First from './keyboard-120/first.mdx';
+import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand and an arrow the direction](../solid-keyboard-120-se/legend.en.svg)
+
+## Warning
+
+<Cutting />
+
+## Part names
+
+![The USB-C port seen from the rear](../solid-keyboard-120-se/rear.svg)
+
+## Parts and tools
+
+![Keycaps, wires for wide keys, screws, deck, board and base](../solid-keyboard-120-se/case-parts.en.svg)
+
+<PartTable language={props.language} product="solid-keyboard-120-se" table="prints" />
+
+<PartTable language={props.language} product="solid-keyboard-120-se" table={0} />
+
+The assembled board includes the USB-C socket and the small parts. Nothing needs soldering.
+
+<Tools />
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`solid-keyboard-120-se-sls.zip`](../solid-keyboard-120-se-sls.zip) |
+| Cutting plan, full size | [`solid-keyboard-120-se-cut.pdf`](../solid-keyboard-120-se-cut.pdf) |
+| Board | [`solid-keyboard-120-se-board.zip`](../solid-keyboard-120-se-board.zip) |
+| Firmware | [`solid-keyboard-120-se-firmware.zip`](../solid-keyboard-120-se-firmware.zip) |
+
+## Take out the parts
+
+<Open product="solid-keyboard-120-se" />
+
+## Wires for the wide keys
+
+<Lengths language={props.language} product="solid-keyboard-120-se" />
+
+### Make the wires
+
+The drawings show the wire for <kbd>Ctrl</kbd>.
+
+1. ![A straight wire with two marks. 15 mm, 21 mm and 15 mm](../solid-keyboard-120/wire-piece.svg)
+
+   For each wire, cut a piece of 1.2 mm steel wire 29 mm longer than the width in the table. Make one mark 15 mm from the end and a second one further along by the width minus 1.2 mm.
+
+2. ![The pliers hold the wire at the first mark and the end is pressed against their side](../solid-keyboard-120/wire-first.svg)
+
+   Hold the wire between the marks, the edge of the pliers at the first mark. Press the end flat against the side of the pliers.
+
+3. ![The pliers at the second mark, 22.2 mm from the outside of the first arm](../solid-keyboard-120/wire-second.svg)
+
+   Measure from the outside of this arm to the second mark. It must be the width in the table. If not, move the mark. Bend the other end there in the same way.
+
+4. ![Callipers over the outsides of both arms read 23.4 mm](../solid-keyboard-120/wire-width.svg)
+
+   Measure over the outsides of both arms and subtract 1.2 mm. This is the width. If it is off by more than 0.3 mm, bend a new piece and move the second mark by the difference.
+
+5. ![Cutting both arms 10.9 mm from the outside of the bar](../solid-keyboard-120/wire-cut.svg)
+
+   Cut both arms 10.9 mm from the outside of the bar.
+
+6. ![The finished wire lying flat](../solid-keyboard-120/wire-flat.svg)
+
+   Lay the wire on a table. The bar and both arms must touch it.
+
+## Check the cutting plan
+
+Print [`solid-keyboard-120-se-cut.pdf`](../solid-keyboard-120-se-cut.pdf) on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure both lines on each page. They must be **100 mm**.
+
+Lay each layer on the print. If a dome or dot is more than 0.5 mm off its circle, do not cut. Dots without a circle do not matter.
+
+## Print the parts
+
+Print in PA12 nylon by SLS. The unit is mm. `x32` at the end of a file name means 32 copies. Print a file without an `x` once. Print the rest after this step and count what you already have.
+
+<Trial deck={<code>deck</code>} />
+
+## Order the board
+
+<Assembled order="the board download" finish="ENIG" layers={4} />
+
+Check 94 placements.
+
+### Check J1 in the preview
+
+![USB-C socket J1](../solid-keyboard-120-se/usb-c.svg)
+
+1. The mouth of the USB-C socket J1 must point over the rear edge.
+
+## Fix the nuts
+
+### Insert the case nuts
+
+![Lowering a nut beside its post, then sliding it into the slot](../solid-keyboard-120-se/case-nut.svg) ![The eight slots in the base](../solid-keyboard-120-se/nuts.svg)
+
+1. In the bare base, set a nut to the right of each of the eight posts. Slide each one to the left into its slot.
+
+## Install the firmware
+
+A new board with empty flash opens the drive automatically.
+
+### Install the firmware
+
+![USB-C and the BOOT button on the board](../solid-keyboard-120-se/boot.svg) ![The BOOT button](../solid-keyboard-120-se/button.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Hold BOOT, plug in USB, then let go.
+2. Copy `solid_keyboard_120_se.uf2` from [`solid-keyboard-120-se-firmware.zip`](../solid-keyboard-120-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Test the board
+
+![Touching a contact with the tweezers while the board is connected](../solid-keyboard-120-se/test.svg)
+
+1. Lay the board gold side up on a surface that does not conduct. Connect USB-C to the computer.
+2. Briefly bridge each gold contact with the metal tweezers. Check the key in a keyboard tester. Test <kbd>Fn</kbd> with a number key.
+3. Unplug the cable.
+
+## Fit the board in the base
+
+### Seat the board
+
+![Lowering the board into the base, port first](../solid-keyboard-120-se/board.svg)
+
+1. Turn the board gold side up. Tilt the front up slightly and guide the USB-C port into the rear opening.
+2. Lower the front until the board lies flat.
+
+## Check before cutting
+
+### Close the empty case
+
+![Lowering the deck onto the board without foil and rubber sheet](../solid-keyboard-120-se/empty.svg) ![The rear edge of the deck going under the teeth of the base](../solid-keyboard-120/teeth.svg)
+
+1. Hold the front edge up. Push the rear edge of the deck under the teeth of the base while you lower the front.
+2. Check that the seam is even all round. Take the deck off again, front edge first.
+
+### Lay the sheet in the deck
+
+![The uncut rubber sheet over the deck, which lies upside down](../solid-keyboard-120-se/whole.svg)
+
+1. Turn the deck over and lay the rubber sheet on it, **domes down**. Press it flat with your hand. The front row, <kbd>Caps Lock</kbd>, <kbd>Backspace</kbd> and the right <kbd>Shift</kbd> have no guide. Every dome of the large white part in the plan must sit in its guide. If one does not, do not cut.
+
+<First name="D" />
+
+## Cut the sheet and foils
+
+Cut all three layers along the dashed lines in the order of their numbers. The white parts stay. The case screws go through the round holes marked with a cross. The lines are the same for both keyboards.
+
+<div class="plan along"><div>
+
+**Korean K120**
+
+![The whole rubber sheet of the Korean K120 with the name of every key and the numbered cuts](../solid-keyboard-120/cut-korean.svg)
+
+**US K120**
+
+![The whole rubber sheet of the US K120 with the name of every key and the numbered cuts](../solid-keyboard-120/cut-us.svg)
+
+</div></div>
+
+All measures are in mm and start at the middle of a dome.
+
+### Cut the outline
+
+1. Lay one layer on the print, domes up and printed dots down. Centre the domes, dots and spacer holes in the circles and tape the corners.
+2. Cut out opening 1, then cut along line 2. Keep the right part for the single pieces.
+3. Cut the rear 3, the left side 4 and the front 5. Keep the front strip for the single pieces too.
+4. Trim the small rubber pegs flush.
+
+<div class="plan two">
+
+![The left part of the outline with its measures](../solid-keyboard-120/cut-left.svg)
+
+![The right part of the outline with its measures](../solid-keyboard-120/cut-right.svg)
+
+</div>
+
+### Cut the single pieces
+
+1. Cut out the 7 pieces marked 6, on all three layers. The name below each dome is the key it goes to, with L for left and R for right.
+2. Keep the three layers of each piece together with the names of its keys.
+
+<div class="plan">
+
+![The three shapes of the single pieces with their measures: a pair, a square and the piece for Fn with a corner cut off](../solid-keyboard-120/cut-pieces.svg)
+
+![The places of the single pieces on the board](../solid-keyboard-120-se/cut-places.svg)
+
+</div>
+
+### Cut the printed tracks
+
+Thin printed tracks join the dots of the contact foil. Cut them so that every dot stands alone.
+
+1. ![A piece of the contact foil. Thin tracks run from dot to dot](../solid-keyboard-120/track-whole.svg)
+
+   Take the spacer off and lay the contact foil with the printed side up.
+
+2. ![The knife runs along a ruler between two rows and crosses each track](../solid-keyboard-120/track-long.svg)
+
+   <div class="plan">
+
+   ![The contact foil with its dots. Thick lines between the rows show where to cut the tracks](../solid-keyboard-120/cut-scratch.svg)
+
+   </div>
+
+   Put a ruler on each thick line of the plan. Scratch lightly two or three times with the knife, only through the print, not through the foil.
+
+3. ![The knife cuts the track left between two dots of one row](../solid-keyboard-120/track-short.svg)
+
+   Find the tracks left between dots beside each other and cut them in the same way. Do the pieces with two domes too.
+
+4. ![Every track has a gap. The probes of the meter touch two dots beside each other](../solid-keyboard-120/track-check.svg)
+
+   Set the meter to resistance, to 200 kΩ if it has ranges. Hold the probes on two dots beside each other. The display must not change. Check every dot against the dots around it.
+
+<Contact />
+
+## Fit the foil and rubber sheet
+
+### Turn the foil over
+
+![The spacer taped to the foil, with the printed dot in the middle of its opening. Turn the pair over onto the copper contact](../solid-keyboard-120/foil.en.svg) ![The outlines and screw holes aligned with the board](../solid-keyboard-120-se/main-foil.svg)
+
+1. Turn the taped pair over and slide its rear edge under the teeth along the rear of the base. **The printed dots face down towards the copper. The spacer goes between the dots and the board.**
+2. Place the single pieces by the names of their keys. Centre each dot over its contact. Check that the gold shows evenly around each dot at the four corners and in the middle.
+
+<Edges />
+
+### Lay the rubber sheet
+
+![The sheet and the seven single pieces with domes up](../solid-keyboard-120-se/sheet.svg) ![The single pieces over their places on the board, with the names of their keys](../solid-keyboard-120-se/singles.svg)
+
+1. Lay the rubber sheet on the foil, **domes up**, with its rear edge under the teeth. Place each single piece over its dot by the name of its key.
+2. Check that all 60 domes sit over their dots and the screw holes are clear.
+
+## Close the case
+
+### Lower the deck
+
+![Lowering the deck at an angle, rear edge first](../solid-keyboard-120-se/close.svg) ![The rear edge of the deck going under the teeth of the base](../solid-keyboard-120/teeth.svg)
+
+1. Hold the front edge up. Push the rear edge of the deck under the teeth of the base while you lower the front.
+2. Check that every dome sits freely in its guide and no sheet edge is caught.
+
+### Insert the case screws
+
+![A screw entering the deck from above](../solid-keyboard-120-se/screw.svg) ![The eight screws. Start with the two marked positions](../solid-keyboard-120-se/screws.svg)
+
+1. Start with screws 1 and 2 in the drawing. Fit the other six from above.
+2. Tighten a little at a time, alternating sides, until the heads touch and the seam is even.
+
+## Fit the keycaps
+
+### Insert the wires
+
+![Where the five wires go](../solid-keyboard-120-se/bars.svg) ![Inserting the two arms from the front into the holes beside the guide](../solid-keyboard-120/bar.svg)
+
+1. Fit the wires before the keycaps. Slide both arms into the holes from the front. On both <kbd>Shift</kbd> keys, tilt the bar up first. Lower it onto the two posts as the arms go in.
+2. Check all five positions against the [wire table](#wires-for-the-wide-keys).
+
+### Press on the keycaps
+
+![The keycaps above the deck](../solid-keyboard-120-se/caps.svg) ![Pressing Ctrl onto its guide and over the wire](../solid-keyboard-120/cap.svg)
+
+1. Keep the keycaps sorted by file. The longer lips go along the heavy lines in the map. The bars on <kbd>F</kbd> and <kbd>J</kbd> face the front.
+2. Press each wide cap straight down. Press over both ends of its wire until both clips snap on. Check that both ends rise together.
+3. Press the other caps straight down onto their guides. Check every key in the middle and at both sides.
+
+<CapMap language={props.language} product="solid-keyboard-120-se" />
+
+<CapTable language={props.language} product="solid-keyboard-120-se" />
+
+## Check the keys
+
+### Try the keys
+
+![Pressing H, J and K one at a time](../solid-keyboard-120-se/keys-press.svg) ![The USB-C port connected to the computer](../solid-keyboard-120-se/usb.svg)
+
+1. Connect the keyboard to a computer without holding any keys. Test all the keys. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+2. Unplug the cable. If a key fails, check that its dot faces the copper and lines up with the dome. If an extra letter appears while you hold three keys, a printed track between two dots is not cut.
+
+How to use it is in the [user guide](../guide/).

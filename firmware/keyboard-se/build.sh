@@ -17,11 +17,11 @@ trap 'rm -r "$tmp"' EXIT
 cp -R app "$tmp/"
 (cd "$tmp" && git apply "$here/zmk.patch")
 west zephyr-export >/dev/null
-[ "$#" -gt 0 ] || set -- {air,pro}_{right,left,solid}
+[ "$#" -gt 0 ] || set -- {air,pro,120}_{right,left,solid}
 for name; do
     model=${name%_*}
     side=${name#*_}
-    case "$model" in air) title=Air ;; pro) title=Pro ;; *) exit 2 ;; esac
+    case "$model" in air) title=Air ;; pro) title=Pro ;; 120) title=120 ;; *) exit 2 ;; esac
     build=$out/build-$name
     mkdir -p "$build"
     common=$here/../common
@@ -34,14 +34,17 @@ for name; do
     test "$(grep -c '&key_physical_attrs' "$build/layout.overlay")" = "$count"
     grep -q "studio-row = <$row>" "$build/layout.overlay"
     grep -q "studio-col = <$col>" "$build/layout.overlay"
+    # The times of rubber domes, as on the 120 keyboards with a battery.
+    domes=
+    if [ "$model" = 120 ]; then domes=";$common/domes.conf"; fi
     extra=()
     case "$side" in
         right)
-            extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/split.conf;$board/right.conf;$common/studio.conf")
+            extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/split.conf;$board/right.conf;$common/studio.conf$domes")
             cat "$board/right.overlay" >> "$build/layout.overlay"
             ;;
-        solid) extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/solid.conf;$common/studio.conf" -DDTS_EXTRA_CPPFLAGS=-DSOLID_SE) ;;
-        left) extra=(-- "-DEXTRA_CONF_FILE=$board/split.conf" -DCONFIG_ZMK_USB=n) ;;
+        solid) extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/solid.conf;$common/studio.conf$domes" -DDTS_EXTRA_CPPFLAGS=-DSOLID_SE) ;;
+        left) extra=(-- "-DEXTRA_CONF_FILE=$board/split.conf$domes" -DCONFIG_ZMK_USB=n) ;;
         *) exit 2 ;;
     esac
     test -s "$out/$side.keymap"

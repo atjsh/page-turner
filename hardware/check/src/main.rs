@@ -142,7 +142,9 @@ enum Project {
     Wiring(Side),
     /// One board with all parts on it.
     Whole(Line, Side),
-    /// The wired Air on four layers, with hand-soldered sockets.
+    /// The same on a cable, on four layers.
+    Wired(Side),
+    /// The wired Air with hand-soldered sockets.
     AirSe(Side),
     ProSe(Side),
 }
@@ -161,6 +163,8 @@ impl Project {
             Self::ProSe(Side::Whole) => ("solid-keyboard-pro-se", "solid"),
             Self::ProSe(side) => ("split-keyboard-pro-se", side.name()),
             Self::AirSe(Side::Whole) => ("solid-keyboard-air-se", "solid"),
+            Self::Wired(Side::Whole) => ("solid-keyboard-120-se", "solid"),
+            Self::Wired(side) => ("split-keyboard-120-se", side.name()),
             Self::AirSe(side) => ("split-keyboard-air-se", side.name()),
         }
     }
@@ -351,7 +355,7 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
-        Project::AirSe(side) | Project::ProSe(side) => {
+        Project::Wired(side) | Project::AirSe(side) | Project::ProSe(side) => {
             let pins = schematic(&doc)?;
             let count = wired::check(
                 &doc,
@@ -413,6 +417,9 @@ fn main() -> Result<()> {
         Project::Whole(Line::Dome, Side::Left),
         Project::Whole(Line::Dome, Side::Right),
         Project::Whole(Line::Dome, Side::Whole),
+        Project::Wired(Side::Left),
+        Project::Wired(Side::Right),
+        Project::Wired(Side::Whole),
         Project::AirSe(Side::Left),
         Project::AirSe(Side::Right),
         Project::AirSe(Side::Whole),

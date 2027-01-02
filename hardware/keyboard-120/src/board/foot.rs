@@ -1,5 +1,7 @@
 //! Footprints. Drawn as one looks at the part, y to the rear; those of the underside are mirrored here, once.
 pub mod field;
+pub mod jack;
+pub mod round;
 pub mod socket;
 use crate::{P, Pass};
 use field::Field;
@@ -12,14 +14,24 @@ pub struct Pad {
     pub at: P,
     pub size: P,
 }
+/// A leg through a plated slot, with the copper round it.
+pub struct Slot {
+    pub n: &'static str,
+    pub at: P,
+    pub size: P,
+}
 #[derive(Default)]
 pub struct Foot {
     pub name: String,
+    /// Its library, if not that of this line.
+    pub library: &'static str,
     pub text: &'static str,
     /// Pads on the underside.
     pub pads: Vec<Pad>,
     /// Legs soldered into slots through the board, and the length of these, see `socket`.
     pub legs: Vec<(&'static str, P, f64)>,
+    /// The same with a size of its own for each.
+    pub slots: Vec<Slot>,
     /// Bare holes: x, y, width, depth.
     pub holes: Vec<[f64; 4]>,
     /// Lines of printing on the underside, and words.
@@ -283,12 +295,18 @@ pub fn xiao(symbol: &str, pins: Nets) -> Foot {
     })
 }
 
+/// From this distance to the hole that places the board, a hole needs more room along the case: from 25 to 0 °C
+/// nylon shrinks by 0.23 mm in 100 mm more than the board, and a place may be 0.3 mm off.
+pub const FAR: f64 = 100.;
 /// Hole for a screw of the case, or for the sleeve round it.
-pub fn screw(pass: Pass) -> Foot {
+pub fn screw(pass: Pass, far: bool) -> Foot {
     let (name, [w, h]) = match pass {
+        Pass::Loose if far => ("Sleeve_wide", [7.0, 6.2]),
+        Pass::Post if far => ("Post_wide", [7.0, 6.0]),
         Pass::Round => ("Sleeve", [5.8, 5.8]),
         Pass::Flat => ("Sleeve_slot", [6.4, 5.8]),
         Pass::Loose | Pass::Beside => ("Sleeve_loose", [6.2, 6.2]),
+        Pass::Post => ("Post", [6.0, 6.0]),
     };
     Foot {
         name: name.into(),

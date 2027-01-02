@@ -1,0 +1,38 @@
+---
+description: Connect the Solid Keyboard 120 SE, use Fn, change keys in ZMK Studio and update it over USB.
+---
+
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
+
+## Part names
+
+![The keyboard from the front. The Fn key is at the right end of the second row from the front](../solid-keyboard-120-se/front.svg)
+
+![The keyboard from the rear. The USB-C port is near its right end](../solid-keyboard-120-se/rear.svg)
+
+## Connect it
+
+### Connect by USB-C
+
+![The USB-C port of the keyboard joined to a laptop with a cable](../solid-keyboard-120-se/usb.svg)
+
+1. Connect the USB-C port to the computer.
+
+## The <kbd>Fn</kbd> key
+
+<Fn wired language={props.language} product="solid-keyboard-120-se" />
+
+## Change the keys
+
+<Studio wired />
+
+## Update the firmware
+
+### Copy the new firmware
+
+![Pressing Fn and B together](../solid-keyboard-120-se/fn-b.svg)
+
+1. Connect the keyboard to a computer with the USB cable.
+2. Hold <kbd>Fn</kbd> and press <kbd>B</kbd> for 3 seconds. A drive called `RPI-RP2` appears on the computer.
+3. From [`solid-keyboard-120-se-firmware.zip`](../solid-keyboard-120-se-firmware.zip), copy `solid_keyboard_120_se.uf2` to the drive. The drive disappears by itself when the copy is done.

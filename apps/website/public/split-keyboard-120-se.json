@@ -1,0 +1,1776 @@
+[
+  {
+    "id": "deck-L",
+    "name": "Deck",
+    "half": "L",
+    "size": [
+      137.062,
+      94.226,
+      10.962
+    ]
+  },
+  {
+    "id": "base-L",
+    "name": "Base",
+    "half": "L",
+    "size": [
+      136.633,
+      94.176,
+      14.551
+    ]
+  },
+  {
+    "id": "keycap-L00",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.0,
+      18.0,
+      7.991
+    ],
+    "key": "L00"
+  },
+  {
+    "id": "dome-L00",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L00"
+  },
+  {
+    "id": "keycap-L01",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "L01"
+  },
+  {
+    "id": "dome-L01",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L01"
+  },
+  {
+    "id": "keycap-L02",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "L02"
+  },
+  {
+    "id": "dome-L02",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L02"
+  },
+  {
+    "id": "keycap-L03",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "L03"
+  },
+  {
+    "id": "dome-L03",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L03"
+  },
+  {
+    "id": "keycap-L04",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "L04"
+  },
+  {
+    "id": "dome-L04",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L04"
+  },
+  {
+    "id": "keycap-L05",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "L05"
+  },
+  {
+    "id": "dome-L05",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L05"
+  },
+  {
+    "id": "keycap-L06",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "L06"
+  },
+  {
+    "id": "dome-L06",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L06"
+  },
+  {
+    "id": "keycap-L10",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      27.525,
+      18.007,
+      8.024
+    ],
+    "key": "L10"
+  },
+  {
+    "id": "dome-L10",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L10"
+  },
+  {
+    "id": "keycap-L11",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L11"
+  },
+  {
+    "id": "dome-L11",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L11"
+  },
+  {
+    "id": "keycap-L12",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L12"
+  },
+  {
+    "id": "dome-L12",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L12"
+  },
+  {
+    "id": "keycap-L13",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L13"
+  },
+  {
+    "id": "dome-L13",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L13"
+  },
+  {
+    "id": "keycap-L14",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L14"
+  },
+  {
+    "id": "dome-L14",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L14"
+  },
+  {
+    "id": "keycap-L15",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L15"
+  },
+  {
+    "id": "dome-L15",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L15"
+  },
+  {
+    "id": "keycap-L20",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      32.287,
+      18.007,
+      8.029
+    ],
+    "key": "L20"
+  },
+  {
+    "id": "dome-L20",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L20"
+  },
+  {
+    "id": "wire-L20",
+    "name": "Wire",
+    "half": "L",
+    "size": [
+      23.4,
+      11.184,
+      3.731
+    ],
+    "key": "L20",
+    "hinge": [
+      8.68,
+      -2.2
+    ]
+  },
+  {
+    "id": "keycap-L21",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L21"
+  },
+  {
+    "id": "dome-L21",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L21"
+  },
+  {
+    "id": "keycap-L22",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L22"
+  },
+  {
+    "id": "dome-L22",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L22"
+  },
+  {
+    "id": "keycap-L23",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L23"
+  },
+  {
+    "id": "dome-L23",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L23"
+  },
+  {
+    "id": "keycap-L24",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L24"
+  },
+  {
+    "id": "dome-L24",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L24"
+  },
+  {
+    "id": "keycap-L25",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L25"
+  },
+  {
+    "id": "dome-L25",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L25"
+  },
+  {
+    "id": "keycap-L30",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      41.812,
+      18.0,
+      8.042
+    ],
+    "key": "L30"
+  },
+  {
+    "id": "dome-L30",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L30"
+  },
+  {
+    "id": "wire-L30",
+    "name": "Wire",
+    "half": "L",
+    "size": [
+      32.2,
+      11.184,
+      3.731
+    ],
+    "key": "L30",
+    "hinge": [
+      8.68,
+      -2.2
+    ]
+  },
+  {
+    "id": "keycap-L31",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L31"
+  },
+  {
+    "id": "dome-L31",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L31"
+  },
+  {
+    "id": "keycap-L32",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L32"
+  },
+  {
+    "id": "dome-L32",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L32"
+  },
+  {
+    "id": "keycap-L33",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L33"
+  },
+  {
+    "id": "dome-L33",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L33"
+  },
+  {
+    "id": "keycap-L34",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L34"
+  },
+  {
+    "id": "dome-L34",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L34"
+  },
+  {
+    "id": "keycap-L35",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.0,
+      18.0,
+      7.991
+    ],
+    "key": "L35"
+  },
+  {
+    "id": "dome-L35",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L35"
+  },
+  {
+    "id": "keycap-L41",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "L41"
+  },
+  {
+    "id": "dome-L41",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L41"
+  },
+  {
+    "id": "keycap-L42",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      27.525,
+      18.0,
+      8.024
+    ],
+    "key": "L42"
+  },
+  {
+    "id": "dome-L42",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L42"
+  },
+  {
+    "id": "keycap-L44",
+    "name": "Keycap",
+    "half": "L",
+    "size": [
+      60.869,
+      18.0,
+      8.064
+    ],
+    "key": "L44"
+  },
+  {
+    "id": "dome-L44",
+    "name": "Dome",
+    "half": "L",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "L44"
+  },
+  {
+    "id": "wire-L44",
+    "name": "Wire",
+    "half": "L",
+    "size": [
+      51.8,
+      10.178,
+      6.249
+    ],
+    "key": "L44",
+    "hinge": [
+      8.18,
+      -4.6
+    ]
+  },
+  {
+    "id": "screw-L0",
+    "name": "Screw",
+    "half": "L",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-L0",
+    "name": "Nut",
+    "half": "L",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-L1",
+    "name": "Screw",
+    "half": "L",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-L1",
+    "name": "Nut",
+    "half": "L",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-L2",
+    "name": "Screw",
+    "half": "L",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-L2",
+    "name": "Nut",
+    "half": "L",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-L3",
+    "name": "Screw",
+    "half": "L",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-L3",
+    "name": "Nut",
+    "half": "L",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "foil-L",
+    "name": "Contact foil",
+    "half": "L",
+    "size": [
+      132.9,
+      90.125,
+      0.17
+    ]
+  },
+  {
+    "id": "sheet-L",
+    "name": "Rubber sheet",
+    "half": "L",
+    "size": [
+      132.9,
+      90.125,
+      0.3
+    ]
+  },
+  {
+    "id": "board-L",
+    "name": "Main board",
+    "half": "L",
+    "size": [
+      132.113,
+      89.25,
+      3.137
+    ]
+  },
+  {
+    "id": "service-L",
+    "name": "USB-C socket",
+    "half": "L",
+    "size": [
+      8.94,
+      7.35,
+      3.26
+    ]
+  },
+  {
+    "id": "link-L",
+    "name": "3.5 mm jack",
+    "half": "L",
+    "size": [
+      6.3,
+      14.0,
+      5.0
+    ]
+  },
+  {
+    "id": "deck-R",
+    "name": "Deck",
+    "half": "R",
+    "size": [
+      165.638,
+      94.2,
+      10.972
+    ]
+  },
+  {
+    "id": "base-R",
+    "name": "Base",
+    "half": "R",
+    "size": [
+      165.185,
+      94.153,
+      14.549
+    ]
+  },
+  {
+    "id": "keycap-R01",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R01"
+  },
+  {
+    "id": "dome-R01",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R01"
+  },
+  {
+    "id": "keycap-R02",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R02"
+  },
+  {
+    "id": "dome-R02",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R02"
+  },
+  {
+    "id": "keycap-R03",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R03"
+  },
+  {
+    "id": "dome-R03",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R03"
+  },
+  {
+    "id": "keycap-R04",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R04"
+  },
+  {
+    "id": "dome-R04",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R04"
+  },
+  {
+    "id": "keycap-R05",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R05"
+  },
+  {
+    "id": "dome-R05",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R05"
+  },
+  {
+    "id": "keycap-R06",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R06"
+  },
+  {
+    "id": "dome-R06",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R06"
+  },
+  {
+    "id": "keycap-R07",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.007,
+      18.0,
+      7.991
+    ],
+    "key": "R07"
+  },
+  {
+    "id": "dome-R07",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R07"
+  },
+  {
+    "id": "keycap-R08",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.0,
+      18.0,
+      7.991
+    ],
+    "key": "R08"
+  },
+  {
+    "id": "dome-R08",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R08"
+  },
+  {
+    "id": "keycap-R11",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R11"
+  },
+  {
+    "id": "dome-R11",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R11"
+  },
+  {
+    "id": "keycap-R12",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R12"
+  },
+  {
+    "id": "dome-R12",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R12"
+  },
+  {
+    "id": "keycap-R13",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R13"
+  },
+  {
+    "id": "dome-R13",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R13"
+  },
+  {
+    "id": "keycap-R14",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R14"
+  },
+  {
+    "id": "dome-R14",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R14"
+  },
+  {
+    "id": "keycap-R15",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R15"
+  },
+  {
+    "id": "dome-R15",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R15"
+  },
+  {
+    "id": "keycap-R16",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R16"
+  },
+  {
+    "id": "dome-R16",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R16"
+  },
+  {
+    "id": "keycap-R17",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R17"
+  },
+  {
+    "id": "dome-R17",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R17"
+  },
+  {
+    "id": "keycap-R18",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      27.525,
+      18.0,
+      8.024
+    ],
+    "key": "R18"
+  },
+  {
+    "id": "dome-R18",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R18"
+  },
+  {
+    "id": "keycap-R21",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R21"
+  },
+  {
+    "id": "dome-R21",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R21"
+  },
+  {
+    "id": "keycap-R22",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R22"
+  },
+  {
+    "id": "dome-R22",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R22"
+  },
+  {
+    "id": "keycap-R23",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R23"
+  },
+  {
+    "id": "dome-R23",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R23"
+  },
+  {
+    "id": "keycap-R24",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R24"
+  },
+  {
+    "id": "dome-R24",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R24"
+  },
+  {
+    "id": "keycap-R25",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R25"
+  },
+  {
+    "id": "dome-R25",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R25"
+  },
+  {
+    "id": "keycap-R26",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R26"
+  },
+  {
+    "id": "dome-R26",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R26"
+  },
+  {
+    "id": "keycap-R27",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      41.812,
+      18.0,
+      8.042
+    ],
+    "key": "R27"
+  },
+  {
+    "id": "dome-R27",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R27"
+  },
+  {
+    "id": "wire-R27",
+    "name": "Wire",
+    "half": "R",
+    "size": [
+      32.2,
+      11.184,
+      3.731
+    ],
+    "key": "R27",
+    "hinge": [
+      8.68,
+      -2.2
+    ]
+  },
+  {
+    "id": "keycap-R30",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.0,
+      18.0,
+      7.991
+    ],
+    "key": "R30"
+  },
+  {
+    "id": "dome-R30",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R30"
+  },
+  {
+    "id": "keycap-R31",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R31"
+  },
+  {
+    "id": "dome-R31",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R31"
+  },
+  {
+    "id": "keycap-R32",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R32"
+  },
+  {
+    "id": "dome-R32",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R32"
+  },
+  {
+    "id": "keycap-R33",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R33"
+  },
+  {
+    "id": "dome-R33",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R33"
+  },
+  {
+    "id": "keycap-R34",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R34"
+  },
+  {
+    "id": "dome-R34",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R34"
+  },
+  {
+    "id": "keycap-R35",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R35"
+  },
+  {
+    "id": "dome-R35",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R35"
+  },
+  {
+    "id": "keycap-R36",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      32.287,
+      18.0,
+      8.029
+    ],
+    "key": "R36"
+  },
+  {
+    "id": "dome-R36",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R36"
+  },
+  {
+    "id": "wire-R36",
+    "name": "Wire",
+    "half": "R",
+    "size": [
+      23.4,
+      11.184,
+      3.731
+    ],
+    "key": "R36",
+    "hinge": [
+      8.68,
+      -2.2
+    ]
+  },
+  {
+    "id": "keycap-R37",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.0,
+      18.0,
+      7.991
+    ],
+    "key": "R37"
+  },
+  {
+    "id": "dome-R37",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R37"
+  },
+  {
+    "id": "keycap-R40",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      89.427,
+      18.0,
+      8.064
+    ],
+    "key": "R40"
+  },
+  {
+    "id": "dome-R40",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R40"
+  },
+  {
+    "id": "wire-R40",
+    "name": "Wire",
+    "half": "R",
+    "size": [
+      67.2,
+      10.178,
+      6.249
+    ],
+    "key": "R40",
+    "hinge": [
+      8.18,
+      -4.6
+    ]
+  },
+  {
+    "id": "keycap-R42",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      27.525,
+      18.0,
+      8.024
+    ],
+    "key": "R42"
+  },
+  {
+    "id": "dome-R42",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R42"
+  },
+  {
+    "id": "keycap-R43",
+    "name": "Keycap",
+    "half": "R",
+    "size": [
+      18.006,
+      18.0,
+      7.991
+    ],
+    "key": "R43"
+  },
+  {
+    "id": "dome-R43",
+    "name": "Dome",
+    "half": "R",
+    "size": [
+      9.9,
+      9.9,
+      4.5
+    ],
+    "key": "R43"
+  },
+  {
+    "id": "screw-R0",
+    "name": "Screw",
+    "half": "R",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-R0",
+    "name": "Nut",
+    "half": "R",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-R1",
+    "name": "Screw",
+    "half": "R",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-R1",
+    "name": "Nut",
+    "half": "R",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-R2",
+    "name": "Screw",
+    "half": "R",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-R2",
+    "name": "Nut",
+    "half": "R",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-R3",
+    "name": "Screw",
+    "half": "R",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-R3",
+    "name": "Nut",
+    "half": "R",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "screw-R4",
+    "name": "Screw",
+    "half": "R",
+    "size": [
+      3.189,
+      3.2,
+      6.329
+    ]
+  },
+  {
+    "id": "nut-R4",
+    "name": "Nut",
+    "half": "R",
+    "size": [
+      3.695,
+      3.2,
+      1.3
+    ]
+  },
+  {
+    "id": "foil-R",
+    "name": "Contact foil",
+    "half": "R",
+    "size": [
+      161.638,
+      90.2,
+      0.17
+    ]
+  },
+  {
+    "id": "sheet-R",
+    "name": "Rubber sheet",
+    "half": "R",
+    "size": [
+      161.638,
+      90.2,
+      0.3
+    ]
+  },
+  {
+    "id": "board-R",
+    "name": "Main board",
+    "half": "R",
+    "size": [
+      160.688,
+      90.1,
+      3.137
+    ]
+  },
+  {
+    "id": "socket-R",
+    "name": "USB-C socket",
+    "half": "R",
+    "size": [
+      8.94,
+      7.35,
+      3.26
+    ]
+  },
+  {
+    "id": "link-R",
+    "name": "3.5 mm jack",
+    "half": "R",
+    "size": [
+      6.3,
+      14.0,
+      5.0
+    ]
+  }
+]

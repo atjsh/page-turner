@@ -1,0 +1,376 @@
+---
+description: Drawings show how to build the Split Keyboard 120 SE with rubber domes, contact foil and a printed case.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Lengths from '../Lengths.astro';
+import Assembled from './keyboard/assembled.mdx';
+import Cutting from './keyboard-120/cutting.mdx';
+import Open from './keyboard-120/open.mdx';
+import Trial from './keyboard-120/trial.mdx';
+import First from './keyboard-120/first.mdx';
+import Contact from './keyboard-120/contact.mdx';
+import Edges from './keyboard-120/edges.mdx';
+
+## Legend
+
+![A thick outline marks the part in hand and an arrow the direction](../split-keyboard-120-se/legend.en.svg)
+
+## Warning
+
+<Cutting />
+
+## Part names
+
+![Rear view with a 3.5 mm jack on each half and USB-C on the right half](../split-keyboard-120-se/rear.en.svg)
+
+## Parts and tools
+
+![Keycaps, wires for wide keys, screws, deck, board and base](../split-keyboard-120-se/case-parts.en.svg)
+
+<PartTable language={props.language} product="split-keyboard-120-se" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-120-se" table={0} />
+
+The assembled boards include the jacks, USB-C sockets and small parts. Nothing needs soldering.
+
+| Picture | Tool or material | Use |
+|---|---|---|
+| ![](../common/screwdriver.svg) | Long PH1 screwdriver and a small Phillips screwdriver with a shank up to 3 mm | Opening the case and tightening screws |
+| ![](../solid-keyboard-120/part-donor.svg) | One Logitech K120 | Rubber sheet, upper contact foil and spacer |
+| ![](../common/ruler.svg) | Ruler and callipers | Checking the drawings and wires |
+| ![](../common/knife.svg) | Knife, cutting mat and scissors | Cutting the layers and cutting the printed tracks |
+| ![](../common/tape.svg) | Thin clear tape | Holding the layers together |
+| ![](../solid-keyboard-120/part-steel.svg) | 1 m of 1.2 mm steel wire and flat-nose pliers | Wires of the wide keys |
+| ![](../common/cutters.svg) | Cutters rated for steel wire | Trimming the arms |
+| ![](../common/tweezers.svg) | Metal tweezers | Holding small parts and bridging contacts |
+| ![](../common/multimeter.svg) | Multimeter | Checking resistance |
+| ![](../common/cable.svg) | USB-C data cable | Connecting to a computer |
+| ![](../split-keyboard-120-se/cable.svg) | Straight-through four-pole 3.5 mm cable (TRRS), plug bodies up to 10 mm across | Joining the halves |
+
+## Files
+
+| Contents | File |
+|---|---|
+| SLS prints | [`split-keyboard-120-se-sls.zip`](../split-keyboard-120-se-sls.zip) |
+| Cutting plan, full size | [`split-keyboard-120-se-cut.pdf`](../split-keyboard-120-se-cut.pdf) |
+| Left board | [`split-keyboard-120-se-left-board.zip`](../split-keyboard-120-se-left-board.zip) |
+| Right board | [`split-keyboard-120-se-right-board.zip`](../split-keyboard-120-se-right-board.zip) |
+| Firmware | [`split-keyboard-120-se-firmware.zip`](../split-keyboard-120-se-firmware.zip) |
+
+## Take out the parts
+
+<Open product="split-keyboard-120-se" split />
+
+## Wires for the wide keys
+
+<Lengths language={props.language} product="split-keyboard-120-se" />
+
+### Make the wires
+
+The drawings show the wire for <kbd>Ctrl</kbd>.
+
+1. ![A straight wire with two marks. 15 mm, 21 mm and 15 mm](../solid-keyboard-120/wire-piece.svg)
+
+   For each wire, cut a piece of 1.2 mm steel wire 29 mm longer than the width in the table. Make one mark 15 mm from the end and a second one further along by the width minus 1.2 mm.
+
+2. ![The pliers hold the wire at the first mark and the end is pressed against their side](../solid-keyboard-120/wire-first.svg)
+
+   Hold the wire between the marks, the edge of the pliers at the first mark. Press the end flat against the side of the pliers.
+
+3. ![The pliers at the second mark, 22.2 mm from the outside of the first arm](../solid-keyboard-120/wire-second.svg)
+
+   Measure from the outside of this arm to the second mark. It must be the width in the table. If not, move the mark. Bend the other end there in the same way.
+
+4. ![Callipers over the outsides of both arms read 23.4 mm](../solid-keyboard-120/wire-width.svg)
+
+   Measure over the outsides of both arms and subtract 1.2 mm. This is the width. If it is off by more than 0.3 mm, bend a new piece and move the second mark by the difference.
+
+5. ![Cutting both arms 10.9 mm from the outside of the bar](../solid-keyboard-120/wire-cut.svg)
+
+   Cut both arms 10.9 mm from the outside of the bar.
+
+6. ![The finished wire lying flat](../solid-keyboard-120/wire-flat.svg)
+
+   Lay the wire on a table. The bar and both arms must touch it.
+
+## Check the cutting plan
+
+Print [`split-keyboard-120-se-cut.pdf`](../split-keyboard-120-se-cut.pdf) on A4 paper in landscape at **100%**. Turn off scaling to fit. Measure both lines on each page. They must be **100 mm**.
+
+Lay each layer on the print. If a dome or dot is more than 0.5 mm off its circle, do not cut. Dots without a circle do not matter.
+
+## Print the parts
+
+Print in PA12 nylon by SLS. The unit is mm. `x32` at the end of a file name means 32 copies. Print a file without an `x` once. Print the rest after this step and count what you already have.
+
+<Trial deck={<code>left-deck</code>} />
+
+## Order the boards
+
+The left and right boards are separate orders.
+
+<Assembled order="each of the two board downloads" finish="ENIG" layers={4} />
+
+Check 98 placements on the right and 76 on the left.
+
+### Right: check J2 in the preview
+
+![3.5 mm jack J2](../split-keyboard-120-se/r-jack.svg)
+
+1. The mouth of the 3.5 mm jack J2 must point over the rear edge.
+
+### Right: check J1 in the preview
+
+![USB-C socket J1](../split-keyboard-120-se/r-usb.svg)
+
+1. The mouth of the USB-C socket J1 must point over the rear edge.
+
+### Left: check J1 in the preview
+
+![3.5 mm jack J1](../split-keyboard-120-se/l-jack.svg)
+
+1. The mouth of the 3.5 mm jack J1 must point over the rear edge.
+
+### Left: check J2 in the preview
+
+![USB-C socket J2](../split-keyboard-120-se/l-usb.svg)
+
+1. The mouth of the USB-C socket J2 must point towards the rear edge.
+
+## Fix the nuts
+
+### Insert the case nuts
+
+![Lowering a nut beside its post, then sliding it into the slot](../split-keyboard-120-se/l-case-nut.svg) ![The four slots in the left base](../split-keyboard-120-se/l-nuts.svg) ![The five slots in the right base](../split-keyboard-120-se/r-nuts.svg)
+
+1. In the bare bases, set a nut to the right of each post, four in the left half and five in the right. Slide each one to the left into its slot.
+
+## Install the firmware
+
+Keep the boards separate. Connect only the board you are updating. A new board with empty flash opens the drive automatically.
+
+### Right: install the firmware
+
+![USB-C and the BOOT button on the right board](../split-keyboard-120-se/r-boot.svg) ![The BOOT button](../split-keyboard-120-se/r-button.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Hold BOOT, plug in USB, then let go.
+2. Copy `split_keyboard_120_se_right.uf2` from [`split-keyboard-120-se-firmware.zip`](../split-keyboard-120-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Left: install the firmware
+
+![USB-C and the BOOT button on the left board](../split-keyboard-120-se/l-boot.svg) ![The BOOT button](../split-keyboard-120-se/l-button.svg)
+
+1. Plug in USB. If the drive does not appear, unplug USB. Hold BOOT, plug in USB, then let go.
+2. Copy `split_keyboard_120_se_left.uf2` from [`split-keyboard-120-se-firmware.zip`](../split-keyboard-120-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts. Unplug USB.
+
+### Test both boards
+
+![Cable connections on both boards](../split-keyboard-120-se/test.svg)
+
+1. Lay the boards gold side up on a surface that does not conduct. Join them with the 3.5 mm cable and connect the right USB-C port to the computer. Either cable can go in first.
+2. Briefly bridge each gold contact with the metal tweezers. Check the key in a keyboard tester. Test <kbd>Fn</kbd> with a number key.
+3. Unplug both cables.
+
+## Fit the boards in the bases
+
+### Left: seat the board
+
+![Lowering the left board into the base, jack first](../split-keyboard-120-se/l-board.svg)
+
+1. Turn the left board gold side up. Tilt the front up slightly and guide the 3.5 mm jack into the rear opening.
+2. Lower the front until the board lies flat.
+
+### Right: seat the board
+
+![Lowering the right board into the base, ports first](../split-keyboard-120-se/r-board.svg)
+
+1. Seat the right board in the same way. Guide the jack and the USB-C port into the rear openings together.
+
+## Check before cutting
+
+### Close the empty case
+
+![Lowering the left deck onto the board without foil and rubber sheet](../split-keyboard-120-se/l-empty.svg) ![The rear edge of the deck going under the teeth of the base](../solid-keyboard-120/teeth.svg)
+
+1. Hold the front edge up. Push the rear edge of the deck under the teeth of the base while you lower the front.
+2. Check that the seam is even all round. Take the deck off again, front edge first. Do the same with the other half.
+
+### Lay the sheet in the decks
+
+![The uncut rubber sheet over the left deck, which lies upside down](../split-keyboard-120-se/l-whole.svg)
+
+1. Turn the left deck over and lay the rubber sheet on it, **domes down**. Press it flat with your hand. The front row, <kbd>Caps Lock</kbd>, <kbd>Y</kbd> and <kbd>H</kbd> have no guide. Every dome of its white part in the plan must sit in its guide. If one does not, do not cut.
+2. Do the same with the right deck. There the front row, <kbd>Backspace</kbd>, the right <kbd>Shift</kbd>, <kbd>6</kbd> and <kbd>G</kbd> have no guide.
+
+<First name="J" split wired />
+
+## Cut the sheet and foils
+
+Cut all three layers along the dashed lines in the order of their numbers. The white parts stay. The case screws go through the round holes marked with a cross. The lines are the same for both keyboards.
+
+<div class="plan along"><div>
+
+**Korean K120**
+
+![The whole rubber sheet of the Korean K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-korean.svg)
+
+**US K120**
+
+![The whole rubber sheet of the US K120 with the name of every key and the numbered cuts](../split-keyboard-120/cut-us.svg)
+
+</div></div>
+
+All measures are in mm and start at the middle of a dome.
+
+### Cut the outline
+
+1. Lay one layer on the print, domes up and printed dots down. Centre the domes, dots and spacer holes in the circles and tape the corners.
+2. Cut out opening 1, then cut along line 2. Keep the right part for the single pieces.
+3. Cut the rear 3, the left side 4 and the front 5. Keep the front strip for the single pieces too.
+4. Trim the small rubber pegs flush.
+
+<div class="plan two">
+
+![The left part of the outline with its measures](../split-keyboard-120/cut-left.svg)
+
+![The right part of the outline with its measures](../split-keyboard-120/cut-right.svg)
+
+</div>
+
+### Separate the halves
+
+![The line between the halves with its measures](../split-keyboard-120/cut-halves.svg) ![The two flat corners in the front edge with their measures](../split-keyboard-120/cut-wedge.svg)
+
+1. Cut along line 6.
+
+### Cut the single pieces
+
+1. Cut out the 9 pieces marked 7, on all three layers. The name below each dome is the key it goes to, with L for left and R for right.
+2. Keep the three layers of each piece together with the names of its keys.
+
+<div class="plan">
+
+![The three shapes of the single pieces with their measures: a pair, a square and the piece for Fn with a corner cut off](../split-keyboard-120/cut-pieces.svg)
+
+![The places of the single pieces on the two boards](../split-keyboard-120-se/cut-places.svg)
+
+</div>
+
+### Cut the printed tracks
+
+Thin printed tracks join the dots of the contact foil. Cut them so that every dot stands alone.
+
+1. ![A piece of the contact foil. Thin tracks run from dot to dot](../solid-keyboard-120/track-whole.svg)
+
+   Take the spacer off and lay the contact foil with the printed side up.
+
+2. ![The knife runs along a ruler between two rows and crosses each track](../solid-keyboard-120/track-long.svg)
+
+   <div class="plan">
+
+   ![The contact foil with its dots. Thick lines between the rows show where to cut the tracks](../split-keyboard-120/cut-scratch.svg)
+
+   </div>
+
+   Put a ruler on each thick line of the plan. Scratch lightly two or three times with the knife, only through the print, not through the foil.
+
+3. ![The knife cuts the track left between two dots of one row](../solid-keyboard-120/track-short.svg)
+
+   Find the tracks left between dots beside each other and cut them in the same way. Do the pieces with two domes too.
+
+4. ![Every track has a gap. The probes of the meter touch two dots beside each other](../solid-keyboard-120/track-check.svg)
+
+   Set the meter to resistance, to 200 kΩ if it has ranges. Hold the probes on two dots beside each other. The display must not change. Check every dot against the dots around it.
+
+<Contact />
+
+## Fit the foil and rubber sheet
+
+### Turn the foil over
+
+![The spacer taped to the foil, with the printed dot in the middle of its opening. Turn the pair over onto the copper contact](../solid-keyboard-120/foil.en.svg) ![The outlines and screw holes aligned with both boards](../split-keyboard-120-se/main-foil.svg)
+
+1. Turn the taped pair over and slide its rear edge under the teeth along the rear of the base. **The printed dots face down towards the copper. The spacer goes between the dots and the board.**
+2. Place the single pieces by the names of their keys. Centre each dot over its contact. Check that the gold shows evenly around each dot at the four corners and in the middle.
+
+<Edges />
+
+### Left: lay the rubber sheet
+
+![The left sheet and three single pieces with domes up](../split-keyboard-120-se/l-sheet.svg) ![The single pieces over their places on both boards, with the names of their keys](../split-keyboard-120-se/singles.svg)
+
+1. Lay the rubber sheet on the foil, **domes up**, with its rear edge under the teeth. Place the three single pieces by the names of their keys.
+2. Check that all 28 domes sit over their dots and the screw holes are clear.
+
+### Right: lay the rubber sheet
+
+![The right sheet and six single pieces with domes up](../split-keyboard-120-se/r-sheet.svg) ![The single pieces over their places on both boards, with the names of their keys](../split-keyboard-120-se/singles.svg)
+
+1. Lay the rubber sheet on the foil, **domes up**, with its rear edge under the teeth. Place the six single pieces by the names of their keys.
+2. Check that all 34 domes sit over their dots and the screw holes are clear.
+
+## Close the case
+
+### Left: lower the deck
+
+![Lowering the left deck at an angle, rear edge first](../split-keyboard-120-se/l-close.svg) ![The rear edge of the deck going under the teeth of the base](../solid-keyboard-120/teeth.svg)
+
+1. Hold the front edge up. Push the rear edge of the deck under the teeth of the base while you lower the front.
+2. Check that every dome sits freely in its guide and no sheet edge is caught.
+
+### Right: lower the deck
+
+![Lowering the right deck at an angle, rear edge first](../split-keyboard-120-se/r-close.svg) ![The rear edge of the deck going under the teeth of the base](../solid-keyboard-120/teeth.svg)
+
+1. Lower the right deck in the same way and check the domes and sheet edges.
+
+### Insert the case screws
+
+![A screw entering the deck from above](../split-keyboard-120-se/l-screw.svg) ![The four screws of the left half. Start with the two marked positions](../split-keyboard-120-se/l-screws.svg) ![The five screws of the right half. Start with the two marked positions](../split-keyboard-120-se/r-screws.svg)
+
+1. On each half, start with screws 1 and 2 in the drawing. Fit the others from above.
+2. Tighten a little at a time, alternating sides, until the heads touch and the seam is even.
+
+## Fit the keycaps
+
+### Insert the wires
+
+![Where the three wires of the left half go](../split-keyboard-120-se/l-bars.svg) ![Where the three wires of the right half go](../split-keyboard-120-se/r-bars.svg) ![Inserting the two arms from the front into the holes beside the guide](../solid-keyboard-120/bar.svg)
+
+1. Fit the wires before the keycaps. Slide both arms into the holes from the front. On both <kbd>Shift</kbd> keys, tilt the bar up first. Lower it onto the two posts as the arms go in.
+2. Check all six positions against the [wire table](#wires-for-the-wide-keys).
+
+### Press on the left keycaps
+
+![The keycaps above the left deck](../split-keyboard-120-se/l-caps.svg) ![Pressing Ctrl onto its guide and over the wire](../solid-keyboard-120/cap.svg)
+
+1. Keep the keycaps sorted by file. The longer lips go along the heavy lines in the map. The bar on <kbd>F</kbd> faces the front.
+2. Press each wide cap straight down. Press over both ends of its wire until both clips snap on. Check that both ends rise together.
+3. Press the other caps straight down onto their guides. Check every key in the middle and at both sides.
+
+<CapMap language={props.language} product="split-keyboard-120-se" half="L" />
+
+### Press on the right keycaps
+
+![The keycaps above the right deck](../split-keyboard-120-se/r-caps.svg)
+
+1. Press on the right keycaps in the same way. The bar on <kbd>J</kbd> faces the front.
+
+<CapMap language={props.language} product="split-keyboard-120-se" half="R" />
+
+<CapTable language={props.language} product="split-keyboard-120-se" />
+
+## Check the keys
+
+### Try the keys
+
+![Pressing H, J and K one at a time](../split-keyboard-120-se/keys-press.svg) ![The two halves joined and the right half connected to the computer](../split-keyboard-120-se/usb-both.svg)
+
+1. Join the halves with the 3.5 mm cable and connect the right half to the computer by USB-C without holding any keys. Either cable can go in first.
+2. Test all the keys on both halves. Hold <kbd>Fn</kbd> and press <kbd>7</kbd> to check <kbd>F7</kbd>.
+3. Unplug the cables. If a key fails, check that its dot faces the copper and lines up with the dome. If an extra letter appears while you hold three keys, a printed track between two dots is not cut.
+
+How to use it is in the [user guide](../guide/).

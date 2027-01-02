@@ -1,0 +1,38 @@
+---
+description: 솔리드 키보드 120 SE를 연결하고 Fn과 ZMK Studio를 쓰고 펌웨어를 바꾸는 방법입니다.
+---
+
+import Fn from './keyboard/fn.mdx';
+import Studio from './keyboard/studio.mdx';
+
+## 각부 명칭
+
+![앞에서 본 키보드. Fn 키는 앞에서 두 번째 줄의 오른쪽 끝에 있음](../solid-keyboard-120-se/front.svg)
+
+![뒤에서 본 키보드. USB-C는 키보드 오른쪽 끝 가까이에 있음](../solid-keyboard-120-se/rear.svg)
+
+## 연결하기
+
+### USB-C로 연결하기
+
+![키보드의 USB-C를 케이블로 노트북에 연결한 그림](../solid-keyboard-120-se/usb.svg)
+
+1. USB-C를 컴퓨터에 연결하세요.
+
+## <kbd>Fn</kbd> 키
+
+<Fn wired language={props.language} product="solid-keyboard-120-se" />
+
+## 키 바꾸기
+
+<Studio wired />
+
+## 펌웨어 바꾸기
+
+### 새 펌웨어 복사하기
+
+![Fn과 B를 함께 누르는 그림](../solid-keyboard-120-se/fn-b.svg)
+
+1. 키보드를 USB 케이블로 컴퓨터에 연결하세요.
+2. <kbd>Fn</kbd>을 누른 채 <kbd>B</kbd>를 3초 동안 누르세요. 컴퓨터에 `RPI-RP2` 드라이브가 나타납니다.
+3. [`solid-keyboard-120-se-firmware.zip`](../../../solid-keyboard-120-se/solid-keyboard-120-se-firmware.zip)에서 `solid_keyboard_120_se.uf2`를 드라이브에 복사하세요. 복사가 끝나면 드라이브가 저절로 사라집니다.

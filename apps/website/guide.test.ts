@@ -14,7 +14,7 @@ const minutes = (file: string) => Number(read(file).match(/^CONFIG_ZMK_IDLE_SLEE
 const assembled = ['solid-keyboard-pro', 'split-keyboard-pro', 'solid-keyboard-120', 'split-keyboard-120'].filter(slug => existsSync(new URL(`src/manual/en/${slug}.mdx`, import.meta.url)));
 const wireless = ['split-keyboard-air', 'solid-keyboard-air', ...assembled];
 
-const wired = ['split-keyboard-air-se', 'solid-keyboard-air-se', 'split-keyboard-pro-se', 'solid-keyboard-pro-se'];
+const wired = ['split-keyboard-120-se', 'solid-keyboard-120-se', 'split-keyboard-air-se', 'solid-keyboard-air-se', 'split-keyboard-pro-se', 'solid-keyboard-pro-se'];
 const keyboards = [...wireless, ...wired];
 
 // Both keyboards have the same keymap, only the Split Keyboard Air has some keys twice.

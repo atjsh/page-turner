@@ -103,7 +103,12 @@ const PRINTED: [&str; 6] = [
 impl Half<'_> {
     /// The names of its parts.
     fn parts(&self, names: &[&str]) -> Vec<String> {
-        let board = if self.mark == "R" { "Port" } else { "Power" };
+        let own = format!("{}/PCB", self.mark);
+        let board = match self.mark {
+            _ if self.wired => &own[..],
+            "R" => "Port",
+            _ => "Power",
+        };
         let own = |n: &&str| match n.strip_prefix("@Outlet") {
             Some(rest) => (self.mark == "R").then(|| format!("Outlet{rest}")),
             None => Some(n.replace("@Board", board).replace('@', self.mark)),
@@ -623,7 +628,7 @@ fn notes(halves: bool, switch: Switch, magnet: bool) -> Vec<Words> {
 }
 
 /// The same for a keyboard without cells.
-fn wired_notes(halves: bool, switch: Switch) -> Vec<Words> {
+fn wired_notes(halves: bool, switch: Switch, magnet: bool) -> Vec<Words> {
     let (wide, high, travel) = (mm(PLUG_WIDE), mm(PLUG_HIGH), mm(switch.travel));
     let mut out = vec![
         words(
@@ -642,6 +647,8 @@ fn wired_notes(halves: bool, switch: Switch) -> Vec<Words> {
             &format!("3.5 mm 4극 플러그 2곳. 몸체 지름은 최대 {link}입니다."),
         );
         out.insert(0, plugs);
+    }
+    if halves && magnet {
         out.push(words(
             "Magnet place, one under each half. No other metal between it and the stand.",
             "자석 자리, 양쪽에 하나씩. 거치대와의 사이에 다른 금속이 없어야 합니다.",

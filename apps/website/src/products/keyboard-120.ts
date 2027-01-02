@@ -46,3 +46,14 @@ export const viewer = {
   stems: {},
   travel: 3.2,
 } satisfies Partial<Viewer>;
+
+// A wired one has nothing in its base but the board, and the nuts stay there. The screws leave on their own, before the deck.
+const only: Record<string, Track> = { ...tracks, 'USB-C socket': board, '3.5 mm jack': board };
+only.Screw = { keys: [[1.05, 0, 0, 0, 0], [1.5, 1080, 0, 0, 16], [2.4, 1080, 0, 0, 16], ...deck.keys.slice(1).map(([at, , , , height]): Key => [at, 1080, 0, 0, height + 16])] };
+/** The same without batteries. */
+export const wired = {
+  ...viewer,
+  order: [['Keycap'], ['Screw'], ['Deck', 'Wire'], ['Rubber sheet', 'Dome', 'Contact foil']],
+  nudges: { ...viewer.nudges, Screw: [1.05, 1.15] },
+  track: ({ name }) => only[name],
+} satisfies Partial<Viewer>;

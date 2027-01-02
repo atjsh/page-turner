@@ -122,7 +122,7 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
             },
         ],
         notes: if h.wired {
-            wired_notes(false, switch)
+            wired_notes(false, switch, false)
         } else {
             notes(false, switch, false)
         },
@@ -132,7 +132,8 @@ pub fn solid(m: &Model, product: Words, switch: Switch, state: String) -> Result
         book.sheets.remove(4);
     }
     if domes {
-        book.sheets.splice(7..7, line120::sheets(false));
+        let keys = book.sheets.len() - 2;
+        book.sheets.splice(keys..keys, line120::sheets(false));
     }
     Ok(book)
 }

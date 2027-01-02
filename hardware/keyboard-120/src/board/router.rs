@@ -2,11 +2,12 @@
 use super::{
     Board, POST,
     foot::socket,
-    pcb::{GAP, POWER, SIGNAL, VIA},
+    pcb::{VIA, rules},
+    planes,
 };
 use crate::P;
 use anyhow::Result;
-use keyboard_pro::board::router::{Tracks, session};
+use keyboard_pro::board::router::{Tracks, Wire, session};
 use std::{collections::BTreeMap, fmt::Write};
 
 /// Nets with wide tracks.
@@ -18,13 +19,24 @@ const LEAD: f64 = 0.24;
 /// The router keeps 0.10 more than its boundary.
 const INSET: f64 = 0.25;
 /// Radius without copper round a screw.
-const SCREW: f64 = 3.5;
+pub const SCREW: f64 = 3.5;
+/// Half a rib of the case, and the copper of a via.
+pub const RIB: f64 = 0.9;
 const SIDES: [&str; 2] = ["F.Cu", "B.Cu"];
 
+/// The same on a board of four layers, where the planes bring the supply and the ground to every pad.
+const WIDE_FOUR: [&str; 7] = ["5V", "FEED", "OUT", "RING2", "SERVICE", "VBUS1", "VBUS2"];
+
+fn wide(b: &Board) -> &'static [&'static str] {
+    match b.design.wired() {
+        Some(_) => &WIDE_FOUR,
+        None => &WIDE,
+    }
+}
 /// Those of a board.
 pub fn power<'b>(b: &'b Board) -> impl Iterator<Item = &'static str> + use<'b> {
     let has = |n: &&str| b.parts.iter().any(|p| p.nets.values().any(|v| v == n));
-    WIDE.into_iter().filter(has)
+    wide(b).iter().copied().filter(has)
 }
 
 fn um(v: f64) -> i64 {
@@ -52,8 +64,10 @@ fn boundary(edge: &[P]) -> Vec<P> {
 
 /// Areas without tracks: antenna, XIAO, holes, posts and the seats of the domes.
 fn keepouts(b: &Board) -> Result<String> {
+    let gap = rules(b).gap;
     let mut s = String::new();
-    for (name, layer, [x, x2, y, y2]) in [("a", "F.Cu", b.antenna), ("m", "B.Cu", b.under)] {
+    let module = b.module.into_iter().flatten();
+    for ((name, layer), [x, x2, y, y2]) in [("a", "F.Cu"), ("m", "B.Cu")].into_iter().zip(module) {
         let [x, y, x2, y2] = [x, y, x2, y2].map(um);
         writeln!(s, "  (keepout {name} (rect {layer} {x} {y} {x2} {y2}))")?;
     }
@@ -61,7 +75,7 @@ fn keepouts(b: &Board) -> Result<String> {
         let screw = p.id.starts_with('H');
         p.foot.holes.iter().map(move |h| {
             let r = if screw {
-                (SCREW - GAP).max(h[2] / 2. + 0.4)
+                (SCREW - gap).max(h[2] / 2. + 0.4)
             } else {
                 h[2] / 2. + 0.1
             };
@@ -74,17 +88,60 @@ fn keepouts(b: &Board) -> Result<String> {
             writeln!(s, "  (keepout h{i}{l} (circle {l} {}))", circle(p, r))?;
         }
     }
-    for (i, k) in b.keys.iter().enumerate() {
+    let posts = b.keys.iter().enumerate();
+    for (i, k) in posts.filter(|_| b.design.wired().is_none()) {
         let post = circle(k.at, POST);
         writeln!(s, "  (via_keepout p{i} (circle B.Cu {post}))")?;
     }
+    // None over the ribs of the case under the rows.
+    if b.design.wired().is_some() {
+        let rows = BTreeMap::from_iter(b.keys.iter().map(|k| (um(k.at[1]), k.at[1])));
+        for (i, y) in rows.into_values().enumerate() {
+            let side = b.edge.iter().map(|p| p[0]);
+            let (x, x2) = (
+                side.clone().fold(f64::MAX, f64::min),
+                side.fold(0., f64::max),
+            );
+            let [x, y, x2, y2] = [x, y - RIB, x2, y + RIB].map(um);
+            writeln!(s, "  (via_keepout r{i} (rect B.Cu {x} {y} {x2} {y2}))")?;
+        }
+    }
     for (i, p) in b.parts.iter().enumerate() {
         if let Some(f) = &p.foot.field {
-            let seat = circle(p.at, f.seat - GAP);
+            let seat = circle(p.at, f.seat - gap);
             writeln!(s, "  (keepout f{i} (circle F.Cu {seat}))")?;
         }
     }
     Ok(s)
+}
+
+/// Names of pads for the router, see `planes`.
+type Names = BTreeMap<(String, usize), String>;
+
+/// The leads of the contact fields outside their seats, and the vias of the short ones as pieces without a length.
+pub fn leads(b: &Board) -> Vec<Wire> {
+    let gap = rules(b).gap;
+    let mut out = vec![];
+    for p in &b.parts {
+        for f in p.foot.field.iter() {
+            for (n, comb) in ["1", "2"].into_iter().zip(&f.combs) {
+                let a = *comb[0].path.last().expect("a lead");
+                let (from, width) = if f.vias.iter().any(|v| v.1 == a) {
+                    (a, VIA[0])
+                } else {
+                    ([0., a[1].signum() * (f.seat - gap)], LEAD)
+                };
+                out.push(Wire {
+                    net: p.nets[n].clone(),
+                    layer: "F.Cu".into(),
+                    width,
+                    from: p.place(from),
+                    to: p.place(a),
+                });
+            }
+        }
+    }
+    out
 }
 
 #[derive(Default)]
@@ -95,13 +152,14 @@ struct Library<'a> {
     leads: String,
 }
 impl<'a> Library<'a> {
-    fn part(&mut self, p: &'a super::Part) -> Result<()> {
+    fn part(&mut self, p: &'a super::Part, gap: f64, names: &'a Names) -> Result<()> {
         let mut pins = String::new();
         let mut count = 0;
         let mut pin = |stack: String, shape: String, n: &str, at: P| {
             pins += &format!(" (pin {stack} {count} {} {})", um(at[0]), um(at[1]));
             self.stacks.insert(stack, shape);
-            if let Some(net) = p.nets.get(n) {
+            // The pads are the first pins, in their order.
+            if let Some(net) = names.get(&(p.id.clone(), count)).or(p.nets.get(n)) {
                 *self.nets.entry(net).or_default() += &format!(" {}-{count}", p.id);
             }
             count += 1;
@@ -115,6 +173,11 @@ impl<'a> Library<'a> {
             let [w, h] = socket::ring(long).map(|v| um(v / 2.));
             let shape = SIDES.map(|l| format!("(shape (rect {l} -{w} -{h} {w} {h}))"));
             pin(format!("Leg{h}"), shape.join(" "), n, at);
+        }
+        for q in &p.foot.slots {
+            let [w, h] = q.size.map(|v| um(v / 2.));
+            let shape = SIDES.map(|l| format!("(shape (rect {l} -{w} -{h} {w} {h}))"));
+            pin(format!("S{w}x{h}"), shape.join(" "), q.n, q.at);
         }
         for (n, comb) in ["1", "2"]
             .into_iter()
@@ -131,7 +194,7 @@ impl<'a> Library<'a> {
             }
             if a[1].abs() > f.seat {
                 // What stands out of the closed seat.
-                let from = p.place([0., a[1].signum() * (f.seat - GAP)]);
+                let from = p.place([0., a[1].signum() * (f.seat - gap)]);
                 writeln!(
                     self.leads,
                     "  (wire (path F.Cu {}{}) (net \"{}\") (type protect))",
@@ -147,11 +210,13 @@ impl<'a> Library<'a> {
 }
 
 pub fn dsn(b: &Board) -> Result<String> {
-    let gap = um(GAP) + 5;
+    let rule = rules(b);
+    let gap = um(rule.gap) + 5;
+    let joined = planes::join(b)?;
     let mut lib = Library::default();
     let mut place = String::new();
     for p in b.parts.iter().filter(|p| !p.nets.is_empty()) {
-        lib.part(p)?;
+        lib.part(p, rule.gap, &joined.names)?;
         let [x, y] = p.at.map(um);
         writeln!(
             place,
@@ -161,20 +226,20 @@ pub fn dsn(b: &Board) -> Result<String> {
     }
     let mut s = format!(
         "(pcb {}\n (parser (string_quote \") (space_in_quoted_tokens on) (host_cad gen) (host_version 1))\n (resolution um 10)\n (unit um)\n (structure\n  (layer F.Cu (type signal))\n  (layer B.Cu (type signal))\n",
-        b.design.name
+        b.design.name,
     );
     writeln!(s, "  (boundary (path pcb 0{}))", path(&boundary(&b.edge)))?;
     s += &keepouts(b)?;
     writeln!(
         s,
         "  (via Via)\n  (rule (width {}) (clearance {gap}))\n )",
-        um(SIGNAL)
+        um(rule.signal)
     )?;
     write!(s, " (placement\n{place} )\n (library\n{}", lib.images)?;
     for (name, shape) in &lib.stacks {
         writeln!(s, "  (padstack {name} {shape} (attach off))")?;
     }
-    let via = SIDES.map(|l| format!("(shape (circle {l} {}))", um(VIA[0])));
+    let via = SIDES.map(|l| format!("(shape (circle {l} {}))", um(rule.via[0])));
     writeln!(
         s,
         "  (padstack Via {} (attach off))\n )\n (network",
@@ -183,13 +248,39 @@ pub fn dsn(b: &Board) -> Result<String> {
     for (net, pins) in &lib.nets {
         writeln!(s, "  (net \"{net}\" (pins{pins}))")?;
     }
-    for (class, width, wide) in [("signal", SIGNAL, false), ("power", POWER, true)] {
-        let list = lib.nets.keys().filter(|n| WIDE.contains(n) == wide);
+    let names = self::wide(b);
+    let mut classes = vec![("signal", rule.signal), ("power", rule.power)];
+    if let Some(w) = b.design.wired() {
+        // The core of the controller, and the supply of the other half, which crosses the whole board.
+        classes.push(("core", 0.20));
+        let feeds = w.computer.is_some() && w.link.is_some();
+        classes.extend(feeds.then_some(("feeder", 0.50)));
+    }
+    let class = |net: &str| match planes::net(net) {
+        "1V1" if classes.len() > 2 => "core",
+        "5V" if classes.len() > 3 => "feeder",
+        n if names.contains(&n) => "power",
+        _ => "signal",
+    };
+    for &(name, width) in &classes {
+        let list = lib.nets.keys().filter(|n| class(n) == name);
         let list: String = list.map(|n| format!(" \"{n}\"")).collect();
         writeln!(
             s,
-            "  (class {class}{list} (circuit (use_via Via)) (rule (width {}) (clearance {gap})))",
+            "  (class {name}{list} (circuit (use_via Via)) (rule (width {}) (clearance {gap})))",
             um(width)
+        )?;
+    }
+    for (net, at) in &joined.tracks.vias {
+        let at = path(&[*at]);
+        writeln!(lib.leads, "  (via Via{at} (net \"{net}\") (type protect))")?;
+    }
+    for w in &joined.tracks.wires {
+        let (width, line) = (um(w.width), path(&[w.from, w.to]));
+        writeln!(
+            lib.leads,
+            "  (wire (path {} {width}{line}) (net \"{}\") (type protect))",
+            w.layer, w.net
         )?;
     }
     Ok(s + " )\n (wiring\n" + &lib.leads + " )\n)\n")
@@ -199,5 +290,9 @@ pub fn dsn(b: &Board) -> Result<String> {
 pub fn read(text: &str) -> Tracks {
     let mut t = session(text);
     t.wires.retain(|w| (w.width - LEAD).abs() > 0.005);
+    let names = t.wires.iter_mut().map(|w| &mut w.net);
+    for net in names.chain(t.vias.iter_mut().map(|v| &mut v.0)) {
+        *net = planes::net(net).into();
+    }
     t
 }

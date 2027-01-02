@@ -4,7 +4,7 @@ use crate::{
     board::{self, Board, router},
     case, check, cut, prints, web,
 };
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use std::{fs, path::PathBuf};
 
@@ -60,8 +60,21 @@ fn boards(board: &Board, tracks: Option<PathBuf>, router: Option<PathBuf>) -> Re
         }
         None => board.tracks()?,
     };
-    for (path, text) in board.files(&tracks)? {
-        fs::write(path, text)?;
+    let write = || -> Result<()> {
+        for (path, text) in board.files(&tracks)? {
+            fs::create_dir_all(path.parent().context("a folder")?)?;
+            fs::write(path, text)?;
+        }
+        Ok(())
+    };
+    write()?;
+    if board.design.wired().is_some() {
+        // KiCad fills the planes, then the file is written once more with them.
+        let report = tempfile::NamedTempFile::new()?;
+        let fill = ["pcb", "drc", "--refill-zones", "--save-board"];
+        let file = board.design.file(&format!("{name}.kicad_pcb"));
+        pcb_check::kicad(&fill, &file, report.path())?;
+        write()?;
     }
     let (wires, vias) = (tracks.wires.len(), tracks.vias.len());
     println!(

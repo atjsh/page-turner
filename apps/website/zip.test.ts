@@ -72,7 +72,7 @@ test('how the shared prints lie on the bed for FDM', () => {
   }
 });
 
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|pro-se|120|air-se)$/.test(d.slug))) {
+for (const { slug, name } of downloads.filter(d => d.name.endsWith('-board') && /-(pro|pro-se|120|120-se|air-se)$/.test(d.slug))) {
   test(`${name}: the assembly files and the Gerber ZIP come from one board`, () => {
     const side = name.match(/-(left|right)-board$/)?.[1] ?? 'solid';
     const path = `../../hardware/${slug}/pcb/${side}`;
@@ -97,10 +97,10 @@ for (const { slug, name } of downloads.filter(d => /-pro(-se)?-sls$/.test(d.name
   }
   assert.ok(Object.keys(all).every(name => !name.startsWith('cover-')));
 });
-for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls'))) test(`${slug}: every keycap`, () => {
+for (const { slug, name } of downloads.filter(d => /-120(-se)?-sls$/.test(d.name))) test(`${slug}: every keycap`, () => {
   const root = `../../hardware/${slug}`;
   const caps = rows(readFileSync(`${root}/manual/caps.csv`, 'utf8'));
-  const keys = rows(readFileSync(`${root.replace(/-120$/, '-air')}/enclosure/keys.csv`, 'utf8')).filter(key => key.key !== 'cover');
+  const keys = rows(readFileSync(`${root.replace(/-120(-se)?$/, '-air')}/enclosure/keys.csv`, 'utf8')).filter(key => key.key !== 'cover');
   assert.deepEqual(caps.map(row => row.id).sort(), keys.map(row => row.id).sort());
   const all = files(name);
   const prints = Object.keys(all).filter(file => file.includes('cap-')).flatMap(file => {
@@ -117,7 +117,9 @@ for (const [slug, prints] of Object.entries({
   'split-keyboard-pro': [...halves, 'left-door-1', 'left-door-2-x2', 'right-door-2', 'power-slider-x2'],
   'solid-keyboard-pro-se': ['base', 'deck'],
   'solid-keyboard-pro': ['base', 'deck', 'door-1', 'door-2', 'power-slider-x1'],
+  'split-keyboard-120-se': halves,
   'split-keyboard-120': [...halves, 'door-left-x2', 'door-right-x2', 'power-slider-x2'],
+  'solid-keyboard-120-se': ['base', 'deck'],
   'solid-keyboard-120': ['base', 'deck', 'door-left', 'door-right', 'power-slider'],
 })) test(`${slug}: all prints of the case`, () => {
   const names = Object.keys(files(`${slug}-sls`)).filter(name => !name.includes('cap-'));
@@ -139,6 +141,8 @@ for (const [slug, count, sides] of [['split-keyboard-air-se', 62, ['left', 'righ
 });
 
 for (const [slug, images] of Object.entries({
+  'split-keyboard-120-se': ['split_keyboard_120_se_left', 'split_keyboard_120_se_right'],
+  'solid-keyboard-120-se': ['solid_keyboard_120_se'],
   'split-keyboard-pro-se': ['split_keyboard_pro_se_left', 'split_keyboard_pro_se_right'],
   'solid-keyboard-pro-se': ['solid_keyboard_pro_se'],
 })) test(`${slug}: the firmware of every board`, () => {

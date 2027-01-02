@@ -40,7 +40,7 @@ fn main() -> Result<()> {
         .args(["log", "-1", "--format=%cs", "--"])
         .arg(format!("hardware/{product}"))
         // The case of the 120 line is drawn in a crate of its own.
-        .args(product.ends_with("-120").then_some("hardware/keyboard-120"))
+        .args(product.contains("-120").then_some("hardware/keyboard-120"))
         .output()?;
     let state = String::from_utf8(log.stdout)?.trim().to_string();
     let mut book = match &product[..] {
@@ -93,9 +93,21 @@ fn main() -> Result<()> {
             BUBBLE,
             state,
         )?,
+        "split-keyboard-120-se" => keyboard::split(
+            &keyboard::line120(model, SPLIT_AIR)?,
+            words("Split Keyboard 120 SE", "스플릿 키보드 120 SE"),
+            DOME,
+            state,
+        )?,
         "split-keyboard-120" => keyboard::split(
             &keyboard::line120(model, SPLIT_AIR)?,
             words("Split Keyboard 120", "스플릿 키보드 120"),
+            DOME,
+            state,
+        )?,
+        "solid-keyboard-120-se" => keyboard::solid(
+            &keyboard::line120(model, SOLID_AIR)?,
+            words("Solid Keyboard 120 SE", "솔리드 키보드 120 SE"),
             DOME,
             state,
         )?,

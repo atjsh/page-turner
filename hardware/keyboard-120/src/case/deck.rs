@@ -8,6 +8,8 @@ const BEND: P = [0.15, 30.];
 /// Radius of a boss that stands on the board beside the sheet, and of the collar of a sleeve in a hole of the sheet.
 /// The guides hold the sheet by its domes; the collar stays off it, also where a hole is half a millimetre off.
 pub const BOSS: f64 = 2.4;
+/// Before this y a boss on a post stands beside a cap of the front row and ends where that cap comes down.
+pub const BESIDE: f64 = 12.;
 pub const COLLAR: f64 = 3.3;
 
 pub fn deck(site: &Site) -> M {
@@ -84,7 +86,7 @@ pub fn deck(site: &Site) -> M {
         ));
     }
     let mut lugs = union(&lugs);
-    for (b, c) in site.bays.iter().zip(&design.cells) {
+    for (b, c) in site.bays.iter().zip(design.cells()) {
         deck.cut(&b.room);
         // No ridge between it and the legs of the keys beside it.
         if c.x > 20. && c.x < w - 20. {
@@ -103,20 +105,36 @@ pub fn deck(site: &Site) -> M {
     let legs = &cuts + &cuts.translate(0., 0., -0.5);
     for &([x, y], pass) in design.screws {
         // A boss stands on the board; in a hole of the sheet it has a sleeve, which goes into the board.
-        let ([head, _], foot) = (heights(pass), BOARD_TOP + DRAW);
+        let under = match pass {
+            Pass::Post => wired::POST,
+            _ => BOARD_TOP,
+        };
+        let ([head, _], foot) = (heights(pass), under + DRAW);
         // No collar where the legs of a cap come down.
         let boss = |r: f64| &cyl(x, y, r, foot, SHEET_TOP + BEND[0]) - &legs;
         deck.add(&match pass {
             Pass::Beside => cyl(x, y, BOSS, foot, head),
+            // No seat of the head where a cap comes down beside it.
+            Pass::Post => {
+                let keys = site.real().map(|k| swept(site, k, DECK - 0.1));
+                let sleeves = union(&keys.collect::<Vec<_>>());
+                // Between two caps of the front row only as wide as the head, for a cap that sits 0.3 off.
+                if y < BESIDE {
+                    &(&cyl(x, y, 2.05, foot, head) - &legs) - &sleeves
+                } else {
+                    &cyl(x, y, BOSS, foot, head) - &legs
+                }
+            }
             _ => boss(COLLAR),
         });
-        if pass != Pass::Beside {
+        let beside = pass.beside();
+        if !beside {
             // Its end is a cone, so that it finds the hole while the deck still leans.
             let (r, end) = (SLEEVE[0], BOARD_LOW + 0.25);
             let sleeve = &cyl(x, y, r, end + 0.65, DECK) + &cyl(x, y, r - 0.5, end, DECK);
             deck.add(&sleeve.hull());
         }
-        let recess = if pass == Pass::Beside { 1.9 } else { 1.8 };
+        let recess = if beside { 1.9 } else { 1.8 };
         deck.cut(&cyl(x, y, recess, head, 9.));
         deck.cut(&cyl(x, y, 1.0, -9., 9.));
     }

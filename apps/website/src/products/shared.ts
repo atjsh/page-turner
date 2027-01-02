@@ -5,9 +5,9 @@ export const devices: Row = ['devices', { word: 'device' }];
 
 /** The cable to the computer, which is always in a wired keyboard. It comes down to the desk and runs straight to the rear, where it
  * fades inside every picture. */
-export const wire = ([x, y, z]: Point): Cable => ({
-  ports: [[x, y, z]], tilt: 3, bend: 60, fade: [65, 245],
-  by: [[x, y + 40, z + 2.1], [x, y + 105, 1.75], [x, y + 272, 1.75]],
+export const wire = ([x, y, z]: Point, tilt = 3): Cable => ({
+  ports: [[x, y, z]], tilt, bend: 60, fade: [65, 245],
+  by: [[x, y + 40, z + tilt / 3 * 2.1], [x, y + 105, 1.75], [x, y + 272, 1.75]],
 });
 
 // What the specifications say about the batteries, for all kinds of a family.

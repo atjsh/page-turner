@@ -342,6 +342,8 @@ B{n}io {s}3v3 {g} I=.12*v({s}load)*min(1,max(0,v({s}3v3,{g})))"
                 "B{n} {} {g} I=.23*v({s}load)*min(1,max(0,v({s}3v3,{g})-1))",
                 pin("8")
             )?,
+            // The BOOT button is open.
+            "TS-1187A-B-A-B" => {}
             _ if id.starts_with('R') => {
                 tol = tol.wrapping_mul(6364136223846793005).wrapping_add(1);
                 let sign = if c.seed == 0 {

@@ -1,0 +1,14 @@
+[
+  {"file":"hardware/keyboard-120/stl/cap-1.5u","fits":[],"name":"cap-1.5u-x2"},
+  {"file":"hardware/keyboard-120/stl/cap-1.5u-left","fits":[],"name":"cap-1.5u-left"},
+  {"file":"hardware/keyboard-120/stl/cap-1.5u-right","fits":[],"name":"cap-1.5u-right"},
+  {"file":"hardware/keyboard-120/stl/cap-1.75u-left","fits":[],"name":"cap-1.75u-left"},
+  {"file":"hardware/keyboard-120/stl/cap-1u","fits":[],"name":"cap-1u-x32"},
+  {"file":"hardware/keyboard-120/stl/cap-1u-bar","fits":[],"name":"cap-1u-bar-x2"},
+  {"file":"hardware/keyboard-120/stl/cap-1u-corner-left","fits":[],"name":"cap-1u-corner-left"},
+  {"file":"hardware/keyboard-120/stl/cap-1u-corner-right","fits":[],"name":"cap-1u-corner-right"},
+  {"file":"hardware/keyboard-120/stl/cap-1u-left","fits":[],"name":"cap-1u-left"},
+  {"file":"hardware/keyboard-120/stl/cap-1u-rear","fits":[],"name":"cap-1u-rear-x13"},
+  {"file":"hardware/keyboard-120/stl/cap-1u-right","fits":[],"name":"cap-1u-right-x2"},
+  {"file":"hardware/keyboard-120/stl/cap-2.25u-right","fits":[],"name":"cap-2.25u-right"}
+]

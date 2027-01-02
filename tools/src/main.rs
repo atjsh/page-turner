@@ -40,7 +40,9 @@ fn main() -> Result<()> {
             let low = ["keyboard-120"; 2];
             for (slug, cases, [caps, slider]) in [
                 ("page-turner", &[][..], air),
+                ("split-keyboard-120-se", &["L", "R"], ["keyboard-120", ""]),
                 ("split-keyboard-120", &["L", "R"], low),
+                ("solid-keyboard-120-se", &["S"], ["keyboard-120", ""]),
                 ("solid-keyboard-120", &["S"], low),
                 ("split-keyboard-air-se", &["L", "R"], ["keycaps", ""]),
                 ("split-keyboard-air", &["L", "R"], air),
@@ -76,7 +78,7 @@ fn main() -> Result<()> {
                         )?;
                     }
                     let caps = root.join(format!("hardware/{caps}/stl"));
-                    if slider == "keyboard-120" {
+                    if caps.ends_with("keyboard-120/stl") {
                         prints::check_alike([&caps, &enclosure.join("stl")], &dims)?;
                     } else {
                         prints::check_caps(&caps, &key_table::read(&table)?, &dims)?;

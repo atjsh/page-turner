@@ -21,6 +21,9 @@ const CASE: Grid = Grid {
     least: 0.67,
     ..WALLS
 };
+/// The deck of a wired keyboard, measured along its own plate: a slanting ray that leaves just over the plate would meet
+/// only the foot of a wall there.
+const PLATE: Grid = Grid { tilt: 0., ..CASE };
 /// Lips end in 0.6, the hidden side of a sleeve behind one in 0.5. Space bars have an edge of 0.15 beside a groove.
 const CAPS: Grid = Grid {
     least: 0.49,
@@ -52,12 +55,12 @@ fn fixed(u: &Unit) -> Parts {
     let own = [
         ("deck", case::rear::pressed(&u.site, &u.deck)),
         ("base", u.base.clone()),
-        ("door 0", u.doors[0].clone()),
-        ("door 1", u.doors[1].clone()),
         ("dome feet", feet),
     ];
     let own = own.map(|(n, q)| (n.to_owned(), q)).into_iter();
-    own.chain(u.others.clone()).collect()
+    let doors = u.doors.iter().enumerate();
+    let doors = doors.map(|(i, q)| (format!("door {i}"), q.clone()));
+    own.chain(doors).chain(u.others.clone()).collect()
 }
 
 /// No two of them meet.
@@ -79,9 +82,11 @@ fn files(design: &Design, u: &Unit) -> Result<()> {
     let one = |p: &prints::Print| -> Result<Report> {
         let grid = if p.name().contains("cap-") {
             CAPS
+        } else if design.wired().is_some() && p.name().ends_with("deck") {
+            PLATE
         } else if p.name().ends_with("base") {
             Grid {
-                tilt: CASE.tilt + crate::TAPER.atan().to_degrees(),
+                tilt: CASE.tilt + design.taper().atan().to_degrees(),
                 ..CASE
             }
         } else {
@@ -106,11 +111,17 @@ pub fn case(design: &Design) -> Result<()> {
     faults.extend(keys::check(&u, &parts));
     faults.extend(fit::check(&u));
     faults.extend(band::check(&u));
-    for (name, part) in case::module(design.module, case::THICK) {
-        u.others.insert(name.into(), part);
+    if let Some(w) = design.wireless() {
+        for (name, part) in case::module(w.module, case::THICK) {
+            u.others.insert(name.into(), part);
+        }
+        faults.extend(pairs(&fixed(&u)));
+        faults.extend(fit::thick_board(&u));
+    } else {
+        faults.extend(crate::board::check::crowded(&u.site.board));
+        faults.extend(case::ports(&u));
+        case::support(&u);
     }
-    faults.extend(pairs(&fixed(&u)));
-    faults.extend(fit::thick_board(&u));
     faults.iter().for_each(|f| println!("  {f}"));
     let (name, n) = (design.name, faults.len());
     ensure!(n == 0, "{name}: {n} faults");

@@ -1,0 +1,10 @@
+[package]
+name = "solid-keyboard-120-se-cad"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+keyboard-120.workspace = true
+solid-keyboard-120-cad = { path = "../../solid-keyboard-120/cad" }

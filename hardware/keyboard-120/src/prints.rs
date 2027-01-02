@@ -29,6 +29,14 @@ fn print(path: PathBuf, q: &M) -> Print {
         solid: q.translate(0., 0., -z),
     }
 }
+/// In the wireless keyboards a cell changes this cap, so it is no shared one.
+const LEFT_SHIFT: &str = "cap-2.25u-left";
+
+/// Name of a cap that the keyboards share; `own` is one that a cell changes.
+pub fn shared_cap(c: &Cap, own: bool) -> Option<String> {
+    cap(c).filter(|name| !own && name != LEFT_SHIFT)
+}
+
 fn shared(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("stl/{name}.stl"))
 }
@@ -56,19 +64,22 @@ pub fn all(design: &Design, unit: &Unit) -> Vec<Print> {
             design.stl("base"),
             &world(&unit.base)
                 .translate(0., -crate::PIVOT, 0.)
-                .rotate(crate::TAPER.atan().to_degrees(), 0., 0.)
+                .rotate(design.taper().atan().to_degrees(), 0., 0.)
                 .translate(0., crate::PIVOT, 0.),
         ),
         print(design.stl("deck"), &unit.deck),
-        print(shared("power-slider"), &world(&case::slider(0.))),
     ];
+    if design.wireless().is_some() {
+        let slider = world(&case::slider(0.));
+        out.push(print(shared("power-slider"), &slider));
+    }
     for (name, side) in [("door-left", -1.), ("door-right", 1.)] {
-        if design.cells.iter().any(|c| c.side == side) {
+        if design.cells().iter().any(|c| c.side == side) {
             out.push(print(shared(name), &world(&case::door(side))));
         }
     }
     for (k, (id, q, own)) in unit.site.real().zip(&unit.caps) {
-        let path = match cap(&unit.site.cap(k)).filter(|_| !own) {
+        let path = match shared_cap(&unit.site.cap(k), *own) {
             Some(name) => shared(&name),
             None => design.stl(&format!("cap-{id}")),
         };

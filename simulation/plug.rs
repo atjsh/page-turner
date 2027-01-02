@@ -54,7 +54,7 @@ const AUDIO: [Grip; 6] = [
 ];
 const INF: f64 = 1000.;
 #[rustfmt::skip]
-const PORTS: [Port; 25] = [
+const PORTS: [Port; 29] = [
     port("Solid-Air-SE", false, -0.05, 0.19, 0., 6.37, 107., INF),
     port("Split-Air-SE", false, -0.087, 0.19, 0.01047, 6.37, 50., 25.6375),
     port("Split-Air-shared", false, -0.05, 0.19, 0., 6.37, 50., 25.6375),
@@ -81,6 +81,11 @@ const PORTS: [Port; 25] = [
     port("Split-120-L-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 56., INF),
     port("Split-120-R-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 70., 142.65),
     port("Split-120-outlet", false, 0.086, 0.19, 0.01047, 5.6183, 73., 142.65),
+    // The wired 120: first with the mouth in a plain wall, then as designed. Axis at y=94.40 and 95.09.
+    port("Solid-120-SE", false, -0.072, 0.19, 0.01047, 5.607, 124.1875, INF),
+    port("Split-120-SE", false, -0.072, 0.19, 0.01047, 6.207, 64.65625, 140.15),
+    port("SE-120-L", true, 0.08, 0.62, 0.01047, 6.03, 61.2, INF),
+    port("SE-120-R", true, 0.08, 0.62, 0.01047, 6.03, 75.5, 140.15),
     port("Page-Turner", false, -0.50, -0.50, 0., 4.775, 10., INF),
 ];
 const fn port(
@@ -137,7 +142,7 @@ fn trial(p: Port, g: Grip, after: bool) {
         p
     };
     let lip = if changed { p.next } else { p.lip };
-    let recessed = changed && !matches!(p.name, "Pro-L" | "Pro-R");
+    let recessed = changed && !matches!(p.name, "Pro-L" | "Pro-R" | "SE-120-L" | "SE-120-R");
     let slope = if recessed { 0. } else { p.slope };
     let level = p.slope < 0. || p.name == "Page-Turner";
     // Rear depth is under 100 mm. Optional extra warp sensitivity across the full wedge.
@@ -152,13 +157,15 @@ fn trial(p: Port, g: Grip, after: bool) {
     // Seeed XIAO nRF52840 v15 STEP: CHAMFER9 to CUT-EXTRUDE5 = 12.004 - 6.704.
     // A short receptacle needs the physical stop here, not the system reference.
     let xiao =
-        level && p.name != "Split-Air-4396" || p.name.contains("120") && !p.name.ends_with("outlet");
+        level && p.name != "Split-Air-4396" || p.name.contains("120") && !p.name.ends_with("outlet") && !p.name.contains("SE");
     let depth = if xiao { 5.30 } else { 6.20 };
     let raised = p.name.contains("120");
     let tilt = if level {
         0.
     } else if raised {
-        3_f64.to_radians() + (1_f64 / 94.).atan()
+        // The halves on a cable stand 0.6 mm higher at the rear.
+        let split = p.jack || p.name == "Split-120-SE";
+        3_f64.to_radians() + (if split { 1.6_f64 } else { 1. } / 94.).atan()
     } else {
         0.0524
     };
@@ -180,6 +187,8 @@ fn trial(p: Port, g: Grip, after: bool) {
     };
     let jack_r = if p.name.starts_with("Air-") {
         2.81
+    } else if p.name.starts_with("SE-120-") {
+        2.93
     } else {
         2.83
     };
@@ -317,7 +326,7 @@ fn main() {
     );
     for p in PORTS {
         let grips = match p.name {
-            "Pro-L" | "Pro-R" => &AUDIO[..],
+            "Pro-L" | "Pro-R" | "SE-120-L" | "SE-120-R" => &AUDIO[..],
             _ if p.jack => &AUDIO[..4],
             _ => &USB[..],
         };

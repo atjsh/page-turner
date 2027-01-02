@@ -1,11 +1,13 @@
 import type { Product } from '../sequence';
 import { plan } from '../boards';
 import pageTurner from './page-turner';
+import solidKeyboard120SE from './solid-keyboard-120-se';
 import solidKeyboard120 from './solid-keyboard-120';
 import solidKeyboardAirSE from './solid-keyboard-air-se';
 import solidKeyboardAir from './solid-keyboard-air';
 import solidKeyboardProSE from './solid-keyboard-pro-se';
 import solidKeyboardPro from './solid-keyboard-pro';
+import splitKeyboard120SE from './split-keyboard-120-se';
 import splitKeyboard120 from './split-keyboard-120';
 import splitKeyboardAirSE from './split-keyboard-air-se';
 import splitKeyboardAir from './split-keyboard-air';
@@ -14,8 +16,8 @@ import splitKeyboardPro from './split-keyboard-pro';
 
 // All products, line by line, in the order of the menu and the home page.
 export const products: Product[] = [
-  pageTurner, splitKeyboard120, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir, splitKeyboardProSE, splitKeyboardPro,
-  solidKeyboardProSE, solidKeyboardPro,
+  pageTurner, splitKeyboard120SE, splitKeyboard120, solidKeyboard120SE, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir,
+  splitKeyboardProSE, splitKeyboardPro, solidKeyboardProSE, solidKeyboardPro,
 ];
 
 /** The keyboards that come in several kinds. Each family has a page of its own and one that compares its products. */

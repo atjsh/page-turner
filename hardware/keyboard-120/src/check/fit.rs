@@ -1,6 +1,7 @@
 //! Parts printed or placed 0.3 off, the board on its posts, and a way in for every part.
 use super::hit;
 use crate::{
+    button,
     case::{Unit, rear},
     stack::*,
 };
@@ -102,12 +103,17 @@ fn ways(u: &Unit) -> Vec<String> {
     let [slider, cells] = [&["slider"][..], &["holder", "cell"]].map(|n| joined(u, n));
     let board = joined(u, &BOARD_PARTS);
     let mut stand = u.base.clone();
-    let mut out = vec![way("slider", &slider, &stand, 6.)];
-    stand.add(&slider);
+    let mut out = vec![];
+    if !slider.is_empty() {
+        out.push(way("slider", &slider, &stand, 6.));
+        stand.add(&slider);
+    }
     out.push(way("board", &board, &stand, 6.));
     stand.add(&board);
-    out.push(way("holders with cells", &cells, &stand, 1.));
-    stand.add(&cells);
+    if !cells.is_empty() {
+        out.push(way("holders with cells", &cells, &stand, 1.));
+        stand.add(&cells);
+    }
     // The sheet gives way by a tenth while the deck swings in under the teeth.
     let deck = rear::pressed(&u.site, &u.deck).translate(0., 0., -0.1);
     out.push(way("deck", &deck, &stand, 6.));
@@ -124,13 +130,18 @@ fn ways(u: &Unit) -> Vec<String> {
     out.into_iter().flatten().collect()
 }
 
-const BOARD_PARTS: [&str; 6] = ["board", "module", "shield", "shell", "switch", "outlet"];
+const BOARD_PARTS: [&str; 9] = [
+    "board", "module", "shield", "shell", "switch", "outlet", "socket", "service", "link",
+];
 
 #[test]
 fn plug_and_viewer_coordinates() {
     use crate::{board::foot::socket, case};
     let at = |y, drop| {
-        let p = crate::desk(crate::frame().level(glam::dvec3(0., y, BOARD_LOW - drop)));
+        let p = crate::desk(
+            crate::frame().level(glam::dvec3(0., y, BOARD_LOW - drop)),
+            crate::TAPER,
+        );
         let back = p.y - keyboard::D * keyboard::slope().0 / 2.;
         [(back * 100.).round(), (p.z * 10000.).round()]
     };
@@ -174,13 +185,20 @@ fn board(u: &Unit) -> Vec<String> {
         ("the cells", &joined(u, &["holder", "cell"])),
     ];
     const AIR: f64 = 0.15;
+    let wired = site.design.wired().is_some();
     // XIAO, socket and power switch are in the case with their real shape.
-    let small = |p: &&crate::board::Part| !["A1", "A3", "SW1"].contains(&&p.id[..]);
+    let small = |p: &&crate::board::Part| match &p.id[..] {
+        "A1" | "A3" | "J1" | "J2" => false,
+        "SW1" => wired,
+        _ => true,
+    };
     for p in site.board.parts.iter().filter(small) {
         let (Some([a, b, c, d]), Some((_, deep))) = (p.body(), p.foot.body) else {
             continue;
         };
-        let low = BOARD_LOW - deep - AIR;
+        // The base must not press the BOOT button.
+        let under = if p.id == "SW1" { button::AIR } else { AIR };
+        let low = BOARD_LOW - deep - under;
         let q = block(a - AIR, b + AIR, c - AIR, d + AIR, low, BOARD_LOW - 0.02);
         let near = round.iter();
         out.extend(near.filter_map(|(n, r)| hit(&format!("{} with its air and {n}", p.id), &q, r)));
@@ -200,7 +218,11 @@ pub fn check(u: &Unit) -> Vec<String> {
         let z = BOARD_LOW - drop;
         let q = keyboard::shell::usb_grip(x, y, z, xiao);
         let gap = q.min_gap(&u.base, 1.);
-        let low = crate::desk(u.site.case.frame.level(glam::dvec3(x, y, z - 4.))).z;
+        let low = crate::desk(
+            u.site.case.frame.level(glam::dvec3(x, y, z - 4.)),
+            design.taper(),
+        )
+        .z;
         if low < 0. || gap < if xiao { 0.90 } else { 0.15 } {
             out.push(format!(
                 "USB grip at {x}: {low:.3} over desk, {gap:.3} to base"
@@ -208,11 +230,13 @@ pub fn check(u: &Unit) -> Vec<String> {
         }
     };
     use crate::{board::foot::socket, case};
-    for thickness in [case::THIN, case::THICK] {
-        grip(design.module, case::MOUTH, thickness + case::AXIS, true);
-    }
-    if let Some(x) = design.outlet {
-        grip(x, socket::MOUTH, socket::SOCKET, false);
+    if let Some(w) = design.wireless() {
+        for thickness in [case::THIN, case::THICK] {
+            grip(w.module, case::MOUTH, thickness + case::AXIS, true);
+        }
+        if let Some(x) = w.outlet {
+            grip(x, socket::MOUTH, socket::SOCKET, false);
+        }
     }
     let near = [base, ("the cells", &cells), ("the board", &parts)];
     out.extend(shifted("deck", &pressed, &near));
