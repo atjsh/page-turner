@@ -178,7 +178,7 @@ def page_turner(s):
     return 1
 
 
-def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023, product=None):
+def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023, least=12, product=None):
     """The scene says how large it is beside the real product, whose name keeps the camera and the lamps."""
     bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
     s = bpy.context.scene
@@ -198,7 +198,7 @@ def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023,
     c.device = metal()
     c.samples, c.seed, c.use_animated_seed = samples, 422, False
     c.use_adaptive_sampling, c.adaptive_threshold = True, noise
-    c.adaptive_min_samples, c.use_denoising = 12, True
+    c.adaptive_min_samples, c.use_denoising = least, True
     s.view_settings.exposure = EXPOSURE
     r.filepath = str(path)
     bpy.ops.render.render(write_still=True)

@@ -19,13 +19,14 @@ export type Still = {
 /** The paper on the desk: how much light it gives back beside the product, which keeps some away from it, and how bright it is in
  * the picture. */
 const PAPER = 0.45;
-const WHITE = 5.58;
+export const WHITE = 5.58;
 
-/** How bright the film shows a light, from 0 to 1 in sRGB: Blender's AgX with medium high contrast, within 0.015. The page shows
- * the pictures a little lighter, so that their paper vanishes. */
-export const LIFT = 1.08;
 const [TOP, BEND, HALF] = [1.0317, 0.8966, 0.2689];
-export const film = (light: number) => Math.min(1, LIFT * TOP * light ** BEND / (light ** BEND + HALF));
+/** How bright a still picture shows a light, from 0 to 1 in sRGB: Blender's AgX with medium high contrast, within 0.015. */
+export const print = (light: number) => TOP * light ** BEND / (light ** BEND + HALF);
+/** The page shows the pictures a little lighter, so that their paper vanishes, and the 3D model in the same way. */
+export const LIFT = 1.08;
+export const film = (light: number) => Math.min(1, LIFT * print(light));
 export const filmShader = `vec3 CustomToneMapping( vec3 color ) {
   color *= toneMappingExposure;
   float light = max( dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );

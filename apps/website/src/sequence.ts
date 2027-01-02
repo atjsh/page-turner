@@ -12,8 +12,8 @@ export type View = [at: number, angle: number, elevation: number, radius: number
 export type Part = { id: string; name: string; size: Point; bare?: Point; key?: string; out?: Point; hinge?: [back: number, up: number] };
 
 /** The openings of the ports it is plugged into, one or two, the corners on its way between them, or its far end, and how many
- * degrees the ports look up. */
-export type Cable = { ports: Point[]; by: Point[]; round?: boolean; bend?: number; tilt?: number };
+ * degrees the ports look up. It can fade to nothing from one length to another, in mm from the plug. */
+export type Cable = { ports: Point[]; by: Point[]; round?: boolean; bend?: number; tilt?: number; fade?: [from: number, to: number] };
 export type Product = {
   slug: string;
   /** One table, or one for each half, below a picture of it from the gallery. */

@@ -261,6 +261,10 @@ pub fn write() -> Result<()> {
             keyboard::web::level([0.; 3], 0.),
             parts,
         );
+        if r != 0 {
+            scene.model.port("usb", [USB[r], MOUTH[r], PORT_Z]);
+        }
+        scene.model.port("halves", [LINK[r], RIM, LINK_Z]);
         for (i, &[x, y, turn]) in SCREWS[r].iter().enumerate() {
             let [screw, nut] = case::bolt(units[r].case, [x, y, 0.]);
             for (name, part) in [("Screw", screw), ("Nut", nut)] {

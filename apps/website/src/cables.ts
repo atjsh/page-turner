@@ -5,7 +5,8 @@ import type { halves } from './outside';
 
 // USB-C and TRRS cables for the closed product. Every port is at the rear, so every plug goes in from there.
 // Plug and cable in mm: the grip of the plug, its metal nose, the sleeve behind it, and the radius of the cable.
-const GRIP = [11.6, 5.8, 19], NOSE = [8.3, 2.5, 8], SLEEVE = 9, RADIUS = 1.7;
+const GRIP = [11.6, 5.8, 19], NOSE = [8.3, 2.5, 8], SLEEVE = 9;
+export const RADIUS = 1.7;
 // The pin of a 3.5 mm plug with four contacts, from the grip to the tip: [mm from the grip, radius], and the black rings between them.
 const PIN = [[0, 1.75], [10.9, 1.75], [11.3, 1.2], [11.7, 1.2], [12.9, 1.65], [13.8, 0.9], [14, 0]], RINGS = [[3.6, 4.3], [6.6, 7.3], [9.6, 10.3]];
 // Its grip with a metal collar in front.
@@ -31,11 +32,23 @@ function route(points: Vector3[], bend: number) {
 }
 
 /** A cable between two ports, or from one port into the distance, where it fades. */
-export function createCable({ ports, by, round, bend = 22, tilt = 0 }: Cable, split?: ReturnType<typeof halves>) {
+export function createCable({ ports, by, round, bend = 22, tilt = 0, fade }: Cable, split?: ReturnType<typeof halves>) {
   const rubber = new MeshStandardMaterial({ color: 0x33363b, roughness: 0.62 });
   const metal = new MeshStandardMaterial({ color: 0xb9bcc2, metalness: 1, roughness: 0.35 });
   const line = rubber.clone();
   line.vertexColors = true;
+  if (fade) {
+    line.name = 'fading';
+    // The edge of the view does not cut it off either: there it fades, too.
+    line.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec4 seen;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nseen = gl_Position;');
+      shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying vec4 seen;\nvoid main() {')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 away = 1.0 - abs( seen.xy / seen.w );
+        diffuseColor.a *= smoothstep( 0.0, 0.4, min( away.x, away.y ) );`);
+    };
+  }
   const materials = [rubber, metal, line];
   for (const material of materials) material.transparent = true;
 
@@ -78,9 +91,18 @@ export function createCable({ ports, by, round, bend = 22, tilt = 0 }: Cable, sp
   const way = route([...ends[0], ...corners, ...ends[1]], bend / 1000);
   const tube = new TubeGeometry(way, 300, RADIUS / 1000, 14);
   const along = tube.getAttribute('uv');
+  const long = 1000 * way.getLength();
+  /** How much of it shows at this part of its length. */
+  const shows = (at: number) => second ? 1 : fade ? 1 - MathUtils.smoothstep(long * at, ...fade) : Math.min(1, 2.2 * (1 - at));
   const colours = new Float32Array(along.count * 4).fill(1);
-  if (!second) for (let i = 0; i < along.count; i++) colours[4 * i + 3] = Math.min(1, 2.2 * (1 - along.getX(i)));
+  for (let i = 0; i < along.count; i++) colours[4 * i + 3] = shows(along.getX(i));
   add(tube.setAttribute('color', new BufferAttribute(colours, 4)), line);
+  if (fade) {
+    // What is see-through comes last, and has no shadow of its own on the rest.
+    const seen = cable.children.at(-1)!;
+    seen.renderOrder = 1;
+    seen.castShadow = false;
+  }
 
   /** From 0, away and out of sight, to 1, plugged in. */
   function show(amount: number) {
