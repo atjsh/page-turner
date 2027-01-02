@@ -207,4 +207,5 @@ def scene(s, halves, widest):
 for name, (halves, widest) in PHOTOS.items():
     view = (PAIR_HEIGHT, FRAME, (0, 0, 1.5)) if pair else (HEIGHT, FRAME, (0, 0, MIDDLE))
     photo.shoot(root / f"media/{product}/gallery/{name}.png", partial(scene, halves=halves, widest=widest), *view, reach=42, samples=256, noise=0.01, least=256,
-                product=product if name == "white" else None)
+                product=product if name == "white" else None,
+                across=5120 if pair else 1920)  # the home page is up to 2560 px wide, twice as many on a fine screen

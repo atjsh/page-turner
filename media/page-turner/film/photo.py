@@ -178,8 +178,8 @@ def page_turner(s):
     return 1
 
 
-def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023, least=12, product=None):
-    """The scene says how large it is beside the real product, whose name keeps the camera and the lamps."""
+def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023, least=12, product=None, across=1920):
+    """The scene says how large it is beside the real product, whose name keeps the camera and the lamps. Pixels across."""
     bpy.ops.wm.open_mainfile(filepath=str(RIGS / "white-pick.blend"), load_ui=False)
     s = bpy.context.scene
     nylon(s)
@@ -190,7 +190,7 @@ def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023,
     if product:
         record(s, product, scale, height, width, target)
     r, c = s.render, s.cycles
-    r.resolution_x, r.resolution_y, r.resolution_percentage = 1920, 1280, 100
+    r.resolution_x, r.resolution_y, r.resolution_percentage = across, across * 2 // 3, 100
     r.image_settings.file_format = "PNG"
     r.image_settings.color_mode, r.image_settings.color_depth = "RGB", "8"
     r.dither_intensity = 0
@@ -207,4 +207,5 @@ def shoot(path, scene, height, width, target, reach=36, samples=56, noise=0.023,
 
 if __name__ == "__main__":
     for name, view in PHOTOS.items():
-        shoot(here.parent / f"out/stills/{name}.png", page_turner, *view, product="page-turner" if name == "white" else None)
+        shoot(here.parent / f"out/stills/{name}.png", page_turner, *view, product="page-turner" if name == "white" else None,
+              across=2880 if name == "tile" else 1920)

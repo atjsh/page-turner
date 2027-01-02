@@ -11,9 +11,13 @@ export const getStaticPaths = () => languages.map(language => ({ params: { lang:
 const { language } = Astro.props as { language: Language };
 const t = speak(language);
 const lines = [single, ...['120', 'air', 'pro'].map(line => products.filter(({ slug }) => slug.split('-').includes(line)))];
-const widths = [800, 1200, 1920];
+// The pictures of the rows are 5120 px wide and that of Page Turner 2880, for fine screens. AVIF is the smallest.
+const widths = [800, 1200, 1920, 2880, 3840, 5120];
 const sizes = '(min-width: 64rem) min(47vw, 75rem), 100vw';
-const webp = async (src: ImageMetadata) => (await getImage({ src, widths, format: 'webp', quality: 88 })).srcSet.attribute;
+const formats = [['avif', 70], ['webp', 88]] as const;
+const sources = (src: ImageMetadata, sizes: string, media?: string) => Promise.all(formats.map(async ([format, quality]) => ({
+  media, sizes, type: `image/${format}`, srcset: (await getImage({ src, widths, format, quality })).srcSet.attribute,
+})));
 ---
 <Layout language={language} path="/" title="atjsh" description={t('home')} wide>
   <h1 class="unseen">atjsh</h1>
@@ -23,8 +27,8 @@ const webp = async (src: ImageMetadata) => (await getImage({ src, widths, format
         {line.map(async ({ slug }, i) => (
           <a href={address(language, `/${slug}/`)}>
             <picture>
-              {line.length > 1 && i === 0 && <source media="(min-width: 64rem)" srcset={await webp(photo(slug, 'pair'))} sizes="min(100vw, 160rem)" type="image/webp" />}
-              <source srcset={await webp(tile(slug))} sizes={sizes} type="image/webp" />
+              {line.length > 1 && i === 0 && (await sources(photo(slug, 'pair'), 'min(100vw, 160rem)', '(min-width: 64rem)')).map(source => <source {...source} />)}
+              {(await sources(tile(slug), sizes)).map(source => <source {...source} />)}
               <Image src={tile(slug)} widths={widths} sizes={sizes} format="jpg" quality={88} loading={i ? 'lazy' : 'eager'} alt="" />
             </picture>
             <span class="name">{t(`${slug}.name`)} <span aria-hidden="true">→</span></span>
