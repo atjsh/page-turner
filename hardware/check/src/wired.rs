@@ -58,7 +58,7 @@ fn compare(map: &Nets, got: &Nets) -> Result<()> {
 }
 
 /// What the schematic must hold at least. `got` are all its nets.
-pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usize> {
+pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets, pro: bool) -> Result<usize> {
     let mut map = controller();
     let first = match side {
         Side::Right => 6,
@@ -89,11 +89,14 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
         );
     }
     let [nr, nc] = side.matrix();
-    let keys = key_table::read(&root.join(if side == Side::Whole {
-        "../solid-keyboard-air/enclosure/keys.csv"
+    let family = if side == Side::Whole {
+        "solid"
     } else {
-        "../split-keyboard-air/enclosure/keys.csv"
-    }))?;
+        "split"
+    };
+    let model = if pro { "pro" } else { "air" };
+    let keys =
+        key_table::read(&root.join(format!("../{family}-keyboard-{model}/enclosure/keys.csv")))?;
     let (mut rows, mut columns) = ([false; 8], [false; 8]);
     for (n, key) in keys.iter().enumerate().filter(|(_, key)| side.holds(key)) {
         let (r, c): (usize, usize) = (key.matrix_row.parse()?, key.matrix_col.parse()?);
@@ -104,7 +107,11 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
         );
         let c = c - first;
         (rows[r], columns[c]) = (true, true);
-        parts.take(&format!("SW{}", 101 + n), &key.name)?;
+        let socket = parts.take(&format!("SW{}", 101 + n), &key.name)?;
+        if pro {
+            field(socket, "LCSC", "C41430893")?;
+            field(socket, "MPN", "CPG151101S11-16")?;
+        }
         let diode = parts.take(&format!("D{}", 101 + n), "BAT54W")?;
         field(diode, "LCSC", "C7502705")?;
         key_pins(&mut map, &key.id, n, r, c);

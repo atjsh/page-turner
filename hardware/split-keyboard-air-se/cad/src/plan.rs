@@ -175,33 +175,10 @@ pub fn bodies(r: usize) -> Vec<Body> {
     out
 }
 
-/// Whether the underside is bare on this disc, with the board over all of it.
-fn bare(edge: &[P], keep: &[Rect], holes: &[[f64; 3]], [x, y]: P) -> bool {
-    let radius = POST;
-    let far = |[a, b, c, d]: Rect| {
-        let (u, v) = ((a - x).max(x - b).max(0.), (c - y).max(y - d).max(0.));
-        u.hypot(v)
-    };
-    let clear = |q: Rect| far(q) > radius + 0.45;
-    let round = |&[a, b, d]: &[f64; 3]| (a - x).hypot(b - y) > radius + d / 2. + 0.45;
-    let inside = (0..16).all(|i| {
-        let (s, c) = (std::f64::consts::TAU * f64::from(i) / 16.).sin_cos();
-        within(edge, [x + (radius + 0.5) * c, y + (radius + 0.5) * s])
-    });
-    inside && keep.iter().copied().all(clear) && holes.iter().all(round)
-}
-fn within(edge: &[P], [x, y]: P) -> bool {
-    let sides = (0..edge.len()).map(|i| (edge[i], edge[(i + 1) % edge.len()]));
-    let crossed = sides.filter(|(a, b)| {
-        (a[1] > y) != (b[1] > y) && x < a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])
-    });
-    crossed.count() % 2 == 1
-}
-
+pub use crate::support::POST;
 /// Places of the posts that carry the board: again and again the bare spot farthest from all supports, until none is
 /// farther than `SPAN`.
 pub fn posts(r: usize) -> Vec<P> {
-    const SPAN: f64 = 11.5;
     let edge = edge(r);
     // No post where the tail of the round jack comes down.
     let way = (r != SOLID).then(|| [LINK[r] - 3.6, LINK[r] + 3.2, TAIL - 4.3, RIM]);
@@ -219,46 +196,8 @@ pub fn posts(r: usize) -> Vec<P> {
         }
     }
     let holes = holes(r);
-    let mut spots = vec![];
-    let n =
-        |from: f64, to: f64| (0..=((to - from) / 0.5) as usize).map(move |i| from + 0.5 * i as f64);
-    for x in n(4., case(r).width - 4.) {
-        for y in n(4., 91.5) {
-            if r == SOLID
-                && y > 84.
-                && ((x - USB[r]).abs() < 7. || HOOKS[r].iter().any(|t| (x - t).abs() < 4.))
-            {
-                continue;
-            }
-            if bare(&edge, &keep, &holes, [x, y]) {
-                spots.push([x, y]);
-            }
-        }
-    }
-    let far = |a: P, b: P| (a[0] - b[0]).hypot(a[1] - b[1]);
-    let mut near: Vec<f64> = spots
-        .iter()
-        .map(|&s| {
-            let all = SCREWS[r].iter().map(|&[x, y, _]| far(s, [x, y]));
-            all.fold(99., f64::min)
-        })
-        .collect();
-    let mut out = vec![];
-    while let Some(i) = (0..spots.len()).max_by(|&a, &b| near[a].total_cmp(&near[b])) {
-        if near[i] < SPAN {
-            break;
-        }
-        let s = spots[i];
-        out.push(s);
-        for (d, &q) in near.iter_mut().zip(&spots) {
-            *d = d.min(far(s, q));
-        }
-    }
-    out
+    crate::support::supports(r, case(r).width, &edge, &keep, &holes)
 }
-/// Radius of a post.
-pub const POST: f64 = 1.25;
-
 /// The board.
 pub fn board(r: usize) -> M {
     let mut plan = C::from_simple_polygon(&edge(r));
@@ -290,4 +229,57 @@ pub fn parts(r: usize) -> M {
         all.push(link(r));
     }
     union(&all)
+}
+
+use crate::{
+    board::{bare as bore, net},
+    se::{Pad, Part},
+};
+pub fn housing(k: &Key) -> Vec<Rect> {
+    socket(k)[..2].to_vec()
+}
+pub fn stabilisers(_: &Key, _: usize) -> Vec<Part> {
+    vec![]
+}
+pub fn switch(_: usize, k: &Key, number: usize, col: usize) -> Part {
+    let [one, two] = PINS.map(|p| rot(p, k.turn));
+    let mid = [(one[0] + two[0]) / 2., (one[1] + two[1]) / 2.];
+    let from = |p: P| [p[0] - mid[0], p[1] - mid[1]];
+    let pads = socket(&Key {
+        turn: k.turn,
+        ..Key::default()
+    });
+    let pad = |n, [a, b, c, d]: Rect, net| Pad {
+        n,
+        at: from([(a + b) / 2., (c + d) / 2.]),
+        size: [b - a, d - c],
+        drill: None,
+        net,
+    };
+    Part {
+        id: format!("SW{number}"),
+        value: net(k.name.clone()),
+        foot: match k.turn.rem_euclid(360) {
+            0 => "Choc_socket",
+            90 => "Choc_socket_90",
+            180 => "Choc_socket_180",
+            _ => "Choc_socket_270",
+        },
+        lcsc: "",
+        mpn: crate::board::SOCKET,
+        at: [k.stem[0] + mid[0], k.stem[1] + mid[1]],
+        body: [0., 0., SOCKET],
+        pads: vec![
+            pad("1", pads[2], net(format!("C{col}"))),
+            pad("2", pads[3], net(format!("K_{}", k.id))),
+            bore(from([0., 0.]), PEG),
+            bore(from(one), PIN),
+            bore(from(two), PIN),
+        ],
+    }
+}
+
+pub fn notches(r: usize) -> Vec<Rect> {
+    let notch = |x: &f64| [x - NOTCH - 0.36, x + NOTCH + 0.36, NOTCH_Y - 0.36, REAR];
+    HOOKS[r].iter().map(notch).collect()
 }

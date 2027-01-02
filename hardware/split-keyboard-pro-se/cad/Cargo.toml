@@ -1,0 +1,17 @@
+[package]
+name = "split-keyboard-pro-se-cad"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+rayon.workspace = true
+cad.workspace = true
+key-table.workspace = true
+keyboard.workspace = true
+keyboard-pro.workspace = true
+pcb-check = { path = "../../check" }
+roxmltree = "0.20"
+tempfile = "3"

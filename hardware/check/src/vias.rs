@@ -22,7 +22,7 @@ fn cools(part: &Part, pad: &Pad) -> bool {
 }
 
 /// Every paste or hand-soldered socket pad that has such a via, as `part.pad`.
-pub fn in_pads(pcb: &Path) -> Result<BTreeSet<String>> {
+pub fn in_pads(pcb: &Path, thermal: bool) -> Result<BTreeSet<String>> {
     let doc = lexpr::from_str(&fs::read_to_string(pcb)?)?;
     let mut vias = vec![];
     for via in all(&doc, "via") {
@@ -34,7 +34,8 @@ pub fn in_pads(pcb: &Path) -> Result<BTreeSet<String>> {
     let mut found = BTreeSet::new();
     for (name, part) in &Board::read(pcb, [0., 0.])?.parts {
         for pad in part.pads.iter().filter(|p| {
-            (p.paste || (part.kind.contains("Choc_socket") && p.kind == "smd")) && !cools(part, p)
+            (p.paste || (part.kind.contains("Choc_socket") && p.kind == "smd"))
+                && !(thermal && cools(part, p))
         }) {
             if vias.iter().any(|(v, r)| distance(pad, *v) < r + PLAY) {
                 found.insert(format!("{name}.{}", pad.number));
@@ -61,6 +62,6 @@ fn socket_land_without_paste() -> Result<()> {
     let dir = tempfile::tempdir()?;
     let file = dir.path().join("bad.kicad_pcb");
     fs::write(&file, text)?;
-    assert!(in_pads(&file)?.contains("SW101.1"));
+    assert!(in_pads(&file, true)?.contains("SW101.1"));
     Ok(())
 }

@@ -168,18 +168,36 @@ fn beside(b: &Bay) -> M {
 }
 
 pub fn build(design: &Design) -> Result<Unit<'_>> {
-    let site = Site::new(design)?;
+    assemble(design, None)
+}
+/// With a wired board, the shell has no doors, power switch or radio seat.
+pub fn assemble<'a>(design: &'a Design, board: Option<(M, &[Key])>) -> Result<Unit<'a>> {
+    let wired = board.is_some();
+    let mut site = Site::new(design)?;
+    if let Some((_, keys)) = &board {
+        for (k, source) in site.keys.iter_mut().zip(*keys) {
+            k.turn = source.turn;
+        }
+    }
     let caps = site.real().map(|k| {
         let cap = caps::cap(k)?;
         Ok((k.id.clone(), cap.translate(k.x, k.y, 0.)))
     });
     let caps = caps.collect::<Result<_>>()?;
-    let (bought, stems) = bought::bought(&site);
+    let (bought, stems) = bought::bought(&site, wired);
     Ok(Unit {
-        base: base::base(&site)?,
-        deck: deck::deck(&site),
-        board: bought::board(&site),
-        slider: slider(&site.case.frame, design.switch),
+        base: if wired {
+            base::wired(&site)
+        } else {
+            base::base(&site)?
+        },
+        deck: deck::deck(&site, wired),
+        board: board.map(|b| b.0).unwrap_or_else(|| bought::board(&site)),
+        slider: if wired {
+            M::empty()
+        } else {
+            slider(&site.case.frame, design.switch)
+        },
         bought,
         caps,
         stems,

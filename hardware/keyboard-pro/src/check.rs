@@ -82,8 +82,8 @@ fn parts(u: &Unit) -> Parts {
 }
 
 /// No two parts of the case meet, and the printed ones have their room.
-fn room(u: &Unit) -> Vec<String> {
-    let all: Vec<_> = parts(u).into_iter().collect();
+pub fn clearances(parts: Parts) -> Vec<String> {
+    let all: Vec<_> = parts.into_iter().collect();
     let printed = ["base", "deck", "slider", "doors"];
     let pairs: Vec<_> = (0..all.len())
         .flat_map(|i| (0..i).map(move |j| (j, i)))
@@ -213,18 +213,22 @@ fn table(u: &Unit) -> Result<()> {
     Ok(())
 }
 
+pub fn keys(u: &Unit) -> Result<Vec<String>> {
+    table(u)?;
+    let mut faults = feet(u);
+    faults.extend(moves::keys(u));
+    faults.extend(moves::housings(u));
+    faults.extend(moves::lean(u));
+    Ok(faults)
+}
 pub fn case(design: &Design) -> Result<()> {
     let u = case::build(design)?;
-    table(&u)?;
     files(design, &u)?;
-    let mut faults = room(&u);
+    let mut faults = clearances(parts(&u));
     let out = &u.base - &u.site.outside();
     faults.extend(hit("base and its outside", &u.base, &out, TOUCH));
     faults.extend(joints(&u));
-    faults.extend(feet(&u));
-    faults.extend(moves::keys(&u));
-    faults.extend(moves::housings(&u));
-    faults.extend(moves::lean(&u));
+    faults.extend(keys(&u)?);
     faults.extend(moves::unit(&u));
     faults.extend(moves::module(&u));
     faults.extend(length::check(&u));

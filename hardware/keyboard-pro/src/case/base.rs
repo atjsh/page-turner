@@ -103,7 +103,7 @@ fn doors(site: &Site, base: &mut M) {
 }
 
 /// The lip under the deck, the ledges over its toes, and the lands on which it rests.
-fn lip(site: &Site, base: &mut M) {
+fn lip(site: &Site, base: &mut M, wired: bool) {
     let (design, w) = (site.design, site.case.width);
     let mut lip = out(shell::lip(&site.wide));
     if site.long() {
@@ -140,6 +140,9 @@ fn lip(site: &Site, base: &mut M) {
         base.add(&land.translate(x, if i < 2 { 3.5 } else { 0. }, 0.));
     }
     base.add(&(&union(&ledges) ^ &out(shell::outer(&site.wide))));
+    if wired {
+        return;
+    }
     for b in &site.bays {
         base.cut(&(&b.notch - &block(0., w, 0., 2.10, -9., 2.)));
         base.cut(&block(b.xy[0] - 3.3, b.xy[0] + 3.3, 2.10, 3., -4., NECK));
@@ -147,7 +150,7 @@ fn lip(site: &Site, base: &mut M) {
 }
 
 /// Takes away what is in the way of the board and its parts.
-fn clear(site: &Site, base: &mut M) {
+fn clear(site: &Site, base: &mut M, wired: bool) {
     let (design, w) = (site.design, site.case.width);
     let at = |q: M, k: &Key| {
         q.rotate(0., 0., f64::from(k.turn))
@@ -155,23 +158,25 @@ fn clear(site: &Site, base: &mut M) {
     };
     let sockets = site.real().map(|k| at(&socket(0.25) + &pegs(0.25), k));
     base.cut(&union(&sockets.collect::<Vec<_>>()));
-    // Room for the parts under the board, down to 1.55 over the desk at the least.
-    let frame = &site.case.frame;
-    let deep = frame.from_floor(&block(-9., w + 9., -9., 120., 1.55, 20.));
-    let g = 0.2;
-    let rooms =
-        site.board.under().into_iter().map(|[x, x2, y, y2, high]| {
+    if !wired {
+        // Room for the parts under the board, down to 1.55 over the desk at the least.
+        let frame = &site.case.frame;
+        let deep = frame.from_floor(&block(-9., w + 9., -9., 120., 1.55, 20.));
+        let g = 0.2;
+        let rooms = site.board.under().into_iter().map(|[x, x2, y, y2, high]| {
             block(x - g, x2 + g, y - g, y2 + g, LOW - high - 0.25, LOW)
         });
-    base.cut(&(&union(&rooms.collect::<Vec<_>>()) ^ &deep));
-    // The stand of a door nut in a corner ends below the board.
-    for c in design.cells.iter().filter(|c| c.cut.is_none()) {
-        let s = (c.screw - c.x).signum();
-        let b = |a: f64, y: P| between([c.screw + s * a, c.screw + s * 5.], y, [LOW - 0.35, NECK]);
-        base.cut(&(&b(0.25, [7.6, 12.]) + &b(3.1, [2.4, 8.])));
-    }
-    if site.board.ear {
-        base.cut(&block(2.05, 3., 72.6, 93.2, LOW - 0.35, NECK));
+        base.cut(&(&union(&rooms.collect::<Vec<_>>()) ^ &deep));
+        // The stand of a door nut in a corner ends below the board.
+        for c in design.cells.iter().filter(|c| c.cut.is_none()) {
+            let s = (c.screw - c.x).signum();
+            let b =
+                |a: f64, y: P| between([c.screw + s * a, c.screw + s * 5.], y, [LOW - 0.35, NECK]);
+            base.cut(&(&b(0.25, [7.6, 12.]) + &b(3.1, [2.4, 8.])));
+        }
+        if site.board.ear {
+            base.cut(&block(2.05, 3., 72.6, 93.2, LOW - 0.35, NECK));
+        }
     }
     // The tab of a socket at the edge passes the lip on the way in.
     let ends = &block(0., 3., 0., 100., -9., 1.) + &block(w - 3., w, 0., 100., -9., 1.);
@@ -239,11 +244,32 @@ pub fn base(site: &Site) -> Result<M> {
         outlet(site, &mut base, x);
     }
     doors(site, &mut base);
-    lip(site, &mut base);
-    clear(site, &mut base);
+    lip(site, &mut base, false);
+    clear(site, &mut base, false);
     base.cut(&frame.from_floor(&knob::opening(design.switch, PORT_Z, f - 3., f + 2.)));
     // Last, so that nothing above cuts it.
     base.add(&frame.from_floor(&seat::seat(design.module.x, f)));
     // Level feet and square corners end at the sloping floor and the round outside.
     Ok(largest(&(&base ^ &site.outside())))
+}
+
+/// Closed floor, no battery wells. The SE board has its own supports and openings.
+pub fn wired(site: &Site) -> M {
+    let frame = &site.case.frame;
+    let mut base = out(shell::pan(&site.wide, &[]));
+    let w = site.case.width;
+    base.add(&frame.from_floor(&block(0., w, 1., D - 1., 0.5, 1.35)));
+    if let Some([x, y]) = site.design.ring {
+        base.add(&frame.from_floor(&M::cylinder(1.45, 40., 38., 128, false).translate(x, y, 0.8)));
+    }
+    for &p in site.design.screws {
+        base.add(&fittings::screw(site, p).post);
+        if p[1] < 15. {
+            // Keep a millimetre of floor under the front screw tips.
+            base.cut(&keyboard::cyl(p[0], p[1], 1.25, -7.15, LOW));
+        }
+    }
+    lip(site, &mut base, true);
+    clear(site, &mut base, true);
+    largest(&(&base ^ &site.outside()))
 }

@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 pub type Prints = Vec<(PathBuf, M)>;
 
-fn rest(q: &M) -> M {
+pub fn rest(q: &M) -> M {
     let z = q.bounding_box().expect("a solid").min()[2];
     q.translate(0., 0., -z)
 }

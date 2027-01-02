@@ -158,6 +158,7 @@ enum Project {
     Whole(Line, Side),
     /// The wired Air on four layers, with hand-soldered sockets.
     AirSe(Side),
+    ProSe(Side),
 }
 
 impl Project {
@@ -172,6 +173,8 @@ impl Project {
             Self::Whole(Line::Pro, side) => ("split-keyboard-pro", side.name()),
             Self::Whole(Line::Dome, Side::Whole) => ("solid-keyboard-120", "solid"),
             Self::Whole(Line::Dome, side) => ("split-keyboard-120", side.name()),
+            Self::ProSe(Side::Whole) => ("solid-keyboard-pro-se", "solid"),
+            Self::ProSe(side) => ("split-keyboard-pro-se", side.name()),
             Self::AirSe(Side::Whole) => ("solid-keyboard-air-se", "solid"),
             Self::AirSe(side) => ("split-keyboard-air-se", side.name()),
         }
@@ -332,11 +335,11 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
     let data = fs::read_to_string(xml)?;
     let doc = Document::parse(&data)?;
     if pcb.exists() {
-        let found = vias::in_pads(&pcb)?;
+        let found = vias::in_pads(&pcb, matches!(project, Project::AirSe(_)))?;
         let list = found.iter().cloned().collect::<Vec<_>>().join(" ");
         // The boards made before this rule keep their vias and are only named.
         ensure!(
-            found.is_empty() || !matches!(project, Project::AirSe(_)),
+            found.is_empty() || !matches!(project, Project::AirSe(_) | Project::ProSe(_)),
             "Vias in solder pads: {list}"
         );
         println!(
@@ -366,9 +369,15 @@ fn check(hardware: &Path, project: Project) -> Result<()> {
             );
             return Ok(());
         }
-        Project::AirSe(side) => {
+        Project::AirSe(side) | Project::ProSe(side) => {
             let pins = schematic(&doc)?;
-            let count = wired::check(&doc, &root, side, &pins)?;
+            let count = wired::check(
+                &doc,
+                &root,
+                side,
+                &pins,
+                matches!(project, Project::ProSe(_)),
+            )?;
             check_fills(&pcb, tmp, &format!("{LAYERS},B.Paste,In1.Cu,In2.Cu"))?;
             check_rules(&pcb, tmp)?;
             check_gerbers(&pcb, &tmp.join("refilled"))?;
@@ -431,6 +440,9 @@ fn main() -> Result<()> {
         Project::AirSe(Side::Left),
         Project::AirSe(Side::Right),
         Project::AirSe(Side::Whole),
+        Project::ProSe(Side::Whole),
+        Project::ProSe(Side::Left),
+        Project::ProSe(Side::Right),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }

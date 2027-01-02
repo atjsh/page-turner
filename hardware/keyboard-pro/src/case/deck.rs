@@ -192,7 +192,7 @@ fn no_thin(site: &Site, deck: &mut M) {
     }
 }
 
-pub fn deck(site: &Site) -> M {
+pub fn deck(site: &Site, wired: bool) -> M {
     let (design, w) = (site.design, site.case.width);
     let (end, thick) = site.ends();
     let inner = SET + RIM_WALL;
@@ -209,7 +209,7 @@ pub fn deck(site: &Site) -> M {
     let rooms = rooms(site);
     cuts.push(rooms.clone());
     let mut add = vec![];
-    for (cell, b) in design.cells.iter().zip(&site.bays) {
+    for (cell, b) in design.cells.iter().zip(&site.bays).filter(|_| !wired) {
         let x = cell.x;
         cuts.push(b.socket_cut.clone());
         // The front wall goes down to the lip, or light falls in below it.
@@ -235,8 +235,10 @@ pub fn deck(site: &Site) -> M {
     blanks(site, &mut deck);
     let bores: Vec<_> = screws.into_iter().map(|s| s.bore).collect();
     deck.cut(&union(&bores));
-    deck.add(&seat::post(&site.case, design.module.slot));
-    if site.long() {
+    if !wired {
+        deck.add(&seat::post(&site.case, design.module.slot));
+    }
+    if !wired && site.long() {
         // Length errors of a long print move it against the holders, which hang on their wires.
         for b in &site.bays {
             deck.cut(&beside(b));

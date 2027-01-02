@@ -17,11 +17,11 @@ trap 'rm -r "$tmp"' EXIT
 cp -R app "$tmp/"
 (cd "$tmp" && git apply "$here/zmk.patch")
 west zephyr-export >/dev/null
-[ "$#" -gt 0 ] || set -- air_{right,left,solid}
+[ "$#" -gt 0 ] || set -- {air,pro}_{right,left,solid}
 for name; do
     model=${name%_*}
     side=${name#*_}
-    case "$model" in air) title=Air ;; *) exit 2 ;; esac
+    case "$model" in air) title=Air ;; pro) title=Pro ;; *) exit 2 ;; esac
     build=$out/build-$name
     mkdir -p "$build"
     common=$here/../common

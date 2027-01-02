@@ -7,12 +7,15 @@ mod check;
 mod pcb;
 mod places;
 mod plan;
+#[path = "../../../keyboard-se/planes.rs"]
 mod planes;
 #[path = "../../../keyboard-se/core.rs"]
 mod se;
 #[path = "../../../keyboard-se/sheet.rs"]
 #[allow(dead_code, clippy::duplicate_mod)]
 mod sheet;
+#[path = "../../../keyboard-se/support.rs"]
+mod support;
 mod web;
 use anyhow::{Result, ensure};
 use cad::{Parts, write};

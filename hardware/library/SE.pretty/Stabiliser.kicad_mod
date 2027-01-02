@@ -1,0 +1,7 @@
+(footprint "Stabiliser" (version 20260206) (generator "gen") (layer "F.Cu")
+    (attr board_only exclude_from_pos_files exclude_from_bom)
+    (property "Reference" "REF**" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "79d1df4a-0b44-5e8d-85c8-3f75eb25d224") (effects (font (size 1 1) (thickness 0.15))))
+    (property "Value" "Stabiliser" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "56bc8151-f894-57c1-8a83-4c344c48cb2c") (effects (font (size 1 1) (thickness 0.15))))
+    (pad "" np_thru_hole circle (at 0 8.255) (size 4 4) (drill 4) (layers "*.Cu" "*.Mask") (uuid "0d9a7cb1-867c-5567-8483-cd1544758bc8"))
+    (pad "" np_thru_hole circle (at 0 -6.985) (size 3.05 3.05) (drill 3.05) (layers "*.Cu" "*.Mask") (uuid "eada917e-3aeb-5db8-8743-b84890066377"))
+  )

@@ -36,7 +36,7 @@ pub fn board(site: &Site) -> M {
 }
 
 /// All bought parts, and the stems of the keys.
-pub fn bought(site: &Site) -> (Parts, Vec<M>) {
+pub fn bought(site: &Site, wired: bool) -> (Parts, Vec<M>) {
     let (design, bays) = (site.design, &site.bays);
     let (mut housings, mut below, mut stems) = (vec![], vec![], vec![]);
     let (mut stands, mut arms) = (vec![], vec![]);
@@ -61,7 +61,7 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
     let bolts: Vec<_> = screws.iter().map(|s| s.bolt.clone()).collect();
     let nuts: Vec<_> = screws.iter().map(|s| s.nut.clone()).collect();
     let of = |part: fn(&Bay) -> &M| union(&bays.each_ref().map(|b| part(b).clone()));
-    let mut bought: Parts = xiao::xiao(&site.case, design.module.x);
+    let mut bought: Parts = Parts::new();
     bought.extend(
         [
             ("switches", union(&housings)),
@@ -70,6 +70,15 @@ pub fn bought(site: &Site) -> (Parts, Vec<M>) {
             ("wire arms", union(&arms)),
             ("screws", union(&bolts)),
             ("nuts", union(&nuts)),
+        ]
+        .map(|(n, q)| (n.to_owned(), q)),
+    );
+    if wired {
+        return (bought, stems);
+    }
+    bought.extend(xiao::xiao(&site.case, design.module.x));
+    bought.extend(
+        [
             ("holders", of(|b| &b.holder)),
             ("cells", of(|b| &b.coin)),
             ("door screws", of(|b| &b.screw)),

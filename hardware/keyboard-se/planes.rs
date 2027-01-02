@@ -12,7 +12,7 @@ const VIA: f64 = 0.225;
 const DRILL: f64 = 0.10;
 const GAP: f64 = 0.15;
 const HOLE: f64 = 0.22;
-/// Vias in the pad under the processor, from its middle.
+/// Air SE thermal vias measured from the centre of the exposed pad.
 const UNDER: [P; 5] = [[0., 0.], [-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]];
 
 /// Copper on the underside or on both sides: middle, half its size, net.
@@ -63,7 +63,16 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
             }
         }
     }
-    let holes = plan::holes(b.r);
+    let holes: Vec<_> = b
+        .parts
+        .iter()
+        .flat_map(|p| {
+            p.pads
+                .iter()
+                .filter(|q| q.n.is_empty())
+                .map(|q| [p.at[0] + q.at[0], p.at[1] + q.at[1], q.size[0]])
+        })
+        .collect();
     let cuts: Vec<plan::Rect> = real(b.r).flat_map(plan::stand).collect();
     let lines: Vec<(P, P)> = out.wires.iter().map(|w| (w.from, w.to)).collect();
     // The narrow pads of the processor first.
@@ -75,6 +84,23 @@ pub fn join(b: &Board, out: &mut Tracks, router: bool) -> Result<Vec<[(String, u
         } else {
             net.to_owned()
         };
+        if size[0] > 3. && crate::board::MX {
+            // Fan out past the four corners of the RP2040 exposed pad, clear of the paste.
+            for x in [-1., 1.] {
+                for y in [-1., 1.] {
+                    let to = [at[0] + x * 1.95, at[1] + y * 1.95];
+                    out.vias.push((name.clone(), to));
+                    out.wires.push(Wire {
+                        net: name.clone(),
+                        layer: "B.Cu".into(),
+                        width: 0.3,
+                        from: [at[0] + x * 1.2, at[1] + y * 1.2],
+                        to,
+                    });
+                }
+            }
+            continue;
+        }
         if size[0] > 3. {
             for [x, y] in UNDER {
                 out.vias.push((name.clone(), [at[0] + x, at[1] + y]));

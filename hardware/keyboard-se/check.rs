@@ -25,13 +25,13 @@ fn main() {
     )
     .unwrap();
     fs::write(
-        dir.join("Dome_front.kicad_mod"),
-        include_str!("../library/120.pretty/Dome_front.kicad_mod"),
+        dir.join("Choc_socket.kicad_mod"),
+        include_str!("../library/SE.pretty/Choc_socket.kicad_mod"),
     )
     .unwrap();
     fs::write(
-        dir.join("SOD-123.kicad_mod"),
-        include_str!("../library/120.pretty/SOD-123.kicad_mod"),
+        dir.join("SOD123.kicad_mod"),
+        include_str!("../library/SE.pretty/SOD123.kicad_mod"),
     )
     .unwrap();
     for p in se::compact([0., 0.], [90., 80.], Some([20., 80.]))
@@ -72,10 +72,10 @@ fn main() {
                     row: c[18].parse().unwrap(),
                     col: c[19].parse::<usize>().unwrap() % 6,
                     switch: "Contact",
-                    foot: "Dome_front",
+                    foot: "Choc_socket",
                     mpn: "",
                     lcsc: "",
-                    diode: "SOD-123",
+                    diode: "SOD123",
                 })
             })
             .collect::<Vec<_>>();

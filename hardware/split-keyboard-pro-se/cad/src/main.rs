@@ -1,0 +1,106 @@
+//! cargo run --release -p split-keyboard-pro-se-cad -- [--solid] prints | check | caps
+mod board;
+mod case;
+
+#[path = "../../../keyboard-se/pcb.rs"]
+#[allow(dead_code)]
+mod pcb;
+mod places;
+mod plan;
+#[path = "../../../keyboard-se/planes.rs"]
+mod planes;
+#[path = "../../../keyboard-se/core.rs"]
+mod se;
+#[path = "../../../keyboard-se/sheet.rs"]
+#[allow(dead_code, clippy::duplicate_mod)]
+mod sheet;
+#[path = "../../../keyboard-se/support.rs"]
+mod support;
+
+#[path = "../../../split-keyboard-pro/cad/src/left.rs"]
+mod left;
+#[path = "../../../split-keyboard-pro/cad/src/right.rs"]
+mod right;
+#[path = "../../../solid-keyboard-pro/cad/src/design.rs"]
+mod solid;
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../split-keyboard-pro");
+use anyhow::Result;
+use clap::{Parser, Subcommand};
+use std::path::PathBuf;
+#[derive(Parser)]
+struct Args {
+    #[arg(long)]
+    solid: bool,
+    #[command(subcommand)]
+    job: Job,
+}
+#[derive(Subcommand)]
+enum Job {
+    Prints,
+    Check,
+    Caps,
+    /// Regenerate the KiCad files, part lists and positions. The tracks stay.
+    Boards {
+        /// Take the tracks from the files <side>.ses of this folder.
+        #[arg(long)]
+        tracks: Option<PathBuf>,
+        /// Write <side>.dsn for the router Freerouting into this folder.
+        #[arg(long)]
+        router: Option<PathBuf>,
+    },
+    /// Write all parts of both halves as they stand on the desk into a folder, for pictures.
+    Models {
+        folder: PathBuf,
+        /// Only what lies beyond this x: a section.
+        #[arg(long)]
+        cut: Option<f64>,
+    },
+    /// Check that the board files are current, and their rules, parity and net list with KiCad.
+    CheckBoards,
+}
+
+fn main() -> Result<()> {
+    let args = Args::parse();
+    let sides: &[usize] = if args.solid {
+        &[places::SOLID]
+    } else {
+        &[0, 1]
+    };
+    match args.job {
+        Job::Prints | Job::Check | Job::Caps | Job::Models { .. } => {
+            sides.iter().try_for_each(|&r| case::run(r, &args.job))
+        }
+        Job::CheckBoards => sides.iter().copied().try_for_each(board::check),
+        Job::Boards { tracks, router } => sides.iter().copied().try_for_each(|r| {
+            if let Some(folder) = &router {
+                let b = board::Board::new(r)?;
+                let file = folder.join(format!("{}.dsn", b.name()));
+                return Ok(std::fs::write(file, b.dsn()?)?);
+            }
+            board::write(r, tracks.as_deref())
+        }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_components_are_placed() -> Result<()> {
+        for (r, count) in [103, 131, 153].into_iter().enumerate() {
+            let b = board::Board::new(r)?;
+            let fitted = b.parts.iter().filter(|p| !p.lcsc.is_empty()).count();
+            assert_eq!(fitted, count);
+            for p in &b.parts {
+                if p.id.starts_with("SW") {
+                    assert_eq!(p.lcsc, "C41430893");
+                }
+                if p.pads.iter().any(|q| !q.n.is_empty()) && !p.id.starts_with("TP") {
+                    assert!(!p.lcsc.is_empty(), "{} needs assembly", p.id);
+                }
+            }
+        }
+        Ok(())
+    }
+}

@@ -1813,6 +1813,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "split-keyboard-pro-se-cad"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "cad",
+ "clap",
+ "key-table",
+ "keyboard",
+ "keyboard-pro",
+ "pcb-check",
+ "rayon",
+ "roxmltree",
+ "tempfile",
+]
+
+[[package]]
 name = "stable_deref_trait"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

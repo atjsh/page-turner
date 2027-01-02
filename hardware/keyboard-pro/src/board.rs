@@ -35,7 +35,7 @@ pub struct Part {
 }
 
 /// The socket of a switch. Its value is the name of the key.
-const SOCKET: (&str, &str) = ("CPG151101S11-16", "C41430893");
+pub const SOCKET: (&str, &str) = ("CPG151101S11-16", "C41430893");
 
 /// y of the XIAO, of the power switch and of the parts of the supply.
 pub const MODULE: f64 = 82.76;
@@ -98,11 +98,10 @@ impl Part {
 }
 
 /// Middle, x and turn of the diode of a key. Usually it stands in the web to the right of the switch.
-fn diode(design: &Design, k: &Key) -> [f64; 3] {
-    if let Some((_, at)) = design.diodes.iter().find(|(id, _)| *id == k.id) {
+pub fn diode_at(design: &Design, key: &str, [x, y]: P) -> [f64; 3] {
+    if let Some((_, at)) = design.diodes.iter().find(|(id, _)| *id == key) {
         return *at;
     }
-    let [x, y] = k.at;
     match y {
         80.0.. => [x + 10.16, 82.6, 90.],
         40.0.. => [x + 10.16, y, 90.],
@@ -111,23 +110,25 @@ fn diode(design: &Design, k: &Key) -> [f64; 3] {
     }
 }
 
+// Slots for the front screws of the stabilisers in the front row.
+pub fn front_slot(x: f64) -> Vec<P> {
+    let f = 3.;
+    let n = 8;
+    let mut p = vec![[x + 1.525, f]];
+    p.extend((0..=n).map(|i| {
+        let a = std::f64::consts::PI * i as f64 / n as f64;
+        [x + 1.525 * a.cos(), 3.64 + 1.525 * a.sin()]
+    }));
+    p.push([x - 1.525, f]);
+    p
+}
+
 /// Outline with its openings over the holders.
 fn outline(design: &Design, keys: &[Key], ear: bool) -> Vec<P> {
     let w = design.width();
     let (l, r, f, b) = (3.0, w - 3.0, 3.0, 92.25);
-    // Slots for the front screws of the stabilisers in the front row.
-    let slot = |x: f64| {
-        let n = 8;
-        let mut p = vec![[x + 1.525, f]];
-        p.extend((0..=n).map(|i| {
-            let a = std::f64::consts::PI * i as f64 / n as f64;
-            [x + 1.525 * a.cos(), 3.64 + 1.525 * a.sin()]
-        }));
-        p.push([x - 1.525, f]);
-        p
-    };
     let stems = keys.iter().filter(|k| k.at[1] < 15.).flat_map(|k| &k.stems);
-    let mut front: Vec<_> = stems.map(|&x| (x, slot(x))).collect();
+    let mut front: Vec<_> = stems.map(|&x| (x, front_slot(x))).collect();
     let mut ends = [vec![[l, f]], vec![[r, f]]];
     for c in &design.cells {
         match c.cut {
@@ -236,7 +237,7 @@ fn parts(design: &Design, keys: &[Key], turns: &[i32]) -> Result<Vec<Part>> {
             &format!("D{n}"),
             "1N4148W",
             foot::diode(),
-            diode(design, k),
+            diode_at(design, &k.id, k.at),
             &nets,
             "",
         );
