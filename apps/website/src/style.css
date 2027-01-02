@@ -603,11 +603,62 @@ main.wide {
   }
 }
 
-/* One column per product. The name of a row stands above its values. */
+/* One column per product. The name of a row stands above its values. On a narrow screen two and a half columns show, and the rest
+   slides in from the side: the names of the products stay at the top, those of the rows at the left. */
 .compare {
-  width: calc(100% + 0.75rem);
-  margin: 1.5rem -0.375rem 0;
-  border-collapse: collapse;
+  --column: clamp(8.5rem, calc((100vw - var(--gutter)) / 2.5), 10rem);
+  margin: 1.5rem -1rem 0;
+  margin: 1.5rem calc(-1 * var(--edge)) 0;
+}
+
+.slide {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.slide::-webkit-scrollbar {
+  display: none;
+}
+
+.slide > * {
+  width: 100%;
+  min-width: calc(var(--columns) * var(--column) + 2 * var(--edge) - 0.75rem);
+  padding: 0 calc(var(--edge) - 0.375rem);
+}
+
+.columns {
+  display: flex;
+}
+
+.columns a {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 0.375rem;
+}
+
+.compare img {
+  margin-bottom: 0.25rem;
+}
+
+.names {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 3rem;
+  z-index: 1;
+  border-bottom: 1px solid #d2d2d7;
+  background: white;
+}
+
+.names a {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  line-height: 1.35;
+}
+
+.compare table {
+  border-spacing: 0;
   table-layout: fixed;
 }
 
@@ -618,22 +669,37 @@ main.wide {
   vertical-align: top;
 }
 
-@media (max-width: 27rem) {
-  .compare.four {
-    font-size: 0.875rem;
-    overflow-wrap: anywhere;
-  }
-}
-
 .compare tbody th {
   padding-top: 1.75rem;
   padding-bottom: 0.25rem;
   color: var(--grey);
 }
 
+.compare tbody th div {
+  display: inline-block;
+  position: -webkit-sticky;
+  position: sticky;
+  left: var(--gutter);
+}
+
 .compare td span {
   display: block;
   line-height: 1.4;
+}
+
+@media (min-width: 64rem) {
+  .compare {
+    margin: 1.5rem -0.375rem 0;
+  }
+
+  .slide > * {
+    min-width: 0;
+    padding: 0;
+  }
+
+  .compare tbody th div {
+    position: static;
+  }
 }
 
 /* A box of fixed shape, so nothing moves when the picture arrives. */
