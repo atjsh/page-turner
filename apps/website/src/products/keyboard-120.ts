@@ -1,5 +1,10 @@
-import type { Key, Track, Viewer } from '../sequence';
+import type { Key, Point, Track, Viewer } from '../sequence';
 import { holders, tracks as air, viewer as keyboard } from './keyboard';
+
+// The inner floor frame still leans 3° to the keys. The underside adds 1 mm over 94 mm.
+export const tilt = 3 + Math.atan(1 / 94) * 180 / Math.PI;
+export const xiao = (x: number): Point => [x, 46.98, 4.34];
+export const behind = ([x, , z]: Point, y: number): Point => [x, y, z + 23.5 * Math.sin(tilt * Math.PI / 180)];
 
 // From the top: caps, wires of the wide keys, deck with the screws, rubber domes, contact foil, board with all that is soldered to
 // it, cells, base, doors. There are no switches, so the doors open one stop earlier than those of the Air keyboards.

@@ -48,7 +48,7 @@ const AUDIO: [Grip; 4] = [
 ];
 const INF: f64 = 1000.;
 #[rustfmt::skip]
-const PORTS: [Port; 22] = [
+const PORTS: [Port; 25] = [
     port("Solid-Air-SE", false, -0.05, 0.19, 0., 6.37, 107., INF),
     port("Split-Air-SE", false, -0.087, 0.19, 0.01047, 6.37, 50., 25.6375),
     port("Split-Air-shared", false, -0.05, 0.19, 0., 6.37, 50., 25.6375),
@@ -67,11 +67,14 @@ const PORTS: [Port; 22] = [
     port("Split-Pro-GT", false, 0.100, 0.100, 0.01047, 5.78, 73., 144.),
     port("Split-Pro-L", false, 0.090, 0.090, -0.04191, 4.325, 58., INF),
     port("Split-Pro-R", false, 0.090, 0.090, -0.04191, 4.325, 72., 144.),
-    // The 120 board slopes with the keys. Its XIAO is soldered directly underneath.
-    port("Solid-120", false, 0.091, 0.091, 0.01047, 3.352, 0., INF),
-    port("Split-120-L", false, 0.091, 0.091, 0.01047, 3.352, 56., INF),
-    port("Split-120-R", false, 0.091, 0.091, 0.01047, 3.352, 70., 142.65),
-    port("Split-120-GT", false, 0.086, 0.086, 0.01047, 3.872, 73., 142.65),
+    // keyboard_120::desk(frame.level(...)) at y=82.40+12.004 for both XIAOs and 94.55 for GT.
+    port("Solid-120", false, -0.055, -0.055, 0.01047, 4.3366, 0., INF),
+    port("Split-120-L", false, -0.055, -0.055, 0.01047, 4.3366, 56., INF),
+    port("Split-120-R", false, -0.055, -0.055, 0.01047, 4.3366, 70., 142.65),
+    port("Solid-120-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 0., INF),
+    port("Split-120-L-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 56., INF),
+    port("Split-120-R-1.60", false, -0.052, -0.052, 0.01047, 4.0372, 70., 142.65),
+    port("Split-120-GT", false, 0.086, 0.086, 0.01047, 4.8698, 73., 142.65),
     port("Page-Turner", false, -0.50, -0.50, 0., 4.775, 10., INF),
 ];
 const fn port(
@@ -121,6 +124,24 @@ fn trial(p: Port, g: Grip, after: bool) {
     let xiao =
         level && p.name != "Split-Air-4396" || p.name.contains("120") && !p.name.ends_with("GT");
     let depth = if xiao { 5.30 } else { 6.20 };
+    let raised = p.name.contains("120");
+    let tilt = if level {
+        0.
+    } else if raised {
+        3_f64.to_radians() + (1_f64 / 94.).atan()
+    } else {
+        0.0524
+    };
+    // The opening is halfway between the two axes. Desk height already includes the module thickness.
+    let offset = if raised && xiao {
+        if p.name.ends_with("1.60") {
+            0.15
+        } else {
+            -0.15
+        }
+    } else {
+        0.
+    };
     let old = p.name == "Split-Air-SE" && !after;
     let (ow, oh, or) = if old {
         (9.80, 4.10, 1.60)
@@ -181,7 +202,7 @@ fn trial(p: Port, g: Grip, after: bool) {
             (corner + r - 1.3).max(0.) * 0.23
         };
         let free = lip + overhang - y - support(g, yaw, pitch - slope) - slope * z - bevel;
-        let angle = if level { 0. } else { 0.0524 } + pitch;
+        let angle = tilt + pitch;
         let desk = p.height - z - h / 2. + angle * overhang + angle.min(0.) * long;
         let near = p.neighbour
             - w / 2.
@@ -203,7 +224,7 @@ fn trial(p: Port, g: Grip, after: bool) {
         for (i, sign) in [-1., 1.].iter().enumerate() {
             let hit = [0., 1.5].iter().any(|t| {
                 let a = (x + sign * ex + t * (ax + yaw)).abs();
-                let b = (z + sign * ez + t * (az + pitch)).abs();
+                let b = (z + offset + sign * ez + t * (az + pitch)).abs();
                 if p.jack {
                     a.hypot(b) + rad > jack_r + bore
                 } else {

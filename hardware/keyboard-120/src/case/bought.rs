@@ -8,15 +8,20 @@ use crate::{
 use keyboard::{cyl, fasteners};
 
 /// XIAO nRF52840, soldered flat with its face down, its port in the rear wall.
-fn module(x: f64) -> [(&'static str, M); 3] {
+pub(crate) fn module(x: f64, thickness: f64) -> [(&'static str, M); 3] {
     let z = BOARD_LOW;
+    let y = crate::board::MODULE;
+    let face = z - thickness;
     [
-        ("module", prism(&rect(17.8, 21., x, 82.8, 1.9), z - 1.3, z)),
+        ("module", prism(&rect(17.8, 21., x, y, 1.9), face, z)),
         (
             "shield",
-            block(x - 6.3, x + 6.3, 75.7, 86.3, z - 3.3, z - 1.3),
+            block(x - 6.3, x + 6.3, y - 7.06, y + 3.55, face - 2., face),
         ),
-        ("shell", port(x, z - PORT, 9., 3.2, 87.2, 94.55, 1.5)),
+        (
+            "shell",
+            port(x, face - AXIS, 9., 2. * AXIS, y + 4.64, MOUTH, 1.25),
+        ),
     ]
 }
 /// The USB socket under the board.
@@ -35,7 +40,7 @@ fn outlet(x: f64) -> M {
 }
 /// The knob of the power switch at x with the lever at ON.
 pub fn slider(x: f64) -> M {
-    let axis = BOARD_LOW - PORT;
+    let axis = BOARD_LOW - SWITCH_DROP;
     let q = &knob::knob(x, axis, 93.3, Y + 1.2)
         + &block(x - 5.2, x + 5.2, 92.45, 93.32, axis - 1.9, BOARD_LOW + 0.4);
     let slot = block(
@@ -69,7 +74,9 @@ pub fn layers(site: &Site, air: f64) -> [(&'static str, M); 2] {
 
 pub fn bought(site: &Site) -> Parts {
     let (design, z) = (site.design, BOARD_LOW);
-    let mut others: Parts = module(design.module).map(|(n, q)| (n.to_owned(), q)).into();
+    let mut others: Parts = module(design.module, THIN)
+        .map(|(n, q)| (n.to_owned(), q))
+        .into();
     let mut put = |n: String, q: M| {
         others.insert(n, q);
     };

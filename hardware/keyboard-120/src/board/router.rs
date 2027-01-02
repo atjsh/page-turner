@@ -121,7 +121,7 @@ impl<'a> Library<'a> {
             .zip(p.foot.field.iter().flat_map(|f| &f.combs))
         {
             let f = p.foot.field.as_ref().expect("a field");
-            let a = comb[0].path[1];
+            let a = *comb[0].path.last().expect("a lead");
             let round = |l: &str, d: f64| format!("(shape (circle {l} {}))", um(d));
             if f.vias.iter().any(|v| v.1 == a) {
                 let shape = SIDES.map(|l| round(l, VIA[0]));

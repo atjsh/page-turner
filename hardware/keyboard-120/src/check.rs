@@ -79,6 +79,11 @@ fn files(design: &Design, u: &Unit) -> Result<()> {
     let one = |p: &prints::Print| -> Result<Report> {
         let grid = if p.name().contains("cap-") {
             CAPS
+        } else if p.name().ends_with("base") {
+            Grid {
+                tilt: CASE.tilt + crate::TAPER.atan().to_degrees(),
+                ..CASE
+            }
         } else {
             CASE
         };
@@ -94,13 +99,18 @@ fn files(design: &Design, u: &Unit) -> Result<()> {
 }
 
 pub fn case(design: &Design) -> Result<()> {
-    let u = case::build(design)?;
+    let mut u = case::build(design)?;
     let files = files(design, &u);
-    let fixed = fixed(&u);
-    let mut faults = pairs(&fixed);
-    faults.extend(keys::check(&u, &fixed));
+    let parts = fixed(&u);
+    let mut faults = pairs(&parts);
+    faults.extend(keys::check(&u, &parts));
     faults.extend(fit::check(&u));
     faults.extend(band::check(&u));
+    for (name, part) in case::module(design.module, case::THICK) {
+        u.others.insert(name.into(), part);
+    }
+    faults.extend(pairs(&fixed(&u)));
+    faults.extend(fit::thick_board(&u));
     faults.iter().for_each(|f| println!("  {f}"));
     let (name, n) = (design.name, faults.len());
     ensure!(n == 0, "{name}: {n} faults");

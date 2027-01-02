@@ -3,7 +3,9 @@ import stills from '../../../../media/stills.json';
 import type { Product } from '../sequence';
 import { devices, solid } from './shared';
 import { codes } from './keyboard';
-import { viewer } from './keyboard-120';
+import { behind, tilt, viewer, xiao } from './keyboard-120';
+
+const port = xiao(0);
 
 const product: Product = {
   slug: 'solid-keyboard-120',
@@ -11,14 +13,14 @@ const product: Product = {
     photo: 'white',
     rows: [
       ['keys', '60'],
-      ['size', '284.7 × 95.8 × 19.6 mm'],
-      ['weight', '240 g'],
+      ['size', '284.7 × 95.9 × 20.6 mm'],
+      ['weight', '250 g'],
       ['connection', 'Bluetooth LE · USB-C'],
       devices,
       ...solid,
       ['case', { word: 'nylon' }],
       ['switches', { word: 'domes' }],
-      ['angle', '3°'],
+      ['angle', `${tilt.toFixed(1)}°`],
     ],
   }],
   tens: true,
@@ -34,7 +36,7 @@ const product: Product = {
     ],
     // The opening of the port, in the middle of the rear.
     connections: [[], ['computer']],
-    cables: { computer: { ports: [[0, 47.17, 3.35]], by: [[0, 200, 4.58]], tilt: 3 } },
+    cables: { computer: { ports: [port], by: [behind(port, 200)], tilt } },
     room: [1.14, 0, 26, 0],
     still: stills['solid-keyboard-120'],
     codes: codes(table),

@@ -52,7 +52,13 @@ pub fn cap(c: &Cap) -> Option<String> {
 pub fn all(design: &Design, unit: &Unit) -> Vec<Print> {
     let world = |q: &M| frame().world(q);
     let mut out = vec![
-        print(design.stl("base"), &world(&unit.base)),
+        print(
+            design.stl("base"),
+            &world(&unit.base)
+                .translate(0., -crate::PIVOT, 0.)
+                .rotate(crate::TAPER.atan().to_degrees(), 0., 0.)
+                .translate(0., crate::PIVOT, 0.),
+        ),
         print(design.stl("deck"), &unit.deck),
         print(shared("power-slider"), &world(&case::slider(0.))),
     ];

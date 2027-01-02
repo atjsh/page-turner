@@ -14,6 +14,7 @@ use crate::{
 };
 use anyhow::Result;
 pub use arms::{hinge, wire};
+pub(crate) use bought::module;
 pub use bought::{HOLE, layers, slider};
 use cad::*;
 use cell::Bay;
@@ -36,8 +37,13 @@ const INSET: f64 = 2.55;
 /// Top of the lip of the base between wall and deck, and the lower end of the band of the deck behind the rim.
 const LIP_TOP: f64 = RIM - 0.32;
 const BAND: f64 = LIP_TOP + 0.12;
-/// Axis of the port of the XIAO under the board.
-pub(crate) const PORT: f64 = 2.9;
+/// Power switch axis below the board.
+pub(crate) const SWITCH_DROP: f64 = 2.9;
+/// Seeed v15 STEP, from the centre of the module to the lip, and from its face to the axis.
+pub(crate) const MOUTH: f64 = crate::board::MODULE + 12.004;
+pub(crate) const AXIS: f64 = 1.605;
+pub(crate) const THIN: f64 = 1.30;
+pub(crate) const THICK: f64 = 1.60;
 
 /// What the parts of the case are drawn from.
 pub struct Site<'a> {

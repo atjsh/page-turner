@@ -41,18 +41,28 @@ fn figure() -> [Vec<Stroke>; 2] {
 }
 
 /// Pad 2, to the diode, lies to the rear or to the front. `short` are the leads to the rear and to the front.
-pub fn field(rear: bool, short: [bool; 2], xiao: bool) -> Foot {
+pub fn field(rear: bool, short: [bool; 2], xiao: bool, antenna: bool) -> Foot {
     let mut combs = figure();
     let mut vias = vec![];
     for (i, (side, s)) in combs.iter_mut().zip([1., -1.]).enumerate() {
-        let end = [0., s * if short[i] { LEAD_SHORT } else { LEAD }];
+        // Beside the antenna, turn outside the mask to stay clear of both keepout and post.
+        let turn = antenna && i == 0;
+        let end = if turn {
+            [-1.6, 3.5]
+        } else {
+            [0., s * if short[i] { LEAD_SHORT } else { LEAD }]
+        };
         if short[i] {
             vias.push((if (i == 1) != rear { "2" } else { "1" }, end));
         }
         let out = |l: &Stroke| l.path.iter().any(|p| p[0].hypot(p[1]) > FIGURE);
         let lead = side.iter().position(out).expect("a lead");
         let mut lead = side.remove(lead);
-        lead.path = vec![lead.path[0], end];
+        lead.path.truncate(1);
+        if turn {
+            lead.path.extend([[0., 2.5], [-1., 3.5]]);
+        }
+        lead.path.push(end);
         side.insert(0, lead);
     }
     if rear {
@@ -65,6 +75,7 @@ pub fn field(rear: bool, short: [bool; 2], xiao: bool) -> Foot {
         _ => "_short",
     };
     let side = if rear { "rear" } else { "front" };
+    let ends = if antenna { "_antenna" } else { ends };
     Foot {
         name: format!("Dome_{side}{ends}{}", if xiao { "_XIAO" } else { "" }),
         text: "Contact field under a rubber dome",
@@ -83,8 +94,18 @@ mod tests {
     /// Least width and gap of bare copper at JLCPCB.
     const BARE: f64 = 0.25;
 
+    #[test]
+    fn antenna_lead_clears_post_and_mask() {
+        let f = field(false, [true, false], false, true).field.unwrap();
+        let (_, [x, y]) = f.vias[0];
+        assert!(x.hypot(y) > crate::board::POST + crate::board::pcb::VIA[0] / 2.);
+        let lead = &f.combs[0][0];
+        assert!(lead.path[1][1] - lead.width / 2. > OPEN);
+        assert_eq!(lead.path.last(), Some(&[x, y]));
+    }
+
     fn combs() -> [Vec<Stroke>; 2] {
-        field(false, [false; 2], false)
+        field(false, [false; 2], false, false)
             .field
             .expect("a field")
             .combs

@@ -162,6 +162,8 @@ pub struct Model {
     side: &'static str,
     frame: Frame,
     left: f64,
+    /// Extra pitch of the entire assembly around a line on the inner floor (y, radians).
+    pub floor_tilt: Option<(f64, f64)>,
 }
 
 impl Model {
@@ -174,6 +176,7 @@ impl Model {
             side,
             frame,
             left,
+            floor_tilt: None,
         }
     }
     /// Goes on with another case.
@@ -225,7 +228,7 @@ impl Model {
             ((PI / 60.).cos(), (PI / 60.).sin())
         };
         let (a, b) = (at.turn.to_radians().cos(), at.turn.to_radians().sin());
-        let rotation = [[a, -b, 0.], [c * b, c * a, -s], [s * b, s * a, c]];
+        let mut rotation = [[a, -b, 0.], [c * b, c * a, -s], [s * b, s * a, c]];
         let place = |p: [f64; 3], m: &[[f64; 3]; 3]| {
             [0, 1, 2].map(|i| m[i][0] * p[0] + m[i][1] * p[1] + m[i][2] * p[2])
         };
@@ -236,7 +239,28 @@ impl Model {
         ];
         let tilt = [[1., 0., 0.], [0., c, -s], [0., s, c]];
         let origin = place(at.origin, &tilt);
-        let position = [0, 1, 2].map(|k| origin[k] + to[k]);
+        let mut position = [0, 1, 2].map(|k| origin[k] + to[k]);
+        if let Some((y, pitch)) = self.floor_tilt {
+            let pivot = dvec3(0., y + to[1], 0.);
+            let turn = glam::DMat3::from_rotation_x(pitch);
+            position = (turn * (DVec3::from(position) - pivot) + pivot).to_array();
+            if part.name == "Base" && at.level && at.turn == 0. {
+                // Like its print it lies as on the desk, and it has that size.
+                for mat in &self.layout[shape] {
+                    let mesh = self
+                        .meshes
+                        .get_mut(&format!("{shape}/{mat}"))
+                        .expect("a mesh");
+                    for p in &mut mesh.points {
+                        *p = (turn * DVec3::from(*p)).to_array().map(|v| v as f32 as f64);
+                    }
+                }
+                part.size = round(self.size(shape, None), 6);
+            } else {
+                let axes = glam::DMat3::from_cols_array_2d(&rotation).transpose();
+                rotation = (turn * axes).transpose().to_cols_array_2d();
+            }
+        }
         let points = self.layout[shape]
             .iter()
             .flat_map(|mat| &self.meshes[&format!("{shape}/{mat}")].points)

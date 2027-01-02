@@ -56,10 +56,10 @@ size = [440, 360]
 show = ["S/Base", "S/Knob"]
 hand = ["S/Knob"]
 move = [
-  { parts = ["S/Knob"], play = ["Slider", 0, 1], by = [0, -6.6199, 11.66947] },
+  { parts = ["S/Knob"], play = ["Slider", 0, 1], by = [0, -6.74366, 11.59839] },
 ]
 arrow = [
-  { from = [19.95, 89, 14], to = [19.95, 92, 6] },
+  { from = [19.95, 88.85, 14.94], to = [19.95, 91.93, 6.97] },
 ]
 focus = ["S/Knob"]
 frame = ["S/Knob"]
@@ -74,10 +74,10 @@ size = [440, 360]
 show = ["S/Base", "S/Knob", "S/Nut/*", "S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Gold", "S/Holder/*"]
 hand = ["S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Gold", "S/Holder/*"]
 move = [
-  { parts = ["S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Gold", "S/Holder/*"], play = ["Board", 0, 1], turn = [[0, 94.02818, 6.19961], [1, 0, 0], -8], by = [0, -3.18896, 17.85758] },
+  { parts = ["S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Gold", "S/Holder/*"], play = ["Board", 0, 1], turn = [[0, 93.95696, 7.19046], [1, 0, 0], -8], by = [0, -3.37874, 17.82265] },
 ]
 arrow = [
-  { from = [142.875, 49, 26], to = [142.875, 49, 8] },
+  { from = [142.875, 48.72, 26.51], to = [142.875, 48.91, 8.51] },
 ]
 contact = [["S/PCB", "S/Base", 0.0001]]
 focus = ["S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Gold", "S/Holder/*"]
@@ -92,10 +92,10 @@ size = [440, 360]
 show = ["S/Base", "S/Knob", "S/Nut/*", "S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Foil/*", "S/Sheet/*", "S/Domes/*", "S/Holder/*", "S/Wire/*", "S/Deck", "S/door nut/*"]
 hand = ["S/Deck", "S/door nut/*"]
 move = [
-  { parts = ["S/Deck", "S/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -17], by = [0, -2.04535, 19.92025] },
+  { parts = ["S/Deck", "S/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -17], by = [0, -2.25714, 19.89737] },
 ]
 arrow = [
-  { from = [142.875, 15, 48], to = [142.875, 15, 14] },
+  { from = [142.875, 14.49, 48.15], to = [142.875, 14.85, 14.15] },
 ]
 contact = [["S/Sheet/*", "S/Deck", 20], ["S/Domes/*", "S/Deck", 2], ["S/Base", "S/Deck", 0.03], ["S/PCB", "S/Deck", 0.01], ["S/door nut/*", "S/Holder/*/Body", 0.01]]
 focus = ["S/Deck", "S/door nut/*"]
@@ -111,10 +111,10 @@ size = [440, 360]
 show = ["S/Base", "S/Knob", "S/Nut/*", "S/PCB", "S/Gold", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Holder/*", "S/Wire/*", "S/Deck", "S/door nut/*"]
 hand = ["S/Deck", "S/door nut/*"]
 move = [
-  { parts = ["S/Deck", "S/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -17], by = [0, -2.04535, 19.92025] },
+  { parts = ["S/Deck", "S/door nut/*"], play = ["Deck", 0, 1], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -17], by = [0, -2.25714, 19.89737] },
 ]
 arrow = [
-  { from = [142.875, 15, 48], to = [142.875, 15, 14] },
+  { from = [142.875, 14.49, 48.15], to = [142.875, 14.85, 14.15] },
 ]
 contact = [["S/Base", "S/Deck", 0.03], ["S/PCB", "S/Deck", 0.01], ["S/door nut/*", "S/Holder/*/Body", 0.01]]
 focus = ["S/Deck", "S/door nut/*"]
@@ -134,7 +134,7 @@ move = [
   { parts = ["Whole/*"], by = [0, 4.2, -80] },
 ]
 arrow = [
-  { from = [60, 20, -74], to = [60, 20, -8] },
+  { from = [60, 20.79, -73.79], to = [60, 20.08, -7.8] },
 ]
 
 [[figure]]
@@ -168,10 +168,10 @@ size = [440, 360]
 show = ["S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Letters/1"]
 hand = ["S/XIAO/*"]
 move = [
-  { parts = ["S/XIAO/*"], play = ["Up", 0, 1], by = [0, 0.7327, -13.9808] },
+  { parts = ["S/XIAO/*"], play = ["Up", 0, 1], by = [0, 0.88138, -13.97221] },
 ]
 arrow = [
-  { from = [142.875, 82, -7], to = [142.875, 82, 1] },
+  { from = [142.875, 82.07, -6.14], to = [142.875, 81.98, 1.86] },
 ]
 frame = ["S/XIAO/*"]
 crop = 9
@@ -188,10 +188,10 @@ size = [440, 360]
 show = ["S/Deck", "S/door nut/0"]
 hand = ["S/door nut/0"]
 move = [
-  { parts = ["S/door nut/0"], play = ["Door nut", 0, 1], by = [3.7, 0.08, -12] },
+  { parts = ["S/door nut/0"], play = ["Door nut", 0, 1], by = [3.7, 0.20765, -11.99847] },
 ]
 arrow = [
-  { from = [10.7, 6, 0], to = [6, 6, 4] },
+  { from = [10.7, 6, 0.05], to = [6, 5.96, 4.05] },
 ]
 contact = [["S/door nut/*", "S/Deck", 0.011]]
 frame = ["S/door nut/0"]
@@ -207,10 +207,10 @@ size = [440, 360]
 show = ["S/Base", "S/Nut/0"]
 hand = ["S/Nut/0"]
 move = [
-  { parts = ["S/Nut/0"], play = ["Nut", 0, 1], by = [6.8, -0.52336, 9.9863] },
+  { parts = ["S/Nut/0"], play = ["Nut", 0, 1], by = [6.8, -0.62956, 9.98017] },
 ]
 arrow = [
-  { from = [39, 57.5, 5], to = [34, 57.5, 5] },
+  { from = [39, 57.44, 5.6], to = [34, 57.44, 5.6] },
 ]
 focus = ["S/Nut/0"]
 frame = ["S/Nut/0"]
@@ -225,10 +225,10 @@ size = [440, 360]
 show = ["S/Base", "S/Nut/5"]
 hand = ["S/Nut/5"]
 move = [
-  { parts = ["S/Nut/5"], play = ["Up", 0, 1], by = [0, 0.7327, -13.9808] },
+  { parts = ["S/Nut/5"], play = ["Up", 0, 1], by = [0, 0.88138, -13.97221] },
 ]
 arrow = [
-  { from = [181.75, 15, -9], to = [181.75, 15, -1] },
+  { from = [181.75, 15.09, -8.85], to = [181.75, 15.01, -0.85] },
 ]
 focus = ["S/Nut/5"]
 frame = ["S/Nut/5"]
@@ -243,10 +243,10 @@ size = [440, 360]
 show = ["S/Base", "S/Knob", "S/Nut/*", "S/PCB", "S/Deck", "S/door nut/*", "S/Screw/5"]
 hand = ["S/Screw/5"]
 move = [
-  { parts = ["S/Screw/5"], play = ["Down", 0, 1], by = [0, -0.7327, 13.9808] },
+  { parts = ["S/Screw/5"], play = ["Down", 0, 1], by = [0, -0.88138, 13.97221] },
 ]
 arrow = [
-  { from = [179.2, 15, 13], to = [179.2, 15, 7] },
+  { from = [179.2, 14.86, 13.15], to = [179.2, 14.92, 7.15] },
 ]
 focus = ["S/Screw/5"]
 frame = ["S/Screw/5"]
@@ -261,10 +261,10 @@ size = [440, 360]
 show = ["S/PCB", "S/Fitted", "S/fine/*", "S/Switch/*", "S/XIAO/*", "S/Holder/0/*"]
 hand = ["S/Holder/0/*"]
 move = [
-  { parts = ["S/Holder/0/*"], play = ["Up", 0, 1], by = [0, 0.7327, -13.9808] },
+  { parts = ["S/Holder/0/*"], play = ["Up", 0, 1], by = [0, 0.88138, -13.97221] },
 ]
 arrow = [
-  { from = [15.8, 13, -7], to = [15.8, 13, 0] },
+  { from = [15.8, 13.07, -6.87], to = [15.8, 13, 0.13] },
 ]
 focus = ["S/Holder/0/*", "S/fine/Pad BT1 *"]
 frame = ["S/Holder/0/*"]
@@ -279,14 +279,14 @@ size = [440, 360]
 show = ["S/Base", "S/Knob", "S/Nut/*", "S/PCB", "S/Foil/*", "S/Dots/*", "S/Sheet/*", "S/Domes/*", "S/Holder/*"]
 hand = ["S/Sheet/*", "S/Domes/*"]
 move = [
-  { parts = ["S/Sheet/Main", "S/Domes/Main"], play = ["Rear", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -8], by = [0, -2.53024, 13.88661], during = [0, 0.2941] },
-  { parts = ["S/Sheet/3", "S/Domes/3"], play = ["Rear", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -8], by = [0, -2.53024, 13.88661], during = [0.1765, 0.4706] },
-  { parts = ["S/Sheet/5", "S/Domes/5"], play = ["Rear", 0, 1], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -8], by = [0, -2.53024, 13.88661], during = [0.3529, 0.6471] },
-  { parts = ["S/Sheet/6", "S/Domes/6", "S/Sheet/7", "S/Domes/7"], play = ["Down", 0, 1], by = [0, -0.7327, 13.9808], during = [0.5294, 0.8235] },
-  { parts = ["S/Sheet/1", "S/Domes/1", "S/Sheet/4", "S/Domes/4", "S/Sheet/2", "S/Domes/2"], play = ["Down", 0, 1], by = [0, -0.7327, 13.9808], during = [0.7059, 1] },
+  { parts = ["S/Sheet/Main", "S/Domes/Main"], play = ["Rear", 0, 1], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -8], by = [0, -2.67782, 13.85891], during = [0, 0.2941] },
+  { parts = ["S/Sheet/3", "S/Domes/3"], play = ["Rear", 0, 1], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -8], by = [0, -2.67782, 13.85891], during = [0.1765, 0.4706] },
+  { parts = ["S/Sheet/5", "S/Domes/5"], play = ["Rear", 0, 1], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -8], by = [0, -2.67782, 13.85891], during = [0.3529, 0.6471] },
+  { parts = ["S/Sheet/6", "S/Domes/6", "S/Sheet/7", "S/Domes/7"], play = ["Down", 0, 1], by = [0, -0.88138, 13.97221], during = [0.5294, 0.8235] },
+  { parts = ["S/Sheet/1", "S/Domes/1", "S/Sheet/4", "S/Domes/4", "S/Sheet/2", "S/Domes/2"], play = ["Down", 0, 1], by = [0, -0.88138, 13.97221], during = [0.7059, 1] },
 ]
 arrow = [
-  { from = [115, 10, 16], to = [115, 10, 6] },
+  { from = [115, 9.83, 16.1], to = [115, 9.94, 6.097] },
 ]
 focus = ["S/Sheet/*", "S/Domes/*"]
 black = ["S/Dots/*"]
@@ -300,10 +300,10 @@ size = [440, 360]
 show = ["S/Deck", "S/Bar/L20"]
 hand = ["S/Bar/L20"]
 move = [
-  { parts = ["S/Bar/L20"], by = [0, -13, 6] },
+  { parts = ["S/Bar/L20"], by = [0, -13.06309, 5.86137] },
 ]
 arrow = [
-  { from = [17, 28, 16], to = [17, 38, 14] },
+  { from = [17, 27.83, 16.29], to = [17, 37.85, 14.39] },
 ]
 focus = ["S/Bar/L20"]
 frame = ["S/Bar/L20"]
@@ -317,10 +317,10 @@ size = [440, 360]
 show = ["S/Deck", "S/Bar/L20", "S/Cap/L20"]
 hand = ["S/Cap/L20"]
 move = [
-  { parts = ["S/Cap/L20"], play = ["Cap trial", 0, 1], by = [0, -0.94204719, 17.97533157] },
+  { parts = ["S/Cap/L20"], play = ["Cap trial", 0, 1], by = [0, -1.13321, 17.96429] },
 ]
 arrow = [
-  { from = [16.7, 45, 23], to = [16.7, 45, 15] },
+  { from = [16.7, 44.75, 23.47], to = [16.7, 44.84, 15.47] },
 ]
 frame = ["S/Cap/L20"]
 contact = [["S/Cap/*", "S/Deck", 1.1], ["S/Cap/*", "S/Bar/*", 0.46]]
@@ -336,10 +336,10 @@ size = [440, 360]
 show = ["S/Deck", "S/Cap/L24"]
 hand = ["S/Cap/L24"]
 move = [
-  { parts = ["S/Cap/L24"], play = ["Cap trial", 0, 1], by = [0, -0.94204719, 17.97533157] },
+  { parts = ["S/Cap/L24"], play = ["Cap trial", 0, 1], by = [0, -1.13321, 17.96429] },
 ]
 arrow = [
-  { from = [100, 45, 22], to = [100, 45, 15] },
+  { from = [100, 44.76, 22.47], to = [100, 44.84, 15.47] },
 ]
 frame = ["S/Cap/L24"]
 contact = [["S/Cap/*", "S/Deck", 1.1]]
@@ -364,7 +364,7 @@ move = [
 ]
 contact = [["S/Cell/0/*", "S/Holder/0/Spring", 0.05], ["S/Cell/0/*", "S/Holder/0/Leaf", 0.05], ["S/Cell/0/*", "S/Holder/0/Body", 0.002]]
 arrow = [
-  { from = [4.800000000000001, 11, -9], to = [4.800000000000001, 11, 0] },
+  { from = [4.800000000000001, 11.1, -8.89], to = [4.800000000000001, 11, 0.11] },
 ]
 seconds = 2.1
 
@@ -381,11 +381,11 @@ crop = 10
 focus = ["S/Door/0", "S/door screw/0"]
 hand = ["S/Door/0", "S/door screw/0"]
 move = [
-  { parts = ["S/Door/0"], play = ["Door", 0, 1], turn = [[0, 26.22, 1.36], [1, 0, 0], 12], by = [0, -2.4, -12], during = [0, 0.6] },
-  { parts = ["S/door screw/0"], play = ["Bolt", 0, 1], by = [0, 0, -26], during = [0.6, 1] },
+  { parts = ["S/Door/0"], play = ["Door", 0, 1], turn = [[0, 26.2041, 1.6298], [1, 0, 0], 12], by = [0, -2.27221, -12.02485], during = [0, 0.6] },
+  { parts = ["S/door screw/0"], play = ["Bolt", 0, 1], by = [0, 0.27658, -25.99853], during = [0.6, 1] },
 ]
 arrow = [
-  { from = [15.8, 5, -9], to = [15.8, 5, 0] },
+  { from = [15.8, 5.1, -8.96], to = [15.8, 5, 0.04] },
 ]
 seconds = 3.5
 
@@ -406,7 +406,7 @@ move = [
 ]
 contact = [["S/Cell/0/*", "S/Holder/0/Spring", 0.05], ["S/Cell/0/*", "S/Holder/0/Leaf", 0.05], ["S/Cell/0/*", "S/Holder/0/Body", 0.002]]
 arrow = [
-  { from = [4.800000000000001, 11, 0], to = [4.800000000000001, 11, -9] },
+  { from = [4.800000000000001, 11, 0.11], to = [4.800000000000001, 11.1, -8.89] },
 ]
 seconds = 2.1
 
@@ -427,7 +427,7 @@ move = [
   { parts = ["S/door screw/0"], play = ["Bolt", 1, 0], by = [0, 0, 0], during = [0, 0.4] },
 ]
 arrow = [
-  { from = [15.8, 5, 0], to = [15.8, 5, -9] },
+  { from = [15.8, 5, 0.04], to = [15.8, 5.1, -8.96] },
 ]
 seconds = 3.4
 
@@ -442,7 +442,7 @@ move = [
   { parts = ["S/Knob", "S/Switch/Lever"], play = ["Power", 0, 1], by = [0, 0, 0] },
 ]
 arrow = [
-  { from = [23.95, 96, 10], to = [13.95, 96, 10] },
+  { from = [23.95, 95.89, 11.01], to = [13.95, 95.89, 11.01] },
 ]
 frame = ["S/Knob", "S/Cap/L00"]
 crop = 5
@@ -577,7 +577,7 @@ size = [300, 300]
 show = ["Pair/Foil", "Pair/Dot", "Pair/Spacer"]
 hand = ["Pair/Spacer"]
 move = [
-  { parts = ["Pair/Spacer"], play = ["Up", 0, 1], by = [0, 0.7327, -13.9808] },
+  { parts = ["Pair/Spacer"], play = ["Up", 0, 1], by = [0, 0.88138, -13.97221] },
 ]
 arrow = [
   { from = [16.67, 47, -5], to = [16.67, 47, 2] },
@@ -601,7 +601,7 @@ size = [440, 360]
 show = ["Tape", "Example/Board", "Pair/*"]
 hand = ["Tape"]
 move = [
-  { parts = ["Tape"], play = ["Down", 0, 1], by = [0, -0.7327, 13.9808] },
+  { parts = ["Tape"], play = ["Down", 0, 1], by = [0, -0.88138, 13.97221] },
 ]
 arrow = [
   { from = [10, 40, 14], to = [10, 40, 8] },
@@ -658,9 +658,9 @@ move = [
   { parts = ["S/Cap/R23"], play = ["Test key", 0, 1], during = [0.66666667, 1] },
 ]
 arrow = [
-  { from = [138.1125, 47, 37], to = [138.1125, 47, 22] },
-  { from = [157.1625, 47, 37], to = [157.1625, 47, 22] },
-  { from = [176.2125, 47, 37], to = [176.2125, 47, 22] },
+  { from = [138.11, 46.6, 37.49], to = [138.11, 46.76, 22.49] },
+  { from = [157.16, 46.6, 37.49], to = [157.16, 46.76, 22.49] },
+  { from = [176.21, 46.6, 37.49], to = [176.21, 46.76, 22.49] },
 ]
 
 [[figure]]
@@ -681,8 +681,8 @@ names = ["S/Name/*", "L/Name/*", "R/Name/*"]
 focus = ["S/Cap/R37", "S/Cap/R31"]
 hand = ["S/Cap/R37", "S/Cap/R31"]
 arrow = [
-  { from = [147.64, 28, 44], to = [147.64, 28, 25] },
-  { from = [276.225, 28, 44], to = [276.225, 28, 25] },
+  { from = [147.64, 27.53, 44.29], to = [147.64, 27.73, 25.29] },
+  { from = [276.225, 27.53, 44.29], to = [276.225, 27.73, 25.29] },
 ]
 
 [[figure]]
@@ -694,8 +694,8 @@ names = ["S/Name/*", "L/Name/*", "R/Name/*"]
 focus = ["S/Cap/R37", "S/Cap/L35"]
 hand = ["S/Cap/R37", "S/Cap/L35"]
 arrow = [
-  { from = [128.59, 28, 44], to = [128.59, 28, 25] },
-  { from = [276.225, 28, 44], to = [276.225, 28, 25] },
+  { from = [128.59, 27.53, 44.29], to = [128.59, 27.73, 25.29] },
+  { from = [276.225, 27.53, 44.29], to = [276.225, 27.73, 25.29] },
 ]
 
 [[figure]]
@@ -733,10 +733,10 @@ black = ["S/fine/Pad A1 *"]
 frame = ["S/XIAO/*"]
 crop = 8
 move = [
-  { parts = ["S/XIAO/*"], by = [0, 0.7327, -13.9808] },
+  { parts = ["S/XIAO/*"], by = [0, 0.88138, -13.97221] },
 ]
 arrow = [
-  { from = [142.875, 82, -7], to = [142.875, 82, 1] },
+  { from = [142.875, 82.07, -6.14], to = [142.875, 81.98, 1.86] },
 ]
 label = [
   { text = "Thick outline: the part in hand", at = [["S/XIAO/XIAO board", [0, 0.5, 0]]], to = [80, -25] },
@@ -771,7 +771,7 @@ show = ["S/Base", "S/Nut/4", "S/Nut/5"]
 focus = ["S/Nut/*"]
 hand = ["S/Nut/*"]
 move = [
-  { parts = ["S/Nut/*"], by = [0, 0.7327, -13.9808] },
+  { parts = ["S/Nut/*"], by = [0, 0.88138, -13.97221] },
 ]
 
 [[figure]]
@@ -782,8 +782,8 @@ show = ["S/Deck", "S/door nut/*"]
 focus = ["S/door nut/*"]
 hand = ["S/door nut/*"]
 move = [
-  { parts = ["S/door nut/0"], by = [3.7, 0.08, -9] },
-  { parts = ["S/door nut/1"], by = [-3.7, 0.08, -9] },
+  { parts = ["S/door nut/0"], by = [3.7, 0.17573, -8.99864] },
+  { parts = ["S/door nut/1"], by = [-3.7, 0.17573, -8.99864] },
 ]
 
 [[figure]]
@@ -794,7 +794,7 @@ show = ["S/Base", "S/Deck", "S/Screw/*"]
 focus = ["S/Screw/*"]
 hand = ["S/Screw/*"]
 move = [
-  { parts = ["S/Screw/*"], by = [0, -0.7327, 13.9808] },
+  { parts = ["S/Screw/*"], by = [0, -0.88138, 13.97221] },
 ]
 mark = [
   { at = "S/Screw/1", text = "1", to = [-12, -36] },
@@ -810,9 +810,9 @@ show = ["S/Deck", "S/Screw/*", "S/Bar/*"]
 focus = ["S/Bar/*"]
 hand = ["S/Bar/*"]
 move = [
-  { parts = ["S/Bar/L20", "S/Bar/R27"], play = ["Bar", 0, 1], by = [0, -13, 6] },
-  { parts = ["S/Bar/L30", "S/Bar/R36"], play = ["Shift bars", 0, 1], turn = [[0, 29.4, 10.08], [1, 0, 0], -18], by = [0, -8, 14] },
-  { parts = ["S/Bar/R40"], play = ["Space bar", 0, 1], by = [0, -7, 13] },
+  { parts = ["S/Bar/L20", "S/Bar/R27"], play = ["Bar", 0, 1], by = [0, -13.06309, 5.86137] },
+  { parts = ["S/Bar/L30", "S/Bar/R36"], play = ["Shift bars", 0, 1], turn = [[0, 29.29116, 10.38314], [1, 0, 0], -18], by = [0, -8.14848, 13.91411] },
+  { parts = ["S/Bar/R40"], play = ["Space bar", 0, 1], by = [0, -7.13789, 12.9248] },
 ]
 seconds = 4
 
@@ -826,11 +826,11 @@ focus = ["S/Cap/*"]
 thin = ["S/Cap/*"]
 hand = ["S/Cap/*"]
 move = [
-  { parts = ["S/Cap/L00", "S/Cap/L01", "S/Cap/L02", "S/Cap/L03", "S/Cap/L04", "S/Cap/L05", "S/Cap/L06", "S/Cap/R01", "S/Cap/R02", "S/Cap/R03", "S/Cap/R04", "S/Cap/R05", "S/Cap/R06", "S/Cap/R07", "S/Cap/R08"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0, 0.3] },
-  { parts = ["S/Cap/L10", "S/Cap/L11", "S/Cap/L12", "S/Cap/L13", "S/Cap/L14", "S/Cap/L15", "S/Cap/R11", "S/Cap/R12", "S/Cap/R13", "S/Cap/R14", "S/Cap/R15", "S/Cap/R16", "S/Cap/R17", "S/Cap/R18"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.175, 0.475] },
-  { parts = ["S/Cap/L20", "S/Cap/L21", "S/Cap/L22", "S/Cap/L23", "S/Cap/L24", "S/Cap/L25", "S/Cap/R21", "S/Cap/R22", "S/Cap/R23", "S/Cap/R24", "S/Cap/R25", "S/Cap/R26", "S/Cap/R27"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.35, 0.65] },
-  { parts = ["S/Cap/L30", "S/Cap/L31", "S/Cap/L32", "S/Cap/L33", "S/Cap/L34", "S/Cap/L35", "S/Cap/R31", "S/Cap/R32", "S/Cap/R33", "S/Cap/R34", "S/Cap/R35", "S/Cap/R36", "S/Cap/R37"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.525, 0.825] },
-  { parts = ["S/Cap/L41", "S/Cap/L42", "S/Cap/R40", "S/Cap/R42", "S/Cap/R43"], play = ["Keycap row", 0, 1], by = [0, -0.8373753, 15.97807256], during = [0.7, 1] },
+  { parts = ["S/Cap/L00", "S/Cap/L01", "S/Cap/L02", "S/Cap/L03", "S/Cap/L04", "S/Cap/L05", "S/Cap/L06", "S/Cap/R01", "S/Cap/R02", "S/Cap/R03", "S/Cap/R04", "S/Cap/R05", "S/Cap/R06", "S/Cap/R07", "S/Cap/R08"], play = ["Keycap row", 0, 1], by = [0, -1.0073, 15.96826], during = [0, 0.3] },
+  { parts = ["S/Cap/L10", "S/Cap/L11", "S/Cap/L12", "S/Cap/L13", "S/Cap/L14", "S/Cap/L15", "S/Cap/R11", "S/Cap/R12", "S/Cap/R13", "S/Cap/R14", "S/Cap/R15", "S/Cap/R16", "S/Cap/R17", "S/Cap/R18"], play = ["Keycap row", 0, 1], by = [0, -1.0073, 15.96826], during = [0.175, 0.475] },
+  { parts = ["S/Cap/L20", "S/Cap/L21", "S/Cap/L22", "S/Cap/L23", "S/Cap/L24", "S/Cap/L25", "S/Cap/R21", "S/Cap/R22", "S/Cap/R23", "S/Cap/R24", "S/Cap/R25", "S/Cap/R26", "S/Cap/R27"], play = ["Keycap row", 0, 1], by = [0, -1.0073, 15.96826], during = [0.35, 0.65] },
+  { parts = ["S/Cap/L30", "S/Cap/L31", "S/Cap/L32", "S/Cap/L33", "S/Cap/L34", "S/Cap/L35", "S/Cap/R31", "S/Cap/R32", "S/Cap/R33", "S/Cap/R34", "S/Cap/R35", "S/Cap/R36", "S/Cap/R37"], play = ["Keycap row", 0, 1], by = [0, -1.0073, 15.96826], during = [0.525, 0.825] },
+  { parts = ["S/Cap/L41", "S/Cap/L42", "S/Cap/R40", "S/Cap/R42", "S/Cap/R43"], play = ["Keycap row", 0, 1], by = [0, -1.0073, 15.96826], during = [0.7, 1] },
 ]
 seconds = 3.6
 contact = [["S/Cap/*", "S/Deck", 1.1], ["S/Cap/*", "S/Bar/*", 0.56]]
@@ -930,12 +930,12 @@ show = ["S/Knob", "S/Switch/*", "S/PCB", "S/fine/*", "S/Fitted"]
 frame = ["S/Knob", "S/Switch/*"]
 crop = 14
 move = [
-  { parts = ["S/Knob"], by = [0, 7, 0] },
+  { parts = ["S/Knob"], by = [0, 6.9996, 0.07446] },
 ]
 hand = ["S/Knob"]
 focus = ["S/Switch/*", "S/Knob"]
 arrow = [
-  { from = [20, 98, 5], to = [20, 93.2, 5] },
+  { from = [20, 97.94, 6.03], to = [20, 93.14, 5.98] },
 ]
 
 [[figure]]
@@ -957,10 +957,10 @@ crop = 42
 focus = ["S/Deck"]
 thin = ["S/Deck"]
 move = [
-  { parts = ["S/Deck"], turn = [[0, 95.11946, 9.26092], [1, 0, 0], -4], by = [0, -10, 0.5] },
+  { parts = ["S/Deck"], turn = [[0, 95.01561, 10.26321], [1, 0, 0], -4], by = [0, -10.00475, 0.39359] },
 ]
 arrow = [
-  { from = [239, 84, 16], to = [239, 91, 16] },
+  { from = [239, 83.83, 16.88], to = [239, 90.82, 16.96] },
 ]
 
 [[figure]]
@@ -970,7 +970,7 @@ size = [450, 285]
 show = ["S/PCB", "S/Gold", "S/Sheet/*", "S/Domes/*"]
 focus = ["S/Sheet/*", "S/Domes/*"]
 move = [
-  { parts = ["S/Domes/1", "S/Domes/2", "S/Domes/3", "S/Domes/4", "S/Domes/5", "S/Domes/6", "S/Domes/7", "S/Sheet/1", "S/Sheet/2", "S/Sheet/3", "S/Sheet/4", "S/Sheet/5", "S/Sheet/6", "S/Sheet/7"], by = [0, -0.78504, 14.97944] },
+  { parts = ["S/Domes/1", "S/Domes/2", "S/Domes/3", "S/Domes/4", "S/Domes/5", "S/Domes/6", "S/Domes/7", "S/Sheet/1", "S/Sheet/2", "S/Sheet/3", "S/Sheet/4", "S/Sheet/5", "S/Sheet/6", "S/Sheet/7"], by = [0, -0.94434, 14.97024] },
 ]
 hand = ["S/Sheet/1", "S/Sheet/2", "S/Sheet/3", "S/Sheet/4", "S/Sheet/5", "S/Sheet/6", "S/Sheet/7"]
 thin = ["S/Domes/*", "S/Sheet/*"]
@@ -993,14 +993,14 @@ view = [13, 51, 0]
 size = [620, 340]
 show = ["S/PCB", "S/Gold", "S/Foil/*", "S/Dots/*"]
 move = [
-  { parts = ["S/Foil/*", "S/Dots/*"], by = [0, -1.67475, 31.95615] },
+  { parts = ["S/Foil/*", "S/Dots/*"], by = [0, -2.0146, 31.93653] },
 ]
 hand = ["S/Foil/*"]
 black = ["S/Dots/*"]
 focus = ["S/Foil/*", "S/Dots/*"]
 thin = ["S/Gold"]
 arrow = [
-  { from = [115, 10, 29], to = [115, 10, 9] },
+  { from = [115, 9.69, 29.1], to = [115, 9.9, 9.1] },
 ]
 
 [table."cap-1u-corner-left-top"]

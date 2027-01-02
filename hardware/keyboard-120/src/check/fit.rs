@@ -126,6 +126,28 @@ fn ways(u: &Unit) -> Vec<String> {
 
 const BOARD_PARTS: [&str; 6] = ["board", "module", "shield", "shell", "switch", "outlet"];
 
+#[test]
+fn plug_and_viewer_coordinates() {
+    use crate::{board::foot::socket, case};
+    let at = |y, drop| {
+        let p = crate::desk(crate::frame().level(glam::dvec3(0., y, BOARD_LOW - drop)));
+        let back = p.y - keyboard::D * keyboard::slope().0 / 2.;
+        [(back * 100.).round(), (p.z * 10000.).round()]
+    };
+    assert_eq!(at(case::MOUTH, case::THIN + case::AXIS), [4698., 43366.]);
+    assert_eq!(at(case::MOUTH, case::THICK + case::AXIS), [4700., 40372.]);
+    assert_eq!(at(socket::MOUTH, socket::SOCKET), [4709., 48698.]);
+}
+
+/// Only the underside changes with the thicker XIAO.
+pub(super) fn thick_board(u: &Unit) -> Vec<String> {
+    let board = joined(u, &BOARD_PARTS);
+    let stand = &u.base + &u.others["slider"];
+    let mut out = shifted("board with 1.60 mm XIAO", &board, &[("the base", &u.base)]);
+    out.extend(way("board with 1.60 mm XIAO", &board, &stand, 6.));
+    out
+}
+
 /// Board under every contact field and the foot of its dome, no post under a tooling hole, air round the small parts.
 fn board(u: &Unit) -> Vec<String> {
     let mut out = vec![];
@@ -172,6 +194,26 @@ pub fn check(u: &Unit) -> Vec<String> {
     let pressed = rear::pressed(&u.site, &u.deck);
     let (base, deck) = (("the base", &u.base), ("the deck", &pressed));
     let mut out = board(u);
+    // The lower socket is the limiting one for the desk. Check both against the wall.
+    let design = u.site.design;
+    let mut grip = |x, y, drop, xiao| {
+        let z = BOARD_LOW - drop;
+        let q = keyboard::shell::usb_grip(x, y, z, xiao);
+        let gap = q.min_gap(&u.base, 1.);
+        let low = crate::desk(u.site.case.frame.level(glam::dvec3(x, y, z - 4.))).z;
+        if low < 0. || gap < if xiao { 0.90 } else { 0.15 } {
+            out.push(format!(
+                "USB grip at {x}: {low:.3} over desk, {gap:.3} to base"
+            ));
+        }
+    };
+    use crate::{board::foot::socket, case};
+    for thickness in [case::THIN, case::THICK] {
+        grip(design.module, case::MOUTH, thickness + case::AXIS, true);
+    }
+    if let Some(x) = design.outlet {
+        grip(x, socket::MOUTH, socket::SOCKET, false);
+    }
     let near = [base, ("the cells", &cells), ("the board", &parts)];
     out.extend(shifted("deck", &pressed, &near));
     let near = [base, ("the cells", &cells)];

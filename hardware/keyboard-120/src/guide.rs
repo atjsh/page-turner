@@ -186,19 +186,33 @@ pub fn write(designs: &[Design]) -> Result<()> {
     )?;
     files.flush()?;
     wires.flush()?;
-    let port = |d: &Design, x: f64, depth: f64| {
-        let p = dvec3(
-            x + g.place(&format!("{}/", tag(d))),
-            crate::board::foot::socket::MOUTH,
-            BOARD_LOW - depth,
-        );
-        g.frame.level(p)
+    // Tilt the assembled parts and their wire paths together, leaving the donor and bench level.
+    let assembled = |s: &str| s.starts_with("S/") || s.starts_with("L/") || s.starts_with("R/");
+    for (name, mesh) in &mut g.parts {
+        if assembled(name) {
+            for p in &mut mesh.points {
+                *p = crate::desk((*p).into()).to_array();
+            }
+        }
+    }
+    for (name, route) in &mut g.routes {
+        if assembled(name) {
+            for p in &mut route.points {
+                *p = crate::desk((*p).into()).to_array();
+            }
+        }
+    }
+    let port = |d: &Design, x: f64, y: f64, depth: f64| {
+        let p = dvec3(x + g.place(&format!("{}/", tag(d))), y, BOARD_LOW - depth);
+        crate::desk(g.frame.level(p))
     };
     let last = designs.last().unwrap();
-    let computer = port(last, last.module, case::PORT);
+    let xiao = |d: &Design| port(d, d.module, case::MOUTH, case::THIN + case::AXIS);
+    let computer = xiao(last);
     if let Some(x) = last.outlet {
-        let a = port(&designs[0], designs[0].module, case::PORT);
-        let b = port(last, x, crate::board::foot::socket::SOCKET);
+        use crate::board::foot::socket;
+        let a = xiao(&designs[0]);
+        let b = port(last, x, socket::MOUTH, socket::SOCKET);
         desk::cable(
             &mut g,
             "Use/Link",

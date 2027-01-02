@@ -30,7 +30,7 @@ const NOTCH: f64 = 23.5;
 /// The tongue that carries the USB socket: x from its middle, end in y.
 const TONGUE: [f64; 3] = [-5.95, 5.95, 93.25];
 /// Middle of the XIAO, of the power switch and of the pads for the wires of a cell.
-const MODULE: f64 = 82.78;
+pub(crate) const MODULE: f64 = 82.40;
 const SWITCH: f64 = REAR - 2.15;
 const WIRES: f64 = 18.6;
 /// Rows of the supply.
@@ -197,13 +197,14 @@ impl<'a> Board<'a> {
     pub fn new(design: &'a Design, all: &[keys::Key]) -> Result<Self> {
         let matrix = key_table::read(Path::new(design.table))?;
         let x = design.module;
+        let front = MODULE - 11.78;
         let mut b = Self {
             design,
             edge: outline(design),
             parts: vec![],
             keys: vec![],
-            antenna: [x - 5.5, x + 5.5, 71.0, 76.5],
-            under: [x - 5.3, x + 5.3, 71.0, 93.3],
+            antenna: [x - 5.5, x + 5.5, front, front + 5.5],
+            under: [x - 5.3, x + 5.3, front, MODULE + 10.52],
         };
         for k in all.iter().filter(|k| !k.cover()) {
             let cell = matrix.iter().find(|m| m.id == k.id);
@@ -236,7 +237,8 @@ impl<'a> Board<'a> {
             !clear && [-0.5, 0., 0.5].iter().any(|&d| bad(end(d), s))
         });
         let xiao = self.design.outlet.is_some() && over && y > 80.;
-        foot::field(rear, short, xiao)
+        let antenna = short[0] && bad([x, y + field::LEAD_SHORT], 1.);
+        foot::field(rear, short, xiao, antenna)
     }
 
     fn place<'k>(&self, names: impl Iterator<Item = &'k str>) -> Result<Vec<Part>> {

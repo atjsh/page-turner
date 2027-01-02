@@ -207,7 +207,7 @@ fn pads(w: &mut Writer, f: &Foot, part: Option<&Part>) {
     };
     for (k, comb) in ["1", "2"].into_iter().zip(&field.combs) {
         // The pad stands where the track meets it, at the end of its lead.
-        let a = comb[0].path[1];
+        let a = *comb[0].path.last().expect("a lead");
         let lines = comb.iter().flat_map(|l| {
             let piece = |p: &[P]| {
                 let [p, q] = [p[0], p[1]].map(|p| w.at([p[0] - a[0], p[1] - a[1]]));

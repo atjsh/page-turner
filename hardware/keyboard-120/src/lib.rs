@@ -129,7 +129,11 @@ impl Design {
     }
 }
 
-/// Where the keys of all cases lie.
+/// One extra millimetre under the rear wall, tapering to zero at the front wall.
+pub const PIVOT: f64 = 0.85;
+pub const TAPER: f64 = 1. / 94.;
+
+/// The inner floor frame stays common to the battery doors and the other keyboards.
 pub fn frame() -> Frame {
     let (c, s) = slope();
     let height = stack::FRONT - stack::BOARD_LOW * c;
@@ -137,4 +141,10 @@ pub fn frame() -> Frame {
         depth: height / c - 1.2 * s / c,
         pocket: 0.,
     }
+}
+
+/// From the inner floor frame to the desk.
+pub fn desk(p: glam::DVec3) -> glam::DVec3 {
+    let pivot = glam::dvec3(0., PIVOT, 0.);
+    pivot + glam::DMat3::from_rotation_x(TAPER.atan()) * (p - pivot)
 }

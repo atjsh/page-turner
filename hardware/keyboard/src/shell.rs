@@ -5,10 +5,16 @@ use std::f64::consts::PI;
 /// The outside of both halves of the case. The upper station controls the silhouette, with 0.6 degree
 /// inward draft below.
 pub fn outer(case: &Case) -> M {
+    outside(case, 0., 0.)
+}
+
+fn outside(case: &Case, pivot: f64, taper: f64) -> M {
     let (w, frame) = (case.width, &case.frame);
     let (c, s) = slope();
     let (h0, pocket) = (frame.height(), frame.pocket);
     let ring = |h: f64, inset: f64| {
+        // In the original floor frame the new underside falls by taper per mm past pivot.
+        let bottom = move |y| (h - pocket - h0 - y * s + (pivot - y * c) * taper) / (c - s * taper);
         let outline = rr(
             0.725 + inset,
             w - 0.725 - inset,
@@ -17,14 +23,10 @@ pub fn outer(case: &Case) -> M {
             [2.2 - inset; 4],
         );
         outline.into_iter().map(move |[x, y]| {
-            let z = (h - pocket - h0 - y * s) / c;
+            let z = bottom(y);
             let d = (0.42 - z) * 0.6f64.to_radians().tan();
             let yy = y + d * (1. - 2. * (y - 0.725) / (D - 1.45));
-            [
-                x + d * (1. - 2. * (x - 0.725) / (w - 1.45)),
-                yy,
-                (h - pocket - h0 - yy * s) / c,
-            ]
+            [x + d * (1. - 2. * (x - 0.725) / (w - 1.45)), yy, bottom(yy)]
         })
     };
     let mut points: Vec<_> = rr(0.725, w - 0.725, 0.725, Y, [2.20; 4])
@@ -57,6 +59,15 @@ pub fn usb_grip(x: f64, y: f64, z: f64, xiao: bool) -> M {
 
 /// The base without anything in it, with USB openings at `ports`.
 pub fn pan(case: &Case, ports: &[f64]) -> M {
+    let mut q = tapered_pan(case, 0., 0.);
+    for &x in ports {
+        q.cut(&port(&case.frame, x));
+    }
+    q
+}
+
+/// Change the underside only. All seats and the inside of the floor keep their places.
+pub fn tapered_pan(case: &Case, pivot: f64, taper: f64) -> M {
     let (w, frame) = (case.width, &case.frame);
     let (c, s) = slope();
     let h = frame.height();
@@ -70,11 +81,7 @@ pub fn pan(case: &Case, ports: &[f64]) -> M {
             points.push([x, y, z]);
         }
     }
-    let mut q = &outer(case) - &M::hull_pts(&points);
-    for &x in ports {
-        q.cut(&port(frame, x));
-    }
-    q
+    &outside(case, pivot, taper) - &M::hull_pts(&points)
 }
 
 /// A rounded rectangle `inset` from the pitch outline, from z to `top`.

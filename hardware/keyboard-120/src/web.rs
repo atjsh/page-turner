@@ -2,7 +2,7 @@
 use crate::{
     Design, P,
     board::foot::{field::OPEN, socket},
-    case::{self, PORT, Site, Unit, cell, heights},
+    case::{self, Site, Unit, cell, heights},
     measured::*,
     prints,
     stack::*,
@@ -128,35 +128,28 @@ fn mouth(x: f64, under: f64, body: impl Fn(f64, f64) -> M) -> [(&'static str, M)
 /// The XIAO, soldered flat with its face down.
 fn controller(model: &mut Model, site: &Site) {
     let x = site.design.module;
-    let z = BOARD_LOW - 1.3;
-    let at = |a: &str| {
-        site.board
-            .parts
-            .iter()
-            .find(|p| p.id == a)
-            .expect("a part")
-            .at
-    };
-    let middle = at("A1")[1];
+    let z = BOARD_LOW - case::THIN;
+    let middle = crate::board::MODULE;
+    let [(_, pcb), (_, shield), (_, body)] = case::module(0., case::THIN);
     let rows = || (0..7).flat_map(|i| [-1., 1.].map(|s| (s, middle + 7.62 - 2.54 * f64::from(i))));
     let pins =
         rows().map(|(s, y)| block(s * 8. - 0.7, s * 8. + 0.7, y - 0.75, y + 0.75, z - 0.06, z));
     let solder = rows().map(|(s, y)| bead(dvec3(s * 9.1, y, BOARD_LOW), 0.5));
     let below = block(-20., 20., 0., 99., -20., BOARD_LOW);
     let solder = &union(&solder.collect::<Vec<_>>()) ^ &below;
-    let [(steel, shell), package, (gold, tongue)] = mouth(x, PORT, |axis, _| {
-        port(x, axis, 9., 3.2, 87.2, socket::MOUTH, 1.5)
-    });
+    // The shared tongue and contacts are drawn at the GT mouth.
+    let dy = socket::MOUTH - case::MOUTH;
+    let [(steel, shell), package, (gold, tongue)] = mouth(0., case::THIN + case::AXIS, |_, _| {
+        body.translate(0., dy, 0.)
+    })
+    .map(|(name, q)| (name, q.translate(0., -dy, 0.)));
     let solids = [
         (steel, shell),
         package,
         (gold, &tongue + &union(&pins.collect::<Vec<_>>())),
         (SOLDER, solder),
-        (
-            "XIAO black",
-            prism(&rect(17.8, 21., 0., middle, 1.9), z, BOARD_LOW),
-        ),
-        ("Shield steel", block(-6.3, 6.3, 75.7, 86.3, z - 2., z)),
+        ("XIAO black", pcb),
+        ("Shield steel", shield),
     ];
     let id = format!("controller-{}", tag(site.design));
     let shape = "controller";
@@ -291,6 +284,7 @@ pub fn write(designs: &[Design]) -> Result<()> {
     let widths: Vec<_> = designs.iter().map(|d| d.width() - 2. * EDGE).collect();
     let lefts = beside(&widths);
     let mut model = Model::new(tag(first), crate::frame(), lefts[0] - EDGE);
+    model.floor_tilt = Some((crate::PIVOT, crate::TAPER.atan()));
     for (design, left) in designs.iter().zip(lefts) {
         model.next(tag(design), crate::frame(), left - EDGE);
         unit(&mut model, &case::build(design)?)?;

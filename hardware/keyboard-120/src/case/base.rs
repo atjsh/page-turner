@@ -16,7 +16,7 @@ fn lip(case: &Case) -> M {
 pub fn base(site: &Site) -> M {
     let (design, case, w) = (site.design, &site.case, site.case.width);
     let frame = &case.frame;
-    let mut base = shell::pan(case, &[]);
+    let mut base = shell::tapered_pan(case, crate::PIVOT, crate::TAPER);
     let thick = block(1.5, w - 1.5, FLOOR[0], FLOOR[1], 0.5, FLOOR[2]);
     base.add(&frame.from_floor(&thick));
     let mut rim = lip(case);
@@ -54,7 +54,11 @@ pub fn base(site: &Site) -> M {
     }
 
     // Openings of the rear wall.
-    let (x, axis, end) = (design.module, BOARD_LOW - PORT, Y + 3.);
+    let (x, axis, end) = (
+        design.module,
+        BOARD_LOW - AXIS - (THIN + THICK) / 2.,
+        Y + 3.,
+    );
     base.cut(&port(x, axis, 10.36, 4.22, 91.5, end, 1.72));
     let behind = |x: f64, x2: f64, z: f64, top: f64| {
         let (z, top) = (BOARD_LOW + z, BOARD_LOW + top);
@@ -62,9 +66,11 @@ pub fn base(site: &Site) -> M {
     };
     // The end of the module needs room when the board sits 0.3 too far to the rear.
     base.cut(&behind(x - 9.3, x + 9.3, -1.7, 0.1));
+    // Clear the back of the shell on a 1.60 mm module, above the tapered floor.
+    base.cut(&frame.from_floor(&block(x - 5., x + 5., 86.5, 91., 0.8, 2.)));
     let x = design.switch;
     base.cut(&behind(x - 0.3, x + 1.8, -1.6, 0.1));
-    base.cut(&knob::opening(x, axis, 91., end));
+    base.cut(&knob::opening(x, BOARD_LOW - SWITCH_DROP, 91., end));
     if let Some(x) = design.outlet {
         base.cut(&port(x, BOARD_LOW - SOCKET, 10.36, 4.22, 91.5, end, 1.72));
         base.cut(&behind(x - 5.35, x + 5.35, -BODY - UNDER, 0.));
@@ -94,8 +100,9 @@ fn stands(site: &Site) -> Vec<M> {
     };
     // Under the shield of the XIAO, and a rib that takes the push of a plug.
     let x = design.module;
-    add(x - 4., x + 4., 78., 84., 3.3);
-    add(x - 7., x + 7., 70.6, 71.95, 0.);
+    add(x - 4., x + 4., 78., 84., THICK + 2.);
+    let front = crate::board::MODULE - 10.5;
+    add(x - 7., x + 7., front - 1.7, front - 0.35, 0.);
     add(x - 7., x + 7., 70.8, 74., 3.5);
     if let Some(x) = design.outlet {
         // A seat on each side of the socket takes the push of a plug from the side and from above.

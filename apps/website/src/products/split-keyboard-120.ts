@@ -3,13 +3,10 @@ import stills from '../../../../media/stills.json';
 import type { Cable, Point, Product } from '../sequence';
 import { devices, split } from './shared';
 import { codes } from './keyboard';
-import { viewer } from './keyboard-120';
+import { behind, tilt, viewer, xiao } from './keyboard-120';
 
 // The three USB-C openings, all at the rear: one on each controller, and the outlet that feeds the left half.
-const [LEFT, OUTLET, RIGHT]: Point[] = [[-141.68, 47.17, 3.35], [-0.96, 47.14, 3.87], [141.69, 47.17, 3.35]];
-/** Behind a port, level with the end of its plug. */
-const behind = ([x, , z]: Point, y: number): Point => [x, y, z + 1.23];
-const tilt = 3;
+const [LEFT, OUTLET, RIGHT]: Point[] = [xiao(-141.68), [-0.96, 47.09, 4.87], xiao(141.69)];
 const cables: Record<string, Cable> = {
   'computer right': { ports: [RIGHT], by: [behind(RIGHT, 200)], tilt },
   'computer left': { ports: [LEFT], by: [behind(LEFT, 200)], tilt },
@@ -21,25 +18,25 @@ const half = (photo: 'left' | 'right', keys: string, width: string, weight: stri
   photo,
   rows: [
     ['keys', keys],
-    ['size', `${width} × 95.8 × 19.6 mm`],
+    ['size', `${width} × 95.9 × 20.6 mm`],
     ['weight', `${weight} g`],
     ['connection', `Bluetooth LE · ${ports}`],
     ...split(photo),
     ['case', { word: 'nylon' }],
     ['switches', { word: 'domes' }],
-    ['angle', '3°'],
+    ['angle', `${tilt.toFixed(1)}°`],
   ],
 });
 
 const product: Product = {
   slug: 'split-keyboard-120',
   specs: [
-    half('left', '28', '137.1', '120', 'USB-C'),
-    half('right', '34', '165.6', '150', 'USB-C\u00a0×\u00a02'),
+    half('left', '28', '137.1', '130', 'USB-C'),
+    half('right', '34', '165.6', '160', 'USB-C\u00a0×\u00a02'),
   ],
   whole: [
-    ['overallSize', '302.7 × 95.8 × 19.6 mm'],
-    ['overallWeight', '270 g'],
+    ['overallSize', '302.7 × 95.9 × 20.6 mm'],
+    ['overallWeight', '290 g'],
     devices,
   ],
   tens: true,
