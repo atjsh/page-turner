@@ -1,4 +1,6 @@
 //! Pro enclosure with a closed floor and the SE ports. Same switch, plate and cap frame.
+#[path = "../../../keyboard-se/grip.rs"]
+mod grip;
 use crate::{
     Job,
     board::{self, Board},
@@ -101,10 +103,14 @@ fn build(b: &Board) -> Result<(Unit<'static>, Vec<P>)> {
         let x = USB[r];
         u.base
             .cut(&block(x - 6., x + 6., 91., 93.34, LOW - 0.35, BOARD + 0.35));
+        u.base.cut(&grip::usb(x, USB_Z, grip::USB_FACE));
         u.base.cut(&port(x, USB_Z, 10.36, 4.22, 90., 98., 1.72));
     }
     if r != SOLID {
         let x = LINK[r];
+        // Back the seat from inside, beyond the jack shoulder and board edge.
+        u.base.add(&along(x, 6.1, 92.88, 93.7));
+        u.base.cut(&grip::jack(x, JACK_Z, grip::JACK_FACE));
         u.base.cut(&along(x, 2.83, 90., 98.));
     }
     u.bought.insert("electronics".into(), electronics(b));
@@ -180,7 +186,7 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
                 rep.print();
                 faults.extend(rep.faults);
             }
-            // Require an unbroken 0.8 mm rim, 0.9 mm deep, up to each mouth.
+            // Require an unbroken 0.8 mm rim at the floor of each seat.
             let rim = |hole: M, wall: M| {
                 (&(&wall - &hole) - &u.base).volume() < cad::TOUCH
                     && cad::overlap(&hole, &u.base) < cad::TOUCH
@@ -189,18 +195,26 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
                 let (x, y) = (USB[r], MOUTH[r]);
                 ensure!(
                     rim(
-                        port(x, USB_Z, 10.36, 4.22, y - 0.95, y + 1., 1.72),
-                        port(x, USB_Z, 11.96, 5.82, y - 0.90, y, 2.52),
+                        port(x, USB_Z, 10.36, 4.22, y - 1.0, y + 1., 1.72),
+                        port(
+                            x,
+                            USB_Z,
+                            11.96,
+                            5.82,
+                            grip::USB_FACE - 0.80,
+                            grip::USB_FACE,
+                            2.52
+                        ),
                     ),
                     "USB opening or surrounding wall interrupted"
                 );
                 let grip = block(
-                    x - 6.2,
-                    x + 6.2,
-                    y + 0.12,
-                    y + 18.12,
-                    USB_Z - 3.25,
-                    USB_Z + 3.25,
+                    x - 7.5,
+                    x + 7.5,
+                    y + 0.11,
+                    y + 35.11,
+                    USB_Z - 4.,
+                    USB_Z + 4.,
                 );
                 let gap = grip.min_gap(&(&u.base + &u.deck), 1.);
                 println!(
@@ -208,19 +222,19 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
                     sweep::low(&f.world(&grip))?[2]
                 );
                 ensure!(
-                    gap > 0. && sweep::low(&f.world(&grip))?[2] > 0.,
+                    gap > 0.25 && sweep::low(&f.world(&grip))?[2] > 0.,
                     "USB grip does not seat"
                 );
             }
             if r != SOLID {
                 ensure!(
                     rim(
-                        along(LINK[r], 2.83, RIM - 0.95, RIM + 1.),
-                        along(LINK[r], 3.63, RIM - 0.90, RIM),
+                        along(LINK[r], 2.83, grip::JACK_FACE - 0.9, RIM + 1.),
+                        along(LINK[r], 3.63, grip::JACK_FACE - 0.80, grip::JACK_FACE),
                     ),
                     "3.5 mm opening or surrounding wall interrupted"
                 );
-                let grip = along(LINK[r], 4.5, RIM + 0.12, RIM + 18.);
+                let grip = along(LINK[r], 5., RIM, RIM + 25.);
                 ensure!(
                     grip.min_gap(&u.base, 1.) > 0. && sweep::low(&f.world(&grip))?[2] > 0.,
                     "3.5 mm plug does not seat"

@@ -1,5 +1,8 @@
 //! The case of one half: a deck with its blank blocks over the board and a base under it. The deck hooks into the
 //! rear of the base and turns down with the board, three screws from below close it.
+#[path = "../../../keyboard-se/grip.rs"]
+#[allow(dead_code)]
+pub(crate) mod grip;
 use crate::{places::*, plan};
 use cad::{M, Parts, Shape as _, block, loft, rr, stabiliser, switch, union};
 use keyboard::{
@@ -452,8 +455,8 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
     // Rounded outside last: nothing stands out of it.
     let base = &q ^ &shell::outer(case);
     if r == SOLID {
-        // Keep the drafted top of the wall clear of the seated grip.
-        base.trim_by_plane([0., -1., 0.], -MOUTH[r] - 0.05)
+        &base.trim_by_plane([0., -1., 0.], -MOUTH[r] - 0.05)
+            - &grip::usb(USB[r], PORT_Z, grip::USB_FACE + 0.04)
     } else {
         base
     }

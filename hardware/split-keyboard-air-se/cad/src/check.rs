@@ -133,24 +133,25 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
         );
     }
     if r == SOLID {
-        // The same 12.4 × 6.5 grip as the Solid Air, fully seated.
+        // 15 × 8 mm grip on a 6.51 mm exposed shell at the deepest 6.40 mm datum.
         let [x, y] = [USB[r], MOUTH[r]];
-        // The whole rim stays in the base, with the outer face at least flush with the mouth.
-        let hole = cad::port(x, PORT_Z, 10.36, 4.22, y - 0.95, y + 1., 1.72);
-        let rim = &cad::port(x, PORT_Z, 11.96, 5.82, y - 0.90, y, 2.52) - &hole;
+        let face = grip::USB_FACE + 0.04;
+        // An uninterrupted rim around the opening, measured from the seat floor.
+        let hole = cad::port(x, PORT_Z, 10.36, 4.22, face - 0.80, y + 1., 1.72);
+        let rim = &cad::port(x, PORT_Z, 11.96, 5.82, face - 0.80, face, 2.52) - &hole;
         out.expect(
             (&rim - &h.base).volume() < TOUCH && overlap(&hole, &h.base) < TOUCH,
             "USB opening or surrounding wall interrupted".to_owned(),
         );
         let grip = block(
-            x - 6.2,
-            x + 6.2,
-            y + 0.12,
-            y + 18.12,
-            PORT_Z - 3.25,
-            PORT_Z + 3.25,
+            x - 7.5,
+            x + 7.5,
+            y + 0.11,
+            y + 35.11,
+            PORT_Z - 4.,
+            PORT_Z + 4.,
         );
-        gap(out, "USB plug to case", &grip, &(&h.base + &h.deck), 0.065);
+        gap(out, "USB plug to case", &grip, &(&h.base + &h.deck), 0.29);
         gap(out, "USB plug to board", &grip, q("board"), 0.30);
         let desk = h
             .case
