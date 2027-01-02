@@ -57,10 +57,6 @@ const PORTS: [&[(&str, P)]; 3] = [
         ("R11", [132.6, 67.2]),
     ],
     &[
-        ("U7", [37.2, 74.9]),
-        ("R6", [40., 75.3]),
-        ("R7", [40., 74.2]),
-        ("R22", [43., 75.2]),
         ("U4", [8.2, 74.9]),
         ("U8", [11.5, 77.6]),
         ("C23", [8.2, 77.0]),
@@ -192,6 +188,9 @@ fn split(r: usize, port: P) -> Vec<Part> {
 
 /// Nets with a plane.
 pub const PLANES: [&str; 2] = ["3V3", "GND"];
+fn host(net: &str) -> bool {
+    matches!(net, "USB_M" | "USB_P" | "DM" | "DP")
+}
 /// Width and distance of the two data lines of the computer: 90 ohms over the ground.
 const PAIR: [f64; 2] = [0.15, 0.17];
 /// The two lines on the underside, without a via, from the port to the resistors at the processor.
@@ -227,6 +226,18 @@ fn pair(r: usize) -> Tracks {
         line.extend(beside(run, -sign * by));
         line.push(pad(resistor, "1"));
         lines.push((net, line));
+    }
+    if r == 1 {
+        // Keep the short runs to the series resistors on the same side as the pair.
+        for (net, pin, resistor) in [("DM", "46", "R4"), ("DP", "47", "R5")] {
+            let [x, y] = pad("U1", pin);
+            let end = pad(resistor, "2");
+            let turn = x + 0.6;
+            lines.push((
+                net,
+                vec![[x, y], [turn, y], [turn + (end[1] - y).abs(), end[1]], end],
+            ));
+        }
     }
     for (net, line) in lines {
         out.wires.extend(line.windows(2).map(|w| Wire {
@@ -450,6 +461,7 @@ impl Board {
         }
         .dsn(&tracks);
         // No hole of a via in a pad, nor at its edge.
+        let inset = if self.r == 1 { 0.17 } else { 0.24 };
         let mut out = String::new();
         let um = |v: f64| (v * 1000.).round() as i64;
         for (i, (p, q)) in self
@@ -458,12 +470,30 @@ impl Board {
             .flat_map(|p| p.pads.iter().map(move |q| (p, q)))
             .enumerate()
         {
-            if q.drill.is_none() && (q.n != "57" || MX) {
+            if q.drill.is_none() && (q.n != "57" || MX || self.r == 1) {
                 let [[a, b], [c, d]] = [0, 1].map(|k| {
-                    let (at, half) = (p.at[k] + q.at[k], (q.size[k] / 2. - 0.24).max(0.005));
+                    let (at, half) = (p.at[k] + q.at[k], (q.size[k] / 2. - inset).max(0.005));
                     [um(at - half), um(at + half)]
                 });
                 out += &format!("  (via_keepout v{i} (rect B.Cu {a} {c} {b} {d}))\n");
+            }
+        }
+        if self.r == 1 {
+            // Leave the ground under the pair intact, including clearance around via barrels.
+            for (i, w) in tracks.wires.iter().filter(|w| host(&w.net)).enumerate() {
+                let ([a, b], [c, d]) = (w.from, w.to);
+                let scale = 0.266 / (c - a).hypot(d - b);
+                let (x, y) = ((c - a) * scale, (d - b) * scale);
+                out += &format!("  (via_keepout usb{i} (polygon B.Cu 0");
+                for [u, v] in [
+                    [a - x + y, b - y - x],
+                    [c + x + y, d + y - x],
+                    [c + x - y, d + y + x],
+                    [a - x - y, b - y + x],
+                ] {
+                    out += &format!(" {} {}", um(u), um(v));
+                }
+                out += "))\n";
             }
         }
         let at = text.find("  (via Via) (rule").expect("the rules");
@@ -527,7 +557,13 @@ impl Board {
                 .iter()
                 .any(|f| near(f.from, w.from) && near(f.to, w.to))
         });
-        t.wires.retain(|w| !w.net.starts_with("USB_"));
+        t.wires.retain(|w| {
+            if self.r == 1 {
+                !host(&w.net)
+            } else {
+                !w.net.starts_with("USB_")
+            }
+        });
         t.vias
             .retain(|v| !fixed.vias.iter().any(|f| near(f.1, v.1)));
         // The router may run the same piece twice.
@@ -811,7 +847,18 @@ pub fn check(r: usize) -> Result<()> {
         drawn.symmetric_difference(&pads)
     );
     // Both data lines stay on the underside, including the stubs at the processor.
-    let host = |net: &str| matches!(net, "USB_M" | "USB_P" | "DM" | "DP");
+    if r == 1 {
+        let length = |pair: &str, stub: &str| {
+            tracks
+                .wires
+                .iter()
+                .filter(|w| w.net == pair || w.net == stub)
+                .map(|w| (w.to[0] - w.from[0]).hypot(w.to[1] - w.from[1]))
+                .sum::<f64>()
+        };
+        let skew = (length("USB_M", "DM") - length("USB_P", "DP")).abs();
+        ensure!(skew < 0.15, "{name}: USB length difference {skew:.3} mm");
+    }
     let under = tracks
         .wires
         .iter()

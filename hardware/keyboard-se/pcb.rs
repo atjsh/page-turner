@@ -241,10 +241,15 @@ impl Board<'_> {
         let power = [
             "3V3", "GND", "5V", "1V1", "OUT", "VBUS1", "FEED", "RING2", "SERVICE",
         ];
+        // The right half feeds the link from the opposite end of the board.
+        let feeder = self.name == "right";
+        if feeder {
+            s += "  (class feeder \"5V\" (circuit (use_via Via)) (rule (width 500) (clearance 160)))\n";
+        }
         for (class, width, wide) in [("signal", 150, false), ("power", 200, true)] {
             let members = nets
                 .keys()
-                .filter(|n| power.contains(n) == wide)
+                .filter(|n| power.contains(n) == wide && !(feeder && **n == "5V"))
                 .map(|n| format!(" \"{n}\""))
                 .collect::<String>();
             s += &format!(

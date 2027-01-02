@@ -2,6 +2,9 @@
 //! Millimetres. Positive lip = socket projects past face under grip. Axis +y out.
 //! USB-IF Type-C 2.5 figs 3-1/3/12/82, ITU P.381 (2012) figs I.3–4.
 //! Geometric estimates for conforming pairs, not measurements of contact resistance.
+#[path = "../hardware/keyboard-se/ports.rs"]
+mod ports;
+
 const N: usize = 100_000;
 struct Rng(u64);
 impl Rng {
@@ -107,6 +110,24 @@ fn trial(p: Port, g: Grip, after: bool) {
     let mut counts = [0; 8];
     let mut rise = Vec::with_capacity(N);
     let changed = after && p.next != p.lip;
+    // The earlier right-hand seats were adjacent. The revised USB-C sits at the outer end.
+    let p = if changed
+        && matches!(
+            p.name,
+            "Split-Air-SE" | "Split-Air-shared" | "Split-Pro-SE" | "Air-R" | "Pro-R"
+        ) {
+        Port {
+            span: if p.jack {
+                p.span
+            } else {
+                ports::HOST_X - 166.6875 / 2.
+            },
+            neighbour: ports::HOST_X - ports::LINK_X,
+            ..p
+        }
+    } else {
+        p
+    };
     let lip = if changed { p.next } else { p.lip };
     let slope = if changed { 0. } else { p.slope };
     let level = p.slope < 0. || p.name == "Page-Turner";

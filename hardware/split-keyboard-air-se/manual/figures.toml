@@ -41,9 +41,9 @@ thin = ["*/Cap/*"]
 label = [
   { text = "Right half", at = [["R/Deck", [0.5, 0, 1]]], to = [0, -34] },
   { text = "Left half", at = [["L/Deck", [0.5, 0, 1]]], to = [0, -34] },
-  { text = "USB-C", at = [["R/PCB/USB", [0.5, 1, 0]]], to = [-32, 54] },
+  { text = "USB-C", at = [["R/PCB/USB", [0.5, 1, 0]]], to = [6, 32] },
   { text = "3.5 mm", at = [["R/PCB/Jack", [0.5, 1, 0.5]]], to = [-6, 32] },
-  { text = "3.5 mm", at = [["L/PCB/Jack", [0.5, 1, 0.5]]], to = [28, 54] },
+  { text = "3.5 mm", at = [["L/PCB/Jack", [0.5, 1, 0.5]]], to = [6, 32] },
 ]
 
 [[figure]]
@@ -200,7 +200,7 @@ move = [
 focus = ["R/Cap/*", "R/PCB/USB"]
 thin = ["R/Cap/*", "R/Switch/*"]
 arrow = [
-  { from = [176.45, 122, 7.3], to = [176.45, 98, 5.97] },
+  { from = [291.11, 122, 7.3], to = [291.11, 98, 5.97] },
   { from = [162.2, 48.5, 34], to = [162.2, 48.5, 21] },
   { from = [181.2, 48.5, 34], to = [181.2, 48.5, 21] },
   { from = [200.3, 48.5, 34], to = [200.3, 48.5, 21] },
@@ -283,7 +283,7 @@ size = [520, 360]
 show = ["R/PCB/*", "R/Socket/*", "R/TP1", "R/TP6"]
 focus = ["R/TP*", "R/PCB/USB"]
 black = ["R/TP*"]
-label = [{ text = "GND", at = ["R/TP1"], to = [45, 32] }, { text = "BOOT", at = ["R/TP6"], to = [-45, 32] }]
+label = [{ text = "GND", at = ["R/TP1"], to = [30, 54] }, { text = "BOOT", at = ["R/TP6"], to = [-6, 54] }]
 
 [[figure]]
 name = "right-nuts"
@@ -444,7 +444,7 @@ size = [520, 360]
 show = ["L/PCB/*", "L/Socket/*", "L/TP1", "L/TP6"]
 focus = ["L/TP*", "L/PCB/USB"]
 black = ["L/TP*"]
-label = [{ text = "GND", at = ["L/TP1"], to = [45, 32] }, { text = "BOOT", at = ["L/TP6"], to = [-45, 32] }]
+label = [{ text = "GND", at = ["L/TP1"], to = [30, 54] }, { text = "BOOT", at = ["L/TP6"], to = [-6, 54] }]
 
 [[figure]]
 name = "left-nuts"
