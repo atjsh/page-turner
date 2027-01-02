@@ -46,6 +46,7 @@ fn main() -> Result<()> {
                 ("split-keyboard-air", &["L", "R"], air),
                 ("solid-keyboard-air-se", &["S"], ["keycaps", ""]),
                 ("solid-keyboard-air", &["S"], air),
+                ("split-keyboard-pro-se", &["L", "R"], ["keyboard-pro", ""]),
                 ("split-keyboard-pro", &["L", "R"], pro),
                 ("solid-keyboard-pro-se", &["S"], ["keyboard-pro", ""]),
                 ("solid-keyboard-pro", &["S"], pro),

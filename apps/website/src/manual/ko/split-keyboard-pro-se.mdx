@@ -1,0 +1,220 @@
+---
+description: 스플릿 키보드 프로 SE의 기판 두 장 주문부터 펌웨어 설치, 스위치와 키캡 조립까지 그림으로 설명합니다.
+---
+
+import CapMap from '../CapMap.astro';
+import CapTable from '../CapTable.astro';
+import PartTable from '../PartTable.astro';
+import Trial from './keyboard/pro-trial.mdx';
+import Assembled from './keyboard/assembled.mdx';
+import Epoxy from './keyboard/epoxy.mdx';
+import Fasten from './keyboard/pro-fasten.mdx';
+import Print from './keyboard/pro-print.mdx';
+
+## 범례
+
+![굵은 윤곽선은 지금 다루는 부품, 화살표는 끼우는 방향](../split-keyboard-pro-se/legend.ko.svg)
+
+## 각부 명칭과 조립 순서
+
+![뒤에서 본 양쪽의 3.5 mm 단자와 오른쪽의 USB-C 단자](../split-keyboard-pro-se/rear.ko.svg)
+
+두 기판에 펌웨어를 넣은 다음 오른쪽 절반을 먼저 만드세요. 왼쪽 키는 양쪽을 이어 확인하세요. 제목에 ‘오른쪽’이나 ‘왼쪽’이 없는 단계는 양쪽 모두 하는 일이고, 그림은 오른쪽 절반입니다.
+
+## 부품과 도구
+
+![오른쪽 절반의 키캡, 상판, 기판, 하판](../split-keyboard-pro-se/case-parts.ko.svg)
+
+<PartTable language={props.language} product="split-keyboard-pro-se" table="prints" />
+
+<PartTable language={props.language} product="split-keyboard-pro-se" table={0} />
+
+스위치 소켓과 3.5 mm 단자, USB-C 단자, 작은 부품은 기판에 붙어 있습니다.
+
+| 그림 | 도구와 재료 | 용도 |
+|---|---|---|
+| ![](../common/tweezers.svg) | 금속 핀셋 | 작은 부품 잡기, 패드 잇기 |
+| ![](../common/screwdriver.svg) | 축 지름 3 mm 이하인 십자드라이버 | 나사 조이기 |
+| ![](../common/epoxy.svg) | 5~10분 만에 굳고 틈을 메우는 2액형 에폭시 | 너트 고정 |
+| ![](../common/toothpick.svg) | 이쑤시개 | 에폭시 바르기 |
+| ![](../common/grease.svg) | 플라스틱에 써도 되는 되직한 그리스(키보드 스태빌라이저용) | 나사 끝과 스태빌라이저 철사 끝에 바르기 |
+| ![](../common/cable.svg) | USB-C 데이터 케이블 | 컴퓨터 연결 |
+| ![](../split-keyboard-pro-se/cable.svg) | 플러그 몸통 지름이 10 mm 이하인 3.5 mm 4극 직결 케이블(TRRS) | 양쪽 절반 연결 |
+
+## 파일
+
+| 내용 | 파일 |
+|---|---|
+| SLS 출력물 | [`split-keyboard-pro-se-sls.zip`](../../../split-keyboard-pro-se/split-keyboard-pro-se-sls.zip) |
+| 왼쪽 기판 | [`split-keyboard-pro-se-left-board.zip`](../../../split-keyboard-pro-se/split-keyboard-pro-se-left-board.zip) |
+| 오른쪽 기판 | [`split-keyboard-pro-se-right-board.zip`](../../../split-keyboard-pro-se/split-keyboard-pro-se-right-board.zip) |
+| 펌웨어 | [`split-keyboard-pro-se-firmware.zip`](../../../split-keyboard-pro-se/split-keyboard-pro-se-firmware.zip) |
+
+## 출력하기
+
+<Print />
+
+## 키캡 먼저 끼워 보기
+
+<Trial count="30" />
+
+## 기판 주문하기
+
+왼쪽 기판과 오른쪽 기판은 따로 주문하세요.
+
+<Assembled order="두 기판 파일 각각" finish="HASL" layers={4} />
+
+실장할 부품이 오른쪽 131개, 왼쪽 103개인지 확인하세요. 미리보기에서 소켓과 구멍이 일치하는지 확인하세요.
+
+### 오른쪽: 미리보기에서 J2 확인하기
+
+![3.5 mm 단자 J2](../split-keyboard-pro-se/right-jack.svg)
+
+1. 3.5 mm 단자 J2의 입구가 기판 뒤쪽을 향하는지 확인하세요.
+
+### 오른쪽: 미리보기에서 J1 확인하기
+
+![USB-C 단자 J1](../split-keyboard-pro-se/right-usb.svg)
+
+1. USB-C 단자 J1의 입구가 기판 뒤쪽을 향하는지 확인하세요.
+
+### 왼쪽: 미리보기에서 J1 확인하기
+
+![3.5 mm 단자 J1](../split-keyboard-pro-se/left-jack.svg)
+
+1. 3.5 mm 단자 J1의 입구가 기판 뒤쪽을 향하는지 확인하세요.
+
+### 왼쪽: 미리보기에서 J2 확인하기
+
+![USB-C 단자 J2](../split-keyboard-pro-se/left-usb.svg)
+
+1. USB-C 단자 J2의 입구가 가까운 옆쪽 가장자리를 향하는지 확인하세요.
+
+## 너트 고정하기
+
+너트는 넓고 평평한 면이 위를 향하게 하세요.
+
+### 하판에 너트 끼우기
+
+![기둥 옆에 너트를 내려놓고 홈에 밀어 넣는 그림](../split-keyboard-pro-se/case-nut.svg) ![오른쪽 하판의 기둥 옆자리 위에 있는 너트](../split-keyboard-pro-se/case-nuts-right.svg) ![왼쪽 하판의 기둥 옆자리 위에 있는 너트](../split-keyboard-pro-se/case-nuts-left.svg)
+
+1. 하판의 기둥마다 오른쪽에 너트를 하나씩 내려놓으세요. 오른쪽 하판은 일곱 개, 왼쪽 하판은 여섯 개입니다.
+2. 너트를 왼쪽으로 밀어 홈에 끼우세요. 너트 구멍과 기둥 구멍이 일치해야 합니다.
+
+<Epoxy portion="그동안 쓸 만큼만" />
+
+## 펌웨어 넣기
+
+양쪽을 잇지 말고 펌웨어를 설치할 기판만 컴퓨터에 연결하세요. 비어 있는 새 기판은 드라이브가 바로 열립니다.
+
+### 오른쪽: 펌웨어 넣기
+
+![오른쪽 기판의 USB-C와 펌웨어용 패드](../split-keyboard-pro-se/right-boot.svg) ![프로세서 옆의 GND와 BOOT 패드](../split-keyboard-pro-se/right-pads.svg)
+
+1. USB를 꽂으세요. 드라이브가 보이지 않으면 USB를 뽑으세요. 금속 핀셋으로 그림의 GND(TP1)와 BOOT(TP6) 패드만 서로 이으세요. 그 상태에서 USB를 꽂고 핀셋을 떼세요.
+2. 드라이브 `RPI-RP2`에 [split-keyboard-pro-se-firmware.zip](../../../split-keyboard-pro-se/split-keyboard-pro-se-firmware.zip)의 `split_keyboard_pro_se_right.uf2`를 복사하세요. 기판이 다시 시작되면 드라이브가 사라집니다. USB를 뽑으세요.
+
+### 왼쪽: 펌웨어 넣기
+
+![왼쪽 기판의 USB-C와 펌웨어용 패드](../split-keyboard-pro-se/left-boot.svg) ![프로세서 옆의 GND와 BOOT 패드](../split-keyboard-pro-se/left-pads.svg)
+
+1. USB를 꽂으세요. 드라이브가 보이지 않으면 USB를 뽑으세요. 금속 핀셋으로 그림의 GND(TP1)와 BOOT(TP6) 패드만 서로 이으세요. 그 상태에서 USB를 꽂고 핀셋을 떼세요.
+2. 드라이브 `RPI-RP2`에 [split-keyboard-pro-se-firmware.zip](../../../split-keyboard-pro-se/split-keyboard-pro-se-firmware.zip)의 `split_keyboard_pro_se_left.uf2`를 복사하세요. 기판이 다시 시작되면 드라이브가 사라집니다. USB를 뽑으세요.
+
+## 스태빌라이저와 스위치 끼우기
+
+스태빌라이저 철사 양 끝에 그리스를 조금 바르고 축에 끼우세요. 양쪽 축이 함께 움직여야 합니다.
+
+### 짧은 스태빌라이저 끼우기
+
+![오른쪽 기판 위에 있는 2u 스태빌라이저](../split-keyboard-pro-se/stabilisers.svg) ![오른쪽 기판의 Enter 자리에 있는 스태빌라이저](../split-keyboard-pro-se/stabilisers-right.svg) ![왼쪽 기판의 Shift 자리에 있는 스태빌라이저](../split-keyboard-pro-se/stabilisers-left.svg)
+
+1. 소켓이 아래로 가게 기판을 놓으세요. 오른쪽은 <kbd>Enter</kbd>, 왼쪽은 <kbd>Shift</kbd>의 큰 구멍에 2u 스태빌라이저의 발을 걸고 철사가 뒤쪽을 향하게 하세요.
+
+<Fasten />
+
+### <kbd>Space</kbd> 스태빌라이저 끼우기
+
+![오른쪽 기판의 맨 앞줄 위에 놓인 Space 스태빌라이저](../split-keyboard-pro-se/space-right.svg) ![왼쪽 기판의 맨 앞줄 위에 놓인 Space 스태빌라이저](../split-keyboard-pro-se/space-left.svg)
+
+1. 철사가 뒤쪽을 향하게 하고 오른쪽 기판에는 3u, 왼쪽 기판에는 남은 2u 스태빌라이저의 발을 거세요.
+2. **<kbd>Space</kbd>에는 나사와 와셔를 끼우지 마세요.** 상판이 발을 눌러 줍니다.
+
+### 상판 얹기
+
+![스태빌라이저 위로 상판을 내리는 그림](../split-keyboard-pro-se/deck.svg)
+
+1. 기판에 상판을 얹으세요. 스태빌라이저 축이 구멍에 걸리지 않고 움직여야 합니다.
+
+### 스위치 끼우기
+
+![상판 위에 놓인 스위치](../split-keyboard-pro-se/switches.svg) ![금속 핀 두 개를 구멍에 맞추는 그림](../split-keyboard-pro-se/switch.svg)
+
+1. 아래에서 소켓을 받치세요. 금속 핀 두 개를 구멍에 맞추고 양쪽 걸쇠가 걸릴 때까지 스위치를 곧게 누르세요.
+2. 잘 들어가지 않으면 빼서 핀을 확인하세요. 키캡은 아직 끼우지 마세요.
+
+## 기판 확인하기
+
+### 키 확인하기
+
+![키캡을 끼우기 전에 스위치 축을 누르는 그림](../split-keyboard-pro-se/keys-press.svg) ![상판과 스위치를 끼운 양쪽 기판을 3.5 mm 케이블로 잇고 오른쪽을 노트북에 연결한 그림](../split-keyboard-pro-se/test.svg)
+
+1. 키를 누르지 않은 상태에서 오른쪽 USB-C를 컴퓨터에 연결하세요. 왼쪽 절반이면 3.5 mm 케이블로 양쪽을 이으세요. 어느 케이블부터 꽂아도 됩니다.
+2. 스위치를 하나씩 눌러 각 키가 입력되는지 확인하세요. <kbd>Fn</kbd>을 누른 채 <kbd>7</kbd>을 누르면 <kbd>F7</kbd>이 입력되어야 합니다.
+3. 케이블을 모두 빼세요. 입력되지 않는 키가 있으면 핀이 휘었는지 살피고 소켓을 확인하세요.
+
+## 케이스 닫기
+
+### 상판 내리기
+
+![뒤쪽 가장자리를 먼저 끼우고 앞을 내리는 그림](../split-keyboard-pro-se/close.svg)
+
+1. 상판과 기판을 함께 잡고 앞쪽을 10° 드세요. 단자를 구멍에 맞추고 뒤쪽 갈고리를 턱 밑에 끼우세요.
+2. 상판 앞쪽을 내리세요. 틈이 남으면 상판을 들어 뒤쪽부터 다시 맞추세요.
+
+### 케이스 나사 끼우기
+
+![오른쪽 절반의 스위치 사이에 들어가는 나사](../split-keyboard-pro-se/case-screws-right.svg) ![왼쪽 절반의 스위치 사이에 들어가는 나사](../split-keyboard-pro-se/case-screws-left.svg)
+
+1. 위에서 나사를 넣고 머리가 닿을 때까지만 조이세요.
+
+## 키캡 끼우기
+
+### 오른쪽 키캡 누르기
+
+![오른쪽 절반의 스위치 위로 키캡을 내리는 그림](../split-keyboard-pro-se/caps-on-right.svg)
+
+1. 키캡의 긴 가장자리를 배치도의 굵은 선에 맞추고 곧게 눌러 끼우세요.
+2. 스태빌라이저가 있는 키는 가운데와 양 끝을 눌러 보세요. 걸리지 않고 올라와야 합니다.
+
+<CapMap language={props.language} product="split-keyboard-pro-se" half="R" />
+
+### 왼쪽 키캡 누르기
+
+![왼쪽 절반의 스위치 위로 키캡을 내리는 그림](../split-keyboard-pro-se/caps-on-left.svg)
+
+1. 같은 방법으로 끼우세요.
+
+<CapMap language={props.language} product="split-keyboard-pro-se" half="L" />
+
+<CapTable language={props.language} product="split-keyboard-pro-se" />
+
+## 링 붙이기 (선택)
+
+### 자석 스탠드용 링 붙이기
+
+![오른쪽 절반의 바닥에 있는 둥근 자리에 링을 붙이는 그림](../split-keyboard-pro-se/ring.svg)
+
+1. 바닥의 둥근 자리를 닦고 지름 55~56 mm인 MagSafe 액세서리용 금속 링을 가운데에 붙이세요.
+2. 링이 0.5 mm보다 두꺼우면 모서리 가까이에 고무발도 붙이세요. 고무발은 링이 튀어나온 만큼보다 두꺼워야 합니다.
+
+## 처음 켜기
+
+### 켜고 키 눌러 보기
+
+![양쪽을 잇고 오른쪽을 컴퓨터에 연결한 그림](../split-keyboard-pro-se/usb-both.svg)
+
+1. 양쪽을 3.5 mm 케이블로 잇고 오른쪽 USB-C를 컴퓨터에 연결하세요. 어느 케이블부터 꽂아도 됩니다.
+2. 양쪽의 키를 눌러 보세요.
+
+쓰는 방법은 [사용 설명서](../guide/)에 있습니다.

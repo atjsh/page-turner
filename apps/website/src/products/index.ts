@@ -9,11 +9,12 @@ import solidKeyboardPro from './solid-keyboard-pro';
 import splitKeyboard120 from './split-keyboard-120';
 import splitKeyboardAirSE from './split-keyboard-air-se';
 import splitKeyboardAir from './split-keyboard-air';
+import splitKeyboardProSE from './split-keyboard-pro-se';
 import splitKeyboardPro from './split-keyboard-pro';
 
 // All products, line by line, in the order of the menu and the home page.
 export const products: Product[] = [
-  pageTurner, splitKeyboard120, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir, splitKeyboardPro,
+  pageTurner, splitKeyboard120, solidKeyboard120, splitKeyboardAirSE, splitKeyboardAir, solidKeyboardAirSE, solidKeyboardAir, splitKeyboardProSE, splitKeyboardPro,
   solidKeyboardProSE, solidKeyboardPro,
 ];
 

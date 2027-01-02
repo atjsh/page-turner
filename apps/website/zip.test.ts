@@ -113,6 +113,7 @@ for (const { slug, name } of downloads.filter(d => d.name.endsWith('-120-sls')))
 // Without the keycaps, which have tests of their own.
 const halves = ['left-base', 'left-deck', 'right-base', 'right-deck'];
 for (const [slug, prints] of Object.entries({
+  'split-keyboard-pro-se': halves,
   'split-keyboard-pro': [...halves, 'left-door-1', 'left-door-2-x2', 'right-door-2', 'power-slider-x2'],
   'solid-keyboard-pro-se': ['base', 'deck'],
   'solid-keyboard-pro': ['base', 'deck', 'door-1', 'door-2', 'power-slider-x1'],
@@ -138,6 +139,7 @@ for (const [slug, count, sides] of [['split-keyboard-air-se', 62, ['left', 'righ
 });
 
 for (const [slug, images] of Object.entries({
+  'split-keyboard-pro-se': ['split_keyboard_pro_se_left', 'split_keyboard_pro_se_right'],
   'solid-keyboard-pro-se': ['solid_keyboard_pro_se'],
 })) test(`${slug}: the firmware of every board`, () => {
   const all = files(`${slug}-firmware`);

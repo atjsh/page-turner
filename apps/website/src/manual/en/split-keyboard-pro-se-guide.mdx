@@ -1,0 +1,65 @@
+---
+description: Connect the Split Keyboard Pro SE, use Fn, change keys in ZMK Studio and update each half over USB.
+---
+
+import Fn from './keyboard/fn.mdx';
+import Postures from './keyboard/postures-guide.mdx';
+import Studio from './keyboard/studio.mdx';
+
+## Part names
+
+![The left half and the right half of the keyboard from the front. The Fn key is at the lower right of the right half](../split-keyboard-pro-se/front.en.svg)
+
+![Rear view with a 3.5 mm jack on each half and USB-C on the right half](../split-keyboard-pro-se/rear.en.svg)
+
+## Connect it
+
+Use a straight-through four-pole 3.5 mm cable (TRRS) with plug bodies up to 10 mm across.
+
+### Connect by USB-C
+
+![The USB-C port of the right half joined to a laptop with a cable](../split-keyboard-pro-se/usb.svg) ![A second cable joining the halves](../split-keyboard-pro-se/usb-both.svg)
+
+1. Connect the USB-C port of the right half to the computer.
+2. Join the halves with the 3.5 mm cable. Either cable can go in first.
+
+## The <kbd>Fn</kbd> key
+
+<Fn wired language={props.language} product="split-keyboard-pro-se" />
+
+## Change the keys
+
+<Studio split wired />
+
+## Use it on a magnetic stand (optional)
+
+With a [metal ring on its underside](../assembly/#stick-on-the-ring-for-a-magnetic-stand), each half can sit tilted on a magnetic stand. The head of the stand must be round and no more than 60 mm across, and it must hold each half with at least 10 N (1 kg).
+
+### Put it on the stand
+
+![Putting the right half on the round head of a tilted magnetic stand](../split-keyboard-pro-se/stand.svg)
+
+1. Put the ring on the head of the stand, middle on middle.
+2. The first time, lay something soft underneath and press the keys at the edges first. If the half slides, lifts or changes its angle, do not use it on that stand.
+3. Keep your palms off the keyboard.
+
+<Postures rests={['54–55', '83–87', '145–150']} />
+
+## Update the firmware
+
+### Right: copy the new firmware
+
+![Fn on the right half and B on both halves](../split-keyboard-pro-se/fn-b.svg)
+
+1. Connect the right half to a computer with the USB cable.
+2. Hold <kbd>Fn</kbd> and press <kbd>B</kbd> for 3 seconds. A drive called `RPI-RP2` appears on the computer.
+3. From [`split-keyboard-pro-se-firmware.zip`](../split-keyboard-pro-se-firmware.zip), copy `split_keyboard_pro_se_right.uf2` to the drive. The drive disappears by itself when the copy is done.
+
+### Left: copy the new firmware
+
+![USB-C and boot pads on the left board](../split-keyboard-pro-se/left-boot.svg) ![GND and BOOT beside the processor](../split-keyboard-pro-se/left-pads.svg)
+
+1. The left USB-C port is inside the case. Unplug both cables. Pull the keycaps off the left half and remove its [six screws](../assembly/#fit-the-case-screws). Lift the front of the deck and slide it towards you, keeping the board with it.
+2. Bridge only the two black pads, GND (TP1) and BOOT (TP6), with metal tweezers. Plug in USB while holding them together, then lift the tweezers.
+3. Copy `split_keyboard_pro_se_left.uf2` from [split-keyboard-pro-se-firmware.zip](../split-keyboard-pro-se-firmware.zip) to `RPI-RP2`. The drive disappears when the board restarts.
+4. Unplug USB and [close the case](../assembly/#close-the-case). Fit the keycaps.
