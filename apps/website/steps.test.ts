@@ -96,6 +96,8 @@ for (const [name, side] of [['solid-keyboard-120/close', 'S'], ['split-keyboard-
   for (const name of wires) assert.deepEqual(parts[name].slice(0, 3), [null, true, 0.5], name);
 });
 test('the 120 guides: cap rows, on and off trials and key tests follow Air', () => {
+  type Path = { pivot?: number[]; axis?: number[]; keys: number[][] };
+  const lean = Math.atan(1 / 94), [sin, cos] = [Math.sin(lean), Math.cos(lean)];
   for (const [name, air] of [
     ['solid-keyboard-120/caps', 'solid-keyboard-air/caps-on'], ['solid-keyboard-120/plain', 'split-keyboard-air/cap-trial'],
     ['solid-keyboard-120/cap', 'split-keyboard-air/cap-trial'], ['solid-keyboard-120/keys-press', 'solid-keyboard-air/keys-press'],
@@ -104,6 +106,16 @@ test('the 120 guides: cap rows, on and off trials and key tests follow Air', () 
   ]) {
     const step = steps[name];
     assert.equal(step.seconds, steps[air].seconds, name);
-    assert.deepEqual(step.paths, steps[air].paths, name);
+    // The underside of the 120 keyboards adds 1 mm over 94 mm, and their movements lean with them.
+    const [own, other] = [step.paths, steps[air].paths].map(paths => JSON.parse(JSON.stringify(paths)) as Path[]);
+    assert.equal(own.length, other.length, name);
+    for (const [i, { pivot, axis, keys }] of other.entries()) {
+      assert.deepEqual([own[i].pivot, own[i].axis], [pivot, axis], name);
+      assert.equal(own[i].keys.length, keys.length, name);
+      for (const [k, [at, turn, x, y, z]] of keys.entries()) {
+        const wanted = [at, turn, x, y * cos - z * sin, y * sin + z * cos];
+        assert.ok(wanted.every((value, n) => Math.abs(value - own[i].keys[k][n]) < 1e-4), `${name}: ${own[i].keys[k]} is not ${wanted}`);
+      }
+    }
   }
 });
