@@ -15,7 +15,6 @@ use rp2040_emu::{
 };
 use std::collections::BTreeMap;
 
-pub const ROWS: u32 = 2;
 pub const COLUMNS: u32 = 8;
 /// Clock cycles of a line of 8 bytes from the flash: 8 clocks for address and mode, 4 idle, 16 for the data, at a
 /// quarter of the system clock (default of the second stage) and some overhead. Estimated, not in the data sheet.
@@ -66,7 +65,7 @@ pub struct Io {
     edges: u64,
     inputs: u32,
     /// Closed switches, a mask of rows for each column.
-    pub keys: [u8; 6],
+    pub keys: [u8; 8],
     /// Level at each ADC pin as a part of the supply.
     pub analog: [f64; 2],
     /// Offset and noise of the converter in counts.
@@ -185,7 +184,7 @@ impl Chip {
                 sio: Sio::default(),
                 edges: 0,
                 inputs: 0,
-                keys: [0; 6],
+                keys: [0; 8],
                 analog: [0.; 2],
                 offset: 0.,
                 noise: 1.5,
@@ -393,7 +392,7 @@ impl Io {
         }
         for (c, rows) in self.keys.iter().enumerate() {
             if self.output(COLUMNS + c as u32) == Some(true) {
-                level |= u32::from(*rows) << ROWS;
+                level |= u32::from(*rows);
             }
         }
         self.inputs = level;

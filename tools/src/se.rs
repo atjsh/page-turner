@@ -20,13 +20,16 @@ fn section<'a>(text: &'a str, begin: &str, end: Option<&str>) -> Result<&'a str>
     })
 }
 
-/// "AGAIN(x)" becomes "x".
-fn once(text: &str) -> Result<String> {
+/// Only the split keyboard has two B and Space keys.
+fn expand(text: &str, split: bool) -> Result<String> {
     let mut parts = text.split("AGAIN(");
     let mut out = parts.next().unwrap_or_default().to_owned();
     for part in parts {
         let (inner, rest) = part.split_once(')').context("AGAIN without an end")?;
-        out.extend([inner, rest]);
+        if split {
+            out.push_str(inner);
+        }
+        out.push_str(rest);
     }
     Ok(out)
 }
@@ -53,9 +56,14 @@ fn left_keys(keys: &[Key]) -> Vec<&str> {
 fn keymap(released: &str, keys: &[Key], left: bool) -> Result<String> {
     let text = section(released, "        update:", None)?.replace("&new_pc 0 N", "&trans");
     let note = section(&text, "        // Fn and N", Some("\n"))?.to_owned();
-    let mut text = once(&text)?.replace(
+    let split = keys.len() == 62;
+    let mut text = expand(&text, split)?.replace(
         &note,
-        "        // Hold Fn and either B for the USB bootloader.",
+        if split {
+            "        // Hold Fn and either B for the USB bootloader."
+        } else {
+            "        // Hold Fn and B for the USB bootloader."
+        },
     );
     if left {
         // This half only transmits matrix state. Studio runs on the computer side.
@@ -84,9 +92,12 @@ fn keymaps(root: &Path, keys: &[Key]) -> Result<[String; 2]> {
         .skip(1)
         .filter_map(|rest| rest.split(' ').next())
         .collect();
-    let want: Vec<String> = (2..14).map(|pin| pin.to_string()).collect();
+    let want: Vec<String> = (0..16).map(|pin| pin.to_string()).collect();
     ensure!(pins == want, "pins of the matrix: {pins:?}");
-    ensure!(dts.contains("split_keyboard_air.dtsi"), "another matrix");
+    ensure!(
+        dts.contains("split_keyboard_air.dtsi") && dts.contains("solid_keyboard_air.dtsi"),
+        "another matrix"
+    );
 
     ensure!(keys.len() == 62 && keys[50].name == "M", "key table");
     let mut places = BTreeSet::new();
@@ -101,7 +112,7 @@ fn keymaps(root: &Path, keys: &[Key]) -> Result<[String; 2]> {
     }
 
     let released = fs::read_to_string(root.join("firmware/common/keyboard.keymap"))?;
-    let [base, mut fun] = <[_; 2]>::try_from(layers(&once(&released)?)?)
+    let [base, mut fun] = <[_; 2]>::try_from(layers(&expand(&released, true)?)?)
         .ok()
         .context("two layers")?;
     ensure!(
@@ -126,6 +137,26 @@ fn keymaps(root: &Path, keys: &[Key]) -> Result<[String; 2]> {
     let left = keymap(&released, keys, true)?;
     ensure!(layers(&left)? == [base, fun], "left keymap");
     Ok([left, right])
+}
+
+fn solid(root: &Path) -> Result<String> {
+    let keys = key_table::read(&root.join("hardware/solid-keyboard-air/enclosure/keys.csv"))?;
+    ensure!(
+        keys.len() == 60 && keys[49].name == "M" && keys[54].name == "Fn",
+        "solid matrix"
+    );
+    let source = fs::read_to_string(root.join("firmware/common/keyboard.keymap"))?;
+    let map = keymap(&source, &keys, false)?;
+    let mut expected = layers(&expand(&source, false)?)?;
+    ensure!(
+        expected.len() == 2
+            && expected.iter().all(|l| l.len() == 60)
+            && expected[1][47..50] == ["update 0 B", "new_pc 0 N", "unlock 0 M"],
+        "solid layers"
+    );
+    expected[1][48] = "trans".into();
+    ensure!(layers(&map)? == expected, "solid bindings");
+    Ok(map)
 }
 
 /// Compiles the sender, parser and dispatcher of an app for this computer, without a Zephyr kernel, and runs test.c on them.
@@ -233,6 +264,7 @@ pub fn prepare(root: &Path, zmk: &Path, out: &Path) -> Result<()> {
     )?;
 
     fs::create_dir_all(out)?;
+    fs::write(out.join("solid.keymap"), solid(root)?)?;
     fs::write(out.join("left.keymap"), left)?;
     fs::write(out.join("right.keymap"), right)?;
     println!("SE keymaps and wired link agree with the released keyboard.");
@@ -247,6 +279,7 @@ mod tests {
     fn split_keyboard_se_keymaps() -> Result<()> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         let keys = key_table::read(&root.join("hardware/split-keyboard-air/enclosure/keys.csv"))?;
+        solid(&root)?;
         keymaps(&root, &keys).map(drop)
     }
 }

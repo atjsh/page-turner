@@ -41,7 +41,7 @@ fn files(r: usize, h: &Half) -> Result<Vec<Report>> {
             spare: [0, 80, 0],
             ..prints::WALLS
         };
-        let file = root().join(format!("enclosure/stl/{name}.stl"));
+        let file = root(r).join(format!("enclosure/stl/{name}.stl"));
         Ok(prints::check(&file, &h.case.frame.world(q), &grid)?.0)
     };
     all.par_iter().map(one).collect()
@@ -82,7 +82,11 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
     let mut report = Report::new("Clearances                       nominal   adverse");
     let out = &mut report;
     let q = |name: &str| &h.parts[name];
-    let electronics = q("electronics") - &plan::link(r);
+    let electronics = if r == SOLID {
+        q("electronics").clone()
+    } else {
+        q("electronics") - &plan::link(r)
+    };
     gap(
         out,
         "sockets and chips to base",
@@ -127,6 +131,29 @@ fn gaps(r: usize, h: &Half) -> Result<Vec<Report>> {
             &h.base,
             0.30,
         );
+    }
+    if r == SOLID {
+        // The same 12.4 × 6.5 grip as the Solid Air, fully seated.
+        let [x, y] = [USB[r], MOUTH[r]];
+        let grip = block(
+            x - 6.2,
+            x + 6.2,
+            y + 0.12,
+            y + 18.12,
+            PORT_Z - 3.25,
+            PORT_Z + 3.25,
+        );
+        gap(out, "USB plug to case", &grip, &(&h.base + &h.deck), 0.30);
+        gap(out, "USB plug to board", &grip, q("board"), 0.30);
+        let desk = h
+            .case
+            .frame
+            .world(&grip)
+            .bounding_box()
+            .expect("plug")
+            .min()[2];
+        note(out, "USB plug above desk", desk, 0.30);
+        return Ok(vec![report]);
     }
     let link = plan::link(r);
     gap(out, "round jack to base", &link, &h.base, 0.14);
@@ -184,14 +211,20 @@ pub const WAY: [Pose; 11] = [
     [0., 0., 0., 0.],
 ];
 
-fn closing(_: usize, h: &Half) -> Result<Vec<Report>> {
+fn closing(r: usize, h: &Half) -> Result<Vec<Report>> {
+    let mut way = WAY;
+    if r == SOLID {
+        // No jack nose to thread through the wall. Start closer to clear the middle posts.
+        way[0][2] = -3.10;
+        way[1] = [-24., 0., -3.10, 1.3];
+    }
     let loaded = joined(&unit(h));
     let still = Parts::from([("base".to_owned(), h.base.clone())]);
     Ok(vec![path(
         "deck and board into the base",
         &loaded,
         PIVOT,
-        &steps(&WAY, 20),
+        &steps(&way, 20),
         still,
     )])
 }
@@ -226,7 +259,12 @@ fn screws(r: usize, h: &Half) -> Result<Vec<Report>> {
             .rotate(0., 0., turn)
             .translate(x, y, 1.20);
         let way = (0..=12).map(|i| f64::from(i) * 0.5);
-        let hit = way.filter(|d| overlap(&nut.translate(c * d, s * d, 0.), &h.deck) > TOUCH);
+        let [u, v, w] = if vertical([x, y, turn]) {
+            [0., 0., 1.]
+        } else {
+            [c, s, 0.]
+        };
+        let hit = way.filter(|d| overlap(&nut.translate(u * d, v * d, w * d), &h.deck) > TOUCH);
         let hit: Vec<_> = hit.collect();
         out.expect(hit.is_empty(), format!("{what}: nut hits at {hit:.1?}"));
     }
@@ -265,9 +303,9 @@ pub fn check(halves: &[usize]) -> Result<()> {
 }
 
 /// The keycaps of the Air against the new decks with their blank blocks.
-pub fn caps() -> Result<()> {
-    let halves = [0, 1].map(half);
-    let items = KEYS.iter().filter(|k| !k.cover()).map(|key| {
+pub fn caps(sides: &[usize]) -> Result<()> {
+    let halves: Vec<_> = sides.iter().copied().map(half).collect();
+    let items = sides.iter().copied().flat_map(real).map(|key| {
         fit::Item::Key(fit::Key {
             id: key.id.clone(),
             cap: key.cap.clone(),
@@ -275,24 +313,30 @@ pub fn caps() -> Result<()> {
             x: key.x,
             y: key.y,
             switch_turn: key.turn.into(),
-            deck: usize::from(key.id.starts_with('R')),
+            deck: usize::from(sides.len() > 1 && key.id.starts_with('R')),
         })
     });
-    let covers = [0, 1].into_iter().flat_map(|r| {
+    let covers = sides.iter().copied().enumerate().flat_map(|(i, r)| {
         blanks(r).map(move |k| {
             fit::Item::Cover(fit::Cover {
                 id: k.id.clone(),
-                deck: r,
+                deck: i,
                 solid: blank(k).trim_by_plane([0., 0., 1.], NECK),
             })
         })
     });
     // The wall, plate and grooves as printed. The blocks are checked as covers.
-    let decks = halves.iter().enumerate().map(|(r, h)| {
+    let decks = halves.iter().enumerate().map(|(i, h)| {
+        let r = sides[i];
         let blocks: Vec<M> = blanks(r)
             .map(|k| blank(k).trim_by_plane([0., 0., 1.], WALL_TOP))
             .collect();
-        &h.deck - &union(&blocks)
+        let deck = &h.deck - &union(&blocks);
+        if r == SOLID {
+            &(&deck + &h.parts["screws"]) + &h.parts["nuts"]
+        } else {
+            deck
+        }
     });
     fit::check(&fit::Keyboard {
         items: items.chain(covers).collect(),

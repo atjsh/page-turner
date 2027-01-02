@@ -1,4 +1,4 @@
-//! Runs the unchanged firmware of the wired Split Keyboard Air on two emulated halves. `firmware --help`.
+//! Runs the wired Air firmware on one or two emulated RP2040s. `firmware --help`.
 mod chip;
 mod files;
 mod flash;
@@ -25,7 +25,7 @@ pub const MS: u64 = 1000 * US;
 
 #[derive(Parser)]
 #[command(
-    about = "Both halves of the wired Split Keyboard Air with the real firmware, a lead, keys and a computer",
+    about = "Air SE firmware on emulated hardware with a USB host and keys",
     after_help = "RAYON_NUM_THREADS limits the processors. Each repetition of typing takes about two minutes of one processor."
 )]
 struct Cli {
@@ -33,6 +33,9 @@ struct Cli {
     rom: PathBuf,
     /// Folder with air_right-zmk.uf2, air_right-zmk.elf and the same for the left half.
     images: PathBuf,
+    /// Treat images as the UF2 file of the one-piece keyboard.
+    #[arg(long)]
+    solid: bool,
     /// Images with the wired transport as ZMK has it. Here keys must get stuck.
     #[arg(long)]
     stock: Option<PathBuf>,
@@ -113,8 +116,11 @@ fn key_rows(ready: &Rig) -> Vec<Row> {
         row(
             v.clean(),
             format!(
-                "61 keys alone, both layers: {} changes, lost {}, extra {}",
-                v.typed, v.lost, v.extra
+                "{} keys alone, both layers: {} changes, lost {}, extra {}",
+                ready.keys().len() - 1,
+                v.typed,
+                v.lost,
+                v.extra
             ),
         ),
         row(
@@ -431,6 +437,27 @@ fn stock_rows(
 fn run() -> Result<bool> {
     let cli = Cli::parse();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    if cli.solid {
+        let images = Arc::new(Images::solid(&root, &cli.rom, &cli.images)?);
+        let ready = Rig::alone(&images, 1);
+        anyhow::ensure!(ready.right.io.host.configured, "no enumeration");
+        for Row(good, text) in key_rows(&ready) {
+            println!("{text}");
+            anyhow::ensure!(good);
+        }
+        anyhow::ensure!(change_key(&ready)?, "saved remapping lost");
+        println!("Studio locked, Fn+M unlock, Q to F12 retained after restart");
+        anyhow::ensure!(held_at_start(&images)?, "M at startup");
+        let wake = sleep(&ready, 16, true);
+        anyhow::ensure!(wake.woke.is_some() && wake.works, "USB wake");
+        println!("M at startup, USB wake in {:.2} ms", ms(wake.woke.unwrap()));
+        anyhow::ensure!(right_update(&ready, 47).is_some(), "Fn+B");
+        println!(
+            "Fn+B boot ROM, BOOTSEL UF2 in {:.1} ms",
+            left_update(&images, &fs::read(&cli.images)?)?
+        );
+        return Ok(false);
+    }
     let images = Arc::new(Images::read(&root, &cli.rom, &cli.images)?);
     let ready = Rig::ready(&images);
     let mut failed = false;

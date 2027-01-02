@@ -11,6 +11,9 @@ use rayon::prelude::*;
 use std::sync::Arc;
 
 pub const FN: usize = 55;
+fn function(rig: &Rig) -> usize {
+    if rig.images.split() { FN } else { 54 }
+}
 
 fn ms(t: u64) -> f64 {
     t as f64 / MS as f64
@@ -47,20 +50,21 @@ pub fn first_byte(images: &Arc<Images>, value: u8) -> bool {
 /// Each key alone, without and with Fn.
 pub fn every_key(ready: &Rig) -> Verdict {
     let mut all = Verdict::default();
+    let function = function(ready);
     for layer in 0..2 {
         let mut rig = ready.clone();
         let mut typed = vec![];
         let begin = rig.t;
         if layer == 1 {
-            rig.key(begin, FN, true);
+            rig.key(begin, function, true);
         }
-        for position in (0..62).filter(|p| *p != FN) {
+        for position in (0..rig.keys().len()).filter(|p| *p != function) {
             let t = begin + (20 + 45 * position as u64) * MS;
             typed.extend([(t, position, true), (t + 25 * MS, position, false)]);
         }
         typed.iter().for_each(|t| rig.key(t.0, t.1, t.2));
         rig.run((20 + 45 * 62) * MS);
-        rig.key(rig.t, FN, false);
+        rig.key(rig.t, function, false);
         rig.run(50 * MS);
         all.add(compare(&rig, &typed, layer));
     }

@@ -1,5 +1,5 @@
 //! Sleep, resets and slow computers, Studio, and both ways to new firmware.
-use super::{FN, ms, press_works};
+use super::{function, ms, press_works};
 use crate::{
     MS,
     files::Images,
@@ -102,7 +102,9 @@ pub fn slow_host(ready: &Rig, interval: u64, pause: u64) -> Verdict {
 }
 
 const Q: usize = 16;
-const M: usize = 50;
+fn letter_m(rig: &Rig) -> usize {
+    if rig.images.split() { 50 } else { 49 }
+}
 const F12: u8 = 0x45;
 
 fn bind(rig: &mut Rig, behavior: u64, usage: u8) -> Result<()> {
@@ -148,7 +150,8 @@ fn is_open(rig: &mut Rig) -> Result<bool> {
 /// M is held while the computer gives power: Studio is open without Fn, and that press types nothing.
 pub fn held_at_start(images: &Arc<Images>) -> Result<bool> {
     let mut rig = Rig::new(images, 9);
-    rig.key(0, M, true);
+    let m = letter_m(&rig);
+    rig.key(0, m, true);
     rig.right.io.host.attach(true, 0);
     ensure!(rig.wait(1500 * MS, Rig::talking), "no start");
     rig.run(200 * MS);
@@ -157,9 +160,9 @@ pub fn held_at_start(images: &Arc<Images>) -> Result<bool> {
     rig.right.io.update();
     rig.run(50 * MS);
     let open = is_open(&mut rig)?;
-    rig.key(rig.t, M, false);
+    rig.key(rig.t, m, false);
     rig.run(50 * MS);
-    Ok(open && received(&rig, 0).is_empty() && press_works(&mut rig, M))
+    Ok(open && received(&rig, 0).is_empty() && press_works(&mut rig, m))
 }
 
 /// Opens the serial port, holds Fn and M for 3 s and returns the number of the behavior of a plain key.
@@ -169,11 +172,13 @@ fn unlock(rig: &mut Rig) -> Result<u64> {
     rig.right.io.update();
     rig.run(50 * MS);
     ensure!(!is_open(rig)?, "Studio was open before");
-    rig.key(rig.t, FN, true);
-    rig.key(rig.t + 20 * MS, M, true);
+    let m = letter_m(rig);
+    let f = function(rig);
+    rig.key(rig.t, f, true);
+    rig.key(rig.t + 20 * MS, m, true);
     rig.run(3100 * MS);
-    rig.key(rig.t, M, false);
-    rig.key(rig.t + 5 * MS, FN, false);
+    rig.key(rig.t, m, false);
+    rig.key(rig.t + 5 * MS, f, false);
     rig.run(50 * MS);
     ensure!(is_open(rig)?, "Studio stays locked");
     let map = studio::ask(rig, 5, studio::number(1, 1))?;
@@ -184,7 +189,11 @@ fn unlock(rig: &mut Rig) -> Result<u64> {
         .into_iter()
         .filter(|f| f.0 == 3)
         .collect();
-    ensure!(bindings.len() == 62, "{} bindings", bindings.len());
+    ensure!(
+        bindings.len() == rig.keys().len(),
+        "{} bindings",
+        bindings.len()
+    );
     let studio::Value::Bytes(q) = &bindings[Q].1 else {
         anyhow::bail!("binding")
     };
@@ -281,7 +290,7 @@ pub fn released_unseen(ready: &Rig, sleeping: bool) -> bool {
 pub fn right_update(ready: &Rig, position: usize) -> Option<u64> {
     let mut rig = ready.clone();
     let t = rig.t;
-    rig.key(t, FN, true);
+    rig.key(t, function(ready), true);
     rig.key(t + 20 * MS, position, true);
     rig.wait(6000 * MS, |r| {
         r.right
@@ -353,7 +362,11 @@ pub fn left_update(images: &Arc<Images>, file: &[u8]) -> Result<f64> {
         chip.resets.len() > 1,
         "the boot ROM did not restart the chip"
     );
-    let image = &images.left;
+    let image = if images.split() {
+        &images.left
+    } else {
+        &images.right
+    };
     let used = image
         .iter()
         .rposition(|b| *b != 0xff)
@@ -364,7 +377,11 @@ pub fn left_update(images: &Arc<Images>, file: &[u8]) -> Result<f64> {
         "flash differs from the file"
     );
     ensure!(
-        chip.io.uart.sent.len() > 10,
+        if images.split() {
+            chip.io.uart.sent.len() > 10
+        } else {
+            chip.io.host.configured
+        },
         "the new firmware does not send"
     );
     Ok(ms(chip.io.t))

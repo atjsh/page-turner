@@ -1,6 +1,7 @@
 //! Air SE wired verification.
 //! Run `cargo run -p wired -- DIR` on KiCad 10 kicadsexpr exports
 //! left.net, right.net and their routed .kicad_pcb files in DIR. Requires ngspice.
+//! With DIR solid, test the 8×8 matrix from solid.net and solid.kicad_pcb.
 //! Writes CSVs in DIR. Append 120 to compare 120-left.net and 120-right.net ID networks.
 mod fault;
 mod input;
@@ -123,6 +124,24 @@ fn main() -> Result<()> {
     let args = std::env::args().collect::<Vec<_>>();
     std::env::set_current_dir(args.get(1).context("supply DIR")?)?;
     let path = Path::new(".");
+    if args.get(2).is_some_and(|x| x == "solid") {
+        let board = net::parse(&path.join("solid.net"))?;
+        let matrix = layout::check(&path.join("solid.kicad_pcb"), &board)?;
+        for c in [
+            Corner::LOW,
+            Corner::NOM,
+            Corner {
+                cap: 1.1,
+                ..Corner::HIGH
+            },
+        ]
+        .into_iter()
+        .chain((1..=24).map(Corner::random))
+        {
+            input::matrix(c, matrix, 8)?;
+        }
+        return Ok(());
+    }
     let mut l = net::read(&path.join("left.net"), false)?;
     let mut r = net::read(&path.join("right.net"), true)?;
     println!("L {} R {}  ILIM {:?}", l.len(), r.len(), model::limits(&r)?);
@@ -167,7 +186,7 @@ fn main() -> Result<()> {
             ..Corner::HIGH
         },
     ] {
-        input::matrix(c, matrix)?;
+        input::matrix(c, matrix, 6)?;
         fault::trs(&l, &r, c)?;
     }
     misuse::test(
@@ -216,7 +235,7 @@ fn main() -> Result<()> {
         link::uart(&l, &r, c)?;
         link::hosts(&l, &r, c, 9.9 - c.usb)?;
         if c.seed != 0 {
-            input::matrix(c, matrix)?;
+            input::matrix(c, matrix, 6)?;
             fault::trs(&l, &r, c)?;
         }
     }

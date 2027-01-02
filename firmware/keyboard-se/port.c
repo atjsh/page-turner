@@ -3,6 +3,23 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/kernel.h>
 
+#if !IS_ENABLED(CONFIG_ZMK_SPLIT)
+#include <zmk/studio/core.h>
+#include <zmk/usb.h>
+
+static void unlock(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(recovery, unlock);
+
+static void unlock(struct k_work *work) {
+    if (zmk_usb_is_hid_ready() && zmk_usb_get_status() != USB_DC_SUSPEND) {
+        zmk_studio_core_unlock();
+    } else {
+        k_work_schedule(&recovery, K_MSEC(5));
+    }
+}
+
+void se_recover(void) { k_work_schedule(&recovery, K_MSEC(5)); }
+#else
 static const struct device *const gpio = DEVICE_DT_GET(DT_NODELABEL(gpio0));
 enum { TX_OFF = 14, ENABLE = 15, PROBE = 16 };
 
@@ -95,3 +112,4 @@ static int start(void) {
 #endif
 }
 SYS_INIT(start, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+#endif

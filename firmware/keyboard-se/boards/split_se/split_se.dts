@@ -2,10 +2,19 @@
 #include <raspberrypi/rpi_pico/rp2040.dtsi>
 #include <arm/raspberrypi/rp2040-boot-mode-retention.dtsi>
 #include <zephyr/dt-bindings/pinctrl/rpi-pico-rp2040-pinctrl.h>
+#ifdef SOLID_SE
+#include "../../../solid-keyboard-air/boards/solid_keyboard_air/solid_keyboard_air.dtsi"
+#else
 #include "../../../split-keyboard-air/boards/split_keyboard_air/split_keyboard_air.dtsi"
+#endif
 / {
+#ifdef SOLID_SE
+    model = "Solid Keyboard SE";
+    compatible = "atjsh,solid-se";
+#else
     model = "Split Keyboard SE";
     compatible = "atjsh,split-se";
+#endif
     /delete-node/ cells;
     chosen {
         /delete-property/ zmk,battery;
@@ -15,11 +24,18 @@
         zephyr,code-partition = &code_partition;
         zmk,kscan = &keys;
     };
+#ifndef SOLID_SE
     link { compatible = "zmk,wired-split"; device = <&uart0>; };
+#endif
     keys: kscan {
         compatible = "zmk,kscan-gpio-matrix";
         diode-direction = "col2row";
-        row-gpios = <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+        row-gpios =
+#ifdef SOLID_SE
+                    <&gpio0 0 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+                    <&gpio0 1 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+#endif
+                    <&gpio0 2 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
                     <&gpio0 3 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
                     <&gpio0 4 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
                     <&gpio0 5 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
@@ -27,9 +43,16 @@
                     <&gpio0 7 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
         col-gpios = <&gpio0 8 GPIO_ACTIVE_HIGH>, <&gpio0 9 GPIO_ACTIVE_HIGH>,
                     <&gpio0 10 GPIO_ACTIVE_HIGH>, <&gpio0 11 GPIO_ACTIVE_HIGH>,
-                    <&gpio0 12 GPIO_ACTIVE_HIGH>, <&gpio0 13 GPIO_ACTIVE_HIGH>;
+                    <&gpio0 12 GPIO_ACTIVE_HIGH>, <&gpio0 13 GPIO_ACTIVE_HIGH>
+#ifdef SOLID_SE
+                    , <&gpio0 14 GPIO_ACTIVE_HIGH>, <&gpio0 15 GPIO_ACTIVE_HIGH>
+#endif
+                    ;
     };
 };
+#ifdef SOLID_SE
+zephyr_udc0: &usbd { status = "okay"; };
+#else
 &pinctrl {
     serial_pins: serial_pins {
         group1 { pinmux = <UART0_TX_P0>; };
@@ -49,6 +72,7 @@
     pinctrl-0 = <&probe_pins>;
     pinctrl-names = "default";
 };
+#endif
 &flash0 {
     reg = <0x10000000 DT_SIZE_M(2)>;
     partitions {

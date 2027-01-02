@@ -67,7 +67,7 @@ pub struct Rig {
     pub queued: [u32; 2],
     enabled: bool,
     /// Closed switches of the left half, also while it has no power.
-    left_keys: [u8; 6],
+    left_keys: [u8; 8],
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -111,7 +111,7 @@ impl Rig {
             random: seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1,
             queued: [0; 2],
             enabled: false,
-            left_keys: [0; 6],
+            left_keys: [0; 8],
         }
     }
 
@@ -152,6 +152,9 @@ impl Rig {
 
     /// Power is on and the right half has accepted a frame.
     pub fn talking(&self) -> bool {
+        if !self.images.split() {
+            return self.right.io.host.configured;
+        }
         self.powered()
             && self
                 .images
@@ -246,8 +249,10 @@ impl Rig {
                 left.io.pins();
             }
         }
-        self.supply(from);
-        self.convert();
+        if self.images.split() {
+            self.supply(from);
+            self.convert();
+        }
         self.right.run(to);
         if let Some(left) = &mut self.left {
             left.run(to);
@@ -267,6 +272,10 @@ impl Rig {
                 "not modelled: {:x?}",
                 chip.io.strange
             );
+        }
+        if !self.images.split() {
+            self.t = to;
+            return;
         }
         self.lines(from, to);
         let (sender, receiver) = (self.images.sender, self.images.receiver);

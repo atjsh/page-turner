@@ -7,9 +7,9 @@ use anyhow::{Context, Result, ensure};
 use roxmltree::Document;
 use std::path::Path;
 
-/// Pins of the RP2040 from its data sheet: GPIO 2 to 7 for the rows, 8 to 13 for the columns.
-const ROWS: [usize; 6] = [4, 5, 6, 7, 8, 9];
-const COLUMNS: [usize; 6] = [11, 12, 13, 14, 15, 16];
+/// RP2040 GPIO 0 to 7 and 8 to 15. Split keyboards reserve the first and last pairs.
+const ROWS: [usize; 8] = [2, 3, 4, 5, 6, 7, 8, 9];
+const COLUMNS: [usize; 8] = [11, 12, 13, 14, 15, 16, 17, 18];
 
 /// The controller alone, which all of them share.
 fn controller() -> Nets {
@@ -21,8 +21,6 @@ fn controller() -> Nets {
         ),
         ("1V1", "U1.23 U1.45 U1.50"),
         ("GND", "U1.19 U1.57"),
-        ("TX", "U1.2"),
-        ("RX", "U1.3"),
         ("IO0", "U1.53 U2.5"),
         ("IO1", "U1.55 U2.2"),
         ("IO2", "U1.54 U2.3"),
@@ -36,9 +34,16 @@ fn controller() -> Nets {
 }
 
 /// Rows and columns with their pins at the controller.
-fn matrix(map: &mut Nets, rows: [bool; 6], columns: [bool; 6]) {
-    for (net, used, pins) in [("S", rows, ROWS), ("C", columns, COLUMNS)] {
-        for (i, pin) in pins.into_iter().enumerate().filter(|(i, _)| used[*i]) {
+fn matrix(map: &mut Nets, side: Side, rows: [bool; 8], columns: [bool; 8]) {
+    let pins = if side == Side::Whole {
+        &ROWS[..]
+    } else {
+        connect(map, "TX", "U1.2");
+        connect(map, "RX", "U1.3");
+        &ROWS[2..]
+    };
+    for (net, used, pins) in [("S", rows, pins), ("C", columns, &COLUMNS[..])] {
+        for (i, pin) in pins.iter().enumerate().filter(|(i, _)| used[*i]) {
             connect(map, &format!("{net}{i}"), &format!("U1.{pin}"));
         }
     }
@@ -60,10 +65,43 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
         _ => 0,
     };
     let mut parts = Parts::read(doc);
-    let keys = key_table::read(&root.join("../split-keyboard-air/enclosure/keys.csv"))?;
-    let (mut rows, mut columns) = ([false; 6], [false; 6]);
+    if side == Side::Whole {
+        field(parts.take("J1", "TYPE-C-31-M-12")?, "LCSC", "C165948")?;
+        for (net, pins) in [
+            ("GND", "J1.A1 J1.A12 J1.SH U3.2 U5.2 U7.2 R6.2 R7.2 TP1.1"),
+            ("VBUS1", "J1.A4 J1.A9 R22.1 U5.5 U7.5"),
+            ("5V", "R22.2 U3.1 U3.3"),
+            ("3V3", "U3.5"),
+            ("IN1", "J1.A5 R6.1 U7.1 U7.6"),
+            ("IN2", "J1.B5 R7.1 U7.3 U7.4"),
+            ("USB_M", "J1.A7 J1.B7 U5.3 U5.4 R4.1"),
+            ("USB_P", "J1.A6 J1.B6 U5.1 U5.6 R5.1"),
+            ("DM", "U1.46 R4.2"),
+            ("DP", "U1.47 R5.2"),
+            ("BOOT", "TP6.1 R26.1"),
+            ("CS", "R26.2"),
+        ] {
+            connect(&mut map, net, pins);
+        }
+        ensure!(
+            !got.keys().any(|pin| pin.starts_with("J2.")),
+            "unexpected second port"
+        );
+    }
+    let [nr, nc] = side.matrix();
+    let keys = key_table::read(&root.join(if side == Side::Whole {
+        "../solid-keyboard-air/enclosure/keys.csv"
+    } else {
+        "../split-keyboard-air/enclosure/keys.csv"
+    }))?;
+    let (mut rows, mut columns) = ([false; 8], [false; 8]);
     for (n, key) in keys.iter().enumerate().filter(|(_, key)| side.holds(key)) {
         let (r, c): (usize, usize) = (key.matrix_row.parse()?, key.matrix_col.parse()?);
+        ensure!(
+            r < nr && (first..first + nc).contains(&c),
+            "matrix position of {}",
+            key.id
+        );
         let c = c - first;
         (rows[r], columns[c]) = (true, true);
         parts.take(&format!("SW{}", 101 + n), &key.name)?;
@@ -71,7 +109,7 @@ pub fn check(doc: &Document, root: &Path, side: Side, got: &Nets) -> Result<usiz
         field(diode, "LCSC", "C7502705")?;
         key_pins(&mut map, &key.id, n, r, c);
     }
-    matrix(&mut map, rows, columns);
+    matrix(&mut map, side, rows, columns);
     compare(&map, got)?;
     Ok(got.len())
 }

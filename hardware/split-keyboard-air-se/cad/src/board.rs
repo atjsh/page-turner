@@ -18,7 +18,7 @@ use std::{
 /// Hot-swap socket soldered by hand, without paste or placement.
 const SOCKET: &str = "CPG135001S30";
 /// Middle of the processor.
-const CPU: [P; 2] = [[88.5, 14.2], [62., 14.2]];
+const CPU: [P; 3] = [[88.5, 14.2], [62., 14.2], [120.8, 14.2]];
 /// Small parts beside the processor whose first pad goes to it.
 const TURNED: [&str; 9] = ["R4", "R5", "C8", "C10", "C11", "C12", "C13", "C14", "C17"];
 
@@ -42,7 +42,7 @@ const BESIDE: [(&str, P); 15] = [
 ];
 
 /// Places of the parts of the ports, between the sockets.
-const MOVED: [&[(&str, P)]; 2] = [
+const MOVED: [&[(&str, P)]; 3] = [
     &[
         ("R6", [92., 75.]),
         ("R7", [92., 74.]),
@@ -101,6 +101,14 @@ const MOVED: [&[(&str, P)]; 2] = [
         ("C19", [28.6, 71.2]),
         ("C20", [28.6, 70.1]),
     ],
+    &[
+        ("R26", [120.8, 5.5]),
+        ("U5", [138.8, 74.5]),
+        ("U7", [147.8, 74.5]),
+        ("R6", [151., 75.3]),
+        ("R7", [151., 74.2]),
+        ("R22", [154., 75.2]),
+    ],
 ];
 
 /// Turns a part clockwise.
@@ -113,10 +121,46 @@ fn quarter(p: &mut Part, foot: &'static str) {
     }
 }
 
-/// Processor and ports of a half.
+/// Processor, BOOTSEL pads and ports.
 pub fn electronics(r: usize) -> Vec<Part> {
-    let link = [LINK[r], RIM];
     let port = [USB[r], MOUTH[r]];
+    let mut all = if r == SOLID {
+        se::solid(CPU[r], port)
+    } else {
+        split(r, port)
+    };
+    se::bootsel(&mut all, CPU[r]);
+    for p in &mut all {
+        if TURNED.contains(&p.id.as_str()) {
+            let first = p.pads[0].net;
+            p.pads[0].net = p.pads[1].net;
+            p.pads[1].net = first;
+        }
+        if let Some((_, [x, y])) = BESIDE.iter().find(|(id, _)| *id == p.id) {
+            p.at = [CPU[r][0] + x, CPU[r][1] + y];
+        }
+        if p.id == "U2" {
+            p.foot = "USON8_180";
+            for q in &mut p.pads {
+                q.at = q.at.map(|v| -v);
+            }
+        }
+        if let Some((_, at)) = MOVED[r].iter().find(|(id, _)| *id == p.id) {
+            p.at = *at;
+        }
+        // The data lines of the computer run straight through their protection.
+        if r != 0 && p.id == "U5" {
+            quarter(p, "SOT23-6_90");
+        }
+        if (r, p.id.as_str()) == (1, "D92") {
+            quarter(p, "SOD123_270");
+        }
+    }
+    all
+}
+
+fn split(r: usize, port: P) -> Vec<Part> {
+    let link = [LINK[r], RIM];
     let (input, output) = if r == 0 {
         (link, None)
     } else {
@@ -155,37 +199,6 @@ pub fn electronics(r: usize) -> Vec<Part> {
         all.push(named(of("R22"), "R22", &["VBUS1", "SERVICE"]));
         all.push(named(diode, "D94", &["5V", "SERVICE"]));
     }
-    // Two pads side by side start the processor without its memory: for new firmware.
-    all.push(named(of("R1"), "R26", &["BOOT", "CS"]));
-    for p in &mut all {
-        if p.id == "TP6" {
-            p.pads[0].net = "BOOT";
-        }
-        if TURNED.contains(&p.id.as_str()) {
-            let first = p.pads[0].net;
-            p.pads[0].net = p.pads[1].net;
-            p.pads[1].net = first;
-        }
-        if let Some((_, [x, y])) = BESIDE.iter().find(|(id, _)| *id == p.id) {
-            p.at = [CPU[r][0] + x, CPU[r][1] + y];
-        }
-        if p.id == "U2" {
-            p.foot = "USON8_180";
-            for q in &mut p.pads {
-                q.at = q.at.map(|v| -v);
-            }
-        }
-        if let Some((_, at)) = MOVED[r].iter().find(|(id, _)| *id == p.id) {
-            p.at = *at;
-        }
-        // The data lines of the computer run straight through their protection.
-        if (r, p.id.as_str()) == (1, "U5") {
-            quarter(p, "SOT23-6_90");
-        }
-        if (r, p.id.as_str()) == (1, "D92") {
-            quarter(p, "SOD123_270");
-        }
-    }
     all
 }
 
@@ -203,7 +216,7 @@ fn pair(r: usize) -> Tracks {
         [p.at[0] + q.at[0], p.at[1] + q.at[1]]
     };
     let x = USB[r];
-    let jack = ["J2", "J1"][r];
+    let jack = if r == 0 { "J2" } else { "J1" };
     let by = (PAIR[0] + PAIR[1]) / 2.;
     let mut lines = vec![];
     for (net, a, b, dy) in [("USB_P", "A6", "B6", 1.1), ("USB_M", "A7", "B7", -1.1)] {
@@ -211,7 +224,19 @@ fn pair(r: usize) -> Tracks {
         lines.push((net, vec![a, [a[0], a[1] + dy], [b[0], b[1] + dy], b]));
     }
     // Centre lines of the pairs, around the switch bores and the pads of the keys.
-    let run: &[P] = if r == 0 {
+    let run: &[P] = if r == SOLID {
+        &[
+            [138.8, 72.0],
+            [139.5, 71.3],
+            [139.5, 58.],
+            [135.1, 53.6],
+            [135.1, 38.1],
+            [133., 36.],
+            [133., 16.5],
+            [131.95, 15.45],
+            [127.3, 15.45],
+        ]
+    } else if r == 0 {
         &[
             [93.15, 81.1],
             [93.15, 80.5],
@@ -257,29 +282,49 @@ fn pair(r: usize) -> Tracks {
     ] {
         let y = pad(jack, socket)[1] - 1.1;
         let mut line = vec![pad(jack, socket), [x + sign * 0.75, y]];
-        let centre = run[0][0];
-        let lane = centre + sign * by;
-        let slope = x - 0.75 - y;
-        if sign > 0. {
-            line.extend([
-                [x + 0.75, y - 0.25],
-                [x + 0.45, y - 0.55],
-                [slope + 2. * by * 2f64.sqrt() + y - 0.55, y - 0.55],
-            ]);
-        }
-        line.push([
-            lane,
-            lane - slope - if sign > 0. { 2. * by * 2f64.sqrt() } else { 0. },
-        ]);
-        if r == 1 {
+        if r == SOLID {
+            // Both traces pass between the USB lands and the peg of 7, then through U5.
             let (a, b) = (pad("U5", input), pad("U5", output));
-            line.extend([
-                [lane, 79.],
-                [a[0], 79. - (a[0] - lane).abs()],
-                a,
-                b,
-                [b[0], 74.59],
+            if sign > 0. {
+                line.push([x + 0.75, y - 0.32]);
+            }
+            line.extend(beside(
+                &[
+                    [141.4, y - by],
+                    [141., y - by],
+                    [139.87, y - by - 1.13],
+                    [139.87, 79.],
+                    [138.8, 77.93],
+                    [138.8, 77.8],
+                ],
+                -sign * by,
+            ));
+            line.extend([[a[0], 77.01], a, b, [b[0], 72.72]]);
+        } else {
+            let centre = run[0][0];
+            let lane = centre + sign * by;
+            let slope = x - 0.75 - y;
+            if sign > 0. {
+                line.extend([
+                    [x + 0.75, y - 0.25],
+                    [x + 0.45, y - 0.55],
+                    [slope + 2. * by * 2f64.sqrt() + y - 0.55, y - 0.55],
+                ]);
+            }
+            line.push([
+                lane,
+                lane - slope - if sign > 0. { 2. * by * 2f64.sqrt() } else { 0. },
             ]);
+            if r != 0 {
+                let (a, b) = (pad("U5", input), pad("U5", output));
+                line.extend([
+                    [lane, 79.],
+                    [a[0], 79. - (a[0] - lane).abs()],
+                    a,
+                    b,
+                    [b[0], 74.59],
+                ]);
+            }
         }
         line.extend(beside(run, -sign * by));
         line.push(pad(resistor, "1"));
@@ -366,8 +411,8 @@ fn socket(k: &Key, number: usize, col: usize) -> Part {
     }
 }
 
-fn diode(k: &Key, number: usize, row: usize) -> Part {
-    let [x, y, turn] = plan::diode(k);
+fn diode(r: usize, k: &Key, number: usize, row: usize) -> Part {
+    let [x, y, turn] = plan::diode(r, k);
     let (s, c) = turn.to_radians().sin_cos();
     let (foot, size, body) = match turn {
         0. => ("SOD123", [0.95, 1.2], [3.8, 1.8]),
@@ -426,7 +471,7 @@ impl Board {
         }
         let mut parts = electronics(r);
         for &(k, number, row, col) in &keys {
-            parts.extend([socket(k, number, col), diode(k, number, row)]);
+            parts.extend([socket(k, number, col), diode(r, k, number, row)]);
         }
         for (i, &[x, y, _]) in SCREWS[r].iter().enumerate() {
             parts.push(hole(
@@ -451,7 +496,7 @@ impl Board {
         side(self.r)
     }
     pub fn file(&self, name: &str) -> PathBuf {
-        root().join("pcb").join(self.name()).join(name)
+        root(self.r).join("pcb").join(self.name()).join(name)
     }
     fn plain(&self) -> pcb::Board<'_> {
         pcb::Board {
@@ -478,6 +523,7 @@ impl Board {
         let title = [
             "Split Keyboard Air SE, left half",
             "Split Keyboard Air SE, right half",
+            "Solid Keyboard Air SE",
         ][self.r];
         sheet::schematic(
             self.name(),
@@ -506,7 +552,7 @@ impl Board {
             (format!("{name}-bom.csv"), b.bom()),
             (format!("{name}-positions.csv"), b.positions(turn)),
         ];
-        let library = root().join("../library/SE.pretty");
+        let library = root(self.r).join("../library/SE.pretty");
         let foot = |p: &Part| {
             (
                 library.join(format!("{}.kicad_mod", p.foot)),

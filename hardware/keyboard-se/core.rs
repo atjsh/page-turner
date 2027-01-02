@@ -509,7 +509,47 @@ fn electronics(centre: P, input: P, output: Option<P>, air: bool) -> Vec<Part> {
 /// Air puts the regulator and test points above and below the CPU instead of beside it.
 pub fn compact(centre: P, input: P, output: Option<P>) -> Vec<Part> {
     let mut p = electronics(centre, input, output, true);
-    for part in &mut p {
+    pack(&mut p, centre);
+    p
+}
+
+/// Short BOOT to ground through this resistor at power-up for ROM recovery.
+pub fn bootsel(parts: &mut Vec<Part>, at: P) {
+    let probe = parts
+        .iter_mut()
+        .find(|p| p.id == "TP6")
+        .expect("CS test pad");
+    probe.pads[0].net = "BOOT";
+    parts.push(passive("R26", "1k", "BOOT", "CS", at));
+}
+
+/// One USB host connection, GPIO 0–7 for rows and 8–15 for columns.
+pub fn solid(centre: P, port: P) -> Vec<Part> {
+    let mut p = cpu(centre, true);
+    let chip = p.iter_mut().find(|p| p.id == "U1").expect("RP2040");
+    for pad in &mut chip.pads {
+        pad.net = match pad.n {
+            "2" => "S0",
+            "3" => "S1",
+            "4" => "S2",
+            "5" => "S3",
+            "6" => "S4",
+            "7" => "S5",
+            "8" => "S6",
+            "9" => "S7",
+            "17" => "C6",
+            "18" => "C7",
+            "27" | "38" | "39" => "",
+            _ => pad.net,
+        };
+    }
+    usb(&mut p, port);
+    pack(&mut p, centre);
+    p
+}
+
+fn pack(p: &mut [Part], centre: P) {
+    for part in p {
         let (x, y) = match part.id.as_str() {
             "U3" => (8.6, 5.7),
             "C15" => (8.6, 3.45),
@@ -519,7 +559,6 @@ pub fn compact(centre: P, input: P, output: Option<P>) -> Vec<Part> {
         };
         part.at = shift(centre, x, y);
     }
-    p
 }
 
 /// Two columns of holes for the wires from hand-wired keys.

@@ -109,7 +109,7 @@ fn usage(name: &str) -> Option<(u8, String)> {
 }
 
 /// The expectation comes from the source of the keymap and is compared with the names in the key table.
-fn keys(root: &Path) -> Result<Vec<Place>> {
+fn keys(root: &Path, solid: bool) -> Result<Vec<Place>> {
     let mut keys = vec![Place::default(); 62];
     let text = fs::read_to_string(root.join("firmware/common/keyboard.keymap"))?;
     let text = &text[text.find("keymap {").context("no keymap")?..];
@@ -148,7 +148,19 @@ fn keys(root: &Path) -> Result<Vec<Place>> {
         }
     }
     let mut found = 0;
-    for key in key_table::read(&root.join("hardware/split-keyboard-air/enclosure/keys.csv"))? {
+    let family = if solid {
+        // AGAIN adds a second Space and B to the split keymap.
+        for i in [59, 48] {
+            names.remove(i);
+            keys.remove(i);
+        }
+        "solid"
+    } else {
+        "split"
+    };
+    for key in
+        key_table::read(&root.join(format!("hardware/{family}-keyboard-air/enclosure/keys.csv")))?
+    {
         let Ok(position) = key.position.parse::<usize>() else {
             continue;
         };
@@ -159,17 +171,32 @@ fn keys(root: &Path) -> Result<Vec<Place>> {
             names[position],
             key.name
         );
-        let left = key.side == "L";
+        let left = !solid && key.side == "L";
         keys[position].left = left;
-        keys[position].row = key.matrix_row.parse()?;
-        keys[position].column = key.matrix_col.parse::<usize>()? - if left { 0 } else { 6 };
+        keys[position].row = key.matrix_row.parse::<usize>()? + if solid { 0 } else { 2 };
+        keys[position].column =
+            key.matrix_col.parse::<usize>()? - if solid || left { 0 } else { 6 };
         found += 1;
     }
-    ensure!(found == 62, "{found} keys");
+    ensure!(found == keys.len(), "{found} keys");
     Ok(keys)
 }
 
 impl Images {
+    pub fn solid(root: &Path, boot: &Path, file: &Path) -> Result<Self> {
+        Ok(Self {
+            rom: rom(boot)?,
+            right: uf2(&fs::read(file)?)?,
+            left: vec![],
+            received: None,
+            sender: 0,
+            receiver: 0,
+            keys: keys(root, true)?,
+        })
+    }
+    pub fn split(&self) -> bool {
+        !self.left.is_empty()
+    }
     /// `folder` holds air_right-zmk.uf2, .elf and the same for the left half.
     pub fn read(root: &Path, boot: &Path, folder: &Path) -> Result<Self> {
         let image = |side: &str| uf2(&fs::read(folder.join(format!("air_{side}-zmk.uf2")))?);
@@ -187,7 +214,7 @@ impl Images {
             received: right.get("received").copied(),
             sender: find(&left, "chosen_tx_buf")?,
             receiver: find(&right, "rx_buf")?,
-            keys: keys(root)?,
+            keys: keys(root, false)?,
         })
     }
 }

@@ -272,9 +272,14 @@ pub fn schematic(name: &str, title: &str, library: &str, parts: &[Part], matrix:
             &nets,
         );
     }
+    let pitch = if matrix.iter().any(|k| k.row >= 6 || k.col >= 6) {
+        33.02
+    } else {
+        43.18
+    };
     for k in matrix {
         let node = format!("K_{}", k.id);
-        let [x, y] = [330.2 + 43.18 * k.col as f64, 50.8 + 43.18 * k.row as f64];
+        let [x, y] = [330.2 + pitch * k.col as f64, 50.8 + pitch * k.row as f64];
         draw(
             "SW_Push",
             &format!("SW{}", k.number),

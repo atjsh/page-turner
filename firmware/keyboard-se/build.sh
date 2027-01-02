@@ -12,50 +12,59 @@ cd -P "$1"
 shift 2
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
 test "$(git rev-parse HEAD)" = 603bc3c75759ae59ead26d7e772f91157833a2e8
-test -s "$out/left.keymap" -a -s "$out/right.keymap"
 tmp=$(mktemp -d "$out/zmk.XXXXXX")
 trap 'rm -r "$tmp"' EXIT
 cp -R app "$tmp/"
 (cd "$tmp" && git apply "$here/zmk.patch")
 west zephyr-export >/dev/null
-[ "$#" -gt 0 ] || set -- {air,120}_{right,left}
+[ "$#" -gt 0 ] || set -- air_{right,left,solid}
 for name; do
     model=${name%_*}
     side=${name#*_}
-    case "$model" in air) title=Air ;; 120) title=120 ;; *) exit 2 ;; esac
+    case "$model" in air) title=Air ;; *) exit 2 ;; esac
     build=$out/build-$name
     mkdir -p "$build"
     common=$here/../common
-    python3 "$common/layout.py" "split_keyboard_${model}_se" | sed "s/Keyboard $title\"/Keyboard $title SE\"/" > "$build/layout.overlay"
-    # layout.py has compared every place in the matrix with the shared table.
-    test "$(grep -c '&key_physical_attrs' "$build/layout.overlay")" = 62
-    grep -q 'studio-row = <3>' "$build/layout.overlay"
-    grep -q 'studio-col = <2>' "$build/layout.overlay"
-    if [ "$model" = 120 ]; then
-        sed -nE 's/^CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=(.*)/\&keys { debounce-press-ms = <\1>; };/p;s/^CONFIG_ZMK_KSCAN_DEBOUNCE_RELEASE_MS=(.*)/\&keys { debounce-release-ms = <\1>; };/p' "$common/domes.conf" >> "$build/layout.overlay"
+    family=split count=62 row=3 col=2
+    if [ "$side" = solid ]; then
+        family=solid count=60 row=7 col=1
     fi
+    python3 "$common/layout.py" "${family}_keyboard_${model}_se" | sed "s/Keyboard $title\"/Keyboard $title SE\"/" > "$build/layout.overlay"
+    # layout.py has compared every place in the matrix with the shared table.
+    test "$(grep -c '&key_physical_attrs' "$build/layout.overlay")" = "$count"
+    grep -q "studio-row = <$row>" "$build/layout.overlay"
+    grep -q "studio-col = <$col>" "$build/layout.overlay"
     extra=()
     case "$side" in
         right)
-            extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/right.conf;$common/studio.conf")
+            extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/split.conf;$board/right.conf;$common/studio.conf")
             cat "$board/right.overlay" >> "$build/layout.overlay"
             ;;
-        left) extra=(-- -DCONFIG_ZMK_USB=n) ;;
+        solid) extra=(-S studio-rpc-usb-uart -- "-DEXTRA_CONF_FILE=$board/solid.conf;$common/studio.conf" -DDTS_EXTRA_CPPFLAGS=-DSOLID_SE) ;;
+        left) extra=(-- "-DEXTRA_CONF_FILE=$board/split.conf" -DCONFIG_ZMK_USB=n) ;;
         *) exit 2 ;;
     esac
+    test -s "$out/$side.keymap"
     cp "$out/$side.keymap" "$build/se.keymap"
     west build -s "$tmp/app" -p always -d "$build/app" -b split_se "${extra[@]}" -DBOARD_ROOT="$here" \
         "-DZMK_EXTRA_MODULES=$here${PICO_HAL:+;$PICO_HAL}" -DKEYMAP_FILE="$build/se.keymap" \
-        -DDTC_OVERLAY_FILE="$build/layout.overlay" "-DCONFIG_ZMK_KEYBOARD_NAME=\"Split Keyboard $title SE\""
+        -DDTC_OVERLAY_FILE="$build/layout.overlay" "-DCONFIG_ZMK_KEYBOARD_NAME=\"${family^} Keyboard $title SE\""
     config=$build/app/zephyr/.config
-    grep -qx CONFIG_ZMK_SPLIT_WIRED=y "$config"
+    if [ "$side" = solid ]; then
+        if grep -Eq '^CONFIG_ZMK_SPLIT(_WIRED)?=y$' "$config"; then exit 1; fi
+    else
+        grep -qx CONFIG_ZMK_SPLIT_WIRED=y "$config"
+    fi
     if grep -Eq '^CONFIG_(BT|ZMK_BLE|ZMK_SLEEP)=y$' "$config"; then exit 1; fi
-    if [ "$side" = right ]; then
-        for option in ZMK_USB ZMK_STUDIO ZMK_STUDIO_LOCKING USB_CDC_ACM; do
+    if [ "$side" != left ]; then
+        grep -qx CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE=6 "$config"
+        for option in ZMK_USB ZMK_STUDIO ZMK_STUDIO_LOCKING USB_CDC_ACM USB_DEVICE_REMOTE_WAKEUP; do
             grep -qx "CONFIG_$option=y" "$config"
         done
     else
         if grep -Eq '^CONFIG_(ZMK_USB|ZMK_SPLIT_ROLE_CENTRAL)=y$' "$config"; then exit 1; fi
     fi
-    cp "$build/app/zephyr/zmk.uf2" "$out/split_keyboard_${name%_*}_se_$side.uf2"
+    file=${family}_keyboard_${model}_se
+    if [ "$side" != solid ]; then file=${file}_$side; fi
+    cp "$build/app/zephyr/zmk.uf2" "$out/$file.uf2"
 done

@@ -52,7 +52,7 @@ fn board(r: usize) -> Vec<(&'static str, M)> {
     let mut pads = vec![];
     let mut parts = vec![];
     for k in real(r) {
-        let [x, y, turn] = plan::diode(k);
+        let [x, y, turn] = plan::diode(r, k);
         parts.push(
             block(-0.9, 0.9, -0.65, 0.65, -THICK - 1.1, -THICK)
                 .rotate(0., 0., turn)
@@ -91,7 +91,7 @@ fn board(r: usize) -> Vec<(&'static str, M)> {
 }
 
 pub fn guide() -> Result<()> {
-    let kit = Kit::new(&root().join("../keyboard/key-names.json"))?;
+    let kit = Kit::new(&root(0).join("../keyboard/key-names.json"))?;
     let mut g = Guide::new(case(0).frame, |name| {
         if name.starts_with("R/") { RIGHT } else { 0. }
     });

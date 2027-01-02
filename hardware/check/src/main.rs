@@ -172,6 +172,7 @@ impl Project {
             Self::Whole(Line::Pro, side) => ("split-keyboard-pro", side.name()),
             Self::Whole(Line::Dome, Side::Whole) => ("solid-keyboard-120", "solid"),
             Self::Whole(Line::Dome, side) => ("split-keyboard-120", side.name()),
+            Self::AirSe(Side::Whole) => ("solid-keyboard-air-se", "solid"),
             Self::AirSe(side) => ("split-keyboard-air-se", side.name()),
         }
     }
@@ -429,6 +430,7 @@ fn main() -> Result<()> {
         Project::Whole(Line::Dome, Side::Whole),
         Project::AirSe(Side::Left),
         Project::AirSe(Side::Right),
+        Project::AirSe(Side::Whole),
     ] {
         check(&hardware, project).with_context(|| project.path().1)?;
     }
@@ -438,6 +440,14 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn check_solid_air_se() -> Result<()> {
+        check(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join(".."),
+            Project::AirSe(Side::Whole),
+        )
+    }
 
     #[test]
     fn reversed_mosfet_and_usb_on_the_wrong_board_are_rejected() {

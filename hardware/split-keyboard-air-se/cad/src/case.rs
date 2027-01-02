@@ -110,9 +110,9 @@ fn nest([x, y, turn]: [f64; 3], open: bool) -> [M; 2] {
 }
 
 /// Allow for print shrinkage at the ends while keeping the two catches engaged in the deck.
-fn hole(case: &Case, key: &Key) -> Vec<M> {
+fn hole(case: &Case, r: usize, key: &Key) -> Vec<M> {
     let [x, y] = key.stem;
-    let more = 0.003 * (x - case.width / 2.).abs();
+    let more = (0.003 * (x - case.width / 2.).abs()).min(0.25);
     // At the ends a rim of 0.80 stays.
     let keep = 3.725;
     let (a, b) = (
@@ -135,12 +135,20 @@ fn hole(case: &Case, key: &Key) -> Vec<M> {
         }
     }
     let mut cuts = seats::seat(case, key, 0.).cuts;
+    if r == SOLID {
+        if key.edges.contains('b') {
+            cuts.push(block(a, b, 91., 96., -1., 0.42));
+        }
+        if key.edges.contains('f') && y < 15. {
+            cuts.push(block(a, b, 0., 4., -1., 0.42));
+        }
+    }
     cuts.push(wide);
     cuts
 }
 
 fn deck(case: &Case, r: usize) -> M {
-    let mut cuts: Vec<M> = real(r).flat_map(|k| hole(case, k)).collect();
+    let mut cuts: Vec<M> = real(r).flat_map(|k| hole(case, r, k)).collect();
     for key in real(r) {
         if let Some(s) = seats::stabiliser(case, key, f64::INFINITY) {
             cuts.extend(s.cuts);
@@ -179,11 +187,16 @@ fn deck(case: &Case, r: usize) -> M {
     // Crossbars under the wide caps leave the switch shoulders on the original seat.
     let mut ribs = vec![];
     let mut rib = |a, b, c, d, h| ribs.push(block(a, b, c, d, 2., h));
-    if r == 0 {
-        rib(79., 101.7, 4.45, 16., 3.7);
+    if r != 1 {
+        rib(79., if r == SOLID { 100.25 } else { 101.7 }, 4.45, 16., 3.7);
+        if r == SOLID {
+            rib(185.5, 207., 4.45, 16., 3.7);
+            rib(109.5, 133., 4.45, 16., 3.3);
+            rib(152.75, 176.25, 4.45, 16., 3.3);
+        }
         rib(3.2, 6.3, 60., 73., 3.15);
         rib(22.3, 25.8, 60., 73., 3.15);
-        rib(3.2, 12.7, 41., 54., 3.2);
+        rib(3.2, 12.7, 41., 54., if r == SOLID { 3.7 } else { 3.2 });
         rib(28.6, 30.2, 41., 54., 3.2);
         rib(34., 89., 40.28, 41.18, 3.50);
         rib(36.4, 39.8, 88.9, 92.8, 2.78);
@@ -197,11 +210,23 @@ fn deck(case: &Case, r: usize) -> M {
     let mut q = plate(case, &cuts, &ribs);
     q.cut(&relief(case, 0.40));
     // A strip between a groove and the opening beside it is removed together with the groove.
-    let strips: &[[f64; 4]] = [&[[31.5, 35.3, 37.9, 38.4]] as &[_], &[]][r];
+    let strips: &[[f64; 4]] = [
+        &[[31.5, 35.3, 37.9, 38.4]] as &[_],
+        &[],
+        &[[31.5, 35.3, 37.9, 38.4], [135.9, 138.6, 19., 38.6]],
+    ][r];
     q.cut(&shell::grooves(real(r), strips, |key, _| {
         if key.id == "L34" { 0.305 } else { shell::AIR }
     }));
     q.add(&wall(case));
+    // Spread a pull on Space from its front clip into the ribs either side.
+    if r == SOLID {
+        for (x, end) in [(109.5, 134.7), (151.05, 176.25)] {
+            q.add(&block(x, end, 2.8, 8., 2., 4.0));
+        }
+        q.add(&block(110., 175., 2.8, 3.22, 1.1, 4.5));
+        q.add(&block(138.4, 147.35, 2.8, 3.55, 1.1, 4.5));
+    }
     // Widen the root of the first hook under a pull on Tab.
     if r == 0 {
         q.add(&block(4., 51., 92.12, 93.20, NECK, shell::WALL_TOP));
@@ -216,7 +241,19 @@ fn deck(case: &Case, r: usize) -> M {
         let on = |k: &&Key| {
             (k.start..k.start + k.span * U).contains(&at[0]) && (k.y - at[1]).abs() < U / 2.
         };
-        let [body, room] = nest(at, real(r).any(|k| on(&k)));
+        let [body, room] = if vertical(at) {
+            let [x, y, angle] = at;
+            [
+                cyl(x, y, 2., 0., 1.),
+                &nut(ACROSS, 6.)
+                    .hull()
+                    .rotate(0., 0., angle)
+                    .translate(x, y, SHELF)
+                    + &cyl(x, y, 1., -1., 4.2),
+            ]
+        } else {
+            nest(at, real(r).any(|k| on(&k)))
+        };
         // Inside the seat in the base.
         q.add(&(&body ^ &block(2.95, case.width - 2.95, 2.95, 99., 0., 9.)));
         q.cut(&room);
@@ -261,52 +298,65 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
     let bodies = plan::bodies(r);
     let mut q = pan(case, &[]);
     let mut lip = lip(case);
-    if r == 1 {
+    if r != 0 {
         let x = USB[r];
         let half = EAR_HALF + 0.35;
+        // The longer ear and socket sweep down through the rear wall.
+        if r == SOLID {
+            q.cut(&block(x - half, x + half, 92., 99., -3.3, 1.));
+        }
         lip.cut(&block(x - half, x + half, 90., 99., -2., 1.));
         q.cut(&block(x - half, x + half, 92., EAR[r] + 0.35, LOW_CUT, 1.));
         q.cut(&port(x, 0.));
+        if r == SOLID {
+            q.cut(&port(x, 0.).translate(0., 0., -0.85));
+        }
     }
     q.add(&lip);
     // The round jack: its shoulder pulls on the wall, its tail pushes on a rib.
-    let x = LINK[r];
-    let under = |y: f64| frame.floor(y) + 0.6;
-    q.add(&block(
-        x - 4.2,
-        x + 4.2,
-        SHOULDER + PUSH,
-        94.,
-        under(94.),
-        plan::LOW - 0.35,
-    ));
-    // The rib is low, as the tail comes down in front of it. It stands beside the socket of the last key.
-    let (a, b) = if r == 0 {
-        (x - 1.3, x + 3.)
-    } else {
-        (x - 3., x + 1.3)
-    };
-    q.add(&block(
-        a,
-        b,
-        TAIL - PUSH - 3.5,
-        TAIL - PUSH,
-        under(TAIL),
-        plan::LOW - LINK_HIGH + 0.7,
-    ));
+    if r != SOLID {
+        let x = LINK[r];
+        let under = |y: f64| frame.floor(y) + 0.6;
+        q.add(&block(
+            x - 4.2,
+            x + 4.2,
+            SHOULDER + PUSH,
+            94.,
+            under(94.),
+            plan::LOW - 0.35,
+        ));
+        // The rib is low, as the tail comes down in front of it. It stands beside the socket of the last key.
+        let (a, b) = if r == 0 {
+            (x - 1.3, x + 3.)
+        } else {
+            (x - 3., x + 1.3)
+        };
+        q.add(&block(
+            a,
+            b,
+            TAIL - PUSH - 3.5,
+            TAIL - PUSH,
+            under(TAIL),
+            plan::LOW - LINK_HIGH + 0.7,
+        ));
 
-    // Support the body from below and tie the rear wall into the floor.
-    q.add(&block(
-        x - 3.,
-        x + 3.,
-        TAIL + 0.5,
-        94.,
-        under(94.),
-        plan::LOW - LINK_HIGH - 0.35,
-    ));
-    q.cut(&along(x, LINK_Z, [LINK_HOLE; 2], 91., 99.));
+        // Support the body from below and tie the rear wall into the floor.
+        q.add(&block(
+            x - 3.,
+            x + 3.,
+            TAIL + 0.5,
+            94.,
+            under(94.),
+            plan::LOW - LINK_HIGH - 0.35,
+        ));
+        q.cut(&along(x, LINK_Z, [LINK_HOLE; 2], 91., 99.));
+    }
     let [front, rear]: [&[f64]; 2] = match r {
         0 => [&[38.1, 76.2, 114.3], &[19.7, 57.15, 86.0]],
+        SOLID => [
+            &[38.1, 76.2, 114.3, 171.45, 209.55, 247.65],
+            &[19.7, 57.15, 95.25, 190.5, 228.6, 266.7],
+        ],
         _ => [&[19.0, 64.0, 119.1], &[43.0, 80.9, 109.5, 157.0]],
     };
     for land in lands(case, front, rear) {
@@ -361,19 +411,21 @@ fn base(case: &Case, r: usize, posts: &[P]) -> M {
     let rooms: Vec<M> = low.iter().map(room).collect();
     q.cut(&(&union(&rooms) ^ &least));
     // Spread a press in the pocket into the posts. Stay below the sockets at the shallow end.
-    let [x, y] = ring(r);
-    let radius = RING_RADIUS + 6.;
-    let backing = M::cylinder(1.6, radius, radius, 128, false).translate(x, y, 0.75);
-    q.add(
-        &frame
-            .from_floor(&backing)
-            .trim_by_plane([0., 0., -1.], THICK + plan::SOCKET + g),
-    );
-    // The place of the magnet ring.
-    let (deep, a) = (frame.pocket, RING_RADIUS);
-    let ring = &M::cylinder(1. + deep, a, a, 256, false).translate(0., 0., -1.)
-        + &M::cylinder(0.30, a + 0.30, a, 256, false).translate(0., 0., -0.10);
-    q.cut(&frame.local(&ring.translate(x, y, 0.)));
+    if r != SOLID {
+        let [x, y] = ring(r);
+        let radius = RING_RADIUS + 6.;
+        let backing = M::cylinder(1.6, radius, radius, 128, false).translate(x, y, 0.75);
+        q.add(
+            &frame
+                .from_floor(&backing)
+                .trim_by_plane([0., 0., -1.], THICK + plan::SOCKET + g),
+        );
+        // The place of the magnet ring.
+        let (deep, a) = (frame.pocket, RING_RADIUS);
+        let ring = &M::cylinder(1. + deep, a, a, 256, false).translate(0., 0., -1.)
+            + &M::cylinder(0.30, a + 0.30, a, 256, false).translate(0., 0., -0.10);
+        q.cut(&frame.local(&ring.translate(x, y, 0.)));
+    }
     for &[x, y, _] in SCREWS[r] {
         let z = bearing(case, y);
         q.cut(&cyl(x, y, 1.95, z - 9., z));

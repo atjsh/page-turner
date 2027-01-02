@@ -75,7 +75,9 @@ pub fn edge(r: usize) -> Vec<P> {
     let mut rear: Vec<[f64; 3]> = vec![[USB[r], EAR_HALF, EAR[r]]];
     rear.extend(HOOKS[r].iter().map(|&x| [x, NOTCH, NOTCH_Y]));
     // The nose of the round jack and the lip behind its shoulder rise into the board.
-    rear.push([LINK[r], 2.30, RIM - 2.80 - 0.25]);
+    if r != SOLID {
+        rear.push([LINK[r], 2.30, RIM - 2.80 - 0.25]);
+    }
     rear.sort_by(|a, b| b[0].total_cmp(&a[0]));
     p.push([e - 0.75, REAR]);
     for [x, h, y] in rear {
@@ -112,13 +114,16 @@ pub fn holes(r: usize) -> Vec<[f64; 3]> {
 }
 
 /// Middle and turn of the diode of a key. The ring points to the row.
-pub fn diode(key: &Key) -> [f64; 3] {
+pub fn diode(r: usize, key: &Key) -> [f64; 3] {
     let ([x, y], t) = (key.stem, key.turn);
     let place = |p: P, turn: f64| {
         let [a, b] = rot(p, t);
         [x + a, y + b, turn]
     };
-    if key.id == "L06" {
+    if r == SOLID && key.id == "R01" {
+        return [149., 85.3, 90.];
+    }
+    if r == 0 && key.id == "L06" {
         // Beside the round jack.
         let [a, b, turn] = place([4.3, 0.], 0.);
         return [a - 1.2, b, turn];
@@ -135,7 +140,7 @@ pub fn bodies(r: usize) -> Vec<Body> {
         for (i, at) in socket(k).into_iter().enumerate() {
             add(at, if i < 2 { 1.80 } else { SOCKET });
         }
-        let [x, y, turn] = diode(k);
+        let [x, y, turn] = diode(r, k);
         let (a, b) = if turn == 0. { (2.1, 0.9) } else { (0.9, 2.1) };
         add([x - a, x + a, y - b, y + b], DIODE);
     }
@@ -150,8 +155,19 @@ pub fn bodies(r: usize) -> Vec<Body> {
         add([x - a, x + a, y - b, y + b], high + 0.10);
     }
     let x = USB[r];
-    add([x - 5.35, x + 5.35, MOUTH[r] - 9.0, EAR[r] - 0.3], 1.0);
+    add(
+        [
+            x - 5.35,
+            x + 5.35,
+            MOUTH[r] - if r == SOLID { 8.5 } else { 9.0 },
+            EAR[r] - 0.3,
+        ],
+        1.0,
+    );
     // Pads and solder of the round jack. Its body is added with its true shape.
+    if r == SOLID {
+        return out;
+    }
     let x = LINK[r];
     for [a, b] in [[13.85, 12.35], [8.25, 3.25]] {
         add([x - 4.65, x + 4.65, RIM - a, RIM - b], 0.9);
@@ -188,16 +204,32 @@ pub fn posts(r: usize) -> Vec<P> {
     const SPAN: f64 = 11.5;
     let edge = edge(r);
     // No post where the tail of the round jack comes down.
-    let way = [LINK[r] - 3.6, LINK[r] + 3.2, TAIL - 4.3, RIM];
-    let stands = real(r).flat_map(stand).chain([way]);
+    let way = (r != SOLID).then(|| [LINK[r] - 3.6, LINK[r] + 3.2, TAIL - 4.3, RIM]);
+    let stands = real(r).flat_map(stand).chain(way);
     let parts = bodies(r).into_iter().map(|b| b.at);
-    let keep: Vec<_> = stands.chain(parts).collect();
+    let mut keep: Vec<_> = stands.chain(parts).collect();
+    if r == SOLID {
+        for k in real(r) {
+            if let Some(ends) = k.stabiliser {
+                for x in ends {
+                    let y = k.stem[1];
+                    keep.push([x - 2.05, x + 2.05, y - 3.2, y + 3.2]);
+                }
+            }
+        }
+    }
     let holes = holes(r);
     let mut spots = vec![];
     let n =
         |from: f64, to: f64| (0..=((to - from) / 0.5) as usize).map(move |i| from + 0.5 * i as f64);
     for x in n(4., case(r).width - 4.) {
         for y in n(4., 91.5) {
+            if r == SOLID
+                && y > 84.
+                && ((x - USB[r]).abs() < 7. || HOOKS[r].iter().any(|t| (x - t).abs() < 4.))
+            {
+                continue;
+            }
             if bare(&edge, &keep, &holes, [x, y]) {
                 spots.push([x, y]);
             }
@@ -254,6 +286,8 @@ pub fn parts(r: usize) -> M {
     let solid = |b: &Body| block(b.at[0], b.at[1], b.at[2], b.at[3], LOW - b.high, LOW);
     let mut all: Vec<M> = bodies(r).iter().map(solid).collect();
     all.push(shell(r));
-    all.push(link(r));
+    if r != SOLID {
+        all.push(link(r));
+    }
     union(&all)
 }

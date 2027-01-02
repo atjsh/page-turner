@@ -116,7 +116,7 @@ pub fn identify(l: &Board, r: &Board) -> Result<()> {
     }
     Ok(())
 }
-pub fn matrix(c: Corner, [row, col]: [f64; 2]) -> Result<()> {
+pub fn matrix(c: Corner, [row, col]: [f64; 2], columns: usize) -> Result<()> {
     let mut d = c.header();
     let pull = 65000. + 15000. * c.spread;
     // 0.15 × 0.035 mm copper, 50 ohm microstrip at 6 ps/mm, plus pad and input capacitance.
@@ -138,12 +138,16 @@ Ccol col 0 {}p",
         col * 0.3,
         15. + col * 0.12
     )?;
-    for k in 0..6 {
+    for k in 0..columns {
         writeln!(d, "Dkey{k} {} bus bat", if k == 0 { "col" } else { "0" })?;
     }
     let p = run(d, 30., 0.02)?;
     let t = p.values("time")?;
     let v = p.values("row")?;
+    ensure!(
+        sample(t, v, 6e-6) >= 2. && sample(t, v, 26e-6) <= 0.8,
+        "matrix did not settle before scan"
+    );
     println!(
         "matrix V{} T{} pF{pf:.1} high {:.4} low {:.4} rise_us {:.3} fall_us {:.3}",
         c.tx,
