@@ -1,5 +1,6 @@
 //! Pro enclosure with a closed floor and the SE ports. Same switch, plate and cap frame.
 #[path = "../../../keyboard-se/grip.rs"]
+#[allow(dead_code)]
 mod grip;
 use crate::{
     Job,
@@ -112,9 +113,15 @@ pub fn build(b: &Board) -> Result<(Unit<'static>, Vec<P>)> {
     }
     if r != SOLID {
         let x = LINK[r];
-        // Back the seat from inside, beyond the jack shoulder and board edge.
-        u.base.add(&along(x, 6.1, 92.88, 93.7));
-        u.base.cut(&grip::jack(x, JACK_Z, grip::JACK_FACE));
+        // Pocket for the shoulder, entirely behind the plain rear wall.
+        u.base.cut(&block(
+            x - 3.7,
+            x + 3.3,
+            90.,
+            RIM - 1.6,
+            LOW - 4.,
+            LOW + 0.3,
+        ));
         u.base.cut(&along(x, 2.83, 90., 98.));
     }
     u.bought.insert("electronics".into(), electronics(b));
@@ -127,13 +134,14 @@ fn pieces(u: &Unit) -> cad::Parts {
     }
     parts
 }
-fn close(u: &Unit) -> sweep::Report {
+fn close(u: &Unit, r: usize) -> sweep::Report {
     let moving = sweep::except(&pieces(u), &["base", "nuts", "screws"]);
     let q = sweep::joined(&moving).trim_by_plane([0., 0., -1.], -1.6);
     // Rotate about the rear wall. First the toes clear their ledges, then the ports enter.
+    let approach = if r == SOLID { -2.65 } else { -3.35 };
     let way = [
-        [-10., 0., -2.65, 14.],
-        [-10., 0., -2.65, 0.25],
+        [-10., 0., approach, 14.],
+        [-10., 0., approach, 0.25],
         [-10., 0., -0.95, 0.19],
         [-8., 0., -0.65, 0.15],
         [-4., 0., -0.32, 0.08],
@@ -233,14 +241,15 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
             if r != SOLID {
                 ensure!(
                     rim(
-                        along(LINK[r], 2.83, grip::JACK_FACE - 0.9, RIM + 1.),
-                        along(LINK[r], 3.63, grip::JACK_FACE - 0.80, grip::JACK_FACE),
+                        along(LINK[r], 2.83, WALL - 0.9, RIM + 1.),
+                        along(LINK[r], 3.63, WALL - 0.80, WALL),
                     ),
                     "3.5 mm opening or surrounding wall interrupted"
                 );
-                let grip = along(LINK[r], 5., RIM, RIM + 25.);
+                let grip = along(LINK[r], 5.5, RIM, RIM + 30.);
                 ensure!(
-                    grip.min_gap(&u.base, 1.) > 0. && sweep::low(&f.world(&grip))?[2] > 0.,
+                    grip.min_gap(&(&u.base + &u.deck), 1.) > 0.50
+                        && sweep::low(&f.world(&grip))?[2] > 0.,
                     "3.5 mm plug does not seat"
                 );
             }
@@ -273,7 +282,7 @@ pub fn run(r: usize, job: &Job) -> Result<()> {
             for fault in &faults {
                 println!("{fault}");
             }
-            let report = close(&u);
+            let report = close(&u, r);
             report.print();
             faults.extend(report.faults);
             ensure!(faults.is_empty(), "{} faults", faults.len());

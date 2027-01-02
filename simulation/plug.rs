@@ -43,11 +43,14 @@ const USB: [Grip; 6] = [
     (13., 7.4, 1., 42.),
     (15., 8., 0., 35.),
 ];
-const AUDIO: [Grip; 4] = [
+const AUDIO: [Grip; 6] = [
     (7., 7., 3.5, 20.),
     (8., 8., 4., 28.5),
     (9., 9., 4.5, 22.),
     (10., 10., 5., 25.),
+    // Additional flush grip assumptions for the plain Pro wall.
+    (8.5, 8.5, 4.25, 25.),
+    (11., 11., 5.5, 30.),
 ];
 const INF: f64 = 1000.;
 #[rustfmt::skip]
@@ -59,8 +62,8 @@ const PORTS: [Port; 25] = [
     port("Split-Pro-SE", false, -0.057, 0.19, 0.01047, 6.52, 50., 25.6375),
     port("Air-L", true, 0.416, 0.65, 0.01047, 6.18, 61., INF),
     port("Air-R", true, 0.416, 0.65, 0.01047, 6.18, 76., 25.6375),
-    port("Pro-L", true, -0.055, 0.62, 0.01047, 6.30, 61., INF),
-    port("Pro-R", true, -0.055, 0.62, 0.01047, 6.30, 76., 25.6375),
+    port("Pro-L", true, -0.055, 0.585, 0.01047, 6.336, 61., INF),
+    port("Pro-R", true, -0.055, 0.585, 0.01047, 6.336, 76., 25.6375),
     // Level XIAO modules face a 3 degree wedge with 0.6 degree draft.
     port("Solid-Air", false, 0.062, 0.062, -0.04191, 4.325, 0., INF),
     port("Split-Air-L", false, 0.077, 0.077, -0.04191, 4.825, 58., INF),
@@ -129,7 +132,8 @@ fn trial(p: Port, g: Grip, after: bool) {
         p
     };
     let lip = if changed { p.next } else { p.lip };
-    let slope = if changed { 0. } else { p.slope };
+    let recessed = changed && !matches!(p.name, "Pro-L" | "Pro-R");
+    let slope = if recessed { 0. } else { p.slope };
     let level = p.slope < 0. || p.name == "Page-Turner";
     // Rear depth is under 100 mm. Optional extra warp sensitivity across the full wedge.
     let sls = if std::env::args().any(|s| s == "--warp") && p.name != "Page-Turner" {
@@ -206,15 +210,10 @@ fn trial(p: Port, g: Grip, after: bool) {
             (6.65 + rng.err(0.10) - rng.uniform() * 0.04) - (depth + rng.err(0.20))
         };
         // The grip may reach the bevel before it reaches the seat floor.
-        let bevel = if !changed {
+        let bevel = if !recessed {
             0.
         } else if p.jack {
-            (x.hypot(z) + w / 2. - 5.8).max(0.)
-                * if p.name.starts_with("Air-") {
-                    0.30
-                } else {
-                    0.77
-                }
+            (x.hypot(z) + w / 2. - 5.8).max(0.) * 0.30
         } else {
             let r = g.2;
             let dx = x.abs() + w / 2. - r - 7.4;
@@ -312,7 +311,12 @@ fn main() {
         "port,grip,after,full,partial,fail,rim0,rim180,wall,desk,neighbour,gap999,axial_corner,rise999"
     );
     for p in PORTS {
-        for &g in if p.jack { &AUDIO[..] } else { &USB[..] } {
+        let grips = match p.name {
+            "Pro-L" | "Pro-R" => &AUDIO[..],
+            _ if p.jack => &AUDIO[..4],
+            _ => &USB[..],
+        };
+        for &g in grips {
             trial(p, g, false);
             if p.next != p.lip {
                 trial(p, g, true);

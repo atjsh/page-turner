@@ -5,13 +5,18 @@ use keyboard::keys::Key;
 use keyboard_pro::Design;
 use std::{path::PathBuf, sync::LazyLock};
 
+#[path = "../../../keyboard-se/ports.rs"]
+mod ports;
+
 pub const SOLID: usize = 2;
 /// Port coordinates from the left and front. The left service socket faces +x.
-pub const USB: [f64; 3] = [134.9, 33.3375, 18.4];
-pub const LINK: P = [130.4, 7.7];
-/// Just inside the drafted rear wall at the bottom of either opening.
-pub const RIM: f64 = 94.40;
-pub const MOUTH: [f64; 3] = [52.2, RIM, RIM];
+pub const USB: [f64; 3] = [134.9, ports::HOST_X, 18.4];
+pub const LINK: P = [130.4, ports::LINK_X];
+/// The jack nose clears a straight grip at the drafted rear wall.
+pub const RIM: f64 = 95.04;
+/// Inside the drafted rear wall at the bottom of each opening.
+pub const WALL: f64 = 94.40;
+pub const MOUTH: [f64; 3] = [52.2, WALL, WALL];
 pub const REAR: f64 = 92.40;
 pub const SCREW_HOLE: f64 = 2.2;
 pub const TOOL_HOLE: f64 = 1.152;

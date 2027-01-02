@@ -1,7 +1,6 @@
 //! Plug seats in the key frame. The bevel runs out before the ordinary rear wall.
 use cad::{M, port};
 pub const USB_FACE: f64 = 94.21;
-pub const JACK_FACE: f64 = 93.78;
 
 pub fn usb(x: f64, z: f64, face: f64) -> M {
     let inner = port(x, z, 17.4, 10.0, face, face + 0.01, 1.3);
