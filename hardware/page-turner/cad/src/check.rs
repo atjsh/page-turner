@@ -461,11 +461,18 @@ fn handling(on: &Things, name: &str, bottom: &str, thick: f64) -> Result<Report>
         pressed.insert(cap.into(), q.translate(0., 0., -3.2));
     }
     let (y, z) = (
-        high(&e["XIAO.usb"])?[1] - 5.30,
+        // Seeed v15 STEP gives 5.30 from the mouth to the stop. Allow 0.20 more.
+        high(&e["XIAO.usb"])?[1] - 5.50,
         board() - XIAO_SOLDER - thick - XIAO_USB,
     );
-    let plug = &port(a1().x, z, 8.34, 2.56, y, y + 6.51, 1.2)
-        + &port(a1().x, z, 12.85, 7.0, y + 6.51, y + 26., 2.5);
+    let x = a1().x;
+    let grip = block(x - 7.5, x + 7.5, y + 6.51, y + 41.51, z - 4., z + 4.);
+    let gap = grip.min_gap(&joined(&pressed), 1.);
+    notes.push(format!("15 × 8 USB grip: {gap:.3} mm clear"));
+    if gap < 0.30 {
+        faults.push(format!("USB grip clearance {gap:.3} mm"));
+    }
+    let plug = &port(x, z, 8.34, 2.56, y, y + 6.51, 1.2) + &grip;
     faults.extend(Group::new(pressed).sweep(TOUCH, &[plug], |q| ("USB plug".into(), q.clone())));
 
     // Assembly: the slider, the board with the cell holder, then the switches from above.

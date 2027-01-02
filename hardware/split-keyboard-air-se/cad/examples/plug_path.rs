@@ -1,5 +1,5 @@
 //! Continuous insertion against exported solids. Each line on stdin carries a label,
-//! an STL path, mouth x/y/z, frame elevation and pitch, and True for a round jack.
+//! an STL path, mouth x/y/z, frame elevation and pitch, and True for a round jack, XIAO for Seeed USB, False for standard USB.
 use cad::{M, TOUCH, block, overlap, port, read};
 fn main() -> anyhow::Result<()> {
     println!("port,nominal_rim,nominal_grip,axial_grip,rim0_corners,rim180_corners,grip_corners");
@@ -10,6 +10,9 @@ fn main() -> anyhow::Result<()> {
             anyhow::bail!("expected name path x y z height tilt jack")
         };
         let jack = kind == "True";
+        let xiao = kind == "XIAO";
+        anyhow::ensure!(jack || xiao || kind == "False", "unknown connector {kind}");
+        let depth = if xiao { 5.30 } else { 6.20 };
         let x: f64 = x.parse()?;
         let base = read(path)?
             .translate(0., 0., -h.parse::<f64>()?)
@@ -27,7 +30,18 @@ fn main() -> anyhow::Result<()> {
             if jack {
                 round(5., if adverse { -0.90 } else { 0. })
             } else {
-                block(-7.5, 7.5, if adverse { -0.74 } else { 0.45 }, 45., -4., 4.)
+                block(
+                    -7.5,
+                    7.5,
+                    if adverse {
+                        6.51 - depth - 0.20 - 0.85
+                    } else {
+                        6.65 - depth
+                    },
+                    45.,
+                    -4.,
+                    4.,
+                )
             }
         };
         let tip = |adverse| {
@@ -35,9 +49,9 @@ fn main() -> anyhow::Result<()> {
                 round(if adverse { 2.075 } else { 1.75 }, -15.5)
             } else if adverse {
                 // Grow by the maximum bore error, equivalent to shrinking the opening.
-                port(0., 0., 8.88, 3.03, -7.3, 45., 1.5149)
+                port(0., 0., 8.88, 3.03, -depth - 1.1, 45., 1.5149)
             } else {
-                port(0., 0., 8.25, 2.40, -6.2, 45., 1.1999)
+                port(0., 0., 8.25, 2.40, -depth, 45., 1.1999)
             }
         };
         let hits = |m: &M| usize::from(overlap(m, &wall) > TOUCH);
@@ -58,7 +72,10 @@ fn main() -> anyhow::Result<()> {
             0.70
         };
         let (shaft, body) = (tip(true), grip(true));
-        anyhow::ensure!(shaft.volume() > 400. && tip(false).volume() > 400., "empty sweep");
+        anyhow::ensure!(
+            shaft.volume() > 400. && tip(false).volume() > 400.,
+            "empty sweep"
+        );
         for a in [-1., 1.] {
             for b in [-1., 1.] {
                 grips += hits(

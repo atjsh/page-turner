@@ -48,7 +48,7 @@ const AUDIO: [Grip; 4] = [
 ];
 const INF: f64 = 1000.;
 #[rustfmt::skip]
-const PORTS: [Port; 16] = [
+const PORTS: [Port; 22] = [
     port("Solid-Air-SE", false, -0.05, 0.19, 0., 6.37, 107., INF),
     port("Split-Air-SE", false, -0.087, 0.19, 0.01047, 6.37, 50., 25.6375),
     port("Split-Air-shared", false, -0.05, 0.19, 0., 6.37, 50., 25.6375),
@@ -63,9 +63,16 @@ const PORTS: [Port; 16] = [
     port("Split-Air-L", false, 0.077, 0.077, -0.04191, 4.825, 58., INF),
     port("Split-Air-R", false, 0.077, 0.077, -0.04191, 4.825, 73., INF),
     port("Solid-Pro", false, 0.090, 0.090, -0.04191, 4.325, 0., INF),
-    port("Split-Air-4396", false, 0.077, 0.077, -0.04191, 4.825, 73., 145.),
+    port("Split-Air-4396", false, 0.077, 0.17, -0.04191, 4.825, 73., 145.),
     port("Split-Pro-GT", false, 0.100, 0.100, 0.01047, 5.78, 73., 144.),
-    port("Page-Turner", false, -0.50, -0.50, 0., 5.195, 10., INF),
+    port("Split-Pro-L", false, 0.090, 0.090, -0.04191, 4.325, 58., INF),
+    port("Split-Pro-R", false, 0.090, 0.090, -0.04191, 4.325, 72., 144.),
+    // The 120 board slopes with the keys. Its XIAO is soldered directly underneath.
+    port("Solid-120", false, 0.091, 0.091, 0.01047, 3.352, 0., INF),
+    port("Split-120-L", false, 0.091, 0.091, 0.01047, 3.352, 56., INF),
+    port("Split-120-R", false, 0.091, 0.091, 0.01047, 3.352, 70., 142.65),
+    port("Split-120-GT", false, 0.086, 0.086, 0.01047, 3.872, 73., 142.65),
+    port("Page-Turner", false, -0.50, -0.50, 0., 4.775, 10., INF),
 ];
 const fn port(
     name: &'static str,
@@ -95,10 +102,11 @@ fn trial(p: Port, g: Grip, after: bool) {
     let mut rng = Rng(20270102);
     let mut need = Vec::with_capacity(N);
     let mut counts = [0; 8];
+    let mut rise = Vec::with_capacity(N);
     let changed = after && p.next != p.lip;
     let lip = if changed { p.next } else { p.lip };
     let slope = if changed { 0. } else { p.slope };
-    let level = p.lip == p.next && p.name != "Split-Pro-GT";
+    let level = p.slope < 0. || p.name == "Page-Turner";
     // Rear depth is under 100 mm. Optional extra warp sensitivity across the full wedge.
     let sls = if std::env::args().any(|s| s == "--warp") && p.name != "Page-Turner" {
         0.38
@@ -108,6 +116,11 @@ fn trial(p: Port, g: Grip, after: bool) {
     let (w, h, _, long) = g;
     // Cliff FC68122C has 16.8 mm to the grip, including the nominal 14 mm pin.
     let neck = if p.jack && w == 8. { 2.8 } else { 0. };
+    // Seeed XIAO nRF52840 v15 STEP: CHAMFER9 to CUT-EXTRUDE5 = 12.004 - 6.704.
+    // A short receptacle needs the physical stop here, not the system reference.
+    let xiao =
+        level && p.name != "Split-Air-4396" || p.name.contains("120") && !p.name.ends_with("GT");
+    let depth = if xiao { 5.30 } else { 6.20 };
     let old = p.name == "Split-Air-SE" && !after;
     let (ow, oh, or) = if old {
         (9.80, 4.10, 1.60)
@@ -148,7 +161,7 @@ fn trial(p: Port, g: Grip, after: bool) {
         let overhang = if p.jack {
             neck
         } else {
-            (6.65 + rng.err(0.10) - rng.uniform() * 0.04) - (6.20 + rng.err(0.20))
+            (6.65 + rng.err(0.10) - rng.uniform() * 0.04) - (depth + rng.err(0.20))
         };
         // The grip may reach the bevel before it reaches the seat floor.
         let bevel = if !changed {
@@ -165,11 +178,11 @@ fn trial(p: Port, g: Grip, after: bool) {
             let dx = x.abs() + w / 2. - r - 7.4;
             let dz = z.abs() + h / 2. - r - 3.7;
             let corner = dx.max(0.).hypot(dz.max(0.)) + dx.max(dz).min(0.);
-            (corner + r - 1.3).max(0.) * 0.22
+            (corner + r - 1.3).max(0.) * 0.23
         };
         let free = lip + overhang - y - support(g, yaw, pitch - slope) - slope * z - bevel;
-        let desk =
-            p.height - z - h / 2. + ((if level { 0. } else { 0.0524 }) + pitch).min(0.) * long;
+        let angle = if level { 0. } else { 0.0524 } + pitch;
+        let desk = p.height - z - h / 2. + angle * overhang + angle.min(0.) * long;
         let near = p.neighbour
             - w / 2.
             - (if p.jack { 7.5 } else { 5. })
@@ -186,7 +199,7 @@ fn trial(p: Port, g: Grip, after: bool) {
             1.20 + rng.err(0.015)
         };
         let half = 4.125 + rng.err(0.015);
-        let mut blocked = desk < 0. || near < 0.;
+        let mut blocked = near < 0.;
         for (i, sign) in [-1., 1.].iter().enumerate() {
             let hit = [0., 1.5].iter().any(|t| {
                 let a = (x + sign * ex + t * (ax + yaw)).abs();
@@ -204,6 +217,12 @@ fn trial(p: Port, g: Grip, after: bool) {
             counts[3 + i] += usize::from(hit);
             blocked |= hit;
         }
+        rise.push(if blocked || free < 0. {
+            INF
+        } else {
+            (-desk).max(0.)
+        });
+        blocked |= desk < 0.;
         counts[5] += usize::from(free < 0.);
         counts[6] += usize::from(desk < 0.);
         counts[7] += usize::from(near < 0.);
@@ -223,7 +242,7 @@ fn trial(p: Port, g: Grip, after: bool) {
     let q = *need
         .select_nth_unstable_by(N * 999 / 1000 - 1, f64::total_cmp)
         .1;
-    let worst = lip + (if p.jack { neck } else { 0.11 })
+    let worst = lip + (if p.jack { neck } else { 6.51 - depth - 0.20 })
         - sls
         - 0.40
         - shift
@@ -236,15 +255,19 @@ fn trial(p: Port, g: Grip, after: bool) {
     let gap = if q == INF {
         f64::INFINITY
     } else {
-        q + if p.jack { neck } else { 0.45 }
+        q + if p.jack { neck } else { 6.65 - depth }
     };
-    println!(",{gap:.4},{worst:.4}");
+    let lift = *rise
+        .select_nth_unstable_by(N * 999 / 1000 - 1, f64::total_cmp)
+        .1;
+    let lift = if lift == INF { f64::INFINITY } else { lift };
+    println!(",{gap:.4},{worst:.4},{lift:.4}");
 }
 fn main() {
     assert!((support(USB[5], 1., 1.) - 11.5).abs() < 1e-9);
     assert!((support(AUDIO[3], 3., 4.) - 25.).abs() < 1e-9);
     println!(
-        "port,grip,after,full,partial,fail,rim0,rim180,wall,desk,neighbour,gap999,axial_corner"
+        "port,grip,after,full,partial,fail,rim0,rim180,wall,desk,neighbour,gap999,axial_corner,rise999"
     );
     for p in PORTS {
         for &g in if p.jack { &AUDIO[..] } else { &USB[..] } {

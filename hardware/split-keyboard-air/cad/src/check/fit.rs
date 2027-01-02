@@ -286,18 +286,18 @@ pub fn gaps(m: &Model) -> Result<Vec<Report>> {
     let mut ports = vec![PORT];
     ports.extend((m.r == 1).then(|| controller(1)));
     for x in ports {
-        // The grip of the plug is 12.4 x 6.5 and ends 0.12 behind the port.
-        let plug = block(x - 6.20, x + 6.20, f + 0.12, f + 18.12, 1.075, 7.575);
+        let plug = shell::usb_grip(x, f, keyboard::PORT_Z, x == controller(m.r));
         gap(
             out,
             &format!("USB {x:.2} grip to rear"),
             &plug,
             &floor["base"],
-            0.045,
+            0.27,
         );
         let above = low(&plug)?[2] + frame.pocket;
         out.notes.push(format!("Grip to desk {above:.3} mm"));
-        gap(out, "Plug to knob sweep", &plug, &knob, 11.0);
+        // The 15 mm grip extends 1.3 mm farther towards the slider.
+        gap(out, "Plug to knob sweep", &plug, &knob, 9.7);
     }
     Ok(vec![sockets(m)?, report])
 }

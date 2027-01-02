@@ -1,7 +1,7 @@
 //! Puts the keyboard together by calculation, and checks the tables of its manual against the case.
 use crate::{case::*, enclosure, holds::*};
 use anyhow::{Context, Result, ensure};
-use cad::{M, Parts, TOUCH, block, leaded, overlap, sweep::*, union};
+use cad::{M, Parts, TOUCH, leaded, overlap, sweep::*, union};
 use glam::DVec3;
 use key_table::{Diode, WireRow};
 use keyboard::leads::{self, WIRE};
@@ -239,9 +239,8 @@ fn slider(m: &Model) -> Result<Vec<Report>> {
         );
     }
     let f = m.case.frame.rear();
-    // The grip of the plug is 12.4 x 6.5 and ends 0.12 behind the port.
-    let plug = block(PORT - 6.2, PORT + 6.2, f + 0.12, f + 18.12, 1.075, 7.575);
-    gap(&mut report, "Plug to base", &plug, &m.floor["base"], 0.045);
+    let plug = keyboard::shell::usb_grip(PORT, f, keyboard::PORT_Z, true);
+    gap(&mut report, "Plug to base", &plug, &m.floor["base"], 0.80);
     gap(&mut report, "Plug to slider", &plug, &way, 11.);
     Ok(vec![report])
 }
@@ -371,6 +370,7 @@ pub fn check() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use cad::block;
 
     impl Model {
         /// Adds a cube of 1 mm to a part, given in the floor frame.

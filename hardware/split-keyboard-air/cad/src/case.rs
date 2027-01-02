@@ -338,6 +338,13 @@ fn rear(case: &Case, r: usize, base: &mut M, plate: &mut M) {
     base.add(&feet);
     plate.add(&stops);
     if r == 1 {
+        let frame = &case.frame;
+        let f = frame.rear();
+        // Back the seat between the two breakout wings, leaving the opening level.
+        let back = block(PORT - 8.8, PORT + 8.8, f - 1.2, f - 0.6, 0.9, 8.3);
+        base.add(&frame.from_floor(&back));
+        base.cut(&keyboard::shell::port(frame, PORT));
+        base.cut(&frame.from_floor(&usb_seat(PORT, f, PORT_Z, 0.17)));
         let [feet, stops] = outlet(case);
         base.add(&feet);
         plate.add(&stops);

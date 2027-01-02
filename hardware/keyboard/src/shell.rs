@@ -42,6 +42,19 @@ pub fn port(frame: &Frame, x: f64) -> M {
     frame.axis(x, 10.36, 4.22, -4., 2., 1.72)
 }
 
+/// Flared clearance for a 15 × 8 plug grip, in the coordinates of its socket.
+pub fn usb_seat(x: f64, y: f64, z: f64, lip: f64) -> M {
+    let floor = cad::port(x, z, 17.4, 10., y - lip, y - (lip - 0.01), 1.3);
+    let bevel = cad::port(x, z, 20.4, 13., y + 0.18, y + 1., 2.8);
+    (&floor + &bevel).hull()
+}
+
+/// Swept square grip on a 6.51 exposed plug at maximum seating depth.
+pub fn usb_grip(x: f64, y: f64, z: f64, xiao: bool) -> M {
+    let from = y + 6.51 - if xiao { 5.50 } else { 6.40 };
+    block(x - 7.5, x + 7.5, from, from + 35., z - 4., z + 4.)
+}
+
 /// The base without anything in it, with USB openings at `ports`.
 pub fn pan(case: &Case, ports: &[f64]) -> M {
     let (w, frame) = (case.width, &case.frame);
